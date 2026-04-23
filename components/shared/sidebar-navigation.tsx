@@ -5,6 +5,7 @@ import {
   Pickaxe,
   Wheat,
   Fish,
+  Sword,
   ChevronLeft,
   ChevronRight,
   ChevronDown,
@@ -19,7 +20,7 @@ import { cn } from "@/lib/utils"
 import { AuthStatus } from "@/components/shared/auth-status"
 
 export type DashboardView = 'home' | 'calculators' | 'market' | 'jobboard' | 'skillguide'
-export type JobCategory = 'miner' | 'farmer' | 'fisher'
+export type JobCategory = 'miner' | 'farmer' | 'fisher' | 'hunter'
 
 interface SidebarNavigationProps {
   activeView: DashboardView
@@ -31,9 +32,10 @@ interface SidebarNavigationProps {
 }
 
 const jobCategories: { id: JobCategory; label: string; icon: React.ElementType; available: boolean }[] = [
-  { id: 'miner', label: '광부', icon: Pickaxe, available: true },
-  { id: 'farmer', label: '농부', icon: Wheat, available: false },
-  { id: 'fisher', label: '낚시꾼', icon: Fish, available: false },
+  { id: 'miner', label: '채광', icon: Pickaxe, available: true },
+  { id: 'farmer', label: '재배', icon: Wheat, available:  false},
+  { id: 'fisher', label: '해양', icon: Fish, available: false },
+  { id: 'hunter', label: '사냥', icon: Sword, available: false },
 ]
 
 const subMenuItems: { id: DashboardView; label: string; icon: React.ElementType; description: string }[] = [
@@ -62,7 +64,6 @@ export function SidebarNavigation({
         collapsed ? "w-16" : "w-64"
       )}
     >
-      {/* Logo */}
       <div className="flex h-14 items-center justify-between border-b border-border/50 px-4 shrink-0">
         <div className="flex items-center gap-2 overflow-hidden">
           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary">
@@ -74,9 +75,7 @@ export function SidebarNavigation({
             </span>
           )}
         </div>
-        <div className="shrink-0">
-          <AuthStatus compact={collapsed} />
-        </div>
+        
       </div>
 
       {/* Navigation */}
@@ -110,7 +109,7 @@ export function SidebarNavigation({
                       isActive && job.available
                         ? "bg-primary text-primary-foreground" 
                         : isDisabled
-                        ? "text-muted-foreground/50 cursor-not-allowed"
+                        ? "text-muted-foreground/50"
                         : "text-muted-foreground hover:bg-secondary/50 hover:text-foreground"
                     )}
                   >
