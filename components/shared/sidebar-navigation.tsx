@@ -16,6 +16,7 @@ import {
   Lock
 } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { AuthStatus } from "@/components/shared/auth-status"
 
 export type DashboardView = 'home' | 'calculators' | 'market' | 'jobboard' | 'skillguide'
 export type JobCategory = 'miner' | 'farmer' | 'fisher'
@@ -62,7 +63,7 @@ export function SidebarNavigation({
       )}
     >
       {/* Logo */}
-      <div className="flex h-14 items-center border-b border-border/50 px-4 shrink-0">
+      <div className="flex h-14 items-center justify-between border-b border-border/50 px-4 shrink-0">
         <div className="flex items-center gap-2 overflow-hidden">
           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary">
             <Pickaxe className="h-4 w-4 text-primary-foreground" />
@@ -72,6 +73,9 @@ export function SidebarNavigation({
               Ting<span className="text-primary">Tycoon</span>
             </span>
           )}
+        </div>
+        <div className="shrink-0">
+          <AuthStatus compact={collapsed} />
         </div>
       </div>
 

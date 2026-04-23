@@ -9,17 +9,20 @@ import {
   Gem,
   Minus,
   Pickaxe,
-  ShieldCheck,
   TrendingDown,
   TrendingUp,
   Wallet,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Progress } from "@/components/ui/progress"
 import { ScrollArea } from "@/components/ui/scroll-area"
@@ -77,6 +80,57 @@ const pickaxeFeed = [
     enchants: ["Luck IV", "Efficiency V"],
     price: 15_000_000,
     contact: "Kakao: pickaxe_dealer",
+  },
+]
+
+type UpdatePost = {
+  id: string
+  title: string
+  summary: string
+  date: string
+  tags?: string[]
+  body: string
+}
+
+const latestUpdates: UpdatePost[] = [
+  {
+    id: "u-2026-04-23-01",
+    title: "홈 업데이트: 최신 업데이트/내역/중요 시세 추가",
+    summary: "홈에서 변경사항과 핵심 시세를 더 빨리 확인할 수 있어요.",
+    date: "2026-04-23",
+    tags: ["홈", "UI"],
+    body:
+      "홈 상단에 최신 업데이트(클릭→상세), 업데이트 내역, 중요 시세 섹션을 추가했습니다.\n\n- 최신 업데이트는 카드에서 바로 상세를 볼 수 있어요.\n- 업데이트 내역은 시간순으로 정리돼요.\n- 중요 시세는 변동률과 함께 핵심 자원을 요약해요.\n\n(현재는 데모 데이터이며, 실제 데이터 연동은 다음 단계에서 진행할 수 있어요.)",
+  },
+  {
+    id: "u-2026-04-21-01",
+    title: "마켓: 곡괭이 피드 UI 개선",
+    summary: "연락처 복사와 가독성을 다듬었어요.",
+    date: "2026-04-21",
+    tags: ["마켓"],
+    body:
+      "곡괭이 피드 카드의 정보 구조를 정리하고, 연락처 복사 버튼을 더 쉽게 눌릴 수 있게 조정했습니다.",
+  },
+  {
+    id: "u-2026-04-18-01",
+    title: "지갑형 계산기: 입력 UX 개선",
+    summary: "자주 쓰는 값 입력 흐름을 조금 더 매끄럽게 만들었어요.",
+    date: "2026-04-18",
+    tags: ["계산기"],
+    body:
+      "판매가/원가/수량/수수료 입력 시 결과가 즉시 반영되도록 구성하고, 카드 레이아웃을 더 단정하게 다듬었습니다.",
+  },
+]
+
+const updateHistory: UpdatePost[] = [
+  ...latestUpdates,
+  {
+    id: "u-2026-04-12-01",
+    title: "대시보드 레이아웃 정리",
+    summary: "탭 구조를 정돈하고 전체 간격을 통일했어요.",
+    date: "2026-04-12",
+    tags: ["대시보드"],
+    body: "탭/카드 간격 및 색상 톤을 통일해 일관된 화면을 만들었습니다.",
   },
 ]
 
@@ -153,14 +207,7 @@ function Donut({
 
 export function DashboardHome() {
   const [tab, setTab] = React.useState<"calculator" | "market" | "lab">("calculator")
-  const [authLoading, setAuthLoading] = React.useState(true)
-  const [user, setUser] = React.useState<{
-    id: string
-    username: string
-    global_name?: string | null
-    email?: string | null
-    avatar?: string | null
-  } | null>(null)
+  const [selectedUpdate, setSelectedUpdate] = React.useState<UpdatePost | null>(null)
 
   // Wallet-style calculator (instant profit)
   const [sellPrice, setSellPrice] = React.useState<string>("")
@@ -179,31 +226,6 @@ export function DashboardHome() {
   const profit = gross - cost - fee
   const profitPct = gross > 0 ? (profit / gross) * 100 : 0
 
-  const clientIdAlways = process.env.NEXT_PUBLIC_DISCORD_CLIENT_ID
-
-  React.useEffect(() => {
-    let cancelled = false
-    ;(async () => {
-      try {
-        const res = await fetch("/api/auth/me", { cache: "no-store" })
-        const json = (await res.json()) as { user: typeof user }
-        if (!cancelled) setUser(json.user ?? null)
-      } catch {
-        if (!cancelled) setUser(null)
-      } finally {
-        if (!cancelled) setAuthLoading(false)
-      }
-    })()
-    return () => {
-      cancelled = true
-    }
-  }, [])
-
-  const avatarUrl = React.useMemo(() => {
-    if (!user?.id || !user.avatar) return null
-    return `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=96`
-  }, [user?.avatar, user?.id])
-
   return (
     <div className="space-y-6">
       {/* Toss-style header */}
@@ -213,63 +235,6 @@ export function DashboardHome() {
           <p className="text-sm text-gray-500">가격·수익·ROI를 빠르고 편하게 확인해요.</p>
         </div>
         <div className="flex items-center gap-2">
-          {clientIdAlways ? (
-            <div className="hidden sm:flex items-center gap-2 rounded-2xl bg-gray-50/50 px-3 py-2 shadow-sm">
-              <ShieldCheck className="h-4 w-4 text-gray-700" />
-              <p className="text-xs text-gray-500">
-                Client ID <span className="font-semibold tabular-nums text-gray-900">{clientIdAlways}</span>
-              </p>
-            </div>
-          ) : null}
-
-          {authLoading ? (
-            <Badge className="rounded-2xl bg-gray-900 text-white hover:bg-gray-900">불러오는 중</Badge>
-          ) : user ? (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <button className="flex items-center gap-2 rounded-3xl bg-white px-3 py-2 shadow-sm hover:bg-gray-50">
-                  <Avatar className="size-8">
-                    <AvatarImage src={avatarUrl ?? undefined} alt="Discord avatar" />
-                    <AvatarFallback className="text-xs font-semibold">
-                      {(user.global_name ?? user.username).slice(0, 2)}
-                    </AvatarFallback>
-                  </Avatar>
-                  <div className="hidden sm:block text-left">
-                    <p className="text-xs font-semibold text-gray-900">{user.global_name ?? user.username}</p>
-                    <p className="text-[11px] text-gray-500">{user.email ?? "이메일 없음"}</p>
-                  </div>
-                </button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-56 rounded-2xl">
-                <DropdownMenuLabel className="text-xs">디스코드 로그인됨</DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem
-                  onClick={async () => {
-                    try {
-                      const res = await fetch("/api/auth/logout", { method: "POST" })
-                      const json = (await res.json()) as { ok: boolean }
-                      if (!json.ok) throw new Error("logout_failed")
-                      setUser(null)
-                      toast.success("로그아웃했어요")
-                    } catch {
-                      toast.error("로그아웃에 실패했어요")
-                    }
-                  }}
-                >
-                  로그아웃
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          ) : (
-            <Button
-              asChild
-              className="h-10 rounded-2xl text-white shadow-sm"
-              style={{ backgroundColor: TOSS_BLUE }}
-            >
-              <a href="/api/auth/discord/login">디스코드로 로그인</a>
-            </Button>
-          )}
-
           <Badge className="rounded-2xl bg-gray-900 text-white hover:bg-gray-900">베타</Badge>
         </div>
       </div>
@@ -314,6 +279,155 @@ export function DashboardHome() {
           </motion.div>
         </div>
       </div>
+
+      {/* Home: updates + key prices */}
+      <div className="grid gap-5 lg:grid-cols-3">
+        <Card className="rounded-3xl border-0 bg-gray-50/50 shadow-sm lg:col-span-2">
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm font-semibold text-gray-900">최신 업데이트 (클릭하여 자세히 보기)</CardTitle>
+            <p className="text-xs text-gray-500">변경사항을 빠르게 확인해요.</p>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {latestUpdates.slice(0, 3).map((u) => (
+              <button
+                key={u.id}
+                type="button"
+                onClick={() => setSelectedUpdate(u)}
+                className="w-full rounded-3xl bg-white p-4 text-left shadow-sm transition-colors hover:bg-gray-50"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold text-gray-900">{u.title}</p>
+                    <p className="mt-1 line-clamp-2 text-xs text-gray-500">{u.summary}</p>
+                    <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                      <Badge className="rounded-2xl bg-gray-900 text-white hover:bg-gray-900">{u.date}</Badge>
+                      {(u.tags ?? []).map((t) => (
+                        <Badge
+                          key={`${u.id}-${t}`}
+                          variant="secondary"
+                          className="rounded-2xl bg-gray-100 text-gray-700 hover:bg-gray-100"
+                        >
+                          {t}
+                        </Badge>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="shrink-0">
+                    <Badge variant="secondary" className="rounded-2xl bg-gray-100 text-gray-700 hover:bg-gray-100">
+                      자세히
+                    </Badge>
+                  </div>
+                </div>
+              </button>
+            ))}
+          </CardContent>
+        </Card>
+
+        <Card className="rounded-3xl border-0 bg-gray-50/50 shadow-sm">
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm font-semibold text-gray-900">중요 시세</CardTitle>
+            <p className="text-xs text-gray-500">핵심 자원만 요약했어요.</p>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {trends.map((t) => {
+              const Icon = t.icon
+              const b = pctBadge(t.changePct)
+              const TrendIcon = b.icon
+              return (
+                <div key={t.id} className="flex items-center justify-between gap-3 rounded-3xl bg-white p-4 shadow-sm">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <div className="grid size-10 place-items-center rounded-2xl bg-gray-50">
+                      <Icon className="h-4 w-4 text-gray-700" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold text-gray-900">{t.name}</p>
+                      <p className="text-xs text-gray-500 tabular-nums">개당 {formatKRWLike(t.price)}</p>
+                    </div>
+                  </div>
+                  <div className={cn("flex items-center gap-1 text-xs font-semibold tabular-nums", b.className)}>
+                    <TrendIcon className="h-3.5 w-3.5" />
+                    {b.text}
+                  </div>
+                </div>
+              )
+            })}
+          </CardContent>
+        </Card>
+      </div>
+
+      <Card className="rounded-3xl border-0 bg-gray-50/50 shadow-sm">
+        <CardHeader className="pb-2">
+          <CardTitle className="text-sm font-semibold text-gray-900">업데이트 내역</CardTitle>
+          <p className="text-xs text-gray-500">최근 기록을 시간순으로 확인해요.</p>
+        </CardHeader>
+        <CardContent>
+          <ScrollArea className="h-[260px] pr-3">
+            <div className="flex flex-col gap-3">
+              {updateHistory.map((u) => (
+                <button
+                  key={`history-${u.id}`}
+                  type="button"
+                  onClick={() => setSelectedUpdate(u)}
+                  className="w-full rounded-3xl bg-white p-4 text-left shadow-sm transition-colors hover:bg-gray-50"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-semibold text-gray-900">{u.title}</p>
+                      <p className="mt-1 line-clamp-2 text-xs text-gray-500">{u.summary}</p>
+                      <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                        <Badge className="rounded-2xl bg-gray-900 text-white hover:bg-gray-900">{u.date}</Badge>
+                        {(u.tags ?? []).slice(0, 2).map((t) => (
+                          <Badge
+                            key={`history-${u.id}-${t}`}
+                            variant="secondary"
+                            className="rounded-2xl bg-gray-100 text-gray-700 hover:bg-gray-100"
+                          >
+                            {t}
+                          </Badge>
+                        ))}
+                      </div>
+                    </div>
+                    <div className="shrink-0">
+                      <Badge variant="secondary" className="rounded-2xl bg-gray-100 text-gray-700 hover:bg-gray-100">
+                        자세히
+                      </Badge>
+                    </div>
+                  </div>
+                </button>
+              ))}
+            </div>
+          </ScrollArea>
+        </CardContent>
+      </Card>
+
+      <Dialog
+        open={!!selectedUpdate}
+        onOpenChange={(open) => {
+          if (!open) setSelectedUpdate(null)
+        }}
+      >
+        <DialogContent className="max-w-xl rounded-3xl">
+          <DialogHeader>
+            <DialogTitle className="text-base">{selectedUpdate?.title ?? "업데이트"}</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-center gap-2">
+              {selectedUpdate?.date ? (
+                <Badge className="rounded-2xl bg-gray-900 text-white hover:bg-gray-900">{selectedUpdate.date}</Badge>
+              ) : null}
+              {(selectedUpdate?.tags ?? []).map((t) => (
+                <Badge key={`dialog-${t}`} variant="secondary" className="rounded-2xl bg-gray-100 text-gray-700 hover:bg-gray-100">
+                  {t}
+                </Badge>
+              ))}
+            </div>
+            {selectedUpdate?.summary ? <p className="text-sm text-gray-700">{selectedUpdate.summary}</p> : null}
+            {selectedUpdate?.body ? (
+              <div className="whitespace-pre-wrap text-sm text-gray-700">{selectedUpdate.body}</div>
+            ) : null}
+          </div>
+        </DialogContent>
+      </Dialog>
 
       {/* Single-page navigation */}
       <Tabs value={tab} onValueChange={(v) => setTab(v as typeof tab)} className="w-full">
