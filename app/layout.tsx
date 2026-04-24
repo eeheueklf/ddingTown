@@ -5,6 +5,7 @@ import { Toaster } from '@/features/ui/sonner'
 
 import './globals.css'
 import { MainLayout } from '@/components/MainLayout'
+import QueryProvider from '@/features/query-provider'
 
 const _geist = Geist({ subsets: ["latin"] });
 const _geistMono = Geist_Mono({ subsets: ["latin"] });
@@ -34,20 +35,19 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
   return (
     <html lang="ko" suppressHydrationWarning>
-      <head>
+      <body className="font-sans antialiased bg-background">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
-      </head>
-      <body className="font-sans antialiased bg-background">
-        <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-          <MainLayout>
-            {children}
-          </MainLayout>
-          <Toaster />
-        </ThemeProvider>
-        
+        <QueryProvider>
+          <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+            <MainLayout>
+              {children}
+            </MainLayout>
+            <Toaster />
+          </ThemeProvider>
+        </QueryProvider>
       </body>
     </html>
   )
