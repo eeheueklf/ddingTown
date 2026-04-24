@@ -27,7 +27,7 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
       <div className={cn(
         "flex flex-col flex-1 min-h-screen transition-all duration-300 ease-in-out",
         "min-w-0", // 💡 본문 너비가 줄어들 수 있게 허용
-        isSecondaryOpen ? "ml-[272px]" : "ml-20"
+        isSecondaryOpen ? "ml-[264px]" : "ml-18"
       )}>
         {/* 헤더 */}
         <HeaderNavigation  />

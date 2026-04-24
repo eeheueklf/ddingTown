@@ -8,7 +8,7 @@ export default function TingTycoonHub() {
   return (
       <>
       <MinecraftAvatarSearch/>
-      <DashboardHome />
+      {/* <DashboardHome /> */}
       </>
   )
 }

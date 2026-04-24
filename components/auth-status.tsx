@@ -46,28 +46,31 @@ export function AuthStatus({
   React.useEffect(() => {
     const getUser = async () => {
       try {
+        // 1. 현재 로그인한 유저의 최소 정보(ID)를 가져옵니다.
         const { data: { user: supabaseUser } } = await supabase.auth.getUser()
         
         if (supabaseUser) {
-          const metadata = supabaseUser.user_metadata
-          console.log(metadata)
-          const displayName = 
-            metadata.custom_claims?.global_name || 
-            metadata.name || 
-            metadata.full_name || 
-            "이름없음"
+          // 2. [핵심] 우리가 만든 DB 테이블에서 진짜 정보를 가져옵니다.
+          const { data: profile, error } = await supabase
+            .from('profiles')
+            .select('*')
+            .eq('id', supabaseUser.id)
+            .single()
 
-          setUser({
-            id: supabaseUser.id,
-            name: displayName,
-            discord_id: metadata.name ?? null, 
-            email: supabaseUser.email,
-            avatar: metadata.avatar_url,
-          })
+          if (profile) {
+            setUser({
+              id: profile.id,
+              name: profile.name, 
+              discord_id: profile.discord_id, 
+              email: supabaseUser.email,
+              avatar: profile.avatar_url,
+            })
+          }
         } else {
           setUser(null)
         }
       } catch (error) {
+        console.error("인증 에러:", error)
         setUser(null)
       } finally {
         setAuthLoading(false)
@@ -86,6 +89,7 @@ export function AuthStatus({
 
   const clientIdAlways = process.env.NEXT_PUBLIC_DISCORD_CLIENT_ID
 
+  console.log(user)
   return (
     <div className={cn("flex items-center gap-2", className)}>
       {showClientIdBadge && clientIdAlways ? (
