@@ -30,7 +30,7 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
         isSecondaryOpen ? "ml-[272px]" : "ml-20"
       )}>
         {/* 헤더 */}
-        <HeaderNavigation activeJob={activeJob} />
+        <HeaderNavigation  />
 
         {/* 메인 컨텐츠 */}
         <main className="flex-1 p-6 lg:p-10">

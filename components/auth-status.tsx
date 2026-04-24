@@ -6,7 +6,6 @@ import { ShieldCheck } from "lucide-react"
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/features/ui/avatar"
 import { Badge } from "@/features/ui/badge"
-import { Button } from "@/features/ui/button"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -16,7 +15,11 @@ import {
   DropdownMenuTrigger,
 } from "@/features/ui/dropdown-menu"
 import { cn } from "@/lib/utils"
+// 1. 최신 패키지로 임포트 변경
+import { createBrowserClient } from "@supabase/ssr"
+import LoginButton from "./LoginButton"
 
+// 유저 타입 정의 (Supabase User 타입을 기반으로 필요한 것만 정의)
 type AuthUser = {
   id: string
   username: string
@@ -34,31 +37,50 @@ export function AuthStatus({
   compact?: boolean
   showClientIdBadge?: boolean
 }) {
+  // 2. 브라우저 클라이언트 초기화
+  const supabase = createBrowserClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+  )
+
   const [authLoading, setAuthLoading] = React.useState(true)
   const [user, setUser] = React.useState<AuthUser | null>(null)
 
+  // 3. 유저 정보 가져오기 로직 업데이트
   React.useEffect(() => {
-    let cancelled = false
-    ;(async () => {
+    const getUser = async () => {
       try {
-        const res = await fetch("/api/auth/me", { cache: "no-store" })
-        const json = (await res.json()) as { user: AuthUser | null }
-        if (!cancelled) setUser(json.user ?? null)
-      } catch {
-        if (!cancelled) setUser(null)
+        const { data: { user: supabaseUser } } = await supabase.auth.getUser()
+        
+        if (supabaseUser) {
+          setUser({
+            id: supabaseUser.id,
+            username: supabaseUser.user_metadata.name || supabaseUser.user_metadata.full_name,
+            global_name: supabaseUser.user_metadata.full_name,
+            email: supabaseUser.email,
+            avatar: supabaseUser.user_metadata.avatar_url, // Supabase는 풀 URL을 바로 주기도 합니다
+          })
+        } else {
+          setUser(null)
+        }
+      } catch (error) {
+        setUser(null)
       } finally {
-        if (!cancelled) setAuthLoading(false)
+        setAuthLoading(false)
       }
-    })()
-    return () => {
-      cancelled = true
     }
-  }, [])
 
+    getUser()
+  }, [supabase])
+
+  // 디스코드 아바타 URL 처리 (직접 조합하거나 metadata 활용)
   const avatarUrl = React.useMemo(() => {
-    if (!user?.id || !user.avatar) return null
-    return `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=96`
-  }, [user?.avatar, user?.id])
+    if (!user) return null
+    // Supabase metadata에 이미 풀 URL이 있다면 그것을 사용하고, 없다면 조합합니다.
+    return user.avatar?.startsWith('http') 
+      ? user.avatar 
+      : `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=96`
+  }, [user])
 
   const clientIdAlways = process.env.NEXT_PUBLIC_DISCORD_CLIENT_ID
 
@@ -104,13 +126,13 @@ export function AuthStatus({
             <DropdownMenuSeparator />
             <DropdownMenuItem
               onClick={async () => {
-                try {
-                  const res = await fetch("/api/auth/logout", { method: "POST" })
-                  const json = (await res.json()) as { ok: boolean }
-                  if (!json.ok) throw new Error("logout_failed")
+                // 4. 로그아웃 로직도 Supabase 메서드로 직접 처리 가능
+                const { error } = await supabase.auth.signOut()
+                if (!error) {
                   setUser(null)
                   toast.success("로그아웃했어요")
-                } catch {
+                  window.location.reload() // 세션 정리를 위해 새로고침 권장
+                } else {
                   toast.error("로그아웃에 실패했어요")
                 }
               }}
@@ -120,11 +142,8 @@ export function AuthStatus({
           </DropdownMenuContent>
         </DropdownMenu>
       ) : (
-        <Button asChild className="h-10 rounded-2xl text-white shadow-sm">
-          <a href="/api/auth/discord/login">디스코드로 로그인</a>
-        </Button>
+        <LoginButton />
       )}
     </div>
   )
 }
-

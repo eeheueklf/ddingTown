@@ -5,20 +5,13 @@ import { Home, Pickaxe, Wheat, Fish, Search } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 import { Input } from "@/features/ui/input"
-import { AuthStatus } from "@/components/auth-status"
+// import { AuthStatus } from "@/components/auth-status"
 import type { DashboardView, JobCategory } from "@/components/sidebar/sidebar-navigation"
+import { AuthStatus } from "./auth-status"
 
 export function HeaderNavigation({
-  activeView,
-  onViewChange,
-  activeJob,
-  onJobChange,
   className,
 }: {
-  activeView: DashboardView
-  onViewChange: (view: DashboardView) => void
-  activeJob: JobCategory
-  onJobChange: (job: JobCategory) => void
   className?: string
 }) {
   const [query, setQuery] = React.useState("")
