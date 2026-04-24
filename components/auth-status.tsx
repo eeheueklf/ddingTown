@@ -36,7 +36,7 @@ export function AuthStatus({
 }) {
   const [authLoading, setAuthLoading] = React.useState(true)
   const [user, setUser] = React.useState<AuthUser | null>(null)
-  const discord_auth_url = process.env.DISCORD_AUTH_URL
+  const discord_auth_url = process.env.NEXT_PUBLIC_DISCORD_AUTH_URL
 
   React.useEffect(() => {
     let cancelled = false
