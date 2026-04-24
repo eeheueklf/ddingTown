@@ -36,7 +36,6 @@ export function AuthStatus({
 }) {
   const [authLoading, setAuthLoading] = React.useState(true)
   const [user, setUser] = React.useState<AuthUser | null>(null)
-  const discord_auth_url = process.env.NEXT_PUBLIC_DISCORD_AUTH_URL
 
   React.useEffect(() => {
     let cancelled = false
@@ -122,7 +121,7 @@ export function AuthStatus({
         </DropdownMenu>
       ) : (
         <Button asChild className="h-10 rounded-2xl text-white shadow-sm">
-          <a href={discord_auth_url}>디스코드로 로그인</a>
+          <a href="/api/auth/discord/login">디스코드로 로그인</a>
         </Button>
       )}
     </div>
