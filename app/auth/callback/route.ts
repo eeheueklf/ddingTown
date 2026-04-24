@@ -4,10 +4,10 @@ import { cookies } from 'next/headers'
 import { NextResponse } from 'next/server'
 
 export async function GET(request: Request) {
-  const { searchParams, origin } = new URL(request.url)
-  const code = searchParams.get('code')
-  const next = searchParams.get('next') ?? '/'
-
+  const requestUrl = new URL(request.url) // 전체 URL 객체 생성
+  const code = requestUrl.searchParams.get('code')
+  const next = requestUrl.searchParams.get('next') ?? '/'
+console.log(process.env.NEXT_PUBLIC_SUPABASE_URL)
   if (code) {
     const cookieStore = await cookies()
     const supabase = createServerClient(
@@ -23,10 +23,14 @@ export async function GET(request: Request) {
     
     const { error } = await supabase.auth.exchangeCodeForSession(code)
     if (!error) {
-      return NextResponse.redirect(`${origin}${next}`)
+      // requestUrl.origin을 사용하여 절대 경로 생성
+      return NextResponse.redirect(new URL(next, requestUrl.origin))
     }
+    
+    // 에러 로그 확인용 (터미널에 찍힘)
+    console.error('Auth error:', error)
   }
 
-  // 에러 발생 시 메인으로 이동
-  return NextResponse.redirect(`${origin}/auth/auth-code-error`)
+  // 실패 시 에러 페이지로 이동
+  return NextResponse.redirect(new URL('/auth/auth-code-error', requestUrl.origin))
 }
