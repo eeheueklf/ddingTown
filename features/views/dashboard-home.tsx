@@ -282,46 +282,7 @@ export function DashboardHome() {
 
       {/* Home: updates + key prices */}
       <div className="grid gap-5 lg:grid-cols-3">
-        <Card className="rounded-3xl border-0 bg-gray-50/50 shadow-sm lg:col-span-2">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-semibold text-gray-900">최신 업데이트 (클릭하여 자세히 보기)</CardTitle>
-            <p className="text-xs text-gray-500">변경사항을 빠르게 확인해요.</p>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            {latestUpdates.slice(0, 3).map((u) => (
-              <button
-                key={u.id}
-                type="button"
-                onClick={() => setSelectedUpdate(u)}
-                className="w-full rounded-3xl bg-white p-4 text-left shadow-sm transition-colors hover:bg-gray-50"
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-semibold text-gray-900">{u.title}</p>
-                    <p className="mt-1 line-clamp-2 text-xs text-gray-500">{u.summary}</p>
-                    <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                      <Badge className="rounded-2xl bg-gray-900 text-white hover:bg-gray-900">{u.date}</Badge>
-                      {(u.tags ?? []).map((t) => (
-                        <Badge
-                          key={`${u.id}-${t}`}
-                          variant="secondary"
-                          className="rounded-2xl bg-gray-100 text-gray-700 hover:bg-gray-100"
-                        >
-                          {t}
-                        </Badge>
-                      ))}
-                    </div>
-                  </div>
-                  <div className="shrink-0">
-                    <Badge variant="secondary" className="rounded-2xl bg-gray-100 text-gray-700 hover:bg-gray-100">
-                      자세히
-                    </Badge>
-                  </div>
-                </div>
-              </button>
-            ))}
-          </CardContent>
-        </Card>
+
 
         <Card className="rounded-3xl border-0 bg-gray-50/50 shadow-sm">
           <CardHeader className="pb-2">

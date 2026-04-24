@@ -5,6 +5,16 @@ const nextConfig = {
   },
   images: {
     unoptimized: true,
+    remotePatterns: [
+      {
+        protocol: 'https',
+        hostname: 'crafatar.com',
+      },
+      {
+        protocol: 'https',
+        hostname: 'minotar.net',
+      },
+    ],
   },
 }
 

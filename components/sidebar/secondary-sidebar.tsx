@@ -18,7 +18,6 @@ export function SecondarySidebar({ activeJob, collapsed, onToggle  }: SecondaryS
   const currentMenus = secondaryMenus[activeJob] || []
   const currentJobLabel = jobCategories.find(j => j.id === activeJob)?.label || "홈"
 
-  // collapesd가 아니라 화면 크기에 맞게 조절 ㄱㄱ
   if (collapsed) return (
     <button
         onClick={onToggle}
