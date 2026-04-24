@@ -15,15 +15,13 @@ import {
   DropdownMenuTrigger,
 } from "@/features/ui/dropdown-menu"
 import { cn } from "@/lib/utils"
-// 1. 최신 패키지로 임포트 변경
 import { createBrowserClient } from "@supabase/ssr"
 import LoginButton from "./LoginButton"
 
-// 유저 타입 정의 (Supabase User 타입을 기반으로 필요한 것만 정의)
 type AuthUser = {
   id: string
-  username: string
-  global_name?: string | null
+  name: string
+  discord_id: string | null
   email?: string | null
   avatar?: string | null
 }
@@ -37,7 +35,6 @@ export function AuthStatus({
   compact?: boolean
   showClientIdBadge?: boolean
 }) {
-  // 2. 브라우저 클라이언트 초기화
   const supabase = createBrowserClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
@@ -46,19 +43,26 @@ export function AuthStatus({
   const [authLoading, setAuthLoading] = React.useState(true)
   const [user, setUser] = React.useState<AuthUser | null>(null)
 
-  // 3. 유저 정보 가져오기 로직 업데이트
   React.useEffect(() => {
     const getUser = async () => {
       try {
         const { data: { user: supabaseUser } } = await supabase.auth.getUser()
         
         if (supabaseUser) {
+          const metadata = supabaseUser.user_metadata
+          console.log(metadata)
+          const displayName = 
+            metadata.custom_claims?.global_name || 
+            metadata.name || 
+            metadata.full_name || 
+            "이름없음"
+
           setUser({
             id: supabaseUser.id,
-            username: supabaseUser.user_metadata.name || supabaseUser.user_metadata.full_name,
-            global_name: supabaseUser.user_metadata.full_name,
+            name: displayName,
+            discord_id: metadata.name ?? null, 
             email: supabaseUser.email,
-            avatar: supabaseUser.user_metadata.avatar_url, // Supabase는 풀 URL을 바로 주기도 합니다
+            avatar: metadata.avatar_url,
           })
         } else {
           setUser(null)
@@ -73,10 +77,8 @@ export function AuthStatus({
     getUser()
   }, [supabase])
 
-  // 디스코드 아바타 URL 처리 (직접 조합하거나 metadata 활용)
   const avatarUrl = React.useMemo(() => {
     if (!user) return null
-    // Supabase metadata에 이미 풀 URL이 있다면 그것을 사용하고, 없다면 조합합니다.
     return user.avatar?.startsWith('http') 
       ? user.avatar 
       : `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=96`
@@ -96,42 +98,47 @@ export function AuthStatus({
       ) : null}
 
       {authLoading ? (
-        <Badge className="rounded-2xl">불러오는 중</Badge>
+        <Badge className="rounded-2xl" variant="outline">불러오는 중</Badge>
       ) : user ? (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <button
               type="button"
               className={cn(
-                "flex items-center gap-2 rounded-2xl bg-background px-2 py-1.5 shadow-sm hover:bg-accent",
+                "flex items-center gap-2 rounded-2xl bg-background px-2 py-1.5 shadow-sm border border-border/50 hover:bg-accent transition-colors",
                 compact && "px-1.5"
               )}
             >
               <Avatar className={cn("size-8", compact && "size-7")}>
                 <AvatarImage src={avatarUrl ?? undefined} alt="Discord avatar" />
-                <AvatarFallback className="text-xs font-semibold">
-                  {(user.global_name ?? user.username).slice(0, 2)}
+                <AvatarFallback className="text-[10px] font-bold bg-primary/10 text-primary">
+                  {user.name.slice(0, 2).toUpperCase()}
                 </AvatarFallback>
               </Avatar>
               {!compact ? (
-                <div className="hidden sm:block text-left">
-                  <p className="text-xs font-semibold text-foreground">{user.global_name ?? user.username}</p>
-                  <p className="text-[11px] text-muted-foreground">{user.email ?? "이메일 없음"}</p>
+                <div className="hidden sm:block text-left mr-1">
+                  <p className="text-xs font-bold leading-none text-foreground">{user.name}</p>
+                  <p className="text-[10px] leading-tight text-muted-foreground mt-0.5">{user.discord_id}</p>
                 </div>
               ) : null}
             </button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-56 rounded-2xl">
-            <DropdownMenuLabel className="text-xs">디스코드 로그인됨</DropdownMenuLabel>
+          <DropdownMenuContent align="end" className="w-56 rounded-2xl p-2">
+            <DropdownMenuLabel className="text-[11px] font-medium text-muted-foreground">내 계정 정보</DropdownMenuLabel>
+            <DropdownMenuSeparator />
+            <div className="px-2 py-1.5 mb-1">
+               <p className="text-xs font-semibold">{user.name}</p>
+               <p className="text-[10px] text-muted-foreground">{user.email}</p>
+            </div>
             <DropdownMenuSeparator />
             <DropdownMenuItem
+              className="rounded-xl text-destructive focus:text-destructive focus:bg-destructive/10 cursor-pointer"
               onClick={async () => {
-                // 4. 로그아웃 로직도 Supabase 메서드로 직접 처리 가능
                 const { error } = await supabase.auth.signOut()
                 if (!error) {
                   setUser(null)
                   toast.success("로그아웃했어요")
-                  window.location.reload() // 세션 정리를 위해 새로고침 권장
+                  window.location.reload()
                 } else {
                   toast.error("로그아웃에 실패했어요")
                 }
