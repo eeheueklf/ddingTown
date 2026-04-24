@@ -10,9 +10,8 @@ const _geist = Geist({ subsets: ["latin"] });
 const _geistMono = Geist_Mono({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: '팅타이쿤 허브 - 마켓 & 도구',
-  description: '거래·제작 분석·스킬 최적화를 위한 게임 동반자',
-  generator: 'v0.app',
+  title: '띵타운',
+  description: '띵타이쿤 도구',
   icons: {
     icon: [
       {
@@ -25,6 +24,14 @@ export const metadata: Metadata = {
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "띵타운",
+    "alternateName": ["DdingTown"], 
+    "url": "https://ddingtown.vercel.app",
+  }; 
+
   return (
     <html lang="ko" suppressHydrationWarning>
       <body className="font-sans antialiased">

@@ -14,14 +14,17 @@ import {
   Users,
   BookOpen,
   LayoutDashboard,
-  Lock
+  Lock,
+  Bell,
+  Coins,
+  Calendar
 } from "lucide-react"
 export { Home } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { AuthStatus } from "@/components/auth-status"
 
 export type DashboardView = 'home' | 'calculators' | 'market' | 'jobboard' | 'skillguide'
-export type JobCategory = 'miner' | 'farmer' | 'fisher' | 'hunter'
+export type JobCategory = 'home' | 'miner' | 'farmer' | 'fisher' | 'hunter'
 
 interface SidebarNavigationProps {
   activeView: DashboardView
@@ -31,7 +34,6 @@ interface SidebarNavigationProps {
   collapsed: boolean
   onToggleCollapse: () => void
 }
-// components/sidebar/sidebar-navigation.tsx
 
 export const subMenuItems = [
   { id: 'home', label: '대시보드', href: '/home', icon: LayoutDashboard },
@@ -45,7 +47,27 @@ export const jobCategories: { id: JobCategory; label: string; icon: React.Elemen
   { id: 'fisher', label: '해양', icon: Fish, available: false },
   { id: 'hunter', label: '사냥', icon: Sword, available: false },
 ]
-
+export const secondaryMenus: Record<JobCategory, { id: string; label: string; href: string; icon: any }[]> = {
+  home: [
+    { id: 'dashboard', label: '전체 요약', href: '/', icon: LayoutDashboard },
+    { id: 'notice', label: '공지사항', href: '/notice', icon: Bell },
+  ],
+  miner: [
+    { id: 'm-market', label: '곡괭이 거래소', href: '/miner/market', icon: TrendingUp },
+    { id: 'm-calc', label: '적정가 계산기', href: '/miner/calculator', icon: Calculator },
+    { id: 'm-profit', label: '제작 수익 분석', icon: Coins, href: '/miner/profit' },
+  ],
+  farmer: [
+    { id: 'f-market', label: '작물 거래소', href: '/farmer/market', icon: TrendingUp },
+    { id: 'f-plan', label: '재배 계획표', href: '/farmer/plan', icon: Calendar },
+  ],
+  fisher: [
+    { id: 'fi-market', label: '어물전 시세', href: '/fisher/market', icon: Fish },
+  ],
+  hunter: [
+    { id: 'h-drop', label: '전리품 계산기', href: '/hunter/drops', icon: Sword },
+  ],
+}
 export function SidebarNavigation({ 
   activeView, 
   onViewChange,
@@ -158,7 +180,7 @@ export function SidebarNavigation({
           
           {(collapsed || toolsMenuOpen) && (
             <div className="flex flex-col gap-1 mt-1">
-              {subMenuItems.map((item) => {
+              {secondaryMenus.map((item) => {
                 const Icon = item.icon
                 const isActive = activeView === item.id
                 

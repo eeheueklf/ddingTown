@@ -21,7 +21,7 @@
 }
 
 :root {
-  --background: oklch(0.985 0 0);
+  --background: #ffffff;
   --foreground: oklch(0.15 0.01 260);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.15 0.01 260);
@@ -50,7 +50,8 @@
   --radius: 0.75rem;
   --sidebar: oklch(0.99 0 0);
   --sidebar-foreground: oklch(0.15 0.01 260);
-  /* --sidebar-primary: oklch(0.45 0.15 145); */
+  --sidebar-primary:  #ffffff;
+  --sidebar-secondary:  #ffffff;
   --sidebar-primary-foreground: oklch(1 0 0);
   --sidebar-accent: oklch(0.97 0.005 260);
   --sidebar-accent-foreground: oklch(0.25 0.01 260);

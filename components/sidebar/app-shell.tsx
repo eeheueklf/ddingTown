@@ -16,7 +16,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <div className="flex min-h-screen">
       <div className="fixed inset-y-0 left-0 flex z-50">
         <PrimarySidebar activeJob={activeJob} onJobChange={setActiveJob} />
-        <SecondarySidebar activeJob={activeJob} collapsed={sidebarCollapsed} />
+        <SecondarySidebar 
+        activeJob={activeJob} 
+        collapsed={sidebarCollapsed}
+        onToggle={() => setSidebarCollapsed(!sidebarCollapsed)} 
+         />
       </div>
       
       <div className={cn("flex flex-col flex-1...", sidebarCollapsed ? "ml-16" : "ml-64")}>
