@@ -39,6 +39,7 @@ export interface PickaxeLamp {
 export interface Seller {
   id: string;
   name: string;
+  discord_id: string;
   avatar_url?: string;
 }
 export interface PickaxeListing {

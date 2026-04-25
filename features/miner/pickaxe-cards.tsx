@@ -21,7 +21,7 @@ export default function PickaxeCard({ item, onMarkSold, showRemittance }: Pickax
     category, enhancement_level, is_netherite, price, enchantments, lamps, 
     is_sold, created_at, can_haggle, seller, seller_message
   } = item
-
+  console.log(seller)
   const getDisplayName = () => {
     if (category === 'sage') return `세이지 곡괭이 [+${enhancement_level}]`
     return `${is_netherite ? '네더라이트' : '다이아몬드'} 곡괭이`
@@ -29,7 +29,13 @@ export default function PickaxeCard({ item, onMarkSold, showRemittance }: Pickax
   const name = getDisplayName()
   
   const getIconPath = () => {
-    if (category === 'sage') return '/세1.png'
+    if (category === 'sage') {
+      const level = enhancement_level || 0;
+      if (level <= 5) return '/세1.png';      // 0~5강
+      if (level <= 9) return '/세2.png';      // 6~9강
+      if (level <= 14) return '/세3.png';     // 10~14강
+      return '/세4.png';                      // 15강 (최종)
+    }
     return is_netherite ? '/Enchanted_Netherite_Pickaxe.gif' : '/Enchanted_Diamond_Pickaxe.gif'
   }
   
@@ -108,6 +114,7 @@ export default function PickaxeCard({ item, onMarkSold, showRemittance }: Pickax
         <div className="flex items-center gap-2">
           <div className="text-right">
             <p className="text-[11px] font-medium leading-none mb-1">{seller?.name}</p>
+            <p className="text-[11px] font-medium leading-none mb-1">{seller?.discord_id}</p>
           </div>
           <div className="size-8 rounded-full bg-muted border border-border/50 overflow-hidden shrink-0">
             <img src={avatarUrl} alt="avatar" />

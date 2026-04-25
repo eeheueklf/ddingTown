@@ -57,11 +57,12 @@ export function AuthStatus({
             <button
               type="button"
               className={cn(
-                "flex items-center gap-2 rounded-2xl bg-background px-2 py-1.5 shadow-sm border border-border/50 hover:bg-accent transition-colors",
+                "cursor-pointer flex h-8.5 items-center justify-center gap-1.5 rounded-lg px-3 text-xs font-semibold text-primary-foreground shadow-sm hover:bg-primary/80 transition-colors"
+                ,
                 compact && "px-1.5"
               )}
             >
-              <Avatar className={cn("size-8", compact && "size-7")}>
+              <Avatar className={cn("size-7", compact && "size-7")}>
                 <AvatarImage src={avatarUrl ?? undefined} alt="Discord avatar" />
                 <AvatarFallback className="text-[10px] font-bold bg-primary/10 text-primary">
                   {user.name.slice(0, 2).toUpperCase()}

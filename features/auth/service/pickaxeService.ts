@@ -1,6 +1,5 @@
 
 import { createBrowserClient } from "@supabase/ssr"
-import { PickaxeListing } from "@/types/pickaxe"
 
 const supabase = createBrowserClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -15,7 +14,6 @@ export const getPickaxeListings = async (sellerId?: string) => {
   if (sellerId) {
     query = query.eq('seller_id', sellerId);
   }
-  console.log(query)
 
   const { data, error } = await query.order('created_at', { ascending: false });
   
