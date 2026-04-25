@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/fea
 import { Checkbox } from "@/features/ui/checkbox"
 import { Label } from "@/features/ui/label"
 import { Badge } from "@/features/ui/badge"
-import { LAMP_PRICE_TIERS, type LampPriceTier } from "@/lib/types"
+import { LAMP_PRICE_TIERS, type LampPriceTier } from "@/types/pickaxe"
 
 interface LampOption {
   id: string

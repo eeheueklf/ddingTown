@@ -21,8 +21,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/features/ui/select"
-import type { PickaxeCategory, Enchantment, PickaxeListing } from "@/lib/types"
-import { ENCHANTMENT_OPTIONS } from "@/lib/types"
+import type { PickaxeCategory, Enchantment, PickaxeListing } from "@/types/pickaxe"
+import { ENCHANTMENT_OPTIONS } from "@/types/pickaxe"
 
 interface ListingFormProps {
   onSubmit: (listing: Omit<PickaxeListing, 'id' | 'createdAt' | 'isSold'>) => void
