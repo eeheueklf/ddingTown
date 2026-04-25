@@ -21,7 +21,7 @@ import {
 import { Checkbox } from "@/features/ui/checkbox"
 import { Label } from "@/features/ui/label"
 import { Slider } from "@/features/ui/slider"
-import { PickaxeCard } from "@/features/entities/pickaxe-card"
+import { PickaxeCard } from "@/features/miner/pickaxe-card"
 import { ListingForm } from "@/features/features/listing-form"
 import type { PickaxeCategory, PickaxeListing, Enchantment } from "@/lib/types"
 import { ENCHANTMENT_OPTIONS } from "@/lib/types"
@@ -46,7 +46,7 @@ const MOCK_LISTINGS: PickaxeListing[] = [
   {
     id: '2',
     category: 'sage',
-    name: '세이지 다이아 곡괭이',
+    name: '세이지 곡괭이',
     price: 12500000,
     enchantments: [
       { name: 'Efficiency', level: 5, maxLevel: 5 },
@@ -65,7 +65,7 @@ const MOCK_LISTINGS: PickaxeListing[] = [
   {
     id: '3',
     category: 'vanilla',
-    name: '철 곡괭이',
+    name: '다이아 곡괭이',
     price: 800000,
     enchantments: [
       { name: 'Efficiency', level: 4, maxLevel: 5 },
@@ -78,7 +78,7 @@ const MOCK_LISTINGS: PickaxeListing[] = [
   },
   {
     id: '4',
-    category: 'sage',
+    category: 'vanilla',
     name: '네더라이트 곡괭이',
     price: 25000000,
     enchantments: [
@@ -96,8 +96,8 @@ const MOCK_LISTINGS: PickaxeListing[] = [
   },
   {
     id: '5',
-    category: 'vanilla',
-    name: '금 곡괭이',
+    category: 'sage',
+    name: '세이지 곡괭이',
     price: 350000,
     enchantments: [
       { name: 'Efficiency', level: 3, maxLevel: 5 },
@@ -355,7 +355,7 @@ export function PickaxeMarketplace() {
       )}
 
       {/* Listings Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="flex flex-col gap-3"> 
         {filteredAndSortedListings.map(listing => (
           <PickaxeCard
             key={listing.id}

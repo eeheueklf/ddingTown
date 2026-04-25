@@ -92,48 +92,6 @@ type UpdatePost = {
   body: string
 }
 
-const latestUpdates: UpdatePost[] = [
-  {
-    id: "u-2026-04-23-01",
-    title: "홈 업데이트: 최신 업데이트/내역/중요 시세 추가",
-    summary: "홈에서 변경사항과 핵심 시세를 더 빨리 확인할 수 있어요.",
-    date: "2026-04-23",
-    tags: ["홈", "UI"],
-    body:
-      "홈 상단에 최신 업데이트(클릭→상세), 업데이트 내역, 중요 시세 섹션을 추가했습니다.\n\n- 최신 업데이트는 카드에서 바로 상세를 볼 수 있어요.\n- 업데이트 내역은 시간순으로 정리돼요.\n- 중요 시세는 변동률과 함께 핵심 자원을 요약해요.\n\n(현재는 데모 데이터이며, 실제 데이터 연동은 다음 단계에서 진행할 수 있어요.)",
-  },
-  {
-    id: "u-2026-04-21-01",
-    title: "마켓: 곡괭이 피드 UI 개선",
-    summary: "연락처 복사와 가독성을 다듬었어요.",
-    date: "2026-04-21",
-    tags: ["마켓"],
-    body:
-      "곡괭이 피드 카드의 정보 구조를 정리하고, 연락처 복사 버튼을 더 쉽게 눌릴 수 있게 조정했습니다.",
-  },
-  {
-    id: "u-2026-04-18-01",
-    title: "지갑형 계산기: 입력 UX 개선",
-    summary: "자주 쓰는 값 입력 흐름을 조금 더 매끄럽게 만들었어요.",
-    date: "2026-04-18",
-    tags: ["계산기"],
-    body:
-      "판매가/원가/수량/수수료 입력 시 결과가 즉시 반영되도록 구성하고, 카드 레이아웃을 더 단정하게 다듬었습니다.",
-  },
-]
-
-const updateHistory: UpdatePost[] = [
-  ...latestUpdates,
-  {
-    id: "u-2026-04-12-01",
-    title: "대시보드 레이아웃 정리",
-    summary: "탭 구조를 정돈하고 전체 간격을 통일했어요.",
-    date: "2026-04-12",
-    tags: ["대시보드"],
-    body: "탭/카드 간격 및 색상 톤을 통일해 일관된 화면을 만들었습니다.",
-  },
-]
-
 function formatKRWLike(num: number) {
   const abs = Math.abs(num)
   if (abs >= 1_000_000_000) return `${(num / 1_000_000_000).toFixed(2)}B`
@@ -316,50 +274,7 @@ export function DashboardHome() {
         </Card>
       </div>
 
-      <Card className="rounded-3xl border-0 bg-gray-50/50 shadow-sm">
-        <CardHeader className="pb-2">
-          <CardTitle className="text-sm font-semibold text-gray-900">업데이트 내역</CardTitle>
-          <p className="text-xs text-gray-500">최근 기록을 시간순으로 확인해요.</p>
-        </CardHeader>
-        <CardContent>
-          <ScrollArea className="h-[260px] pr-3">
-            <div className="flex flex-col gap-3">
-              {updateHistory.map((u) => (
-                <button
-                  key={`history-${u.id}`}
-                  type="button"
-                  onClick={() => setSelectedUpdate(u)}
-                  className="w-full rounded-3xl bg-white p-4 text-left shadow-sm transition-colors hover:bg-gray-50"
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold text-gray-900">{u.title}</p>
-                      <p className="mt-1 line-clamp-2 text-xs text-gray-500">{u.summary}</p>
-                      <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                        <Badge className="rounded-2xl bg-gray-900 text-white hover:bg-gray-900">{u.date}</Badge>
-                        {(u.tags ?? []).slice(0, 2).map((t) => (
-                          <Badge
-                            key={`history-${u.id}-${t}`}
-                            variant="secondary"
-                            className="rounded-2xl bg-gray-100 text-gray-700 hover:bg-gray-100"
-                          >
-                            {t}
-                          </Badge>
-                        ))}
-                      </div>
-                    </div>
-                    <div className="shrink-0">
-                      <Badge variant="secondary" className="rounded-2xl bg-gray-100 text-gray-700 hover:bg-gray-100">
-                        자세히
-                      </Badge>
-                    </div>
-                  </div>
-                </button>
-              ))}
-            </div>
-          </ScrollArea>
-        </CardContent>
-      </Card>
+      
 
       <Dialog
         open={!!selectedUpdate}

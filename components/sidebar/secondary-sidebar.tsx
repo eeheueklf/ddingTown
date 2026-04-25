@@ -4,7 +4,7 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { ChevronLeft } from "lucide-react"
 import { cn } from "@/lib/utils"
-import { secondaryMenus, jobCategories, type JobCategory, type MenuItem } from "../sidebar/sidebar-navigation"
+import {type JobCategory, jobCategories, secondaryMenus, type MenuItem } from "@/types/menu"
 
 interface SecondarySidebarProps {
   activeJob: JobCategory
@@ -15,10 +15,15 @@ interface SecondarySidebarProps {
 export function SecondarySidebar({ activeJob, collapsed, onToggle }: SecondarySidebarProps) {
   const pathname = usePathname()
 
-  // 1. 데이터 로직 추출 (필요 시 useSecondarySidebar 같은 커스텀 훅으로 이동 가능)
-  const currentMenus = secondaryMenus[activeJob] ?? []
-  const currentJobLabel = jobCategories.find((j) => j.id === activeJob)?.label ?? "홈"
-
+  // 1. URL에서 직업 추출 (새로고침 시 activeJob이 'home'으로 리셋되는 것 방지)
+  const pathParts = pathname.split('/')
+  const urlJob = jobCategories.find(j => j.id === pathParts[1])?.id as JobCategory || 'home'
+  
+  // 2. activeJob(부모상태)이 home이더라도 URL이 miner라면 miner 메뉴를 보여줌
+  const effectiveJob = activeJob === 'home' ? urlJob : activeJob
+  const currentMenus = secondaryMenus[effectiveJob] ?? []
+  const currentJobLabel = jobCategories.find((j) => j.id === effectiveJob)?.label ?? "홈"
+  
   return (
     <div className="relative flex h-screen">
       <aside

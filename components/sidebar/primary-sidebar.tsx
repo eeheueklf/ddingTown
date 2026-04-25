@@ -3,8 +3,10 @@
 
 import Link from "next/link"
 import { cn } from "@/lib/utils"
-import { type JobCategory, jobCategories } from "./sidebar-navigation"
-import { Home, Pickaxe } from "lucide-react"
+import { usePathname } from "next/navigation"
+import { useEffect } from "react"
+// menu.ts에서 정의한 데이터를 가져옵니다.
+import { type JobCategory, jobCategories } from "@/types/menu" 
 
 interface PrimarySidebarProps {
   activeJob: JobCategory | 'home' 
@@ -12,46 +14,57 @@ interface PrimarySidebarProps {
 }
 
 export function PrimarySidebar({ activeJob, onJobChange }: PrimarySidebarProps) {
-  // 1. 메뉴 데이터 구성 최적화
-  const menuItems = [
-    { id: 'home' as const, label: '홈', icon: Home, available: true },
-    ...jobCategories
-  ]
+  const pathname = usePathname();
+
+  // 🔴 해결: jobCategories에서 현재 활성화된 직업의 라벨을 찾습니다.
+  // 'home'이 배열에 포함되어 있으므로 find로 찾을 수 있습니다.
+  const currentJobLabel = jobCategories.find(j => j.id === activeJob)?.label ?? "홈";
+
+  // URL 경로가 변경될 때마다 activeJob 상태를 동기화합니다.
+  useEffect(() => {
+    const currentJob = jobCategories.find(job => 
+      job.id === 'home' ? pathname === '/' : pathname.startsWith(`/${job.id}`)
+    );
+    
+    if (currentJob) {
+      onJobChange(currentJob.id as JobCategory);
+    }
+  }, [pathname, onJobChange]);
 
   return (
     <aside className="w-[72px] h-screen border-r border-border/50 bg-sidebar-primary flex flex-col items-center py-6 gap-8 shrink-0 z-50">
       {/* 로고 영역 */}
       <img src='/icon.png' className="h-9 w-9 mb-2 transition-transform hover:scale-105" alt="logo" />
       
-      {/* 메뉴 리스트 */}
+      {/* 메뉴 리스트 - jobCategories를 직접 사용합니다. */}
       <nav className="flex flex-col gap-6 w-full items-center">
-        {menuItems.map((item) => (
+        {jobCategories.map((item) => (
           <PrimaryNavItem
             key={item.id}
             item={item}
             isActive={activeJob === item.id}
-            onClick={() => onJobChange(item.id)}
+            onClick={() => onJobChange(item.id as JobCategory)}
           />
         ))}
       </nav>
+      
+      {/* (선택 사항) 현재 어떤 메뉴인지 디버깅용으로 확인하고 싶을 때 사용 */}
+      {/* <span className="text-[8px] text-muted-foreground">{currentJobLabel}</span> */}
     </aside>
   )
 }
 
-/** * 서브 컴포넌트: 최상위 네비게이션 아이템
- * 비활성화(disabled) 상태에 따른 래퍼 컴포넌트 분기 처리
- */
 function PrimaryNavItem({ item, isActive, onClick }: { 
-  item: typeof jobCategories[number] | { id: 'home', label: string, icon: any, available: boolean }, 
+  item: typeof jobCategories[number], 
   isActive: boolean,
   onClick: () => void 
 }) {
   const { id, label, icon: Icon, available } = item
   const isDisabled = !available
   
+  // 경로 설정: home이면 '/', 나머지는 /id
   const href = id === 'home' ? '/' : `/${id}`
   
-  // 공통 UI 요소
   const Content = (
     <div className={cn(
       "group flex flex-col items-center gap-2 w-full transition-all",
@@ -75,7 +88,6 @@ function PrimaryNavItem({ item, isActive, onClick }: {
     </div>
   )
 
-  // 비활성화 시 단순 div 반환, 활성화 시 Link 반환
   if (isDisabled) return Content
 
   return (

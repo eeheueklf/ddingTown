@@ -1,14 +1,9 @@
-// app/page.tsx (TingTycoonHub)
-"use client"
-
-import { MinecraftAvatarSearch } from "@/components/minecraft-avatar-search"
-import { DashboardHome } from "@/features/views/dashboard-home"
+import { PickaxeMarketplace } from "@/features/miner/pickaxe-marketplace"
 
 export default function MinerPage() {
   return (
-    <>
-    <MinecraftAvatarSearch/>
-    <DashboardHome />
-    </>
+    <div className="space-y-6 max-w-4xl mx-auto w-full">   
+      <PickaxeMarketplace />
+    </div>
   )
 }

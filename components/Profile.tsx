@@ -19,7 +19,7 @@ export function Profile() {
 
   const handleSaveId = () => {
     if (minecraftIdInput.trim()) {
-      updateMinecraftId(minecraftIdInput.trim()) // 서버로 저장 요청
+      updateMinecraftId(minecraftIdInput.trim()) 
     }
   }
 
@@ -39,7 +39,7 @@ export function Profile() {
         <div className="flex-1">
           {isLoggedIn ? (
             <>
-              <h3 className="text-sm font-bold text-foreground">{user.name}님</h3>
+              <h3 className="text-sm font-bold text-foreground">{user?.name}님</h3>
               <p className="text-xs text-muted-foreground">오늘도 즐거운 채굴 되세요!</p>
             </>
           ) : (
@@ -79,18 +79,34 @@ export function Profile() {
             onChange={(e) => setMinecraftIdInput(e.target.value)}
             onKeyDown={handleKeyDown}
             placeholder="minecraft_id를 입력하세요"
-            className="h-8 text-xs"
+            className="h-9 px-3 rounded-lg text-sm"
             disabled={!isLoggedIn || isUpdating}
           />
-          <button 
-            onClick={handleSaveId} 
-            disabled={!isLoggedIn || isUpdating}
-            className="w-full text-[10px] py-1.5 bg-primary text-primary-foreground rounded hover:bg-primary/90 disabled:opacity-50"
+          <button
+            className="flex h-8 items-center justify-center gap-1.5 rounded-lg bg-primary px-3 text-xs font-semibold text-primary-foreground shadow-sm hover:bg-primary/90 transition-colors"
           >
-            {isUpdating ? "저장 중..." : "minecraft_id 입력하기"}
+            <Search className="h-3.5 w-3.5" />
+            {isUpdating ? "저장 중..." : "얼굴 불러오기"}
           </button>
         </div>
       </div>
+      {/* <div className="grid grid-cols-2 gap-2">
+        <div className="flex flex-col items-center justify-center p-3 border border-border/50 rounded-xl bg-background text-center">
+          <span className="text-[10px] text-muted-foreground mb-1">판매 중</span>
+          <div className="flex items-baseline gap-1">
+            <span className="text-sm font-bold text-primary">{user?.selling_count || 0}</span>
+            <span className="text-[10px] text-foreground">개</span>
+          </div>
+        </div>
+        
+        <div className="flex flex-col items-center justify-center p-3 border border-border/50 rounded-xl bg-background text-center">
+          <span className="text-[10px] text-muted-foreground mb-1">사는 중</span>
+          <div className="flex items-baseline gap-1">
+            <span className="text-sm font-bold text-destructive">{user?.buying_count || 0}</span>
+            <span className="text-[10px] text-foreground">개</span>
+          </div>
+        </div>
+      </div> */}
     </div>
   )
 }
