@@ -1,4 +1,5 @@
-import { DashboardHome } from "@/features/miner/dashboard";
+import { DashboardHome } from "@/features/views/dashboard-home";
+
 
 export default async function MarketPage(){
     return(

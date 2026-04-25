@@ -24,6 +24,7 @@ export function PickaxeCard({ listing, onMarkSold, showRemittance }: PickaxeCard
   } = listing
 
   const displayPrice = showRemittance ? Math.floor(price * 1.05) : price
+  const avatarUrl = seller?.avatar_url || `https://api.dicebear.com/7.x/avataaars/svg?seed=${seller?.username || 'default'}`
 
   const getTimeAgo = (date: Date) => {
     const now = new Date()
@@ -110,10 +111,10 @@ export function PickaxeCard({ listing, onMarkSold, showRemittance }: PickaxeCard
       <div className="flex flex-col items-end justify-center gap-2 shrink-0 pl-4 h-full min-h-[80px]">
         <div className="flex items-center gap-2">
           <div className="text-right">
-            <p className="text-[11px] font-medium leading-none mb-1">{seller.username}</p>
+            <p className="text-[11px] font-medium leading-none mb-1">{seller?.name}</p>
           </div>
           <div className="size-8 rounded-full bg-muted border border-border/50 overflow-hidden shrink-0">
-            <img src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${seller.username}`} alt="avatar" />
+            <img src={avatarUrl} alt="avatar" />
           </div>
         </div>
         <TooltipProvider>

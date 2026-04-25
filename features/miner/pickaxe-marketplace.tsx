@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useMemo } from "react"
+import { useState, useMemo, useEffect } from "react"
 import {Filter, SortAsc, SortDesc, Clock } from "lucide-react"
 import { Button } from "@/features/ui/button"
 import { Badge } from "@/features/ui/badge"
@@ -21,9 +21,10 @@ import {
 import { Label } from "@/features/ui/label"
 import { Slider } from "@/features/ui/slider"
 import { PickaxeCard } from "@/features/miner/pickaxe-card"
-import { ListingForm } from "@/features/features/listing-form"
+import { ListingForm } from "@/features/miner/listing-form"
 import type { PickaxeCategory, PickaxeListing, Enchantment } from "@/lib/types"
 import { ENCHANTMENT_OPTIONS } from "@/lib/types"
+import { getPickaxeListings } from "@/hooks/pickaxeService"
 
 // Mock data for demonstration
 const MOCK_LISTINGS: PickaxeListing[] = [
@@ -127,6 +128,7 @@ interface EnchantmentFilter {
 
 export function PickaxeMarketplace() {
   const [listings, setListings] = useState<PickaxeListing[]>(MOCK_LISTINGS)
+  const [isLoading, setIsLoading] = useState(true)
   
   const [hideSold, setHideSold] = useState(false)
   const [showRemittance, setShowRemittance] = useState(false)
@@ -137,7 +139,20 @@ export function PickaxeMarketplace() {
   const [priceRange, setPriceRange] = useState<[number, number]>([0, 50000000])
   const [enchantmentFilters, setEnchantmentFilters] = useState<EnchantmentFilter[]>([])
 
-  
+  const fetchListings = async () => {
+    setIsLoading(true)
+    try {
+      const data = await getPickaxeListings()
+      setListings(data as PickaxeListing[])
+    } catch (error) {
+      console.error("데이터 로드 실패:", error)
+    } finally {
+      setIsLoading(false)
+    }
+  }
+  useEffect(() => {
+    fetchListings()
+  }, [])
   const handleMarkSold = (id: string) => {
     setListings(prev => prev.map(l => l.id === id ? { ...l, isSold: true } : l))
   }
@@ -219,12 +234,12 @@ export function PickaxeMarketplace() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-xl font-bold">곡괭이 마켓</h2>
+          <h2 className="text-xl font-bold">곡괭이 거래소</h2>
           <p className="text-sm text-muted-foreground">
-            현재 {filteredAndSortedListings.length}개 매물이 있어요
+            {isLoading ? "불러오는 중..." : `현재 ${filteredAndSortedListings.length}개 매물이 있어요`}
           </p>
         </div>
-        <ListingForm onSubmit={handleAddListing} />
+        <ListingForm onSubmit={fetchListings} />
       </div>
 
       {/* Filters Bar */}
@@ -385,7 +400,9 @@ export function PickaxeMarketplace() {
 
       {/* Listings Grid */}
       <div className="flex flex-col gap-3"> 
-        {filteredAndSortedListings.map(listing => (
+        {isLoading ? (
+          <div className="text-center py-12 animate-pulse text-muted-foreground">매물을 불러오는 중...</div>
+        ) : filteredAndSortedListings.map(listing => (
           <PickaxeCard
             key={listing.id}
             listing={listing}

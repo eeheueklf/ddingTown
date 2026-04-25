@@ -1,11 +1,10 @@
-import { CalculatorsView } from "@/features/views/calculators-view";
+import { CalculatorsView } from "@/features/miner/calculator/calculators-view";
 
 export default async function CalculatorPage(){
     
     return(
-        
-            <div className="space-y-6 max-w-4xl mx-auto w-full">   
-              <CalculatorsView />
-            </div>
+        <div className="space-y-6 max-w-4xl mx-auto w-full">   
+            <CalculatorsView />
+        </div>
     )
 }

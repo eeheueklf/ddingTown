@@ -26,9 +26,8 @@ export interface PickaxeListing {
   enchantments: Enchantment[]
   lamps: LampOption[]
   seller: {
-    username: string
-    discord: string
-    ign: string
+    name: string
+    avatar_url?: string;
   }
   imageUrl?: string
   createdAt: Date
@@ -36,7 +35,6 @@ export interface PickaxeListing {
   canHaggle: boolean
   sellerMessage?: string
 }
-
 export interface CraftingInput {
   enchantBookPrice: number
   successRate: number

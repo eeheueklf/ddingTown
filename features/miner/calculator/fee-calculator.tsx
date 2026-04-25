@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/features/ui/card"
 import { Input } from "@/features/ui/input"
 import { Label } from "@/features/ui/label"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/features/ui/tabs"
+import { CoinAmount } from "@/components/CoinAmount"
 
 const FEE_RATE = 0.05 // 5% transfer fee
 
@@ -24,11 +25,6 @@ export function FeeCalculator() {
   const requiredListingPrice = targetProfitNum / (1 - FEE_RATE)
   const inverseFee = requiredListingPrice * FEE_RATE
 
-  const formatNumber = (num: number) => {
-    if (num >= 1000000) return `${(num / 1000000).toFixed(2)}M`
-    if (num >= 1000) return `${(num / 1000).toFixed(1)}K`
-    return num.toFixed(0)
-  }
 
   return (
     <Card className="border-border/50 bg-card/80 backdrop-blur">
@@ -65,15 +61,15 @@ export function FeeCalculator() {
               <div className="space-y-2 rounded-lg bg-secondary/30 p-3">
                 <div className="flex items-center justify-between text-xs">
                   <span className="text-muted-foreground">수수료 (5%)</span>
-                  <span className="text-destructive font-medium">-{formatNumber(fee)}</span>
+                  <span className="text-destructive font-medium">-<CoinAmount amount={(fee)}/></span>
                 </div>
                 <div className="flex items-center justify-between text-xs">
                   <span className="text-muted-foreground">실수익</span>
-                  <span className="text-primary font-semibold">{formatNumber(netProfit)}</span>
+                  <span className="text-primary font-semibold"><CoinAmount amount={(netProfit)}/></span>
                 </div>
                 <div className="flex items-center justify-between text-xs border-t border-border/50 pt-2">
                   <span className="text-muted-foreground">구매자 지불액</span>
-                  <span className="font-medium">{formatNumber(buyerPays)}</span>
+                  <span className="font-medium"><CoinAmount amount={(buyerPays)}/></span>
                 </div>
               </div>
             )}
@@ -101,15 +97,15 @@ export function FeeCalculator() {
                     <RefreshCw className="h-3 w-3" />
                     필요한 판매가
                   </span>
-                  <span className="text-accent font-semibold">{formatNumber(requiredListingPrice)}</span>
+                  <span className="text-accent font-semibold"><CoinAmount amount={(requiredListingPrice)}/></span>
                 </div>
                 <div className="flex items-center justify-between text-xs">
                   <span className="text-muted-foreground">차감 수수료</span>
-                  <span className="text-destructive">-{formatNumber(inverseFee)}</span>
+                  <span className="text-destructive">-<CoinAmount amount={(inverseFee)}/></span>
                 </div>
                 <div className="flex items-center justify-between text-xs border-t border-border/50 pt-2">
                   <span className="text-muted-foreground">내가 받는 금액</span>
-                  <span className="text-primary font-medium">{formatNumber(targetProfitNum)}</span>
+                  <span className="text-primary font-medium"><CoinAmount amount={(targetProfitNum)}/></span>
                 </div>
               </div>
             )}
