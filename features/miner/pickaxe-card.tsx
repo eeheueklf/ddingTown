@@ -3,14 +3,31 @@
 import { Badge } from "@/features/ui/badge"
 import { cn } from "@/lib/utils"
 import type { PickaxeListing } from "@/lib/types"
+import { MessageCircle, Clock } from "lucide-react"
 
 interface PickaxeCardProps {
   listing: PickaxeListing
   onMarkSold?: (id: string) => void
+  showRemittance?: boolean
 }
 
-export function PickaxeCard({ listing, onMarkSold }: PickaxeCardProps) {
-  const { name, price, enchantments, category, seller, isSold } = listing
+export function PickaxeCard({ listing, onMarkSold, showRemittance }: PickaxeCardProps) {
+  const { name, price, enchantments, category, seller, isSold, createdAt, canHaggle, sellerMessage } = listing
+
+  const displayPrice = showRemittance ? Math.floor(price * 1.05) : price
+
+  const getTimeAgo = (date: Date) => {
+    const now = new Date()
+    const diffInMs = now.getTime() - new Date(date).getTime()
+    const diffInMinutes = Math.floor(diffInMs / (1000 * 60))
+    const diffInHours = Math.floor(diffInMinutes / 60)
+    const diffInDays = Math.floor(diffInHours / 24)
+
+    if (diffInMinutes < 1) return '방금 전'
+    if (diffInMinutes < 60) return `${diffInMinutes}분 전`
+    if (diffInHours < 24) return `${diffInHours}시간 전`
+    return `${diffInDays}일 전`
+  }
 
   const getIconPath = (cat: string) => {
     if (cat === 'sage') return '/세1.png'
@@ -24,6 +41,7 @@ export function PickaxeCard({ listing, onMarkSold }: PickaxeCardProps) {
       "relative flex items-center gap-4 p-4 border border-border/50 rounded-xl bg-secondary/10 hover:bg-secondary/20 transition-all",
       isSold && "opacity-60 grayscale"
     )}>
+      {/* 왼쪽: 곡괭이 사진 */}
       <div className="relative size-20 shrink-0 bg-background/50 rounded-lg border border-border/50 flex items-center justify-center overflow-hidden">
         <img 
           src={getIconPath(category)} 
@@ -37,8 +55,10 @@ export function PickaxeCard({ listing, onMarkSold }: PickaxeCardProps) {
         )}
       </div>
 
+      {/* 중앙: 정보 섹션 */}
       <div className="flex-1 flex flex-col gap-1.5 min-w-0">
-        <div className="flex flex-wrap gap-1">
+        <div className="flex flex-wrap items-center gap-1">
+          {/* 인챈트 배지 */}
           {enchantments.map((ench) => (
             <Badge 
               key={ench.name} 
@@ -48,36 +68,55 @@ export function PickaxeCard({ listing, onMarkSold }: PickaxeCardProps) {
               {ench.name.slice(0, 2)} {ench.level}
             </Badge>
           ))}
+          {/* 2. 흥정 가능 배지 추가 */}
+          {canHaggle && (
+            <Badge className="px-1.5 py-0 text-[10px] bg-green-500/10 text-green-500 border-green-500/20">
+              흥정가능
+            </Badge>
+          )}
         </div>
         
-        <h3 className="font-bold text-sm truncate">{name}</h3>
+        <div className="flex items-center gap-2">
+          <h3 className="font-bold text-sm truncate">{name}</h3>
+          <span className="text-[10px] text-muted-foreground flex items-center gap-1">
+            <Clock className="w-2.5 h-2.5" />
+            {getTimeAgo(createdAt)}
+          </span>
+        </div>
         
         <div className="flex items-center gap-1">
           <img className="w-3 h-3" src='/coin.png' alt="coin" />
-          <span className="text-sm font-black text-amber-500">{price}</span>
+            <span className={cn(
+              "text-sm font-black transition-colors",
+              showRemittance ? "text-orange-500" : "text-amber-500"
+            )}>
+              {displayPrice.toLocaleString()}
+              </span>
         </div>
+
+
       </div>
 
-      <div className="flex flex-col items-end gap-3 shrink-0 pl-4 border-l border-border/50">
+      {/* 오른쪽: 판매자 정보 */}
+      <div className="flex flex-col items-end justify-center gap-2 shrink-0 pl-4 border-l border-border/50 h-full min-h-[80px]">
         <div className="flex items-center gap-2">
           <div className="text-right">
             <p className="text-[11px] font-medium leading-none mb-1">{seller.username}</p>
-            <p className="text-[9px] text-muted-foreground leading-none">{seller.discord || "Discord 미연결"}</p>
           </div>
           <div className="size-8 rounded-full bg-muted border border-border/50 overflow-hidden shrink-0">
             <img src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${seller.username}`} alt="avatar" />
           </div>
         </div>
-
-        {/* <Button 
-          size="sm" 
-          className="h-8 px-3 text-[11px] gap-1.5 bg-[#5865F2] hover:bg-[#4752C4] text-white w-full"
-          disabled={isSold}
-          onClick={() => window.open(`https://discord.com/users/${seller.discord}`, '_blank')}
-        >
-          <MessageSquare className="size-3" />
-          DM 보내기
-        </Button> */}
+            {/* 4. 판매자 메시지 (dd 귓 주세요 등) */}
+        {/* {sellerMessage && ( */}
+          <div className="flex items-center gap-1.5 mt-0.5">
+            <MessageCircle className="w-3 h-3 text-muted-foreground" />
+            <span className="text-[11px] text-muted-foreground truncate italic">
+              {/* "{sellerMessage}" */}
+              " rnltwntpdy "
+            </span>
+          </div>
+        {/* )} */}
       </div>
     </div>
   )

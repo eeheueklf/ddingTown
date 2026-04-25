@@ -6,6 +6,7 @@ import { Input } from "@/features/ui/input"
 import { Button } from "@/features/ui/button"
 import { Badge } from "@/features/ui/badge"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/features/ui/tabs"
+import { EyeOff, Percent } from "lucide-react" 
 import {
   Select,
   SelectContent,
@@ -118,12 +119,17 @@ interface EnchantmentFilter {
 
 export function PickaxeMarketplace() {
   const [listings, setListings] = useState<PickaxeListing[]>(MOCK_LISTINGS)
+  
+  const [hideSold, setHideSold] = useState(false)
+  const [showRemittance, setShowRemittance] = useState(false)
+
   const [category, setCategory] = useState<PickaxeCategory | 'all'>('all')
   const [searchQuery, setSearchQuery] = useState('')
   const [sortBy, setSortBy] = useState<SortOption>('newest')
   const [priceRange, setPriceRange] = useState<[number, number]>([0, 50000000])
   const [enchantmentFilters, setEnchantmentFilters] = useState<EnchantmentFilter[]>([])
 
+  
   const handleMarkSold = (id: string) => {
     setListings(prev => prev.map(l => l.id === id ? { ...l, isSold: true } : l))
   }
@@ -154,6 +160,7 @@ export function PickaxeMarketplace() {
   const filteredAndSortedListings = useMemo(() => {
     let result = listings.filter(listing => {
       // Category filter
+      if (hideSold && listing.isSold) return false
       if (category !== 'all' && listing.category !== category) return false
       
       // Search filter
@@ -196,13 +203,8 @@ export function PickaxeMarketplace() {
     })
 
     return result
-  }, [listings, category, searchQuery, sortBy, priceRange, enchantmentFilters])
+  }, [listings, category, searchQuery, sortBy, priceRange, enchantmentFilters, hideSold])
 
-  const formatPrice = (price: number) => {
-    if (price >= 1000000) return `${(price / 1000000).toFixed(0)}M`
-    if (price >= 1000) return `${(price / 1000).toFixed(0)}K`
-    return price.toString()
-  }
 
   return (
     <div className="space-y-4">
@@ -218,7 +220,26 @@ export function PickaxeMarketplace() {
       </div>
 
       {/* Filters Bar */}
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <Button
+          variant={hideSold ? "default" : "outline"}
+          size="sm"
+          className="h-9 gap-2"
+          onClick={() => setHideSold(!hideSold)}
+        >
+          <EyeOff className="h-4 w-4" />
+          <span className="hidden sm:inline">판매완료 숨기기</span>
+        </Button>
+        <Button
+          variant={showRemittance ? "default" : "outline"}
+          size="sm"
+          className="h-9 gap-2"
+          onClick={() => setShowRemittance(!showRemittance)}
+        >
+          <Percent className="h-4 w-4" />
+          <span className="hidden sm:inline">수수료 포함</span>
+        </Button>
+
         <div className="relative flex-1 min-w-[200px] max-w-[300px]">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
@@ -287,8 +308,8 @@ export function PickaxeMarketplace() {
                     className="mb-2"
                   />
                   <div className="flex justify-between text-xs text-muted-foreground">
-                    <span>{formatPrice(priceRange[0])}</span>
-                    <span>{formatPrice(priceRange[1])}</span>
+                    <span>{priceRange[0]}</span>
+                    <span>{priceRange[1]}</span>
                   </div>
                 </div>
               </div>
@@ -361,6 +382,7 @@ export function PickaxeMarketplace() {
             key={listing.id}
             listing={listing}
             onMarkSold={handleMarkSold}
+            showRemittance={showRemittance}
           />
         ))}
       </div>
