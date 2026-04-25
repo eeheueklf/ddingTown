@@ -116,7 +116,7 @@ export default function PickaxeCard({ item, onMarkSold, showRemittance }: Pickax
         <TooltipProvider>
           <Tooltip delayDuration={300}>
             <TooltipTrigger asChild>
-              <div className="flex items-center gap-1.5 mt-0.5 max-w-[100px] cursor-help"> 
+              <div className="flex items-center gap-1.5 mt-0.5 max-w-[150px] cursor-help"> 
                 <MessageCircle className="w-3 h-3 text-muted-foreground shrink-0" />
                 <span className="text-[11px] text-muted-foreground truncate italic">{seller_message}</span>
               </div>
