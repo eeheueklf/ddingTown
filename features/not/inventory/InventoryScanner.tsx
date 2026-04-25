@@ -39,7 +39,7 @@ export function InventoryScanner() {
       </div>
 
       {/* 결과 확인 영역 (이곳에 추출된 숫자가 보입니다) */}
-      <div className="min-h-[120px] bg-secondary/10 rounded-2xl p-4">
+      <div className="min-h-[120px] bg-secondary/20 rounded-2xl p-4">
         {isPending && (
           <div className="flex flex-col items-center justify-center h-full gap-2 py-6">
             <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary" />

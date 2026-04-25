@@ -16,7 +16,7 @@ interface PickaxeCardProps {
   showRemittance?: boolean
 }
 
-export default function PickageCard({ item, onMarkSold, showRemittance }: PickaxeCardProps) {
+export default function PickaxeCard({ item, onMarkSold, showRemittance }: PickaxeCardProps) {
   const { 
     category, enhancement_level, is_netherite, price, enchantments, lamps, 
     is_sold, created_at, can_haggle, seller, seller_message
@@ -50,7 +50,7 @@ export default function PickageCard({ item, onMarkSold, showRemittance }: Pickax
 
   return (
     <div className={cn(
-      "relative flex items-center gap-4 p-4 border border-border/50 rounded-xl bg-secondary/10 hover:bg-secondary/20 transition-all",
+      "relative flex items-center gap-4 p-4 border border-border/50 rounded-xl bg-secondary/20 hover:bg-secondary/20 transition-all",
       is_sold && "opacity-60 grayscale"
     )}>
       <div className="relative size-20 shrink-0 bg-background/50 rounded-lg border border-border/50 flex items-center justify-center overflow-hidden">

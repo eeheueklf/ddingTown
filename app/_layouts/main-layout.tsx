@@ -3,9 +3,9 @@
 
 import { useState } from "react"
 import { cn } from "@/lib/utils"
-import { PrimarySidebar } from "./sidebar/primary-sidebar"
-import { SecondarySidebar } from "./sidebar/secondary-sidebar"
-import { HeaderNavigation } from "@/components/header/header-navigation"
+import { PrimarySidebar } from "../../widgets/sidebar/primary-sidebar"
+import { SecondarySidebar } from "../../widgets/sidebar/secondary-sidebar"
+import { HeaderNavigation } from "@/widgets/header/header-navigation"
 
 export function MainLayout({ children }: { children: React.ReactNode }) {
   const [activeJob, setActiveJob] = useState<any>('home')

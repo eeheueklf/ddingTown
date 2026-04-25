@@ -14,8 +14,8 @@ import {
   DropdownMenuTrigger,
 } from "@/features/not/ui/dropdown-menu"
 import { cn } from "@/lib/utils"
-import LoginButton from "./header/login-button"
-import { useUser } from "@/features/useUser"
+import LoginButton from "@/widgets/header/login-button"
+import { useUser } from "@/features/auth/hooks/useUser"
 
 
 export function AuthStatus({
@@ -34,7 +34,7 @@ export function AuthStatus({
     if (!user) return null
     return user.avatar_url?.startsWith('http') 
       ? user.avatar_url 
-      : `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=96`
+      : `/discord.png`
   }, [user])
 
   const clientIdAlways = process.env.NEXT_PUBLIC_DISCORD_CLIENT_ID

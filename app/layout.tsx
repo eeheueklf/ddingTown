@@ -4,7 +4,7 @@ import { ThemeProvider } from '@/features/theme-provider'
 import { Toaster } from '@/features/not/ui/sonner'
 
 import './globals.css'
-import { MainLayout } from '@/components/main-layout'
+import { MainLayout } from '@/app/_layouts/main-layout'
 import QueryProvider from '@/features/query-provider'
 
 const _geist = Geist({ subsets: ["latin"] });

@@ -1,5 +1,4 @@
-import { MinecraftAvatarSearch } from "@/components/minecraft-avatar-search"
-import PickaxeMarketplace from "@/features/miner/pickage-marketplace"
+import PickaxeMarketplace from "@/features/miner/pickaxe-marketplace"
 import { Card, CardContent, CardHeader, CardTitle } from "@/features/not/ui/card" // 프로젝트의 카드 컴포넌트 경로
 import { Calculator, ExternalLink, Info } from "lucide-react"
 import Link from "next/link"
@@ -17,7 +16,7 @@ export default function MinerPage() {
       {/* 3. 사이드 영역: 바로가기 카드들 */}
       <aside className="space-y-4 order-1 lg:order-2">
         {/* 직접제작 계산기 바로가기 카드 */}
-        <Card className="border-border/50 bg-secondary/10 shadow-none overflow-hidden">
+        <Card className="border-border/50 bg-secondary/20 shadow-none overflow-hidden">
           <CardHeader className="pb-3">
             <CardTitle className="text-sm font-bold flex items-center gap-2">
               <Calculator className="w-4 h-4 text-primary" />
@@ -43,7 +42,9 @@ export default function MinerPage() {
               </div>
             </div>
           </CardContent>
+          
         </Card>
+        
 
         {/* 광고나 공지사항 등 추가 카드 배치 가능 */}
         <div className="p-4 rounded-xl border border-dashed border-border/50 text-center">

@@ -50,7 +50,6 @@ export const getPickaxeListings = async () => {
     .eq('is_sold', false) // 팔리지 않은 매물만
     .order('created_at', { ascending: false }); // 최신순 정렬
 
-    console.log(data)
   if (error) {
     console.error('Error fetching listings:', error);
     return [];

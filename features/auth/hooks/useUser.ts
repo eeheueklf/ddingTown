@@ -8,20 +8,27 @@ const supabase = createBrowserClient(
 )
 export function useUser() {
   const queryClient = useQueryClient()
-
-
   const query = useQuery<User | null>({
     queryKey: ['authUser'],
     queryFn: async () => {
       const { data: { user: authUser } } = await supabase.auth.getUser()
       if (!authUser) return null
 
-      const { data: profile } = await supabase
+      const { custom_claims, avatar_url } = authUser.user_metadata
+      const { data: profile, error } = await supabase
         .from('profiles')
+        .upsert({
+          id: authUser.id,
+          name: custom_claims.global_name,
+          avatar_url: avatar_url,
+        })
         .select('*')
-        .eq('id', authUser.id)
         .single()
 
+        if (error) {
+          console.error("프로필 동기화 실패:", error)
+          return null
+        }
       return profile as User
     },
     staleTime: 1000 * 60 * 5,

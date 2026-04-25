@@ -7,7 +7,6 @@ export async function GET(request: Request) {
   const requestUrl = new URL(request.url) // 전체 URL 객체 생성
   const code = requestUrl.searchParams.get('code')
   const next = requestUrl.searchParams.get('next') ?? '/'
-console.log(process.env.NEXT_PUBLIC_SUPABASE_URL)
   if (code) {
     const cookieStore = await cookies()
     const supabase = createServerClient(

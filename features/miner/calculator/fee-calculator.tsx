@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/features/not/ui/card
 import { Input } from "@/features/not/ui/input"
 import { Label } from "@/features/not/ui/label"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/features/not/ui/tabs"
-import { CoinAmount } from "@/components/coin-amount"
+import { CoinAmount } from "@/shared/ui/coin-amount"
 
 const FEE_RATE = 0.05 // 5% transfer fee
 

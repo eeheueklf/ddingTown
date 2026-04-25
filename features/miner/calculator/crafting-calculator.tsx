@@ -5,7 +5,7 @@ import { Sparkles, TrendingUp, TrendingDown, AlertCircle, Plus, Trash2, Clover, 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/features/not/ui/card"
 import { Input } from "@/features/not/ui/input"
 import { Label } from "@/features/not/ui/label"
-import { CoinAmount } from "@/components/coin-amount"
+import { CoinAmount } from "@/shared/ui/coin-amount"
 import { formatKoreanUnit } from "@/lib/FormatKoreanUnit"
 
 interface EnchantBook {

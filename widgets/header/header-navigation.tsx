@@ -5,7 +5,7 @@ import { Search } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 import { Input } from "@/features/not/ui/input"
-import { AuthStatus } from "../auth-status"
+import { AuthStatus } from "@/features/auth/components/auth-status"
 
 export function HeaderNavigation({
   className,
