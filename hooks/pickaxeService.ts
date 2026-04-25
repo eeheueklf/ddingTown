@@ -11,10 +11,7 @@ export const getPickaxeListings = async () => {
     .select(`
       *,
       enchantments:pickaxe_enchantments(name, level),
-      seller:profiles!pickaxe_listings_seller_id_fkey (
-        name,
-        avatar_url
-      )
+      seller:profiles(name, avatar_url) -- 외래키를 통한 자동 조인
     `)
     .eq('is_sold', false)
     .order('created_at', { ascending: false });
