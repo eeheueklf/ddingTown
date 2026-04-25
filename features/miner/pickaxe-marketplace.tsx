@@ -1,11 +1,10 @@
 "use client"
 
 import { useState, useMemo } from "react"
-import { Search, Filter, SortAsc, SortDesc, Clock } from "lucide-react"
-import { Input } from "@/features/ui/input"
+import {Filter, SortAsc, SortDesc, Clock } from "lucide-react"
 import { Button } from "@/features/ui/button"
 import { Badge } from "@/features/ui/badge"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/features/ui/tabs"
+import { Tabs, TabsList, TabsTrigger } from "@/features/ui/tabs"
 import { EyeOff, Percent } from "lucide-react" 
 import {
   Select,
@@ -19,7 +18,6 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/features/ui/popover"
-import { Checkbox } from "@/features/ui/checkbox"
 import { Label } from "@/features/ui/label"
 import { Slider } from "@/features/ui/slider"
 import { PickaxeCard } from "@/features/miner/pickaxe-card"
@@ -43,6 +41,8 @@ const MOCK_LISTINGS: PickaxeListing[] = [
     seller: { username: 'MinerKing', discord: 'MinerKing#1234', ign: 'MinerKing' },
     createdAt: new Date(Date.now() - 3600000),
     isSold: false,
+    canHaggle: true, // 🔴 추가
+    sellerMessage: "매너 거래시 소정의 절충 가능합니다" // 🔴 추가
   },
   {
     id: '2',
@@ -62,6 +62,8 @@ const MOCK_LISTINGS: PickaxeListing[] = [
     seller: { username: 'DiamondHands', discord: 'DiamondHands#5678', ign: 'xDiamondx' },
     createdAt: new Date(Date.now() - 7200000),
     isSold: false,
+    canHaggle: true, // 🔴 추가
+    sellerMessage: "매너 거래시 소정의 절충 가능합니다" // 🔴 추가
   },
   {
     id: '3',
@@ -76,6 +78,8 @@ const MOCK_LISTINGS: PickaxeListing[] = [
     seller: { username: 'NewPlayer123', discord: '', ign: 'NewPlayer123' },
     createdAt: new Date(Date.now() - 86400000),
     isSold: true,
+    canHaggle: true, // 🔴 추가
+    sellerMessage: "매너 거래시 소정의 절충 가능합니다" // 🔴 추가
   },
   {
     id: '4',
@@ -94,6 +98,8 @@ const MOCK_LISTINGS: PickaxeListing[] = [
     seller: { username: 'ProMiner', discord: 'ProMiner#9999', ign: 'ProMiner' },
     createdAt: new Date(Date.now() - 1800000),
     isSold: false,
+    canHaggle: true, // 🔴 추가
+    sellerMessage: "매너 거래시 소정의 절충 가능합니다" // 🔴 추가
   },
   {
     id: '5',
@@ -107,6 +113,8 @@ const MOCK_LISTINGS: PickaxeListing[] = [
     seller: { username: 'GoldFarmer', discord: 'GoldFarmer#4321', ign: 'GoldFarmer' },
     createdAt: new Date(Date.now() - 10800000),
     isSold: false,
+    canHaggle: true, // 🔴 추가
+    sellerMessage: "매너 거래시 소정의 절충 가능합니다" // 🔴 추가
   },
 ]
 
@@ -240,7 +248,7 @@ export function PickaxeMarketplace() {
           <span className="hidden sm:inline">수수료 포함</span>
         </Button>
 
-        <div className="relative flex-1 min-w-[200px] max-w-[300px]">
+        {/* <div className="relative flex-1 min-w-[200px] max-w-[300px]">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
             placeholder="곡괭이/판매자 검색"
@@ -248,7 +256,7 @@ export function PickaxeMarketplace() {
             onChange={(e) => setSearchQuery(e.target.value)}
             className="pl-9 bg-secondary/50"
           />
-        </div>
+        </div> */}
 
         <Tabs value={category} onValueChange={(v) => setCategory(v as PickaxeCategory | 'all')}>
           <TabsList className="h-9">

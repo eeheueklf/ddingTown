@@ -33,6 +33,8 @@ export interface PickaxeListing {
   imageUrl?: string
   createdAt: Date
   isSold: boolean
+  canHaggle: boolean
+  sellerMessage?: string
 }
 
 export interface CraftingInput {

@@ -4,6 +4,12 @@ import { Badge } from "@/features/ui/badge"
 import { cn } from "@/lib/utils"
 import type { PickaxeListing } from "@/lib/types"
 import { MessageCircle, Clock } from "lucide-react"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/features/ui/tooltip"
 
 interface PickaxeCardProps {
   listing: PickaxeListing
@@ -12,7 +18,10 @@ interface PickaxeCardProps {
 }
 
 export function PickaxeCard({ listing, onMarkSold, showRemittance }: PickaxeCardProps) {
-  const { name, price, enchantments, category, seller, isSold, createdAt, canHaggle, sellerMessage } = listing
+    const { 
+    name, price, enchantments, category, seller, 
+    isSold, createdAt, canHaggle, sellerMessage
+  } = listing
 
   const displayPrice = showRemittance ? Math.floor(price * 1.05) : price
 
@@ -98,7 +107,7 @@ export function PickaxeCard({ listing, onMarkSold, showRemittance }: PickaxeCard
       </div>
 
       {/* 오른쪽: 판매자 정보 */}
-      <div className="flex flex-col items-end justify-center gap-2 shrink-0 pl-4 border-l border-border/50 h-full min-h-[80px]">
+      <div className="flex flex-col items-end justify-center gap-2 shrink-0 pl-4 h-full min-h-[80px]">
         <div className="flex items-center gap-2">
           <div className="text-right">
             <p className="text-[11px] font-medium leading-none mb-1">{seller.username}</p>
@@ -107,16 +116,21 @@ export function PickaxeCard({ listing, onMarkSold, showRemittance }: PickaxeCard
             <img src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${seller.username}`} alt="avatar" />
           </div>
         </div>
-            {/* 4. 판매자 메시지 (dd 귓 주세요 등) */}
-        {/* {sellerMessage && ( */}
-          <div className="flex items-center gap-1.5 mt-0.5">
-            <MessageCircle className="w-3 h-3 text-muted-foreground" />
-            <span className="text-[11px] text-muted-foreground truncate italic">
-              {/* "{sellerMessage}" */}
-              " rnltwntpdy "
-            </span>
-          </div>
-        {/* )} */}
+        <TooltipProvider>
+          <Tooltip delayDuration={300}>
+            <TooltipTrigger asChild>
+              <div className="flex items-center gap-1.5 mt-0.5 max-w-[100px] sm:max-w-[100px] cursor-help"> 
+                <MessageCircle className="w-3 h-3 text-muted-foreground shrink-0" />
+                <span className="text-[11px] text-muted-foreground truncate italic">
+                  {sellerMessage && (sellerMessage)}
+                </span>
+              </div>
+            </TooltipTrigger>
+            <TooltipContent side="top" className="max-w-[200px] break-all">
+              <p className="text-xs">{sellerMessage && (sellerMessage)}</p>
+            </TooltipContent>
+          </Tooltip>
+      </TooltipProvider>
       </div>
     </div>
   )
