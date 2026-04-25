@@ -45,7 +45,7 @@ export interface PickaxeListing {
   is_sold: boolean;
   can_haggle: boolean;
   seller_message?: string;
-  created_at: string;
+  created_at: Timestamp;
 
   enchantments: PickaxeEnchantment[];
   lamps: PickaxeLamp[];

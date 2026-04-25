@@ -16,7 +16,7 @@ interface PickaxeCardProps {
   showRemittance?: boolean
 }
 
-export default function PickageCard({ item,onMarkSold, showRemittance }: PickaxeCardProps) {
+export default function PickageCard({ item, onMarkSold, showRemittance }: PickaxeCardProps) {
   const { 
     category, enhancement_level, is_netherite, price, enchantments, lamps, 
     is_sold, created_at, can_haggle, seller, seller_message
@@ -82,26 +82,25 @@ export default function PickageCard({ item,onMarkSold, showRemittance }: Pickaxe
           <h3 className="font-bold text-sm truncate">{name}</h3>
           <span className="text-[10px] text-muted-foreground flex items-center gap-1">
             <Clock className="w-2.5 h-2.5" />
-            {/* {getTimeAgo(created_at)} */}
+            {getTimeAgo(created_at)}
           </span>
         </div>
 
         {/* 3. 램프 옵션 표시 섹션 추가 */}
-        <div className="space-y-1 border-t pt-2">
-          {item.lamps?.map((lamp) => (
-              <p key={lamp.id} className="text-xs text-green-600 font-medium">
-                  ✨ {lamp.metadata?.description_template 
-                      ? lamp.metadata.description_template.replace('{prob}', lamp.probability.toString())
-                      : "효과 정보를 불러올 수 없습니다."}
-              </p>
-              ))}
-        </div>
-        
         <div className="flex items-center gap-1">
           <img className="w-3 h-3" src='/coin.png' alt="coin" />
           <span className={cn("text-sm font-black transition-colors", showRemittance ? "text-orange-500" : "text-amber-500")}>
             {displayPrice.toLocaleString()}
           </span>
+        </div>
+        <div>
+          {item.lamps?.map((lamp) => (
+              <p key={lamp.id} className="text-xs text-gray-600 font-medium">
+                  ✨ {lamp.metadata?.description_template 
+                      ? lamp.metadata.description_template.replace('{prob}', lamp.probability.toString())
+                      : "효과 정보를 불러올 수 없습니다."}
+              </p>
+              ))}
         </div>
       </div>
 
