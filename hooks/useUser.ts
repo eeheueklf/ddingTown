@@ -1,6 +1,7 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query"
+import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query"
 import { createBrowserClient } from "@supabase/ssr"
 import { toast } from "sonner"
+import { User } from "@/types/user"
 
 export function useUser() {
   const queryClient = useQueryClient()
@@ -9,7 +10,7 @@ export function useUser() {
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
   )
 
-  const query = useQuery({
+  const query = useQuery<User | null>({
     queryKey: ['authUser'],
     queryFn: async () => {
       const { data: { user: authUser } } = await supabase.auth.getUser()
@@ -21,9 +22,31 @@ export function useUser() {
         .eq('id', authUser.id)
         .single()
 
-      return profile
+      return profile as User
     },
     staleTime: 1000 * 60 * 5,
+  })
+
+  const updateMinecraftId = useMutation({
+    mutationFn: async (minecraftId: string) => {
+      const { data: { user: authUser } } = await supabase.auth.getUser()
+      if (!authUser) throw new Error("로그인이 필요합니다.")
+
+      const { error } = await supabase
+        .from('profiles')
+        .update({ minecraft_id: minecraftId }) // DB에 minecraft_id 컬럼이 있다고 가정합니다.
+        .eq('id', authUser.id)
+
+      if (error) throw error
+    },
+    onSuccess: () => {
+      // 성공 시 유저 데이터를 다시 불러와서 UI를 갱신합니다.
+      queryClient.invalidateQueries({ queryKey: ['authUser'] })
+      toast.success("마인크래프트 ID가 저장되었습니다!")
+    },
+    onError: (error) => {
+      toast.error("저장 실패: " + error.message)
+    }
   })
 
   const logout = async () => {
@@ -45,6 +68,9 @@ export function useUser() {
   return{
     ...query,
     user: query.data,
+    isLoggedIn: !!query.data,
+    updateMinecraftId: updateMinecraftId.mutate,
+    isUpdating: updateMinecraftId.isPending,
     logout
   }
 }

@@ -5,15 +5,11 @@ import { Card } from "@/components/Card"
 import { MinecraftAvatarSearch } from "@/components/minecraft-avatar-search"
 import { Profile } from "@/components/Profile"
 import { DashboardHome } from "@/features/views/dashboard-home"
+import { InventoryScanner } from "@/features/inventory/InventoryScanner"
 
-export default function TingTycoonHub() {
+export default function Home() {
   return (
       <>
-        {/* <MinecraftAvatarSearch/> */}
-        {/* <DashboardHome /> */}
-        {/* <Card>
-          멧냥입니다.
-        </Card> */}
         <Profile/>
       </>
   )
