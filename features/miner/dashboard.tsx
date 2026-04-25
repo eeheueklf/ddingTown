@@ -14,20 +14,20 @@ import {
   Wallet,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
-import { Badge } from "@/features/ui/badge"
-import { Button } from "@/features/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/features/ui/card"
+import { Badge } from "@/features/not/ui/badge"
+import { Button } from "@/features/not/ui/button"
+import { Card, CardContent, CardHeader, CardTitle } from "@/features/not/ui/card"
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
-} from "@/features/ui/dialog"
-import { Input } from "@/features/ui/input"
-import { Progress } from "@/features/ui/progress"
-import { ScrollArea } from "@/features/ui/scroll-area"
-import { Separator } from "@/features/ui/separator"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/features/ui/tabs"
+} from "@/features/not/ui/dialog"
+import { Input } from "@/features/not/ui/input"
+import { Progress } from "@/features/not/ui/progress"
+import { ScrollArea } from "@/features/not/ui/scroll-area"
+import { Separator } from "@/features/not/ui/separator"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/features/not/ui/tabs"
 
 type Trend = {
   id: "iron" | "gold" | "diamond"

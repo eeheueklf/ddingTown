@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { Tabs, TabsContent } from "@/features/ui/tabs"
+import { Tabs, TabsContent } from "@/features/not/ui/tabs"
 import { FeeCalculator } from "./fee-calculator"
 import { CraftingCalculator } from "./crafting-calculator"
 import { LampValueCalculator } from "./lamp-value-calculator"

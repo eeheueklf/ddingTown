@@ -1,9 +1,15 @@
 // Shared Types for DdingTown Hub
-import { User } from "@/types/user"
 
 export type GameTab = 'miner' | 'ocean' | 'hunter' | 'farmer' | 'rpg'
 
 export type PickaxeCategory = 'vanilla' | 'sage';
+
+export interface Enchantment {
+  metadataId?: number;
+  name: string;
+  level: number;
+  maxLevel: number;
+}
 
 export interface EnchantMetadata {
   id: number;
@@ -45,7 +51,7 @@ export interface PickaxeListing {
   is_sold: boolean;
   can_haggle: boolean;
   seller_message?: string;
-  created_at: Timestamp;
+  created_at: string;
 
   enchantments: PickaxeEnchantment[];
   lamps: PickaxeLamp[];
@@ -64,3 +70,11 @@ export interface SkillInput {
   investmentCost: number
   hourlyGoldGain: number
 }
+
+export const ENCHANTMENT_OPTIONS = [
+  { name: '효율', maxLevel: 10 },
+  { name: '행운', maxLevel: 10 },
+  { name: '내구성', maxLevel: 3 },
+  { name: '섬세한 손길', maxLevel: 1 },
+  { name: '수선', maxLevel: 1 },
+];

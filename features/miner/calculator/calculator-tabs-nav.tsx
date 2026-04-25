@@ -1,4 +1,4 @@
-import { TabsList, TabsTrigger } from "@/features/ui/tabs"
+import { TabsList, TabsTrigger } from "@/features/not/ui/tabs"
 import { Calculator, Sparkles, Lightbulb } from "lucide-react"
 
 export function CalculatorTabsNav() {

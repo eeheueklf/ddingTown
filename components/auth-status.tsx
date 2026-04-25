@@ -3,8 +3,8 @@
 import * as React from "react"
 import { ShieldCheck } from "lucide-react"
 
-import { Avatar, AvatarFallback, AvatarImage } from "@/features/ui/avatar"
-import { Badge } from "@/features/ui/badge"
+import { Avatar, AvatarFallback, AvatarImage } from "@/features/not/ui/avatar"
+import { Badge } from "@/features/not/ui/badge"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -12,10 +12,10 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/features/ui/dropdown-menu"
+} from "@/features/not/ui/dropdown-menu"
 import { cn } from "@/lib/utils"
-import LoginButton from "./LoginButton"
-import { useUser } from "@/hooks/useUser"
+import LoginButton from "./header/login-button"
+import { useUser } from "@/features/useUser"
 
 
 export function AuthStatus({

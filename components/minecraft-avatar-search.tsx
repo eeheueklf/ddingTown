@@ -3,7 +3,7 @@
 
 import { useState } from "react"
 import { Search, Users } from "lucide-react"
-import { Input } from "@/features/ui/input" // shadcn/ui input 사용 가정
+import { Input } from "@/features/not/ui/input" // shadcn/ui input 사용 가정
 import { cn } from "@/lib/utils"
 
 export function MinecraftAvatarSearch() {

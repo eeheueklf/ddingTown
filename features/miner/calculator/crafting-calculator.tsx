@@ -2,11 +2,11 @@
 
 import { useState, useMemo } from "react"
 import { Sparkles, TrendingUp, TrendingDown, AlertCircle, Plus, Trash2, Clover, Frown } from "lucide-react"
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/features/ui/card"
-import { Input } from "@/features/ui/input"
-import { Label } from "@/features/ui/label"
-import { CoinAmount } from "@/components/CoinAmount"
-import { formatKoreanUnit } from "@/components/FormatKoreanUnit"
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/features/not/ui/card"
+import { Input } from "@/features/not/ui/input"
+import { Label } from "@/features/not/ui/label"
+import { CoinAmount } from "@/components/coin-amount"
+import { formatKoreanUnit } from "@/lib/FormatKoreanUnit"
 
 interface EnchantBook {
   id: number

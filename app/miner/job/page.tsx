@@ -1,4 +1,4 @@
-import { JobBoard } from "@/features/views/job-board";
+import { JobBoard } from "@/app/miner/job-board";
 
 export default async function MarketPage(){
     return(

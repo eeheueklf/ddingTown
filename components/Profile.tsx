@@ -3,9 +3,10 @@
 
 import { useEffect, useState } from "react"
 import { Search, Users } from "lucide-react"
-import { Input } from "@/features/ui/input" 
-import { useUser } from "@/hooks/useUser"
-import LoginButton from "./LoginButton"
+import { Input } from "@/features/not/ui/input" 
+import { useUser } from "@/features/useUser"
+import LoginButton from "./header/login-button"
+import { useUserSellingCount } from "@/features/useUserSellingCount"
 
 export function Profile() {
   const { user, isLoading, isLoggedIn, updateMinecraftId, isUpdating } = useUser()
@@ -23,6 +24,7 @@ export function Profile() {
     }
   }
 
+  const { data: sellingCount } = useUserSellingCount(user?.id);
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter') handleSaveId()
@@ -90,23 +92,23 @@ export function Profile() {
           </button>
         </div>
       </div>
-      {/* <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-2 gap-2">
         <div className="flex flex-col items-center justify-center p-3 border border-border/50 rounded-xl bg-background text-center">
           <span className="text-[10px] text-muted-foreground mb-1">판매 중</span>
           <div className="flex items-baseline gap-1">
-            <span className="text-sm font-bold text-primary">{user?.selling_count || 0}</span>
+            <span className="text-sm font-bold text-primary">{sellingCount || 0}</span>
             <span className="text-[10px] text-foreground">개</span>
           </div>
         </div>
         
-        <div className="flex flex-col items-center justify-center p-3 border border-border/50 rounded-xl bg-background text-center">
+        {/* <div className="flex flex-col items-center justify-center p-3 border border-border/50 rounded-xl bg-background text-center">
           <span className="text-[10px] text-muted-foreground mb-1">사는 중</span>
           <div className="flex items-baseline gap-1">
             <span className="text-sm font-bold text-destructive">{user?.buying_count || 0}</span>
             <span className="text-[10px] text-foreground">개</span>
           </div>
-        </div>
-      </div> */}
+        </div> */}
+      </div>
     </div>
   )
 }

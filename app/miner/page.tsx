@@ -1,5 +1,6 @@
+import { MinecraftAvatarSearch } from "@/components/minecraft-avatar-search"
 import PickaxeMarketplace from "@/features/miner/pickage-marketplace"
-import { Card, CardContent, CardHeader, CardTitle } from "@/features/ui/card" // 프로젝트의 카드 컴포넌트 경로
+import { Card, CardContent, CardHeader, CardTitle } from "@/features/not/ui/card" // 프로젝트의 카드 컴포넌트 경로
 import { Calculator, ExternalLink, Info } from "lucide-react"
 import Link from "next/link"
 

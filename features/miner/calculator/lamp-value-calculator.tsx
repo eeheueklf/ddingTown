@@ -2,14 +2,14 @@
 
 import { useState, useMemo } from "react"
 import { Lightbulb, ThumbsUp, ThumbsDown, TrendingUp, Shield, Users } from "lucide-react"
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/features/ui/card"
-import { Checkbox } from "@/features/ui/checkbox"
-import { Label } from "@/features/ui/label"
-import { Badge } from "@/features/ui/badge"
-import { Button } from "@/features/ui/button"
-import { Input } from "@/features/ui/input"
-import { Slider } from "@/features/ui/slider"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/features/ui/tabs"
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/features/not/ui/card"
+import { Checkbox } from "@/features/not/ui/checkbox"
+import { Label } from "@/features/not/ui/label"
+import { Badge } from "@/features/not/ui/badge"
+import { Button } from "@/features/not/ui/button"
+import { Input } from "@/features/not/ui/input"
+import { Slider } from "@/features/not/ui/slider"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/features/not/ui/tabs"
 
 // Lamp options with levels
 interface LampOptionConfig {

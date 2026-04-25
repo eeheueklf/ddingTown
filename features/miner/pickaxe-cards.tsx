@@ -1,4 +1,4 @@
-import { Badge } from "@/features/ui/badge"
+import { Badge } from "@/features/not/ui/badge"
 import { cn } from "@/lib/utils"
 import type { PickaxeListing } from "@/types/pickaxe"
 import { MessageCircle, Clock, Sparkles } from "lucide-react"
@@ -7,7 +7,7 @@ import {
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from "@/features/ui/tooltip"
+} from "@/features/not/ui/tooltip"
 
 
 interface PickaxeCardProps {
@@ -82,7 +82,7 @@ export default function PickageCard({ item, onMarkSold, showRemittance }: Pickax
           <h3 className="font-bold text-sm truncate">{name}</h3>
           <span className="text-[10px] text-muted-foreground flex items-center gap-1">
             <Clock className="w-2.5 h-2.5" />
-            {getTimeAgo(created_at)}
+            {getTimeAgo(new Date(created_at))}
           </span>
         </div>
 
@@ -95,12 +95,12 @@ export default function PickageCard({ item, onMarkSold, showRemittance }: Pickax
         </div>
         <div>
           {item.lamps?.map((lamp) => (
-              <p key={lamp.id} className="text-xs text-gray-600 font-medium">
-                  ✨ {lamp.metadata?.description_template 
-                      ? lamp.metadata.description_template.replace('{prob}', lamp.probability.toString())
-                      : "효과 정보를 불러올 수 없습니다."}
-              </p>
-              ))}
+            <p key={lamp.id} className="text-xs text-gray-600 font-medium">
+            ✨ {lamp.metadata?.description_template 
+                ? lamp.metadata.description_template.replace('{prob}', lamp.probability.toString())
+                : "효과 정보를 불러올 수 없습니다."}
+            </p>
+          ))}
         </div>
       </div>
 
