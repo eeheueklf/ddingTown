@@ -1,6 +1,5 @@
-import BuyMarketPlace from "@/features/miner/dashboard/buy-post"
+
 import MarketPlace from "@/features/miner/dashboard/market-place"
-import PickaxeMarketplace from "@/features/miner/dashboard/pickaxe-marketplace"
 import { Card, CardContent, CardHeader, CardTitle } from "@/features/not/ui/card" // 프로젝트의 카드 컴포넌트 경로
 import { Calculator, ExternalLink, Info } from "lucide-react"
 import Link from "next/link"

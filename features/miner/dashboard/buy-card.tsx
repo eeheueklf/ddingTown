@@ -8,6 +8,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/features/not/ui/tooltip"
+import { formatKoreanUnit } from "@/lib/FormatKoreanUnit"
 
 
 interface BuyCardProps {
@@ -99,23 +100,25 @@ export default function BuyCard({ item, showRemittance }: BuyCardProps) {
         </div>
         
         <div className="flex items-center gap-2">
-          <h3 className="font-bold text-sm truncate">{name}</h3>
+          <h3 className="text-[14px] truncate font-a2z ">{name}</h3>
           <span className="text-[10px] text-muted-foreground flex items-center gap-1">
             <Clock className="w-2.5 h-2.5" />
             {getTimeAgo(new Date(created_at))}
           </span>
         </div>
 
-        {/* 3. 램프 옵션 표시 섹션 추가 */}
-        <div className="flex items-center gap-1 text-amber-500">
+        <div className="flex items-center gap-1 font-a2z text-gold">
             {trade_type==='exchange' && 
-                <span className="text-sm font-black">
+                <span className="text-[12px]">
                 {offer_level}강 +
                 </span>
             }
             <img className="w-3 h-3" src='/coin.png' alt="coin" />
-            <span className="text-sm font-black transition-colors">
-            {displayPrice.toLocaleString()}
+          <span className="text-[12px] transition-colors">
+              {formatKoreanUnit(Number(displayPrice))}
+            <span className="text-[10px] text-muted-foreground/80 px-1">
+                ({displayPrice.toLocaleString()})
+              </span>
             </span>
         </div>
       </div>

@@ -143,6 +143,11 @@ export function CraftingCalculator() {
             className="h-9 bg-secondary/50 mt-1.5 border-none ring-1 ring-border/50"
             placeholder="3000000"
           />
+          {marketPrice && (
+            <span className="text-[10px] text-muted-foreground/80 px-1 font-medium">
+              {formatKoreanUnit(Number(marketPrice))}
+            </span>
+          )}
         </div>
           
 

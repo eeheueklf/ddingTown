@@ -42,6 +42,7 @@
   --border: oklch(0.94 0.005 260);
   --input: oklch(0.96 0.005 260);
   --ring: oklch(0.45 0.15 145);
+  --gold: #F59E0B ;
   --chart-1: oklch(0.55 0.18 145);
   --chart-2: oklch(0.55 0.18 45);
   --chart-3: oklch(0.5 0.15 200);
@@ -122,6 +123,7 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-gold: var(--gold);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
