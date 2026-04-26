@@ -26,7 +26,7 @@ export const secondaryMenus: Record<JobCategory, { id: string; label: string; hr
     { id: 'notice', label: '공지사항', href: '/notice', icon: Bell },
   ],
   miner: [
-    { id: 'm-market', label: '곡괭이 거래소', href: '/miner', icon: TrendingUp },
+    { id: 'm-market', label: '곡괭이 거래소', href: '/miner/dashboard', icon: TrendingUp },
     { id: 'm-calc', label: '적정가 계산기', href: '/miner/calculator', icon: Calculator },
     { id: 'm-profit', label: '제작 수익 분석', href: '/miner/chart', icon: Coins },
   ],

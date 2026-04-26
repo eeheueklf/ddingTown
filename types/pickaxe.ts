@@ -3,6 +3,8 @@
 export type GameTab = 'miner' | 'ocean' | 'hunter' | 'farmer' | 'rpg'
 
 export type PickaxeCategory = 'vanilla' | 'sage';
+export type TradeType = 'cash' | 'exchange';
+export type TickType = 'stone' | 'deepslate';
 
 export interface Enchantment {
   metadataId?: number;
@@ -36,7 +38,7 @@ export interface PickaxeLamp {
   metadata: LampMetadata;
   probability: number;
 }
-export interface Seller {
+export interface Trader {
   id: string;
   name: string;
   discord_id: string;
@@ -48,7 +50,7 @@ export interface PickaxeListing {
   is_netherite: boolean;
   enhancement_level: number;
   price: number;
-  seller: Seller;
+  seller: Trader;
   is_sold: boolean;
   can_haggle: boolean;
   seller_message?: string;
@@ -56,6 +58,23 @@ export interface PickaxeListing {
 
   enchantments: PickaxeEnchantment[];
   lamps: PickaxeLamp[];
+}
+
+
+export interface BuyPosts {
+  id: string;
+  category: PickaxeCategory;
+  enhancement_level: number;
+  price: number;
+  trade_type: TradeType;
+  offer_level: number;
+  is_tick_item: boolean;
+  tick_type:TickType;
+  buyer: Trader;
+  is_completed: boolean;
+  can_haggle: boolean;
+  buyer_message?: string;
+  created_at: string;
 }
 
 // ... 계산기 관련 타입 및 상수 데이터 (생략)

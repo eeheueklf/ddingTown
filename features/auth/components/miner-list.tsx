@@ -1,9 +1,9 @@
 "use client"
 
-import { getPickaxeListings, markPickaxeAsSold } from '@/features/auth/service/pickaxeService';
+import { getPickaxeListings, markPickaxeAsSold } from '@/features/miner/service/pickaxeService';
 import { PickaxeListing } from '@/types/pickaxe';
 import { useState, useMemo, useEffect, useCallback } from "react"
-import PickaxeCard from '@/features/miner/pickaxe-cards';
+import PickaxeCard from '@/features/miner/dashboard/pickaxe-cards';
 import { useUser } from '@/features/auth/hooks/useUser';
 import { Button } from "@/features/not/ui/button";
 

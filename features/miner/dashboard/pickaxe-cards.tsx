@@ -21,7 +21,6 @@ export default function PickaxeCard({ item, onMarkSold, showRemittance }: Pickax
     category, enhancement_level, is_netherite, price, enchantments, lamps, 
     is_sold, created_at, can_haggle, seller, seller_message
   } = item
-  console.log(seller)
   const getDisplayName = () => {
     if (category === 'sage') return `세이지 곡괭이 [+${enhancement_level}]`
     return `${is_netherite ? '네더라이트' : '다이아몬드'} 곡괭이`
@@ -74,7 +73,7 @@ export default function PickaxeCard({ item, onMarkSold, showRemittance }: Pickax
 
       <div className="flex-1 flex flex-col gap-1.5 min-w-0">
         <div className="flex flex-wrap items-center gap-1">
-          {item.enchantments?.map((ench) => (
+          {enchantments?.map((ench) => (
             <Badge key={ench.id} variant="outline" className="px-1.5 py-0 text-[10px] bg-primary/5 border-primary/20 text-primary shrink-0">
               {ench.metadata.name.slice(0, 2)} {ench.level}
             </Badge>
@@ -100,7 +99,7 @@ export default function PickaxeCard({ item, onMarkSold, showRemittance }: Pickax
           </span>
         </div>
         <div>
-          {item.lamps?.map((lamp) => (
+          {lamps?.map((lamp) => (
             <p key={lamp.id} className="text-xs text-gray-600 font-medium">
             ✨ {lamp.metadata?.description_template 
                 ? lamp.metadata.description_template.replace('{prob}', lamp.probability.toString())

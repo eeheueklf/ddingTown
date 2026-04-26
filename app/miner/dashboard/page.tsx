@@ -1,4 +1,6 @@
-import PickaxeMarketplace from "@/features/miner/pickaxe-marketplace"
+import BuyMarketPlace from "@/features/miner/dashboard/buy-post"
+import MarketPlace from "@/features/miner/dashboard/market-place"
+import PickaxeMarketplace from "@/features/miner/dashboard/pickaxe-marketplace"
 import { Card, CardContent, CardHeader, CardTitle } from "@/features/not/ui/card" // 프로젝트의 카드 컴포넌트 경로
 import { Calculator, ExternalLink, Info } from "lucide-react"
 import Link from "next/link"
@@ -10,7 +12,7 @@ export default function MinerPage() {
       
       {/* 2. 메인 영역: 곡괭이 마켓 */}
       <div className="space-y-6 order-2 lg:order-1">
-        <PickaxeMarketplace />
+        <MarketPlace/>
       </div>
 
       {/* 3. 사이드 영역: 바로가기 카드들 */}

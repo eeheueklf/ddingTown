@@ -1,4 +1,4 @@
-import { DashboardHome } from "@/app/miner/dashboard-home";
+import { DashboardHome } from "@/app/miner/dashboard/dashboard-home";
 
 
 export default async function MarketPage(){

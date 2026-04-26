@@ -1,6 +1,7 @@
 // pickaxeService.ts
 import { createBrowserClient } from "@supabase/ssr"
 import { PickaxeListing } from "@/types/pickaxe"
+import { BuyPosts } from "@/types/pickaxe"
 
 const supabase = createBrowserClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -16,8 +17,8 @@ export const getEnchantMetadata = async () => {
   return data
 }
 
-export const getPickaxeListings = async () => {
-  const { data, error } = await supabase
+export const getPickaxeListings = async (sellerId?: string) => {
+  let query = supabase
     .from('pickaxe_listings')
     .select(`
       *,
@@ -47,13 +48,52 @@ export const getPickaxeListings = async () => {
         )
       )
     `)
-    .eq('is_sold', false) // 팔리지 않은 매물만
+    .order('created_at', { ascending: false });
+
+    if (sellerId) {
+    query = query.eq('seller_id', sellerId);
+  }
+
+  const { data, error } = await query.order('created_at', { ascending: false });
+  if (error) {
+    console.error('Error fetching listings:', error);
+    return [];
+  }
+
+  return data as PickaxeListing[];
+};
+
+
+export const getBuyPosts = async (buyerId?: string) => {
+  let query = supabase
+    .from('buy_posts')
+    .select(`
+      *,
+      buyer:buyer_id (
+        id,
+        name,
+        avatar_url
+      )
+    `)
     .order('created_at', { ascending: false }); // 최신순 정렬
+    if (buyerId) {
+      query = query.eq('buyer_id', buyerId);
+    }
+    const { data, error } = await query.order('created_at', { ascending: false });
 
   if (error) {
     console.error('Error fetching listings:', error);
     return [];
   }
 
-  return data as PickaxeListing[]; // 이전에 정의한 타입으로 캐스팅
+  return data as BuyPosts[];
+};
+
+export const markPickaxeAsSold = async (listingId: number | string) => {
+  const { error } = await supabase
+    .from('pickaxe_listings')
+    .update({ is_sold: true })
+    .eq('id', listingId);
+
+  if (error) throw error;
 };
