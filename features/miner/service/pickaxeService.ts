@@ -97,3 +97,15 @@ export const markPickaxeAsSold = async (listingId: number | string) => {
 
   if (error) throw error;
 };
+
+// 구매 내역 가져오기
+export const getPurchaseHistory = async (userId: string) => {
+  const { data, error } = await supabase
+    .from('buy_posts')
+    .select('*')
+    .eq('buyer_id', userId)
+    .order('created_at', { ascending: false });
+
+  if (error) throw error;
+  return data as PickaxeListing[];
+};

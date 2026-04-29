@@ -22,3 +22,21 @@ export function useUserSellingCount(userId: string | undefined) {
     enabled: !!userId,
   });
 }
+
+export function useUserBuyingCount(userId: string | undefined) {
+  return useQuery({
+    queryKey: ['buying-count', userId],
+    queryFn: async () => {
+      if (!userId) return 0;
+      
+      const { count } = await supabase
+        .from('buy_posts')
+        .select('*', { count: 'exact', head: true })
+        .eq('buyer_id', userId)
+        .eq('is_completed', false);
+        
+      return count || 0;
+    },
+    enabled: !!userId,
+  });
+}

@@ -1,122 +1,106 @@
 "use client"
 
-import { getPickaxeListings, markPickaxeAsSold } from '@/features/miner/service/pickaxeService';
-import { PickaxeListing } from '@/types/pickaxe';
-import { useState, useMemo, useEffect, useCallback } from "react"
 import PickaxeCard from '@/features/miner/dashboard/pickaxe-cards';
 import { useUser } from '@/features/auth/hooks/useUser';
 import { Button } from "@/features/not/ui/button";
+import { useUserTradeHistory } from '../hooks/useUserTradeHistory';
+import { CheckCircle2, Loader2 } from 'lucide-react';
+import { useState } from "react"
+import { ShoppingBag, Tag, History, Wallet } from "lucide-react"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/features/not/ui/tabs"
+import BuyCard from '@/features/miner/dashboard/buy-card';
 
 export default function MyMinerList() {
-  const { user } = useUser(); // 현재 로그인 유저 정보
-  const [listings, setListings] = useState<PickaxeListing[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [isUpdating, setIsUpdating] = useState(false);
+  const { user } = useUser();
+   // 판매 내역 훅
+  const { 
+    listings: saleListings, 
+    isLoading: isSalesLoading, 
+    handleMarkAsSold, 
+    isUpdating 
+  } = useUserTradeHistory(user?.id, 'sales');
 
-  // 서버에서 '내 데이터'만 가져오는 함수
-  const fetchMyMarketData = useCallback(async () => {
-    // 로그인한 유저가 없으면 패치하지 않음
-    if (!user?.id) {
-      setIsLoading(false);
-      return;
-    }
+  // 구매 내역 훅
+  const { 
+    listings: purchaseListings, 
+    isLoading: isPurchasesLoading 
+  } = useUserTradeHistory(user?.id, 'purchases');
+  if (!user) return <div className="py-20 text-center text-muted-foreground">로그인이 필요합니다.</div>
 
-    setIsLoading(true);
-    try {
-      const data = await getPickaxeListings(user.id);
-      setListings(data);
-    } catch (error) {
-      console.error("데이터 로드 실패:", error);
-    } finally {
-      setIsLoading(false);
-    }
-  }, [user?.id]);
-
-  const handleMarkAsSold = async (listingId: number | string) => {
-    if (!confirm("정말 판매 완료 처리하시겠습니까? (되돌릴 수 없습니다)")) return;
-
-    setIsUpdating(true);
-    try {
-      // 1. 서버(Supabase) 업데이트
-      await markPickaxeAsSold(listingId);
-      
-      // 2. 로컬 상태 즉시 업데이트 (Optimistic Update)
-      setListings(prev => prev.map(item => 
-        item.id === listingId ? { ...item, is_sold: true } : item
-      ));
-    } catch (error) {
-      console.error("판매 완료 처리 실패:", error);
-      alert("처리에 실패했습니다. 다시 시도해주세요.");
-    } finally {
-      setIsUpdating(false);
-    }
-  };
-  
-  useEffect(() => {
-    fetchMyMarketData();
-  }, [fetchMyMarketData]);
-
-  // 클라이언트 사이드 정렬 (필터링 제거, 기본 정렬만 유지)
-  const sortedListings = useMemo(() => {
-    if (!listings) return [];
-    
-    return [...listings].sort((a, b) => {
-      if (a.is_sold !== b.is_sold) return a.is_sold ? 1 : -1;
-      
-      return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
-    });
-  }, [listings]);
-
-  if (!user) {
-    return (
-      <div className="flex flex-col items-center justify-center py-20 text-muted-foreground">
-        <p>로그인해야 내 매물을 확인할 수 있습니다.</p>
-      </div>
-    )
-  }
 
   return (
-    <div className="space-y-4">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-xl font-bold">판매중인 물품</h2>
-          <p className="text-sm text-muted-foreground">
-            {isLoading ? "불러오는 중..." : `현재 ${sortedListings?.length || 0}개의 곡괭이를 등록하셨어요`}
-          </p>
+    <div className="space-y-6">
+      {/* 1. 상단 요약 섹션 */}
+      <div className="grid grid-cols-2 gap-4">
+        <div className="bg-secondary/20 p-4 rounded-xl border border-border/50">
+          <p className="text-[10px] text-muted-foreground uppercase font-bold mb-1">총 판매</p>
+          <div className="flex items-center gap-2">
+            <Tag className="h-4 w-4 text-success" />
+            <span className="text-lg font-black">{saleListings.length}건</span>
+          </div>
+        </div>
+        <div className="bg-secondary/20 p-4 rounded-xl border border-border/50">
+          <p className="text-[10px] text-muted-foreground uppercase font-bold mb-1">총 구매</p>
+          <div className="flex items-center gap-2">
+            <ShoppingBag className="h-4 w-4 text-accent" />
+            <span className="text-lg font-black">0건</span> {/* 데이터 연결 필요 */}
+          </div>
         </div>
       </div>
 
-      <div className="flex flex-col gap-3"> 
-        {isLoading ? (
-          <div className="col-span-full text-center py-12 animate-pulse text-muted-foreground">내 매물을 불러오는 중...</div>
-        ) : sortedListings?.length === 0 ? (
-          <div className="col-span-full text-center py-12 text-muted-foreground">등록하신 매물이 없어요.</div>
-        ) : (
-            sortedListings?.map(listing => (
+      <Tabs defaultValue="sales" className="w-full">
+        <TabsList className="grid w-full grid-cols-2 bg-secondary/30 p-1">
+          <TabsTrigger value="sales" className="gap-2 font-bold data-[state=active]:bg-background">
+            <Tag className="h-3.5 w-3.5" /> 내 판매
+          </TabsTrigger>
+          <TabsTrigger value="purchases" className="gap-2 font-bold data-[state=active]:bg-background">
+            <ShoppingBag className="h-3.5 w-3.5" /> 내 구매
+          </TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="sales" className="mt-4 space-y-3">
+          {isSalesLoading ? (
+             <div className="text-center py-10 animate-pulse text-muted-foreground text-sm">내역을 불러오는 중...</div>
+          ) : saleListings.length === 0 ? (
+             <div className="text-center py-10 text-muted-foreground text-sm">등록한 매물이 없습니다.</div>
+          ) : (
+            saleListings.map(listing => (
               <div key={listing.id} className="relative group">
-                <PickaxeCard
-                  item={listing}
-                  showRemittance={false}
-                />
-                {/* 카드 우측 상단에 절대 위치로 고정 */}
+                <PickaxeCard item={listing} showRemittance={false} />
                 {!listing.is_sold && (
-                  <div className="absolute bottom-0 right-0 z-10">
+                  <div className="absolute bottom-0 right-2">
                     <Button 
-                      variant="secondary" // 눈에 너무 띄지 않으면서도 누를 수 있게
+                      variant="none"
                       size="sm" 
-                      className="cursor-pointer text-primary bg-inherit h-7 text-xs hover:bg-inherit hover:text-primary "
+                      className="h-8 gap-1.5 text-[11px] font-bold text-muted-foreground hover:text-success transition-colors"
                       onClick={() => handleMarkAsSold(listing.id)}
                       disabled={isUpdating}
                     >
+                      {isUpdating ? (
+                        <Loader2 className="h-3 w-3 animate-spin" />
+                      ) : (
+                        <CheckCircle2 className="h-3.5 w-3.5 text-success" />
+                      )}
                       판매 완료 처리하기
                     </Button>
                   </div>
                 )}
               </div>
             ))
-        )}
-      </div>
-    </div>
+          )}
+        </TabsContent>
+
+        {/* 구매 내역 컨텐츠 */}
+        <TabsContent value="purchases" className="mt-4 space-y-3">
+          {purchaseListings.map(item => (
+            <BuyCard key={item.id} item={item} />
+          ))}
+          <div className="text-center py-10 text-muted-foreground text-sm flex flex-col items-center gap-2">
+            <History className="h-8 w-8 opacity-20" />
+            아직 구매한 내역이 없습니다.
+          </div>
+        </TabsContent>
+      </Tabs>
+   </div>
   );
 }
