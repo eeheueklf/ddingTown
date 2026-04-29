@@ -1,0 +1,71 @@
+// @/features/auth/service/authService.ts
+import { createBrowserClient } from "@supabase/ssr"
+import { User } from "@/types/user"
+
+const supabase = createBrowserClient(
+  process.env.NEXT_PUBLIC_SUPABASE_URL!,
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+)
+
+/**
+ * 현재 인증된 사용자 정보를 가져오고 프로필을 동기화합니다.
+ */
+export const getCurrentUser = async (): Promise<User | null> => {
+  const { data: { user: authUser } } = await supabase.auth.getUser()
+  if (!authUser) return null
+
+  const { custom_claims, avatar_url } = authUser.user_metadata
+  
+  const { data: profile, error } = await supabase
+    .from('profiles')
+    .upsert({
+      id: authUser.id,
+      name: custom_claims.global_name,
+      avatar_url: avatar_url,
+    })
+    .select('*')
+    .single()
+
+  if (error) {
+    throw new Error("프로필 동기화 실패: " + error.message)
+  }
+
+  return profile as User
+}
+
+/**
+ * 마인크래프트 ID를 업데이트합니다.
+ */
+export const updateProfileMinecraftId = async (userId: string, minecraftId: string) => {
+  const { error } = await supabase
+    .from('profiles')
+    .update({ minecraft_id: minecraftId })
+    .eq('id', userId)
+
+  if (error) throw error
+  return true
+}
+
+/**
+ * 로그아웃을 수행합니다.
+ */
+export const signOut = async () => {
+  const { error } = await supabase.auth.signOut()
+  if (error) throw error
+}
+
+/**
+ * 특정 유저의 현재 판매/구입 중인 Post 개수를 조회합니다.
+ */
+export const getTradeCounts = async (userId: string, type: 'selling' | 'buying') => {
+  const table = type === 'selling' ? 'sell_posts' : 'buy_posts';
+  
+  const { count, error } = await supabase
+    .from(table)
+    .select('*', { count: 'exact', head: true })
+    .eq('user_id', userId)
+    .eq('is_completed', false);
+
+  if (error) throw error;
+  return count || 0;
+};

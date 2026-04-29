@@ -3,7 +3,7 @@
 import PickaxeCard from '@/features/miner/dashboard/pickaxe-cards';
 import { useUser } from '@/features/auth/hooks/useUser';
 import { Button } from "@/features/not/ui/button";
-import { useUserTradeHistory } from '../hooks/useUserTradeHistory';
+import { useUserSellPosts } from '../hooks/useUserSellPosts';
 import { CheckCircle2, Loader2 } from 'lucide-react';
 import { ShoppingBag, Tag, History, Wallet } from "lucide-react"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/features/not/ui/tabs"
@@ -14,18 +14,21 @@ export default function MinerTradeContents({user}:{user:any}) {
   
    // 판매 내역 훅
   const { 
-    listings: saleListings, 
-    isLoading: isSalesLoading, 
-    handleMarkAsSold, 
-    isUpdating 
-  } = useUserTradeHistory(user.id);
+    listings: sellListings, 
+    isLoading: isSellLoading, 
+    sellCompleted, 
+    isUpdating: isSellUpdating,
+  } = useUserSellPosts(user.id);
 
   // 구매 내역 훅
   const { 
-    listings: purchaseListings, 
-    isLoading: isPurchasesLoading 
+    listings: buyListings, 
+    isLoading: isBuyLoading,
+    buyCompleted,
+    isUpdating: isBuyUpdating,
   } = useUserBuyPosts(user.id);
 
+  console.log(buyListings)
   return (
     <div className="space-y-6">
       {/* 1. 상단 요약 섹션 */}
@@ -34,14 +37,14 @@ export default function MinerTradeContents({user}:{user:any}) {
           <p className="text-[10px] text-muted-foreground uppercase font-bold mb-1">총 판매</p>
           <div className="flex items-center gap-2">
             <Tag className="h-4 w-4 text-success" />
-            <span className="text-lg font-black">{saleListings.length}건</span>
+            <span className="text-lg font-black">{sellListings.length}건</span>
           </div>
         </div>
         <div className="bg-secondary/20 p-4 rounded-xl border border-border/50">
           <p className="text-[10px] text-muted-foreground uppercase font-bold mb-1">총 구매</p>
           <div className="flex items-center gap-2">
             <ShoppingBag className="h-4 w-4 text-accent" />
-            <span className="text-lg font-black">{purchaseListings.length}건</span>
+            <span className="text-lg font-black">{buyListings.length}건</span>
           </div>
         </div>
       </div>
@@ -57,12 +60,12 @@ export default function MinerTradeContents({user}:{user:any}) {
         </TabsList>
 
         <TabsContent value="sales" className="mt-4 space-y-3">
-          {isSalesLoading ? (
+          {isSellLoading ? (
              <div className="text-center py-10 animate-pulse text-muted-foreground text-sm">내역을 불러오는 중...</div>
-          ) : saleListings.length === 0 ? (
+          ) : sellListings.length === 0 ? (
              <div className="text-center py-10 text-muted-foreground text-sm">등록한 매물이 없습니다.</div>
           ) : (
-            saleListings.map(listing => (
+            sellListings.map(listing => (
               <div key={listing.id} className="relative group">
                 <PickaxeCard item={listing} showRemittance={false} />
                 {!listing.is_completed && (
@@ -71,10 +74,10 @@ export default function MinerTradeContents({user}:{user:any}) {
                       variant="none"
                       size="sm" 
                       className="h-8 gap-1.5 text-[11px] font-bold text-muted-foreground hover:text-success transition-colors"
-                      onClick={() => handleMarkAsSold(listing.id)}
-                      disabled={isUpdating}
+                      onClick={() => sellCompleted(listing.id)}
+                      disabled={isSellUpdating}
                     >
-                      {isUpdating ? (
+                      {isSellUpdating ? (
                         <Loader2 className="h-3 w-3 animate-spin" />
                       ) : (
                         <CheckCircle2 className="h-3.5 w-3.5 text-success" />
@@ -90,7 +93,7 @@ export default function MinerTradeContents({user}:{user:any}) {
 
         {/* 구매 내역 컨텐츠 */}
         <TabsContent value="purchases" className="mt-4 space-y-3">
-          {purchaseListings.map(item => (
+          {buyListings.map(item => (
             <BuyCard key={item.id} item={item} />
           ))}
         </TabsContent>

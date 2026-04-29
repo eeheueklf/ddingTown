@@ -18,7 +18,7 @@ import { Label } from "@/features/not/ui/label"
 import { useUser } from '@/features/auth/hooks/useUser'
 import { useEnchantMetadata } from "@/features/miner/hooks/usePickaxe"
 import { ListingForm } from '@/features/miner/dashboard/listing-form'
-import { getPickaxeListings } from '@/features/miner/service/pickaxeService'
+import { getSellPosts } from '@/features/miner/service/pickaxeService'
 import { getBuyPosts } from '@/features/miner/service/pickaxeService'
 
 // Types & Child Components
@@ -57,7 +57,7 @@ export default function Marketplace() {
     try {
       const userId = onlyMine ? user?.id : undefined
       if (marketMode === 'sell') {
-        const data = await getPickaxeListings(userId)
+        const data = await getSellPosts(userId)
         setSellListings(data)
       } else {
         const data = await getBuyPosts(userId)

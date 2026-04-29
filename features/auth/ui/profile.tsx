@@ -4,8 +4,7 @@
 import { useEffect, useState } from "react"
 import { Search, Users } from "lucide-react"
 import { Input } from "@/features/not/ui/input" 
-import { useUser } from "@/features/auth/hooks/useUser"
-import { useUserBuyingCount, useUserSellingCount } from "@/features/auth/hooks/useUserCount"
+import { useTradeCounts, useUser } from "@/features/auth/hooks/useUser"
 
 export function Profile() {
   const { user, isLoading, isLoggedIn, updateMinecraftId, isUpdating } = useUser()
@@ -17,8 +16,12 @@ export function Profile() {
     }
   }, [user?.minecraft_id])
 
-  const { data: sellingCount } = useUserSellingCount(user?.id);
-  const { data: byingCount } = useUserBuyingCount(user?.id);
+  // 1. data 객체를 가져온 후 구조 분해 할당 (추천)
+const { data: tradeCounts } = useTradeCounts(user?.id);
+
+// 사용 시 (Optional Chaining 활용)
+const sellingCount = tradeCounts?.selling ?? 0;
+const buyingCount = tradeCounts?.buying ?? 0;
 
   if (isLoading) return <div className="animate-pulse p-4">데이터 로딩 중...</div>
   return (
@@ -73,7 +76,7 @@ export function Profile() {
         <div className="flex flex-col items-center justify-center p-3 border border-border/50 rounded-xl bg-background text-center">
           <span className="text-[10px] text-muted-foreground mb-1">사는 중</span>
           <div className="flex items-baseline gap-1">
-            <span className="text-sm font-bold text-destructive">{byingCount || 0}</span>
+            <span className="text-sm font-bold text-destructive">{buyingCount || 0}</span>
             <span className="text-[10px] text-foreground">개</span>
           </div>
         </div>

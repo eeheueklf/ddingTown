@@ -17,12 +17,12 @@ export const getEnchantMetadata = async () => {
   return data
 }
 
-export const getPickaxeListings = async (sellerId?: string) => {
+export const getSellPosts = async (sellerId?: string) => {
   let query = supabase
-    .from('pickaxe_listings')
+    .from('sell_posts')
     .select(`
       *,
-      seller:seller_id (
+      seller:user_id (
         id,
         name,
         avatar_url
@@ -51,7 +51,7 @@ export const getPickaxeListings = async (sellerId?: string) => {
     .order('created_at', { ascending: false });
 
     if (sellerId) {
-    query = query.eq('seller_id', sellerId);
+    query = query.eq('user_id', sellerId);
   }
 
   const { data, error } = await query;
@@ -69,7 +69,7 @@ export const getBuyPosts = async (buyerId?: string) => {
     .from('buy_posts')
     .select(`
       *,
-      buyer:buyer_id (
+      buyer:user_id (
         id,
         name,
         avatar_url
@@ -77,10 +77,9 @@ export const getBuyPosts = async (buyerId?: string) => {
     `)
     .order('created_at', { ascending: false }); // 최신순 정렬
     if (buyerId) {
-      query = query.eq('buyer_id', buyerId);
+      query = query.eq('user_id', buyerId);
     }
     const { data, error } = await query.order('created_at', { ascending: false });
-
   if (error) {
     console.error('Error fetching listings:', error);
     return [];
@@ -89,23 +88,33 @@ export const getBuyPosts = async (buyerId?: string) => {
   return data as BuyPosts[];
 };
 
-export const markPickaxeAsSold = async (listingId: number | string) => {
+export const completedSellPosts = async (listingId: number | string) => {
   const { error } = await supabase
-    .from('pickaxe_listings')
+    .from('sell_posts')
     .update({ is_completed: true })
     .eq('id', listingId);
 
   if (error) throw error;
 };
 
-// 구매 내역 가져오기
-export const getPurchaseHistory = async (userId: string) => {
-  const { data, error } = await supabase
+export const completedBuyPosts = async (listingId: number | string) => {
+  const { error } = await supabase
     .from('buy_posts')
-    .select('*')
-    .eq('buyer_id', userId)
-    .order('created_at', { ascending: false });
+    .update({ is_completed: true })
+    .eq('id', listingId);
 
   if (error) throw error;
-  return data as PickaxeListing[];
 };
+
+
+// // 구매 내역 가져오기
+// export const getPurchaseHistory = async (userId: string) => {
+//   const { data, error } = await supabase
+//     .from('buy_posts')
+//     .select('*')
+//     .eq('buyer_id', userId)
+//     .order('created_at', { ascending: false });
+
+//   if (error) throw error;
+//   return data as PickaxeListing[];
+// };

@@ -118,9 +118,9 @@ export function ListingForm({ onSubmit }: ListingFormProps) {
 
       // 2. 현재 로그인한 유저가 오늘 등록한 매물 개수 조회
       const { count, error: countError } = await supabase
-        .from('pickaxe_listings')
+        .from('sell_posts')
         .select('*', { count: 'exact', head: true })
-        .eq('seller_id', user.id) // 유경님이 수정하신 seller_id 컬럼 사용
+        .eq('user_id', user.id) 
         .gte('created_at', today.toISOString());
 
       if (countError) {
@@ -136,13 +136,13 @@ export function ListingForm({ onSubmit }: ListingFormProps) {
 
       // [Step 1] 매물 등록
       const { data: listing, error: listingError } = await supabase
-        .from('pickaxe_listings')
+        .from('sell_posts')
         .insert({
           category,
           is_netherite: category === 'vanilla' ? isNetherite : false,
           enhancement_level: category === 'sage' ? parseInt(enhancementLevel) : 0,
           price: parseFloat(price),
-          seller_id: user.id,
+          user_id: user.id,
           can_haggle: canHaggle,
           seller_message: sellerMessage
         })
