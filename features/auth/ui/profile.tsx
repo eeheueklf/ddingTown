@@ -4,8 +4,7 @@
 import { useEffect, useState } from "react"
 import { Search, Users } from "lucide-react"
 import { Input } from "@/features/not/ui/input" 
-import { useUser } from "@/features/auth/hooks/useUser"
-import { useUserSellingCount } from "@/features/auth/hooks/useUserSellingCount"
+import { useUser, useUserSellingCount } from "@/features/auth/hooks/useUser"
 
 export function Profile() {
   const { user, isLoading, isLoggedIn, updateMinecraftId, isUpdating } = useUser()
