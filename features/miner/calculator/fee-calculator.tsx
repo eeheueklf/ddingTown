@@ -22,8 +22,8 @@ export function FeeCalculator() {
 
   // Calculate from target profit (inverse)
   const targetProfitNum = parseFloat(targetProfit) || 0
-  const requiredListingPrice = targetProfitNum / (1 - FEE_RATE)
-  const inverseFee = requiredListingPrice * FEE_RATE
+  const requiredListingPrice = targetProfitNum * 1.05
+  const inverseFee = targetProfitNum * 0.05
 
 
   return (
@@ -38,10 +38,46 @@ export function FeeCalculator() {
       <CardContent className="space-y-4">
         <Tabs defaultValue="selling" className="w-full">
           <TabsList className="grid w-full grid-cols-2 h-8">
+            <TabsTrigger value="sending" className="text-xs">송금가 기준</TabsTrigger>
             <TabsTrigger value="selling" className="text-xs">판매가 기준</TabsTrigger>
-            <TabsTrigger value="target" className="text-xs">목표 수익 기준</TabsTrigger>
           </TabsList>
-          
+          <TabsContent value="sending" className="space-y-3 mt-3">
+            <div className="space-y-1.5">
+              <Label htmlFor="sending-price" className="text-xs text-muted-foreground">
+                송금액
+              </Label>
+              <Input
+                id="sending-price"
+                type="number"
+                placeholder="송금 액수를 입력하세요"
+                value={targetProfit}
+                onChange={(e) => setTargetProfit(e.target.value)}
+                className="h-9 bg-secondary/50"
+              />
+            </div>
+            
+            {targetProfitNum > 0 && (
+              <div className="space-y-2 rounded-lg bg-secondary/30 p-3">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="text-muted-foreground flex items-center gap-1">
+                    필요한 액수
+                  </span>
+                  <span className="font-semibold"><CoinAmount amount={(Number(targetProfit))}/></span>
+                </div>
+                <div className="flex items-center justify-between text-xs">
+                  <span className="text-muted-foreground flex items-center gap-1">
+                    <RefreshCw className="h-3 w-3" />
+                    수수료(5%)
+                  </span>
+                  <span className="text-accent"><CoinAmount amount={(inverseFee)}/></span>
+                </div>
+                <div className="flex items-center justify-between text-xs border-t border-border/50 pt-2">
+                  <span className="text-muted-foreground">내가 보내는 금액</span>
+                  <span className="text-primary font-medium"><CoinAmount amount={(requiredListingPrice)}/></span>
+                </div>
+              </div>
+            )}
+          </TabsContent>
           <TabsContent value="selling" className="space-y-3 mt-3">
             <div className="space-y-1.5">
               <Label htmlFor="selling-price" className="text-xs text-muted-foreground">
@@ -75,41 +111,7 @@ export function FeeCalculator() {
             )}
           </TabsContent>
           
-          <TabsContent value="target" className="space-y-3 mt-3">
-            <div className="space-y-1.5">
-              <Label htmlFor="target-profit" className="text-xs text-muted-foreground">
-                목표 수익
-              </Label>
-              <Input
-                id="target-profit"
-                type="number"
-                placeholder="목표 수익을 입력하세요"
-                value={targetProfit}
-                onChange={(e) => setTargetProfit(e.target.value)}
-                className="h-9 bg-secondary/50"
-              />
-            </div>
-            
-            {targetProfitNum > 0 && (
-              <div className="space-y-2 rounded-lg bg-secondary/30 p-3">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-muted-foreground flex items-center gap-1">
-                    <RefreshCw className="h-3 w-3" />
-                    필요한 판매가
-                  </span>
-                  <span className="text-accent font-semibold"><CoinAmount amount={(requiredListingPrice)}/></span>
-                </div>
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-muted-foreground">차감 수수료</span>
-                  <span className="text-destructive">-<CoinAmount amount={(inverseFee)}/></span>
-                </div>
-                <div className="flex items-center justify-between text-xs border-t border-border/50 pt-2">
-                  <span className="text-muted-foreground">내가 받는 금액</span>
-                  <span className="text-primary font-medium"><CoinAmount amount={(targetProfitNum)}/></span>
-                </div>
-              </div>
-            )}
-          </TabsContent>
+          
         </Tabs>
       </CardContent>
     </Card>

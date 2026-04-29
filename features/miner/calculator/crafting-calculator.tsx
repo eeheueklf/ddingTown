@@ -19,6 +19,7 @@ export function CraftingCalculator() {
     { id: Date.now(), price: "500000", rate: 30 }
   ])
   const [marketPrice, setMarketPrice] = useState<string>("3000000")
+  const [isRemittance, setIsRemittance] = useState<boolean>(false);
 
   const addBookInput = () => {
     setBookList([...bookList, { id: Date.now(), price: "", rate: 30 }])
@@ -35,8 +36,9 @@ export function CraftingCalculator() {
   }
 
   const calculation = useMemo(() => {
-    const marketPriceNum = parseFloat(marketPrice) || 0
-    
+    const rawMarketPrice = parseFloat(marketPrice) || 0
+    const effectiveMarketPrice = isRemittance ? rawMarketPrice * 1.05 : rawMarketPrice;
+
     // 1. 베스트 케이스 (모두 1트에 성공)
     const bestCaseCost = bookList.reduce((sum, book) => sum + (parseFloat(book.price) || 0), 0)
 
@@ -50,11 +52,17 @@ export function CraftingCalculator() {
     // 3. 운이 없을 때 (평균 시도의 2배까지 갔을 때)
     const unluckyCost = totalExpectedCost * 2
 
-    const difference = marketPriceNum - totalExpectedCost
+    const difference = effectiveMarketPrice - totalExpectedCost
     const verdict = difference > 0 ? 'cheaper' : difference < 0 ? 'expensive' : 'neutral'
 
-    return { bestCaseCost, totalExpectedCost, unluckyCost, difference, verdict }
-  }, [bookList, marketPrice])
+    return { 
+      bestCaseCost, 
+      totalExpectedCost, 
+      unluckyCost, 
+      difference, 
+      verdict, 
+      effectiveMarketPrice }
+  }, [bookList, marketPrice, isRemittance])
 
   return (
     <Card className="border-border/50 bg-card/80">
@@ -134,6 +142,11 @@ export function CraftingCalculator() {
 
         {/* 완제품 시세 */}
         <div className="pt-2 border-t border-border/50">
+          <div className="flex items-center justify-between mb-1.5">
+            <Label htmlFor="market-price" className="text-xs font-semibold text-muted-foreground">
+              완제품 시세
+            </Label>
+          </div>
           <Label htmlFor="market-price" className="text-xs font-semibold text-muted-foreground">완제품 시세</Label>
           <Input
             id="market-price"
@@ -187,7 +200,23 @@ export function CraftingCalculator() {
           </div>
           <div className="flex items-center justify-between text-sm border-t border-border/50 pt-3">
             <span className="text-muted-foreground">완제품 시세</span>
+            <button
+                onClick={() => setIsRemittance(!isRemittance)}
+                className={`text-[10px] cursor-pointer px-2 py-0.5 rounded border transition-colors ${
+                  isRemittance 
+                  ? 'bg-amber-500/10 border-amber-500/50 text-amber-600' 
+                  : 'bg-secondary/50 border-transparent text-muted-foreground'
+                }`}
+              >
+                {isRemittance ? "송금가 적용됨 (+5%)" : "송금가 미적용"}
+            </button>
+            {isRemittance ? (
+              <span className="font-medium">
+                <CoinAmount amount={calculation.effectiveMarketPrice} />
+              </span>
+            ) :
             <span className="font-medium"><CoinAmount amount={parseFloat(marketPrice) || 0} /></span>
+            }
           </div>
         </div>
         {/* 최종 판정 */}
@@ -211,10 +240,11 @@ export function CraftingCalculator() {
                 {calculation.verdict === 'cheaper' ? '직작이 훨씬 이득!' : '그냥 사는게 나아요'}
               </p>
               <div className="text-xs text-muted-foreground font-medium">
-                {calculation.verdict === 'cheaper' ? '평균적으로 ' : '평균적으로 '}
+                평균적으로 
                 <span className="mx-0.5"><CoinAmount amount={Math.abs(calculation.difference)}/></span>
                 {calculation.verdict === 'cheaper' ? ' 더 아낍니다' : ' 손해예요'}
               </div>
+              
             </div>
           </div>
         )}
@@ -222,7 +252,7 @@ export function CraftingCalculator() {
         <div className="flex items-start gap-2 text-xs text-muted-foreground/70">
           <AlertCircle className="h-3 w-3 shrink-0 mt-0.5" />
           <span>
-            기대 비용은 평균 시도 횟수(\(1/\)확률) 기준이에요. 실제 결과는 운 요소에 따라 달라질 수 있어요.
+            기대 비용은 평균 시도 횟수(예: 10% 확률 시 10회) 기준이에요. 실제 결과는 운 요소에 따라 달라질 수 있어요.
           </span>
         </div>
       </CardContent>
