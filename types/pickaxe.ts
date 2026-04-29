@@ -51,7 +51,7 @@ export interface PickaxeListing {
   enhancement_level: number;
   price: number;
   seller: Trader;
-  is_sold: boolean;
+  is_completed: boolean;
   can_haggle: boolean;
   seller_message?: string;
   created_at: string;

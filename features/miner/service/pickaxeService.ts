@@ -54,7 +54,7 @@ export const getPickaxeListings = async (sellerId?: string) => {
     query = query.eq('seller_id', sellerId);
   }
 
-  const { data, error } = await query.order('created_at', { ascending: false });
+  const { data, error } = await query;
   if (error) {
     console.error('Error fetching listings:', error);
     return [];
@@ -92,8 +92,20 @@ export const getBuyPosts = async (buyerId?: string) => {
 export const markPickaxeAsSold = async (listingId: number | string) => {
   const { error } = await supabase
     .from('pickaxe_listings')
-    .update({ is_sold: true })
+    .update({ is_completed: true })
     .eq('id', listingId);
 
   if (error) throw error;
+};
+
+// 구매 내역 가져오기
+export const getPurchaseHistory = async (userId: string) => {
+  const { data, error } = await supabase
+    .from('buy_posts')
+    .select('*')
+    .eq('buyer_id', userId)
+    .order('created_at', { ascending: false });
+
+  if (error) throw error;
+  return data as PickaxeListing[];
 };

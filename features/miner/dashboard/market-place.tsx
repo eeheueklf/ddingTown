@@ -47,7 +47,7 @@ export default function Marketplace() {
   
   // 모드별 특화 필터
   const [hideCompleted, setHideCompleted] = useState(false) // 판매완료/거래완료 숨기기
-  const [showRemittance, setShowRemittance] = useState(false) // (Sell 전용) 수수료 포함
+  const [showRemittance, setShowRemittance] = useState(true) // (Sell 전용) 수수료 포함
   const [enchantmentFilters, setEnchantmentFilters] = useState<EnchantmentFilter[]>([]) // (Sell 전용)
   const { data: metadata, isLoading: isMetaLoading } = useEnchantMetadata()
 
@@ -86,7 +86,7 @@ export default function Marketplace() {
   const filteredListings = useMemo(() => {
     if (marketMode === 'sell') {
       let result = sellListings?.filter(l => {
-        if (hideCompleted && l.is_sold) return false
+        if (hideCompleted && l.is_completed) return false
         if (category !== 'all' && l.category !== category) return false
         if (searchQuery) {
           const name = (l.category === 'sage' ? `세이지 ${l.enhancement_level}강` : '일반').toLowerCase()

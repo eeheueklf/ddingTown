@@ -5,7 +5,7 @@ import { useEffect, useState } from "react"
 import { Search, Users } from "lucide-react"
 import { Input } from "@/features/not/ui/input" 
 import { useUser } from "@/features/auth/hooks/useUser"
-import { useUserSellingCount } from "@/features/auth/hooks/useUserSellingCount"
+import { useUserBuyingCount, useUserSellingCount } from "@/features/auth/hooks/useUserCount"
 
 export function Profile() {
   const { user, isLoading, isLoggedIn, updateMinecraftId, isUpdating } = useUser()
@@ -18,6 +18,7 @@ export function Profile() {
   }, [user?.minecraft_id])
 
   const { data: sellingCount } = useUserSellingCount(user?.id);
+  const { data: byingCount } = useUserBuyingCount(user?.id);
 
   if (isLoading) return <div className="animate-pulse p-4">데이터 로딩 중...</div>
   return (
@@ -72,8 +73,8 @@ export function Profile() {
         <div className="flex flex-col items-center justify-center p-3 border border-border/50 rounded-xl bg-background text-center">
           <span className="text-[10px] text-muted-foreground mb-1">사는 중</span>
           <div className="flex items-baseline gap-1">
-            {/* <span className="text-sm font-bold text-destructive">{byingCount || 0}</span> */}
-            <span className="text-[10px] text-foreground">준비중 </span>
+            <span className="text-sm font-bold text-destructive">{byingCount || 0}</span>
+            <span className="text-[10px] text-foreground">개</span>
           </div>
         </div>
       </div>
