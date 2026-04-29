@@ -1,8 +1,8 @@
 import { useState, useMemo, useEffect, useCallback } from "react";
-import { getBuyPosts, getPickaxeListings, getPurchaseHistory, markPickaxeAsSold } from '@/features/miner/service/pickaxeService';
+import { getPickaxeListings, markPickaxeAsSold } from '@/features/miner/service/pickaxeService';
 import { PickaxeListing } from '@/types/pickaxe';
 
-export function useUserTradeHistory(userId: string | undefined, mode: 'sales' | 'purchases') {
+export function useUserTradeHistory(userId: string) {
   const [listings, setListings] = useState<PickaxeListing[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isUpdating, setIsUpdating] = useState(false);
@@ -16,10 +16,7 @@ export function useUserTradeHistory(userId: string | undefined, mode: 'sales' | 
 
     setIsLoading(true);
     try {
-      // mode에 따라 다른 서비스 함수 호출
-      const data = mode === 'sales' 
-        ? await getPickaxeListings(userId) 
-        : await getBuyPosts(userId);
+      const data = await getPickaxeListings(userId) 
       
       setListings(data);
     } catch (error) {
@@ -32,7 +29,6 @@ export function useUserTradeHistory(userId: string | undefined, mode: 'sales' | 
   
   // 판매 완료 처리
   const handleMarkAsSold = async (listingId: number | string) => {
-    if (mode !== 'sales') return;
     if (!confirm("정말 판매 완료 처리하시겠습니까? (되돌릴 수 없습니다)")) return;
 
     setIsUpdating(true);
