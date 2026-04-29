@@ -54,7 +54,7 @@ export const getPickaxeListings = async (sellerId?: string) => {
     query = query.eq('seller_id', sellerId);
   }
 
-  const { data, error } = await query.order('created_at', { ascending: false });
+  const { data, error } = await query;
   if (error) {
     console.error('Error fetching listings:', error);
     return [];
@@ -92,7 +92,7 @@ export const getBuyPosts = async (buyerId?: string) => {
 export const markPickaxeAsSold = async (listingId: number | string) => {
   const { error } = await supabase
     .from('pickaxe_listings')
-    .update({ is_sold: true })
+    .update({ is_completed: true })
     .eq('id', listingId);
 
   if (error) throw error;

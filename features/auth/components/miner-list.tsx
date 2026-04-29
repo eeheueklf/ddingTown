@@ -67,7 +67,7 @@ export default function MyMinerList() {
             saleListings.map(listing => (
               <div key={listing.id} className="relative group">
                 <PickaxeCard item={listing} showRemittance={false} />
-                {!listing.is_sold && (
+                {!listing.is_completed && (
                   <div className="absolute bottom-0 right-2">
                     <Button 
                       variant="none"

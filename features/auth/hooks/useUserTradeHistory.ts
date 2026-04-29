@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect, useCallback } from "react";
-import { getPickaxeListings, getPurchaseHistory, markPickaxeAsSold } from '@/features/miner/service/pickaxeService';
+import { getBuyPosts, getPickaxeListings, getPurchaseHistory, markPickaxeAsSold } from '@/features/miner/service/pickaxeService';
 import { PickaxeListing } from '@/types/pickaxe';
 
 export function useUserTradeHistory(userId: string | undefined, mode: 'sales' | 'purchases') {
@@ -19,7 +19,7 @@ export function useUserTradeHistory(userId: string | undefined, mode: 'sales' | 
       // mode에 따라 다른 서비스 함수 호출
       const data = mode === 'sales' 
         ? await getPickaxeListings(userId) 
-        : await getPurchaseHistory(userId);
+        : await getBuyPosts(userId);
       
       setListings(data);
     } catch (error) {
@@ -29,6 +29,7 @@ export function useUserTradeHistory(userId: string | undefined, mode: 'sales' | 
     }
   }, [userId]);
 
+  
   // 판매 완료 처리
   const handleMarkAsSold = async (listingId: number | string) => {
     if (mode !== 'sales') return;
@@ -40,7 +41,7 @@ export function useUserTradeHistory(userId: string | undefined, mode: 'sales' | 
       
       // Optimistic Update
       setListings(prev => prev.map(item => 
-        item.id === listingId ? { ...item, is_sold: true } : item
+        item.id === listingId ? { ...item, is_completed: true } : item
       ));
     } catch (error) {
       console.error("판매 완료 처리 실패:", error);
@@ -54,7 +55,7 @@ export function useUserTradeHistory(userId: string | undefined, mode: 'sales' | 
   const sortedListings = useMemo(() => {
     if (!listings) return [];
     return [...listings].sort((a, b) => {
-      if (a.is_sold !== b.is_sold) return a.is_sold ? 1 : -1;
+      if (a.is_completed !== b.is_completed) return a.is_completed ? 1 : -1;
       return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
     });
   }, [listings]);

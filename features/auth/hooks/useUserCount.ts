@@ -15,7 +15,7 @@ export function useUserSellingCount(userId: string | undefined) {
         .from('pickaxe_listings')
         .select('*', { count: 'exact', head: true })
         .eq('seller_id', userId)
-        .eq('is_sold', false);
+        .eq('is_completed', false);
         
       return count || 0;
     },
