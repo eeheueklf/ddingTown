@@ -1,7 +1,7 @@
 import { useState, useMemo, useEffect, useCallback } from "react";
-import { completedSellPosts, getSellPosts } from '@/features/miner/service/pickaxeService';
 import { PickaxeListing } from '@/types/pickaxe';
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { completedSellPosts, getSellPosts } from "@/features/miner/dashboard/service/post-service";
 
 export function useUserSellPosts(userId: string| undefined) {
   const queryClient = useQueryClient();

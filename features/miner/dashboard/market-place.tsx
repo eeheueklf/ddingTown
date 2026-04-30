@@ -16,15 +16,14 @@ import { Label } from "@/features/not/ui/label"
 
 // Features & Services
 import { useUser } from '@/features/_layouts/hooks/useUser'
-import { useEnchantMetadata } from "@/features/miner/hooks/usePickaxe"
-import { ListingForm } from '@/features/miner/dashboard/listing-form'
-import { getSellPosts } from '@/features/miner/service/pickaxeService'
-import { getBuyPosts } from '@/features/miner/service/pickaxeService'
+import { useEnchantMetadata } from "@/features/miner/dashboard/hooks/usePickaxe"
+import { ListingForm } from '@/features/miner/dashboard/ui/listing-form'
 
 // Types & Child Components
 import { PickaxeCategory, PickaxeListing, BuyPosts } from '@/types/pickaxe'
-import PickaxeCard from '@/features/miner/dashboard/pickaxe-cards'
-import BuyCard from './buy-card'
+import SellCard from '@/features/miner/dashboard/ui/sell-card'
+import BuyCard from './ui/buy-card'
+import { getBuyPosts, getSellPosts } from "./service/post-service"
 
 type MarketMode = 'sell' | 'buy'
 type SortOption = 'price-low' | 'price-high' | 'newest'
@@ -201,7 +200,7 @@ export default function Marketplace() {
         ) : (
           filteredListings?.map(item => (
             marketMode === 'sell' 
-              ? <PickaxeCard key={item.id} item={item as PickaxeListing} showRemittance={showRemittance} />
+              ? <SellCard key={item.id} item={item as PickaxeListing} showRemittance={showRemittance} />
               : <BuyCard key={item.id} item={item as BuyPosts} />
           ))
         )}

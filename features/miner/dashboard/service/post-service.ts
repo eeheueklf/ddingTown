@@ -1,4 +1,3 @@
-// pickaxeService.ts
 import { createBrowserClient } from "@supabase/ssr"
 import { PickaxeListing } from "@/types/pickaxe"
 import { BuyPosts } from "@/types/pickaxe"
@@ -7,15 +6,6 @@ const supabase = createBrowserClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
 )
-
-export const getEnchantMetadata = async () => {
-  const { data, error } = await supabase
-    .from('enchant_metadata')
-    .select('*')
-  
-  if (error) throw new Error(error.message)
-  return data
-}
 
 export const getSellPosts = async (sellerId?: string) => {
   let query = supabase
@@ -106,15 +96,3 @@ export const completedBuyPosts = async (listingId: number | string) => {
   if (error) throw error;
 };
 
-
-// // 구매 내역 가져오기
-// export const getPurchaseHistory = async (userId: string) => {
-//   const { data, error } = await supabase
-//     .from('buy_posts')
-//     .select('*')
-//     .eq('buyer_id', userId)
-//     .order('created_at', { ascending: false });
-
-//   if (error) throw error;
-//   return data as PickaxeListing[];
-// };

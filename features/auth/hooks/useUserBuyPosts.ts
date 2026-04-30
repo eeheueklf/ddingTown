@@ -1,8 +1,8 @@
 // @/features/miner/hooks/useUserBuyPosts.ts
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { completedBuyPosts, getBuyPosts } from '@/features/miner/service/pickaxeService';
 import { BuyPosts } from '@/types/pickaxe';
 import { useMemo } from "react";
+import { completedBuyPosts, getBuyPosts } from "@/features/miner/dashboard/service/post-service";
 
 export function useUserBuyPosts(userId: string | undefined) {
   const queryClient = useQueryClient();

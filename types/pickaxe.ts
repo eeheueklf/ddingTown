@@ -53,7 +53,7 @@ export interface PickaxeListing {
   seller: Trader;
   is_completed: boolean;
   can_haggle: boolean;
-  seller_message?: string;
+  user_message?: string;
   created_at: string;
 
   enchantments: PickaxeEnchantment[];
@@ -73,7 +73,7 @@ export interface BuyPosts {
   buyer: Trader;
   is_completed: boolean;
   can_haggle: boolean;
-  buyer_message?: string;
+  user_message?: string;
   created_at: string;
 }
 

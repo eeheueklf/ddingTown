@@ -1,4 +1,4 @@
-import BuyCard from '@/features/miner/dashboard/buy-card';
+import BuyCard from '@/features/miner/dashboard/ui/buy-card';
 import { Button } from "@/features/not/ui/button";
 import { CheckCircle2, Loader2 } from 'lucide-react';
 

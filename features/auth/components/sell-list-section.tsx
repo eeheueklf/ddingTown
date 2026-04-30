@@ -1,4 +1,4 @@
-import PickaxeCard from '@/features/miner/dashboard/pickaxe-cards';
+import SellCard from '@/features/miner/dashboard/ui/sell-card';
 import { Button } from "@/features/not/ui/button";
 import { CheckCircle2, Loader2 } from 'lucide-react';
 
@@ -22,7 +22,7 @@ export default function SellListSection({ listings, isLoading, sellCompleted, is
     <div className="space-y-3">
       {listings.map((listing) => (
         <div key={listing.id} className="relative group">
-          <PickaxeCard item={listing} showRemittance={false} />
+          <SellCard item={listing} showRemittance={false} />
           {!listing.is_completed && (
             <div className="absolute bottom-0 right-2">
               <Button 

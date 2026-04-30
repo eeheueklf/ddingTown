@@ -1,7 +1,6 @@
 // hooks/useEnchantMetadata.ts
 import { useQuery } from "@tanstack/react-query"
 import { createBrowserClient } from "@supabase/ssr"
-import { getEnchantMetadata } from "../service/pickaxeService"
 
 const supabase = createBrowserClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,

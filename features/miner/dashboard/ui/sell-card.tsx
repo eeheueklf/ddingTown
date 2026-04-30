@@ -1,0 +1,78 @@
+"use client"
+
+import { Badge } from "@/features/not/ui/badge"
+import { formatKoreanUnit } from "@/lib/FormatKoreanUnit"
+import { BaseCard } from "./base-card"
+import type { PickaxeListing } from "@/types/pickaxe"
+import { useSellCard } from "../hooks/useSellCard"
+
+export default function SellCard({ 
+  item, 
+  showRemittance = true 
+}: { 
+  item: PickaxeListing, 
+  showRemittance?: boolean 
+}) {
+  const { name, image, displayPrice } = useSellCard(item, showRemittance);
+
+  return (
+    <BaseCard
+      image={image}
+      name={name}
+      isCompleted={item.is_completed}
+      createdAt={item.created_at}
+      badges={
+        <div className="flex flex-wrap gap-1">
+          <EnchantmentBadges enchantments={item.enchantments} />
+          {item.can_haggle && (
+            <Badge className="px-1.5 py-0 text-[10px] bg-green-500/10 text-green-500 border-green-500/20">
+              흥정가능
+            </Badge>
+          )}
+        </div>
+      }
+      priceContent={<PriceInfo displayPrice={displayPrice} />}
+      details={<LampList lamps={item.lamps} />}
+      user={{ ...item.seller, message: item.user_message }}
+    />
+  )
+}
+
+/** 서브 컴포넌트: 인챈트 배지 */
+function EnchantmentBadges({ enchantments }: { enchantments: any[] }) {
+  return (
+    <>
+      {enchantments?.map((ench) => (
+        <Badge key={ench.id} variant="outline" className="px-1.5 py-0 text-[10px] bg-primary/5 border-primary/20 text-primary">
+          {ench.metadata.name.slice(0, 2)} {ench.level}
+        </Badge>
+      ))}
+    </>
+  );
+}
+
+/** 서브 컴포넌트: 가격 정보 */
+function PriceInfo({ displayPrice }: { displayPrice: number }) {
+  return (
+    <div className="flex items-center gap-1 font-a2z text-gold">
+      <img className="w-3 h-3" src='/coin.png' alt="coin" />
+      <span className="text-[12px]">{formatKoreanUnit(Number(displayPrice))}</span>
+      <span className="text-[10px] text-muted-foreground/80 px-1">
+        ({displayPrice.toLocaleString()})
+      </span>
+    </div>
+  );
+}
+
+/** 서브 컴포넌트: 램프(효과) 리스트 */
+function LampList({ lamps }: { lamps: any[] }) {
+  return (
+    <div className="mt-1">
+      {lamps?.map((lamp) => (
+        <p key={lamp.id} className="text-xs text-gray-600 font-medium">
+          ✨ {lamp.metadata?.description_template?.replace('{prob}', lamp.probability.toString()) || "효과 정보 없음"}
+        </p>
+      ))}
+    </div>
+  );
+}
