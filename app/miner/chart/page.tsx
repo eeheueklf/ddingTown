@@ -1,5 +1,5 @@
+"use client"
 import { DashboardHome } from "@/app/miner/dashboard/dashboard-home";
-
 
 export default async function MarketPage(){
     return(
