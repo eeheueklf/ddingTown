@@ -1,5 +1,3 @@
-"use client"
-
 import { useMemo } from "react"
 import { TrendingUp, TrendingDown, Minus, Info } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/features/not/ui/card"

@@ -6,7 +6,7 @@ interface MinecraftPreviewProps {
 }
 
 export function MinecraftPreview({ avatarId }: MinecraftPreviewProps) {
-  const avatarUrl = MINECRAFT_AVATAR_API(avatarId);
+  const avatarUrl = MINECRAFT_AVATAR_API(avatarId || "Steve");
 
   return (
     <div className={cn(

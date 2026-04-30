@@ -5,7 +5,6 @@ import Link from "next/link"
 import { cn } from "@/lib/utils"
 import { usePathname } from "next/navigation"
 import { useEffect } from "react"
-// menu.ts에서 정의한 데이터를 가져옵니다.
 import { type JobCategory, jobCategories } from "@/types/menu" 
 
 interface PrimarySidebarProps {
@@ -15,12 +14,6 @@ interface PrimarySidebarProps {
 
 export function PrimarySidebar({ activeJob, onJobChange }: PrimarySidebarProps) {
   const pathname = usePathname();
-
-  // 🔴 해결: jobCategories에서 현재 활성화된 직업의 라벨을 찾습니다.
-  // 'home'이 배열에 포함되어 있으므로 find로 찾을 수 있습니다.
-  const currentJobLabel = jobCategories.find(j => j.id === activeJob)?.label ?? "홈";
-
-  // URL 경로가 변경될 때마다 activeJob 상태를 동기화합니다.
   useEffect(() => {
     const currentJob = jobCategories.find(job => 
       job.id === 'home' ? pathname === '/' : pathname.startsWith(`/${job.id}`)

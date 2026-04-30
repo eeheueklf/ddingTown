@@ -1,6 +1,3 @@
-// features/inventory/components/InventoryScanner.tsx
-"use client"
-
 import { Input } from "@/features/not/ui/input"; // FSD 구조 활용
 import { useInventoryScanner } from "./useInventoryScanner";
 

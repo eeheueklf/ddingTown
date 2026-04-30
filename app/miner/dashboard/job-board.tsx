@@ -1,5 +1,3 @@
-"use client"
-
 import { RecruitmentBoard } from "@/features/not/features/recruitment-board"
 
 export function JobBoard() {

@@ -1,5 +1,3 @@
-"use client"
-
 import { AdvancedSkillAnalyzer } from "@/features/not/features/advanced-skill-analyzer"
 
 export function SkillGuide() {
