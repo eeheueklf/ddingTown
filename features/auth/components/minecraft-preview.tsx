@@ -1,0 +1,32 @@
+import { cn } from "@/lib/utils"
+import { MINECRAFT_AVATAR_API } from "../constants/profile-constants"
+
+interface MinecraftPreviewProps {
+  avatarId: string;
+}
+
+export function MinecraftPreview({ avatarId }: MinecraftPreviewProps) {
+  const avatarUrl = MINECRAFT_AVATAR_API(avatarId);
+
+  return (
+    <div className={cn(
+      "relative flex flex-col items-center gap-2 p-3 border border-border/50 rounded-xl bg-background",
+      "transition-all duration-200 hover:border-primary/30",
+    )}>
+      <p className="w-fit px-2 py-0.5 bg-black/60 text-white text-[13px] font-bold shadow-sm drop-shadow-[1.5px_1.5px_0px_rgba(0,0,0,0.8)] tracking-tight whitespace-nowrap">
+        {avatarId || "Player"}
+      </p>
+
+      <div className="size-16 rounded-lg overflow-hidden border-2 border-primary/20 bg-muted flex items-center justify-center">
+        <img 
+          src={avatarUrl} 
+          alt={`${avatarId} minecraft avatar`}
+          className={cn(
+            "size-full object-cover",
+            "[image-rendering:pixelated]" 
+          )}
+        />
+      </div>
+    </div>
+  )
+}

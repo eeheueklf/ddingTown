@@ -19,15 +19,8 @@ export function useEnchantMetadata() {
       
       if (error) throw error
       return data
-    }
-  })
-}
-
-
-export function useEnchantMetadata1() {
-  return useQuery({
-    queryKey: ['enchant-metadata'],
-    queryFn: getEnchantMetadata,
-    staleTime: 1000 * 60 * 60, // 메타데이터는 자주 변하지 않으므로 1시간 캐싱
-  })
+    },
+    staleTime: Infinity,
+    gcTime: Infinity,
+  });
 }

@@ -7,7 +7,7 @@ export function useUserSellPosts(userId: string| undefined) {
   const queryClient = useQueryClient();
 
   const query = useQuery<PickaxeListing[]>({
-      queryKey: ['buy-posts', userId],
+      queryKey: ['sell-posts', userId],
       queryFn: () => getSellPosts(userId!),
       enabled: !!userId, 
       staleTime: 1000 * 60 * 5,
@@ -18,7 +18,7 @@ export function useUserSellPosts(userId: string| undefined) {
     mutationFn: (listingId: number | string) => completedSellPosts(listingId),
     onSuccess: () => {
       // 성공 시 해당 유저의 모든 거래 내역과 카운트 쿼리를 무효화하여 최신화
-      queryClient.invalidateQueries({ queryKey: ['buy-posts', userId] });
+      queryClient.invalidateQueries({ queryKey: ['sell-posts', userId] });
       queryClient.invalidateQueries({ queryKey: ['trade-counts', userId] });
     },
     onError: (error: any) => {

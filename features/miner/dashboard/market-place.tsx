@@ -15,7 +15,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/features/not/ui/popov
 import { Label } from "@/features/not/ui/label"
 
 // Features & Services
-import { useUser } from '@/features/auth/hooks/useUser'
+import { useUser } from '@/features/_layouts/hooks/useUser'
 import { useEnchantMetadata } from "@/features/miner/hooks/usePickaxe"
 import { ListingForm } from '@/features/miner/dashboard/listing-form'
 import { getSellPosts } from '@/features/miner/service/pickaxeService'

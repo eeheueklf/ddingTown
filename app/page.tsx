@@ -1,5 +1,5 @@
 import MinerList from "@/features/auth/ui/miner-list"
-import { Profile } from "@/features/auth/ui/profile"
+import { ProfileCard } from "@/features/auth/ui/profile-card"
 import { ProfileSetting } from "@/features/auth/ui/profile-setting"
 export default function Home() {
   return (
@@ -10,7 +10,7 @@ export default function Home() {
       </div>
 
       <aside className="space-y-4 order-1 lg:order-2">
-        <Profile/>
+        <ProfileCard/>
         <ProfileSetting/>
       </aside>
     </div>

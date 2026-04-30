@@ -1,14 +1,13 @@
 "use client"
 
 import PickaxeCard from '@/features/miner/dashboard/pickaxe-cards';
-import { useUser } from '@/features/auth/hooks/useUser';
 import { Button } from "@/features/not/ui/button";
 import { useUserSellPosts } from '../hooks/useUserSellPosts';
+import { useUserBuyPosts } from '../hooks/useUserBuyPosts';
 import { CheckCircle2, Loader2 } from 'lucide-react';
 import { ShoppingBag, Tag, History, Wallet } from "lucide-react"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/features/not/ui/tabs"
 import BuyCard from '@/features/miner/dashboard/buy-card';
-import { useUserBuyPosts } from '../hooks/useUserBuyPosts';
 
 export default function MinerTradeContents({user}:{user:any}) {
   
@@ -28,7 +27,6 @@ export default function MinerTradeContents({user}:{user:any}) {
     isUpdating: isBuyUpdating,
   } = useUserBuyPosts(user.id);
 
-  console.log(buyListings)
   return (
     <div className="space-y-6">
       {/* 1. 상단 요약 섹션 */}

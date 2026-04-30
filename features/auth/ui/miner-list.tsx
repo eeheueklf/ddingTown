@@ -1,7 +1,7 @@
 "use client"
 
-import { useUser } from '@/features/auth/hooks/useUser';
-import MinerTradeContents from './miner-trade-conetnt';
+import { useUser } from '@/features/_layouts/hooks/useUser';
+import MinerTradeContents from '@/features/auth/components/miner-trade-conetnt'
 
 export default function MyMinerList() {
   const { user } = useUser();

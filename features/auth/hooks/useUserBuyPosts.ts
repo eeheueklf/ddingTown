@@ -40,7 +40,7 @@ export function useUserBuyPosts(userId: string | undefined) {
 
   // 완료 처리 핸들러 (UI에서 바로 쓸 수 있게 기존 인터페이스 유지)
   const buyCompleted = async (listingId: number | string) => {
-    if (!confirm("정말 판매 완료 처리하시겠습니까? (되돌릴 수 없습니다)")) return;
+    if (!confirm("정말 거래 완료 처리하시겠습니까? (되돌릴 수 없습니다)")) return;
     markSoldMutation.mutate(listingId);
   };
 

@@ -1,5 +1,5 @@
 import { ItemCard } from "@/components/item-card"
-import { useUser } from "@/features/auth/hooks/useUser"
+import { useUser } from "@/features/_layouts/hooks/useUser"
 
 export function InventoryList() {
   const { user } = useUser()
