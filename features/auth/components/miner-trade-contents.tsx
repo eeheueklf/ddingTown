@@ -3,8 +3,8 @@ import { Tag, ShoppingBag } from "lucide-react";
 import { useUserSellPosts } from '../hooks/useUserSellPosts';
 import { useUserBuyPosts } from '../hooks/useUserBuyPosts';
 import SummarySection from './summary-section';
-import SaleListSection from './sale-list-section';
-import PurchaseListSection from './purchase-list-section';
+import SellListSection from './sell-list-section';
+import BuyListSection from './buy-list-section';
 
 export default function MinerTradeContents({ user }: { user: any }) {
   const sellData = useUserSellPosts(user.id);
@@ -18,22 +18,22 @@ export default function MinerTradeContents({ user }: { user: any }) {
         buyCount={buyData.listings.length} 
       />
 
-      <Tabs defaultValue="sales" className="w-full">
+      <Tabs defaultValue="sell" className="w-full">
         <TabsList className="grid w-full grid-cols-2 bg-secondary/30 p-1">
-          <TabsTrigger value="sales" className="gap-2 font-bold">
+          <TabsTrigger value="sell" className="gap-2 font-bold">
             <Tag className="h-3.5 w-3.5" /> 내 판매
           </TabsTrigger>
-          <TabsTrigger value="purchases" className="gap-2 font-bold">
+          <TabsTrigger value="Buy" className="gap-2 font-bold">
             <ShoppingBag className="h-3.5 w-3.5" /> 내 구매
           </TabsTrigger>
         </TabsList>
 
-        <TabsContent value="sales" className="mt-4">
-          <SaleListSection {...sellData} />
+        <TabsContent value="sell" className="mt-4">
+          <SellListSection {...sellData} />
         </TabsContent>
 
-        <TabsContent value="purchases" className="mt-4">
-          <PurchaseListSection {...buyData} />
+        <TabsContent value="Buy" className="mt-4">
+          <BuyListSection {...buyData} />
         </TabsContent>
       </Tabs>
     </div>

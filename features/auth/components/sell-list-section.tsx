@@ -2,14 +2,14 @@ import PickaxeCard from '@/features/miner/dashboard/pickaxe-cards';
 import { Button } from "@/features/not/ui/button";
 import { CheckCircle2, Loader2 } from 'lucide-react';
 
-interface SaleListSectionProps {
+interface SellListSectionProps {
   listings: any[];
   isLoading: boolean;
   sellCompleted: (id: string) => void;
   isUpdating: boolean;
 }
 
-export default function SaleListSection({ listings, isLoading, sellCompleted, isUpdating }: SaleListSectionProps) {
+export default function SellListSection({ listings, isLoading, sellCompleted, isUpdating }: SellListSectionProps) {
   if (isLoading) {
     return <div className="text-center py-10 animate-pulse text-muted-foreground text-sm">내역을 불러오는 중...</div>;
   }
