@@ -9,12 +9,12 @@ import { Label } from "@/features/not/ui/label"
 import { Checkbox } from "@/features/not/ui/checkbox"
 import { Textarea } from "@/features/not/ui/textarea"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/features/not/ui/select"
-import { useBuyListingForm } from "../hooks/useBuyListingForm"
+import { useBuyForm } from "../hooks/useBuyForm"
 import { CategorySelector, PriceInput } from "./buy-form"
 
 export function BuyListingForm({ onSubmit }: { onSubmit: () => void }) {
   const [open, setOpen] = useState(false)
-  const form = useBuyListingForm(() => {
+  const form = useBuyForm(() => {
     setOpen(false)
     onSubmit()
   })

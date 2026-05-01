@@ -4,7 +4,7 @@ import { useState } from "react"
 import { Info, Plus } from "lucide-react"
 import { Button } from "@/features/not/ui/button"
 import { Dialog, DialogContent, DialogTrigger } from "@/features/not/ui/dialog"
-import { useListingForm } from "../hooks/useListingForm"
+import { useSellForm } from "../hooks/useSellForm"
 import { Label } from "@/features/not/ui/label"
 import { Checkbox } from "@/features/not/ui/checkbox"
 import { Textarea } from "@/features/not/ui/textarea"
@@ -14,7 +14,7 @@ import { CategorySelector, LampSection, OptionSettings, PriceInput } from "./sel
 export function ListingForm({ onSubmit }: { onSubmit: () => void }) {
   const [open, setOpen] = useState(false);
   
-  const form = useListingForm(() => {
+  const form = useSellForm(() => {
     setOpen(false);
     onSubmit();
   });

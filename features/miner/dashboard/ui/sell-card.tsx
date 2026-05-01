@@ -14,7 +14,6 @@ export default function SellCard({
   showRemittance?: boolean 
 }) {
   const { name, image, displayPrice } = useSellCard(item, showRemittance);
-
   return (
     <BaseCard
       image={image}

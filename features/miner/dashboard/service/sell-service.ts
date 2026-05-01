@@ -57,7 +57,6 @@ export const ListingService = {
   /** 매물 등록 트랜잭션 처리 (Post -> Enchants -> Lamps) */
   async createListing(userId: string, formData: any) {
     // 1. 기본 매물 정보 Insert
-    console.log(formData)
     const { data: listing, error: postError } = await supabase
       .from('sell_posts')
       .insert({
@@ -73,16 +72,16 @@ export const ListingService = {
     if (formData.enchantments?.length > 0) {
       promises.push(supabase.from('pickaxe_enchantments').insert(
         formData.enchantments.map((e: any) => ({
-          listing_id: listing.id,
+          post_id: listing.id,
           enchant_metadata_id: e.metadataId,
           level: e.level
         }))
       ));
     }
-    if (formData.lampments?.length > 0) {
+    if (formData.lamps?.length > 0) {
       promises.push(supabase.from('pickaxe_lamps').insert(
-        formData.lampments.map((l: any) => ({
-          listing_id: listing.id,
+        formData.lamps.map((l: any) => ({
+          post_id: listing.id,
           lamp_metadata_id: l.metadataId,
           probability: parseFloat(l.probability)
         }))

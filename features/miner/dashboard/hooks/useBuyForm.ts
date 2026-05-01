@@ -4,7 +4,7 @@ import { useUser } from '@/features/_layouts/hooks/useUser'
 import { BuyService } from '../service/buy-service'
 import type { PickaxeCategory, TradeType, TickType } from '@/types/pickaxe'
 
-export function useBuyListingForm(onSuccess: () => void) {
+export function useBuyForm(onSuccess: () => void) {
   const { user } = useUser()
   const [isSubmitting, setIsSubmitting] = useState(false)
 

@@ -5,7 +5,7 @@ import { ListingService, Enchantment, Lamp } from '../service/sell-service'
 
 type Metadata = { enchants: any[]; lamps: any[] }
 
-export function useListingForm(onSuccess: () => void) {
+export function useSellForm(onSuccess: () => void) {
   const { user } = useUser()
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [metadata, setMetadata] = useState<Metadata>({ enchants: [], lamps: [] })
@@ -50,7 +50,7 @@ export function useListingForm(onSuccess: () => void) {
         enchantments,
         lamps,
       })
-
+      
       onSuccess()
     } catch (error: any) {
       toast.error(error.message ?? "매물 등록 중 오류가 발생했습니다. 다시 시도해주세요.")
