@@ -10,18 +10,19 @@ import { Input } from "@/features/not/ui/input"
 import { formatKoreanUnit } from "@/lib/FormatKoreanUnit"
 import { Badge } from "@/features/not/ui/badge"
 import { ENCHANTMENT_OPTIONS } from "@/types/pickaxe"
+import type { Enchantment, Lamp } from "../service/listing-service"
 
 interface CategorySelectorProps {
-  category: 'vanilla' | 'sage';
-  onChange: (cat: 'vanilla' | 'sage') => void;
-  enhancementLevel: string;
-  onLevelChange: (level: string) => void;
-  isNetherite: boolean;
-  onNetheriteChange: (checked: boolean) => void;
+  category: 'vanilla' | 'sage'
+  onChange: (cat: 'vanilla' | 'sage') => void
+  enhancementLevel: string
+  onLevelChange: (level: string) => void
+  isNetherite: boolean
+  onNetheriteChange: (checked: boolean) => void
 }
 
-export function CategorySelector({ 
-  category, onChange, enhancementLevel, onLevelChange, isNetherite, onNetheriteChange 
+export function CategorySelector({
+  category, onChange, enhancementLevel, onLevelChange, isNetherite, onNetheriteChange
 }: CategorySelectorProps) {
   return (
     <div className="space-y-4">
@@ -49,12 +50,12 @@ export function CategorySelector({
         </div>
       )}
     </div>
-  );
+  )
 }
 
 interface PriceInputProps {
-  value: string;
-  onChange: (value: string) => void;
+  value: string
+  onChange: (value: string) => void
 }
 
 export function PriceInput({ value, onChange }: PriceInputProps) {
@@ -75,25 +76,31 @@ export function PriceInput({ value, onChange }: PriceInputProps) {
         </span>
       )}
     </div>
-  );
+  )
 }
 
-// 수정됨: 불필요한 category props 제거 및 opacity 관련 데드 코드 삭제
-export function OptionSettings({ metadata, enchantments, onEnchantChange }: any) {
+interface OptionSettingsProps {
+  metadata: { enchants: { id: number; name: string }[] }
+  enchantments: Enchantment[]
+  onEnchantChange: React.Dispatch<React.SetStateAction<Enchantment[]>>
+}
+
+export function OptionSettings({ metadata, enchantments, onEnchantChange }: OptionSettingsProps) {
   const [selectedEnchant, setSelectedEnchant] = useState('')
   const [selectedLevel, setSelectedLevel] = useState('')
 
   const handleAdd = () => {
     if (!selectedEnchant || !selectedLevel) return
-    const meta = metadata?.enchants?.find((m: any) => m.name === selectedEnchant)
+    const meta = metadata?.enchants?.find(m => m.name === selectedEnchant)
     if (!meta) return
 
-    const newEnch = { metadataId: meta.id, name: meta.name, level: parseInt(selectedLevel) }
-    onEnchantChange((prev: any[]) => {
+    const newEnch: Enchantment = { metadataId: meta.id, name: meta.name, level: parseInt(selectedLevel) }
+    onEnchantChange(prev => {
       const exists = prev.find(e => e.metadataId === newEnch.metadataId)
       return exists ? prev.map(e => e.metadataId === newEnch.metadataId ? newEnch : e) : [...prev, newEnch]
     })
-    setSelectedEnchant(''); setSelectedLevel('')
+    setSelectedEnchant('')
+    setSelectedLevel('')
   }
 
   const selectedOpt = ENCHANTMENT_OPTIONS.find(e => e.name === selectedEnchant)
@@ -103,7 +110,7 @@ export function OptionSettings({ metadata, enchantments, onEnchantChange }: any)
       <Label className="text-xs font-bold text-primary flex items-center gap-1">
         <Sparkles className="w-3 h-3" /> 옵션 설정
       </Label>
-      
+
       <div className="flex gap-2">
         <Select value={selectedEnchant} onValueChange={setSelectedEnchant}>
           <SelectTrigger className="flex-1 bg-secondary/50 h-8 text-xs"><SelectValue placeholder="인챈트" /></SelectTrigger>
@@ -119,14 +126,16 @@ export function OptionSettings({ metadata, enchantments, onEnchantChange }: any)
             ))}
           </SelectContent>
         </Select>
-        <Button size="sm" variant="secondary" onClick={handleAdd} className="h-8"><Plus className="w-4 h-4"/></Button>
+        <Button type="button" size="sm" variant="secondary" onClick={handleAdd} className="h-8"><Plus className="w-4 h-4" /></Button>
       </div>
 
       <div className="flex flex-wrap gap-1">
-        {enchantments.map((e: any) => (
+        {enchantments.map(e => (
           <Badge key={e.name} variant="outline" className="text-[10px] gap-1">
-            {e.name} {e.level} 
-            <X className="w-3 h-3 cursor-pointer" onClick={() => onEnchantChange((prev: any[]) => prev.filter(i => i.name !== e.name))}/>
+            {e.name} {e.level}
+            <span className="cursor-pointer" onClick={() => onEnchantChange(prev => prev.filter(i => i.name !== e.name))}>
+              <X className="w-3 h-3" />
+            </span>
           </Badge>
         ))}
       </div>
@@ -134,21 +143,26 @@ export function OptionSettings({ metadata, enchantments, onEnchantChange }: any)
   )
 }
 
-export function LampSection({ metadata, lamps, onLampChange }: any) {
+interface LampSectionProps {
+  metadata: { lamps: { id: number; name: string; description_template: string }[] }
+  lamps: Lamp[]
+  onLampChange: (lamps: Lamp[]) => void
+}
+
+export function LampSection({ metadata, lamps, onLampChange }: LampSectionProps) {
   const [selectedLamp, setSelectedLamp] = useState('')
   const [lampProb, setLampProb] = useState('')
 
   const handleAdd = () => {
     if (!selectedLamp || !lampProb) return
-    const meta = (metadata?.lamps || []).find((l: any) => l.id.toString() === selectedLamp)
+    const meta = (metadata?.lamps ?? []).find(l => l.id.toString() === selectedLamp)
     if (!meta) return
 
-    onLampChange((prev: any[]) => {
-      const exists = prev.find(l => l.metadataId === meta.id)
-      const newLamp = { metadataId: meta.id, name: meta.name, probability: lampProb }
-      return exists ? prev.map(l => l.metadataId === meta.id ? newLamp : l) : [...prev, newLamp]
-    })
-    setSelectedLamp(''); setLampProb('')
+    const newLamp: Lamp = { metadataId: meta.id, name: meta.name, probability: lampProb }
+    const exists = lamps.find(l => l.metadataId === meta.id)
+    onLampChange(exists ? lamps.map(l => l.metadataId === meta.id ? newLamp : l) : [...lamps, newLamp])
+    setSelectedLamp('')
+    setLampProb('')
   }
 
   return (
@@ -156,32 +170,34 @@ export function LampSection({ metadata, lamps, onLampChange }: any) {
       <Label className="text-xs font-bold text-accent flex items-center gap-1">
         <Sparkles className="w-3 h-3" /> 램프 효과 설정
       </Label>
-      
+
       <div className="flex gap-2">
         <Select value={selectedLamp} onValueChange={setSelectedLamp}>
           <SelectTrigger className="flex-1 bg-secondary/50 h-8 text-xs">
             <SelectValue placeholder="효과 선택" />
           </SelectTrigger>
           <SelectContent>
-            {(metadata?.lamps || []).map((l: any) => (
+            {(metadata?.lamps ?? []).map(l => (
               <SelectItem key={l.id} value={l.id.toString()}>{l.description_template}</SelectItem>
             ))}
           </SelectContent>
         </Select>
-        <Input 
-          className="w-20 h-8 text-xs bg-secondary/50" 
-          placeholder="확률(%)" 
+        <Input
+          className="w-20 h-8 text-xs bg-secondary/50"
+          placeholder="확률(%)"
           value={lampProb}
           onChange={(e) => setLampProb(e.target.value)}
         />
-        <Button size="sm" variant="secondary" onClick={handleAdd} className="h-8"><Plus className="w-4 h-4"/></Button>
+        <Button type="button" size="sm" variant="secondary" onClick={handleAdd} className="h-8"><Plus className="w-4 h-4" /></Button>
       </div>
 
       <div className="flex flex-wrap gap-1">
-        {lamps.map((l: any) => (
+        {lamps.map(l => (
           <Badge key={l.metadataId} variant="secondary" className="text-[10px] gap-1">
-            {l.name} ({l.probability}%) 
-            <X className="w-3 h-3 cursor-pointer" onClick={() => onLampChange((prev: any[]) => prev.filter(item => item.metadataId !== l.metadataId))}/>
+            {l.name} ({l.probability}%)
+            <span className="cursor-pointer" onClick={() => onLampChange(lamps.filter(item => item.metadataId !== l.metadataId))}>
+              <X className="w-3 h-3" />
+            </span>
           </Badge>
         ))}
       </div>

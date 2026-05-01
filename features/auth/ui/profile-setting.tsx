@@ -36,7 +36,7 @@ export function ProfileSetting() {
       <CardHeader className="pb-3">
         <CardTitle className="text-sm font-bold flex items-center gap-2">
           <Settings className="w-4 h-4 text-primary" />
-          마크 프로필 설정
+          프로필 설정
         </CardTitle>
       </CardHeader>
 

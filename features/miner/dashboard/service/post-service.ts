@@ -65,11 +65,11 @@ export const getBuyPosts = async (buyerId?: string) => {
         avatar_url
       )
     `)
-    .order('created_at', { ascending: false }); // 최신순 정렬
+    .order('created_at', { ascending: false });
     if (buyerId) {
       query = query.eq('user_id', buyerId);
     }
-    const { data, error } = await query.order('created_at', { ascending: false });
+    const { data, error } = await query;
   if (error) {
     console.error('Error fetching listings:', error);
     return [];
