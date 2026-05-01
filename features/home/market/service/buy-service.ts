@@ -11,7 +11,7 @@ interface SageBuyPost {
   tool_type: ToolType 
   price: number
   enhancement_level: number
-  can_haggle: Boolean
+  can_haggle: boolean
   user_message: string | null 
   offer_level:number
 }

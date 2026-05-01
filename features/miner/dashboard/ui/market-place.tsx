@@ -47,7 +47,7 @@ export default function Marketplace() {
     return filterState.applyFilters(sellListings, buyListings)
   }, [
     sellListings, buyListings,
-    filterState.marketMode, filterState.category, filterState.sortBy,
+    filterState.marketMode, filterState.sortBy,
     filterState.hideCompleted, filterState.searchQuery, filterState.enchantmentFilters,
     filterState.applyFilters,
   ])

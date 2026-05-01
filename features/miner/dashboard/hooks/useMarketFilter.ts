@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState } from 'react';
 import { PickaxeSellPosts, BuyPosts } from '@/types/pickaxe';
 
 export type MarketMode = 'sell' | 'buy';
@@ -35,8 +35,9 @@ export function useMarketFilter() {
       let result = sellListings?.filter(l => {
         if (hideCompleted && l.is_completed) return false;
         if (searchQuery) {
-          const name = '일반';
-          if (!name.includes(searchQuery.toLowerCase())) return false;
+          const material = l.is_netherite ? '네더라이트' : '다이아몬드';
+          const name = `${material} 곡괭이`;
+          if (!name.toLowerCase().includes(searchQuery.toLowerCase())) return false;
         }
         for (const f of enchantmentFilters) {
           if (!l.enchantments?.some(e => e.metadata.name === f.name && e.level >= f.minLevel)) return false;
