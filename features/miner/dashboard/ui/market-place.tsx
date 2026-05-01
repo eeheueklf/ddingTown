@@ -10,6 +10,7 @@ import { getBuyPosts, getSellPosts } from "../service/post-service"
 import { PickaxeListing, BuyPosts } from '@/types/pickaxe'
 import { useMarketFilter, MarketMode } from "../hooks/useMarketFilter"
 import { MarketFilterBar } from "./market-filter-bar"
+import { toast } from "sonner"
 
 export default function Marketplace() {
   const { user } = useUser()
@@ -71,7 +72,7 @@ export default function Marketplace() {
       <MarketFilterBar 
         filters={filterState} 
         isLoggedIn={!!user} 
-        onLoginRequest={() => alert("로그인이 필요합니다")} 
+        onLoginRequest={() => toast.error("로그인이 필요합니다")}
       />
 
       <p className="text-sm text-muted-foreground">

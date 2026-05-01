@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect, useCallback } from "react";
+import { toast } from "sonner";
 import { PickaxeListing } from '@/types/pickaxe';
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { completedSellPosts, getSellPosts } from "@/features/miner/dashboard/service/post-service";
@@ -23,7 +24,7 @@ export function useUserSellPosts(userId: string| undefined) {
     },
     onError: (error: any) => {
       console.error("거래 완료 처리 실패:", error);
-      alert("처리에 실패했습니다. 다시 시도해주세요.");
+      toast.error("처리에 실패했습니다. 다시 시도해주세요.");
     }
   });
 

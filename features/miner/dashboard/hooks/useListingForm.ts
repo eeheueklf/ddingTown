@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { toast } from 'sonner'
 import { useUser } from '@/features/_layouts/hooks/useUser'
 import { ListingService, Enchantment, Lamp } from '../service/listing-service'
 
@@ -24,11 +25,11 @@ export function useListingForm(onSuccess: () => void) {
 
   const handleSubmit = async () => {
     if (!price || parseFloat(price) <= 0) {
-      alert("올바른 판매 가격을 입력해주세요.")
+      toast.error("올바른 판매 가격을 입력해주세요.")
       return
     }
     if (!user) {
-      alert("로그인이 필요한 서비스입니다.")
+      toast.error("로그인이 필요한 서비스입니다.")
       return
     }
 
@@ -52,7 +53,7 @@ export function useListingForm(onSuccess: () => void) {
 
       onSuccess()
     } catch (error: any) {
-      alert(error.message ?? "매물 등록 중 오류가 발생했습니다. 다시 시도해주세요.")
+      toast.error(error.message ?? "매물 등록 중 오류가 발생했습니다. 다시 시도해주세요.")
     } finally {
       setIsSubmitting(false)
     }
