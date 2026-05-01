@@ -1,5 +1,5 @@
 import { createBrowserClient } from "@supabase/ssr"
-import { PickaxeListing } from "@/types/pickaxe"
+import { PickaxeSellPosts } from "@/types/pickaxe"
 import { BuyPosts } from "@/types/pickaxe"
 
 const supabase = createBrowserClient(
@@ -50,7 +50,7 @@ export const getSellPosts = async (sellerId?: string) => {
     return [];
   }
 
-  return data as PickaxeListing[];
+  return data as PickaxeSellPosts[];
 };
 
 

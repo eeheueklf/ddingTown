@@ -2,17 +2,13 @@ import { useState } from 'react'
 import { toast } from 'sonner'
 import { useUser } from '@/features/_layouts/hooks/useUser'
 import { BuyService } from '../service/buy-service'
-import type { PickaxeCategory, TradeType, TickType } from '@/types/pickaxe'
+import type { TickType } from '@/types/pickaxe'
+import { checkDailyLimit } from '@/shared/service/daily-limit-service'
 
 export function useBuyForm(onSuccess: () => void) {
   const { user } = useUser()
   const [isSubmitting, setIsSubmitting] = useState(false)
-
-  const [category, setCategory] = useState<PickaxeCategory>('vanilla')
-  const [enhancementLevel, setEnhancementLevel] = useState('0')
   const [price, setPrice] = useState('')
-  const [tradeType, setTradeType] = useState<TradeType>('cash')
-  const [offerLevel, setOfferLevel] = useState('0')
   const [isTickItem, setIsTickItem] = useState(false)
   const [tickType, setTickType] = useState<TickType | undefined>(undefined);
   const [canHaggle, setCanHaggle] = useState(false)
@@ -30,15 +26,11 @@ export function useBuyForm(onSuccess: () => void) {
 
     setIsSubmitting(true)
     try {
-      const isLimited = await BuyService.checkDailyLimit(user.id)
+      const isLimited = await checkDailyLimit(user.id, 'buy_posts')
       if (isLimited) throw new Error("하루 최대 2번만 등록 가능합니다.")
         
       await BuyService.createBuyPost(user.id, {
-        category,
-        enhancement_level: isTickItem ? 0 : parseInt(enhancementLevel),
         price: parseFloat(price),
-        trade_type: isTickItem ? 'cash' : tradeType,
-        offer_level: tradeType === 'exchange' && !isTickItem ? parseInt(offerLevel) : 0,
         is_tick_item: isTickItem,
         tick_type: tickType,
         can_haggle: canHaggle,
@@ -53,11 +45,7 @@ export function useBuyForm(onSuccess: () => void) {
   }
 
   return {
-    category, setCategory,
-    enhancementLevel, setEnhancementLevel,
     price, setPrice,
-    tradeType, setTradeType,
-    offerLevel, setOfferLevel,
     isTickItem, setIsTickItem,
     tickType, setTickType,
     canHaggle, setCanHaggle,

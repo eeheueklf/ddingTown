@@ -8,7 +8,7 @@ import { BuyListingForm } from '@/features/miner/dashboard/ui/buy-listing-form'
 import SellCard from '@/features/miner/dashboard/ui/sell-card'
 import BuyCard from './buy-card'
 import { getBuyPosts, getSellPosts } from "../service/post-service"
-import { PickaxeListing, BuyPosts } from '@/types/pickaxe'
+import { PickaxeSellPosts, BuyPosts } from '@/types/pickaxe'
 import { useMarketFilter, MarketMode } from "../hooks/useMarketFilter"
 import { MarketFilterBar } from "./market-filter-bar"
 import { toast } from "sonner"
@@ -17,7 +17,7 @@ export default function Marketplace() {
   const { user } = useUser()
   const filterState = useMarketFilter() // 분리된 상태 로직 사용
   
-  const [sellListings, setSellListings] = useState<PickaxeListing[]>([])
+  const [sellListings, setSellListings] = useState<PickaxeSellPosts[]>([])
   const [buyListings, setBuyListings] = useState<BuyPosts[]>([])
   const [isLoading, setIsLoading] = useState(true)
 
@@ -47,7 +47,7 @@ export default function Marketplace() {
     return filterState.applyFilters(sellListings, buyListings)
   }, [
     sellListings, buyListings,
-    filterState.marketMode, filterState.category, filterState.sortBy,
+    filterState.marketMode, filterState.sortBy,
     filterState.hideCompleted, filterState.searchQuery, filterState.enchantmentFilters,
     filterState.applyFilters,
   ])
@@ -92,7 +92,7 @@ export default function Marketplace() {
         ) : (
           filteredListings?.map(item => (
             filterState.marketMode === 'sell' 
-              ? <SellCard key={item.id} item={item as PickaxeListing} showRemittance={filterState.showRemittance} />
+              ? <SellCard key={item.id} item={item as PickaxeSellPosts} showRemittance={filterState.showRemittance} />
               : <BuyCard key={item.id} item={item as BuyPosts} />
           ))
         )}

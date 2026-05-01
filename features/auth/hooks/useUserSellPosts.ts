@@ -1,13 +1,13 @@
 import { useState, useMemo, useEffect, useCallback } from "react";
 import { toast } from "sonner";
-import { PickaxeListing } from '@/types/pickaxe';
+import { PickaxeSellPosts } from '@/types/pickaxe';
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { completedSellPosts, getSellPosts } from "@/features/miner/dashboard/service/post-service";
 
 export function useUserSellPosts(userId: string| undefined) {
   const queryClient = useQueryClient();
 
-  const query = useQuery<PickaxeListing[]>({
+  const query = useQuery<PickaxeSellPosts[]>({
       queryKey: ['sell-posts', userId],
       queryFn: () => getSellPosts(userId!),
       enabled: !!userId, 
