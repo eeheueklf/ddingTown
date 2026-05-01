@@ -21,10 +21,4 @@ export const CardService = {
   getIconPath: (item: BuyPosts): string => {
     return '/Enchanted_Netherite_Pickaxe.gif';
   },
-
-  /** 수수료가 포함된 가격 계산 */
-  calculatePrice: (price: number, showRemittance?: boolean): number => {
-    return showRemittance ? Math.floor(price * 1.05) : price;
-  }
-  
 };

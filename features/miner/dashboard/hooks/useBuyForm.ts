@@ -3,6 +3,7 @@ import { toast } from 'sonner'
 import { useUser } from '@/features/_layouts/hooks/useUser'
 import { BuyService } from '../service/buy-service'
 import type { TickType } from '@/types/pickaxe'
+import { checkDailyLimit } from '@/shared/service/daily-limit-service'
 
 export function useBuyForm(onSuccess: () => void) {
   const { user } = useUser()
@@ -25,7 +26,7 @@ export function useBuyForm(onSuccess: () => void) {
 
     setIsSubmitting(true)
     try {
-      const isLimited = await BuyService.checkDailyLimit(user.id)
+      const isLimited = await checkDailyLimit(user.id, 'buy_posts')
       if (isLimited) throw new Error("하루 최대 2번만 등록 가능합니다.")
         
       await BuyService.createBuyPost(user.id, {

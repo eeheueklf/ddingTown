@@ -3,7 +3,7 @@
 import { Badge } from "@/features/not/ui/badge"
 import { ArrowRightLeft } from "lucide-react"
 import { formatKoreanUnit } from "@/lib/FormatKoreanUnit"
-import { BaseCard } from "./base-card"
+import { BaseCard } from "@/shared/ui/base-card"
 import type { BuyPosts } from "@/types/pickaxe"
 import { useBuyCard } from "../hooks/useBuyCard"
 

@@ -3,6 +3,7 @@ import { toast } from 'sonner'
 import { useUser } from '@/features/_layouts/hooks/useUser'
 import { SageSellService } from '../service/sell-service'
 import { ToolType } from '@/types/sage'
+import { checkDailyLimit } from '@/shared/service/daily-limit-service'
 
 export function useSellForm(onSuccess: () => void) {
   const { user } = useUser()
@@ -30,7 +31,7 @@ export function useSellForm(onSuccess: () => void) {
 
     setIsSubmitting(true)
     try {
-      const isLimited = await SageSellService.checkDailyLimit(user.id)
+      const isLimited = await checkDailyLimit(user.id, 'sage_sell_posts')
       if (isLimited) throw new Error("하루 최대 2번만 등록 가능합니다.")
 
       await SageSellService.createSageSellPost(user.id, {

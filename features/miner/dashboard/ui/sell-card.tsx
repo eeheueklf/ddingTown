@@ -2,7 +2,7 @@
 
 import { Badge } from "@/features/not/ui/badge"
 import { formatKoreanUnit } from "@/lib/FormatKoreanUnit"
-import { BaseCard } from "./base-card"
+import { BaseCard } from "@/shared/ui/base-card"
 import type { PickaxeSellPosts } from "@/types/pickaxe"
 import { useSellCard } from "../hooks/useSellCard"
 

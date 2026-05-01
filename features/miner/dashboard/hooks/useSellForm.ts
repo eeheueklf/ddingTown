@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { toast } from 'sonner'
 import { useUser } from '@/features/_layouts/hooks/useUser'
 import { ListingService, Enchantment, Lamp } from '../service/sell-service'
+import { checkDailyLimit } from '@/shared/service/daily-limit-service'
 
 type Metadata = { enchants: any[]; lamps: any[] }
 
@@ -32,7 +33,7 @@ export function useSellForm(onSuccess: () => void) {
 
     setIsSubmitting(true)
     try {
-      const isLimited = await ListingService.checkDailyLimit(user.id)
+      const isLimited = await checkDailyLimit(user.id, 'sell_posts')
       if (isLimited) throw new Error("하루 최대 2번만 등록 가능합니다.")
 
       await ListingService.createListing(user.id, {

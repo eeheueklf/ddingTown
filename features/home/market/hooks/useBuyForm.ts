@@ -4,6 +4,7 @@ import { useUser } from '@/features/_layouts/hooks/useUser'
 import { SageBuyService } from '../service/buy-service'
 import type {  TradeType  } from '@/types/sage'
 import { ToolType } from '@/types/sage'
+import { checkDailyLimit } from '@/shared/service/daily-limit-service'
 
 export function useBuyForm(onSuccess: () => void) {
   const { user } = useUser()
@@ -28,7 +29,7 @@ export function useBuyForm(onSuccess: () => void) {
 
     setIsSubmitting(true)
     try {
-      const isLimited = await SageBuyService.checkDailyLimit(user.id)
+      const isLimited = await checkDailyLimit(user.id, 'sage_buy_posts')
       if (isLimited) throw new Error("하루 최대 2번만 등록 가능합니다.")
         
       await SageBuyService.createSageBuyPost(user.id, {
