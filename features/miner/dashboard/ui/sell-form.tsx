@@ -13,42 +13,19 @@ import { ENCHANTMENT_OPTIONS } from "@/types/pickaxe"
 import type { Enchantment, Lamp } from "../service/sell-service"
 
 interface CategorySelectorProps {
-  category: 'vanilla' | 'sage'
-  onChange: (cat: 'vanilla' | 'sage') => void
-  enhancementLevel: string
-  onLevelChange: (level: string) => void
   isNetherite: boolean
   onNetheriteChange: (checked: boolean) => void
 }
 
 export function CategorySelector({
-  category, onChange, enhancementLevel, onLevelChange, isNetherite, onNetheriteChange
+  isNetherite, onNetheriteChange
 }: CategorySelectorProps) {
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-2 gap-3">
-        <Button variant={category === 'vanilla' ? 'default' : 'outline'} onClick={() => onChange('vanilla')}>일반 곡괭이</Button>
-        <Button variant={category === 'sage' ? 'default' : 'outline'} onClick={() => onChange('sage')}>세이지 곡괭이</Button>
+      <div className="flex items-center space-x-2 bg-secondary/30 p-3 rounded-lg">
+        <Checkbox id="netherite" checked={isNetherite} onCheckedChange={(v) => onNetheriteChange(!!v)} />
+        <Label htmlFor="netherite" className="cursor-pointer">네더라이트 곡괭이인가요?</Label>
       </div>
-
-      {category === 'sage' ? (
-        <div className="space-y-2">
-          <Label>강화 레벨 (+{enhancementLevel})</Label>
-          <Select value={enhancementLevel} onValueChange={onLevelChange}>
-            <SelectTrigger className="bg-secondary/50"><SelectValue /></SelectTrigger>
-            <SelectContent>
-              {Array.from({ length: 16 }, (_, i) => (
-                <SelectItem key={i} value={i.toString()}>+{i}강</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-      ) : (
-        <div className="flex items-center space-x-2 bg-secondary/30 p-3 rounded-lg">
-          <Checkbox id="netherite" checked={isNetherite} onCheckedChange={(v) => onNetheriteChange(!!v)} />
-          <Label htmlFor="netherite" className="cursor-pointer">네더라이트 곡괭이인가요?</Label>
-        </div>
-      )}
     </div>
   )
 }

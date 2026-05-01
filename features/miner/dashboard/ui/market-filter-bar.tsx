@@ -13,7 +13,7 @@ interface FilterBarProps {
 
 export function MarketFilterBar({ filters, isLoggedIn, onLoginRequest }: FilterBarProps) {
   const {
-    marketMode, onlyMine, setOnlyMine, category, setCategory,
+    marketMode, onlyMine, setOnlyMine,
     sortBy, setSortBy, hideCompleted, setHideCompleted,
     showRemittance, setShowRemittance, enchantmentFilters, setEnchantmentFilters
   } = filters;
@@ -45,14 +45,6 @@ export function MarketFilterBar({ filters, isLoggedIn, onLoginRequest }: FilterB
       )}
 
       <div className="h-6 w-px bg-border mx-1 hidden sm:block" />
-
-      <Tabs value={category} onValueChange={(v: any) => setCategory(v)}>
-        <TabsList className="h-9">
-          <TabsTrigger value="all" className="text-xs">전체</TabsTrigger>
-          <TabsTrigger value="vanilla" className="text-xs">일반</TabsTrigger>
-          <TabsTrigger value="sage" className="text-xs">세이지</TabsTrigger>
-        </TabsList>
-      </Tabs>
 
       <Select value={sortBy} onValueChange={(v: any) => setSortBy(v)}>
         <SelectTrigger className="w-[130px] h-9"><SelectValue /></SelectTrigger>

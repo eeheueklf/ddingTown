@@ -1,5 +1,5 @@
 import { createBrowserClient } from "@supabase/ssr"
-import { ToolType } from "@/types/sage"
+import { TradeType, ToolType } from "@/types/sage"
 
 const supabase = createBrowserClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -7,6 +7,7 @@ const supabase = createBrowserClient(
 )
 
 interface SageBuyPost {
+  trade_type: TradeType
   tool_type: ToolType 
   price: number
   enhancement_level: number
@@ -45,3 +46,4 @@ export const SageBuyService = {
     return result;
   }
 };
+

@@ -9,10 +9,7 @@ export function useSellForm(onSuccess: () => void) {
   const { user } = useUser()
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [metadata, setMetadata] = useState<Metadata>({ enchants: [], lamps: [] })
-
-  const [category, setCategory] = useState<'vanilla' | 'sage'>('vanilla')
   const [price, setPrice] = useState('')
-  const [enhancementLevel, setEnhancementLevel] = useState('0')
   const [isNetherite, setIsNetherite] = useState(false)
   const [canHaggle, setCanHaggle] = useState(false)
   const [sellerMessage, setSellerMessage] = useState('')
@@ -39,14 +36,10 @@ export function useSellForm(onSuccess: () => void) {
       if (isLimited) throw new Error("하루 최대 2번만 등록 가능합니다.")
 
       await ListingService.createListing(user.id, {
-        basic: {
-          category,
-          price: parseFloat(price),
-          enhancement_level: category === 'sage' ? parseInt(enhancementLevel) : 0,
-          is_netherite: category === 'vanilla' ? isNetherite : false,
-          can_haggle: canHaggle,
-          user_message: sellerMessage
-        },
+        price: parseFloat(price),
+        is_netherite: isNetherite,
+        can_haggle: canHaggle,
+        user_message: sellerMessage,
         enchantments,
         lamps,
       })
@@ -60,9 +53,7 @@ export function useSellForm(onSuccess: () => void) {
   }
 
   return {
-    category, setCategory,
     price, setPrice,
-    enhancementLevel, setEnhancementLevel,
     isNetherite, setIsNetherite,
     canHaggle, setCanHaggle,
     sellerMessage, setSellerMessage,

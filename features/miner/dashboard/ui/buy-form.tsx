@@ -10,10 +10,6 @@ import { formatKoreanUnit } from "@/lib/FormatKoreanUnit"
 import { ENCHANTMENT_OPTIONS, TickType } from "@/types/pickaxe"
 
 interface CategorySelectorProps {
-  category: 'vanilla' | 'sage'
-  onChange: (cat: 'vanilla' | 'sage') => void
-  enhancementLevel: string
-  onLevelChange: (level: string) => void
   isTickItem: boolean
   onTickItemChange: (checked: boolean) => void
   tickType: TickType | undefined 
@@ -21,63 +17,32 @@ interface CategorySelectorProps {
 }
 
 export function CategorySelector({
-  category, onChange, enhancementLevel, onLevelChange, isTickItem, onTickItemChange, tickType, onTickTypeChange
+ isTickItem, onTickItemChange, tickType, onTickTypeChange
 }: CategorySelectorProps & { tickType?: string; onTickTypeChange: (type: 'stone' | 'deepslate') => void }) {
   return (
     <div className="space-y-3">
-      <div className="grid grid-cols-2 gap-3">
-        <Button 
-          variant={category === 'vanilla' ? 'default' : 'outline'} 
-          onClick={() => onChange('vanilla')}
-          className="h-10 font-bold"
-        >일반 곡괭이</Button>
-        <Button 
-          variant={category === 'sage' ? 'default' : 'outline'} 
-          onClick={() => onChange('sage')}
-          className="h-10 font-bold"
-        >세이지 곡괭이</Button>
-      </div>
-
-      {category === 'sage' ? (
-        <div className="space-y-2 p-3 border rounded-lg bg-secondary/10">
-          <Label className="text-xs font-bold flex items-center gap-1 text-primary">
-            <Sparkles className="w-3 h-3" /> 세이지 곡괭이 강화 레벨
-          </Label>
-          <Select value={enhancementLevel} onValueChange={onLevelChange}>
-            <SelectTrigger className="bg-secondary/50 h-9">
-            <SelectValue />
-              </SelectTrigger>
-            <SelectContent>
-              {Array.from({ length: 16 }, (_, i) => (
-                <SelectItem key={i} value={i.toString()}>{i}강</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+      <div className="space-y-3 p-3 border rounded-lg bg-secondary/10">
+        <div className="flex items-center space-x-2">
+          <Checkbox id="tick" checked={isTickItem} onCheckedChange={(v) => onTickItemChange(!!v)} />
+          <Label htmlFor="tick" className="cursor-pointer text-sm font-medium">1틱 아이템인가요?</Label>
         </div>
-      ) : (
-        <div className="space-y-3 p-3 border rounded-lg bg-secondary/10">
-          <div className="flex items-center space-x-2">
-            <Checkbox id="tick" checked={isTickItem} onCheckedChange={(v) => onTickItemChange(!!v)} />
-            <Label htmlFor="tick" className="cursor-pointer text-sm font-medium">1틱 아이템인가요?</Label>
+        
+        {isTickItem && (
+          <div className="grid grid-cols-2 gap-2 animate-in fade-in slide-in-from-top-1">
+            {(['stone', 'deepslate'] as const).map((type) => (
+              <Button
+                key={type}
+                size="sm"
+                variant={tickType === type ? 'secondary' : 'outline'}
+                onClick={() => onTickTypeChange(type)}
+                className={`text-xs h-8 ${tickType === type ? 'ring-1 ring-primary/40 border-primary/40' : ''}`}
+              >
+                {type === 'stone' ? '돌 1틱' : '심층암 1틱'}
+              </Button>
+            ))}
           </div>
-          
-          {isTickItem && (
-            <div className="grid grid-cols-2 gap-2 animate-in fade-in slide-in-from-top-1">
-              {(['stone', 'deepslate'] as const).map((type) => (
-                <Button
-                  key={type}
-                  size="sm"
-                  variant={tickType === type ? 'secondary' : 'outline'}
-                  onClick={() => onTickTypeChange(type)}
-                  className={`text-xs h-8 ${tickType === type ? 'ring-1 ring-primary/40 border-primary/40' : ''}`}
-                >
-                  {type === 'stone' ? '돌 1틱' : '심층암 1틱'}
-                </Button>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
+        )}
+      </div>
     </div>
   )
 }

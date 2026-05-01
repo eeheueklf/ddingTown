@@ -19,20 +19,6 @@ export function BuyListingForm({ onSubmit }: { onSubmit: () => void }) {
     onSubmit()
   })
 
-  const handleCategoryChange = (cat: 'vanilla' | 'sage') => {
-  form.setCategory(cat);
-  form.setEnhancementLevel('0');
-  form.setPrice('');
-
-  if (cat === 'sage') {
-    form.setIsTickItem(false);
-    form.setTickType(undefined); 
-  } else {
-    form.setTradeType('cash');
-    form.setOfferLevel('0');
-  }
-};
-
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
@@ -47,64 +33,11 @@ export function BuyListingForm({ onSubmit }: { onSubmit: () => void }) {
 
         <div className="space-y-5 py-4">
           <CategorySelector 
-            category={form.category} 
-            onChange={handleCategoryChange}
-            enhancementLevel={form.enhancementLevel}
-            onLevelChange={form.setEnhancementLevel}
             isTickItem={form.isTickItem}
             onTickItemChange={form.setIsTickItem}
             tickType={form.tickType}           
             onTickTypeChange={form.setTickType} 
           />
-
-          {form.category === 'sage' && (
-            <div className="space-y-4 p-3 border rounded-lg border-accent-foreground animate-in fade-in slide-in-from-top-1">
-              <Label className="text-xs flex items-center gap-1">
-                <ArrowRightLeft className="w-3 h-3" /> 거래 방식 설정
-              </Label>
-
-              <div className="grid grid-cols-2 gap-2">
-                <Button
-                  type="button"
-                  size="sm"
-                  variant={form.tradeType === 'cash' ? 'secondary' : 'outline'}
-                  onClick={() => form.setTradeType('cash')}
-                  className={`text-xs h-8 ${form.tradeType === 'cash' ? 'ring-1 ring-primary/40 border-primary/40' : ''}`}
-                >
-                  골드 거래
-                </Button>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant={form.tradeType === 'exchange' ? 'secondary' : 'outline'}
-                  onClick={() => form.setTradeType('exchange')}
-                  className={`text-xs h-8 ${form.tradeType === 'exchange' ? 'ring-1 ring-primary/40 border-primary/40' : ''}`}
-                >
-                  <ArrowRightLeft className="h-3 w-3 " /> 아이템 교환
-                </Button>
-              </div>
-
-              {form.tradeType === 'exchange' && (
-                <div className="space-y-2 pt-1 border-t border-accent/10 mt-2 animate-in zoom-in-95">
-                  <Label className="text-[12px] font-medium text-muted-foreground/90 px-1">
-                    제공할 곡괭이 레벨
-                  </Label>
-                  <Select value={form.offerLevel} onValueChange={form.setOfferLevel}>
-                    <SelectTrigger className="bg-secondary/50 h-8 text-xs border-none shadow-none focus:ring-1 focus:ring-accent/30">
-                      <SelectValue placeholder="레벨 선택" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {Array.from({ length: 16 }, (_, i) => (
-                        <SelectItem key={i} value={i.toString()} className="text-xs">
-                          {i}강
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-              )}
-            </div>
-          )}
 
 
           <PriceInput 

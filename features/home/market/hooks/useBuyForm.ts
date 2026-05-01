@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { toast } from 'sonner'
 import { useUser } from '@/features/_layouts/hooks/useUser'
 import { SageBuyService } from '../service/buy-service'
-import type {  TradeType  } from '@/types/pickaxe'
+import type {  TradeType  } from '@/types/sage'
 import { ToolType } from '@/types/sage'
 
 export function useBuyForm(onSuccess: () => void) {
@@ -35,6 +35,7 @@ export function useBuyForm(onSuccess: () => void) {
         tool_type: toolType as ToolType,
         price: parseFloat(price),
         enhancement_level: parseInt(enhancementLevel),
+        trade_type: tradeType,
         can_haggle: canHaggle,
         user_message: buyerMessage,
         offer_level: parseInt(offerLevel),

@@ -3,14 +3,14 @@
 import { Badge } from "@/features/not/ui/badge"
 import { formatKoreanUnit } from "@/lib/FormatKoreanUnit"
 import { BaseCard } from "./base-card"
-import type { PickaxeListing } from "@/types/pickaxe"
+import type { PickaxeSellPosts } from "@/types/pickaxe"
 import { useSellCard } from "../hooks/useSellCard"
 
 export default function SellCard({ 
   item, 
   showRemittance = true 
 }: { 
-  item: PickaxeListing, 
+  item: PickaxeSellPosts, 
   showRemittance?: boolean 
 }) {
   const { name, image, displayPrice } = useSellCard(item, showRemittance);

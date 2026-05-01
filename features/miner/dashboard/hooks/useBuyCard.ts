@@ -5,7 +5,7 @@ import { CardService } from '../service/card-service';
 export function useBuyCard(item: BuyPosts, showRemittance?: boolean) {
   return useMemo(() => {
     const name = CardService.getItemName(item);
-    const image = CardService.getIconPath(item.category, item.enhancement_level);
+    const image = CardService.getIconPath(item);
     const displayPrice = CardService.calculatePrice(item.price, showRemittance);
 
     return {

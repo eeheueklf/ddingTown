@@ -5,14 +5,13 @@ const supabase = createBrowserClient(
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
 )
 
-
-interface BasicListing {
-  category: 'vanilla' | 'sage'
+interface PickaxeSellPost {
   price: number
-  enhancement_level: number
   is_netherite: boolean
   can_haggle: boolean
   user_message: string
+  enchantments: Enchantment[]
+  lamps: Lamp[]
 }
 
 export interface Enchantment {
@@ -26,7 +25,6 @@ export interface Lamp {
   name: string
   probability: string
 }
-
 
 export const ListingService = {
   /** 메타데이터(인챈트, 램프) 가져오기 */
@@ -51,16 +49,18 @@ export const ListingService = {
 
     if (error) throw error;
     return (count || 0) >= 2;
-    //TODO : 2번으로
   },
 
   /** 매물 등록 트랜잭션 처리 (Post -> Enchants -> Lamps) */
-  async createListing(userId: string, formData: any) {
+  async createListing(userId: string, formData: PickaxeSellPost) {
+    
+    const { enchantments, lamps, ...basicPostData } = formData;
+
     // 1. 기본 매물 정보 Insert
     const { data: listing, error: postError } = await supabase
       .from('sell_posts')
       .insert({
-        ...formData.basic,
+        ...basicPostData,
         user_id: userId,
       })
       .select().single();

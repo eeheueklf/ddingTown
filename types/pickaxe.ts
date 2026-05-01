@@ -4,7 +4,6 @@ import { User } from "./user";
 
 export type GameTab = 'miner' | 'ocean' | 'hunter' | 'farmer' | 'rpg'
 
-export type PickaxeCategory = 'vanilla' | 'sage';
 export type TradeType = 'cash' | 'exchange';
 export type TickType = 'stone' | 'deepslate';
 
@@ -40,18 +39,15 @@ export interface PickaxeLamp {
   metadata: LampMetadata;
   probability: number;
 }
-export interface PickaxeListing {
+export interface PickaxeSellPosts {
   id: string;
-  category: PickaxeCategory;
   is_netherite: boolean;
-  enhancement_level: number;
   price: number;
   seller: User;
   is_completed: boolean;
   can_haggle: boolean;
   user_message?: string;
   created_at: string;
-
   enchantments: PickaxeEnchantment[];
   lamps: PickaxeLamp[];
 }
@@ -59,7 +55,6 @@ export interface PickaxeListing {
 
 export interface BuyPosts {
   id: string;
-  category: PickaxeCategory;
   enhancement_level?: number;
   price: number;
   trade_type?: TradeType;

@@ -1,5 +1,4 @@
 import { useMemo } from 'react';
-import type { BuyPosts } from "@/types/pickaxe";
 import { CardService } from '../service/card-service';
 import { SageBuyPosts } from '@/types/sage';
 

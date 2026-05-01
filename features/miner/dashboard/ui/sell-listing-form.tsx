@@ -18,17 +18,7 @@ export function ListingForm({ onSubmit }: { onSubmit: () => void }) {
     setOpen(false);
     onSubmit();
   });
-
-  const handleCategoryChange = (cat: 'vanilla' | 'sage') => {
-    form.setCategory(cat);
-    if (cat === 'sage') {
-      form.setEnchantments([]);
-      form.setLamps([]);
-      form.setIsNetherite(false);
-    } else {
-      form.setEnhancementLevel('0');
-    }
-  };
+  
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
@@ -43,10 +33,6 @@ export function ListingForm({ onSubmit }: { onSubmit: () => void }) {
         
         <div className="space-y-5 py-4">
           <CategorySelector 
-            category={form.category} 
-            onChange={handleCategoryChange}
-            enhancementLevel={form.enhancementLevel}
-            onLevelChange={form.setEnhancementLevel}
             isNetherite={form.isNetherite}
             onNetheriteChange={form.setIsNetherite}
           />
@@ -55,24 +41,20 @@ export function ListingForm({ onSubmit }: { onSubmit: () => void }) {
             value={form.price} 
             onChange={form.setPrice} 
           />
-          {form.category === 'vanilla' && (
-            <>
-            <OptionSettings 
-              metadata={form.metadata}
-              enchantments={form.enchantments}
-              onEnchantChange={form.setEnchantments}
-            />
-            <LampSection
-              metadata={form.metadata}
-              lamps={form.lamps}
-              onLampChange={form.setLamps}
-            />
-            <div className="flex gap-2 px-1 text-[11px] text-muted-foreground leading-relaxed">
-              <Info className="size-3.5 mt-0.5 shrink-0 text-primary/70" />
-              <p>옵션 선택 후 + 버튼을 눌러 추가해주세요.</p>
-            </div>
-            </>
-          )}
+          <OptionSettings 
+            metadata={form.metadata}
+            enchantments={form.enchantments}
+            onEnchantChange={form.setEnchantments}
+          />
+          <LampSection
+            metadata={form.metadata}
+            lamps={form.lamps}
+            onLampChange={form.setLamps}
+          />
+          <div className="flex gap-2 px-1 text-[11px] text-muted-foreground leading-relaxed">
+            <Info className="size-3.5 mt-0.5 shrink-0 text-primary/70" />
+            <p>옵션 선택 후 + 버튼을 눌러 추가해주세요.</p>
+          </div>
           
           <div className="space-y-2">
             <Label>상세 설명</Label>
