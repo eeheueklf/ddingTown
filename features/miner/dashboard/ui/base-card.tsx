@@ -42,7 +42,7 @@ export function BaseCard({
         <div className="flex flex-wrap items-center gap-1">{badges}</div>
         <div className="flex items-center gap-2">
           <h3 className="text-[14px] truncate font-a2z">{name}</h3>
-          <span className="text-[10px] text-muted-foreground flex items-center gap-1">
+          <span className="text-xs text-muted-foreground flex items-center gap-1">
             <Clock className="w-2.5 h-2.5" />
             {TimeService.getTimeAgo(createdAt)}
           </span>
@@ -64,7 +64,7 @@ function CardThumbnail({ image, name, isCompleted }: { image: string, name: stri
       <img src={image} alt={name} className="size-14 object-contain [image-rendering:pixelated]" />
       {isCompleted && (
         <div className="absolute inset-0 bg-background/80 flex items-center justify-center">
-          <span className="text-[10px] font-bold text-destructive rotate-[-15deg] border-2 border-destructive px-1">완료</span>
+          <span className="text-xs font-bold text-destructive rotate-[-15deg] border-2 border-destructive px-1">완료</span>
         </div>
       )}
     </div>

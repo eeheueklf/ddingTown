@@ -103,14 +103,14 @@ export function MineralMarketChart() {
           <div key={mineral.symbol} className="space-y-2">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Badge variant="outline" className="text-[10px] h-5 w-7 justify-center font-mono">
+                <Badge variant="outline" className="text-xs h-5 w-7 justify-center font-mono">
                   {mineral.symbol}
                 </Badge>
                 <span className="text-xs font-medium">{mineral.name}</span>
               </div>
               <div className="flex items-center gap-1.5">
                 <span className="text-xs font-bold">{mineral.currentPrice.toLocaleString()}</span>
-                <div className={`flex items-center gap-0.5 text-[10px] ${getTrendColor(mineral.change24h)}`}>
+                <div className={`flex items-center gap-0.5 text-xs ${getTrendColor(mineral.change24h)}`}>
                   {getTrendIcon(mineral.change24h)}
                   {Math.abs(mineral.change24h)}%
                 </div>
@@ -147,7 +147,7 @@ export function MineralMarketChart() {
 
         {/* Market Impact Note */}
         <div className="pt-2 border-t border-border/50">
-          <div className="flex items-start gap-2 text-[10px] text-muted-foreground">
+          <div className="flex items-start gap-2 text-xs text-muted-foreground">
             <Info className="h-3 w-3 shrink-0 mt-0.5" />
             <p>
               다이아 시세가 오르면 포춘 인챈트 수요가 같이 올라요.

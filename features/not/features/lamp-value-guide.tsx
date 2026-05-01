@@ -118,7 +118,7 @@ export function LampValueGuide() {
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-medium truncate">{lamp.name}</p>
-                  <Badge variant="outline" className={`text-[10px] ${tierColors[lamp.tier]}`}>
+                  <Badge variant="outline" className={`text-xs ${tierColors[lamp.tier]}`}>
                     {lamp.tier}
                   </Badge>
                 </div>

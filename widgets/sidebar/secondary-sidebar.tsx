@@ -32,7 +32,7 @@ export function SecondarySidebar({ activeJob, collapsed, onToggle }: SecondarySi
       >
         {/* 상단 타이틀 */}
         <div className="h-14 flex items-center px-6 border-b border-border/50 shrink-0">
-          <span className="font-bold text-[10px] text-muted-foreground uppercase tracking-widest whitespace-nowrap">
+          <span className="font-bold text-xs text-muted-foreground uppercase tracking-widest whitespace-nowrap">
             {currentJobLabel} 메뉴
           </span>
         </div>

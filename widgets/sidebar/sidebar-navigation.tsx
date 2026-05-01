@@ -139,7 +139,7 @@ function NavButton({
       {!collapsed && (
         <div className="flex flex-1 items-center justify-between overflow-hidden text-left">
           <span className="whitespace-nowrap">{label}</span>
-          {badge && <span className="flex items-center gap-1 text-[10px] font-normal"><Lock className="h-2.5 w-2.5" /> {badge}</span>}
+          {badge && <span className="flex items-center gap-1 text-xs font-normal"><Lock className="h-2.5 w-2.5" /> {badge}</span>}
         </div>
       )}
       {collapsed && (

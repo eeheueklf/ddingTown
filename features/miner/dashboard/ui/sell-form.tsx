@@ -71,7 +71,7 @@ export function PriceInput({ value, onChange }: PriceInputProps) {
         className="bg-secondary/50"
       />
       {value && (
-        <span className="text-[10px] text-muted-foreground/80 px-1 font-medium">
+        <span className="text-xs text-muted-foreground/80 px-1 font-medium">
           {formatKoreanUnit(Number(value))}
         </span>
       )}
@@ -131,7 +131,7 @@ export function OptionSettings({ metadata, enchantments, onEnchantChange }: Opti
 
       <div className="flex flex-wrap gap-1">
         {enchantments.map(e => (
-          <Badge key={e.name} variant="outline" className="text-[10px] gap-1">
+          <Badge key={e.name} variant="outline" className="text-xs gap-1">
             {e.name} {e.level}
             <span className="cursor-pointer" onClick={() => onEnchantChange(prev => prev.filter(i => i.name !== e.name))}>
               <X className="w-3 h-3" />
@@ -193,7 +193,7 @@ export function LampSection({ metadata, lamps, onLampChange }: LampSectionProps)
 
       <div className="flex flex-wrap gap-1">
         {lamps.map(l => (
-          <Badge key={l.metadataId} variant="secondary" className="text-[10px] gap-1">
+          <Badge key={l.metadataId} variant="secondary" className="text-xs gap-1">
             {l.name} ({l.probability}%)
             <span className="cursor-pointer" onClick={() => onLampChange(lamps.filter(item => item.metadataId !== l.metadataId))}>
               <X className="w-3 h-3" />

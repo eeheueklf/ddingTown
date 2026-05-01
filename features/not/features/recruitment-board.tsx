@@ -237,7 +237,7 @@ export function RecruitmentBoard() {
                     <Gift className="h-3 w-3" />
                     혜택
                     {welfareFilter.length > 0 && (
-                      <Badge className="h-4 w-4 p-0 justify-center text-[10px]">
+                      <Badge className="h-4 w-4 p-0 justify-center text-xs">
                         {welfareFilter.length}
                       </Badge>
                     )}
@@ -294,7 +294,7 @@ export function RecruitmentBoard() {
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2">
                         <h4 className="font-medium text-sm truncate">{village.name}</h4>
-                        <Badge variant="outline" className="text-[10px] shrink-0">
+                        <Badge variant="outline" className="text-xs shrink-0">
                           {village.memberCount}명
                         </Badge>
                       </div>
@@ -313,19 +313,19 @@ export function RecruitmentBoard() {
                     {village.welfareTags.map(tagId => {
                       const tag = WELFARE_TAGS.find(t => t.id === tagId)
                       return tag ? (
-                        <Badge key={tagId} variant="outline" className="text-[10px] h-5">
+                        <Badge key={tagId} variant="outline" className="text-xs h-5">
                           {tag.icon} {tag.label}
                         </Badge>
                       ) : null
                     })}
-                    <Badge variant="secondary" className="text-[10px] h-5">
+                    <Badge variant="secondary" className="text-xs h-5">
                       {village.specialty}
                     </Badge>
                   </div>
 
                   {/* Actions */}
                   <div className="flex items-center justify-between pt-1">
-                    <span className="text-[10px] text-muted-foreground">
+                    <span className="text-xs text-muted-foreground">
                       <Clock className="h-3 w-3 inline mr-1" />
                       {formatTime(village.createdAt)}
                     </span>
@@ -371,7 +371,7 @@ export function RecruitmentBoard() {
                     <div>
                       <div className="flex items-center gap-2">
                         <h4 className="font-medium text-sm">{miner.username}</h4>
-                        <Badge variant="outline" className="text-[10px]">
+                        <Badge variant="outline" className="text-xs">
                           Lv.{miner.skillLevel}
                         </Badge>
                       </div>
@@ -383,12 +383,12 @@ export function RecruitmentBoard() {
 
                   {/* Pickaxe Info */}
                   <div className="flex flex-wrap gap-1">
-                    <Badge className="text-[10px] h-5 bg-accent/20 text-accent border-accent/30">
+                    <Badge className="text-xs h-5 bg-accent/20 text-accent border-accent/30">
                       <Pickaxe className="h-3 w-3 mr-1" />
                       {miner.pickaxeType}
                     </Badge>
                     {miner.pickaxeEnchants.map(enchant => (
-                      <Badge key={enchant} variant="outline" className="text-[10px] h-5">
+                      <Badge key={enchant} variant="outline" className="text-xs h-5">
                         {enchant}
                       </Badge>
                     ))}
@@ -455,13 +455,13 @@ export function RecruitmentBoard() {
                         {village.welfareTags.map(tagId => {
                           const tag = WELFARE_TAGS.find(t => t.id === tagId)
                           return tag ? (
-                            <Badge key={tagId} variant="outline" className="text-[10px] h-5">
+                            <Badge key={tagId} variant="outline" className="text-xs h-5">
                               {tag.icon}
                             </Badge>
                           ) : null
                         })}
                         {village.welfareTags.length === 0 && (
-                          <span className="text-[10px] text-muted-foreground">표시된 혜택이 없어요</span>
+                          <span className="text-xs text-muted-foreground">표시된 혜택이 없어요</span>
                         )}
                       </div>
                     </div>

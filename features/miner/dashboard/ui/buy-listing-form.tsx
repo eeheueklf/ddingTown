@@ -58,7 +58,7 @@ export function BuyListingForm({ onSubmit }: { onSubmit: () => void }) {
           />
 
           {form.category === 'sage' && (
-            <div className="space-y-4 p-3 border rounded-lg border-accent bg-accent/5 animate-in fade-in slide-in-from-top-1">
+            <div className="space-y-4 p-3 border rounded-lg border-accent-foreground animate-in fade-in slide-in-from-top-1">
               <Label className="text-xs flex items-center gap-1">
                 <ArrowRightLeft className="w-3 h-3" /> 거래 방식 설정
               </Label>
@@ -67,24 +67,20 @@ export function BuyListingForm({ onSubmit }: { onSubmit: () => void }) {
                 <Button
                   type="button"
                   size="sm"
-                  variant={form.tradeType === 'cash' ? 'default' : 'outline'}
+                  variant={form.tradeType === 'cash' ? 'secondary' : 'outline'}
                   onClick={() => form.setTradeType('cash')}
-                  className={`h-8 text-xs font-bold ${
-                    form.tradeType !== 'cash' ? 'bg-background/50 hover:bg-accent/10' : ''
-                  }`}
+                  className={`text-xs h-8 ${form.tradeType === 'cash' ? 'ring-1 ring-primary/40 border-primary/40' : ''}`}
                 >
                   골드 거래
                 </Button>
                 <Button
                   type="button"
                   size="sm"
-                  variant={form.tradeType === 'exchange' ? 'default' : 'outline'}
+                  variant={form.tradeType === 'exchange' ? 'secondary' : 'outline'}
                   onClick={() => form.setTradeType('exchange')}
-                  className={`h-8 text-xs font-bold gap-1.5 ${
-                    form.tradeType !== 'exchange' ? 'bg-background/50 hover:bg-accent/10' : ''
-                  }`}
+                  className={`text-xs h-8 ${form.tradeType === 'exchange' ? 'ring-1 ring-primary/40 border-primary/40' : ''}`}
                 >
-                  <ArrowRightLeft className="h-3 w-3" /> 아이템 교환
+                  <ArrowRightLeft className="h-3 w-3 " /> 아이템 교환
                 </Button>
               </div>
 

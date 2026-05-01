@@ -268,7 +268,7 @@ export function LampValueCalculator() {
         //                   <span className="text-xs">레벨 {level}</span>
         //                   <div className="flex items-center gap-2">
         //                     <span className="text-xs font-medium">{formatNumber(votes.value)}</span>
-        //                     <Badge variant="outline" className="text-[10px] h-5">
+        //                     <Badge variant="outline" className="text-xs h-5">
         //                       {votes.count}표
         //                     </Badge>
         //                   </div>

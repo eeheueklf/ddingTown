@@ -44,7 +44,7 @@ export function EnchantmentFilterPopover({ filters, onFilterChange }: Props) {
                       key={lv} 
                       size="sm" 
                       variant={isActive ? "default" : "outline"} 
-                      className="h-6 w-7 text-[10px] p-0" 
+                      className="h-6 w-7 text-xs p-0" 
                       onClick={() => handleToggle(ench.name, lv)}
                     >
                       {lv}
