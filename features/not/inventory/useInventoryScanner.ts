@@ -1,15 +1,17 @@
+import { useEffect } from "react";
 import { useMutation } from "@tanstack/react-query";
-import { ocrService } from "./ocrService";
 import { toast } from "sonner";
-import { scanEnhancementLevels } from "./ocr";
+import { scanEnhancementLevels, terminateWorker } from "./ocr";
 
 export function useInventoryScanner() {
+  useEffect(() => {
+    return () => {
+      terminateWorker();
+    };
+  }, []);
+
   return useMutation({
-    mutationFn: async (file: File) => {
-      // 1. ocr.ts의 강화 수치 전용 스캔 함수 호출
-      const levels = await scanEnhancementLevels(file);
-      return levels; // number[] 반환
-    },
+    mutationFn: (file: File) => scanEnhancementLevels(file),
     onSuccess: (data) => {
       if (data.length > 0) {
         toast.success(`${data.length}개의 강화 아이템을 찾아냈어요!`);

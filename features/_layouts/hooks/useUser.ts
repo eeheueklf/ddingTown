@@ -17,7 +17,6 @@ export function useUser() {
   const user = query.data ? {
     ...query.data,
     avatarUrl: getDiscordAvatarUrl(query.data),
-    initials: query.data.name.slice(0, 2).toUpperCase()
   } : null;
   
   // 마인크래프트 ID 업데이트 뮤테이션

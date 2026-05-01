@@ -44,7 +44,7 @@ function EnchantmentBadges({ enchantments }: { enchantments: any[] }) {
     <>
       {enchantments?.map((ench) => (
         <Badge key={ench.id} variant="outline" className="px-1.5 py-0 text-[10px] bg-primary/5 border-primary/20 text-primary">
-          {ench.metadata.name.slice(0, 2)} {ench.level}
+          {ench.metadata.name} {ench.level}
         </Badge>
       ))}
     </>
