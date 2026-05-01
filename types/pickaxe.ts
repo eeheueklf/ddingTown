@@ -50,6 +50,7 @@ export interface PickaxeSellPosts {
   created_at: string;
   enchantments: PickaxeEnchantment[];
   lamps: PickaxeLamp[];
+  user_id:string;
 }
 
 
@@ -66,6 +67,7 @@ export interface BuyPosts {
   can_haggle: boolean;
   user_message?: string;
   created_at: string;
+  user_id:string;
 }
 
 // ... 계산기 관련 타입 및 상수 데이터 (생략)

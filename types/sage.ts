@@ -21,6 +21,7 @@ export interface SageSellPost {
   can_haggle: boolean;
   user_message?: string;
   created_at: string;
+  user_id:string;
 }
 
 
@@ -36,4 +37,5 @@ export interface SageBuyPosts {
   can_haggle: boolean;
   user_message?: string;
   created_at: string;
+  user_id:string;
 }

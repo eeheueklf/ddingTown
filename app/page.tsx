@@ -6,7 +6,7 @@ export default function Home() {
     <div className="grid gap-6 lg:grid-cols-[1fr_300px] max-w-6xl mx-auto w-full p-4">
       
       <div className="space-y-6 order-2 lg:order-1">
-        <MinerList />
+        {/* <MinerList /> */}
       </div>
 
       <aside className="space-y-4 order-1 lg:order-2">

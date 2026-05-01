@@ -10,7 +10,7 @@ export function useUserSellPosts(userId: string| undefined) {
   const query = useQuery<PickaxeSellPosts[]>({
       queryKey: ['sell-posts', userId],
       queryFn: () => getSellPosts(userId!),
-      enabled: !!userId, 
+      enabled: true, 
       staleTime: 1000 * 60 * 5,
     });
 
