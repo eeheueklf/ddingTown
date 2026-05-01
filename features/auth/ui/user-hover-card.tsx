@@ -22,8 +22,8 @@ export function UserHoverCard({ userId }: { userId: string }) {
       <MinecraftPreview avatarId={user.minecraft_id ?? ''} />
       <TradeStats selling={tradeCounts?.selling ?? 0} buying={tradeCounts?.buying ?? 0} />
       <div className="flex items-center justify-between px-1">
-        <span className="text-[10px] text-muted-foreground/80 font-medium">띵타운 가입일</span>
-        <Badge variant="secondary" className="text-[10px] px-2 py-0 h-5 bg-secondary/50 border-none">
+        <span className="text-xs text-muted-foreground/80 font-medium">띵타운 가입일</span>
+        <Badge variant="secondary" className="text-xs px-2 py-0 h-5 bg-secondary/50 border-none">
           {user.created_at ? new Date(user.created_at).toLocaleDateString('ko-KR') : '-'}
         </Badge>
       </div>

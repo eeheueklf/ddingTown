@@ -24,7 +24,7 @@ export default function SellCard({
         <div className="flex flex-wrap gap-1">
           <EnchantmentBadges enchantments={item.enchantments} />
           {item.can_haggle && (
-            <Badge className="px-1.5 py-0 text-[10px] bg-green-500/10 text-green-500 border-green-500/20">
+            <Badge className="px-1.5 py-0 text-xs bg-green-500/10 text-green-500 border-green-500/20">
               흥정가능
             </Badge>
           )}
@@ -42,7 +42,7 @@ function EnchantmentBadges({ enchantments }: { enchantments: any[] }) {
   return (
     <>
       {enchantments?.map((ench) => (
-        <Badge key={ench.id} variant="outline" className="px-1.5 py-0 text-[10px] bg-primary/5 border-primary/20 text-primary">
+        <Badge key={ench.id} variant="outline" className="px-1.5 py-0 text-xs bg-primary/5 border-primary/20 text-primary">
           {ench.metadata.name} {ench.level}
         </Badge>
       ))}
@@ -56,7 +56,7 @@ function PriceInfo({ displayPrice }: { displayPrice: number }) {
     <div className="flex items-center gap-1 font-a2z text-gold">
       <img className="w-3 h-3" src='/coin.png' alt="coin" />
       <span className="text-[12px]">{formatKoreanUnit(Number(displayPrice))}</span>
-      <span className="text-[10px] text-muted-foreground/80 px-1">
+      <span className="text-xs text-muted-foreground/80 px-1">
         ({displayPrice.toLocaleString()})
       </span>
     </div>

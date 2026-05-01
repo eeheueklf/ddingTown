@@ -21,7 +21,7 @@ export function UserMenu({ user, onLogout }: { user: any; onLogout: () => void }
           <UserAvatar user={user}/>
           <div className="hidden sm:block text-left mr-1">
             <p className="text-xs font-bold leading-none text-foreground">{user.name}</p>
-            <p className="text-[10px] leading-tight text-muted-foreground mt-0.5">{user.discord_id}</p>
+            <p className="text-xs leading-tight text-muted-foreground mt-0.5">{user.discord_id}</p>
           </div>
         </button>
       </DropdownMenuTrigger>
@@ -31,7 +31,7 @@ export function UserMenu({ user, onLogout }: { user: any; onLogout: () => void }
         <DropdownMenuSeparator />
         <div className="px-2 py-1.5 mb-1">
           <p className="text-xs font-semibold">{user.name}</p>
-          <p className="text-[10px] text-muted-foreground">{user.email}</p> 
+          <p className="text-xs text-muted-foreground">{user.email}</p> 
         </div>
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={onLogout} className="text-destructive focus:text-destructive">

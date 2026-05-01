@@ -3,10 +3,10 @@ interface StatItemProps { label: string; count: number}
 function StatItem({ label, count }: StatItemProps) {
   return (
     <div className="flex flex-col items-center justify-center p-3 border border-border/50 rounded-xl bg-background">
-      <span className="text-[10px] text-muted-foreground mb-1">{label}</span>
+      <span className="text-xs text-muted-foreground mb-1">{label}</span>
       <div className="flex items-baseline gap-1">
         <span className="text-sm font-bold text-primary">{count}</span>
-        <span className="text-[10px] text-foreground">개</span>
+        <span className="text-xs text-foreground">개</span>
       </div>
     </div>
   );

@@ -1,6 +1,5 @@
 "use client"
 
-import { useState } from "react"
 import { Plus, Sparkles, X } from "lucide-react"
 import { Button } from "@/features/not/ui/button"
 import { Label } from "@/features/not/ui/label"
@@ -8,9 +7,7 @@ import { Checkbox } from "@/features/not/ui/checkbox"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/features/not/ui/select"
 import { Input } from "@/features/not/ui/input"
 import { formatKoreanUnit } from "@/lib/FormatKoreanUnit"
-import { Badge } from "@/features/not/ui/badge"
 import { ENCHANTMENT_OPTIONS, TickType } from "@/types/pickaxe"
-import type { Enchantment, Lamp } from "../service/sell-service"
 
 interface CategorySelectorProps {
   category: 'vanilla' | 'sage'
@@ -23,7 +20,6 @@ interface CategorySelectorProps {
   onTickTypeChange: (type: TickType) => void
 }
 
-// [source: 3] 리팩토링 버전
 export function CategorySelector({
   category, onChange, enhancementLevel, onLevelChange, isTickItem, onTickItemChange, tickType, onTickTypeChange
 }: CategorySelectorProps & { tickType?: string; onTickTypeChange: (type: 'stone' | 'deepslate') => void }) {
@@ -73,7 +69,7 @@ export function CategorySelector({
                   size="sm"
                   variant={tickType === type ? 'secondary' : 'outline'}
                   onClick={() => onTickTypeChange(type)}
-                  className={`text-[10px] h-8 ${tickType === type ? 'ring-1 ring-primary/40 border-primary/40' : ''}`}
+                  className={`text-xs h-8 ${tickType === type ? 'ring-1 ring-primary/40 border-primary/40' : ''}`}
                 >
                   {type === 'stone' ? '돌 1틱' : '심층암 1틱'}
                 </Button>
@@ -105,7 +101,7 @@ export function PriceInput({ value, onChange }: PriceInputProps) {
         className="bg-secondary/50"
       />
       {value && (
-        <span className="text-[10px] text-muted-foreground/80 px-1 font-medium">
+        <span className="text-xs text-muted-foreground/80 px-1 font-medium">
           {formatKoreanUnit(Number(value))}
         </span>
       )}

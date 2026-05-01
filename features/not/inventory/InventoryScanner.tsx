@@ -40,13 +40,13 @@ export function InventoryScanner() {
         {isPending && (
           <div className="flex flex-col items-center justify-center h-full gap-2 py-6">
             <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary" />
-            <p className="text-[10px] text-muted-foreground animate-pulse">이미지 분석 중...</p>
+            <p className="text-xs text-muted-foreground animate-pulse">이미지 분석 중...</p>
           </div>
         )}
 
         {/* {levels && levels.length > 0 ? (
           <div className="space-y-3">
-            <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">추출된 강화 수치</p>
+            <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest">추출된 강화 수치</p>
             <div className="flex flex-wrap gap-2">
               {levels.map((level, i) => (
                 <div 

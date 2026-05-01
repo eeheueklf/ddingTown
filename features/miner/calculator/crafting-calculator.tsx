@@ -79,7 +79,7 @@ export function CraftingCalculator() {
           </div>
           <button 
             onClick={addBookInput}
-            className="text-[10px] bg-success/10 text-success px-2 py-1.5 rounded-md hover:bg-success/20 transition-colors flex items-center gap-1 font-bold"
+            className="text-xs bg-success/10 text-success px-2 py-1.5 rounded-md hover:bg-success/20 transition-colors flex items-center gap-1 font-bold"
           >
             <Plus className="h-3 w-3" /> 인챈트 추가
           </button>
@@ -102,7 +102,7 @@ export function CraftingCalculator() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <Label className="text-[10px] text-muted-foreground uppercase tracking-wider">가격</Label>
+                  <Label className="text-xs text-muted-foreground uppercase tracking-wider">가격</Label>
                   <Input
                     type="number"
                     value={book.price}
@@ -111,20 +111,20 @@ export function CraftingCalculator() {
                     placeholder="가격 입력"
                   />
                   {book.price && (
-                    <span className="text-[10px] text-muted-foreground/80 px-1 font-medium">
+                    <span className="text-xs text-muted-foreground/80 px-1 font-medium">
                       {formatKoreanUnit(Number(book.price))}
                     </span>
                   )}
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label className="text-[10px] text-muted-foreground uppercase tracking-wider">성공 확률</Label>
+                  <Label className="text-xs text-muted-foreground uppercase tracking-wider">성공 확률</Label>
                   <div className="flex gap-1">
                     {[10, 20, 30].map((rate) => (
                       <button
                         key={rate}
                         onClick={() => updateBook(book.id, { rate })}
-                        className={`flex-1 h-8 rounded-md text-[10px] font-bold transition-all border ${
+                        className={`flex-1 h-8 rounded-md text-xs font-bold transition-all border ${
                           book.rate === rate 
                           ? 'bg-success text-success-foreground border-success' 
                           : 'bg-background/50 text-muted-foreground border-border hover:border-success/50'
@@ -157,7 +157,7 @@ export function CraftingCalculator() {
             placeholder="3000000"
           />
           {marketPrice && (
-            <span className="text-[10px] text-muted-foreground/80 px-1 font-medium">
+            <span className="text-xs text-muted-foreground/80 px-1 font-medium">
               {formatKoreanUnit(Number(marketPrice))}
             </span>
           )}
@@ -174,19 +174,19 @@ export function CraftingCalculator() {
             <div className="bg-success/5 border border-success/20 p-2 rounded-md text-center">
               <div className="flex justify-center mb-1"><Clover className="h-3 w-3 text-success" /></div>
               <p className="text-[9px] text-success font-bold">전부 1트!</p>
-              <div className="text-[10px] font-mono"><CoinAmount amount={calculation.bestCaseCost} /></div>
+              <div className="text-xs font-mono"><CoinAmount amount={calculation.bestCaseCost} /></div>
             </div>
             {/* 평균 케이스 */}
             <div className="bg-secondary/40 border border-border/50 p-2 rounded-md text-center">
-              <div className="flex justify-center mb-1 font-bold text-[10px] text-muted-foreground">AVG</div>
+              <div className="flex justify-center mb-1 font-bold text-xs text-muted-foreground">AVG</div>
               <p className="text-[9px] text-muted-foreground font-bold">평균 운</p>
-              <div className="text-[10px] font-mono"><CoinAmount amount={calculation.totalExpectedCost} /></div>
+              <div className="text-xs font-mono"><CoinAmount amount={calculation.totalExpectedCost} /></div>
             </div>
             {/* 워스트 케이스 */}
             <div className="bg-destructive/5 border border-destructive/20 p-2 rounded-md text-center">
               <div className="flex justify-center mb-1"><Frown className="h-3 w-3 text-destructive" /></div>
               <p className="text-[9px] text-destructive font-bold">운 나쁨</p>
-              <div className="text-[10px] font-mono"><CoinAmount amount={calculation.unluckyCost} /></div>
+              <div className="text-xs font-mono"><CoinAmount amount={calculation.unluckyCost} /></div>
             </div>
           </div>
         </div>
@@ -202,7 +202,7 @@ export function CraftingCalculator() {
             <span className="text-muted-foreground">완제품 시세</span>
             <button
                 onClick={() => setIsRemittance(!isRemittance)}
-                className={`text-[10px] cursor-pointer px-2 py-0.5 rounded border transition-colors ${
+                className={`text-xs cursor-pointer px-2 py-0.5 rounded border transition-colors ${
                   isRemittance 
                   ? 'bg-amber-500/10 border-amber-500/50 text-amber-600' 
                   : 'bg-secondary/50 border-transparent text-muted-foreground'

@@ -31,7 +31,7 @@ export default function MinerPage() {
             >
               <div className="flex flex-col gap-0.5">
                 <span className="text-xs font-bold">곡괭이 직접제작 계산기</span>
-                <span className="text-[10px] text-muted-foreground">최적의 조합을 찾아보세요</span>
+                <span className="text-xs text-muted-foreground">최적의 조합을 찾아보세요</span>
               </div>
               <ExternalLink className="w-3 h-3 text-muted-foreground group-hover:text-primary transition-colors" />
             </Link>
@@ -49,7 +49,7 @@ export default function MinerPage() {
 
         {/* 광고나 공지사항 등 추가 카드 배치 가능 */}
         <div className="p-4 rounded-xl border border-dashed border-border/50 text-center">
-          <p className="text-[10px] text-muted-foreground">이곳에 새로운 서비스가 추가될 예정입니다.</p>
+          <p className="text-xs text-muted-foreground">이곳에 새로운 서비스가 추가될 예정입니다.</p>
         </div>
       </aside>
     </div>

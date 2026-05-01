@@ -410,13 +410,13 @@ export function AdvancedSkillAnalyzer() {
                 >
                   <div>
                     <p className="text-xs font-medium">{upgrade.name}</p>
-                    <p className="text-[10px] text-muted-foreground">
+                    <p className="text-xs text-muted-foreground">
                       {formatNumber(upgrade.cost)}골드 · +{upgrade.incomeBoostPercent}%
                     </p>
                   </div>
                   <Badge 
                     variant="outline" 
-                    className={`text-[10px] ${upgrade.isBetter ? 'border-chart-2 text-chart-2' : ''}`}
+                    className={`text-xs ${upgrade.isBetter ? 'border-chart-2 text-chart-2' : ''}`}
                   >
                     {formatHours(upgrade.breakeven)} 회수
                   </Badge>

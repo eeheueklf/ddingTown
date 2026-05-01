@@ -73,7 +73,7 @@ function PrimaryNavItem({ item, isActive, onClick }: {
       </div>
 
       <span className={cn(
-        "text-[10px] font-bold tracking-tight transition-colors",
+        "text-xs font-bold tracking-tight transition-colors",
         isActive ? "text-primary" : "text-muted-foreground group-hover:text-foreground"
       )}>
         {label}
