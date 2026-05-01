@@ -11,7 +11,7 @@ export function useUserBuyPosts(userId: string | undefined) {
   const query = useQuery<BuyPosts[]>({
     queryKey: ['buy-posts', userId],
     queryFn: () => getBuyPosts(userId!),
-    enabled: !!userId, 
+    enabled: true, 
     staleTime: 1000 * 60 * 5,
   });
 
