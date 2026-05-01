@@ -64,12 +64,12 @@ export interface PickaxeListing {
 export interface BuyPosts {
   id: string;
   category: PickaxeCategory;
-  enhancement_level: number;
+  enhancement_level?: number;
   price: number;
-  trade_type: TradeType;
-  offer_level: number;
-  is_tick_item: boolean;
-  tick_type:TickType;
+  trade_type?: TradeType;
+  offer_level?: number;
+  is_tick_item?: boolean;
+  tick_type?:TickType;
   buyer: Trader;
   is_completed: boolean;
   can_haggle: boolean;

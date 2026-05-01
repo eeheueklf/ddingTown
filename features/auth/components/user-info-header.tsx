@@ -10,10 +10,10 @@ export function UserInfoHeader({ user, isLoggedIn }: { user: any; isLoggedIn: bo
       />
       <div>
         <h3 className="text-sm font-bold text-foreground">
-          {isLoggedIn ? `${user?.name}님` : "로그인이 필요해요"}
+          {isLoggedIn ? `${user?.name}` : "로그인이 필요해요"}
         </h3>
         <p className="text-xs text-muted-foreground">
-          {isLoggedIn ? "오늘도 즐거운 채굴 되세요!" : "로그인하고 데이터를 저장하세요."}
+          {isLoggedIn ? `${user?.discord_id}` : "로그인하고 데이터를 저장하세요."}
         </p>
       </div>
     </div>

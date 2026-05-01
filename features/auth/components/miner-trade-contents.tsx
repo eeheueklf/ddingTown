@@ -17,7 +17,6 @@ export default function MinerTradeContents({ user }: { user: any }) {
         sellCount={sellData.listings.length} 
         buyCount={buyData.listings.length} 
       />
-
       <Tabs defaultValue="sell" className="w-full">
         <TabsList className="grid w-full grid-cols-2 bg-secondary/30 p-1">
           <TabsTrigger value="sell" className="gap-2 font-bold">

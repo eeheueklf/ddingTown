@@ -1,20 +1,20 @@
 "use client"
 
 import { useState } from "react"
-import { Plus } from "lucide-react"
+import { Info, Plus } from "lucide-react"
 import { Button } from "@/features/not/ui/button"
 import { Dialog, DialogContent, DialogTrigger } from "@/features/not/ui/dialog"
-import { useListingForm } from "../hooks/useListingForm"
+import { useSellForm } from "../hooks/useSellForm"
 import { Label } from "@/features/not/ui/label"
 import { Checkbox } from "@/features/not/ui/checkbox"
 import { Textarea } from "@/features/not/ui/textarea"
-import { DialogTitle } from "@radix-ui/react-dialog"
-import { CategorySelector, LampSection, OptionSettings, PriceInput } from "./form"
+import { DialogTitle, DialogDescription } from "@radix-ui/react-dialog"
+import { CategorySelector, LampSection, OptionSettings, PriceInput } from "./sell-form"
 
 export function ListingForm({ onSubmit }: { onSubmit: () => void }) {
   const [open, setOpen] = useState(false);
   
-  const form = useListingForm(() => {
+  const form = useSellForm(() => {
     setOpen(false);
     onSubmit();
   });
@@ -23,8 +23,8 @@ export function ListingForm({ onSubmit }: { onSubmit: () => void }) {
     form.setCategory(cat);
     if (cat === 'sage') {
       form.setEnchantments([]);
-      form.setLampments([]);
-      form.setIsNetherite(false); 
+      form.setLamps([]);
+      form.setIsNetherite(false);
     } else {
       form.setEnhancementLevel('0');
     }
@@ -32,11 +32,14 @@ export function ListingForm({ onSubmit }: { onSubmit: () => void }) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button className="gap-2"><Plus className="h-4 w-4" /> 매물 등록</Button>
+        <Button className="gap-2 cursor-pointer">
+          <Plus className="h-4 w-4" /> 판매글 등록
+        </Button>
       </DialogTrigger>
       
       <DialogContent className="sm:max-w-[500px]">
         <DialogTitle className="sr-only">매물 등록</DialogTitle>
+        <DialogDescription className="sr-only">판매하고 싶은 곡괭이 정보를 입력해주세요</DialogDescription>
         
         <div className="space-y-5 py-4">
           <CategorySelector 
@@ -52,7 +55,6 @@ export function ListingForm({ onSubmit }: { onSubmit: () => void }) {
             value={form.price} 
             onChange={form.setPrice} 
           />
-
           {form.category === 'vanilla' && (
             <>
             <OptionSettings 
@@ -60,11 +62,15 @@ export function ListingForm({ onSubmit }: { onSubmit: () => void }) {
               enchantments={form.enchantments}
               onEnchantChange={form.setEnchantments}
             />
-            <LampSection 
+            <LampSection
               metadata={form.metadata}
-              lamps={form.lampments}
-              onLampChange={form.setLampments}
+              lamps={form.lamps}
+              onLampChange={form.setLamps}
             />
+            <div className="flex gap-2 px-1 text-[11px] text-muted-foreground leading-relaxed">
+              <Info className="size-3.5 mt-0.5 shrink-0 text-primary/70" />
+              <p>옵션 선택 후 + 버튼을 눌러 추가해주세요.</p>
+            </div>
             </>
           )}
           

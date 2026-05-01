@@ -54,6 +54,16 @@ export const signOut = async () => {
   if (error) throw error
 }
 
+export const getProfileById = async (userId: string): Promise<User | null> => {
+  const { data, error } = await supabase
+    .from('profiles')
+    .select('*')
+    .eq('id', userId)
+    .single()
+  if (error) return null
+  return data as User
+}
+
 /**
  * 특정 유저의 현재 판매/구입 중인 Post 개수를 조회합니다.
  */
