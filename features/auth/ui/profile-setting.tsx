@@ -1,26 +1,32 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useEffect } from "react"
+import { useForm } from "react-hook-form"
 import { Settings, Info, Search } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/features/not/ui/card"
 import { Input } from "@/features/not/ui/input"
 import { useUser } from "@/features/_layouts/hooks/useUser"
 import { cn } from "@/lib/utils"
 
+type FormValues = {
+  minecraftId: string
+}
+
 export function ProfileSetting() {
   const { user, isLoading, isLoggedIn, updateMinecraftId, isUpdating } = useUser()
-  const [minecraftIdInput, setMinecraftIdInput] = useState("")
 
-  // 데이터 동기화
+  const { register, handleSubmit, reset, formState: { isDirty } } = useForm<FormValues>({
+    defaultValues: { minecraftId: "" }
+  })
+
   useEffect(() => {
-    if (user?.minecraft_id) setMinecraftIdInput(user.minecraft_id)
-  }, [user?.minecraft_id])
+    if (user?.minecraft_id) reset({ minecraftId: user.minecraft_id })
+  }, [user?.minecraft_id, reset])
 
-  // 핸들러: 유효성 검사 및 저장 로직 분리
-  const handleSaveId = () => {
-    const trimmedId = minecraftIdInput.trim()
-    if (!trimmedId || trimmedId === user?.minecraft_id) return
-    updateMinecraftId(trimmedId)
+  const onSubmit = ({ minecraftId }: FormValues) => {
+    const trimmed = minecraftId.trim()
+    if (!trimmed) return
+    updateMinecraftId(trimmed)
   }
 
   if (isLoading) return <div className="animate-pulse p-4 text-sm text-muted-foreground">설정 불러오는 중...</div>
@@ -33,21 +39,21 @@ export function ProfileSetting() {
           마크 프로필 설정
         </CardTitle>
       </CardHeader>
-      
+
       <CardContent className="space-y-4">
-        <div className="flex flex-col sm:flex-row gap-2 items-center p-2 rounded-xl bg-background/50 border border-border/40">
-          <Input 
-            value={minecraftIdInput}
-            onChange={(e) => setMinecraftIdInput(e.target.value)}
-            onKeyDown={(e) => e.key === 'Enter' && handleSaveId()}
+        <form
+          onSubmit={handleSubmit(onSubmit)}
+          className="flex flex-col sm:flex-row gap-2 items-center p-2 rounded-xl bg-background/50 border border-border/40"
+        >
+          <Input
+            {...register("minecraftId")}
             placeholder="Minecraft ID 입력"
             className="h-9 px-3 border-none bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0"
             disabled={!isLoggedIn || isUpdating}
           />
           <button
-            type="button"
-            onClick={handleSaveId}
-            disabled={isUpdating || !isLoggedIn || !minecraftIdInput.trim()}
+            type="submit"
+            disabled={isUpdating || !isLoggedIn || !isDirty}
             className={cn(
               "flex w-full h-9 items-center justify-center gap-2 rounded-lg px-4 text-xs font-bold transition-all",
               "bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm",
@@ -61,7 +67,7 @@ export function ProfileSetting() {
             )}
             {isUpdating ? "저장 중" : "불러오기"}
           </button>
-        </div>
+        </form>
 
         <div className="flex gap-2 px-1 text-[11px] text-muted-foreground leading-relaxed">
             <Info className="size-3.5 mt-0.5 shrink-0 text-primary/70" />

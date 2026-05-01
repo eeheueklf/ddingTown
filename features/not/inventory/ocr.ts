@@ -5,12 +5,19 @@ let worker: Worker | null = null;
 
 async function getWorker() {
   if (worker) return worker;
-  worker = await createWorker('kor+eng'); 
+  worker = await createWorker('kor+eng');
   // 특수 기호와 한글 인식을 돕기 위한 파라미터 설정
   await worker.setParameters({
-    tessedit_char_whitelist: '[]+0123456789가-힣 ', 
+    tessedit_char_whitelist: '[]+0123456789가-힣 ',
   });
   return worker;
+}
+
+export async function terminateWorker() {
+  if (worker) {
+    await worker.terminate();
+    worker = null;
+  }
 }
 /**
  * 전처리 로직: 작은 강화 수치 글자를 위해 대비를 극한으로 올립니다.
@@ -53,23 +60,12 @@ async function preprocessImage(imageFile: File): Promise<string> {
 
 export async function scanEnhancementLevels(imageFile: File) {
   try {
-    console.log("1. 파일 수신:", imageFile.name); // 파일이 제대로 들어왔는지 확인
-
     const processedImage = await preprocessImage(imageFile);
-    console.log("2. 전처리 완료 (DataURL 생성됨)"); // 전처리가 멈추지 않았는지 확인
-
     const activeWorker = await getWorker();
-    console.log("3. OCR 워커 준비 완료");
-
     const { data: { text } } = await activeWorker.recognize(processedImage);
-    console.log("4. OCR 원본 텍스트:", `"${text}"`); // 인식된 생 텍스트 확인 (매우 중요!)
-    
-    const results = parseItemAndEnhancement(text);
-    console.log("5. 파싱된 최종 결과:", results);
-
-    return results;
+    return parseItemAndEnhancement(text);
   } catch (error) {
-    console.error("!!! OCR 에러 발생:", error);
+    console.error("OCR 에러 발생:", error);
     return [];
   }
 }
