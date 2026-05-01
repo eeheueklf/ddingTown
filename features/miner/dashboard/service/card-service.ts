@@ -16,7 +16,7 @@ export const CardService = {
       return `${item.tick_type === 'stone' ? '돌 1틱' : '심층 1틱'} 곡괭이`;
     }
     const type = item.category === 'sage' ? '세이지' : '바닐라';
-    const suffix = item.trade_type === 'exchange' ? `${item.enhancement_level}강` : '';
+    const suffix = item.category === 'sage' ? ` [+${item.enhancement_level}]` : '';
     return `${type} 곡괭이${suffix}`;
   },
 

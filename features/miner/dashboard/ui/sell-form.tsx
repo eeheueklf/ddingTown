@@ -10,7 +10,7 @@ import { Input } from "@/features/not/ui/input"
 import { formatKoreanUnit } from "@/lib/FormatKoreanUnit"
 import { Badge } from "@/features/not/ui/badge"
 import { ENCHANTMENT_OPTIONS } from "@/types/pickaxe"
-import type { Enchantment, Lamp } from "../service/listing-service"
+import type { Enchantment, Lamp } from "../service/sell-service"
 
 interface CategorySelectorProps {
   category: 'vanilla' | 'sage'

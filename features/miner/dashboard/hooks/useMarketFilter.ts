@@ -20,7 +20,7 @@ export function useMarketFilter() {
     const cat = listing.category === 'sage' ? '세이지' : '바닐라';
     if (listing.is_tick_item) return `${cat} (${listing.tick_type === 'stone' ? '돌' : '심층'} 1틱)`;
     if (listing.trade_type === 'exchange') return `${cat} ${listing.enhancement_level}강 (${listing.offer_level}강+@)`;
-    return `${cat} ${listing.enhancement_level}강`;
+    return `${cat} ${listing.enhancement_level} 강`;
   };
 
   const sortByOption = <T extends { price: number; created_at: string }>() => {

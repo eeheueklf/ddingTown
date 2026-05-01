@@ -3,7 +3,8 @@
 import { useState, useEffect, useCallback, useMemo } from "react"
 import { Tabs, TabsList, TabsTrigger } from "@/features/not/ui/tabs"
 import { useUser } from '@/features/_layouts/hooks/useUser'
-import { ListingForm } from '@/features/miner/dashboard/ui/listing-form'
+import { ListingForm } from '@/features/miner/dashboard/ui/sell-listing-form'
+import { BuyListingForm } from '@/features/miner/dashboard/ui/buy-listing-form'
 import SellCard from '@/features/miner/dashboard/ui/sell-card'
 import BuyCard from './buy-card'
 import { getBuyPosts, getSellPosts } from "../service/post-service"
@@ -65,7 +66,10 @@ export default function Marketplace() {
             <TabsTrigger value="buy" className="text-base font-bold">삽니다</TabsTrigger>
           </TabsList>
         </Tabs>
-        <ListingForm onSubmit={fetchData}/>
+        {filterState.marketMode === 'sell'
+          ? <ListingForm onSubmit={fetchData} />
+          : <BuyListingForm onSubmit={fetchData} />
+        }
       </div>
 
       {/* 2. 공통 및 특화 필터 바 (분리됨) */}

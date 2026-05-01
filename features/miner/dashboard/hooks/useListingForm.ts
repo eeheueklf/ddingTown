@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { toast } from 'sonner'
 import { useUser } from '@/features/_layouts/hooks/useUser'
-import { ListingService, Enchantment, Lamp } from '../service/listing-service'
+import { ListingService, Enchantment, Lamp } from '../service/sell-service'
 
 type Metadata = { enchants: any[]; lamps: any[] }
 

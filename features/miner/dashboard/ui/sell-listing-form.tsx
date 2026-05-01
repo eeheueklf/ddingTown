@@ -9,7 +9,7 @@ import { Label } from "@/features/not/ui/label"
 import { Checkbox } from "@/features/not/ui/checkbox"
 import { Textarea } from "@/features/not/ui/textarea"
 import { DialogTitle, DialogDescription } from "@radix-ui/react-dialog"
-import { CategorySelector, LampSection, OptionSettings, PriceInput } from "./form"
+import { CategorySelector, LampSection, OptionSettings, PriceInput } from "./sell-form"
 
 export function ListingForm({ onSubmit }: { onSubmit: () => void }) {
   const [open, setOpen] = useState(false);
@@ -32,12 +32,14 @@ export function ListingForm({ onSubmit }: { onSubmit: () => void }) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button className="gap-2"><Plus className="h-4 w-4" /> 매물 등록</Button>
+        <Button className="gap-2 cursor-pointer">
+          <Plus className="h-4 w-4" /> 판매글 등록
+        </Button>
       </DialogTrigger>
       
       <DialogContent className="sm:max-w-[500px]">
         <DialogTitle className="sr-only">매물 등록</DialogTitle>
-        <DialogDescription className="sr-only">곡괭이 매물 등록 폼</DialogDescription>
+        <DialogDescription className="sr-only">판매하고 싶은 곡괭이 정보를 입력해주세요</DialogDescription>
         
         <div className="space-y-5 py-4">
           <CategorySelector 
