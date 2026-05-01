@@ -1,5 +1,7 @@
 // Shared Types for DdingTown Hub
 
+import { User } from "./user";
+
 export type GameTab = 'miner' | 'ocean' | 'hunter' | 'farmer' | 'rpg'
 
 export type PickaxeCategory = 'vanilla' | 'sage';
@@ -38,19 +40,13 @@ export interface PickaxeLamp {
   metadata: LampMetadata;
   probability: number;
 }
-export interface Trader {
-  id: string;
-  name: string;
-  discord_id: string;
-  avatar_url?: string;
-}
 export interface PickaxeListing {
   id: string;
   category: PickaxeCategory;
   is_netherite: boolean;
   enhancement_level: number;
   price: number;
-  seller: Trader;
+  seller: User;
   is_completed: boolean;
   can_haggle: boolean;
   user_message?: string;
@@ -70,7 +66,7 @@ export interface BuyPosts {
   offer_level?: number;
   is_tick_item?: boolean;
   tick_type?:TickType;
-  buyer: Trader;
+  buyer: User;
   is_completed: boolean;
   can_haggle: boolean;
   user_message?: string;

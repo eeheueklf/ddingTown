@@ -4,5 +4,5 @@ export interface User {
   discord_id: string;
   minecraft_id?: string;
   avatar_url?: string;
-  created_at: string;
+  created_at?: string;
 }
