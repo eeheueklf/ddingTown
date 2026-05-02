@@ -2,6 +2,7 @@ import { Badge } from "@/features/not/ui/badge";
 import { Card, CardContent, CardHeader } from "@/features/not/ui/card";
 import { useState } from "react";
 import { ALL_DATA } from '@/lib/sageInfo'
+import { TrendingUp } from "lucide-react";
 
 export function SageInfo() {
   const [selectedTool, setSelectedTool] = useState('mining');
@@ -56,8 +57,8 @@ export function SageInfo() {
   const statConfig = getStatConfig(selectedTool);
 
   return (
-    <Card className="border-none bg-background/50 shadow-none">
-      <CardHeader className="px-0">
+    <Card className="border-border/50 bg-card/80 shadow-xl">
+      <CardHeader className="pb-4 ">
         <div className="flex flex-wrap gap-2 mb-4">
           <ToolButton active={selectedTool === 'mining'} onClick={() => setSelectedTool('mining')} label="곡괭이" />
           <ToolButton active={selectedTool === 'hoe'} onClick={() => setSelectedTool('hoe')} label="괭이" />
@@ -81,23 +82,24 @@ export function SageInfo() {
         </div>
       </CardHeader>
 
-      <CardContent className="px-0 space-y-4">
-        <div className="flex flex-wrap gap-2">
-          {selectedLv === 15 && <Badge className="bg-amber-500 font-bold">종결 스펙</Badge>}
-          {/* 속도 개선 배지: speed 혹은 waterSpeed 키 확인 */}
+      <CardContent className="space-y-6">
+        <div className="flex flex-wrap items-center gap-2">
+           <span className="text-xs font-bold text-muted-foreground mr-1 flex items-center gap-1">
+             <TrendingUp className="w-3.5 h-3.5" /> 특이사항
+           </span>
+          {selectedLv === 15 && <Badge variant="default" className="bg-amber-500 hover:bg-amber-600 shadow-sm border-none">👑 종결 스펙</Badge>}
           {(currentData.speed < (prevData?.speed || 9) || currentData.waterSpeed < (prevData?.waterSpeed || 9)) && (
-            <Badge className="bg-blue-500 font-bold">작업 효율 상승</Badge>
+            <Badge variant="secondary" className="bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/30">⚡ 작업 속도 UP</Badge>
           )}
-          {/* 수확량 개선 배지: drop 혹은 shellDrop 키 확인 */}
           {(currentData.drop > (prevData?.drop || 0) || currentData.shellDrop > (prevData?.shellDrop || 0)) && (
-            <Badge className="bg-green-500 font-bold">수확량 증가</Badge>
+            <Badge variant="secondary" className="bg-green-500/15 text-green-600 dark:text-green-400 border border-green-500/30">📦 수확량 증가</Badge>
           )}
         </div>
 
-        <div className="rounded-xl border border-border/50 overflow-hidden">
+        <div className="rounded-xl border border-border/60 overflow-hidden shadow-sm">
           <table className="w-full text-sm">
-            <tbody className="divide-y divide-border/50">
-              {statConfig.map((stat) => (
+            <tbody className="divide-y divide-border/40">
+              {statConfig.map((stat, index) => (
                 <StatRow 
                   key={stat.key}
                   label={stat.label} 
@@ -105,6 +107,7 @@ export function SageInfo() {
                   prev={prevData?.[stat.key]} 
                   unit={stat.unit}
                   inverse={stat.inverse}
+                  isEven={index % 2 === 0}
                 />
               ))}
             </tbody>

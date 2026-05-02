@@ -39,7 +39,6 @@ function CalculatorTabsNav() {
     <TabsList className="grid w-full grid-cols-3 lg:w-auto lg:inline-flex">
       <CalcTabsTrigger value="enhancement" name="강화 계산" icon="Sparkles" />
       <CalcTabsTrigger value="sageinfo" name="도구 도감" icon="BookOpen" />
-      <CalcTabsTrigger value="profit" name="수익 계산" icon="Coins" />
     </TabsList>
   )
 }

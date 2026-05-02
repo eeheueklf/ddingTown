@@ -5,15 +5,14 @@ import { Tabs, TabsContent } from "@/features/not/ui/tabs"
 import { FeeCalculator } from "./fee-calculator"
 import { CraftingCalculator } from "./crafting-calculator"
 import { LampValueCalculator } from "./lamp-value-calculator"
-import { CalculatorTabsNav } from "./calculator-tabs-nav"
+import { Sparkles, Calculator, Lightbulb, LucideIcon } from "lucide-react"
+import { TabsList, TabsTrigger } from "@/features/not/ui/tabs"
 
 export function CalculatorsView() {
   const [activeTab, setActiveTab] = useState("crafting")
 
   return (
     <div className="space-y-6">
-      <CalculatorHeader />
-
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
         <CalculatorTabsNav />
 
@@ -25,7 +24,6 @@ export function CalculatorsView() {
           <FeeCalculator />
         </TabsContent>
 
-
         <TabsContent value="lamp" className="mt-6">
           <LampValueCalculator />
         </TabsContent>
@@ -34,15 +32,31 @@ export function CalculatorsView() {
   )
 }
 
-function CalculatorHeader() {
+const ICON_MAP: Record<string, LucideIcon> = {
+  Sparkles: Sparkles,
+  Calculator: Calculator,
+  Lightbulb: Lightbulb,
+}
+
+
+function CalculatorTabsNav() {
   return (
-    <div className="space-y-1.5 border-b pb-5">
-      <h1 className="text-3xl font-extrabold tracking-tight text-foreground">
-        광부용 계산기
-      </h1>
-      <p className="text-sm text-muted-foreground leading-relaxed">
-        판매 수수료부터 제작 비용, 램프 가치까지 한눈에 계산합니다.
-      </p>
-    </div>
+    <TabsList className="grid w-full grid-cols-3 lg:w-auto lg:inline-flex">
+      <CalcTabsTrigger value="crafting" name="제작" icon="Sparkles" />
+      <CalcTabsTrigger value="fee" name="수수료 5%" icon="BookOpen" />
+      <CalcTabsTrigger value="lamp" name="램프 가치" icon="Lightbulb" />
+    </TabsList>
+  )
+}
+
+function CalcTabsTrigger({ value, name, icon }: { value: string, name: string, icon: string }) {
+  const IconComponent = ICON_MAP[icon] || Sparkles
+
+  return (
+    <TabsTrigger value={value} className="flex items-center gap-2">
+      <IconComponent className="h-4 w-4" />
+      <span className="hidden sm:inline">{name}</span>
+      <span className="sm:hidden">{name}</span>
+    </TabsTrigger>
   )
 }
