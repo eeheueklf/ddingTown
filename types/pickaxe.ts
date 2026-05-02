@@ -1,6 +1,6 @@
 import { User } from "./user";
 
-export type TickType = 'stone' | 'deepslate';
+export type TickType = 'all' | 'stone' | 'deepslate';
 
 export interface Enchantment {
   metadataId?: number;

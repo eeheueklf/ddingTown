@@ -1,13 +1,11 @@
 "use client"
 
-import { Plus, Sparkles, X } from "lucide-react"
 import { Button } from "@/features/not/ui/button"
 import { Label } from "@/features/not/ui/label"
 import { Checkbox } from "@/features/not/ui/checkbox"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/features/not/ui/select"
 import { Input } from "@/features/not/ui/input"
 import { formatKoreanUnit } from "@/lib/FormatKoreanUnit"
-import { ENCHANTMENT_OPTIONS, TickType } from "@/types/pickaxe"
+import { TickType } from "@/types/pickaxe"
 
 interface CategorySelectorProps {
   isTickItem: boolean

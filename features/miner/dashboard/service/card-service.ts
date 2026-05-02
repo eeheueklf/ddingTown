@@ -9,6 +9,7 @@ export const CardService = {
   
   /** 아이템 성격에 따른 명칭 생성 */
   getItemName: (item: PickaxeBuyPosts): string => {
+    if(!item.is_tick_item) return '바닐라 곡괭이';
     return `${item.tick_type === 'stone' ? '돌 1틱' : '심층 1틱'} 곡괭이`;
   },
 
