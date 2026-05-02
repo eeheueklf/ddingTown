@@ -13,6 +13,7 @@ const SELL_SELECT = `
     name,
     discord_id,
     minecraft_id,
+    provider_id,
     avatar_url
   )
 `
@@ -24,6 +25,7 @@ const BUY_SELECT = `
     name,
     discord_id,
     minecraft_id,
+    provider_id,
     avatar_url
   )
 `

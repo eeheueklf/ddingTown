@@ -5,7 +5,6 @@ import { Badge } from "@/features/not/ui/badge"
 
 export function AuthStatus() {
   const { user, isLoading, logout } = useUser();
-
   if (isLoading) return <Badge variant="outline" className="h-8.5 animate-pulse">불러오는 중...</Badge>
 
   if (!user) return <LoginButton />

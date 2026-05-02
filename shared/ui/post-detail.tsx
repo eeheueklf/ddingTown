@@ -3,6 +3,8 @@ import { Badge } from "@/features/not/ui/badge"
 import { Skeleton } from "@/features/not/ui/skeleton"
 import { formatKoreanUnit } from "@/lib/FormatKoreanUnit"
 import { MinecraftPreview } from "@/features/auth/components/minecraft-preview"
+import { Button } from "@/features/not/ui/button"
+import { AlertCircle, Ghost } from "lucide-react"
 
 // 가격 및 흥정 가능 뱃지 공통 컴포넌트
 export function PriceDisplay({ price, canHaggle }: { price: number; canHaggle?: boolean }) {
@@ -36,12 +38,15 @@ export interface TradeUser {
   avatar_url?: string;
   minecraft_id?: string;
   discord_id?: string;
+  provider_id?: string;
   created_at?: string;
 }
 
 export function UserInfo({ user }: { user: TradeUser }) {
   if (!user) return null;
 
+  const discordHref = `discord://discord.com/users/${user.provider_id}`
+  console.log(discordHref)
   return (
     <div className="space-y-3">
       <div className="flex items-center gap-3">
@@ -60,12 +65,17 @@ export function UserInfo({ user }: { user: TradeUser }) {
 
       {user.minecraft_id && <MinecraftPreview avatarId={user.minecraft_id} />}
       
-      {user.discord_id && (
-        <div className="flex items-center gap-2 bg-[#5865F2]/10 text-[#5865F2] rounded-lg px-3 py-2 text-sm">
-          <DiscordIcon />
-          <span className="font-medium">{user.discord_id}</span>
-        </div>
-      )}
+      <a target="_blank" href={discordHref} className="flex items-center gap-2 bg-[#5865F2]/10 text-[#5865F2] rounded-lg px-3 py-2 text-sm">
+        <DiscordIcon />
+        <span className="font-medium">디스코드로 메세지 보내기(PC 앱 필요)</span>
+      </a>
+      <div className="flex items-start gap-2 text-[10px] text-muted-foreground/70 leading-tight">
+        <AlertCircle className="h-3 w-3 shrink-0" />
+        <span>
+          디스코드 앱 필요 / '띵타이쿤 디스코드 서버' 가입 필요 / 디스코드 접속 필요
+          <br/>작동하지 않을 경우 디스코드 아이디로 친구추가 후 메세지를 보내주시기 바랍니다.
+        </span>
+      </div>
       
       {user.created_at && (
         <div className="flex items-center justify-between px-1">
@@ -75,6 +85,7 @@ export function UserInfo({ user }: { user: TradeUser }) {
           </Badge>
         </div>
       )}
+      
     </div>
   )
 }

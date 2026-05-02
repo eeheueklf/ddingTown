@@ -13,15 +13,15 @@ const supabase = createBrowserClient(
 export const getCurrentUser = async (): Promise<User | null> => {
   const { data: { user: authUser } } = await supabase.auth.getUser()
   if (!authUser) return null
-
-  const { custom_claims, avatar_url } = authUser.user_metadata
-  
+  const { custom_claims, avatar_url, provider_id, full_name } = authUser.user_metadata
   const { data: profile, error } = await supabase
     .from('profiles')
     .upsert({
       id: authUser.id,
       name: custom_claims.global_name,
       avatar_url: avatar_url,
+      provider_id: provider_id,
+      discord_id: full_name,
     })
     .select('*')
     .single()
