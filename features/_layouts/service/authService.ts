@@ -74,3 +74,4 @@ export const getTradeCounts = async (userId: string) => {
   if (error) throw error;
   return data ?? { selling: 0, buying: 0 };
 };
+

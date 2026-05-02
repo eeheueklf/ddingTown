@@ -11,12 +11,12 @@ const _geist = Geist({ subsets: ["latin"] });
 const _geistMono = Geist_Mono({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://dding-town.vercel.app'),
+  metadataBase: new URL('https://ddingtown.vercel.app'),
   title: {
     default: '띵타운',
     template: '%s | 띵타운',
   },
-  description: '띵타이쿤 전용 경제 도구 — 곡괭이 마켓, 제작 계산기, 채굴꾼 대시보드를 한곳에서',
+  description: '띵타이쿤 거래소 및 계산기',
   keywords: ['띵타이쿤', '띵타운', '마인크래프트', 'Minecraft', '곡괭이', '채굴꾼', '아이템 마켓', '제작 계산기'],
   icons: {
     icon: [{ url: '/img/icon.svg', type: 'image/svg+xml' }],
@@ -24,8 +24,8 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: '띵타운',
-    description: '띵타이쿤 전용 경제 도구 — 곡괭이 마켓, 제작 계산기, 채굴꾼 대시보드를 한곳에서',
-    url: 'https://dding-town.vercel.app',
+    description: '띵타이쿤 거래소 및 계산기',
+    url: 'https://ddingtown.vercel.app',
     siteName: '띵타운',
     locale: 'ko_KR',
     type: 'website',
@@ -34,7 +34,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary',
     title: '띵타운',
-    description: '띵타이쿤 전용 경제 도구 — 곡괭이 마켓, 제작 계산기, 채굴꾼 대시보드를 한곳에서',
+    description: '띵타이쿤 거래소 및 계산기',
     images: ['/img/icon.png'],
   },
 }
