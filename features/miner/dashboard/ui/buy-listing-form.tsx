@@ -1,14 +1,13 @@
 "use client"
 
 import { useState } from "react"
-import { Plus, ArrowRightLeft } from "lucide-react"
+import { Plus } from "lucide-react"
 import { Button } from "@/features/not/ui/button"
 import { Dialog, DialogContent, DialogTrigger } from "@/features/not/ui/dialog"
 import { DialogTitle, DialogDescription } from "@radix-ui/react-dialog"
 import { Label } from "@/features/not/ui/label"
 import { Checkbox } from "@/features/not/ui/checkbox"
 import { Textarea } from "@/features/not/ui/textarea"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/features/not/ui/select"
 import { useBuyForm } from "../hooks/useBuyForm"
 import { CategorySelector, PriceInput } from "./buy-form"
 
