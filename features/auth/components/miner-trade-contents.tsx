@@ -1,7 +1,7 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/features/not/ui/tabs";
 import { Tag, ShoppingBag } from "lucide-react";
-import { useUserSellPosts } from '../hooks/useUserSellPosts';
-import { useUserBuyPosts } from '../hooks/useUserBuyPosts';
+import { useUserSellPosts } from '../../miner/dashboard/hooks/useUserSellPosts';
+import { useUserBuyPosts } from '../../miner/dashboard/hooks/useUserBuyPosts';
 import SummarySection from './summary-section';
 import SellListSection from './sell-list-section';
 import BuyListSection from './buy-list-section';

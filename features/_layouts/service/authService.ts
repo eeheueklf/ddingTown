@@ -68,7 +68,7 @@ export const getProfileById = async (userId: string): Promise<User | null> => {
  * 특정 유저의 현재 판매/구입 중인 Post 개수를 조회합니다.
  */
 export const getTradeCounts = async (userId: string, type: 'selling' | 'buying') => {
-  const table = type === 'selling' ? 'sell_posts' : 'buy_posts';
+  const table = type === 'selling' ? 'pickaxe_sell_posts' : 'pickaxe_buy_posts';
   
   const { count, error } = await supabase
     .from(table)
