@@ -39,8 +39,9 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
         </main>
 
         <footer className="border-t border-border/50 py-8 px-6 mt-auto">
-          <div className="max-w-[1200px] mx-auto flex justify-between items-center text-muted-foreground text-[13px]">
+          <div className="max-w-[1200px] mx-auto items-center text-muted-foreground text-[13px]">
             <p>© 2026 띵타운. All rights reserved</p>
+            <p>본 웹사이트는 유저가 제작한 비공식 팬사이트이며, 게임 내 명칭 및 데이터의 모든 저작권은 원작자(운영진)에게 있습니다</p>
           </div>
         </footer>
       </div>

@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { Megaphone, Wrench, ChevronDown } from 'lucide-react';
-import { NOTICES } from '@/public/notice';
+import { NOTICES } from '@/lib/notice';
 
 export function NoticeBoard() {
   const [expandedId, setExpandedId] = useState<string | null>(NOTICES[0].id);

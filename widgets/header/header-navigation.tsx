@@ -1,19 +1,13 @@
-"use client"
-
-import * as React from "react"
-import { Search } from "lucide-react"
-
 import { cn } from "@/lib/utils"
-import { Input } from "@/features/not/ui/input"
 import { AuthStatus } from "@/features/_layouts/ui/auth-status"
 import { ThemeToggle } from "./theme-toggle"
+import { AlertCircle } from "lucide-react"
 
 export function HeaderNavigation({
   className,
 }: {
   className?: string
 }) {
-  const [query, setQuery] = React.useState("")
 
   return (
     <header
@@ -23,22 +17,24 @@ export function HeaderNavigation({
       )}
     >
       <div className="mx-auto max-w-7xl px-4">
-        {/* justify-between은 자식 요소들을 양 끝으로 배치합니다 */}
         <div className="flex h-14 items-center justify-between gap-3">
-          
-          {/* 1. 검색 영역 (왼쪽) */}
-          {/* <div className="relative hidden sm:block w-[280px]">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="검색"
-              className="h-10 rounded-2xl pl-10 bg-muted/30 border-border/50"
-            />
-          </div> */}
+          <div className="flex items-center gap-3">
+            {/* 버전 및 비공식 뱃지 (항상 노출) */}
+            <div className="flex items-center gap-1.5">
+              <span className="text-[10px] font-black font-mono bg-primary/10 text-primary px-1.5 py-0.5 rounded shadow-sm">
+                v0.1.0
+              </span>
+              <span className="text-[10px] font-bold border border-amber-500/30 bg-amber-500/10 text-amber-600 px-1.5 py-0.5 rounded shadow-sm">
+                비공식
+              </span>
+            </div>
 
-          {/* 2. 인증 상태 영역 (오른쪽 끝) */}
-          {/* ml-auto를 사용하여 왼쪽 요소(검색창)가 사라져도 항상 오른쪽 끝을 유지하게 합니다 */}
+            {/* 안내 문구 (화면이 작을 땐 숨김, md 이상에서 노출) */}
+            <div className="hidden lg:flex items-center text-[11px] text-muted-foreground/80 font-medium">
+              <AlertCircle className="w-3.5 h-3.5 mr-1 opacity-70" />
+              본 사이트는 띵타이쿤 유저가 개인적으로 제작한 비공식 유저 웹사이트이며, 공식 서비스가 아닙니다.
+            </div>
+          </div>
           <div className="ml-auto flex items-center gap-2">
             <ThemeToggle />
             <AuthStatus />

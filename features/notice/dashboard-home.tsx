@@ -11,7 +11,7 @@ import {
   DialogTitle,
 } from "@/features/not/ui/dialog"
 import { ScrollArea } from "@/features/not/ui/scroll-area"
-import { NOTICES, Notice } from '@/public/notice'
+import { NOTICES, Notice } from '@/lib/notice'
 
 export function DashboardHome() {
   const [selectedUpdate, setSelectedUpdate] = React.useState<Notice | null>(null)
@@ -27,7 +27,7 @@ export function DashboardHome() {
               업데이트 내역
             </CardTitle>
             <p className="text-sm text-gray-500 dark:text-zinc-400">
-              띵타운 마켓의 최신 업데이트 소식을 확인하세요.
+              띵타운의 최신 업데이트 소식을 확인하세요.
             </p>
           </div>
         </CardHeader>

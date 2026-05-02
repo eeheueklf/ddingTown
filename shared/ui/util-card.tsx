@@ -11,7 +11,6 @@ export interface UtilLinkItem {
   isComingSoon?: boolean;
 }
 
-// 2. UtilCard Props 정의
 interface UtilCardProps {
   links: UtilLinkItem[];
 }

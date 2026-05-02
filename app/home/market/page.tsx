@@ -12,11 +12,11 @@ export const metadata: Metadata = {
 export default function Market() {
   const minerLinks: UtilLinkItem[] = [
     {
-      id: "miner-profit",
-      title: "세이지 도구 제작 계산기",
-      description: "수익을 미리 계산해보세요",
-      href: "#",
-      isComingSoon: true,
+      id: "sage",
+      title: "세이지 도구 강화 계산기",
+      description: "강화 비용을 계산해보세요",
+      href: "/home/calculator",
+      isComingSoon: false,
     },
   ];
   
