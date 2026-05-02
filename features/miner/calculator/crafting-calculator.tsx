@@ -11,7 +11,7 @@ import { formatKoreanUnit } from "@/lib/FormatKoreanUnit"
 interface EnchantBook {
   id: number
   price: string
-  rate: number // 10, 20, 30
+  rate: number
 }
 
 export function CraftingCalculator() {
