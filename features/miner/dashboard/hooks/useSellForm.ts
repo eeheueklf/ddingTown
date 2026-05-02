@@ -33,7 +33,7 @@ export function useSellForm(onSuccess: () => void) {
 
     setIsSubmitting(true)
     try {
-      const isLimited = await checkDailyLimit(user.id, 'sell_posts')
+      const isLimited = await checkDailyLimit(user.id, 'pickaxe_sell_posts')
       if (isLimited) throw new Error("하루 최대 2번만 등록 가능합니다.")
 
       await ListingService.createListing(user.id, {

@@ -66,10 +66,8 @@ export function useTradeCounts(userId: string | undefined) {
     queryKey: ['trade-counts', userId],
     queryFn: async () => {
       if (!userId) return { selling: 0, buying: 0 };
-      const [selling, buying] = await Promise.all([
-        authService.getTradeCounts(userId, 'selling'),
-        authService.getTradeCounts(userId, 'buying')
-      ]);
+      const { selling, buying } = await authService.getTradeCounts(userId);
+      
       return { selling, buying };
     },
     enabled: !!userId,

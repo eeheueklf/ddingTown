@@ -20,7 +20,7 @@ export function useSageBuyPosts(userId: string | undefined) {
     onSuccess: () => {
       // 성공 시 해당 유저의 모든 거래 내역과 카운트 쿼리를 무효화하여 최신화
       queryClient.invalidateQueries({ queryKey: ['sage-buy-posts', userId] });
-      queryClient.invalidateQueries({ queryKey: ['sage-trade-counts', userId] });
+      queryClient.invalidateQueries({ queryKey: ['trade-counts', userId] });
     },
     onError: (error: any) => {
       console.error("거래 완료 처리 실패:", error);
