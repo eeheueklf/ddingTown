@@ -24,7 +24,7 @@ export const jobCategories = [
 export const secondaryMenus: Record<JobCategory, { id: string; label: string; href: string; icon: LucideIcon }[]> = {
   home: [
     { id: 'dashboard', label: '홈', href: '/', icon: LayoutDashboard },
-    // { id: 'notice', label: '공지사항', href: '/home/notice', icon: Bell },
+    { id: 'notice', label: '공지사항', href: '/home/notice', icon: Bell },
     { id: 'market', label: '세이지 거래소', href: '/home/market', icon: Handshake },
   ],
   miner: [

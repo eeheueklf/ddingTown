@@ -25,7 +25,7 @@ export function PriceDisplay({ isExchange, offerLevel, displayPrice }: { isExcha
   return (
     <div className="flex items-center gap-1 font-a2z text-gold">
       {isExchange && <span className="text-[12px]">{offerLevel}강 +</span>}
-      <img className="w-3 h-3" src='/coin.png' alt="coin" />
+      <img className="w-3 h-3" src='/img/coin.png' alt="coin" />
       <span className="text-[12px]">{formatKoreanUnit(Number(displayPrice))}</span>
       <span className="text-xs text-muted-foreground/80 px-1">
         ({displayPrice.toLocaleString()})

@@ -15,7 +15,7 @@ export const CardService = {
     else if (enhancement_level >= 9) tier = 3;
     else if (enhancement_level >= 5) tier = 2;
     else tier = 1;
-    return `/sage/${tool_type}_${tier}.png`;
+    return `/img/sage/${tool_type}_${tier}.png`;
   },
 
 };

@@ -58,7 +58,7 @@ export function SidebarNavigation({
     )}>
       {/* 로고 영역 */}
       <Link href="/" className="flex h-14 items-center gap-2 px-4 border-b border-border/50 shrink-0 overflow-hidden hover:bg-secondary/30 transition-colors">
-        <img src='/icon.png' className="h-8 w-8 shrink-0" alt="Logo" />
+        <img src='/img/icon.png' className="h-8 w-8 shrink-0" alt="Logo" />
         {!collapsed && <span className="text-lg font-bold text-primary whitespace-nowrap">띵타운</span>}
       </Link>
 

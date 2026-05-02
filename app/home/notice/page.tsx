@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { DashboardHome } from "@/features/notice/dashboard-home";
+import { NoticeBoard } from "@/features/notice/notice-board";
 
 export const metadata: Metadata = {
   title: '공지사항',
@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 export default async function Notice(){
     return(
         <div className="space-y-6 max-w-4xl mx-auto w-full">   
-            <DashboardHome />
+            <NoticeBoard />
         </div>
     )
 }

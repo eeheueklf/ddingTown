@@ -19,8 +19,8 @@ export const metadata: Metadata = {
   description: '띵타이쿤 전용 경제 도구 — 곡괭이 마켓, 제작 계산기, 채굴꾼 대시보드를 한곳에서',
   keywords: ['띵타이쿤', '띵타운', '마인크래프트', 'Minecraft', '곡괭이', '채굴꾼', '아이템 마켓', '제작 계산기'],
   icons: {
-    icon: [{ url: '/icon.svg', type: 'image/svg+xml' }],
-    apple: '/icon.png',
+    icon: [{ url: '/img/icon.svg', type: 'image/svg+xml' }],
+    apple: '/img/icon.png',
   },
   openGraph: {
     title: '띵타운',
@@ -29,13 +29,13 @@ export const metadata: Metadata = {
     siteName: '띵타운',
     locale: 'ko_KR',
     type: 'website',
-    images: [{ url: '/icon.png', width: 512, height: 512, alt: '띵타운 로고' }],
+    images: [{ url: '/img/icon.png', width: 512, height: 512, alt: '띵타운 로고' }],
   },
   twitter: {
     card: 'summary',
     title: '띵타운',
     description: '띵타이쿤 전용 경제 도구 — 곡괭이 마켓, 제작 계산기, 채굴꾼 대시보드를 한곳에서',
-    images: ['/icon.png'],
+    images: ['/img/icon.png'],
   },
 }
 

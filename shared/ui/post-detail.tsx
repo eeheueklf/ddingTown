@@ -8,7 +8,7 @@ import { MinecraftPreview } from "@/features/auth/components/minecraft-preview"
 export function PriceDisplay({ price, canHaggle }: { price: number; canHaggle?: boolean }) {
   return (
     <div className="flex items-center gap-2 border-t pt-4">
-      <img src="/coin.png" alt="coin" className="w-5 h-5" />
+      <img src="/img/coin.png" alt="coin" className="w-5 h-5" />
       <span className="font-a2z text-gold text-lg">{formatKoreanUnit(price)}</span>
       <span className="text-sm text-muted-foreground">({price.toLocaleString()})</span>
       {canHaggle && (

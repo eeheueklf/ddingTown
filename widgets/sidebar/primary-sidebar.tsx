@@ -27,7 +27,7 @@ export function PrimarySidebar({ activeJob, onJobChange }: PrimarySidebarProps) 
   return (
     <aside className="w-[72px] h-screen border-r border-border/50 bg-sidebar-primary flex flex-col items-center py-6 gap-8 shrink-0 z-50">
       {/* 로고 영역 */}
-      <img src='/icon.png' className="h-9 w-9 mb-2 transition-transform hover:scale-105" alt="logo" />
+      <img src='/img/icon.png' className="h-9 w-9 mb-2 transition-transform hover:scale-105" alt="logo" />
       
       {/* 메뉴 리스트 - jobCategories를 직접 사용합니다. */}
       <nav className="flex flex-col gap-6 w-full items-center">
