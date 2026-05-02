@@ -1,5 +1,11 @@
-
+import type { Metadata } from 'next'
 import MarketPlace from "@/features/miner/dashboard/ui/market-place"
+
+export const metadata: Metadata = {
+  title: '광부 마켓',
+  description: '곡괭이 아이템 거래 마켓입니다. 판매·구매 게시글을 확인하고 최적의 거래를 찾아보세요.',
+}
+
 import { Card, CardContent, CardHeader, CardTitle } from "@/features/not/ui/card" 
 import { Calculator, ExternalLink, Info } from "lucide-react"
 import Link from "next/link"

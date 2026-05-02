@@ -1,7 +1,12 @@
-import MinerList from "@/features/auth/ui/miner-list"
+import type { Metadata } from 'next'
 import { ProfileCard } from "@/features/auth/ui/profile-card"
 import { ProfileSetting } from "@/features/auth/ui/profile-setting"
 import { DashboardHome } from "@/features/notice/dashboard-home";
+
+export const metadata: Metadata = {
+  title: '홈',
+  description: '띵타운 공지사항과 내 프로필을 확인하세요.',
+}
 
 export default function Home() {
   return (
