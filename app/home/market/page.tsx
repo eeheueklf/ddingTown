@@ -1,16 +1,25 @@
 import type { Metadata } from 'next'
 import MarketPlace from "@/features/home/market/ui/market-place"
+import { UtilCard, UtilLinkItem } from '@/shared/ui/util-card'
+import { Pickaxe } from 'lucide-react';
 
 export const metadata: Metadata = {
   title: '세이지 마켓',
   description: '띵타이쿤 서버의 세이지 거래 마켓입니다. 판매·구매 게시글을 확인하고 최적의 거래를 찾아보세요.',
 }
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/features/not/ui/card" 
-import { Calculator, ExternalLink, Info } from "lucide-react"
-import Link from "next/link"
 
 export default function Market() {
+  const minerLinks: UtilLinkItem[] = [
+    {
+      id: "miner-profit",
+      title: "세이지 도구 제작 계산기",
+      description: "수익을 미리 계산해보세요",
+      href: "#",
+      isComingSoon: true,
+    },
+  ];
+  
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_300px] max-w-6xl mx-auto w-full p-4">
       
@@ -21,37 +30,9 @@ export default function Market() {
 
       {/* 3. 사이드 영역: 바로가기 카드들 */}
       <aside className="space-y-4 order-1 lg:order-2">
-        {/* 직접제작 계산기 바로가기 카드 */}
-        <Card className="border-border/50 bg-secondary/20 shadow-none overflow-hidden">
-          <CardHeader className="pb-3">
-            <CardTitle className="text-sm font-bold flex items-center gap-2">
-              <Calculator className="w-4 h-4 text-primary" />
-              제작 도구
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            <Link 
-              href="/miner/calculator" // menu.ts에 정의된 계산기 경로
-              className="group flex items-center justify-between p-3 rounded-lg bg-background border border-border/50 hover:border-primary/50 transition-all"
-            >
-              <div className="flex flex-col gap-0.5">
-                <span className="text-xs font-bold">곡괭이 직접제작 계산기</span>
-                <span className="text-xs text-muted-foreground">최적의 조합을 찾아보세요</span>
-              </div>
-              <ExternalLink className="w-3 h-3 text-muted-foreground group-hover:text-primary transition-colors" />
-            </Link>
-
-            <div className="p-3 rounded-lg bg-primary/5 border border-primary/10">
-              <div className="flex gap-2 items-start text-[11px] text-muted-foreground leading-relaxed">
-                <Info className="w-3 h-3 mt-0.5 shrink-0 text-primary" />
-                <p>제작 수익 분석 도구는 현재 <span className="text-primary font-bold">준비 중</span>입니다.</p>
-              </div>
-            </div>
-          </CardContent>
-          
-        </Card>
-        
-
+        <UtilCard 
+          links={minerLinks} 
+        />
         {/* 광고나 공지사항 등 추가 카드 배치 가능 */}
         <div className="p-4 rounded-xl border border-dashed border-border/50 text-center">
           <p className="text-xs text-muted-foreground">이곳에 새로운 서비스가 추가될 예정입니다.</p>
