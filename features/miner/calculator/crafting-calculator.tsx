@@ -38,27 +38,42 @@ export function CraftingCalculator() {
   const calculation = useMemo(() => {
     const rawMarketPrice = parseFloat(marketPrice) || 0
     const effectiveMarketPrice = isRemittance ? rawMarketPrice * 1.05 : rawMarketPrice;
-
-    // 1. 베스트 케이스 (모두 1트에 성공)
-    const bestCaseCost = bookList.reduce((sum, book) => sum + (parseFloat(book.price) || 0), 0)
-
-    // 2. 평균 기대 비용
+    // 확률 기반 시도 횟수 계산 함수 (누적 확률 P에 도달하기 위한 시도 횟수 n)
+    // n = log(1 - P) / log(1 - r)
+    const getAttemptsByPercentile = (rate: number, percentile: number) => {
+      if (rate >= percentile * 100) return 1; // 확률이 기준치보다 높으면 무조건 1트
+      const r = rate / 100;
+      const attempts = Math.log(1 - percentile) / Math.log(1 - r);
+      return Math.max(1, Math.ceil(attempts)); // 최소 1회, 소수점 올림
+    };
+    // 2. 평균 기대 비용 (E = 1/r)
     const totalExpectedCost = bookList.reduce((sum, book) => {
-      const p = parseFloat(book.price) || 0
-      const r = book.rate / 100
-      return sum + (p * (1 / r))
-    }, 0)
+      const p = parseFloat(book.price) || 0;
+      const r = book.rate / 100;
+      return sum + (p * (1 / r));
+    }, 0);
+    
+    // 3. 운이 좋을 때 (상위 10% 이내 성공 기준)
+    const luckyCost = bookList.reduce((sum, book) => {
+      const p = parseFloat(book.price) || 0;
+      const attempts = getAttemptsByPercentile(book.rate, 0.10); // 10% 기준
+      return sum + (p * attempts);
+    }, 0);
 
-    // 3. 운이 없을 때 (평균 시도의 2배까지 갔을 때)
-    const unluckyCost = totalExpectedCost * 2
+    // 4. 운이 없을 때 (하위 10% - 90% 성공 기준)
+    const unluckyCost = bookList.reduce((sum, book) => {
+      const p = parseFloat(book.price) || 0;
+      const attempts = getAttemptsByPercentile(book.rate, 0.90); // 90% 기준
+      return sum + (p * attempts);
+    }, 0);
 
-    const difference = effectiveMarketPrice - totalExpectedCost
-    const verdict = difference > 0 ? 'cheaper' : difference < 0 ? 'expensive' : 'neutral'
+    const difference = effectiveMarketPrice - totalExpectedCost;
+    const verdict = difference > 0 ? 'cheaper' : difference < 0 ? 'expensive' : 'neutral';
 
     return { 
-      bestCaseCost, 
       totalExpectedCost, 
       unluckyCost, 
+      luckyCost,
       difference, 
       verdict, 
       effectiveMarketPrice }
@@ -173,8 +188,8 @@ export function CraftingCalculator() {
             {/* 베스트 케이스 */}
             <div className="bg-success/5 border border-success/20 p-2 rounded-md text-center">
               <div className="flex justify-center mb-1"><Clover className="h-3 w-3 text-success" /></div>
-              <p className="text-[9px] text-success font-bold">전부 1트!</p>
-              <div className="text-xs font-mono"><CoinAmount amount={calculation.bestCaseCost} /></div>
+              <p className="text-[9px] text-success font-bold">운 좋음!</p>
+              <div className="text-xs font-mono"><CoinAmount amount={calculation.luckyCost} /></div>
             </div>
             {/* 평균 케이스 */}
             <div className="bg-secondary/40 border border-border/50 p-2 rounded-md text-center">
