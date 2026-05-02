@@ -3,8 +3,6 @@
 import { useUser } from '@/features/_layouts/hooks/useUser'
 import { BaseMarketplace } from "@/shared/ui/base-marketplace"
 import { useMarketFilter } from "../hooks/useMarketFilter"
-import { useSageSellPosts } from "../hooks/useSageSellPosts" 
-import { useSageBuyPosts } from "../hooks/useSageBuyPosts"
 import { ListingForm } from './sell-listing-form'
 import { BuyListingForm } from './buy-listing-form'
 import SellCard from './sell-card'
@@ -12,6 +10,7 @@ import BuyCard from './buy-card'
 import { SageSellPost, SageBuyPosts } from "@/types/sage"
 import { MarketFilterBar } from "./market-filter-bar"
 import { toast } from "sonner"
+import { useSageBuyPosts, useSageSellPosts } from '@/shared/hooks/useUserPosts'
 
 export default function MarketPlace() {
   const { user } = useUser()
@@ -31,13 +30,17 @@ export default function MarketPlace() {
       SellForm={ListingForm}
       BuyForm={BuyListingForm}
       renderSellCard={(item) => (
-        <SellCard 
-          item={item as SageSellPost} 
-          showRemittance={filterState.showRemittance} 
+        <SellCard
+          item={item as SageSellPost}
+          showRemittance={filterState.showRemittance}
+          href={`/posts/sell/${(item as SageSellPost).id}`}
         />
       )}
       renderBuyCard={(item) => (
-        <BuyCard item={item as SageBuyPosts} />
+        <BuyCard
+          item={item as SageBuyPosts}
+          href={`/posts/buy/${(item as SageBuyPosts).id}`}
+        />
       )}
       filterBar={
         <MarketFilterBar 

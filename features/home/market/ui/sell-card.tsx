@@ -1,20 +1,23 @@
 "use client"
 
+import Link from "next/link"
 import { Badge } from "@/features/not/ui/badge"
 import { formatKoreanUnit } from "@/lib/FormatKoreanUnit"
 import { BaseCard } from "@/shared/ui/base-card"
 import { useSellCard } from "../hooks/useSellCard"
 import { SageSellPost } from "@/types/sage"
 
-export default function SellCard({ 
-  item, 
-  showRemittance = true 
-}: { 
-  item: SageSellPost, 
-  showRemittance?: boolean 
+export default function SellCard({
+  item,
+  showRemittance = true,
+  href,
+}: {
+  item: SageSellPost
+  showRemittance?: boolean
+  href?: string
 }) {
   const { name, image, displayPrice } = useSellCard(item, showRemittance);
-  return (
+  const card = (
     <BaseCard
       image={image}
       name={name}
@@ -33,6 +36,8 @@ export default function SellCard({
       user={{ ...item.seller, message: item.user_message }}
     />
   )
+  if (href) return <Link href={href} className="block">{card}</Link>
+  return card
 }
 
 /** 서브 컴포넌트: 가격 정보 */

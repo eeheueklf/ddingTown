@@ -6,7 +6,7 @@ const supabase = createBrowserClient(
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
 )
 
-export const getSellPosts = async (sellerId?: string) => {
+export const getSageSellPosts = async (sellerId?: string) => {
   let query = supabase
     .from('sage_sell_posts')
     .select(`
@@ -17,7 +17,7 @@ export const getSellPosts = async (sellerId?: string) => {
         avatar_url
       )
     `)
-    .order('created_at', { ascending: false });
+    .order('bumped_at', { ascending: false });
 
     if (sellerId) {
     query = query.eq('user_id', sellerId);
@@ -33,7 +33,7 @@ export const getSellPosts = async (sellerId?: string) => {
 };
 
 
-export const getBuyPosts = async (buyerId?: string) => {
+export const getSageBuyPosts = async (buyerId?: string) => {
   let query = supabase
     .from('sage_buy_posts')
     .select(`
@@ -44,7 +44,7 @@ export const getBuyPosts = async (buyerId?: string) => {
         avatar_url
       )
     `)
-    .order('created_at', { ascending: false });
+    .order('bumped_at', { ascending: false });
 
     if (buyerId) {
       query = query.eq('user_id', buyerId);

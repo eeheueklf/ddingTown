@@ -65,32 +65,9 @@ export function BaseMarketplace<T extends { id: any; user_id: string; is_complet
           <div className="text-center py-20 text-muted-foreground">표시할 매물이 없습니다.</div>
         ) : (
           filteredListings.map((item: T) => {
-            const isMyPost = user && item.user_id === user.id
             return (
               <div key={item.id} className="relative group">
                 {filterState.marketMode === 'sell' ? renderSellCard(item) : renderBuyCard(item)}
-                
-                {/* 공통 완료 버튼 로직 */}
-                {isMyPost && !item.is_completed && (
-                  <div className="absolute bottom-0 right-2 z-10">
-                    <Button 
-                      variant="none" 
-                      size="sm" 
-                      className="h-8 gap-1.5 text-[10px] font-bold text-muted-foreground hover:text-success px-2 transition-all"
-                      onClick={() => filterState.marketMode === 'sell' 
-                        ? sellData.sellCompleted(item.id) 
-                        : buyData.buyCompleted(item.id)
-                      }
-                      disabled={currentData.isUpdating}
-                    >
-                      {currentData.isUpdating ? 
-                        <Loader2 className="h-3 w-3 animate-spin" /> : 
-                        <CheckCircle2 className="h-3.5 w-3.5 text-success" />
-                      }
-                      거래 완료 처리하기
-                    </Button>
-                  </div>
-                )}
               </div>
             )
           })

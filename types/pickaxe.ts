@@ -44,22 +44,24 @@ export interface PickaxeSellPosts {
   can_haggle: boolean;
   user_message?: string;
   created_at: string;
+  bumped_at?: string;
   enchantments: PickaxeEnchantment[];
   lamps: PickaxeLamp[];
-  user_id:string;
+  user_id: string;
 }
 
 export interface PickaxeBuyPosts {
   id: string;
   price: number;
   is_tick_item?: boolean;
-  tick_type?:TickType;
+  tick_type?: TickType;
   buyer: User;
   is_completed: boolean;
   can_haggle: boolean;
   user_message?: string;
   created_at: string;
-  user_id:string;
+  bumped_at?: string;
+  user_id: string;
 }
 
 export interface CraftingInput {

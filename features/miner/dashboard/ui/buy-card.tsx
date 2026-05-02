@@ -1,12 +1,20 @@
+import Link from "next/link"
 import type { PickaxeBuyPosts } from "@/types/pickaxe"
 import { useBuyCard } from "../hooks/useBuyCard"
 import { BuyCardView } from "@/shared/ui/buy-card";
 
-export default function BuyCard({ item, showRemittance }: { item: PickaxeBuyPosts, showRemittance?: boolean }) {
+export default function BuyCard({
+  item,
+  showRemittance,
+  href,
+}: {
+  item: PickaxeBuyPosts
+  showRemittance?: boolean
+  href?: string
+}) {
   const { name, image, displayPrice } = useBuyCard(item, showRemittance);
-
-  return (
-    <BuyCardView 
+  const card = (
+    <BuyCardView
       {...{ name, image, displayPrice }}
       isCompleted={item.is_completed}
       createdAt={item.created_at}
@@ -15,4 +23,6 @@ export default function BuyCard({ item, showRemittance }: { item: PickaxeBuyPost
       userMessage={item.user_message}
     />
   );
+  if (href) return <Link href={href} className="block">{card}</Link>
+  return card
 }
