@@ -1,10 +1,5 @@
-// Shared Types for DdingTown Hub
-
 import { User } from "./user";
 
-export type GameTab = 'miner' | 'ocean' | 'hunter' | 'farmer' | 'rpg'
-
-export type TradeType = 'cash' | 'exchange';
 export type TickType = 'stone' | 'deepslate';
 
 export interface Enchantment {
@@ -39,6 +34,7 @@ export interface PickaxeLamp {
   metadata: LampMetadata;
   probability: number;
 }
+
 export interface PickaxeSellPosts {
   id: string;
   is_netherite: boolean;
@@ -53,13 +49,9 @@ export interface PickaxeSellPosts {
   user_id:string;
 }
 
-
-export interface BuyPosts {
+export interface PickaxeBuyPosts {
   id: string;
-  enhancement_level?: number;
   price: number;
-  trade_type?: TradeType;
-  offer_level?: number;
   is_tick_item?: boolean;
   tick_type?:TickType;
   buyer: User;
@@ -69,8 +61,6 @@ export interface BuyPosts {
   created_at: string;
   user_id:string;
 }
-
-// ... 계산기 관련 타입 및 상수 데이터 (생략)
 
 export interface CraftingInput {
   enchantBookPrice: number

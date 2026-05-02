@@ -43,7 +43,7 @@ export const ListingService = {
 
     // 1. 기본 매물 정보 Insert
     const { data: listing, error: postError } = await supabase
-      .from('sell_posts')
+      .from('pickaxe_sell_posts')
       .insert({
         ...basicPostData,
         user_id: userId,

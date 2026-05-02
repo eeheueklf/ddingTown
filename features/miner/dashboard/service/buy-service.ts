@@ -17,7 +17,7 @@ export const BuyService = {
   /** 매물 등록 트랜잭션 처리 (Post -> Enchants -> Lamps) */
   async createBuyPost(userId: string, formData: PickaxeBuyPost) {
     const { data: result, error } = await supabase
-      .from('buy_posts')
+      .from('pickaxe_buy_posts')
       .insert({ 
         ...formData, 
         user_id: userId 

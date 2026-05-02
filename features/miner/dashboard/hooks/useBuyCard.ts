@@ -13,7 +13,6 @@ export function useBuyCard(item: BuyPosts, showRemittance?: boolean) {
       name,
       image,
       displayPrice,
-      isExchange: item.trade_type === 'exchange'
     };
   }, [item, showRemittance]);
 }

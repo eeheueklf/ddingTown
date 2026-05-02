@@ -26,7 +26,7 @@ export function useBuyForm(onSuccess: () => void) {
 
     setIsSubmitting(true)
     try {
-      const isLimited = await checkDailyLimit(user.id, 'buy_posts')
+      const isLimited = await checkDailyLimit(user.id, 'pickaxe_buy_posts')
       if (isLimited) throw new Error("하루 최대 2번만 등록 가능합니다.")
         
       await BuyService.createBuyPost(user.id, {

@@ -1,6 +1,6 @@
 import { createBrowserClient } from "@supabase/ssr"
 import { PickaxeSellPosts } from "@/types/pickaxe"
-import { BuyPosts } from "@/types/pickaxe"
+import { PickaxeBuyPosts } from "@/types/pickaxe"
 
 const supabase = createBrowserClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -9,7 +9,7 @@ const supabase = createBrowserClient(
 
 export const getSellPosts = async (sellerId?: string) => {
   let query = supabase
-    .from('sell_posts')
+    .from('pickaxe_sell_posts')
     .select(`
       *,
       seller:user_id (
@@ -56,7 +56,7 @@ export const getSellPosts = async (sellerId?: string) => {
 
 export const getBuyPosts = async (buyerId?: string) => {
   let query = supabase
-    .from('buy_posts')
+    .from('pickaxe_buy_posts')
     .select(`
       *,
       buyer:user_id (
@@ -75,12 +75,12 @@ export const getBuyPosts = async (buyerId?: string) => {
     return [];
   }
 
-  return data as BuyPosts[];
+  return data as PickaxeBuyPosts[];
 };
 
 export const completedSellPosts = async (listingId: number | string) => {
   const { error } = await supabase
-    .from('sell_posts')
+    .from('pickaxe_sell_posts')
     .update({ is_completed: true })
     .eq('id', listingId);
 
@@ -89,7 +89,7 @@ export const completedSellPosts = async (listingId: number | string) => {
 
 export const completedBuyPosts = async (listingId: number | string) => {
   const { error } = await supabase
-    .from('buy_posts')
+    .from('pickaxe_buy_posts')
     .update({ is_completed: true })
     .eq('id', listingId);
 

@@ -7,8 +7,8 @@ const supabase = createBrowserClient(
 
 // 오타 방지 및 타입 안정성을 위해 테이블 목록을 정의합니다.
 export type TableForLimitCheck = 
-  | 'sell_posts' 
-  | 'buy_posts' 
+  | 'pickaxe_sell_posts' 
+  | 'pickaxe_buy_posts' 
   | 'sage_sell_posts' 
   | 'sage_buy_posts';
 
