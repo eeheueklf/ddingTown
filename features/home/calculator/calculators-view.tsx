@@ -8,20 +8,20 @@ import { Sparkles, BookOpen, Coins, LucideIcon } from "lucide-react"
 import { SageInfo } from "./calc-sageinfo"
 
 export function CalculatorsView() {
-  const [activeTab, setActiveTab] = useState("enhancement")
+  const [activeTab, setActiveTab] = useState("sageinfo")
 
   return (
     <div className="space-y-6">
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
         <CalculatorTabsNav />
 
+        <TabsContent value="sageinfo" className="mt-6">
+          <SageInfo />
+        </TabsContent>
         <TabsContent value="enhancement" className="mt-6">
           <EnhancementCalculator />
         </TabsContent>
 
-        <TabsContent value="sageinfo" className="mt-6">
-          <SageInfo />
-        </TabsContent>
       </Tabs>
     </div>
   )
@@ -36,9 +36,9 @@ const ICON_MAP: Record<string, LucideIcon> = {
 
 function CalculatorTabsNav() {
   return (
-    <TabsList className="grid w-full grid-cols-3 lg:w-auto lg:inline-flex">
-      <CalcTabsTrigger value="enhancement" name="강화 계산" icon="Sparkles" />
+    <TabsList className="grid w-full grid-cols-2 lg:w-auto lg:inline-flex">
       <CalcTabsTrigger value="sageinfo" name="도구 도감" icon="BookOpen" />
+      <CalcTabsTrigger value="enhancement" name="강화 계산" icon="Sparkles" />
     </TabsList>
   )
 }
