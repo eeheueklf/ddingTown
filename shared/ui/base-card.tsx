@@ -3,9 +3,7 @@
 import { cn, TimeService } from "@/lib/utils"
 import { Clock, MessageCircle } from "lucide-react"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/features/not/ui/tooltip"
-import { Popover, PopoverContent, PopoverTrigger } from "@/features/not/ui/popover"
 import { useUserProfile } from "../hooks/useUserProfile"
-import { UserHoverCard } from "@/features/auth/ui/user-hover-card"
 
 interface BaseCardProps {
   image: string;
@@ -74,22 +72,15 @@ function CardThumbnail({ image, name, isCompleted }: { image: string, name: stri
 function CardUserInfo({ user, avatarUrl }: { user: any, avatarUrl: string }) {
   return (
     <div className="flex flex-col items-end justify-center gap-2 shrink-0 pl-4 h-full min-h-[80px]">
-      <Popover>
-        <PopoverTrigger asChild>
-          <div className="flex items-center gap-2 cursor-pointer hover:opacity-80 transition-opacity">
-            <div className="text-right">
-              <p className="text-[11px] font-medium mb-1">{user.name}</p>
-              <p className="text-[11px] font-medium text-muted-foreground">{user.discord_id}</p>
-            </div>
-            <div className="size-8 rounded-full bg-muted border border-border/50 overflow-hidden">
-              <img src={avatarUrl} alt={`${user.name}'s avatar`} />
-            </div>
-          </div>
-        </PopoverTrigger>
-        <PopoverContent className="w-72 p-0" side="left" align="center">
-          <UserHoverCard userId={user.id} />
-        </PopoverContent>
-      </Popover>
+      <div className="flex items-center gap-2">
+        <div className="text-right">
+          <p className="text-[11px] font-medium mb-1">{user.name}</p>
+          <p className="text-[11px] font-medium text-muted-foreground">{user.discord_id}</p>
+        </div>
+        <div className="size-8 rounded-full bg-muted border border-border/50 overflow-hidden">
+          <img src={avatarUrl} alt={`${user.name}'s avatar`} />
+        </div>
+      </div>
       {user.message && <UserMessageTooltip message={user.message} />}
     </div>
   )

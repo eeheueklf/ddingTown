@@ -19,6 +19,7 @@ export function UserHoverCard({ userId }: { userId: string }) {
   return (
     <div className="flex flex-col gap-4 p-4">
       <UserInfoHeader user={user} isLoggedIn={true} />
+      
       <MinecraftPreview avatarId={user.minecraft_id ?? ''} />
       <TradeStats selling={tradeCounts?.selling ?? 0} buying={tradeCounts?.buying ?? 0} />
       <div className="flex items-center justify-between px-1">

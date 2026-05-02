@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { Megaphone, CalendarDays, Tag, ExternalLink, Info } from "lucide-react" 
 import { Badge } from "@/features/not/ui/badge"
 import { Card, CardContent, CardHeader, CardTitle } from "@/features/not/ui/card"
 import {
@@ -10,54 +11,76 @@ import {
   DialogTitle,
 } from "@/features/not/ui/dialog"
 import { ScrollArea } from "@/features/not/ui/scroll-area"
-import { UpdatePost, updateHistory } from "@/types/updateLogs"
+import { UpdatePost, updateHistory } from "@/types/updateLogs" 
+import Link from "next/link"
 
 export function DashboardHome() {
   const [selectedUpdate, setSelectedUpdate] = React.useState<UpdatePost | null>(null)
 
   return (
     <div className="space-y-6">
-      {/* 카드 배경과 테두리를 테마 변수에 맞게 설정 */}
-      <Card className="rounded-xl border border-border bg-secondary/20 shadow-sm">
-        <CardHeader className="pb-2">
-          <CardTitle className="text-sm font-semibold text-foreground">업데이트 내역</CardTitle>
-          <p className="text-xs text-muted-foreground">최근 기록을 시간순으로 확인해요.</p>
+      <Card className="border-border/50 bg-secondary/20 shadow-none overflow-hidden">
+        <CardHeader className="border-b pb-3">
+          <div className="flex items-center gap-3">
+            {/* 공지사항 느낌의 아이콘 포인트 */}
+            <div className="p-2 rounded-lg bg-primary/10 text-primary">
+              <Megaphone className="w-5 h-5" />
+            </div>
+            <div>
+              {/* 타이틀 크기 약간 키움 */}
+              <CardTitle className="text-base font-bold text-foreground">
+                업데이트 내역
+              </CardTitle>
+              <p className="text-xs text-muted-foreground mt-0.5">
+                띵타운의 최근 변화를 시간순으로 확인해요.
+              </p>
+            </div>
+          </div>
         </CardHeader>
-        <CardContent>
-          <ScrollArea className="h-[260px] pr-3">
-            <div className="flex flex-col gap-3">
-              {updateHistory.map((u) => (
+        <CardContent className="p-0"> {/* ScrollArea 여백 조정을 위해 p-0 */}
+          <ScrollArea className="h-[300px]"> {/* 높이 약간 조절 */}
+            <div className="flex flex-col">
+              {updateHistory.map((u, index) => (
                 <button
                   key={`history-${u.id}`}
                   type="button"
                   onClick={() => setSelectedUpdate(u)}
                   // bg-white 대신 bg-secondary/50 등을 사용하여 테마 대응
-                  className="w-full rounded-lg bg-secondary/40 p-4 text-left transition-colors hover:bg-secondary/80"
+                  className={`w-full p-5 text-left transition-colors hover:bg-muted/50 ${
+                    // 마지막 아이템이 아니면 하단 선 추가
+                    index !== updateHistory.length - 1 ? 'border-b border-border' : ''
+                  }`}
                 >
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold text-foreground">{u.title}</p>
-                      <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">{u.summary}</p>
-                      <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                        {/* 날짜 배지는 강조를 위해 primary 컬러 활용 가능 */}
-                        <Badge className="rounded-2xl bg-primary text-primary-foreground hover:bg-primary/90">
+                  <div className="flex items-center justify-between gap-4">
+                    <div className="min-w-0 flex-1 space-y-2">
+                      <div className="flex items-center gap-2">
+                        {/* 띵타운 포인트 컬러: 골드 뱃지 적용 */}
+                        <Badge className="rounded-md bg-gold text-gold-foreground hover:bg-gold/90 font-mono text-[11px] px-1.5 py-0">
+                          <CalendarDays className="w-3 h-3 mr-1 inline-block" />
                           {u.date}
                         </Badge>
-                        {(u.tags ?? []).slice(0, 2).map((t) => (
-                          <Badge
-                            key={`history-${u.id}-${t}`}
-                            variant="secondary"
-                            className="rounded-2xl bg-muted text-muted-foreground hover:bg-muted"
-                          >
-                            {t}
-                          </Badge>
-                        ))}
+                        <p className="truncate text-sm font-semibold text-foreground flex-1">
+                          {u.title}
+                        </p>
                       </div>
-                    </div>
-                    <div className="shrink-0">
-                      <Badge variant="outline" className="rounded-2xl border-border text-muted-foreground">
-                        자세히
-                      </Badge>
+                      
+                      <p className="line-clamp-1 text-xs text-muted-foreground pl-1">
+                        {u.summary}
+                      </p>
+                      
+                      {u.tags && u.tags.length > 0 && (
+                        <div className="flex flex-wrap items-center gap-1.5 pl-1 pt-1">
+                          {u.tags.slice(0, 3).map((t) => (
+                            <Badge
+                              key={`history-${u.id}-${t}`}
+                              variant="secondary"
+                              className="rounded bg-secondary text-secondary-foreground hover:bg-secondary text-[11px] px-1.5 py-0"
+                            >
+                              # {t}
+                            </Badge>
+                          ))}
+                        </div>
+                      )}
                     </div>
                   </div>
                 </button>
@@ -67,47 +90,56 @@ export function DashboardHome() {
         </CardContent>
       </Card>
 
-      {/* 다이얼로그 배경 및 텍스트 컬러 대응 */}
+      {/* 다이얼로그 디자인 수정 */}
       <Dialog
         open={!!selectedUpdate}
         onOpenChange={(open) => {
           if (!open) setSelectedUpdate(null)
         }}
       >
-        <DialogContent className="max-w-xl rounded-3xl border-border bg-card text-foreground">
-          <DialogHeader>
-            <DialogTitle className="text-base text-foreground">
-              {selectedUpdate?.title ?? "업데이트"}
+        {/* 모서리 값을 rounded-xl로 맞춤, p-7로 여백 확대 */}
+        <DialogContent className="max-w-xl rounded-xl border-border bg-card text-foreground p-7 gap-0">
+          <DialogHeader className="pb-5 border-b border-border mb-5">
+            <DialogTitle className="text-lg font-bold text-foreground">
+              {selectedUpdate?.title ?? "업데이트 상세 내용"}
             </DialogTitle>
-          </DialogHeader>
-          <div className="space-y-4">
-            <div className="flex flex-wrap items-center gap-2">
-              {selectedUpdate?.date ? (
-                <Badge className="rounded-2xl bg-primary text-primary-foreground hover:bg-primary/90">
+            <div className="flex flex-wrap items-center gap-2 mt-3">
+              {selectedUpdate?.date && (
+                <Badge className="rounded-md bg-gold text-gold-foreground hover:bg-gold/90 font-mono">
+                  <CalendarDays className="w-3.5 h-3.5 mr-1.5 inline-block" />
                   {selectedUpdate.date}
                 </Badge>
-              ) : null}
+              )}
               {(selectedUpdate?.tags ?? []).map((t) => (
                 <Badge 
                   key={`dialog-${t}`} 
                   variant="secondary" 
-                  className="rounded-2xl bg-secondary text-secondary-foreground"
+                  className="rounded bg-secondary text-secondary-foreground hover:bg-secondary"
                 >
+                  <Tag className="w-3 h-3 mr-1 inline-block" />
                   {t}
                 </Badge>
               ))}
             </div>
-            <div className="space-y-2">
-              {selectedUpdate?.summary ? (
-                <p className="text-sm font-medium text-foreground">{selectedUpdate.summary}</p>
-              ) : null}
-              {selectedUpdate?.body ? (
-                <div className="whitespace-pre-wrap text-sm text-muted-foreground leading-relaxed">
+          </DialogHeader>
+          
+          <ScrollArea className="max-h-[60vh] pr-4 -mr-4"> {/* 본문 스크롤 처리 */}
+            <div className="space-y-6">
+              {selectedUpdate?.summary && (
+                <div className="bg-muted/50 rounded-lg p-4 border border-border">
+                  <p className="text-sm font-semibold text-foreground leading-relaxed">
+                    {selectedUpdate.summary}
+                  </p>
+                </div>
+              )}
+              
+              {selectedUpdate?.body && (
+                <div className="whitespace-pre-wrap text-sm text-muted-foreground leading-relaxed pl-1">
                   {selectedUpdate.body}
                 </div>
-              ) : null}
+              )}
             </div>
-          </div>
+          </ScrollArea>
         </DialogContent>
       </Dialog>
     </div>
