@@ -1,0 +1,71 @@
+'use client';
+
+import React, { useState, useRef } from 'react';
+import { submitVerification } from '../service/verificationService';
+
+interface FormState {
+  itemType: string;
+  level: string;
+  comment: string;
+  imageFile: File | null;
+}
+
+const INITIAL_FORM: FormState = {
+  itemType: 'pickaxe',
+  level: '0',
+  comment: '',
+  imageFile: null,
+};
+
+export function useVerificationForm() {
+  const [open, setOpen] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [form, setForm] = useState<FormState>(INITIAL_FORM);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const resetForm = () => {
+    setForm(INITIAL_FORM);
+    setPreviewUrl(null);
+  };
+
+  const handleOpenChange = (v: boolean) => {
+    setOpen(v);
+    if (!v) resetForm();
+  };
+
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setForm(prev => ({ ...prev, imageFile: file }));
+    const reader = new FileReader();
+    reader.onloadend = () => setPreviewUrl(reader.result as string);
+    reader.readAsDataURL(file);
+  };
+
+  const handleSubmit = async () => {
+    if (!form.imageFile) return;
+    setIsSubmitting(true);
+    try {
+      await submitVerification({ ...form, imageFile: form.imageFile });
+      setOpen(false);
+      resetForm();
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  return {
+    open,
+    isSubmitting,
+    previewUrl,
+    form,
+    setForm,
+    fileInputRef,
+    handleOpenChange,
+    handleImageChange,
+    handleSubmit,
+  };
+}
