@@ -2,6 +2,7 @@
 
 import React, { useState, useRef } from 'react';
 import { submitVerification } from '../service/verificationService';
+import { toast } from 'sonner';
 
 interface FormState {
   itemType: string;
@@ -37,6 +38,10 @@ export function useVerificationForm() {
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("파일 크기는 5MB를 초과할 수 없습니다.");
+      return;
+    }
     setForm(prev => ({ ...prev, imageFile: file }));
     const reader = new FileReader();
     reader.onloadend = () => setPreviewUrl(reader.result as string);

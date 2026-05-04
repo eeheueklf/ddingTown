@@ -78,7 +78,7 @@ export default function VerificationDialog() {
             <Label>인증 스크린샷</Label>
             <div
               onClick={() => fileInputRef.current?.click()}
-              className={`relative aspect-video rounded-xl border-2 border-dashed transition-all cursor-pointer flex flex-col items-center justify-center overflow-hidden
+              className={`relative aspect-auto min-h-[200px] max-h-[320px] rounded-xl border-2 border-dashed transition-all cursor-pointer flex flex-col items-center justify-center overflow-hidden
                 ${previewUrl ? 'border-emerald-500/50 bg-zinc-50' : 'border-zinc-200 hover:border-zinc-300 bg-secondary/30'}`}
             >
               {previewUrl ? (
@@ -102,6 +102,10 @@ export default function VerificationDialog() {
               accept="image/*"
               onChange={handleImageChange}
             />
+            <div className="flex gap-2 px-1 text-[11px] text-muted-foreground leading-relaxed">
+              <Info className="size-3.5 mt-0.5 shrink-0" />
+              <p>미리보기 사진은 잘라져 보일 수 있습니다</p>
+            </div>
           </div>
 
           {/* 상세 설명 (코멘트) */}

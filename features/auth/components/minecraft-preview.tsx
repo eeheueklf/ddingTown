@@ -34,8 +34,8 @@ export function MinecraftPreview({ avatarId }: MinecraftPreviewProps) {
 export function MinecraftProfile({ avatarId }: MinecraftPreviewProps) {
   const avatarUrl = MINECRAFT_AVATAR_API(avatarId || "Steve");
 
-  return (
-    <div className="rounded-lg overflow-hidden border-2 border-primary/20 bg-muted flex items-center justify-center">
+  return (                  
+    <div className="w-13 h-13 rounded-lg overflow-hidden border-2 border-primary/20 bg-muted flex items-center justify-center group-hover:border-success group-hover:ring-2 group-hover:ring-success/20 transition-all active:scale-95">
       <img 
         src={avatarUrl} 
         alt={`${avatarId} minecraft avatar`}

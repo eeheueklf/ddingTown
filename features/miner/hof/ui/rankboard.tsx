@@ -4,38 +4,19 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Trophy, X, Calendar, MessageSquare, BadgeCheck, Camera } from 'lucide-react';
 import { MinecraftProfile } from '@/features/auth/components/minecraft-preview';
 import VerificationDialog from './verificationDialog';
-import { useRankBoard, Owner } from '../hooks/useRankBoard';
-
-interface LevelRank {
-  level: number;
-  owners: Owner[];
-}
+import { useRankBoard } from '../hooks/useRankBoard';
 
 function getLevelColor(level: number): string {
-  if (level >= 15) return 'text-rose-600'; // Godly
-  if (level >= 13) return 'text-amber-500'; // Legendary
-  if (level >= 10) return 'text-purple-500'; // Epic
-  if (level >= 7) return 'text-sky-500'; // Rare
-  if (level >= 4) return 'text-emerald-500'; // Advanced
-  return 'text-zinc-400'; // Normal
-};
-
-const LEVELS = [15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0];
-
-const MOCK_DATA: LevelRank[] = LEVELS.map(lv => ({
-  level: lv,
-  owners: lv === 15 ? [
-    { id: '0', minecraftUsername: 'Notch', nickname: '노치', level: 15, imageUrl: '', comment: '15강 달성! 한 번에 붙었습니다.', date: '2026. 05. 01' },
-  ] : lv === 12 ? [
-    { id: '1', minecraftUsername: 'Steve', nickname: '광부왕', level: 12, imageUrl: 'https://images.unsplash.com/photo-1599336216240-3ee798957427?q=80&w=800', comment: '드디어 12강 달성! 띵타운 계산기 진짜 정확하네요.', date: '2026. 05. 04' },
-    { id: '2', minecraftUsername: 'Alex', nickname: '행운아', level: 12, imageUrl: '', comment: '운 좋게 스트레이트로 붙었습니다.', date: '2026. 05. 03' },
-  ] : lv === 9 ? [
-    { id: '3', minecraftUsername: 'MHF_Villager', nickname: '마을이장', level: 9, imageUrl: '', comment: '9강 찍고 수익률 떡상 중!', date: '2026. 05. 02' },
-  ] : [],
-}));
+  if (level >= 15) return 'text-rose-600';
+  if (level >= 13) return 'text-amber-500';
+  if (level >= 10) return 'text-purple-500';
+  if (level >= 7) return 'text-sky-500';
+  if (level >= 4) return 'text-emerald-500';
+  return 'text-zinc-400';
+}
 
 export default function RankBoard() {
-  const { selectedUser, setSelectedUser } = useRankBoard();
+  const { rankData, selectedUser, setSelectedUser } = useRankBoard('pickaxe');
 
   return (
     <div className="space-y-6">
@@ -52,10 +33,10 @@ export default function RankBoard() {
 
       {/* 랭킹 테이블 */}
       <div className="border border-border/50 rounded-xl overflow-hidden bg-card">
-        {MOCK_DATA.map((rank, i) => (
+        {rankData.map((rank, i) => (
           <div
             key={rank.level}
-            className={`flex items-stretch transition-colors hover:bg-secondary/40 ${i < MOCK_DATA.length - 1 ? 'border-b border-border/50' : ''}`}
+            className={`flex items-stretch transition-colors hover:bg-secondary/40 ${i < rankData.length - 1 ? 'border-b border-border/50' : ''}`}
           >
             {/* 강화 수치 */}
             <div className="w-20 md:w-24 shrink-0 flex flex-col items-center justify-center py-5 bg-secondary/20 border-r border-border/50">
@@ -69,14 +50,19 @@ export default function RankBoard() {
             <div className="flex-1 px-4 py-3 flex flex-wrap gap-2 items-center min-h-[72px]">
               {rank.owners.length > 0 ? (
                 rank.owners.map((owner) => (
-                  <button
-                    key={owner.id}
-                    onClick={() => setSelectedUser(owner)}
-                    title={owner.nickname}
-                    className="relative w-11 h-11 rounded-xl bg-secondary border border-border/50 overflow-hidden hover:border-success hover:ring-2 hover:ring-success/20 transition-all active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-success"
-                  >
-                    <MinecraftProfile avatarId={owner.minecraftUsername}/>
-                  </button>
+                <button
+                  key={owner.id}
+                  onClick={() => setSelectedUser(owner)}
+                  className="group flex flex-col items-center gap-1.5 focus:outline-none"
+                >
+                  {/* 아바타 영역 */}
+                  <MinecraftProfile avatarId={owner.minecraftUsername} />
+                  
+                  {/* 닉네임 영역 */}
+                  <span className="text-xs font-medium text-muted-foreground group-hover:text-success transition-colors truncate max-w-[80px] text-center">
+                    {owner.minecraftUsername}
+                  </span>
+                </button>
                 ))
               ) : (
                 <span className="text-muted-foreground/30 text-xs select-none">—</span>
@@ -119,9 +105,7 @@ export default function RankBoard() {
               </button>
 
               <div className="p-5 pb-4 flex items-center gap-3.5 border-b border-border/50">
-                <div className="w-14 h-14 rounded-xl border border-border/50 bg-secondary overflow-hidden shrink-0">
-                  <MinecraftProfile avatarId={selectedUser.minecraftUsername}/>
-                </div>
+                <MinecraftProfile avatarId={selectedUser.minecraftUsername} />
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-1.5 mb-0.5">
                     <h3 className="text-base font-bold text-foreground truncate">{selectedUser.nickname}</h3>
@@ -140,7 +124,7 @@ export default function RankBoard() {
               {/* 인증 컨텐츠 */}
               <div className="p-5 space-y-4">
                 {/* 인증샷 */}
-                <div className="aspect-video w-full rounded-xl bg-secondary border border-border/50 overflow-hidden flex items-center justify-center">
+                <div className="aspect-auto min-h-[200px] max-h-[500px] w-full rounded-xl bg-secondary border border-border/50 overflow-hidden flex items-center justify-center">
                   {selectedUser.imageUrl ? (
                     <img
                       src={selectedUser.imageUrl}
@@ -162,7 +146,7 @@ export default function RankBoard() {
                     <span className="text-[10px] font-bold uppercase tracking-[0.15em]">Comment</span>
                   </div>
                   <p className="text-sm text-foreground leading-relaxed italic">
-                    &ldquo;{selectedUser.comment}&rdquo;
+                    {selectedUser.comment}
                   </p>
                 </div>
 
@@ -187,7 +171,7 @@ export default function RankBoard() {
         )}
       </AnimatePresence>
       <div className="fixed bottom-8 right-8 z-50">
-        <VerificationDialog/>
+        <VerificationDialog />
       </div>
     </div>
   );
