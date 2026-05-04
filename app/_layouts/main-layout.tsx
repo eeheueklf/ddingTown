@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils"
 import { PrimarySidebar } from "../../widgets/sidebar/primary-sidebar"
 import { SecondarySidebar } from "../../widgets/sidebar/secondary-sidebar"
 import { HeaderNavigation } from "@/widgets/header/header-navigation"
+import Link from "next/link"
 
 export function MainLayout({ children }: { children: React.ReactNode }) {
   const [activeJob, setActiveJob] = useState<any>('home')
@@ -42,6 +43,9 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
           <div className="max-w-[1200px] mx-auto items-center text-muted-foreground text-[13px]">
             <p>© 2026 띵타운. All rights reserved</p>
             <p>본 웹사이트는 유저가 제작한 비공식 팬사이트이며, 게임 내 명칭 및 데이터의 모든 저작권은 원작자(운영진)에게 있습니다</p>
+            <Link href="/privacy" className="underline">
+              개인정보처리방침
+            </Link>
           </div>
         </footer>
       </div>

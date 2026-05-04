@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import RankBoard from '@/features/miner/hof/ui/rankboard';
+import { EventBanner } from '@/features/notice/event-banner';
 
 export const metadata: Metadata = {
   title: '명예의 전당',
@@ -10,6 +11,7 @@ export default function MinerPage() {
 
   return (
     <div className="space-y-6 max-w-4xl mx-auto w-full">   
+      <EventBanner/>
       <RankBoard />
     </div>
   )

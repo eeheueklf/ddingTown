@@ -15,7 +15,7 @@ const ITEM_TYPE_ICON: Record<string, React.ReactNode> = {
 };
 
 const ITEM_TYPE_THEME: Record<string, React.ReactNode> = {
-pickaxe: 'bg-[#F8F4F1] text-[#795548] border-stone-200',
+pickaxe: 'bg-[#F8F4F1] text-[#795548]',
   stick: 'bg-blue-100 text-blue-600 border-blue-200',
   sword: 'bg-red-100 text-red-600 border-red-200',
   hoe: 'bg-emerald-100 text-emerald-600 border-emerald-200',
@@ -36,7 +36,7 @@ export default function RankBoard() {
   return (
     <div className="space-y-6">
       {/* 페이지 헤더 */}
-      <div className="flex items-center gap-3">
+      {/* <div className="flex items-center gap-3">
         <div className="p-2 bg-success/10 rounded-xl">
           <Trophy className="w-5 h-5 text-success" />
         </div>
@@ -44,7 +44,7 @@ export default function RankBoard() {
           <h1 className="text-lg font-black tracking-tight text-foreground">명예의 전당</h1>
           <p className="text-xs text-muted-foreground">세이지 도구 강화 인증 현황</p>
         </div>
-      </div>
+      </div> */}
 
       {/* 랭킹 테이블 */}
       <div className="border border-border/50 rounded-xl overflow-hidden bg-card">
