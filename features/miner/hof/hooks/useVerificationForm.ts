@@ -1,8 +1,9 @@
 'use client';
 
 import React, { useState, useRef } from 'react';
-import { submitVerification } from '../service/verificationService';
+import { getMyLatestVerification, submitVerification } from '../service/verificationService';
 import { toast } from 'sonner';
+import { useQuery } from '@tanstack/react-query';
 
 interface FormState {
   itemType: string;
@@ -35,6 +36,12 @@ export function useVerificationForm() {
     if (!v) resetForm();
   };
 
+  const { data: lastStatus, refetch } = useQuery({
+    queryKey: ['my-verification-status', form.itemType],
+    queryFn: () => getMyLatestVerification(form.itemType),
+    enabled: open,
+  });
+  
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -72,5 +79,6 @@ export function useVerificationForm() {
     handleOpenChange,
     handleImageChange,
     handleSubmit,
+    lastStatus,
   };
 }

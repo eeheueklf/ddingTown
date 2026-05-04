@@ -33,7 +33,6 @@ export async function getRankBoardData(itemType: string): Promise<RankBoardEntry
     .eq('item_type', itemType)
     .eq('status', 'approved')
     .order('level', { ascending: false });
-    console.log(data)
 
   if (error) throw error;
 
@@ -117,24 +116,8 @@ export async function submitVerification(payload: VerificationPayload): Promise<
   }
 }
 
-export async function updateVerificationStatus(
-  id: string, 
-  status: 'approved' | 'rejected', 
-  reason?: string
-): Promise<void> {
-  const { error } = await supabase
-    .from('item_verifications')
-    .update({ 
-      status, 
-      rejection_reason: reason || null,
-      updated_at: new Date().toISOString() 
-    })
-    .eq('id', id);
 
-  if (error) throw error;
-}
-
-export async function getMyLatestVerification() {
+export async function getMyLatestVerification(itemType: string) { // 💡 파라미터 추가
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return null;
 
@@ -142,10 +125,11 @@ export async function getMyLatestVerification() {
     .from('item_verifications')
     .select('status, rejection_reason, created_at')
     .eq('profile_id', user.id)
+    .eq('item_type', itemType) // 💡 해당 아이템 종류만 필터링!
     .order('created_at', { ascending: false })
     .limit(1)
     .single();
 
-  if (error && error.code !== 'PGRST116') throw error; // PGRST116은 데이터가 없다는 뜻
+  if (error && error.code !== 'PGRST116') throw error;
   return data;
 }

@@ -9,7 +9,7 @@ import { Textarea } from "@/features/not/ui/textarea";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue
 } from "@/features/not/ui/select";
-import { Camera, Info, Upload } from "lucide-react";
+import { AlertCircle, Camera, Info, Upload } from "lucide-react";
 import { useVerificationForm } from '../hooks/useVerificationForm';
 
 export default function VerificationDialog() {
@@ -23,6 +23,7 @@ export default function VerificationDialog() {
     handleOpenChange,
     handleImageChange,
     handleSubmit,
+    lastStatus,
   } = useVerificationForm();
 
   return (
@@ -41,6 +42,17 @@ export default function VerificationDialog() {
             강화 수치를 확인할 수 있는 스크린샷을 업로드해주세요.
           </DialogDescription>
         </DialogHeader>
+        {lastStatus?.status === 'rejected' && (
+          <div className="p-3 mb-4 rounded-lg bg-red-50 border border-red-200 text-sm">
+            <div className="flex items-center gap-2 mb-1 text-red-600 font-bold">
+              <AlertCircle className="size-4" />
+              인증이 반려되었습니다
+            </div>
+            <p className="text-red-800 leading-relaxed">
+              사유: {lastStatus.rejection_reason || '상세 사유가 없습니다.'}
+            </p>
+          </div>
+        )}
 
         <div className="space-y-5 py-2">
           {/* 아이템 종류 & 강화 수치 */}

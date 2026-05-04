@@ -46,7 +46,6 @@ export function UserInfo({ user }: { user: TradeUser }) {
   if (!user) return null;
 
   const discordHref = `discord://discord.com/users/${user.provider_id}`
-  console.log(discordHref)
   return (
     <div className="space-y-3">
       <div className="flex items-center gap-3">
