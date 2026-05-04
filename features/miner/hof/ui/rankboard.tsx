@@ -14,6 +14,13 @@ const ITEM_TYPE_ICON: Record<string, React.ReactNode> = {
   sword: <Sword className="w-3.5 h-3.5" />,
 };
 
+const ITEM_TYPE_THEME: Record<string, React.ReactNode> = {
+pickaxe: 'bg-[#F8F4F1] text-[#795548] border-stone-200',
+  stick: 'bg-blue-100 text-blue-600 border-blue-200',
+  sword: 'bg-red-100 text-red-600 border-red-200',
+  hoe: 'bg-emerald-100 text-emerald-600 border-emerald-200',
+};
+
 function getLevelColor(level: number): string {
   if (level >= 15) return 'text-rose-600';
   if (level >= 13) return 'text-amber-500';
@@ -67,7 +74,11 @@ export default function RankBoard() {
                   <div className="relative">
                     <MinecraftProfile avatarId={owner.minecraftUsername} />
                     {ITEM_TYPE_ICON[owner.itemType] && (
-                      <span className="absolute -top-2 -left-2 z-10 flex w-6 h-6 items-center justify-center rounded-full border-2 border-background bg-card text-muted-foreground shadow-sm">
+                      <span className={`
+                        absolute -top-2 -left-2 z-10 flex w-7 h-7 items-center justify-center rounded-full border-2 border-background shadow-sm
+                        ${ITEM_TYPE_THEME[owner.itemType] || 'bg-card text-muted-foreground border-border/60'}
+                      `}
+                      >
                         {ITEM_TYPE_ICON[owner.itemType]}
                       </span>
                     )}
