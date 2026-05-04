@@ -36,7 +36,7 @@ export default function RankBoard() {
         </div>
         <div>
           <h1 className="text-lg font-black tracking-tight text-foreground">명예의 전당</h1>
-          <p className="text-xs text-muted-foreground">세이지 곡괭이 강화 인증 현황</p>
+          <p className="text-xs text-muted-foreground">세이지 도구 강화 인증 현황</p>
         </div>
       </div>
 

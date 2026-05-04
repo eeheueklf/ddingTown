@@ -24,12 +24,12 @@ export const jobCategories = [
 export const secondaryMenus: Record<JobCategory, { id: string; label: string; href: string; icon: LucideIcon }[]> = {
   home: [
     { id: 'dashboard', label: '홈', href: '/', icon: LayoutDashboard },
-    { id: 'notice', label: '공지사항', href: '/home/notice', icon: Bell },
+    { id: 'hof', label: '명예의 전당', href: '/home/hof', icon: Trophy },
     { id: 'market', label: '세이지 거래소', href: '/home/market', icon: Store },
     { id: 'calculator', label: '세이지 계산기', href: '/home/calculator', icon: Calculator },
+    { id: 'notice', label: '공지사항', href: '/home/notice', icon: Bell },
   ],
   miner: [
-    { id: 'm-hof', label: '명예의 전당', href: '/miner/hof', icon: Trophy },
     { id: 'm-market', label: '곡괭이 거래소', href: '/miner/dashboard', icon: Store },
     { id: 'm-calc', label: '적정가 계산기', href: '/miner/calculator', icon: Calculator },
     // { id: 'm-profit', label: '제작 수익 분석', href: '/miner/chart', icon: Coins },
