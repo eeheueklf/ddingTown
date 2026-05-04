@@ -12,11 +12,12 @@ export interface RankBoardEntry {
   nickname: string;
   level: number;
   imageUrl: string;
+  itemType:string;
   comment: string;
   date: string;
 }
 
-export async function getRankBoardData(itemType: string): Promise<RankBoardEntry[]> {
+export async function getRankBoardData(): Promise<RankBoardEntry[]> {
   const { data, error } = await supabase
     .from('item_verifications')
     .select(`
@@ -25,12 +26,12 @@ export async function getRankBoardData(itemType: string): Promise<RankBoardEntry
       image_url,
       comment,
       created_at,
+      item_type,
       profiles (
         name,
         minecraft_id
       )
     `)
-    .eq('item_type', itemType)
     .eq('status', 'approved')
     .order('level', { ascending: false });
 
@@ -39,10 +40,11 @@ export async function getRankBoardData(itemType: string): Promise<RankBoardEntry
   return (data ?? []).map((item: any) => ({
     id: item.id,
     minecraftUsername: item.profiles?.minecraft_id ?? 'unknown',
-    nickname: item.profiles?.name ?? '익명 광부',
+    nickname: item.profiles?.name ?? '익명',
     level: item.level,
     imageUrl: item.image_url ?? '',
     comment: item.comment ?? '',
+    itemType: item.item_type ?? '',
     date: new Date(item.created_at).toLocaleDateString('ko-KR', {
       year: 'numeric',
       month: '2-digit',

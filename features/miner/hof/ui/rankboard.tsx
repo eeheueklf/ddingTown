@@ -24,8 +24,7 @@ function getLevelColor(level: number): string {
 }
 
 export default function RankBoard() {
-  const itemType = 'pickaxe';
-  const { rankData, selectedUser, setSelectedUser } = useRankBoard(itemType);
+  const { rankData, selectedUser, setSelectedUser } = useRankBoard();
 
   return (
     <div className="space-y-6">
@@ -67,9 +66,9 @@ export default function RankBoard() {
                   {/* 아바타 영역 */}
                   <div className="relative">
                     <MinecraftProfile avatarId={owner.minecraftUsername} />
-                    {ITEM_TYPE_ICON[itemType] && (
+                    {ITEM_TYPE_ICON[owner.itemType] && (
                       <span className="absolute -top-2 -left-2 z-10 flex w-6 h-6 items-center justify-center rounded-full border-2 border-background bg-card text-muted-foreground shadow-sm">
-                        {ITEM_TYPE_ICON[itemType]}
+                        {ITEM_TYPE_ICON[owner.itemType]}
                       </span>
                     )}
                   </div>
