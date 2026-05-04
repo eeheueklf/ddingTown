@@ -150,7 +150,7 @@ export default function RankBoard() {
               {/* 인증 컨텐츠 */}
               <div className="p-5 space-y-4">
                 {/* 인증샷 */}
-                <div className="aspect-auto min-h-[200px] max-h-[500px] w-full rounded-xl bg-secondary border border-border/50 overflow-hidden flex items-center justify-center">
+                <div className="aspect-auto min-h-[200px] max-h-[500px] w-full rounded-xl bg-secondary border border-border/50 overflow-hidden overflow-y-auto flex items-start justify-center">
                   {selectedUser.imageUrl ? (
                     <img
                       src={selectedUser.imageUrl}
