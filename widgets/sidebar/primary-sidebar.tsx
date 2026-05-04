@@ -56,7 +56,7 @@ function PrimaryNavItem({ item, isActive, onClick }: {
   const isDisabled = !available
   
   // 경로 설정: home이면 '/', 나머지는 /id
-  const href = id === 'home' ? '/' : `/${id}/hof`
+  const href = id === 'home' ? '/' : `/${id}/dashboard`
   
   const Content = (
     <div className={cn(

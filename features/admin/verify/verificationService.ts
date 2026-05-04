@@ -21,12 +21,32 @@ export async function getPendingVerifications() {
   return data;
 }
 
-// 상태 업데이트 (승인/반려)
 export async function updateVerificationStatus(
   id: string, 
   status: 'approved' | 'rejected', 
   reason?: string
 ): Promise<void> {
+  if (status === 'approved') {
+    // 1. 현재 신청 건의 정보를 가져옵니다.
+    const { data: currentItem } = await supabase
+      .from('item_verifications')
+      .select('profile_id, item_type')
+      .eq('id', id)
+      .single();
+
+    if (currentItem) {
+      // 2. 같은 유저의 같은 아이템 중 이미 'approved' 상태인 기존 데이터를 삭제합니다.
+      await supabase
+        .from('item_verifications')
+        .delete()
+        .eq('profile_id', currentItem.profile_id)
+        .eq('item_type', currentItem.item_type)
+        .eq('status', 'approved')
+        .neq('id', id); // 현재 처리 중인 건은 삭제 대상에서 제외
+    }
+  }
+
+  // 3. 현재 신청 건을 승인 또는 반려 처리합니다.
   const { error } = await supabase
     .from('item_verifications')
     .update({ 
@@ -36,6 +56,4 @@ export async function updateVerificationStatus(
     .eq('id', id);
 
   if (error) throw error;
-
-  // 디스코드 알림 추가 (선택 사항)
 }

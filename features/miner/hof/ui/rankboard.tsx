@@ -1,10 +1,18 @@
 'use client';
 
+import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Trophy, X, Calendar, MessageSquare, BadgeCheck, Camera } from 'lucide-react';
+import { Trophy, X, Calendar, MessageSquare, BadgeCheck, Camera, Pickaxe, Wheat, Fish, Sword } from 'lucide-react';
 import { MinecraftProfile } from '@/features/auth/components/minecraft-preview';
 import VerificationDialog from './verificationDialog';
 import { useRankBoard } from '../hooks/useRankBoard';
+
+const ITEM_TYPE_ICON: Record<string, React.ReactNode> = {
+  pickaxe: <Pickaxe className="w-3.5 h-3.5" />,
+  hoe: <Wheat className="w-3.5 h-3.5" />,
+  stick: <Fish className="w-3.5 h-3.5" />,
+  sword: <Sword className="w-3.5 h-3.5" />,
+};
 
 function getLevelColor(level: number): string {
   if (level >= 15) return 'text-rose-600';
@@ -16,7 +24,7 @@ function getLevelColor(level: number): string {
 }
 
 export default function RankBoard() {
-  const { rankData, selectedUser, setSelectedUser } = useRankBoard('pickaxe');
+  const { rankData, selectedUser, setSelectedUser } = useRankBoard();
 
   return (
     <div className="space-y-6">
@@ -27,7 +35,7 @@ export default function RankBoard() {
         </div>
         <div>
           <h1 className="text-lg font-black tracking-tight text-foreground">명예의 전당</h1>
-          <p className="text-xs text-muted-foreground">세이지 곡괭이 강화 인증 현황</p>
+          <p className="text-xs text-muted-foreground">세이지 도구 강화 인증 현황</p>
         </div>
       </div>
 
@@ -56,7 +64,14 @@ export default function RankBoard() {
                   className="group flex flex-col items-center gap-1.5 focus:outline-none"
                 >
                   {/* 아바타 영역 */}
-                  <MinecraftProfile avatarId={owner.minecraftUsername} />
+                  <div className="relative">
+                    <MinecraftProfile avatarId={owner.minecraftUsername} />
+                    {ITEM_TYPE_ICON[owner.itemType] && (
+                      <span className="absolute -top-2 -left-2 z-10 flex w-6 h-6 items-center justify-center rounded-full border-2 border-background bg-card text-muted-foreground shadow-sm">
+                        {ITEM_TYPE_ICON[owner.itemType]}
+                      </span>
+                    )}
+                  </div>
                   
                   {/* 닉네임 영역 */}
                   <span className="text-xs font-medium text-muted-foreground group-hover:text-success transition-colors truncate max-w-[80px] text-center">

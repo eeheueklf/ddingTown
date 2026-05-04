@@ -10,6 +10,7 @@ export interface Owner {
   nickname: string;
   level: number;
   imageUrl: string;
+  itemType:string;
   comment: string;
   date: string;
 }
@@ -21,12 +22,12 @@ export interface LevelRank {
 
 const LEVELS = [15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0];
 
-export function useRankBoard(itemType: string) {
+export function useRankBoard() {
   const [selectedUser, setSelectedUser] = useState<Owner | null>(null);
 
   const { data: entries = [], isLoading } = useQuery({
-    queryKey: ['rankBoard', itemType],
-    queryFn: () => getRankBoardData(itemType), 
+    queryKey: ['rankBoard'],
+    queryFn: () => getRankBoardData(), 
     staleTime: 1000 * 60 * 5,
   });
 
@@ -34,6 +35,5 @@ export function useRankBoard(itemType: string) {
     level,
     owners: entries.filter(e => e.level === level),
   }));
-
   return { rankData, isLoading, selectedUser, setSelectedUser };
 }
