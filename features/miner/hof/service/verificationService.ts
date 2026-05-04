@@ -108,7 +108,7 @@ export async function submitVerification(payload: VerificationPayload): Promise<
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        content: `🔔 **새로운 인증 신청 도착!\n**유저**: ${profile?.name || '알 수 없음'} (${profile?.minecraft_id || 'ID 없음'})\n**레벨**: +${payload.level}\n**코멘트**: ${payload.comment || '없음'}\n[이미지 확인하기](${publicUrl})`
+        content: `🔔 **새로운 인증 신청 도착!\n**유저**: ${profile?.name || '알 수 없음'} (${profile?.minecraft_id || 'ID 없음'})\n**레벨**: +${payload.itemType}\n**레벨**: +${payload.level}\n**코멘트**: ${payload.comment || '없음'}\n[이미지 확인하기](${publicUrl})`
       })
     });
 
