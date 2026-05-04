@@ -32,6 +32,7 @@ function getLevelColor(level: number): string {
 
 export default function RankBoard() {
   const { rankData, selectedUser, setSelectedUser } = useRankBoard();
+  const [isZoomed, setIsZoomed] = React.useState(false);
 
   return (
     <div className="space-y-6">
@@ -105,6 +106,26 @@ export default function RankBoard() {
 
       {/* 상세 모달 */}
       <AnimatePresence>
+        {isZoomed && selectedUser?.imageUrl && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setIsZoomed(false)}
+            className="fixed inset-0 z-[60] flex items-center justify-center bg-black/90 p-4 cursor-zoom-out"
+          >
+            <motion.img
+              initial={{ scale: 0.9 }}
+              animate={{ scale: 1 }}
+              exit={{ scale: 0.9 }}
+              src={selectedUser.imageUrl}
+              className="max-w-full max-h-full object-contain shadow-2xl"
+              alt="확대된 인증샷"
+            />
+          </motion.div>
+        )}
+      </AnimatePresence>
+      <AnimatePresence>
         {selectedUser && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
             <motion.div
@@ -154,8 +175,9 @@ export default function RankBoard() {
                   {selectedUser.imageUrl ? (
                     <img
                       src={selectedUser.imageUrl}
-                      className="w-full h-full object-cover"
+                      className="w-full h-auto block cursor-zoom-in hover:opacity-95 transition-opacity"
                       alt="인증샷"
+                      onClick={() => setIsZoomed(true)} // 클릭 시 확대
                     />
                   ) : (
                     <div className="flex flex-col items-center gap-2 text-muted-foreground/40">
