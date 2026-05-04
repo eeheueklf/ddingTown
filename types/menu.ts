@@ -2,10 +2,10 @@ import {
   Pickaxe, Wheat, Fish, Sword, Home,
   Calculator, TrendingUp, Bell, Coins, LayoutDashboard,
   type LucideIcon, 
-  Handshake, Store, StoreIcon
+  Handshake, Store, StoreIcon,
+  Trophy
 } from "lucide-react"
 
-export type DashboardView = 'home' | 'calculators' | 'market' | 'jobboard' | 'skillguide'
 export type JobCategory = 'home' | 'miner' | 'farmer' | 'fisher' | 'hunter'
 export interface MenuItem {
   id: string;
@@ -29,6 +29,7 @@ export const secondaryMenus: Record<JobCategory, { id: string; label: string; hr
     { id: 'calculator', label: '세이지 계산기', href: '/home/calculator', icon: Calculator },
   ],
   miner: [
+    { id: 'm-hof', label: '명예의 전당', href: '/miner/hof', icon: Trophy },
     { id: 'm-market', label: '곡괭이 거래소', href: '/miner/dashboard', icon: Store },
     { id: 'm-calc', label: '적정가 계산기', href: '/miner/calculator', icon: Calculator },
     // { id: 'm-profit', label: '제작 수익 분석', href: '/miner/chart', icon: Coins },
