@@ -1,7 +1,8 @@
 import type { Metadata } from 'next'
 import { ProfileCard } from "@/features/auth/ui/profile-card"
 import { ProfileSetting } from "@/features/auth/ui/profile-setting"
-import { DashboardHome } from "@/features/notice/dashboard-home";
+import { EventBanner } from '@/features/notice/event-banner';
+import { NoticeBoard } from '@/features/notice/notice-board';
 
 export const metadata: Metadata = {
   title: '홈',
@@ -12,12 +13,12 @@ export default function Home() {
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_300px] max-w-6xl mx-auto w-full p-4">
       
-      <div className="space-y-6 order-2 lg:order-1">
-        {/* <MinerList /> */}
-        <DashboardHome />
+      <div className="space-y-6 order-1 lg:order-1">
+        <EventBanner />
+        <NoticeBoard showOnlyUpdates={true} />
       </div>
 
-      <aside className="space-y-4 order-1 lg:order-2">
+      <aside className="space-y-4 order-2 lg:order-2">
         <ProfileCard/>
         <ProfileSetting/>
       </aside>

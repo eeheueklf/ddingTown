@@ -4,15 +4,19 @@ import { useState } from 'react';
 import { Megaphone, Wrench, ChevronDown } from 'lucide-react';
 import { NOTICES } from '@/lib/notice';
 
-export function NoticeBoard() {
+export function NoticeBoard({ showOnlyUpdates = false }: { showOnlyUpdates?: boolean }) {
   const [expandedId, setExpandedId] = useState<string | null>(NOTICES[0].id);
 
   const toggleNotice = (id: string) => {
     setExpandedId((prev) => (prev === id ? null : id));
   };
 
+  const filteredNotices = showOnlyUpdates
+    ? NOTICES.filter((n) => n.type === 'update')
+    : NOTICES;
+
   return (
-    <div className="w-full bg-white dark:bg-zinc-900 rounded-2xl border border-gray-200 dark:border-zinc-800 shadow-sm overflow-hidden">
+    <div className="w-full bg-white dark:bg-zinc-900 rounded-2xl border border-gray-200 dark:border-zinc-800 overflow-hidden">
       {/* 헤더 영역 */}
       <div className="px-6 py-5 border-b border-gray-200 dark:border-zinc-800 bg-gray-50/50 dark:bg-zinc-900/50">
         <h2 className="text-xl font-bold text-gray-900 dark:text-zinc-100 flex items-center gap-2">
@@ -26,7 +30,7 @@ export function NoticeBoard() {
 
       {/* 리스트 영역 */}
       <div className="divide-y divide-gray-100 dark:divide-zinc-800">
-        {NOTICES.map((notice) => {
+        {filteredNotices.map((notice) => {
           const isExpanded = expandedId === notice.id;
           
           return (
