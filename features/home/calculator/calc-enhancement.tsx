@@ -13,8 +13,8 @@ export function EnhancementCalculator() {
   const [currentLv, setCurrentLv] = useState(0)
   const [targetLv, setTargetLv] = useState(15)
   const [stonePrices, setStonePrices] = useState({
-    low: "10000",
-    mid: "30000",
+    low: "12000",
+    mid: "36000",
     high: "70000"
   });
 
