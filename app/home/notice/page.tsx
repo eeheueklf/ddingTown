@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { NoticeBoard } from "@/features/notice/notice-board";
+import { NoticeBoard } from "@/features/home/notice/notice-board";
 
 export const metadata: Metadata = {
   title: '공지사항',

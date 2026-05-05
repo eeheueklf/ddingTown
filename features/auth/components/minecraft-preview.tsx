@@ -3,6 +3,7 @@ import { MINECRAFT_AVATAR_API } from "../constants/profile-constants"
 
 interface MinecraftPreviewProps {
   avatarId: string;
+  className?: string;
 }
 
 export function MinecraftPreview({ avatarId }: MinecraftPreviewProps) {
@@ -31,11 +32,14 @@ export function MinecraftPreview({ avatarId }: MinecraftPreviewProps) {
   )
 }
 
-export function MinecraftProfile({ avatarId }: MinecraftPreviewProps) {
+export function MinecraftProfile({ avatarId, className }: MinecraftPreviewProps) {
   const avatarUrl = MINECRAFT_AVATAR_API(avatarId || "Steve");
 
-  return (                  
-    <div className="w-13 h-13 rounded-lg overflow-hidden border-2 border-primary/20 bg-muted flex items-center justify-center group-hover:border-success group-hover:ring-2 group-hover:ring-success/20 transition-all active:scale-95">
+  return (
+    <div className={cn(
+      "w-13 h-13 rounded-lg overflow-hidden border-2 border-primary/20 bg-muted flex items-center justify-center group-hover:border-success group-hover:ring-2 group-hover:ring-success/20 transition-all active:scale-95",
+      className
+    )}>
       <img 
         src={avatarUrl} 
         alt={`${avatarId} minecraft avatar`}

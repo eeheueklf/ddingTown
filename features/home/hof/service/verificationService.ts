@@ -6,15 +6,24 @@ const supabase = createBrowserClient(
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
 )
 
+export interface CommentEntry {
+  id: string;
+  content: string;
+  userId:string;
+  minecraftUsername: string;
+  date: string;
+}
+
 export interface RankBoardEntry {
   id: string;
+  name:string;
   minecraftUsername: string;
-  nickname: string;
   level: number;
   imageUrl: string;
   itemType:string;
   comment: string;
   date: string;
+  comments: CommentEntry[];
 }
 
 export async function getRankBoardData(): Promise<RankBoardEntry[]> {
@@ -30,6 +39,14 @@ export async function getRankBoardData(): Promise<RankBoardEntry[]> {
       profiles (
         name,
         minecraft_id
+      ),item_verification_comments (
+        id,
+        content,
+        created_at,
+        profiles (
+          id,
+          minecraft_id
+        )
       )
     `)
     .eq('status', 'approved')
@@ -40,7 +57,7 @@ export async function getRankBoardData(): Promise<RankBoardEntry[]> {
   return (data ?? []).map((item: any) => ({
     id: item.id,
     minecraftUsername: item.profiles?.minecraft_id ?? 'unknown',
-    nickname: item.profiles?.name ?? '익명',
+    name: item.profiles?.name ?? '익명',
     level: item.level,
     imageUrl: item.image_url ?? '',
     comment: item.comment ?? '',
@@ -50,6 +67,21 @@ export async function getRankBoardData(): Promise<RankBoardEntry[]> {
       month: '2-digit',
       day: '2-digit',
     }),
+    comments: (item.item_verification_comments ?? [])
+      .sort((a: any, b: any) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime()) // 작성순 정렬
+      .map((c: any) => ({
+        id: c.id,
+        content: c.content,
+        userId: c.profiles.id,
+        nickname: c.profiles?.name ?? '익명',
+        minecraftUsername: c.profiles?.minecraft_id ?? 'unknown',
+        date: new Date(c.created_at).toLocaleDateString('ko-KR', {
+          month: '2-digit',
+          day: '2-digit',
+          hour: '2-digit',
+          minute: '2-digit'
+        })
+      }))
   }));
 }
 
@@ -134,4 +166,48 @@ export async function getMyLatestVerification(itemType: string) { // 💡 파라
 
   if (error && error.code !== 'PGRST116') throw error;
   return data;
+}
+
+export async function addVerificationComment(verificationId: string, content: string): Promise<void> {
+  const { data: { user }, error: userError } = await supabase.auth.getUser();
+  
+  if (userError || !user) {
+    toast.error("로그인이 필요한 서비스입니다.");
+    throw new Error('Unauthorized');
+  }
+
+  if (!content.trim()) return;
+
+  try {
+    const { error } = await supabase
+      .from('item_verification_comments')
+      .insert({
+        verification_id: verificationId,
+        profile_id: user.id,
+        content: content.trim()
+      });
+
+    if (error) throw error;
+    
+    toast.success("댓글이 등록되었습니다.");
+  } catch (error: any) {
+    console.error('댓글 작성 오류:', error.message);
+    toast.error("댓글 등록에 실패했습니다.");
+    throw error;
+  }
+}
+
+/**
+ * 특정 댓글을 삭제합니다.
+ */
+export async function deleteVerificationComment(commentId: string): Promise<void> {
+  const { error } = await supabase
+    .from('item_verification_comments')
+    .delete()
+    .eq('id', commentId);
+
+  if (error) {
+    console.error('댓글 삭제 오류:', error.message);
+    throw error;
+  }
 }

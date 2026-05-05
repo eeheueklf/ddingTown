@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
-import RankBoard from '@/features/miner/hof/ui/rankboard';
-import { EventBanner } from '@/features/notice/event-banner';
+import RankBoard from '@/features/home/hof/ui/rankboard';
+import { EventBanner } from '@/features/home/notice/event-banner';
 
 export const metadata: Metadata = {
   title: '명예의 전당',

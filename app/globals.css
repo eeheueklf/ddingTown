@@ -172,3 +172,35 @@
     @apply relative after:content-['SOLD'] after:absolute after:inset-0 after:flex after:items-center after:justify-center after:text-4xl after:font-black after:text-red-500/30 after:-rotate-12;
   }
 }
+
+/* 컨텐츠 영역의 스크롤바 스타일링 */
+.custom-scrollbar {
+  /* Firefox 대응 */
+  scrollbar-width: thin;
+  scrollbar-color: rgba(161, 161, 170, 0.3) transparent; /* thumb, track */
+}
+
+/* Webkit (Chrome, Safari, Edge) 대응 */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px; /* 스크롤바 너비 */
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent; /* 트랙 배경 (투명하게 처리하여 디자인 일관성 유지) */
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background-color: rgba(161, 161, 170, 0.3); /* zinc-400 컬러에 투명도 적용 */
+  border-radius: 20px; /* 둥근 모서리 */
+  border: 1px solid transparent; /* 트랙과의 간격 효과 */
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(161, 161, 170, 0.5); /* 호버 시 조금 더 진하게 */
+}
+
+/* 모달 내부의 긴 댓글 영역 등을 위해 부드러운 스크롤 적용 */
+.custom-scrollbar {
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+}
