@@ -1,8 +1,8 @@
 import type { Metadata } from 'next'
 import { ProfileCard } from "@/features/auth/ui/profile-card"
 import { ProfileSetting } from "@/features/auth/ui/profile-setting"
-import { EventBanner } from '@/features/notice/event-banner';
-import { NoticeBoard } from '@/features/notice/notice-board';
+import { EventBanner } from '@/features/home/notice/event-banner';
+import { NoticeBoard } from '@/features/home/notice/notice-board';
 
 export const metadata: Metadata = {
   title: '홈',
