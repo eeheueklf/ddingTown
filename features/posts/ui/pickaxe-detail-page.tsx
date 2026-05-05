@@ -13,6 +13,28 @@ export function PickaxePostDetailPage({ type, id }: { type: 'pickaxe-sell' | 'pi
   return type === 'pickaxe-sell' ? <PickaxeSellDetail id={id} /> : <PickaxeBuyDetail id={id} />
 }
 
+function PostHeader({ isCompleted, statusText }: { isCompleted: boolean; statusText: string }) {
+  return (
+    <div className="flex items-center justify-between">
+      <Link href="/miner/dashboard" className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors">
+        <ArrowLeft className="w-4 h-4" /> 목록으로
+      </Link>
+      <Badge variant={isCompleted ? 'secondary' : 'default'} className="text-xs">
+        {isCompleted ? '거래완료' : statusText}
+      </Badge>
+    </div>
+  )
+}
+
+function UserInfoCard({ label, user }: { label: string; user: any }) {
+  return (
+    <div className="rounded-xl border bg-card p-5 space-y-3">
+      <h2 className="text-sm font-semibold">{label}</h2>
+      <UserInfo user={user} />
+    </div>
+  )
+}
+
 function PickaxeSellDetail({ id }: { id: string }) {
   const { data: post, isLoading } = usePickaxeSellPostDetail(id)
   const { user } = useUser()
@@ -22,18 +44,13 @@ function PickaxeSellDetail({ id }: { id: string }) {
 
   const isOwner = user?.id === post.user_id
   const itemName = post.is_netherite ? '네더라이트 곡괭이' : '다이아몬드 곡괭이'
-  const icon = post.is_netherite ? '/img/Enchanted_Netherite_Pickaxe.gif' : '/img/Enchanted_Diamond_Pickaxe.gif';
+  const icon = post.is_netherite
+    ? '/img/Enchanted_Netherite_Pickaxe.gif'
+    : '/img/Enchanted_Diamond_Pickaxe.gif'
 
   return (
     <div className="max-w-lg mx-auto space-y-4">
-      <div className="flex items-center justify-between">
-        <Link href="/miner/dashboard" className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors">
-          <ArrowLeft className="w-4 h-4" /> 목록으로
-        </Link>
-        <Badge variant={post.is_completed ? 'secondary' : 'default'} className="text-xs">
-          {post.is_completed ? '거래완료' : '판매중'}
-        </Badge>
-      </div>
+      <PostHeader isCompleted={post.is_completed} statusText="판매중" />
 
       <div className="rounded-xl border bg-card p-5 space-y-4">
         <div className="flex items-center gap-4">
@@ -74,11 +91,7 @@ function PickaxeSellDetail({ id }: { id: string }) {
         )}
       </div>
 
-      <div className="rounded-xl border bg-card p-5 space-y-3">
-        <h2 className="text-sm font-semibold">판매자 정보</h2>
-        <UserInfo user={post.seller} />
-      </div>
-
+      <UserInfoCard label="판매자 정보" user={post.seller} />
       {isOwner && !post.is_completed && <PickaxeOwnerBar type="pickaxe-sell" post={post} />}
     </div>
   )
@@ -92,18 +105,11 @@ function PickaxeBuyDetail({ id }: { id: string }) {
   if (!post) return <NotFound fallbackUrl="/miner/dashboard" fallbackText="마켓으로 돌아가기" />
 
   const isOwner = user?.id === post.user_id
-  const itemName = CardService.getItemName(post);
+  const itemName = CardService.getItemName(post)
 
   return (
     <div className="max-w-lg mx-auto space-y-4">
-      <div className="flex items-center justify-between">
-        <Link href="/miner/dashboard" className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors">
-          <ArrowLeft className="w-4 h-4" /> 목록으로
-        </Link>
-        <Badge variant={post.is_completed ? 'secondary' : 'default'} className="text-xs">
-          {post.is_completed ? '거래완료' : '구매중'}
-        </Badge>
-      </div>
+      <PostHeader isCompleted={post.is_completed} statusText="구매중" />
 
       <div className="rounded-xl border bg-card p-5 space-y-4">
         <div className="flex items-center gap-4">
@@ -120,11 +126,7 @@ function PickaxeBuyDetail({ id }: { id: string }) {
         )}
       </div>
 
-      <div className="rounded-xl border bg-card p-5 space-y-3">
-        <h2 className="text-sm font-semibold">구매자 정보</h2>
-        <UserInfo user={post.buyer} />
-      </div>
-
+      <UserInfoCard label="구매자 정보" user={post.buyer} />
       {isOwner && !post.is_completed && <PickaxeOwnerBar type="pickaxe-buy" post={post} />}
     </div>
   )

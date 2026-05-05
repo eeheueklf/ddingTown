@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react'
 import { toast } from 'sonner'
 import { useUser } from '@/features/_layouts/hooks/useUser'
-import { ListingService, Enchantment, Lamp } from '../service/sell-service'
+import { ListingService, } from '../service/sell-service'
 import { checkDailyLimit } from '@/shared/service/daily-limit-service'
+import { PickaxeEnchantment, PickaxeLamp } from '@/types/pickaxe'
 
 type Metadata = { enchants: any[]; lamps: any[] }
 
@@ -14,8 +15,8 @@ export function useSellForm(onSuccess: () => void) {
   const [isNetherite, setIsNetherite] = useState(false)
   const [canHaggle, setCanHaggle] = useState(false)
   const [sellerMessage, setSellerMessage] = useState('')
-  const [enchantments, setEnchantments] = useState<Enchantment[]>([])
-  const [lamps, setLamps] = useState<Lamp[]>([])
+  const [enchantments, setEnchantments] = useState<PickaxeEnchantment[]>([])
+  const [lamps, setLamps] = useState<PickaxeLamp[]>([])
 
   useEffect(() => {
     ListingService.fetchMetadata().then(setMetadata)

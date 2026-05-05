@@ -70,18 +70,55 @@ export const getPickaxeBuyPostById = async (id: string): Promise<PickaxeBuyPosts
   return data as PickaxeBuyPosts
 }
 
+interface FormEnchantment {
+  metadataId: number;
+  name: string;
+  level: number;
+}
+
+interface FormLamp {
+  metadataId: number;
+  name: string;
+  probability: string;
+}
+
 export interface UpdatePickaxePostData {
-  price?: number
-  can_haggle?: boolean
-  user_message?: string
+  is_netherite?: boolean;
+  enchantments?: FormEnchantment[];
+  lamps?: FormLamp[];
+  price?: number;
+  can_haggle?: boolean;
+  user_message?: string;
 }
 
 export const updatePickaxeSellPost = async (id: string, data: UpdatePickaxePostData): Promise<void> => {
+  const { enchantments, lamps, ...basicData } = data
+
   const { error } = await supabase
     .from('pickaxe_sell_posts')
-    .update(data)
+    .update(basicData)
     .eq('id', id)
   if (error) throw error
+
+  if (enchantments !== undefined) {
+    await supabase.from('pickaxe_enchantments').delete().eq('post_id', id)
+    if (enchantments.length > 0) {
+      const { error: enchError } = await supabase.from('pickaxe_enchantments').insert(
+        enchantments.map(e => ({ post_id: id, enchant_metadata_id: e.metadataId, level: e.level }))
+      )
+      if (enchError) throw enchError
+    }
+  }
+
+  if (lamps !== undefined) {
+    await supabase.from('pickaxe_lamps').delete().eq('post_id', id)
+    if (lamps.length > 0) {
+      const { error: lampError } = await supabase.from('pickaxe_lamps').insert(
+        lamps.map(l => ({ post_id: id, lamp_metadata_id: l.metadataId, probability: parseFloat(l.probability) }))
+      )
+      if (lampError) throw lampError
+    }
+  }
 }
 
 export const updatePickaxeBuyPost = async (id: string, data: UpdatePickaxePostData): Promise<void> => {
@@ -94,6 +131,14 @@ export const updatePickaxeBuyPost = async (id: string, data: UpdatePickaxePostDa
 
 const BUMP_COOLDOWN_HOURS = 24
 
+function assertBumpCooldown(bumpedAt: string | null) {
+  if (!bumpedAt) return
+  const hoursSince = (Date.now() - new Date(bumpedAt).getTime()) / 36e5
+  if (hoursSince < BUMP_COOLDOWN_HOURS) {
+    throw new Error(`끌올은 ${Math.ceil(BUMP_COOLDOWN_HOURS - hoursSince)}시간 후에 가능합니다.`)
+  }
+}
+
 export const bumpPickaxeSellPost = async (id: string): Promise<void> => {
   const { data: post, error: fetchError } = await supabase
     .from('pickaxe_sell_posts')
@@ -102,14 +147,7 @@ export const bumpPickaxeSellPost = async (id: string): Promise<void> => {
     .single()
 
   if (fetchError || !post) throw new Error('게시글을 찾을 수 없습니다.')
-
-  if (post.bumped_at) {
-    const hoursSince = (Date.now() - new Date(post.bumped_at).getTime()) / 36e5
-    if (hoursSince < BUMP_COOLDOWN_HOURS) {
-      const remaining = Math.ceil(BUMP_COOLDOWN_HOURS - hoursSince)
-      throw new Error(`끌올은 ${remaining}시간 후에 가능합니다.`)
-    }
-  }
+  assertBumpCooldown(post.bumped_at)
 
   const { error } = await supabase
     .from('pickaxe_sell_posts')
@@ -126,14 +164,7 @@ export const bumpPickaxeBuyPost = async (id: string): Promise<void> => {
     .single()
 
   if (fetchError || !post) throw new Error('게시글을 찾을 수 없습니다.')
-
-  if (post.bumped_at) {
-    const hoursSince = (Date.now() - new Date(post.bumped_at).getTime()) / 36e5
-    if (hoursSince < BUMP_COOLDOWN_HOURS) {
-      const remaining = Math.ceil(BUMP_COOLDOWN_HOURS - hoursSince)
-      throw new Error(`끌올은 ${remaining}시간 후에 가능합니다.`)
-    }
-  }
+  assertBumpCooldown(post.bumped_at)
 
   const { error } = await supabase
     .from('pickaxe_buy_posts')

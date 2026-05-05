@@ -1,3 +1,4 @@
+import { PickaxeEnchantment, PickaxeLamp } from "@/types/pickaxe"
 import { createBrowserClient } from "@supabase/ssr"
 
 const supabase = createBrowserClient(
@@ -10,21 +11,10 @@ interface PickaxeSellPost {
   is_netherite: boolean
   can_haggle: boolean
   user_message: string
-  enchantments: Enchantment[]
-  lamps: Lamp[]
+  enchantments: PickaxeEnchantment[]
+  lamps: PickaxeLamp[]
 }
 
-export interface Enchantment {
-  metadataId: number
-  name: string
-  level: number
-}
-
-export interface Lamp {
-  metadataId: number
-  name: string
-  probability: string
-}
 
 export const ListingService = {
   /** 메타데이터(인챈트, 램프) 가져오기 */

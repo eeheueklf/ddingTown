@@ -1,7 +1,7 @@
 "use client"
 
-import { useState } from "react"
-import { ArrowUp, Pencil, CheckCircle } from "lucide-react"
+import { useEffect, useState } from "react"
+import { ArrowUp, Pencil, CheckCircle, Info } from "lucide-react"
 import { Button } from "@/features/not/ui/button"
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/features/not/ui/dialog"
 import { Label } from "@/features/not/ui/label"
@@ -11,9 +11,27 @@ import { toast } from "sonner"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { PickaxeSellPosts, PickaxeBuyPosts } from "@/types/pickaxe"
 import { completedSellPosts, completedBuyPosts } from "@/features/miner/dashboard/service/post-service"
-import { PriceInput } from "@/features/home/market/ui/sell-form"
 import { usePickaxeBumpPost } from "../hooks/usePickaxeBumpPost"
 import { usePickaxeEditSellPost, usePickaxeEditBuyPost } from "../hooks/usePickaxeEditPost"
+import { CategorySelector, LampSection, OptionSettings, PriceInput } from "@/features/miner/dashboard/ui/sell-form"
+import { ListingService } from "@/features/miner/dashboard/service/sell-service"
+
+function getBumpCooldownRemaining(bumpedAt?: string): number {
+  if (!bumpedAt) return 0
+  const hoursSince = (Date.now() - new Date(bumpedAt).getTime()) / 36e5
+  return Math.max(0, Math.ceil(24 - hoursSince))
+}
+
+interface BaseFormShape {
+  price: string
+  setPrice: (v: string) => void
+  canHaggle: boolean
+  setCanHaggle: (v: boolean) => void
+  userMessage: string
+  setUserMessage: (v: string) => void
+  handleSubmit: () => void
+  isSubmitting: boolean
+}
 
 export function PickaxeOwnerBar({ type, post }: { type: 'pickaxe-sell' | 'pickaxe-buy'; post: PickaxeSellPosts | PickaxeBuyPosts }) {
   const [editOpen, setEditOpen] = useState(false)
@@ -51,7 +69,9 @@ export function PickaxeOwnerBar({ type, post }: { type: 'pickaxe-sell' | 'pickax
           <Pencil className="w-3.5 h-3.5" /> 수정
         </Button>
         <Button
-          variant="outline" size="sm" className="flex-1 gap-1.5 text-xs"
+          variant="outline"
+          size="sm"
+          className="flex-1 gap-1.5 text-xs"
           onClick={() => bumpMutation.mutate()}
           disabled={!canBump || bumpMutation.isPending}
           title={!canBump ? `${cooldownRemaining}시간 후 끌올 가능` : '목록 최상단으로 올리기'}
@@ -62,9 +82,11 @@ export function PickaxeOwnerBar({ type, post }: { type: 'pickaxe-sell' | 'pickax
       </div>
 
       <Button
-        variant="outline" size="sm"
+        variant="outline"
+        size="sm"
         className="w-full gap-1.5 text-xs border-green-500/30 text-green-600 hover:bg-green-500/10 hover:text-green-600"
-        onClick={handleComplete} disabled={completeMutation.isPending}
+        onClick={handleComplete}
+        disabled={completeMutation.isPending}
       >
         <CheckCircle className="w-3.5 h-3.5" />
         {completeMutation.isPending ? '처리 중...' : '거래 완료 처리'}
@@ -75,12 +97,22 @@ export function PickaxeOwnerBar({ type, post }: { type: 'pickaxe-sell' | 'pickax
   )
 }
 
-function PickaxeEditDialog({ open, onClose, type, post }: { open: boolean; onClose: () => void; type: 'pickaxe-sell' | 'pickaxe-buy'; post: PickaxeSellPosts | PickaxeBuyPosts }) {
+function PickaxeEditDialog({
+  open,
+  onClose,
+  type,
+  post,
+}: {
+  open: boolean
+  onClose: () => void
+  type: 'pickaxe-sell' | 'pickaxe-buy'
+  post: PickaxeSellPosts | PickaxeBuyPosts
+}) {
   return (
     <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
-      <DialogContent className="sm:max-w-[420px]">
+      <DialogContent className="sm:max-w-[460px]">
         <DialogTitle>게시글 수정</DialogTitle>
-        <DialogDescription className="sr-only">가격, 메시지, 흥정 여부를 수정합니다</DialogDescription>
+        <DialogDescription className="sr-only">게시글 정보를 전체 수정합니다</DialogDescription>
         {type === 'pickaxe-sell' ? (
           <PickaxeSellEditForm post={post as PickaxeSellPosts} onClose={onClose} />
         ) : (
@@ -91,9 +123,88 @@ function PickaxeEditDialog({ open, onClose, type, post }: { open: boolean; onClo
   )
 }
 
+function PostMessageSection({
+  id,
+  placeholder,
+  value,
+  onChange,
+  canHaggle,
+  onHaggleChange,
+}: {
+  id: string
+  placeholder: string
+  value: string
+  onChange: (v: string) => void
+  canHaggle: boolean
+  onHaggleChange: (v: boolean) => void
+}) {
+  return (
+    <div className="space-y-2">
+      <Label>상세 설명</Label>
+      <Textarea
+        placeholder={placeholder}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="bg-secondary/50 resize-none h-20"
+      />
+      <div className="flex items-center space-x-2 mt-2">
+        <Checkbox id={id} checked={canHaggle} onCheckedChange={(v) => onHaggleChange(!!v)} />
+        <Label htmlFor={id} className="text-xs">흥정 가능</Label>
+      </div>
+    </div>
+  )
+}
+
+function FormFooter({ onClose, isSubmitting, onSubmit }: { onClose: () => void; isSubmitting: boolean; onSubmit: () => void }) {
+  return (
+    <div className="flex justify-end gap-2 pt-2">
+      <Button variant="outline" onClick={onClose}>취소</Button>
+      <Button onClick={onSubmit} disabled={isSubmitting}>
+        {isSubmitting ? '수정 중...' : '수정 완료'}
+      </Button>
+    </div>
+  )
+}
+
+type Metadata = { enchants: any[]; lamps: any[] }
+
 function PickaxeSellEditForm({ post, onClose }: { post: PickaxeSellPosts; onClose: () => void }) {
   const form = usePickaxeEditSellPost(post, onClose)
-  return <PickaxeEditFormBody form={form} onClose={onClose} />
+  const [metadata, setMetadata] = useState<Metadata>({ enchants: [], lamps: [] })
+
+  useEffect(() => {
+    ListingService.fetchMetadata().then(setMetadata)
+  }, [])
+
+  return (
+    <div className="space-y-5 py-4">
+      <CategorySelector isNetherite={form.isNetherite} onNetheriteChange={form.setIsNetherite} />
+      <PriceInput value={form.price} onChange={form.setPrice} />
+      <OptionSettings
+        metadata={metadata}
+        enchantments={form.enchantments}
+        onEnchantChange={form.setEnchantments}
+      />
+      <LampSection
+        metadata={metadata}
+        lamps={form.lamps}
+        onLampChange={form.setLamps}
+      />
+      <div className="flex gap-2 px-1 text-[11px] text-muted-foreground leading-relaxed">
+        <Info className="size-3.5 mt-0.5 shrink-0 text-primary/70" />
+        <p>옵션 선택 후 + 버튼을 눌러 추가해주세요.</p>
+      </div>
+      <PostMessageSection
+        id="haggle-sell-edit"
+        placeholder="구매자에게 전달할 메시지 (예: DM 주세요)"
+        value={form.userMessage}
+        onChange={form.setUserMessage}
+        canHaggle={form.canHaggle}
+        onHaggleChange={form.setCanHaggle}
+      />
+      <FormFooter onClose={onClose} isSubmitting={form.isSubmitting} onSubmit={form.handleSubmit} />
+    </div>
+  )
 }
 
 function PickaxeBuyEditForm({ post, onClose }: { post: PickaxeBuyPosts; onClose: () => void }) {
@@ -101,35 +212,19 @@ function PickaxeBuyEditForm({ post, onClose }: { post: PickaxeBuyPosts; onClose:
   return <PickaxeEditFormBody form={form} onClose={onClose} />
 }
 
-function PickaxeEditFormBody({ form, onClose }: { form: ReturnType<typeof usePickaxeEditSellPost>; onClose: () => void }) {
+function PickaxeEditFormBody({ form, onClose }: { form: BaseFormShape; onClose: () => void }) {
   return (
     <div className="space-y-5 py-4">
       <PriceInput value={form.price} onChange={form.setPrice} />
-      <div className="space-y-2">
-        <Label>상세 설명</Label>
-        <Textarea
-          placeholder="구매자에게 전달할 메시지"
-          value={form.userMessage}
-          onChange={(e) => form.setUserMessage(e.target.value)}
-          className="bg-secondary/50 resize-none h-20"
-        />
-        <div className="flex items-center space-x-2">
-          <Checkbox id="haggle-pickaxe-edit" checked={form.canHaggle} onCheckedChange={(v) => form.setCanHaggle(!!v)} />
-          <Label htmlFor="haggle-pickaxe-edit" className="text-xs">흥정 가능</Label>
-        </div>
-      </div>
-      <div className="flex justify-end gap-2">
-        <Button variant="outline" onClick={onClose}>취소</Button>
-        <Button onClick={form.handleSubmit} disabled={form.isSubmitting}>
-          {form.isSubmitting ? '수정 중...' : '수정 완료'}
-        </Button>
-      </div>
+      <PostMessageSection
+        id="haggle-pickaxe-edit"
+        placeholder="구매자에게 전달할 메시지"
+        value={form.userMessage}
+        onChange={form.setUserMessage}
+        canHaggle={form.canHaggle}
+        onHaggleChange={form.setCanHaggle}
+      />
+      <FormFooter onClose={onClose} isSubmitting={form.isSubmitting} onSubmit={form.handleSubmit} />
     </div>
   )
-}
-
-function getBumpCooldownRemaining(bumpedAt?: string): number {
-  if (!bumpedAt) return 0
-  const hoursSince = (Date.now() - new Date(bumpedAt).getTime()) / 36e5
-  return Math.max(0, Math.ceil(24 - hoursSince))
 }

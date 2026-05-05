@@ -8,36 +8,79 @@ import {
   UpdatePickaxePostData,
 } from "../service/pickaxe-detail-service"
 
-function usePickaxeEditBase(
-  id: string,
-  postKey: string[],
-  listKey: string[],
-  updateFn: (id: string, data: UpdatePickaxePostData) => Promise<void>,
-  initialPrice: number,
-  initialCanHaggle: boolean,
-  initialMessage: string | undefined,
-  onSuccess: () => void,
-) {
+
+export function usePickaxeEditSellPost(post: PickaxeSellPosts, onSuccess: () => void) {
   const queryClient = useQueryClient()
-  const [price, setPrice] = useState(String(initialPrice))
-  const [canHaggle, setCanHaggle] = useState(initialCanHaggle)
-  const [userMessage, setUserMessage] = useState(initialMessage ?? '')
+  const postKey = ['pickaxe-sell-post', post.id]
+
+  const [isNetherite, setIsNetherite] = useState(post.is_netherite)
+  const [enchantments, setEnchantments] = useState<any[]>(
+    post.enchantments.map(e => ({ metadataId: e.metadata.id, name: e.metadata.name, level: e.level }))
+  )
+  const [lamps, setLamps] = useState<any[]>(
+    post.lamps.map(l => ({ metadataId: l.metadata.id, name: l.metadata.name, probability: String(l.probability) }))
+  )
+  const [price, setPrice] = useState(String(post.price))
+  const [canHaggle, setCanHaggle] = useState(post.can_haggle)
+  const [userMessage, setUserMessage] = useState(post.user_message ?? '')
 
   const mutation = useMutation({
-    mutationFn: (data: UpdatePickaxePostData) => updateFn(id, data),
-    onMutate: async (newData) => {
-      await queryClient.cancelQueries({ queryKey: postKey })
-      const previous = queryClient.getQueryData(postKey)
-      queryClient.setQueryData(postKey, (old: any) => ({ ...old, ...newData }))
-      return { previous }
-    },
-    onError: (_err, _vars, context) => {
-      queryClient.setQueryData(postKey, context?.previous)
+    mutationFn: (data: UpdatePickaxePostData) => updatePickaxeSellPost(post.id, data),
+    onError: () => {
       toast.error('수정에 실패했습니다.')
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: postKey })
-      queryClient.invalidateQueries({ queryKey: listKey })
+      queryClient.invalidateQueries({ queryKey: ['sell-posts'] })
+      toast.success('수정이 완료되었습니다!')
+      onSuccess()
+    },
+  })
+
+  const handleSubmit = () => {
+    const parsedPrice = parseFloat(price)
+    if (!price || parsedPrice <= 0) {
+      toast.error('올바른 가격을 입력해주세요.')
+      return
+    }
+    mutation.mutate({
+      is_netherite: isNetherite,
+      enchantments,
+      lamps,
+      price: parsedPrice,
+      can_haggle: canHaggle,
+      user_message: userMessage,
+    })
+  }
+
+  return {
+    isNetherite, setIsNetherite,
+    enchantments, setEnchantments,
+    lamps, setLamps,
+    price, setPrice,
+    canHaggle, setCanHaggle,
+    userMessage, setUserMessage,
+    handleSubmit,
+    isSubmitting: mutation.isPending,
+  }
+}
+
+export function usePickaxeEditBuyPost(post: PickaxeBuyPosts, onSuccess: () => void) {
+  const queryClient = useQueryClient()
+  const postKey = ['pickaxe-buy-post', post.id]
+
+  const [price, setPrice] = useState(String(post.price))
+  const [canHaggle, setCanHaggle] = useState(post.can_haggle)
+  const [userMessage, setUserMessage] = useState(post.user_message ?? '')
+
+  const mutation = useMutation({
+    mutationFn: (data: UpdatePickaxePostData) => updatePickaxeBuyPost(post.id, data),
+    onError: () => {
+      toast.error('수정에 실패했습니다.')
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: postKey })
+      queryClient.invalidateQueries({ queryKey: ['buy-posts'] })
       toast.success('수정이 완료되었습니다!')
       onSuccess()
     },
@@ -59,30 +102,4 @@ function usePickaxeEditBase(
     handleSubmit,
     isSubmitting: mutation.isPending,
   }
-}
-
-export function usePickaxeEditSellPost(post: PickaxeSellPosts, onSuccess: () => void) {
-  return usePickaxeEditBase(
-    post.id,
-    ['pickaxe-sell-post', post.id],
-    ['sell-posts'],
-    updatePickaxeSellPost,
-    post.price,
-    post.can_haggle,
-    post.user_message,
-    onSuccess,
-  )
-}
-
-export function usePickaxeEditBuyPost(post: PickaxeBuyPosts, onSuccess: () => void) {
-  return usePickaxeEditBase(
-    post.id,
-    ['pickaxe-buy-post', post.id],
-    ['buy-posts'],
-    updatePickaxeBuyPost,
-    post.price,
-    post.can_haggle,
-    post.user_message,
-    onSuccess,
-  )
 }
