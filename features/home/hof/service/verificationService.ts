@@ -179,6 +179,14 @@ export async function addVerificationComment(verificationId: string, content: st
   if (!content.trim()) return;
 
   try {
+    const [{ data: writerProfile }, { data: postInfo }] = await Promise.all([
+      supabase.from('profiles').select('name, minecraft_id').eq('id', user.id).single(),
+      supabase.from('item_verifications')
+        .select('level, item_type, profiles(name, minecraft_id)')
+        .eq('id', verificationId)
+        .single()
+    ]);
+
     const { error } = await supabase
       .from('item_verification_comments')
       .insert({
@@ -189,6 +197,17 @@ export async function addVerificationComment(verificationId: string, content: st
 
     if (error) throw error;
     
+    const postOwner = (postInfo as any)?.profiles;
+    await fetch(process.env.NEXT_PUBLIC_DISCORD_WEBHOOK_COMMENT!, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        content: `💬 **명예의 전당 새 댓글 도착!**\n` +
+                 `**게시글**: ${postOwner?.name || '알 수 없음'} 님의 +${postInfo?.level} ${postInfo?.item_type}\n` +
+                 `**작성자**: ${writerProfile?.name || '알 수 없음'} (${writerProfile?.minecraft_id || 'ID 없음'})\n` +
+                 `**내용**: ${content.trim()}`
+      })
+    });
     toast.success("댓글이 등록되었습니다.");
   } catch (error: any) {
     console.error('댓글 작성 오류:', error.message);
@@ -211,3 +230,4 @@ export async function deleteVerificationComment(commentId: string): Promise<void
     throw error;
   }
 }
+
