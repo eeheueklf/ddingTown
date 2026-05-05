@@ -1,6 +1,5 @@
 "use client"
 
-import { useState } from "react"
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/features/not/ui/dialog"
 import { Button } from "@/features/not/ui/button"
 import { Label } from "@/features/not/ui/label"
@@ -34,54 +33,86 @@ export function EditPostDialog({ open, onClose, type, post }: EditPostDialogProp
   )
 }
 
+function ToolTypeTabs({ value, onChange }: { value: string; onChange: (v: any) => void }) {
+  return (
+    <div className="space-y-2">
+      <Label>도구 타입</Label>
+      <Tabs value={value} onValueChange={onChange}>
+        <TabsList className="w-full grid grid-cols-4 h-9">
+          <TabsTrigger value="pickaxe" className="text-xs">곡괭이</TabsTrigger>
+          <TabsTrigger value="hoe" className="text-xs">괭이</TabsTrigger>
+          <TabsTrigger value="stick" className="text-xs">낚싯대</TabsTrigger>
+          <TabsTrigger value="sword" className="text-xs">대검</TabsTrigger>
+        </TabsList>
+      </Tabs>
+    </div>
+  )
+}
+
+function MessageAndHaggleSection({
+  id,
+  placeholder,
+  userMessage,
+  onMessageChange,
+  canHaggle,
+  onHaggleChange,
+}: {
+  id: string
+  placeholder: string
+  userMessage: string
+  onMessageChange: (v: string) => void
+  canHaggle: boolean
+  onHaggleChange: (v: boolean) => void
+}) {
+  return (
+    <div className="space-y-2">
+      <Label>상세 설명</Label>
+      <Textarea
+        placeholder={placeholder}
+        value={userMessage}
+        onChange={(e) => onMessageChange(e.target.value)}
+        className="bg-secondary/50 resize-none h-20"
+      />
+      <div className="flex items-center space-x-2">
+        <Checkbox
+          id={id}
+          checked={canHaggle}
+          onCheckedChange={(v) => onHaggleChange(!!v)}
+        />
+        <Label htmlFor={id} className="text-xs">흥정 가능</Label>
+      </div>
+    </div>
+  )
+}
+
+function FormFooter({ onClose, isSubmitting, onSubmit }: { onClose: () => void; isSubmitting: boolean; onSubmit: () => void }) {
+  return (
+    <div className="flex justify-end gap-2">
+      <Button variant="outline" onClick={onClose}>취소</Button>
+      <Button onClick={onSubmit} disabled={isSubmitting}>
+        {isSubmitting ? '수정 중...' : '수정 완료'}
+      </Button>
+    </div>
+  )
+}
+
 function EditSellForm({ post, onClose }: { post: SageSellPost; onClose: () => void }) {
   const form = useEditSellPost(post, onClose)
 
   return (
     <div className="space-y-5 py-4">
-      <div className="space-y-2">
-        <Label>도구 타입</Label>
-        <Tabs value={form.toolType} onValueChange={(v: any) => form.setToolType(v)}>
-          <TabsList className="w-full grid grid-cols-4 h-9">
-            <TabsTrigger value="pickaxe" className="text-xs">곡괭이</TabsTrigger>
-            <TabsTrigger value="hoe" className="text-xs">괭이</TabsTrigger>
-            <TabsTrigger value="stick" className="text-xs">낚싯대</TabsTrigger>
-            <TabsTrigger value="sword" className="text-xs">대검</TabsTrigger>
-          </TabsList>
-        </Tabs>
-      </div>
-
-      <CategorySelector
-        enhancementLevel={form.enhancementLevel}
-        onLevelChange={form.setEnhancementLevel}
-      />
-
+      <ToolTypeTabs value={form.toolType} onChange={form.setToolType} />
+      <CategorySelector enhancementLevel={form.enhancementLevel} onLevelChange={form.setEnhancementLevel} />
       <PriceInput value={form.price} onChange={form.setPrice} />
-
-      <div className="space-y-2">
-        <Label>상세 설명</Label>
-        <Textarea
-          placeholder="구매자에게 전달할 메시지"
-          value={form.userMessage}
-          onChange={(e) => form.setUserMessage(e.target.value)}
-          className="bg-secondary/50 resize-none h-20"
-        />
-        <div className="flex items-center space-x-2">
-          <Checkbox
-            id="haggle-sell-edit"
-            checked={form.canHaggle}
-            onCheckedChange={(v) => form.setCanHaggle(!!v)}
-          />
-          <Label htmlFor="haggle-sell-edit" className="text-xs">흥정 가능</Label>
-        </div>
-      </div>
-
-      <div className="flex justify-end gap-2">
-        <Button variant="outline" onClick={onClose}>취소</Button>
-        <Button onClick={form.handleSubmit} disabled={form.isSubmitting}>
-          {form.isSubmitting ? '수정 중...' : '수정 완료'}
-        </Button>
-      </div>
+      <MessageAndHaggleSection
+        id="haggle-sell-edit"
+        placeholder="구매자에게 전달할 메시지"
+        userMessage={form.userMessage}
+        onMessageChange={form.setUserMessage}
+        canHaggle={form.canHaggle}
+        onHaggleChange={form.setCanHaggle}
+      />
+      <FormFooter onClose={onClose} isSubmitting={form.isSubmitting} onSubmit={form.handleSubmit} />
     </div>
   )
 }
@@ -91,23 +122,8 @@ function EditBuyForm({ post, onClose }: { post: SageBuyPosts; onClose: () => voi
 
   return (
     <div className="space-y-5 py-4">
-      <div className="space-y-2">
-        <Label>도구 타입</Label>
-        <Tabs value={form.toolType} onValueChange={(v: any) => form.setToolType(v)}>
-          <TabsList className="w-full grid grid-cols-4 h-9">
-            <TabsTrigger value="pickaxe" className="text-xs">곡괭이</TabsTrigger>
-            <TabsTrigger value="hoe" className="text-xs">괭이</TabsTrigger>
-            <TabsTrigger value="stick" className="text-xs">낚싯대</TabsTrigger>
-            <TabsTrigger value="sword" className="text-xs">대검</TabsTrigger>
-          </TabsList>
-        </Tabs>
-      </div>
-
-      <CategorySelector
-        enhancementLevel={form.enhancementLevel}
-        onLevelChange={form.setEnhancementLevel}
-      />
-
+      <ToolTypeTabs value={form.toolType} onChange={form.setToolType} />
+      <CategorySelector enhancementLevel={form.enhancementLevel} onLevelChange={form.setEnhancementLevel} />
       <PriceInput value={form.price} onChange={form.setPrice} />
 
       <div className="space-y-2">
@@ -137,37 +153,19 @@ function EditBuyForm({ post, onClose }: { post: SageBuyPosts; onClose: () => voi
       {form.tradeType === 'exchange' && (
         <div className="space-y-2">
           <Label>제안 강화 레벨</Label>
-          <CategorySelector
-            enhancementLevel={form.offerLevel}
-            onLevelChange={form.setOfferLevel}
-          />
+          <CategorySelector enhancementLevel={form.offerLevel} onLevelChange={form.setOfferLevel} />
         </div>
       )}
 
-      <div className="space-y-2">
-        <Label>상세 설명</Label>
-        <Textarea
-          placeholder="판매자에게 전달할 메시지"
-          value={form.userMessage}
-          onChange={(e) => form.setUserMessage(e.target.value)}
-          className="bg-secondary/50 resize-none h-20"
-        />
-        <div className="flex items-center space-x-2">
-          <Checkbox
-            id="haggle-buy-edit"
-            checked={form.canHaggle}
-            onCheckedChange={(v) => form.setCanHaggle(!!v)}
-          />
-          <Label htmlFor="haggle-buy-edit" className="text-xs">흥정 가능</Label>
-        </div>
-      </div>
-
-      <div className="flex justify-end gap-2">
-        <Button variant="outline" onClick={onClose}>취소</Button>
-        <Button onClick={form.handleSubmit} disabled={form.isSubmitting}>
-          {form.isSubmitting ? '수정 중...' : '수정 완료'}
-        </Button>
-      </div>
+      <MessageAndHaggleSection
+        id="haggle-buy-edit"
+        placeholder="판매자에게 전달할 메시지"
+        userMessage={form.userMessage}
+        onMessageChange={form.setUserMessage}
+        canHaggle={form.canHaggle}
+        onHaggleChange={form.setCanHaggle}
+      />
+      <FormFooter onClose={onClose} isSubmitting={form.isSubmitting} onSubmit={form.handleSubmit} />
     </div>
   )
 }

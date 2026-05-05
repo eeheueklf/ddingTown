@@ -81,6 +81,14 @@ export const updateBuyPost = async (id: string, data: UpdateBuyPostData): Promis
 
 const BUMP_COOLDOWN_HOURS = 24
 
+function assertBumpCooldown(bumpedAt: string | null) {
+  if (!bumpedAt) return
+  const hoursSince = (Date.now() - new Date(bumpedAt).getTime()) / 36e5
+  if (hoursSince < BUMP_COOLDOWN_HOURS) {
+    throw new Error(`끌올은 ${Math.ceil(BUMP_COOLDOWN_HOURS - hoursSince)}시간 후에 가능합니다.`)
+  }
+}
+
 export const bumpSellPost = async (id: string): Promise<void> => {
   const { data: post, error: fetchError } = await supabase
     .from('sage_sell_posts')
@@ -89,14 +97,7 @@ export const bumpSellPost = async (id: string): Promise<void> => {
     .single()
 
   if (fetchError || !post) throw new Error('게시글을 찾을 수 없습니다.')
-
-  if (post.bumped_at) {
-    const hoursSince = (Date.now() - new Date(post.bumped_at).getTime()) / 36e5
-    if (hoursSince < BUMP_COOLDOWN_HOURS) {
-      const remaining = Math.ceil(BUMP_COOLDOWN_HOURS - hoursSince)
-      throw new Error(`끌올은 ${remaining}시간 후에 가능합니다.`)
-    }
-  }
+  assertBumpCooldown(post.bumped_at)
 
   const { error } = await supabase
     .from('sage_sell_posts')
@@ -113,14 +114,7 @@ export const bumpBuyPost = async (id: string): Promise<void> => {
     .single()
 
   if (fetchError || !post) throw new Error('게시글을 찾을 수 없습니다.')
-
-  if (post.bumped_at) {
-    const hoursSince = (Date.now() - new Date(post.bumped_at).getTime()) / 36e5
-    if (hoursSince < BUMP_COOLDOWN_HOURS) {
-      const remaining = Math.ceil(BUMP_COOLDOWN_HOURS - hoursSince)
-      throw new Error(`끌올은 ${remaining}시간 후에 가능합니다.`)
-    }
-  }
+  assertBumpCooldown(post.bumped_at)
 
   const { error } = await supabase
     .from('sage_buy_posts')

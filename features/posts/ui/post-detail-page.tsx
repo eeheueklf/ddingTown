@@ -14,6 +14,40 @@ export function PostDetailPage({ type, id }: { type: 'sell' | 'buy'; id: string 
   return type === 'sell' ? <SellDetail id={id} /> : <BuyDetail id={id} />
 }
 
+function PostHeader({ isCompleted, statusText }: { isCompleted: boolean; statusText: string }) {
+  return (
+    <div className="flex items-center justify-between">
+      <Link href="/home/market" className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors">
+        <ArrowLeft className="w-4 h-4" /> 목록으로
+      </Link>
+      <Badge variant={isCompleted ? 'secondary' : 'default'} className="text-xs">
+        {isCompleted ? '거래완료' : statusText}
+      </Badge>
+    </div>
+  )
+}
+
+function ItemHeader({ icon, name, subtitle }: { icon: string; name: string; subtitle: string }) {
+  return (
+    <div className="flex items-center gap-4">
+      <img src={icon} alt={name} className="w-16 h-16 object-contain" />
+      <div>
+        <h1 className="text-lg font-bold">{name}</h1>
+        <p className="text-xs text-muted-foreground">{subtitle}</p>
+      </div>
+    </div>
+  )
+}
+
+function UserInfoCard({ label, user }: { label: string; user: any }) {
+  return (
+    <div className="rounded-xl border bg-card p-5 space-y-3">
+      <h2 className="text-sm font-semibold">{label}</h2>
+      <UserInfo user={user} />
+    </div>
+  )
+}
+
 function SellDetail({ id }: { id: string }) {
   const { data: post, isLoading } = useSellPostDetail(id)
   const { user } = useUser()
@@ -27,28 +61,15 @@ function SellDetail({ id }: { id: string }) {
 
   return (
     <div className="max-w-lg mx-auto space-y-4">
-      <div className="flex items-center justify-between">
-        <Link href="/home/market" className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors">
-          <ArrowLeft className="w-4 h-4" /> 목록으로
-        </Link>
-        <Badge variant={post.is_completed ? 'secondary' : 'default'} className="text-xs">
-          {post.is_completed ? '거래완료' : '판매중'}
-        </Badge>
-      </div>
+      <PostHeader isCompleted={post.is_completed} statusText="판매중" />
 
       <div className="rounded-xl border bg-card p-5 space-y-4">
-        <div className="flex items-center gap-4">
-          <img src={icon} alt={name} className="w-16 h-16 object-contain" />
-          <div>
-            <h1 className="text-lg font-bold">{name}</h1>
-            <p className="text-xs text-muted-foreground">
-              {TOOL_TYPE_MAP[post.tool_type]} · +{post.enhancement_level} 강화
-            </p>
-          </div>
-        </div>
-
+        <ItemHeader
+          icon={icon}
+          name={name}
+          subtitle={`${TOOL_TYPE_MAP[post.tool_type]} · +${post.enhancement_level} 강화`}
+        />
         <PriceDisplay price={post.price} canHaggle={post.can_haggle} />
-
         {post.user_message && (
           <div className="bg-secondary/50 rounded-lg p-3 text-sm text-muted-foreground whitespace-pre-wrap">
             {post.user_message}
@@ -56,11 +77,7 @@ function SellDetail({ id }: { id: string }) {
         )}
       </div>
 
-      <div className="rounded-xl border bg-card p-5 space-y-3">
-        <h2 className="text-sm font-semibold">판매자 정보</h2>
-        <UserInfo user={post.seller} />
-      </div>
-      
+      <UserInfoCard label="판매자 정보" user={post.seller} />
       {isOwner && !post.is_completed && <OwnerManagementBar type="sell" post={post} />}
     </div>
   )
@@ -79,26 +96,14 @@ function BuyDetail({ id }: { id: string }) {
 
   return (
     <div className="max-w-lg mx-auto space-y-4">
-      <div className="flex items-center justify-between">
-        <Link href="/home/market" className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors">
-          <ArrowLeft className="w-4 h-4" /> 목록으로
-        </Link>
-        <Badge variant={post.is_completed ? 'secondary' : 'default'} className="text-xs">
-          {post.is_completed ? '거래완료' : '구매중'}
-        </Badge>
-      </div>
+      <PostHeader isCompleted={post.is_completed} statusText="구매중" />
 
       <div className="rounded-xl border bg-card p-5 space-y-4">
-        <div className="flex items-center gap-4">
-          <img src={icon} alt={name} className="w-16 h-16 object-contain" />
-          <div>
-            <h1 className="text-lg font-bold">{name}</h1>
-            <p className="text-xs text-muted-foreground">
-              {TOOL_TYPE_MAP[post.tool_type]} · +{post.enhancement_level} 강화
-            </p>
-          </div>
-        </div>
-
+        <ItemHeader
+          icon={icon}
+          name={name}
+          subtitle={`${TOOL_TYPE_MAP[post.tool_type]} · +${post.enhancement_level} 강화`}
+        />
         <PriceDisplay price={post.price} canHaggle={post.can_haggle} />
 
         {post.trade_type === 'exchange' && post.offer_level !== undefined && (
@@ -117,11 +122,7 @@ function BuyDetail({ id }: { id: string }) {
         )}
       </div>
 
-      <div className="rounded-xl border bg-card p-5 space-y-3">
-        <h2 className="text-sm font-semibold">구매자 정보</h2>
-        <UserInfo user={post.buyer} />
-      </div>
-
+      <UserInfoCard label="구매자 정보" user={post.buyer} />
       {isOwner && !post.is_completed && <OwnerManagementBar type="buy" post={post} />}
     </div>
   )
