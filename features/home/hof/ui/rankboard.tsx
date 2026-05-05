@@ -76,6 +76,11 @@ export default function RankBoard() {
                         {ITEM_TYPE_ICON[owner.itemType]}
                       </span>
                     )}
+                    {owner.comments.length > 0 && (
+                    <span className="absolute -bottom-1 -right-1 z-10 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-primary px-1 text-[9px] font-bold text-primary-foreground border border-background">
+                      {owner.comments.length}
+                    </span>
+                  )}
                   </div>
                   
                   {/* 닉네임 영역 */}
