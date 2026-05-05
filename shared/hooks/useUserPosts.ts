@@ -69,15 +69,15 @@ export function useUserSellPosts(userId: string | undefined) {
 }
 export function useSageSellPosts(userId: string | undefined) {
   return useUserPosts<SageSellPost>(
-    'sage-buy-posts', 
-    () => getSageSellPosts(userId!), 
+    'sage-sell-posts',
+    () => getSageSellPosts(userId!),
     userId
   );
 }
 export function useSageBuyPosts(userId: string | undefined) {
   return useUserPosts<SageBuyPosts>(
-    'sage-sell-posts', 
-    () => getSageBuyPosts(userId!), 
+    'sage-buy-posts',
+    () => getSageBuyPosts(userId!),
     userId
   );
 }

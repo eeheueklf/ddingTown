@@ -15,11 +15,13 @@ export function useMarketFilter() {
   const [tickType, setTickType] = useState<TickType | 'all'>('all');
   const [enchantmentFilters, setEnchantmentFilters] = useState<EnchantmentFilter[]>([]);
 
-  const sortByOption = <T extends { price: number; created_at: string }>() => {
+  const sortByOption = <T extends { price: number; created_at: string; bumped_at?: string | null}>() => {
     return (a: T, b: T) => {
       if (sortBy === 'price-low') return a.price - b.price;
       if (sortBy === 'price-high') return b.price - a.price;
-      return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+      const bTime = new Date(b.bumped_at ?? b.created_at).getTime();
+      const aTime = new Date(a.bumped_at ?? a.created_at).getTime();
+      return bTime - aTime;
     };
   };
 
