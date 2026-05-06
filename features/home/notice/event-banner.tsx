@@ -1,20 +1,22 @@
 import { Button } from "@/features/not/ui/button";
 import { Trophy, ArrowRight } from "lucide-react";
 import Link from "next/link";
+import { CountdownBadge } from "./countdown-badge";
 
-// 외부에서 받아올 데이터들의 타입을 정의합니다
 interface EventBannerProps {
   title: string;
   description: string;
   buttonText: string;
   href: string;
+  endDate?: string; // "YYYY-MM-DD"
 }
 
-export function EventBanner({ 
-  title, 
-  description, 
-  buttonText, 
-  href, 
+export function EventBanner({
+  title,
+  description,
+  buttonText,
+  href,
+  endDate,
 }: EventBannerProps) {
   return (
     <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-indigo-600 via-violet-600 to-purple-700 p-5 sm:p-6 text-white shadow-sm">
@@ -25,9 +27,12 @@ export function EventBanner({
 
       <div className="relative z-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="space-y-2">
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-white/20 border border-white/20 px-2.5 py-0.5 text-xs font-semibold backdrop-blur-sm">
-            <Trophy className="size-3.5" />
-            <span>"NEW EVENT" </span>
+          <div className="flex items-center gap-2">
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-white/20 border border-white/20 px-2.5 py-0.5 text-xs font-semibold backdrop-blur-sm">
+              <Trophy className="size-3.5" />
+              <span>"NEW EVENT"</span>
+            </div>
+            {endDate && <CountdownBadge endDate={endDate} />}
           </div>
           <h2 className="text-xl md:text-2xl font-bold tracking-tight">
             {title}
