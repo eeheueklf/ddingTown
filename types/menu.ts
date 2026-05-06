@@ -3,7 +3,8 @@ import {
   Calculator, TrendingUp, Bell, Coins, LayoutDashboard,
   type LucideIcon, 
   Handshake, Store, StoreIcon,
-  Trophy
+  Trophy,
+  Compass
 } from "lucide-react"
 
 export type JobCategory = 'home' | 'miner' | 'farmer' | 'fisher' | 'hunter'
@@ -31,6 +32,7 @@ export const secondaryMenus: Record<JobCategory, { id: string; label: string; hr
   miner: [
     { id: 'm-market', label: '곡괭이 거래소', href: '/miner/dashboard', icon: Store },
     { id: 'm-calc', label: '적정가 계산기', href: '/miner/calculator', icon: Calculator },
+    { id: 'm-guide', label: '전문가 가이드', href: '/miner/guide', icon: Compass },
     // { id: 'm-profit', label: '제작 수익 분석', href: '/miner/chart', icon: Coins },
   ],
   farmer: [],

@@ -12,7 +12,7 @@ export const NOTICES: Notice[] = [
   {
 id: 'u-2026-05-06-v1',
 type: 'update',
-title: '(v.0.2.1) 한글닉 & 세이지 계산기 패치내역',
+title: '(v.0.2.2) 한글닉 & 세이지 계산기 패치내역',
 date: '2026-05-06',
 content:`1. 프로필
   한글닉 설정 기능 추가
