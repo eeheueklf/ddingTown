@@ -1,8 +1,5 @@
 import React from "react"
 import { Tabs, TabsList, TabsTrigger } from "@/features/not/ui/tabs"
-import { Button } from "@/features/not/ui/button"
-import { CheckCircle2, Loader2 } from "lucide-react"
-import { MarketFilterBar } from "@/features/home/market/ui/market-filter-bar" // Sage용 필터바
 
 interface BaseMarketplaceProps<T> {
   user: any

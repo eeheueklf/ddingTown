@@ -1,14 +1,11 @@
 import type { Metadata } from 'next'
 import { notFound } from "next/navigation"
-import { PostDetailPage } from "@/features/posts/ui/post-detail-page"
 import { PickaxePostDetailPage } from "@/features/posts/ui/pickaxe-detail-page"
 
-type PostType = 'sell' | 'buy' | 'pickaxe-sell' | 'pickaxe-buy'
-const VALID_TYPES: PostType[] = ['sell', 'buy', 'pickaxe-sell', 'pickaxe-buy']
+type PostType = 'pickaxe-sell' | 'pickaxe-buy'
+const VALID_TYPES: PostType[] = ['pickaxe-sell', 'pickaxe-buy']
 
 const TYPE_LABELS: Record<PostType, string> = {
-  sell: '판매 게시글',
-  buy: '구매 게시글',
   'pickaxe-sell': '곡괭이 판매 게시글',
   'pickaxe-buy': '곡괭이 구매 게시글',
 }
@@ -38,9 +35,7 @@ export default async function PostDetailRoute({
 
   return (
     <main className="container max-w-2xl mx-auto px-4 py-6">
-      {postType === 'sell' || postType === 'buy' ? (
-        <PostDetailPage type={postType} id={id} />
-      ) : (
+      {postType && (
         <PickaxePostDetailPage type={postType} id={id} />
       )}
     </main>

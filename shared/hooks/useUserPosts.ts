@@ -1,9 +1,7 @@
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { PickaxeBuyPosts, PickaxeSellPosts } from "@/types/pickaxe";
-import { getSageBuyPosts, getSageSellPosts } from "@/features/home/market/service/post-service";
 import { getPickaxeBuyPosts, getPickaxeSellPosts } from "@/features/miner/dashboard/service/post-service";
-import { SageBuyPosts, SageSellPost } from "@/types/sage";
 
 // 공통으로 사용하는 타입 정의 (두 타입 모두 가진 최소한의 속성)
 interface BasePost {
@@ -64,20 +62,6 @@ export function useUserSellPosts(userId: string | undefined) {
   return useUserPosts<PickaxeSellPosts>(
     'pickaxe-sell-posts', 
     () => getPickaxeSellPosts(userId!), 
-    userId
-  );
-}
-export function useSageSellPosts(userId: string | undefined) {
-  return useUserPosts<SageSellPost>(
-    'sage-sell-posts',
-    () => getSageSellPosts(userId!),
-    userId
-  );
-}
-export function useSageBuyPosts(userId: string | undefined) {
-  return useUserPosts<SageBuyPosts>(
-    'sage-buy-posts',
-    () => getSageBuyPosts(userId!),
     userId
   );
 }

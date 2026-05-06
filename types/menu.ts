@@ -25,7 +25,6 @@ export const secondaryMenus: Record<JobCategory, { id: string; label: string; hr
   home: [
     { id: 'dashboard', label: '홈', href: '/', icon: LayoutDashboard },
     { id: 'hof', label: '명예의 전당', href: '/home/hof', icon: Trophy },
-    { id: 'market', label: '세이지 거래소', href: '/home/market', icon: Store },
     { id: 'calculator', label: '세이지 계산기', href: '/home/calculator', icon: Calculator },
     { id: 'notice', label: '공지사항', href: '/home/notice', icon: Bell },
   ],
