@@ -15,6 +15,7 @@ export default function HofPage() {
         description="띵타이쿤 세이지 장비를 명예의 전당에 기록해보세요."
         buttonText="NEW 이벤트 정보 확인"
         href="/event"
+        endDate="2026-05-14"
       />
       <RankBoard />
     </div>

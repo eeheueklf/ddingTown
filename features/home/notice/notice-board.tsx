@@ -4,16 +4,21 @@ import { useState } from 'react';
 import { Megaphone, Wrench, ChevronDown } from 'lucide-react';
 import { NOTICES } from '@/lib/notice';
 
-export function NoticeBoard({ showOnlyUpdates = false }: { showOnlyUpdates?: boolean }) {
-  const [expandedId, setExpandedId] = useState<string | null>(NOTICES[0].id);
+export function NoticeBoard({ 
+  showOnlyUpdates = false, 
+  limit = 3
+}: { 
+  showOnlyUpdates?: boolean;
+  limit?: number;
+}) {  const [expandedId, setExpandedId] = useState<string | null>(NOTICES[0].id);
 
   const toggleNotice = (id: string) => {
     setExpandedId((prev) => (prev === id ? null : id));
   };
 
-  const filteredNotices = showOnlyUpdates
-    ? NOTICES.filter((n) => n.type === 'update')
-    : NOTICES;
+  const filteredNotices = (
+    showOnlyUpdates ? NOTICES.filter((n) => n.type === 'update') : NOTICES
+  ).slice(0, limit);
 
   return (
     <div className="w-full bg-white dark:bg-zinc-900 rounded-2xl border border-gray-200 dark:border-zinc-800 overflow-hidden">
