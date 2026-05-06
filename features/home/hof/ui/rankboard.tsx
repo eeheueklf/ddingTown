@@ -6,7 +6,6 @@ import { Send, X, Calendar, MessageSquare, BadgeCheck, Camera, Pickaxe, Wheat, F
 import { MinecraftProfile } from '@/features/auth/components/minecraft-preview';
 import VerificationDialog from './verificationDialog';
 import { useRankBoard } from '../hooks/useRankBoard';
-import { addVerificationComment } from '../service/verificationService';
 
 const ITEM_TYPE_ICON: Record<string, React.ReactNode> = {
   pickaxe: <Pickaxe className="w-3.5 h-3.5" />,
@@ -85,7 +84,7 @@ export default function RankBoard() {
                   
                   {/* 닉네임 영역 */}
                   <span className="text-xs font-medium text-muted-foreground group-hover:text-success transition-colors truncate max-w-[80px] text-center">
-                    {owner.minecraftUsername}
+                    {owner.nickname || owner.minecraftUsername}
                   </span>
                 </button>
                 ))
@@ -218,7 +217,7 @@ export default function RankBoard() {
                         />
                         <div className="flex-1 space-y-1">
                           <div className="flex items-center justify-between">
-                            <span className="text-xs font-bold">{comment.minecraftUsername}</span>
+                            <span className="text-xs font-bold">{comment.nickname || comment.minecraftUsername}</span>
                             <span className="text-[10px] text-muted-foreground">{comment.date}</span>
                           </div>
                           <p className="text-xs text-muted-foreground leading-relaxed">

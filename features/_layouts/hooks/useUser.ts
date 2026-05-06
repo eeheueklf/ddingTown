@@ -35,6 +35,21 @@ export function useUser() {
     }
   })
 
+  const updateNickname = useMutation({
+    mutationFn: async (nickname: string) => {
+      const user = query.data
+      if (!user) throw new Error("로그인이 필요합니다.")
+      return authService.updateProfileNickname(user.id, nickname)
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['authUser'] })
+      toast.success("한글닉네임이 저장되었습니다!")
+    },
+    onError: (error: any) => {
+      toast.error("저장 실패: " + error.message)
+    }
+  })
+
   // 로그아웃 처리
   const logout = async () => {
     try {
@@ -52,6 +67,7 @@ export function useUser() {
     user,
     isLoggedIn: !!query.data,
     updateMinecraftId: updateMinecraftIdMutation.mutate,
+    updateNickname: updateNickname.mutate,
     isUpdating: updateMinecraftIdMutation.isPending,
     logout
   }
