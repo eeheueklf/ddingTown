@@ -2,33 +2,42 @@
 
 import { useEffect } from "react"
 import { useForm } from "react-hook-form"
-import { Settings, Info, Search } from "lucide-react"
+import { Settings, Info, Search, Gamepad2, User } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/features/not/ui/card"
-import { Input } from "@/features/not/ui/input"
 import { useUser } from "@/features/_layouts/hooks/useUser"
 import { cn } from "@/lib/utils"
 
 type FormValues = {
   minecraftId: string
+  nickname: string
 }
 
 export function ProfileSetting() {
-  const { user, isLoading, isLoggedIn, updateMinecraftId, isUpdating } = useUser()
+  const { user, isLoading, isLoggedIn, updateMinecraftId, updateNickname, isUpdating } = useUser()
 
   const { register, handleSubmit, reset, formState: { isDirty } } = useForm<FormValues>({
-    defaultValues: { minecraftId: "" }
+    defaultValues: { minecraftId: "" , nickname: "" }
   })
 
   useEffect(() => {
-    if (user?.minecraft_id) reset({ minecraftId: user.minecraft_id })
-  }, [user?.minecraft_id, reset])
-
-  const onSubmit = ({ minecraftId }: FormValues) => {
-    const trimmed = minecraftId.trim()
-    if (!trimmed) return
-    updateMinecraftId(trimmed)
+  if (user) {
+    reset({ 
+      minecraftId: user.minecraft_id || "", 
+      nickname: user.nickname || "" 
+    })
   }
+  // 객체 내부의 원시 값(string)들을 각각 감시합니다.
+}, [user?.minecraft_id, user?.nickname, reset]) 
 
+  const onSubmit = async (values: FormValues) => {
+    const mId = values.minecraftId.trim()
+    const nick = values.nickname.trim()
+    
+    if (!isLoggedIn) return
+
+    if (mId !== user?.minecraft_id) await updateMinecraftId(mId)
+    if (nick !== user?.nickname) await updateNickname(nick)
+  }
   if (isLoading) return <div className="animate-pulse p-4 text-sm text-muted-foreground">설정 불러오는 중...</div>
 
   return (
@@ -40,17 +49,46 @@ export function ProfileSetting() {
         </CardTitle>
       </CardHeader>
 
-      <CardContent className="space-y-4">
-        <form
-          onSubmit={handleSubmit(onSubmit)}
-          className="flex flex-col sm:flex-row gap-2 items-center p-2 rounded-xl bg-background/50 border border-border/40"
-        >
-          <Input
-            {...register("minecraftId")}
-            placeholder="Minecraft ID 입력"
-            className="h-9 px-3 border-none bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0"
-            disabled={!isLoggedIn || isUpdating}
-          />
+      <CardContent className="space-y-5">
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+          <div className="space-y-1.5">
+            <label className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+              <User className="size-3.5" />
+              한글 닉네임
+            </label>
+            <div className="text-foreground text-base md:text-sm h-9 px-3 py-1 w-full min-w-0 flex items-center gap-2 px-3 py-1.5 rounded-lg bg-background/50 border border-border/40 focus-within:border-primary/50 transition-colors">
+              <input
+                {...register("nickname")}
+                placeholder="닉네임을 입력하세요"
+                className={cn(
+                  "h-8 px-0 border-none bg-transparent text-sm", // 기존 스타일
+                  "outline-none focus:ring-0 focus-visible:ring-0 focus-visible:ring-offset-0", // 클릭 효과 제거
+                )}
+                disabled={!isLoggedIn || isUpdating}
+                autoComplete="off" 
+              />
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+              <Gamepad2 className="size-3.5" />
+              Minecraft ID
+            </label>
+            <div className="text-foreground text-base md:text-sm h-9 flex items-center gap-2 px-3 py-3 rounded-lg bg-background/50 border border-border/40 focus-within:border-primary/50 transition-colors">
+              <input
+                {...register("minecraftId")}
+                placeholder="Minecraft ID를 입력하세요"
+                className={cn(
+                  "h-8 px-0 border-none bg-transparent text-sm", // 기존 스타일
+                  "outline-none focus:ring-0 focus-visible:ring-0 focus-visible:ring-offset-0", // 클릭 효과 제거
+                )}
+                disabled={!isLoggedIn || isUpdating}
+                autoComplete="off" 
+              />
+            </div>
+          </div>
+
           <button
             type="submit"
             disabled={isUpdating || !isLoggedIn || !isDirty}
@@ -60,18 +98,22 @@ export function ProfileSetting() {
               "disabled:opacity-50 disabled:cursor-not-allowed"
             )}
           >
-            {isUpdating ? (
+            {isUpdating && (
               <span className="animate-spin size-3 border-2 border-current border-t-transparent rounded-full" />
-            ) : (
-              <Search className="size-3.5" />
             )}
-            {isUpdating ? "저장 중" : "불러오기"}
+            {isUpdating ? "저장 중..." : "설정 저장하기"}
           </button>
         </form>
 
-        <div className="flex gap-2 px-1 text-[11px] text-muted-foreground leading-relaxed">
-            <Info className="size-3.5 mt-0.5 shrink-0 text-primary/70" />
-            <p>스킨의 특성에 따라 아바타가 흑백으로 표시될 수 있습니다.</p>
+        <div className="rounded-lg bg-muted/40 border border-border/30 p-3 space-y-1.5">
+          <p className="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
+            <Info className="size-3.5 shrink-0 text-primary/70" />
+            안내
+          </p>
+          <ul className="space-y-1 pl-5 text-[11px] text-muted-foreground leading-relaxed list-disc">
+            <li>한글 닉네임이 있다면 설정해주세요.</li>
+            <li>Minecraft ID는 스킨 아바타를 불러오는 데 사용됩니다.</li>
+          </ul>
         </div>
       </CardContent>
     </Card>

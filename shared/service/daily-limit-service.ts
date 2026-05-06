@@ -9,8 +9,6 @@ const supabase = createBrowserClient(
 export type TableForLimitCheck = 
   | 'pickaxe_sell_posts' 
   | 'pickaxe_buy_posts' 
-  | 'sage_sell_posts' 
-  | 'sage_buy_posts';
 
 export const checkDailyLimit = async (
   userId: string, 

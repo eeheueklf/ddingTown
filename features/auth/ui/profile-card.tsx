@@ -10,16 +10,11 @@ import { Badge } from "@/features/not/ui/badge"
 export function ProfileCard() {
   const { user, isLoggedIn } = useUser()
   const { data: tradeCounts } = useTradeCounts(user?.id)
-  const [minecraftIdInput, setMinecraftIdInput] = useState("")
-
-  useEffect(() => {
-    if (user?.minecraft_id) setMinecraftIdInput(user.minecraft_id)
-  }, [user?.minecraft_id])
 
   return (
     <div className="flex flex-col gap-4 p-4 border border-border/50 rounded-xl bg-secondary/20 max-w-sm">
       <UserInfoHeader user={user} isLoggedIn={isLoggedIn} />
-      <MinecraftPreview avatarId={user?.minecraft_id || minecraftIdInput} />
+      <MinecraftPreview avatarId={user?.minecraft_id} nickname={user?.nickname}/>
       <TradeStats selling={tradeCounts?.selling ?? 0} buying={tradeCounts?.buying ?? 0} />
       <div className="flex items-center justify-between px-1">
         <span className="text-xs text-muted-foreground/80 font-medium">띵타운 가입일</span>

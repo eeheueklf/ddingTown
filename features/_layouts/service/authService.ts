@@ -46,6 +46,20 @@ export const updateProfileMinecraftId = async (userId: string, minecraftId: stri
   return true
 }
 
+
+/**
+ * 한글닉을 업데이트합니다.
+ */
+export const updateProfileNickname = async (userId: string, nickname: string) => {
+  const { error } = await supabase
+    .from('profiles')
+    .update({ nickname: nickname })
+    .eq('id', userId)
+
+  if (error) throw error
+  return true
+}
+
 /**
  * 로그아웃을 수행합니다.
  */

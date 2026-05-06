@@ -2,11 +2,12 @@ import { cn } from "@/lib/utils"
 import { MINECRAFT_AVATAR_API } from "../constants/profile-constants"
 
 interface MinecraftPreviewProps {
-  avatarId: string;
+  avatarId?: string;
+  nickname?: string;
   className?: string;
 }
 
-export function MinecraftPreview({ avatarId }: MinecraftPreviewProps) {
+export function MinecraftPreview({ avatarId, nickname }: MinecraftPreviewProps) {
   const avatarUrl = MINECRAFT_AVATAR_API(avatarId || "Steve");
 
   return (
@@ -15,7 +16,7 @@ export function MinecraftPreview({ avatarId }: MinecraftPreviewProps) {
       "transition-all duration-200 hover:border-primary/30",
     )}>
       <p className="w-fit px-2 py-0.5 bg-black/60 text-white text-[13px] font-bold shadow-sm drop-shadow-[1.5px_1.5px_0px_rgba(0,0,0,0.8)] tracking-tight whitespace-nowrap">
-        {avatarId || "Player"}
+        {nickname || avatarId || "Player"}
       </p>
 
       <div className="size-16 rounded-lg overflow-hidden border-2 border-primary/20 bg-muted flex items-center justify-center">
