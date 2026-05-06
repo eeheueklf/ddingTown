@@ -33,9 +33,9 @@ export function EnhancementCalculator() {
     };
 
     const stats = {
-      avg: { gold: 0, ruby: 0, low: 0, mid: 0, high: 0, total: 0 },
-      lucky: { gold: 0, ruby: 0, low: 0, mid: 0, high: 0, total: 0 },
-      unlucky: { gold: 0, ruby: 0, low: 0, mid: 0, high: 0, total: 0 }
+      avg: { gold: 0, ruby: 0, low: 0, mid: 0, high: 0, total: 0, tries: 0 },
+      lucky: { gold: 0, ruby: 0, low: 0, mid: 0, high: 0, total: 0, tries: 0 },
+      unlucky: { gold: 0, ruby: 0, low: 0, mid: 0, high: 0, total: 0, tries: 0 }
     };
 
     for (let i = currentLv; i < targetLv; i++) {
@@ -50,6 +50,7 @@ export function EnhancementCalculator() {
         target.low += data.low * attempts;
         target.mid += data.mid * attempts;
         target.high += data.high * attempts;
+        target.tries += attempts;
       };
 
       addStats(stats.avg, avgTry);
@@ -149,16 +150,19 @@ export function EnhancementCalculator() {
             <div className="bg-success/5 border border-success/20 p-2 rounded-md text-center">
               <Clover className="h-3 w-3 text-success mx-auto mb-1" />
               <p className="text-[9px] text-success font-bold">운 좋음</p>
+              <p className="text-[9px] text-success/70">약 {Math.ceil(calculation.lucky.tries)}회</p>
               <div className="text-[10px] font-mono"><CoinAmount amount={calculation.lucky.total} /></div>
             </div>
             <div className="bg-secondary/40 border border-border/50 p-2 rounded-md text-center">
               <div className="text-[9px] font-bold text-muted-foreground mb-1">AVG</div>
               <p className="text-[9px] text-muted-foreground font-bold">평균 운</p>
+              <p className="text-[9px] text-muted-foreground/70">약 {Math.ceil(calculation.avg.tries)}회</p>
               <div className="text-[10px] font-mono"><CoinAmount amount={calculation.avg.total} /></div>
             </div>
             <div className="bg-destructive/5 border border-destructive/20 p-2 rounded-md text-center">
               <Frown className="h-3 w-3 text-destructive mx-auto mb-1" />
               <p className="text-[9px] text-destructive font-bold">운 나쁨</p>
+              <p className="text-[9px] text-destructive/70">약 {Math.ceil(calculation.unlucky.tries)}회</p>
               <div className="text-[10px] font-mono"><CoinAmount amount={calculation.unlucky.total} /></div>
             </div>
           </div>
@@ -172,6 +176,39 @@ export function EnhancementCalculator() {
             <MaterialRow label="중급 라이프스톤" value={calculation.avg.mid} />
             <MaterialRow label="상급 라이프스톤" value={calculation.avg.high} />
             <MaterialRow label="루비" value={calculation.avg.ruby} isRuby />
+          </div>
+        </div>
+
+        {/* 단계별 1회 소모 재료 */}
+        <div className="p-4 rounded-lg bg-secondary/10 border border-border/30 space-y-3">
+          <p className="text-[11px] font-bold text-muted-foreground border-b border-border/30 pb-1">단계별 1회 소모 재료</p>
+          <div className="overflow-x-auto">
+            <table className="w-full text-[10px]">
+              <thead>
+                <tr className="text-muted-foreground/70 border-b border-border/20">
+                  <th className="text-left py-1 pr-2 font-medium">단계</th>
+                  <th className="text-center py-1 px-1 font-medium">확률</th>
+                  <th className="text-right py-1 px-1 font-medium">골드</th>
+                  <th className="text-right py-1 px-1 font-medium">하급</th>
+                  <th className="text-right py-1 px-1 font-medium">중급</th>
+                  <th className="text-right py-1 px-1 font-medium">상급</th>
+                  <th className="text-right py-1 pl-1 font-medium text-rose-400">루비</th>
+                </tr>
+              </thead>
+              <tbody>
+                {ENHANCE_DATA.slice(currentLv, targetLv).map((data) => (
+                  <tr key={data.lv} className="border-b border-border/10 last:border-0">
+                    <td className="py-1 pr-2 font-bold text-foreground">{data.lv}강</td>
+                    <td className="py-1 px-1 text-center text-muted-foreground">{data.chance}%</td>
+                    <td className="py-1 px-1 text-right font-mono text-foreground">{data.gold.toLocaleString()}</td>
+                    <td className="py-1 px-1 text-right font-mono text-foreground">{data.low > 0 ? data.low : '-'}</td>
+                    <td className="py-1 px-1 text-right font-mono text-foreground">{data.mid > 0 ? data.mid : '-'}</td>
+                    <td className="py-1 px-1 text-right font-mono text-foreground">{data.high > 0 ? data.high : '-'}</td>
+                    <td className="py-1 pl-1 text-right font-mono text-rose-500">{data.ruby > 0 ? data.ruby : '-'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         </div>
 
