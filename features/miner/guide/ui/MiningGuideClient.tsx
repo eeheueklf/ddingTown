@@ -47,33 +47,7 @@ export function MiningGuideClient() {
     <div className="min-h-screen text-foreground p-4 md:p-8 font-sans">
       <div className="max-w-7xl mx-auto space-y-6">
 
-        <header className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-amber-50 via-orange-50/60 to-emerald-50 dark:from-amber-950/30 dark:via-orange-950/20 dark:to-emerald-950/30 border border-border p-6 md:p-8 shadow-sm">
-          <div className="relative flex items-center justify-between gap-4">
-            <div className="flex items-center gap-4">
-              <div className="flex -space-x-2">
-                <img src="/img/miner/corum_ingot.png" className="h-9 w-9 object-contain drop-shadow-sm" />
-                <img src="/img/miner/leaftone_ingot.png" className="h-9 w-9 object-contain drop-shadow-sm" />
-                <img src="/img/miner/serent_ingot.png" className="h-9 w-9 object-contain drop-shadow-sm" />
-              </div>
-              <div>
-                <span className="text-[10px] font-semibold tracking-widest text-muted-foreground uppercase">Mining Guide</span>
-                <h1 className="text-xl md:text-2xl font-black tracking-tight leading-tight text-foreground">
-                  세곡 11강까지의 루트
-                </h1>
-                <p className="text-muted-foreground text-xs mt-1 font-normal">세이지 곡괭이 11강까지 가봅시다</p>
-              </div>
-            </div>
-            <div className="hidden md:flex flex-col items-end gap-2">
-              <div className="flex items-center gap-1.5 text-[11px] font-bold text-emerald-600 dark:text-emerald-400 bg-white/70 dark:bg-emerald-950/40 px-2.5 py-1.5 rounded-full border border-emerald-200 dark:border-emerald-800">
-                <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-                </span>
-                자동 저장 중
-              </div>
-            </div>
-          </div>
-        </header>
+        <MiningGuideHeader />
 
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-8">
 
@@ -465,5 +439,33 @@ export function MiningGuideClient() {
         </div>
       </div>
     </div>
+  );
+}
+
+export function MiningGuideHeader() {
+  return (
+    <header className="bg-card border border-border rounded-2xl shadow-sm px-6 py-5 flex items-center justify-between gap-4">
+      <div className="flex items-center gap-4">
+        <div className="flex -space-x-2">
+          <img src="/img/miner/corum_ingot.png" className="h-9 w-9 object-contain" />
+          <img src="/img/miner/leaftone_ingot.png" className="h-9 w-9 object-contain" />
+          <img src="/img/miner/serent_ingot.png" className="h-9 w-9 object-contain" />
+        </div>
+        <div>
+          <span className="text-[10px] font-semibold tracking-widest text-muted-foreground uppercase">Mining Guide</span>
+          <h1 className="text-xl md:text-2xl font-black tracking-tight leading-tight text-foreground">
+            세곡 11강 가장 빠르게 도달하는 방법
+          </h1>
+          <p className="text-muted-foreground text-xs mt-0.5">현재 자산과 스태미너를 바탕으로 계산한 최적의 강화 경로</p>
+        </div>
+      </div>
+      <div className="hidden md:flex items-center gap-1.5 text-[11px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2.5 py-1.5 rounded-full border border-emerald-200 dark:border-emerald-800">
+        <span className="relative flex h-2 w-2">
+          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+          <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+        </span>
+        자동 저장 중
+      </div>
+    </header>
   );
 }
