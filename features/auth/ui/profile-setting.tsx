@@ -3,7 +3,7 @@
 import { useEffect } from "react"
 import { useForm } from "react-hook-form"
 import { Settings, Info, Search, Gamepad2, User } from "lucide-react"
-import { Card, CardContent, CardHeader, CardTitle } from "@/features/not/ui/card"
+import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card"
 import { useUser } from "@/features/_layouts/hooks/useUser"
 import { cn } from "@/lib/utils/format"
 

@@ -5,7 +5,7 @@ import Link from "next/link"
 import { cn } from "@/lib/utils/format"
 import { usePathname } from "next/navigation"
 import { useEffect } from "react"
-import { type JobCategory, jobCategories } from "@/config/menu" 
+import { type JobCategory, jobCategories } from "@/lib/config/menu" 
 
 interface PrimarySidebarProps {
   activeJob: JobCategory | 'home' 

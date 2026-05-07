@@ -5,7 +5,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/features/not/ui/dropdown-menu"
+} from "@/shared/ui/dropdown-menu"
 import { UserAvatar } from "./user-avatar"
 
 export function UserMenu({ user, onLogout }: { user: any; onLogout: () => void }) {

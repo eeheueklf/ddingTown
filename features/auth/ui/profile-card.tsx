@@ -3,9 +3,9 @@
 import { useState, useEffect } from "react"
 import { useTradeCounts, useUser } from "@/features/_layouts/hooks/useUser"
 import { UserInfoHeader } from "../components/user-info-header"
-import { MinecraftPreview } from "../components/minecraft-preview"
+import { MinecraftPreview } from "@/shared/components/minecraft-preview"
 import { TradeStats } from "../components/trade-stats"
-import { Badge } from "@/features/not/ui/badge"
+import { Badge } from "@/shared/ui/badge"
 
 export function ProfileCard() {
   const { user, isLoggedIn } = useUser()

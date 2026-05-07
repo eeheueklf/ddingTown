@@ -8,7 +8,7 @@ import {
  Lock,  LayoutDashboard,
 } from "lucide-react"
 import { cn } from "@/lib/utils/format"
-import { jobCategories, secondaryMenus, type JobCategory } from "@/config/menu"
+import { jobCategories, secondaryMenus, type JobCategory } from "@/lib/config/menu"
 
 interface SidebarNavigationProps {
   activeView: string

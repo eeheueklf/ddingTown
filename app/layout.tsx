@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { Geist, Geist_Mono } from 'next/font/google'
 import { ThemeProvider } from '@/features/theme-provider'
-import { Toaster } from '@/features/not/ui/sonner'
+import { Toaster } from '@/shared/ui/sonner'
 
 import './globals.css'
 import { MainLayout } from '@/app/_layouts/main-layout'

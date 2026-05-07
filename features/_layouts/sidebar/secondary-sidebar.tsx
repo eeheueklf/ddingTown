@@ -2,7 +2,7 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { ChevronLeft, LucideIcon } from "lucide-react"
 import { cn } from "@/lib/utils/format"
-import {type JobCategory, jobCategories, secondaryMenus } from "@/config/menu"
+import {type JobCategory, jobCategories, secondaryMenus } from "@/lib/config/menu"
 
 interface SecondarySidebarProps {
   activeJob: JobCategory
