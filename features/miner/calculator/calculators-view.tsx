@@ -3,7 +3,6 @@
 import { useState } from "react"
 import { Tabs, TabsContent } from "@/features/not/ui/tabs"
 import { FeeCalculator } from "./fee-calculator"
-import { CraftingCalculator } from "./crafting-calculator"
 import { LampValueCalculator } from "./lamp-value-calculator"
 import { Sparkles, Calculator, Lightbulb, LucideIcon } from "lucide-react"
 import { TabsList, TabsTrigger } from "@/features/not/ui/tabs"
@@ -15,11 +14,6 @@ export function CalculatorsView() {
     <div className="space-y-6">
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
         <CalculatorTabsNav />
-
-        <TabsContent value="crafting" className="mt-6">
-          <CraftingCalculator />
-        </TabsContent>
-
         <TabsContent value="fee" className="mt-6">
           <FeeCalculator />
         </TabsContent>
@@ -33,7 +27,6 @@ export function CalculatorsView() {
 }
 
 const ICON_MAP: Record<string, LucideIcon> = {
-  Sparkles: Sparkles,
   Calculator: Calculator,
   Lightbulb: Lightbulb,
 }
@@ -42,7 +35,6 @@ const ICON_MAP: Record<string, LucideIcon> = {
 function CalculatorTabsNav() {
   return (
     <TabsList className="grid w-full grid-cols-3 lg:w-auto lg:inline-flex">
-      <CalcTabsTrigger value="crafting" name="제작" icon="Sparkles" />
       <CalcTabsTrigger value="fee" name="수수료 5%" icon="BookOpen" />
       <CalcTabsTrigger value="lamp" name="램프 가치" icon="Lightbulb" />
     </TabsList>
