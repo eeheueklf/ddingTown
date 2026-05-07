@@ -1,19 +1,5 @@
-"use client";
-
+import { toRoman } from '@/lib/utils/format';
 import React from 'react';
-
-const ROMAN = [
-  [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I'],
-] as const;
-
-function toRoman(n: number): string {
-  if (n === 0) return '0';
-  let result = '';
-  for (const [val, sym] of ROMAN) {
-    while (n >= val) { result += sym; n -= val; }
-  }
-  return result;
-}
 
 interface SliderInputProps {
   label: string;

@@ -1,4 +1,4 @@
-import { PickaxeEnchantment, PickaxeLamp } from "@/lib/types/pickaxe"
+import { Enchantment, Lamp } from "@/lib/types/pickaxe"
 import { createBrowserClient } from "@supabase/ssr"
 
 const supabase = createBrowserClient(
@@ -11,8 +11,8 @@ interface PickaxeSellPost {
   is_netherite: boolean
   can_haggle: boolean
   user_message: string
-  enchantments: PickaxeEnchantment[]
-  lamps: PickaxeLamp[]
+  enchantments: Enchantment[]
+  lamps: Lamp[]
 }
 
 

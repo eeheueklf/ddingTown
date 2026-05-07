@@ -1,5 +1,6 @@
+import { PriceInfo } from "@/features/(miner)/miner/dashboard/ui/sell-card";
 import { BaseCard } from "./base-card";
-import { CardBadges, PriceDisplay } from "./trade-display";
+import { CardBadges } from "./trade-display";
 
 interface BuyCardViewProps {
   image: string;
@@ -10,13 +11,11 @@ interface BuyCardViewProps {
   displayPrice: number;
   buyer: any;
   userMessage?: string;
-  isExchange?: boolean;
-  offerLevel?: number;
 }
 
 export function BuyCardView({ 
-  image, name, isCompleted, createdAt, isExchange, 
-  canHaggle, offerLevel, displayPrice, buyer, userMessage 
+  image, name, isCompleted, createdAt,
+  canHaggle, displayPrice, buyer, userMessage 
 }: BuyCardViewProps) {
   return (
     <BaseCard
@@ -24,11 +23,9 @@ export function BuyCardView({
       name={name}
       isCompleted={isCompleted}
       createdAt={createdAt}
-      badges={<CardBadges isExchange={isExchange} canHaggle={canHaggle} />}
+      badges={<CardBadges canHaggle={canHaggle} />}
       priceContent={
-        <PriceDisplay 
-          isExchange={isExchange}
-          offerLevel={offerLevel}
+        <PriceInfo
           displayPrice={displayPrice}
         />
       }

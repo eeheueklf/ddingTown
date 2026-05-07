@@ -56,7 +56,7 @@ function EnchantmentBadges({ enchantments }: { enchantments: any[] }) {
 }
 
 /** 서브 컴포넌트: 가격 정보 */
-function PriceInfo({ displayPrice }: { displayPrice: number }) {
+export function PriceInfo({ displayPrice }: { displayPrice: number }) {
   return (
     <div className="flex items-center gap-1 font-a2z text-gold">
       <img className="w-3 h-3" src='/img/coin.png' alt="coin" />

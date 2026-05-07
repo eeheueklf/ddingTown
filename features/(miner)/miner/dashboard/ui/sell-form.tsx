@@ -8,9 +8,7 @@ import { Checkbox } from "@/shared/ui/checkbox"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/ui/select"
 import { Input } from "@/shared/ui/input"
 import { Badge } from "@/shared/ui/badge"
-import { ENCHANTMENT_OPTIONS } from "@/lib/types/pickaxe"
-import type { Enchantment, Lamp } from "../service/sell-service"
-import { formatKoreanUnit } from "@/lib/utils/format"
+import { Enchantment, ENCHANTMENT_OPTIONS, Lamp } from "@/lib/types/pickaxe"
 
 interface CategorySelectorProps {
   isNetherite: boolean
@@ -26,32 +24,6 @@ export function CategorySelector({
         <Checkbox id="netherite" checked={isNetherite} onCheckedChange={(v) => onNetheriteChange(!!v)} />
         <Label htmlFor="netherite" className="cursor-pointer">네더라이트 곡괭이인가요?</Label>
       </div>
-    </div>
-  )
-}
-
-interface PriceInputProps {
-  value: string
-  onChange: (value: string) => void
-}
-
-export function PriceInput({ value, onChange }: PriceInputProps) {
-  return (
-    <div className="space-y-2">
-      <Label htmlFor="price">판매 가격 (골드)</Label>
-      <Input
-        id="price"
-        type="number"
-        placeholder="0"
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className="bg-secondary/50"
-      />
-      {value && (
-        <span className="text-xs text-muted-foreground/80 px-1 font-medium">
-          {formatKoreanUnit(Number(value))}
-        </span>
-      )}
     </div>
   )
 }
@@ -135,9 +107,8 @@ export function LampSection({ metadata, lamps, onLampChange }: LampSectionProps)
     const meta = (metadata?.lamps ?? []).find(l => l.id.toString() === selectedLamp)
     if (!meta) return
 
-    const newLamp: Lamp = { metadataId: meta.id, name: meta.name, probability: lampProb }
-    const exists = lamps.find(l => l.metadataId === meta.id)
-    onLampChange(exists ? lamps.map(l => l.metadataId === meta.id ? newLamp : l) : [...lamps, newLamp])
+    const newLamp: Lamp = { metadataId: meta.id, name: meta.name, probability: Number(lampProb) }
+    onLampChange([...lamps, newLamp])
     setSelectedLamp('')
     setLampProb('')
   }
@@ -169,10 +140,10 @@ export function LampSection({ metadata, lamps, onLampChange }: LampSectionProps)
       </div>
 
       <div className="flex flex-wrap gap-1">
-        {lamps.map(l => (
-          <Badge key={l.metadataId} variant="secondary" className="text-xs gap-1">
+        {lamps.map((l, i) => (
+          <Badge key={i} variant="secondary" className="text-xs gap-1">
             {l.name} ({l.probability}%)
-            <span className="cursor-pointer" onClick={() => onLampChange(lamps.filter(item => item.metadataId !== l.metadataId))}>
+            <span className="cursor-pointer" onClick={() => onLampChange(lamps.filter((_, idx) => idx !== i))}>
               <X className="w-3 h-3" />
             </span>
           </Badge>

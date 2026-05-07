@@ -9,7 +9,8 @@ import { Label } from "@/shared/ui/label"
 import { Checkbox } from "@/shared/ui/checkbox"
 import { Textarea } from "@/shared/ui/textarea"
 import { useBuyForm } from "../hooks/useBuyForm"
-import { CategorySelector, PriceInput } from "./buy-form"
+import { CategorySelector } from "./buy-form"
+import { PriceInput } from "./form"
 
 export function BuyListingForm({ onSubmit }: { onSubmit: () => void }) {
   const [open, setOpen] = useState(false)
@@ -40,6 +41,7 @@ export function BuyListingForm({ onSubmit }: { onSubmit: () => void }) {
 
 
           <PriceInput 
+            label='구매'
             value={form.price} 
             onChange={form.setPrice} 
           />

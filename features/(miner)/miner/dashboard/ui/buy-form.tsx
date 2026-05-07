@@ -3,9 +3,7 @@
 import { Button } from "@/shared/ui/button"
 import { Label } from "@/shared/ui/label"
 import { Checkbox } from "@/shared/ui/checkbox"
-import { Input } from "@/shared/ui/input"
 import { TickType } from "@/lib/types/pickaxe"
-import { formatKoreanUnit } from "@/lib/utils/format"
 
 interface CategorySelectorProps {
   isTickItem: boolean
@@ -41,33 +39,6 @@ export function CategorySelector({
           </div>
         )}
       </div>
-    </div>
-  )
-}
-
-
-interface PriceInputProps {
-  value: string
-  onChange: (value: string) => void
-}
-
-export function PriceInput({ value, onChange }: PriceInputProps) {
-  return (
-    <div className="space-y-2">
-      <Label htmlFor="price">구매 가격 (골드)</Label>
-      <Input
-        id="price"
-        type="number"
-        placeholder="0"
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className="bg-secondary/50"
-      />
-      {value && (
-        <span className="text-xs text-muted-foreground/80 px-1 font-medium">
-          {formatKoreanUnit(Number(value))}
-        </span>
-      )}
     </div>
   )
 }

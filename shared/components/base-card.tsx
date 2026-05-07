@@ -3,21 +3,7 @@
 import { cn, TimeService } from "@/lib/utils/format"
 import { Clock, MessageCircle } from "lucide-react"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/shared/ui/tooltip"
-import { useMemo } from 'react';
-
-interface UserProfile {
-  name?: string;
-  avatar_url?: string;
-}
-
-function useUserProfile(user: UserProfile) {
-  const avatarUrl = useMemo(() => {
-    return user.avatar_url || 
-      `https://api.dicebear.com/7.x/avataaars/svg?seed=${user.name || 'default'}`;
-  }, [user.avatar_url, user.name]);
-
-  return { avatarUrl };
-}
+import { useUserProfile } from "@/lib/utils/userUtils";
 
 interface BaseCardProps {
   image: string;

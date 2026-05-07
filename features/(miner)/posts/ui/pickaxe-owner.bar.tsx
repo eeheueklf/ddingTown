@@ -13,8 +13,9 @@ import { PickaxeSellPosts, PickaxeBuyPosts } from "@/lib/types/pickaxe"
 import { completedSellPosts, completedBuyPosts } from "@/features/(miner)/miner/dashboard/service/post-service"
 import { usePickaxeBumpPost } from "../hooks/usePickaxeBumpPost"
 import { usePickaxeEditSellPost, usePickaxeEditBuyPost } from "../hooks/usePickaxeEditPost"
-import { CategorySelector, LampSection, OptionSettings, PriceInput } from "@/features/(miner)/miner/dashboard/ui/sell-form"
+import { CategorySelector, LampSection, OptionSettings } from "@/features/(miner)/miner/dashboard/ui/sell-form"
 import { ListingService } from "@/features/(miner)/miner/dashboard/service/sell-service"
+import { PriceInput } from "../../miner/dashboard/ui/form"
 
 function getBumpCooldownRemaining(bumpedAt?: string): number {
   if (!bumpedAt) return 0
@@ -179,7 +180,7 @@ function PickaxeSellEditForm({ post, onClose }: { post: PickaxeSellPosts; onClos
   return (
     <div className="space-y-5 py-4">
       <CategorySelector isNetherite={form.isNetherite} onNetheriteChange={form.setIsNetherite} />
-      <PriceInput value={form.price} onChange={form.setPrice} />
+      <PriceInput label='구매'value={form.price} onChange={form.setPrice} />
       <OptionSettings
         metadata={metadata}
         enchantments={form.enchantments}
@@ -215,7 +216,7 @@ function PickaxeBuyEditForm({ post, onClose }: { post: PickaxeBuyPosts; onClose:
 function PickaxeEditFormBody({ form, onClose }: { form: BaseFormShape; onClose: () => void }) {
   return (
     <div className="space-y-5 py-4">
-      <PriceInput value={form.price} onChange={form.setPrice} />
+      <PriceInput label='판매' value={form.price} onChange={form.setPrice} />
       <PostMessageSection
         id="haggle-pickaxe-edit"
         placeholder="구매자에게 전달할 메시지"

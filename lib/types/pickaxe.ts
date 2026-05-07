@@ -2,17 +2,24 @@ import { User } from "./user";
 
 export type TickType = 'all' | 'stone' | 'deepslate';
 
-export interface Enchantment {
-  metadataId?: number;
-  name: string;
-  level: number;
-  maxLevel: number;
-}
 
 export interface EnchantMetadata {
   id: number;
   name: string;
   maxLevel: number;
+}
+
+export interface Enchantment {
+  metadataId?: number;
+  name: string;
+  level: number;
+  maxLevel?: number;
+}
+
+export interface PickaxeEnchantment {
+  id: number;
+  metadata: EnchantMetadata; 
+  level: number;
 }
 
 export interface LampMetadata {
@@ -23,10 +30,10 @@ export interface LampMetadata {
   max_prob?: number;
 }
 
-export interface PickaxeEnchantment {
-  id: number;
-  metadata: EnchantMetadata; 
-  level: number;
+export interface Lamp {
+  metadataId?: number;
+  name: string;
+  probability: number;
 }
 
 export interface PickaxeLamp {

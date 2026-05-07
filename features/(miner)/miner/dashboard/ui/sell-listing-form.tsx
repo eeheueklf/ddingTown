@@ -9,7 +9,8 @@ import { Label } from "@/shared/ui/label"
 import { Checkbox } from "@/shared/ui/checkbox"
 import { Textarea } from "@/shared/ui/textarea"
 import { DialogTitle, DialogDescription } from "@radix-ui/react-dialog"
-import { CategorySelector, LampSection, OptionSettings, PriceInput } from "./sell-form"
+import { CategorySelector, LampSection, OptionSettings } from "./sell-form"
+import { PriceInput } from "./form"
 
 export function ListingForm({ onSubmit }: { onSubmit: () => void }) {
   const [open, setOpen] = useState(false);
@@ -38,6 +39,7 @@ export function ListingForm({ onSubmit }: { onSubmit: () => void }) {
           />
           
           <PriceInput 
+            label="구매"
             value={form.price} 
             onChange={form.setPrice} 
           />

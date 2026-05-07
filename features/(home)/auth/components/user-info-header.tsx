@@ -1,4 +1,4 @@
-import { DEFAULT_DISCORD_AVATAR } from "@/features/auth/constants/profile-constants";
+import { DEFAULT_DISCORD_AVATAR } from "@/features/(home)/auth/constants/profile-constants";
 
 export function UserInfoHeader({ user, isLoggedIn }: { user: any; isLoggedIn: boolean }) {
   return (

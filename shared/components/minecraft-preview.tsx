@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils/format"
-import { MINECRAFT_AVATAR_API } from "../../features/auth/constants/profile-constants"
+import { MINECRAFT_AVATAR_API } from "../../features/(home)/auth/constants/profile-constants"
 
 interface MinecraftPreviewProps {
   avatarId?: string;

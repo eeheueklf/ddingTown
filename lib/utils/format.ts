@@ -50,3 +50,17 @@ export const formatKoreanUnit = (num: number): string => {
 
   return num < 0 ? `-${result}` : result;
 };
+
+
+const ROMAN = [
+  [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I'],
+] as const;
+
+export function toRoman(n: number): string {
+  if (n === 0) return '0';
+  let result = '';
+  for (const [val, sym] of ROMAN) {
+    while (n >= val) { result += sym; n -= val; }
+  }
+  return result;
+}
