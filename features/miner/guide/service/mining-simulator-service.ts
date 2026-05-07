@@ -1,0 +1,173 @@
+import {
+  MINING_TOOL_DATA, SKILL_DATA, ORE_TYPES,
+  INGOT_PRICE,
+  OreType,
+} from '../../../../lib/miner';
+import { ENHANCE_DATA } from '@/lib/enhance-data';
+import { ENHANCE_STONES, STONE_PRICE_ABILITY } from '@/lib/skillInfo';
+
+// 1. 입력 파라미터 타입 정의
+export interface MiningSimulationParams {
+  targetOre: OreType;
+  isTorchSelfMade: boolean;
+  torchStackPrice: number;
+  sparkle: number;
+  dazzle: number;
+  lucky: number;
+  fiery: number;
+  pickaxeStage: number;
+  stamina: number;
+  ownedGold: number;
+  ownedStones: number;
+}
+
+// 2. 미래 스펙업 후보군 타입
+export interface FutureCandidate {
+  name: string;
+  cost: number;
+  profitIncr: number;
+  daysToRecover: number;
+  isAffordable: boolean;
+  daysToAfford: number;
+}
+
+// 3. 누적 투자 비용 계산 (헬퍼 함수)
+function calculateTotalCost(skillArray: { gold: number; stone: number }[], currentLevel: number) {
+  let totalGold = 0;
+  let totalStone = 0;
+  for (let i = 0; i < currentLevel; i++) {
+    totalGold += skillArray[i].gold;
+    totalStone += skillArray[i].stone;
+  }
+  return { totalGold, totalStone };
+}
+
+// 4. 구간 비용 계산 (헬퍼 함수)
+function getCostBetween(skillArray: { gold: number; stone: number }[], currentLv: number, targetLv: number) {
+  let cost = 0;
+  for (let i = currentLv; i < targetLv; i++) {
+    cost += skillArray[i].gold + skillArray[i].stone * STONE_PRICE_ABILITY;
+  }
+  return cost;
+}
+
+// 5. 메인 시뮬레이션 계산 함수
+export function calculateMiningSimulation(params: MiningSimulationParams) {
+  const {
+    targetOre, isTorchSelfMade, torchStackPrice,
+    sparkle, dazzle, lucky, fiery, pickaxeStage,
+    stamina, ownedGold, ownedStones
+  } = params;
+
+  const currentOre = ORE_TYPES[targetOre] ?? ORE_TYPES.corum;
+  const currentTorchPrice = isTorchSelfMade ? 0 : torchStackPrice / 64;
+
+  // 현재 스펙 효과치
+  const currentSparkleEffect = sparkle > 0 ? SKILL_DATA.SPARKLE[sparkle - 1].effect : 0;
+  const currentSparkleAmt = sparkle > 0 ? SKILL_DATA.SPARKLE[sparkle - 1].amt : 1;
+  const currentDazzle = dazzle > 0 ? SKILL_DATA.DAZZLE[dazzle - 1].effect : 0;
+  const currentLuckyEffect = lucky > 0 ? SKILL_DATA.LUCKY_HIT[lucky - 1].effect : 0;
+  const currentLuckyAmt = lucky > 0 ? SKILL_DATA.LUCKY_HIT[lucky - 1].amt : 0;
+  const currentFiery = fiery > 0 ? SKILL_DATA.FIERY[fiery - 1].effect : 0;
+  const currentTool = pickaxeStage > 0 ? MINING_TOOL_DATA[pickaxeStage - 1] : MINING_TOOL_DATA[0];
+
+  const totalDestroys = Math.floor(stamina / 10);
+  const totalOwnedAssetsValue = ownedGold + ownedStones * STONE_PRICE_ABILITY;
+
+  // 투자 비용 산출
+  const costS = calculateTotalCost(SKILL_DATA.SPARKLE, sparkle);
+  const costD = calculateTotalCost(SKILL_DATA.DAZZLE, dazzle);
+  const costL = calculateTotalCost(SKILL_DATA.LUCKY_HIT, lucky);
+  const costF = calculateTotalCost(SKILL_DATA.FIERY, fiery);
+  const totalInvestedGold = costS.totalGold + costD.totalGold + costL.totalGold + costF.totalGold;
+  const totalInvestedStone = costS.totalStone + costD.totalStone + costL.totalStone + costF.totalStone;
+
+  // 수익 산출 로직
+  const expectedDailyGems = totalDestroys * (currentSparkleEffect / 100) * currentSparkleAmt;
+  const gemSalePrice = currentOre.gemPrice * (1 + currentDazzle / 100);
+  const evGemTotal = expectedDailyGems * gemSalePrice;
+
+  const baseDailyOres = totalDestroys * currentTool.drop;
+  const bonusDailyOres = totalDestroys * ((currentLuckyEffect / 100) * currentLuckyAmt);
+  const expectedDailyOres = baseDailyOres + bonusDailyOres;
+
+  const expectedProcessedIngots = expectedDailyOres / 16;
+  const expectedDailyTorches = expectedProcessedIngots * currentOre.torches;
+  const evOreTotal = expectedProcessedIngots * INGOT_PRICE - expectedDailyTorches * currentTorchPrice;
+
+  const expectedDailyFieryIngots = totalDestroys * (currentFiery / 100);
+  const evFieryTotal = expectedDailyFieryIngots * INGOT_PRICE;
+
+  const dailyExpectedGold = Math.floor(evGemTotal + evOreTotal + evFieryTotal);
+  const totalExpectedIngots = expectedProcessedIngots + expectedDailyFieryIngots;
+
+  // 가상 수익 계산 (미래 스펙업 후보군 용도)
+  const calcHypotheticalProfit = (hLucky: number, hFiery: number, hStage: number, hSparkle: number, hDazzle: number) => {
+    const hL_Eff = hLucky > 0 ? SKILL_DATA.LUCKY_HIT[hLucky - 1].effect : 0;
+    const hL_Amt = hLucky > 0 ? SKILL_DATA.LUCKY_HIT[hLucky - 1].amt : 0;
+    const hF_Eff = hFiery > 0 ? SKILL_DATA.FIERY[hFiery - 1].effect : 0;
+    const hS_Eff = hSparkle > 0 ? SKILL_DATA.SPARKLE[hSparkle - 1].effect : 0;
+    const hS_Amt = hSparkle > 0 ? SKILL_DATA.SPARKLE[hSparkle - 1].amt : 1;
+    const hD_Eff = hDazzle > 0 ? SKILL_DATA.DAZZLE[hDazzle - 1].effect : 0;
+    const hTool = hStage > 0 ? MINING_TOOL_DATA[hStage - 1] : MINING_TOOL_DATA[0];
+
+    const hEvGem = totalDestroys * (hS_Eff / 100) * hS_Amt * (currentOre.gemPrice * (1 + hD_Eff / 100));
+    const hIngots = (totalDestroys * (hTool.drop + (hL_Eff / 100) * hL_Amt)) / 16;
+    const hEvOre = hIngots * INGOT_PRICE - (hIngots * currentOre.torches) * currentTorchPrice;
+    const hEvFiery = totalDestroys * (hF_Eff / 100) * INGOT_PRICE;
+
+    return Math.floor(hEvGem + hEvOre + hEvFiery);
+  };
+
+  // 미래 스펙업 후보군 생성
+  const futureCandidates: FutureCandidate[] = [];
+  const addCandidate = (name: string, cost: number, profitIncr: number) => {
+    if (cost <= 0 || profitIncr <= 0) return;
+    const isAffordable = totalOwnedAssetsValue >= cost;
+    const shortfall = cost - totalOwnedAssetsValue;
+    const daysToAfford = dailyExpectedGold > 0 && !isAffordable ? Math.ceil(shortfall / dailyExpectedGold) : 0;
+    
+    futureCandidates.push({
+      name, cost, profitIncr,
+      daysToRecover: cost / profitIncr,
+      isAffordable, daysToAfford,
+    });
+  };
+
+  // 1. 반짝임 스킬업
+  for (let s = sparkle + 1; s <= 3; s++) {
+    addCandidate(`반짝임의 시작 ${s}레벨`, getCostBetween(SKILL_DATA.SPARKLE, sparkle, s), calcHypotheticalProfit(lucky, fiery, pickaxeStage, s, dazzle) - dailyExpectedGold);
+  }
+  // 2. 눈부셔 스킬업
+  for (let d = dazzle + 1; d <= 6; d++) {
+    addCandidate(`반짝반짝 눈이부셔 ${d}레벨`, getCostBetween(SKILL_DATA.DAZZLE, dazzle, d), calcHypotheticalProfit(lucky, fiery, pickaxeStage, sparkle, d) - dailyExpectedGold);
+  }
+  // 3. 럭키히트 스킬업
+  for (let l = lucky + 1; l <= 10; l++) {
+    addCandidate(`럭키히트 ${l}레벨`, getCostBetween(SKILL_DATA.LUCKY_HIT, lucky, l), calcHypotheticalProfit(l, fiery, pickaxeStage, sparkle, dazzle) - dailyExpectedGold);
+  }
+  // 4. 불붙은 곡괭이 스킬업
+  for (let f = fiery + 1; f <= 10; f++) {
+    addCandidate(`불붙은 곡괭이 ${f}레벨`, getCostBetween(SKILL_DATA.FIERY, fiery, f), calcHypotheticalProfit(lucky, f, pickaxeStage, sparkle, dazzle) - dailyExpectedGold);
+  }
+  // 5. 곡괭이 강화
+  for (let p = pickaxeStage + 1; p <= 11; p++) {
+    let costToTarget = 0;
+    for (let i = pickaxeStage; i < p; i++) {
+      const t = ENHANCE_DATA[i];
+      if (t) costToTarget += (t.gold + t.low * ENHANCE_STONES.low + t.mid * ENHANCE_STONES.mid + t.high * ENHANCE_STONES.high) * (100 / t.chance);
+    }
+    addCandidate(`세이지 곡괭이 ${p}강`, costToTarget, calcHypotheticalProfit(lucky, fiery, p, sparkle, dazzle) - dailyExpectedGold);
+  }
+
+  futureCandidates.sort((a, b) => a.daysToRecover - b.daysToRecover);
+
+  // 최종 결과 객체 반환
+  return {
+    currentOre, currentTorchPrice,
+    expectedDailyGems, expectedDailyOres, bonusDailyOres,
+    expectedProcessedIngots, expectedDailyTorches, expectedDailyFieryIngots, totalExpectedIngots,
+    evGemTotal, evOreTotal, evFieryTotal, dailyExpectedGold,
+    totalInvestedGold, totalInvestedStone, futureCandidates, totalDestroys, totalOwnedAssetsValue,
+  };
+}

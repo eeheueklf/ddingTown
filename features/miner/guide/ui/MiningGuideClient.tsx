@@ -5,21 +5,18 @@ import { Label } from '@/features/not/ui/label';
 import { SliderInput } from './SliderInput';
 import { useMiningSimulator } from '../hooks/useMiningSimulator';
 import { ORE_TYPES, MINING_TOOL_DATA } from '../../../../lib/miner';
+import type { OreType } from '../../../../lib/miner';
 import { CoinAmount } from '@/shared/ui/coin-amount';
 
 export function MiningGuideClient() {
   const {
-    targetOre, setTargetOre,
-    isTorchSelfMade, setIsTorchSelfMade,
-    torchStackPrice, setTorchStackPrice,
-    sparkle, setSparkle,
-    dazzle, setDazzle,
-    lucky, setLucky,
-    fiery, setFiery,
-    pickaxeStage, setPickaxeStage,
-    stamina, setStamina,
-    ownedGold, setOwnedGold,
-    ownedStones, setOwnedStones,
+    targetOre, isTorchSelfMade, 
+    torchStackPrice, 
+    sparkle, dazzle, lucky,
+    fiery, pickaxeStage,
+    stamina,
+    ownedGold,ownedStones,
+    updateConfig,
     isSimulated, setIsSimulated,
     isEnvExpanded, setIsEnvExpanded,
     isStatExpanded, setIsStatExpanded,
@@ -37,11 +34,11 @@ export function MiningGuideClient() {
     return key ? SKILL_IMGS[key] : null;
   };
 
-  const ORE_COLORS = {
-    A: { selected: 'bg-[#DE9C4F] text-white border-[#DE9C4F] shadow-md', unselected: 'hover:border-[#DE9C4F]', hex: '#DE9C4F', img: '/img/miner/corum_ingot.png', oreImg: '/img/miner/corum.png', gemImg: '/img/miner/gramit.png' },
-    B: { selected: 'bg-[#58CE69] text-white border-[#58CE69] shadow-md', unselected: 'hover:border-[#58CE69]', hex: '#58CE69', img: '/img/miner/leaftone_ingot.png', oreImg: '/img/miner/leaftone.png', gemImg: '/img/miner/emerio.png' },
-    C: { selected: 'bg-[#DF7B5F] text-white border-[#DF7B5F] shadow-md', unselected: 'hover:border-[#DF7B5F]', hex: '#DF7B5F', img: '/img/miner/serent_ingot.png', oreImg: '/img/miner/serent.png', gemImg: '/img/miner/shineflare.png' },
-  } as const;
+  const ORE_COLORS: Record<OreType, { selected: string; unselected: string; hex: string; img: string; oreImg: string; gemImg: string }> = {
+    corum:    { selected: 'bg-[#DE9C4F] text-white border-[#DE9C4F] shadow-md', unselected: 'hover:border-[#DE9C4F]', hex: '#DE9C4F', img: '/img/miner/corum_ingot.png',    oreImg: '/img/miner/corum.png',    gemImg: '/img/miner/gramit.png' },
+    leaftone: { selected: 'bg-[#58CE69] text-white border-[#58CE69] shadow-md', unselected: 'hover:border-[#58CE69]', hex: '#58CE69', img: '/img/miner/leaftone_ingot.png', oreImg: '/img/miner/leaftone.png', gemImg: '/img/miner/emerio.png' },
+    serent:   { selected: 'bg-[#DF7B5F] text-white border-[#DF7B5F] shadow-md', unselected: 'hover:border-[#DF7B5F]', hex: '#DF7B5F', img: '/img/miner/serent_ingot.png',   oreImg: '/img/miner/serent.png',   gemImg: '/img/miner/shineflare.png' },
+  };
 
   return (
     <div className="min-h-screen text-foreground p-4 md:p-8 font-sans">
@@ -78,10 +75,10 @@ export function MiningGuideClient() {
                       <div>
                         <label className="block text-sm font-bold mb-2">목표 광석 선택</label>
                         <div className="grid grid-cols-3 gap-2">
-                          {(['A', 'B', 'C'] as const).map((oreKey) => (
+                          {(['corum', 'leaftone', 'serent'] as const).map((oreKey) => (
                             <button
                               key={oreKey}
-                              onClick={() => setTargetOre(oreKey)}
+                              onClick={() => updateConfig('targetOre', oreKey)}
                               className={`py-2 px-1 rounded-lg text-sm font-bold transition-all border-1 flex flex-col items-center
                                 ${targetOre === oreKey
                                   ? ORE_COLORS[oreKey].selected
@@ -102,7 +99,7 @@ export function MiningGuideClient() {
                         <label className="block text-sm text-foreground font-bold mb-2">횃불 조달</label>
                         <div className="grid grid-cols-2 gap-2 mb-3">
                           <button
-                            onClick={() => setIsTorchSelfMade(false)}
+                            onClick={() => updateConfig('isTorchSelfMade', false)}
                             className={`py-2 px-2 rounded-lg text-sm font-medium transition-all border
                               ${!isTorchSelfMade
                                 ? 'bg-foreground text-background border-foreground'
@@ -112,7 +109,7 @@ export function MiningGuideClient() {
                             구입
                           </button>
                           <button
-                            onClick={() => setIsTorchSelfMade(true)}
+                            onClick={() => updateConfig('isTorchSelfMade', true)}
                             className={`py-2 px-2 rounded-lg text-sm font-medium transition-all border
                               ${isTorchSelfMade
                                 ? ORE_COLORS[targetOre].selected
@@ -128,7 +125,7 @@ export function MiningGuideClient() {
                             <input
                               type="number"
                               value={torchStackPrice}
-                              onChange={(e) => setTorchStackPrice(Number(e.target.value))}
+                              onChange={(e) => updateConfig('torchStackPrice', Number(e.target.value))}
                               className="flex-1 p-2 border border-border rounded-lg text-sm font-mono text-right focus:outline-none focus:border-ring bg-card text-foreground"
                             />
                           </div>
@@ -145,7 +142,7 @@ export function MiningGuideClient() {
                                 type="number"
                                 value={ownedGold === 0 ? '' : ownedGold}
                                 placeholder="골드 입력"
-                                onChange={(e) => setOwnedGold(Number(e.target.value))}
+                                onChange={(e) => updateConfig('ownedGold', Number(e.target.value))}
                                 className="w-full p-2 border border-border rounded-lg text-sm font-mono text-right focus:outline-none focus:border-ring bg-card text-foreground"
                               />
                             </div>
@@ -157,7 +154,7 @@ export function MiningGuideClient() {
                                 type="number"
                                 value={ownedStones === 0 ? '' : ownedStones}
                                 placeholder="스톤 개수"
-                                onChange={(e) => setOwnedStones(Number(e.target.value))}
+                                onChange={(e) => updateConfig('ownedStones', Number(e.target.value))}
                                 className="w-full p-2 border border-border rounded-lg text-sm font-mono text-right focus:outline-none focus:border-ring bg-card text-foreground"
                               />
                             </div>
@@ -187,10 +184,10 @@ export function MiningGuideClient() {
                     <div className="py-4 px-6 space-y-5">
                       <label className="text-xs text-muted-foreground">현재 전문가 레벨</label>
                       <div className="mt-3 space-y-4 p-3 rounded-lg bg-muted border border-border">
-                        <SliderInput label="반짝임의 시작" value={sparkle} setter={setSparkle} max={3} icon={<img src={SKILL_IMGS['반짝임의 시작']} className="h-4 w-4 object-contain" />} />
-                        <SliderInput label="반짝반짝 눈이부셔" value={dazzle} setter={setDazzle} max={6} icon={<img src={SKILL_IMGS['반짝반짝 눈이부셔']} className="h-4 w-4 object-contain" />} />
-                        <SliderInput label="럭키히트" value={lucky} setter={setLucky} max={10} icon={<img src={SKILL_IMGS['럭키히트']} className="h-4 w-4 object-contain" />} />
-                        <SliderInput label="불붙은 곡괭이" value={fiery} setter={setFiery} max={10} icon={<img src={SKILL_IMGS['불붙은 곡괭이']} className="h-4 w-4 object-contain" />} />
+                        <SliderInput label="반짝임의 시작" value={sparkle} setter={(v) => updateConfig('sparkle', v)} max={3} icon={<img src={SKILL_IMGS['반짝임의 시작']} className="h-4 w-4 object-contain" />} />
+                        <SliderInput label="반짝반짝 눈이부셔" value={dazzle} setter={(v) => updateConfig('dazzle', v)} max={6} icon={<img src={SKILL_IMGS['반짝반짝 눈이부셔']} className="h-4 w-4 object-contain" />} />
+                        <SliderInput label="럭키히트" value={lucky} setter={(v) => updateConfig('lucky', v)} max={10} icon={<img src={SKILL_IMGS['럭키히트']} className="h-4 w-4 object-contain" />} />
+                        <SliderInput label="불붙은 곡괭이" value={fiery} setter={(v) => updateConfig('fiery', v)} max={10} icon={<img src={SKILL_IMGS['불붙은 곡괭이']} className="h-4 w-4 object-contain" />} />
                       </div>
 
                       <div className="space-y-4 pt-1">
@@ -198,7 +195,7 @@ export function MiningGuideClient() {
                           <Label className="text-xs text-muted-foreground">곡괭이 강화 단계</Label>
                           <select
                             value={pickaxeStage}
-                            onChange={(e) => setPickaxeStage(Number(e.target.value))}
+                            onChange={(e) => updateConfig('pickaxeStage', Number(e.target.value))}
                             className="w-full h-9 px-3 rounded-md text-sm bg-card border border-border text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
                           >
                             <option value="0">장착 안함 / 0강 (기본 1강 스탯)</option>
@@ -217,7 +214,7 @@ export function MiningGuideClient() {
                           </div>
                           <input
                             type="range" min="3000" max="8000" step="100" value={stamina}
-                            onChange={(e) => setStamina(Number(e.target.value))}
+                            onChange={(e) => updateConfig('stamina', Number(e.target.value))}
                             className="w-full h-1.5 rounded-lg appearance-none cursor-pointer accent-blue-600 bg-muted"
                           />
                           <div className="flex justify-between text-[10px] text-muted-foreground font-mono">

@@ -1,5 +1,5 @@
-import { CraftingCalculator } from '@/features/miner/enchant/ui/crafting-calculator';
+import { MiningEnchantClient } from '@/features/miner/enchant/ui/mining-enchant-client';
 
 export default function EnchantPage() {
-  return <CraftingCalculator />
+  return <MiningEnchantClient />
 }

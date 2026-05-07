@@ -2,15 +2,30 @@
 
 import React from 'react';
 
+const ROMAN = [
+  [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I'],
+] as const;
+
+function toRoman(n: number): string {
+  if (n === 0) return '0';
+  let result = '';
+  for (const [val, sym] of ROMAN) {
+    while (n >= val) { result += sym; n -= val; }
+  }
+  return result;
+}
+
 interface SliderInputProps {
   label: string;
   value: number;
   setter: (v: number) => void;
   max: number;
   icon: React.ReactNode;
+  roman?: boolean;
 }
 
-export function SliderInput({ label, value, setter, max, icon }: SliderInputProps) {
+export function SliderInput({ label, value, setter, max, icon, roman = false }: SliderInputProps) {
+  const display = roman ? toRoman(value) : value;
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between">
@@ -19,7 +34,12 @@ export function SliderInput({ label, value, setter, max, icon }: SliderInputProp
           <span>{label}</span>
         </div>
         <span className="text-xs font-bold bg-muted text-foreground px-2 py-0.5 rounded-md font-mono">
-          Lv. {value}
+          {roman ? ( 
+            <> {display} (Lv. {value}) </>
+          ) : (
+            'Lv. ' + display
+          )}
+
         </span>
       </div>
       <input

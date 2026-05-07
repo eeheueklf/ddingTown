@@ -57,10 +57,12 @@ export const SKILL_DATA = {
 };
 
 export const ORE_TYPES = {
-  A: { name: '코룸', gemName: '그라밋', gemPrice: 7000, torches: 2 },
-  B: { name: '리프톤', gemName: '에메리오', gemPrice: 7500, torches: 4 },
-  C: { name: '세렌트', gemName: '샤인플레어', gemPrice: 8000, torches: 8 },
-};
+  corum: { name: '코룸', gemName: '그라밋', gemPrice: 7000, torches: 2 },
+  leaftone: { name: '리프톤', gemName: '에메리오', gemPrice: 7500, torches: 4 },
+  serent: { name: '세렌트', gemName: '샤인플레어', gemPrice: 8000, torches: 8 },
+} as const;
+
+export type OreType = keyof typeof ORE_TYPES;
 
 export const INGOT_PRICE = 6000;
 export const BASE_TORCH_PRICE = 146;

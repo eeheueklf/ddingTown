@@ -1,11 +1,11 @@
 "use client"
 
 import { useState, useMemo } from "react"
-import { Sparkles, AlertCircle, Clover, Frown } from "lucide-react"
+import { Sparkles, AlertCircle } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/features/not/ui/card"
 import { Input } from "@/features/not/ui/input"
 import { Label } from "@/features/not/ui/label"
-import { CoinAmount } from "@/shared/ui/coin-amount"
+import { CostScenarios } from "@/features/miner/enchant/ui/cost-scenarios"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/features/not/ui/select"
 import { ENHANCE_DATA } from "@/lib/enhance-data"
 import { ENHANCE_STONES } from "@/lib/skillInfo"
@@ -65,7 +65,15 @@ export function EnhancementCalculator() {
     stats.unlucky.total = calcTotal(stats.unlucky);
 
 
-    return { ...stats };
+    return {
+      ...stats,
+      luckyCost: stats.lucky.total,
+      totalExpectedCost: stats.avg.total,
+      unluckyCost: stats.unlucky.total,
+      luckyTries: Math.ceil(stats.lucky.tries),
+      avgTries: Math.ceil(stats.avg.tries),
+      unluckyTries: Math.ceil(stats.unlucky.tries),
+    };
   }, [currentLv, targetLv, stonePrices]);
 
   return (
@@ -143,31 +151,7 @@ export function EnhancementCalculator() {
           </div>
         </div>
         {/* 운빨 시나리오 (골드 기준) */}
-        <div className="space-y-2">
-          <Label className="text-[11px] font-bold text-muted-foreground flex items-center gap-1">
-             운에 따른 총 예상 비용 (재료비 포함)
-          </Label>
-          <div className="grid grid-cols-3 gap-2">
-            <div className="bg-success/5 border border-success/20 p-2 rounded-md text-center">
-              <Clover className="h-3 w-3 text-success mx-auto mb-1" />
-              <p className="text-[9px] text-success font-bold">운 좋음</p>
-              <p className="text-[9px] text-success/70">약 {Math.ceil(calculation.lucky.tries)}회</p>
-              <div className="text-[10px] font-mono"><CoinAmount amount={calculation.lucky.total} /></div>
-            </div>
-            <div className="bg-secondary/40 border border-border/50 p-2 rounded-md text-center">
-              <div className="text-[9px] font-bold text-muted-foreground mb-1">AVG</div>
-              <p className="text-[9px] text-muted-foreground font-bold">평균 운</p>
-              <p className="text-[9px] text-muted-foreground/70">약 {Math.ceil(calculation.avg.tries)}회</p>
-              <div className="text-[10px] font-mono"><CoinAmount amount={calculation.avg.total} /></div>
-            </div>
-            <div className="bg-destructive/5 border border-destructive/20 p-2 rounded-md text-center">
-              <Frown className="h-3 w-3 text-destructive mx-auto mb-1" />
-              <p className="text-[9px] text-destructive font-bold">운 나쁨</p>
-              <p className="text-[9px] text-destructive/70">약 {Math.ceil(calculation.unlucky.tries)}회</p>
-              <div className="text-[10px] font-mono"><CoinAmount amount={calculation.unlucky.total} /></div>
-            </div>
-          </div>
-        </div>
+        <CostScenarios calculation={calculation} />
 
         {/* 상세 재료 요약 */}
         <div className="p-4 rounded-lg bg-secondary/10 border border-border/30 space-y-3">
