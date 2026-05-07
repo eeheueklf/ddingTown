@@ -2,10 +2,10 @@
 
 import Link from "next/link"
 import { Badge } from "@/features/not/ui/badge"
-import { formatKoreanUnit } from "@/lib/FormatKoreanUnit"
 import { BaseCard } from "@/shared/ui/base-card"
-import type { PickaxeSellPosts } from "@/types/pickaxe"
+import type { PickaxeSellPosts } from "@/lib/types/pickaxe"
 import { useSellCard } from "../hooks/useSellCard"
+import { formatKoreanUnit } from "@/lib/utils/format"
 
 export default function SellCard({
   item,

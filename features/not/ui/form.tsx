@@ -13,7 +13,7 @@ import {
   type FieldValues,
 } from 'react-hook-form'
 
-import { cn } from '@/lib/utils'
+import { cn } from '@/lib/utils/format'
 import { Label } from '@/features/not/ui/label'
 
 const Form = FormProvider

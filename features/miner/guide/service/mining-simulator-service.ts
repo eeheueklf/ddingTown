@@ -1,10 +1,6 @@
-import {
-  MINING_TOOL_DATA, SKILL_DATA, ORE_TYPES,
-  INGOT_PRICE,
-  OreType,
-} from '../../../../lib/miner';
-import { ENHANCE_DATA } from '@/lib/enhance-data';
-import { ENHANCE_STONES, STONE_PRICE_ABILITY } from '@/lib/skillInfo';
+import { ENHANCE_DATA } from '@/lib/data/enhance';
+import { INGOT_PRICE, MINING_TOOL_DATA, ORE_TYPES, OreType, SKILL_DATA } from '@/lib/data/miner';
+import { ENHANCE_STONES, STONE_PRICE_ABILITY } from '@/lib/data/skillInfo';
 
 // 1. 입력 파라미터 타입 정의
 export interface MiningSimulationParams {

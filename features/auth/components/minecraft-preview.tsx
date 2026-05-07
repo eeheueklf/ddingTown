@@ -1,4 +1,4 @@
-import { cn } from "@/lib/utils"
+import { cn } from "@/lib/utils/format"
 import { MINECRAFT_AVATAR_API } from "../constants/profile-constants"
 
 interface MinecraftPreviewProps {

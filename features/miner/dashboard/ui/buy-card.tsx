@@ -1,5 +1,5 @@
 import Link from "next/link"
-import type { PickaxeBuyPosts } from "@/types/pickaxe"
+import type { PickaxeBuyPosts } from "@/lib/types/pickaxe"
 import { useBuyCard } from "../hooks/useBuyCard"
 import { BuyCardView } from "@/shared/ui/buy-card";
 

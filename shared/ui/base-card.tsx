@@ -1,6 +1,6 @@
 "use client"
 
-import { cn, TimeService } from "@/lib/utils"
+import { cn, TimeService } from "@/lib/utils/format"
 import { Clock, MessageCircle } from "lucide-react"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/features/not/ui/tooltip"
 import { useUserProfile } from "../hooks/useUserProfile"

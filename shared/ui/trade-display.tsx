@@ -1,5 +1,5 @@
 import { Badge } from "@/features/not/ui/badge";
-import { formatKoreanUnit } from "@/lib/FormatKoreanUnit";
+import { formatKoreanUnit } from "@/lib/utils/format";
 import { ArrowRightLeft } from "lucide-react";
 
 /** 서브 UI 컴포넌트: 배지 영역 */

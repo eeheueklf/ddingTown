@@ -1,4 +1,4 @@
-import { PickaxeEnchantment, PickaxeLamp } from "@/types/pickaxe"
+import { PickaxeEnchantment, PickaxeLamp } from "@/lib/types/pickaxe"
 import { createBrowserClient } from "@supabase/ssr"
 
 const supabase = createBrowserClient(

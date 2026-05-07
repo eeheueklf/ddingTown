@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
-import { PickaxeSellPosts, PickaxeBuyPosts } from "@/types/pickaxe"
+import { PickaxeSellPosts, PickaxeBuyPosts } from "@/lib/types/pickaxe"
 import {
   updatePickaxeSellPost,
   updatePickaxeBuyPost,

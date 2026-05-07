@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { Megaphone, Wrench, ChevronDown } from 'lucide-react';
-import { NOTICES } from '@/lib/notice';
+import { NOTICES } from '@/lib/data/notice';
 
 export function NoticeBoard({ 
   showOnlyUpdates = false, 

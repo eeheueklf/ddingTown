@@ -1,10 +1,9 @@
 import Link from "next/link"
 import { Badge } from "@/features/not/ui/badge"
 import { Skeleton } from "@/features/not/ui/skeleton"
-import { formatKoreanUnit } from "@/lib/FormatKoreanUnit"
 import { MinecraftPreview } from "@/features/auth/components/minecraft-preview"
-import { Button } from "@/features/not/ui/button"
-import { AlertCircle, Ghost } from "lucide-react"
+import { AlertCircle } from "lucide-react"
+import { formatKoreanUnit } from "@/lib/utils/format"
 
 // 가격 및 흥정 가능 뱃지 공통 컴포넌트
 export function PriceDisplay({ price, canHaggle }: { price: number; canHaggle?: boolean }) {

@@ -3,11 +3,11 @@
 import { AlertCircle, ChevronDown, ChevronUp, Plus, Sparkles } from "lucide-react"
 import { useState, type ReactNode } from "react"
 import { useCraftingCalculator } from "../hooks/useCraftingCalculator"
-import { EnchantBook } from "../service/crafting-calculator-service"
 import { BookInputRow } from "./book-input-row"
 import { CostScenarios } from "./cost-scenarios"
 import { CraftingSummary } from "./crafting-summary"
 import { SliderInput } from "../../guide/ui/SliderInput"
+import { EnchantBook } from "@/lib/types/enchant"
 
 export function MiningEnchantClient() {
   const {

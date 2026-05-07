@@ -7,7 +7,7 @@ import { ListingForm } from './sell-listing-form'
 import { BuyListingForm } from './buy-listing-form'
 import SellCard from './sell-card'
 import BuyCard from './buy-card'
-import { PickaxeSellPosts, PickaxeBuyPosts } from "@/types/pickaxe"
+import { PickaxeSellPosts, PickaxeBuyPosts } from "@/lib/types/pickaxe"
 import { MarketFilterBar } from './market-filter-bar'
 import { toast } from 'sonner'
 import { useUserBuyPosts, useUserSellPosts } from '@/shared/hooks/useUserPosts'

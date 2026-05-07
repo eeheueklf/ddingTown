@@ -1,14 +1,11 @@
-"use client"
-
-import { useState, useMemo } from "react"
-import { EnchantBook, calculateCrafting } from "../service/crafting-calculator-service"
+import { useMemo } from "react"
+import { calculateCrafting } from "../service/crafting-calculator-service"
 import { useLocalStorage } from "./useLocalStorage"
+import { DEFAULT_BOOK_LIST, EnchantBook } from "@/lib/types/enchant"
 
-const DEFAULT_BOOK_LIST: EnchantBook[] = []
 
 export function useCraftingCalculator() {
   const [bookList, setBookList] = useLocalStorage<EnchantBook[]>('enchant-book-list', DEFAULT_BOOK_LIST)
-  const [marketPrice] = useState("3000000")
   const [isRemittance] = useLocalStorage<boolean>('enchant-is-remittance', false)
   const [currentEff, setCurrentEff] = useLocalStorage<number>('enchant-current-eff', 0)
   const [currentHaste, setCurrentHaste] = useLocalStorage<number>('enchant-current-haste', 0)
@@ -52,8 +49,8 @@ export function useCraftingCalculator() {
   }
 
   const calculation = useMemo(
-    () => calculateCrafting(bookList, marketPrice, isRemittance),
-    [bookList, marketPrice, isRemittance]
+    () => calculateCrafting(bookList),
+    [bookList, isRemittance]
   )
 
   return {

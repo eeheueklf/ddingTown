@@ -2,7 +2,7 @@
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query"
 import { toast } from "sonner"
 import * as authService from "../service/authService"
-import { getDiscordAvatarUrl } from "@/lib/userUtils"
+import { getDiscordAvatarUrl } from "@/lib/utils/userUtils"
 
 export function useUser() {
   const queryClient = useQueryClient()

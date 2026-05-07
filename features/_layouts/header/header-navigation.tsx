@@ -1,4 +1,4 @@
-import { cn } from "@/lib/utils"
+import { cn } from "@/lib/utils/format"
 import { AuthStatus } from "@/features/_layouts/ui/auth-status"
 import { ThemeToggle } from "./theme-toggle"
 import { AlertCircle } from "lucide-react"

@@ -1,6 +1,6 @@
 // @/features/auth/service/authService.ts
 import { createBrowserClient } from "@supabase/ssr"
-import { User } from "@/types/user"
+import { User } from "@/lib/types/user"
 
 const supabase = createBrowserClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,

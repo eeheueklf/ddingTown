@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useMemo, useCallback } from 'react';
-import { ORE_TYPES, OreType } from '../../../../lib/miner';
+import { ORE_TYPES, OreType } from '../../../../lib/data/miner';
 import { useLocalStorage } from '../../enchant/hooks/useLocalStorage';
 import { calculateMiningSimulation } from '../service/mining-simulator-service';
 

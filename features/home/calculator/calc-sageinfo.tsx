@@ -1,8 +1,8 @@
 import { Badge } from "@/features/not/ui/badge";
 import { Card, CardContent, CardHeader } from "@/features/not/ui/card";
 import { useState } from "react";
-import { ALL_DATA } from '@/lib/sageInfo'
 import { TrendingUp } from "lucide-react";
+import { ALL_DATA } from "@/lib/data/sageInfo";
 
 export function SageInfo() {
   const [selectedTool, setSelectedTool] = useState('mining');

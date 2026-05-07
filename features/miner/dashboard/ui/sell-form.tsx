@@ -7,10 +7,10 @@ import { Label } from "@/features/not/ui/label"
 import { Checkbox } from "@/features/not/ui/checkbox"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/features/not/ui/select"
 import { Input } from "@/features/not/ui/input"
-import { formatKoreanUnit } from "@/lib/FormatKoreanUnit"
 import { Badge } from "@/features/not/ui/badge"
-import { ENCHANTMENT_OPTIONS } from "@/types/pickaxe"
+import { ENCHANTMENT_OPTIONS } from "@/lib/types/pickaxe"
 import type { Enchantment, Lamp } from "../service/sell-service"
+import { formatKoreanUnit } from "@/lib/utils/format"
 
 interface CategorySelectorProps {
   isNetherite: boolean

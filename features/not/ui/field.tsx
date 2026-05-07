@@ -3,7 +3,7 @@
 import { useMemo } from 'react'
 import { cva, type VariantProps } from 'class-variance-authority'
 
-import { cn } from '@/lib/utils'
+import { cn } from '@/lib/utils/format'
 import { Label } from '@/features/not/ui/label'
 import { Separator } from '@/features/not/ui/separator'
 

@@ -2,10 +2,10 @@
 "use client"
 
 import Link from "next/link"
-import { cn } from "@/lib/utils"
+import { cn } from "@/lib/utils/format"
 import { usePathname } from "next/navigation"
 import { useEffect } from "react"
-import { type JobCategory, jobCategories } from "@/types/menu" 
+import { type JobCategory, jobCategories } from "@/config/menu" 
 
 interface PrimarySidebarProps {
   activeJob: JobCategory | 'home' 

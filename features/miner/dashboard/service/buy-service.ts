@@ -1,5 +1,5 @@
 import { createBrowserClient } from "@supabase/ssr"
-import type { TickType } from '@/types/pickaxe'
+import type { TickType } from '@/lib/types/pickaxe'
 
 const supabase = createBrowserClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,

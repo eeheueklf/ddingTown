@@ -1,5 +1,5 @@
 import { createBrowserClient } from "@supabase/ssr"
-import { PickaxeSellPosts, PickaxeBuyPosts } from "@/types/pickaxe"
+import { PickaxeSellPosts, PickaxeBuyPosts } from "@/lib/types/pickaxe"
 
 const supabase = createBrowserClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,

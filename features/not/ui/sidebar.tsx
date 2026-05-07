@@ -6,7 +6,7 @@ import { cva, VariantProps } from 'class-variance-authority'
 import { PanelLeftIcon } from 'lucide-react'
 
 import { useIsMobile } from '@/shared/hooks/use-mobile'
-import { cn } from '@/lib/utils'
+import { cn } from '@/lib/utils/format'
 import { Button } from '@/features/not/ui/button'
 import { Input } from '@/features/not/ui/input'
 import { Separator } from '@/features/not/ui/separator'

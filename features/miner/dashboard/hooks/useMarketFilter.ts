@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { TickType, PickaxeSellPosts, PickaxeBuyPosts } from '@/types/pickaxe';
+import { TickType, PickaxeSellPosts, PickaxeBuyPosts } from '@/lib/types/pickaxe';
 
 export type MarketMode = 'sell' | 'buy';
 export type SortOption = 'price-low' | 'price-high' | 'newest';

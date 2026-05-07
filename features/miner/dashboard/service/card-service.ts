@@ -1,4 +1,4 @@
-import type { PickaxeBuyPosts, PickaxeSellPosts } from "@/types/pickaxe";
+import type { PickaxeBuyPosts, PickaxeSellPosts } from "@/lib/types/pickaxe";
 
 export const CardService = {
   /** 곡괭이 명칭 생성 */

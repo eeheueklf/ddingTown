@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { PickaxeBuyPosts, PickaxeSellPosts } from "@/types/pickaxe";
+import { PickaxeBuyPosts, PickaxeSellPosts } from "@/lib/types/pickaxe";
 import { getPickaxeBuyPosts, getPickaxeSellPosts } from "@/features/miner/dashboard/service/post-service";
 
 // 공통으로 사용하는 타입 정의 (두 타입 모두 가진 최소한의 속성)

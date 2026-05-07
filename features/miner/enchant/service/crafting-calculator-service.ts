@@ -1,9 +1,9 @@
-export interface EnchantBook {
-  id: number;
-  name?: string;
-  price: string | number;
-  rate: number; 
-  count: number;
+import { EnchantBook } from "@/lib/types/enchant";
+
+function getAttemptsByPercentile(rate: number, percentile: number): number {
+  if (rate >= percentile * 100) return 1;
+  const r = rate / 100;
+  return Math.max(1, Math.ceil(Math.log(1 - percentile) / Math.log(1 - r)));
 }
 
 export interface CraftingCalculation {
@@ -15,26 +15,11 @@ export interface CraftingCalculation {
   luckyTries: number;
   avgTries: number;
   unluckyTries: number;
-  difference: number;
-  verdict: 'cheaper' | 'expensive' | 'neutral';
-  effectiveMarketPrice: number;
-}
-
-
-function getAttemptsByPercentile(rate: number, percentile: number): number {
-  if (rate >= percentile * 100) return 1;
-  const r = rate / 100;
-  return Math.max(1, Math.ceil(Math.log(1 - percentile) / Math.log(1 - r)));
 }
 
 export function calculateCrafting(
   bookList: EnchantBook[],
-  marketPrice: string | number,
-  isRemittance: boolean
 ): CraftingCalculation {
-  const rawMarketPrice = typeof marketPrice === 'string' ? parseFloat(marketPrice) || 0 : marketPrice;
-  const effectiveMarketPrice = isRemittance ? rawMarketPrice * 1.05 : rawMarketPrice;
-
   let totalExpectedCost = 0;
   let totalAttempts = 0;
   let luckyCost = 0;
@@ -59,8 +44,6 @@ export function calculateCrafting(
     }
   });
 
-  const difference = effectiveMarketPrice - totalExpectedCost;
-  const verdict = difference > 0 ? 'cheaper' : difference < 0 ? 'expensive' : 'neutral';
 
   return {
     totalExpectedCost: Math.floor(totalExpectedCost),
@@ -71,9 +54,6 @@ export function calculateCrafting(
     luckyTries,
     avgTries: Math.ceil(totalAttempts),
     unluckyTries,
-    difference: Math.floor(difference),
-    verdict,
-    effectiveMarketPrice: Math.floor(effectiveMarketPrice),
   };
 }
 

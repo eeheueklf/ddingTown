@@ -11,7 +11,7 @@ import {
   TrendingUp,
   Wallet,
 } from "lucide-react"
-import { cn } from "@/lib/utils"
+import { cn } from "@/lib/utils/format"
 import { Badge } from "@/features/not/ui/badge"
 import { Button } from "@/features/not/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/features/not/ui/card"

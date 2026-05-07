@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { toast } from 'sonner'
 import { useUser } from '@/features/_layouts/hooks/useUser'
 import { BuyService } from '../service/buy-service'
-import type { TickType } from '@/types/pickaxe'
+import type { TickType } from '@/lib/types/pickaxe'
 import { checkDailyLimit } from '@/shared/service/daily-limit-service'
 
 export function useBuyForm(onSuccess: () => void) {

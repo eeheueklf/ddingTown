@@ -2,7 +2,7 @@
 
 import { cva, type VariantProps } from 'class-variance-authority'
 
-import { cn } from '@/lib/utils'
+import { cn } from '@/lib/utils/format'
 import { Button } from '@/features/not/ui/button'
 import { Input } from '@/features/not/ui/input'
 import { Textarea } from '@/features/not/ui/textarea'

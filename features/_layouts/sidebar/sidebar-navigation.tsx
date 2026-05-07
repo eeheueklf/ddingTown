@@ -7,8 +7,8 @@ import {
  ChevronLeft, ChevronRight, ChevronDown,
  Lock,  LayoutDashboard,
 } from "lucide-react"
-import { cn } from "@/lib/utils"
-import { jobCategories, secondaryMenus, type JobCategory } from "@/types/menu"
+import { cn } from "@/lib/utils/format"
+import { jobCategories, secondaryMenus, type JobCategory } from "@/config/menu"
 
 interface SidebarNavigationProps {
   activeView: string

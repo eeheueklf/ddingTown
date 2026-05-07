@@ -4,9 +4,8 @@ import { Sparkles, TrendingUp, ChevronDown, ChevronUp, PickaxeIcon } from 'lucid
 import { Label } from '@/features/not/ui/label';
 import { SliderInput } from './SliderInput';
 import { useMiningSimulator } from '../hooks/useMiningSimulator';
-import { ORE_TYPES, MINING_TOOL_DATA } from '../../../../lib/miner';
-import type { OreType } from '../../../../lib/miner';
 import { CoinAmount } from '@/shared/ui/coin-amount';
+import { MINING_TOOL_DATA, ORE_TYPES, OreType } from '@/lib/data/miner';
 
 export function MiningGuideClient() {
   const {

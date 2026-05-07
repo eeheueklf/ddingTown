@@ -4,8 +4,8 @@ import { Button } from "@/features/not/ui/button"
 import { Label } from "@/features/not/ui/label"
 import { Checkbox } from "@/features/not/ui/checkbox"
 import { Input } from "@/features/not/ui/input"
-import { formatKoreanUnit } from "@/lib/FormatKoreanUnit"
-import { TickType } from "@/types/pickaxe"
+import { TickType } from "@/lib/types/pickaxe"
+import { formatKoreanUnit } from "@/lib/utils/format"
 
 interface CategorySelectorProps {
   isTickItem: boolean

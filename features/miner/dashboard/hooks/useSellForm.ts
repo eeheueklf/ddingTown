@@ -3,7 +3,7 @@ import { toast } from 'sonner'
 import { useUser } from '@/features/_layouts/hooks/useUser'
 import { ListingService, } from '../service/sell-service'
 import { checkDailyLimit } from '@/shared/service/daily-limit-service'
-import { PickaxeEnchantment, PickaxeLamp } from '@/types/pickaxe'
+import { PickaxeEnchantment, PickaxeLamp } from '@/lib/types/pickaxe'
 
 type Metadata = { enchants: any[]; lamps: any[] }
 

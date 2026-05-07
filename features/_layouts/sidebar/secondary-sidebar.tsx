@@ -1,8 +1,8 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { ChevronLeft } from "lucide-react"
-import { cn } from "@/lib/utils"
-import {type JobCategory, jobCategories, secondaryMenus, type MenuItem } from "@/types/menu"
+import { ChevronLeft, LucideIcon } from "lucide-react"
+import { cn } from "@/lib/utils/format"
+import {type JobCategory, jobCategories, secondaryMenus } from "@/config/menu"
 
 interface SecondarySidebarProps {
   activeJob: JobCategory
@@ -57,6 +57,13 @@ export function SecondarySidebar({ activeJob, collapsed, onToggle }: SecondarySi
       <ToggleButton collapsed={collapsed} onClick={onToggle} />
     </div>
   )
+}
+
+interface MenuItem {
+  id: string;
+  label: string;
+  href: string;
+  icon: LucideIcon;
 }
 
 /** * 서브 컴포넌트: 메뉴 아이템

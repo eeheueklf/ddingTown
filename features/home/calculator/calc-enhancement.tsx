@@ -7,8 +7,8 @@ import { Input } from "@/features/not/ui/input"
 import { Label } from "@/features/not/ui/label"
 import { CostScenarios } from "@/features/miner/enchant/ui/cost-scenarios"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/features/not/ui/select"
-import { ENHANCE_DATA } from "@/lib/enhance-data"
-import { ENHANCE_STONES } from "@/lib/skillInfo"
+import { ENHANCE_DATA } from "@/lib/data/enhance"
+import { ENHANCE_STONES } from "@/lib/data/skillInfo"
 
 export function EnhancementCalculator() {
   const [currentLv, setCurrentLv] = useState(0)

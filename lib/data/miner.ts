@@ -1,3 +1,15 @@
+
+export const ORE_TYPES = {
+  corum: { name: '코룸', gemName: '그라밋', gemPrice: 7000, torches: 2 },
+  leaftone: { name: '리프톤', gemName: '에메리오', gemPrice: 7500, torches: 4 },
+  serent: { name: '세렌트', gemName: '샤인플레어', gemPrice: 8000, torches: 8 },
+} as const;
+
+export type OreType = keyof typeof ORE_TYPES;
+
+export const INGOT_PRICE = 6000;
+export const BASE_TORCH_PRICE = 146;
+
 export const MINING_TOOL_DATA = [
   { lv: 1, power: 20, speed: 1.5, drop: 2, artifact: 0, kobi: 0, exp: 3 },
   { lv: 2, power: 25, speed: 1.5, drop: 3, artifact: 1, kobi: 1, exp: 3 },
@@ -56,13 +68,3 @@ export const SKILL_DATA = {
   ],
 };
 
-export const ORE_TYPES = {
-  corum: { name: '코룸', gemName: '그라밋', gemPrice: 7000, torches: 2 },
-  leaftone: { name: '리프톤', gemName: '에메리오', gemPrice: 7500, torches: 4 },
-  serent: { name: '세렌트', gemName: '샤인플레어', gemPrice: 8000, torches: 8 },
-} as const;
-
-export type OreType = keyof typeof ORE_TYPES;
-
-export const INGOT_PRICE = 6000;
-export const BASE_TORCH_PRICE = 146;
