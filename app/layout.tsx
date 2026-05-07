@@ -45,7 +45,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     "@type": "WebSite",
     "name": "띵타운",
     "alternateName": ["DdingTown"], 
-    "url": "https://dding-town.vercel.app",
+    "url": "https://ddingtown.vercel.app",
   }; 
 
   return (
