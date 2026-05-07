@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 export default async function Notice(){
     return(
         <div className="space-y-6 max-w-4xl mx-auto w-full">   
-            <NoticeBoard />
+            <NoticeBoard limit={100}/>
         </div>
     )
 }

@@ -4,6 +4,7 @@ import { ProfileCard } from "@/features/auth/ui/profile-card"
 import { ProfileSetting } from "@/features/auth/ui/profile-setting"
 import { EventBanner } from '@/features/home/notice/event-banner';
 import { NoticeBoard } from '@/features/home/notice/notice-board';
+import { MiningGuideBanner } from '@/features/miner/guide/ui/MiningGuideBanner';
 
 export const metadata: Metadata = {
   title: '홈',
@@ -22,6 +23,7 @@ export default function Home() {
           href="/home/hof"
           endDate="2026-05-14"
         />
+        <MiningGuideBanner/>
         <NoticeBoard />
       </div>
 

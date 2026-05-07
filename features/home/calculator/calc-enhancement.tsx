@@ -8,14 +8,15 @@ import { Label } from "@/features/not/ui/label"
 import { CoinAmount } from "@/shared/ui/coin-amount"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/features/not/ui/select"
 import { ENHANCE_DATA } from "@/lib/enhance-data"
+import { ENHANCE_STONES } from "@/lib/skillInfo"
 
 export function EnhancementCalculator() {
   const [currentLv, setCurrentLv] = useState(0)
   const [targetLv, setTargetLv] = useState(15)
   const [stonePrices, setStonePrices] = useState({
-    low: "12000",
-    mid: "36000",
-    high: "70000"
+    low: String(ENHANCE_STONES.low),
+    mid: String(ENHANCE_STONES.mid),
+    high: String(ENHANCE_STONES.high)
   });
 
   const calculation = useMemo(() => {
