@@ -3,26 +3,44 @@ import { calculateCrafting } from "../service/crafting-calculator-service"
 import { useLocalStorage } from "./useLocalStorage"
 import { DEFAULT_BOOK_LIST, EnchantBook } from "@/lib/types/enchant"
 
-
 export function useCraftingCalculator() {
   const [bookList, setBookList] = useLocalStorage<EnchantBook[]>('enchant-book-list', DEFAULT_BOOK_LIST)
-  const [isRemittance] = useLocalStorage<boolean>('enchant-is-remittance', false)
+  const [isRemittance, setIsRemittance] = useLocalStorage<boolean>('enchant-is-remittance', false)
   const [currentEff, setCurrentEff] = useLocalStorage<number>('enchant-current-eff', 0)
   const [currentHaste, setCurrentHaste] = useLocalStorage<number>('enchant-current-haste', 0)
   const [activePresetTab, setActivePresetTab] = useLocalStorage<'stone' | 'deep'>('enchant-preset-tab', 'stone')
 
-  const addBook = () => {
-    setBookList(prev => [...prev, { id: Date.now(), name: "추가 인챈트", price: "", rate: 30, count: 1 }])
+  // --- 누락되었던 상태 변경 함수들 추가 ---
+  const addBook = (book: Omit<EnchantBook, 'id'>) => {
+    setBookList(prev => [...prev, { ...book, id: Date.now() + Math.random() }])
   }
 
   const removeBook = (id: number) => {
-    setBookList(prev => prev.length > 1 ? prev.filter(b => b.id !== id) : prev)
+    setBookList(prev => prev.filter(b => b.id !== id))
   }
-
-  const resetBooks = () => setBookList(DEFAULT_BOOK_LIST)
 
   const updateBook = (id: number, updates: Partial<EnchantBook>) => {
     setBookList(prev => prev.map(b => b.id === id ? { ...b, ...updates } : b))
+  }
+
+  const resetBooks = () => {
+    setBookList([])
+  }
+
+  // --- 카탈로그 연동 로직 ---
+  const handleSelectBookFromCatalog = (template: { name: string, defaultPrice: number, rate: number }) => {
+    const existingBook = bookList.find(b => b.name === template.name);
+    
+    if (existingBook) {
+      updateBook(existingBook.id, { count: (existingBook.count || 1) + 1 });
+    } else {
+      addBook({
+        name: template.name,
+        price: template.defaultPrice,
+        rate: template.rate,
+        count: 1
+      });
+    }
   }
 
   const applyPreset = (preset: string) => {
@@ -33,12 +51,12 @@ export function useCraftingCalculator() {
 
     const neededEff = targetEff - currentEff
     if (neededEff > 0) {
-      newBookList.push({ id: Date.now() + Math.random(), name: "상급 효율", price: "", rate: 50, count: neededEff })
+      newBookList.push({ id: Date.now() + Math.random(), name: "희귀 마법책", price: 8000, rate: 30, count: neededEff })
     }
 
     const neededHaste = targetHaste - currentHaste
     if (neededHaste > 0) {
-      newBookList.push({ id: Date.now() + Math.random(), name: "서두름", price: "", rate: 50, count: neededHaste })
+      newBookList.push({ id: Date.now() + Math.random(), name: "전설 마법책", price: 20000, rate: 50, count: neededHaste })
     }
 
     if (newBookList.length > 0) {
@@ -67,5 +85,6 @@ export function useCraftingCalculator() {
     setCurrentHaste,
     activePresetTab,
     setActivePresetTab,
+    handleSelectBookFromCatalog,
   }
 }

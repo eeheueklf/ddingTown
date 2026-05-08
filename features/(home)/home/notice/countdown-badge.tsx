@@ -26,14 +26,26 @@ function calcCountdown(endDate: string) {
 }
 
 export function CountdownBadge({ endDate }: CountdownBadgeProps) {
-  const [countdown, setCountdown] = useState(() => calcCountdown(endDate));
+  // 1. 초기값은 null로 설정하여 서버와 클라이언트의 첫 결과물을 일치시킵니다.
+  const [countdown, setCountdown] = useState<{ label: string; done: boolean } | null>(null);
 
   useEffect(() => {
+    // 2. 마운트되자마자 즉시 시간을 한 번 계산합니다.
+    setCountdown(calcCountdown(endDate));
+
     const timer = setInterval(() => {
       setCountdown(calcCountdown(endDate));
     }, 1000);
     return () => clearInterval(timer);
   }, [endDate]);
+
+  if (!countdown) {
+    return (
+      <div className="inline-flex items-center rounded-full bg-amber-400 px-2.5 py-0.5 text-xs font-bold text-amber-950 opacity-0">
+        00:00:00
+      </div>
+    );
+  }
 
   return (
     <div className="inline-flex items-center rounded-full bg-amber-400 px-2.5 py-0.5 text-xs font-bold text-amber-950 tabular-nums">

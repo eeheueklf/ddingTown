@@ -8,6 +8,7 @@ import { CostScenarios } from "./cost-scenarios"
 import { CraftingSummary } from "./crafting-summary"
 import { SliderInput } from "../../guide/ui/SliderInput"
 import { EnchantBook } from "@/lib/types/enchant"
+import { BookCatalog } from "./book-catalog"
 
 export function MiningEnchantClient() {
   const {
@@ -24,6 +25,7 @@ export function MiningEnchantClient() {
     setCurrentHaste,
     activePresetTab,
     setActivePresetTab,
+    handleSelectBookFromCatalog,
   } = useCraftingCalculator()
 
   const [isSettingsExpanded, setIsSettingsExpanded] = useState(true)
@@ -57,18 +59,43 @@ export function MiningEnchantClient() {
                 </Accordion>
 
                 <Accordion
-                  title="인챈트 정보 설정"
+                  title="인챈트 마법책 구성"
                   isExpanded={isBooksExpanded}
                   onToggle={() => setIsBooksExpanded(v => !v)}
-                  contentClassName="py-4 px-6 border-t border-border"
+                  contentClassName="py-4 px-6 border-t border-border space-y-6"
                 >
-                  <BookList
-                    bookList={bookList}
-                    onAdd={addBook}
-                    onReset={resetBooks}
-                    onUpdate={updateBook}
-                    onRemove={removeBook}
-                  />
+                  {/* 1. 빠른 추가 카탈로그 */}
+                  <BookCatalog onSelectBook={handleSelectBookFromCatalog} />
+
+                  {/* 2. 현재 담긴 마법책 리스트 */}
+                  <div className="pt-4 border-t border-slate-100">
+                    <div className="flex items-center justify-between mb-3">
+                      <span className="text-xs text-muted-foreground font-bold">선택된 마법책</span>
+                      <button
+                        onClick={resetBooks}
+                        className="text-[10px] text-slate-400 hover:text-slate-600 underline underline-offset-2"
+                      >
+                        전체 비우기
+                      </button>
+                    </div>
+                    
+                    <div className="space-y-3">
+                      {bookList.length === 0 ? (
+                        <div className="py-8 text-center rounded-xl border border-dashed border-slate-200 bg-slate-50 text-slate-400 text-xs">
+                          위에서 필요한 마법책을 클릭하여 담아주세요.
+                        </div>
+                      ) : (
+                        bookList.map((book) => (
+                          <BookInputRow
+                            key={book.id}
+                            book={book}
+                            onUpdate={updateBook}
+                            onRemove={removeBook}
+                          />
+                        ))
+                      )}
+                    </div>
+                  </div>
                 </Accordion>
               </div>
             </section>
@@ -108,7 +135,7 @@ function CraftingCalculatorHeader() {
         <div>
           <span className="text-[10px] font-semibold tracking-widest text-muted-foreground uppercase">Enchant Simulator</span>
           <h1 className="text-xl md:text-2xl font-black tracking-tight leading-tight text-foreground">
-            곡괭이 직작 계산기
+            곡괭이 인챈트 계산기
           </h1>
           <p className="text-muted-foreground text-xs mt-0.5">운에 따른 인챈트 비용을 확인하세요</p>
         </div>

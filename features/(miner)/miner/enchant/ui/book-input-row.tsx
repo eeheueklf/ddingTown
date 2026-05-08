@@ -48,10 +48,10 @@ export function BookInputRow({ book, onUpdate, onRemove }: BookInputRowProps) {
           <div className="relative">
             <Input
               type="number"
-              value={book.price}
-              onChange={(e) => onUpdate(book.id, { price: e.target.value })}
-              className="h-9 bg-slate-50/50 border-slate-200"
-              placeholder="0"
+              value={book.price || ""} // 값이 0이거나 없으면 빈 칸으로 두어 placeholder 표시
+              onChange={(e) => onUpdate(book.id, { price: Number(e.target.value) })}
+              className="h-9 bg-slate-50/50 border-slate-200 focus:bg-white"
+              placeholder={book.defaultPrice?.toString() || "0"} 
             />
             <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-slate-400">G</span>
           </div>

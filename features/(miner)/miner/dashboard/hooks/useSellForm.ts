@@ -3,7 +3,7 @@ import { toast } from 'sonner'
 import { useUser } from '@/features/_layouts/hooks/useUser'
 import { ListingService, } from '../service/sell-service'
 import { checkDailyLimit } from '@/shared/service/daily-limit-service'
-import { Enchantment, PickaxeLamp } from '@/lib/types/pickaxe'
+import { Enchantment, Lamp } from '@/lib/types/pickaxe'
 
 type Metadata = { enchants: any[]; lamps: any[] }
 
@@ -16,7 +16,7 @@ export function useSellForm(onSuccess: () => void) {
   const [canHaggle, setCanHaggle] = useState(false)
   const [sellerMessage, setSellerMessage] = useState('')
   const [enchantments, setEnchantments] = useState<Enchantment[]>([])
-  const [lamps, setLamps] = useState<PickaxeLamp[]>([])
+  const [lamps, setLamps] = useState<Lamp[]>([])
 
   useEffect(() => {
     ListingService.fetchMetadata().then(setMetadata)

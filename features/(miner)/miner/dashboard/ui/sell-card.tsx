@@ -61,8 +61,8 @@ export function PriceInfo({ displayPrice }: { displayPrice: number }) {
     <div className="flex items-center gap-1 font-a2z text-gold">
       <img className="w-3 h-3" src='/img/coin.png' alt="coin" />
       <span className="text-[12px]">{formatKoreanUnit(Number(displayPrice))}</span>
-      <span className="text-xs text-muted-foreground/80 px-1">
-        ({displayPrice.toLocaleString()})
+      <span className="text-xs text-muted-foreground/80 px-1 font-mono">
+       {displayPrice.toLocaleString()} G
       </span>
     </div>
   );
