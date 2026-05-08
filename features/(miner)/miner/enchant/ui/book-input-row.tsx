@@ -1,6 +1,7 @@
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
-import { EnchantBook, getEnchantBookImage } from "../service/crafting-calculator-service";
+import { EnchantBook } from "@/lib/types/enchant";
+import { getEnchantBookImage } from "../hooks/useCraftingCalculator";
 
 const RATE_OPTIONS = [10, 20, 30, 50]
 
@@ -15,7 +16,7 @@ export function BookInputRow({ book, onUpdate, onRemove }: BookInputRowProps) {
     <div className="p-4 rounded-xl bg-white border border-slate-200 shadow-sm space-y-3 relative">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <img src={getEnchantBookImage(book.name)} alt="" className="w-5 h-5 object-contain" />
+          <img src={getEnchantBookImage(book.tier)} alt="" className="w-5 h-5 object-contain" />
           <span className="text-sm font-bold text-slate-700">{book.name}</span>
         </div>
         
@@ -51,7 +52,6 @@ export function BookInputRow({ book, onUpdate, onRemove }: BookInputRowProps) {
               value={book.price || ""} // 값이 0이거나 없으면 빈 칸으로 두어 placeholder 표시
               onChange={(e) => onUpdate(book.id, { price: Number(e.target.value) })}
               className="h-9 bg-slate-50/50 border-slate-200 focus:bg-white"
-              placeholder={book.defaultPrice?.toString() || "0"} 
             />
             <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-slate-400">G</span>
           </div>

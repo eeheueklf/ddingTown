@@ -1,11 +1,20 @@
 import { Sparkles, Hammer, BookOpen } from "lucide-react"
 import { CraftingCalculation } from "../service/crafting-calculator-service"
 
+const ROMAN = ['없음', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX']
+
 interface CraftingSummaryProps {
   calculation: CraftingCalculation
+  currentEff: number
+  currentHaste: number
+  resultEff: number
+  resultHaste: number
 }
 
-export function CraftingSummary({ calculation }: CraftingSummaryProps) {
+export function CraftingSummary({ calculation, currentEff, currentHaste, resultEff, resultHaste }: CraftingSummaryProps) {
+  const effChanged = resultEff !== currentEff
+  const hasteChanged = resultHaste !== currentHaste
+  const hasChange = effChanged || hasteChanged
   return (
     <div className="space-y-4">
       {/* 1. 보라색 메인 비용 카드 */}
@@ -74,6 +83,33 @@ export function CraftingSummary({ calculation }: CraftingSummaryProps) {
           
         </div>
       </section>
+
+      {/* 2. 결과 인챈트 */}
+      {hasChange && (
+        <section className="px-6 py-4 border-t border-border">
+          <h4 className="text-xs font-semibold text-muted-foreground mb-3">결과 인챈트</h4>
+          <div className="flex gap-6">
+            {effChanged && (
+              <div className="flex items-center gap-2">
+                <img src="/img/enchant_icon/efficiency.png" className="h-4 w-4 object-contain" />
+                <span className="text-xs text-muted-foreground">효율</span>
+                <span className="text-sm font-bold font-mono text-muted-foreground">{ROMAN[currentEff]}</span>
+                <span className="text-xs text-muted-foreground">→</span>
+                <span className="text-sm font-bold font-mono text-foreground">{ROMAN[resultEff]}</span>
+              </div>
+            )}
+            {hasteChanged && (
+              <div className="flex items-center gap-2">
+                <img src="/img/enchant_icon/sweeping_edge.png" className="h-4 w-4 object-contain" />
+                <span className="text-xs text-muted-foreground">서두름</span>
+                <span className="text-sm font-bold font-mono text-muted-foreground">{ROMAN[currentHaste]}</span>
+                <span className="text-xs text-muted-foreground">→</span>
+                <span className="text-sm font-bold font-mono text-foreground">{ROMAN[resultHaste]}</span>
+              </div>
+            )}
+          </div>
+        </section>
+      )}
     </div>
   )
 }

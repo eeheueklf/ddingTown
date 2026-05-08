@@ -6,25 +6,22 @@ import { useCraftingCalculator } from "../hooks/useCraftingCalculator"
 import { BookInputRow } from "./book-input-row"
 import { CostScenarios } from "./cost-scenarios"
 import { CraftingSummary } from "./crafting-summary"
-import { SliderInput } from "../../guide/ui/SliderInput"
 import { EnchantBook } from "@/lib/types/enchant"
 import { BookCatalog } from "./book-catalog"
 
 export function MiningEnchantClient() {
   const {
     bookList,
-    addBook,
     removeBook,
     resetBooks,
     updateBook,
-    applyPreset,
     calculation,
     currentEff,
     setCurrentEff,
     currentHaste,
     setCurrentHaste,
-    activePresetTab,
-    setActivePresetTab,
+    resultEff,
+    resultHaste,
     handleSelectBookFromCatalog,
   } = useCraftingCalculator()
 
@@ -52,9 +49,6 @@ export function MiningEnchantClient() {
                     setCurrentEff={setCurrentEff}
                     currentHaste={currentHaste}
                     setCurrentHaste={setCurrentHaste}
-                    activePresetTab={activePresetTab}
-                    setActivePresetTab={setActivePresetTab}
-                    applyPreset={applyPreset}
                   />
                 </Accordion>
 
@@ -68,20 +62,20 @@ export function MiningEnchantClient() {
                   <BookCatalog onSelectBook={handleSelectBookFromCatalog} />
 
                   {/* 2. 현재 담긴 마법책 리스트 */}
-                  <div className="pt-4 border-t border-slate-100">
+                  <div className="pt-4 border-t border-border">
                     <div className="flex items-center justify-between mb-3">
                       <span className="text-xs text-muted-foreground font-bold">선택된 마법책</span>
                       <button
                         onClick={resetBooks}
-                        className="text-[10px] text-slate-400 hover:text-slate-600 underline underline-offset-2"
+                        className="text-[10px] text-muted-foreground hover:text-foreground underline underline-offset-2"
                       >
                         전체 비우기
                       </button>
                     </div>
-                    
+
                     <div className="space-y-3">
                       {bookList.length === 0 ? (
-                        <div className="py-8 text-center rounded-xl border border-dashed border-slate-200 bg-slate-50 text-slate-400 text-xs">
+                        <div className="py-8 text-center rounded-xl border border-dashed border-border bg-muted/30 text-muted-foreground text-xs">
                           위에서 필요한 마법책을 클릭하여 담아주세요.
                         </div>
                       ) : (
@@ -103,7 +97,13 @@ export function MiningEnchantClient() {
 
           <div className="xl:col-span-7 space-y-6">
             <div className="bg-card rounded-2xl border border-border shadow-sm overflow-hidden mt-4">
-              <CraftingSummary calculation={calculation} />
+              <CraftingSummary
+                calculation={calculation}
+                currentEff={currentEff}
+                currentHaste={currentHaste}
+                resultEff={resultEff}
+                resultHaste={resultHaste}
+              />
             </div>
             <div className="bg-card p-6 rounded-2xl border border-border shadow-sm">
               <CostScenarios calculation={calculation} />
@@ -177,96 +177,60 @@ interface EnchantSettingsProps {
   setCurrentEff: (v: number) => void
   currentHaste: number
   setCurrentHaste: (v: number) => void
-  activePresetTab: 'stone' | 'deep'
-  setActivePresetTab: (v: 'stone' | 'deep') => void
-  applyPreset: (preset: string) => void
 }
 
-function EnchantSettings({ currentEff, setCurrentEff, currentHaste, setCurrentHaste, activePresetTab, setActivePresetTab, applyPreset }: EnchantSettingsProps) {
+const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX']
+
+function EnchantStepper({ label, icon, value, onChange, max }: {
+  label: string; icon: ReactNode; value: number; onChange: (v: number) => void; max: number
+}) {
   return (
-    <>
-      <div>
-        <label className="block text-sm font-bold mb-2">현재 인챈트 상태</label>
-        <div className="space-y-4 p-4 rounded-xl bg-muted/30 border border-border">
-          <SliderInput
-            label="효율"
-            value={currentEff}
-            setter={setCurrentEff}
-            max={9}
-            roman={true}
-            icon={<img src="/img/enchant_icon/efficiency.png" className="h-4 w-4 object-contain" />}
-          />
-          <SliderInput
-            label="서두름"
-            value={currentHaste}
-            setter={setCurrentHaste}
-            max={5}
-            roman={true}
-            icon={<img src="/img/enchant_icon/sweeping_edge.png" className="h-4 w-4 object-contain" />}
-          />
-        </div>
+    <div className="flex items-center justify-between bg-muted/30 border border-border rounded-xl px-4 py-3">
+      <div className="flex items-center gap-2 text-sm">
+        {icon}
+        <span className="font-medium text-foreground">{label}</span>
       </div>
-
-      <div className="pt-4 border-t border-border/50">
-        <span className="block text-sm font-bold mb-4">목표 인챈트 빠른 설정</span>
-        <div className="grid grid-cols-2 gap-2 mb-3">
-          <button
-            onClick={() => setActivePresetTab('stone')}
-            className={`py-2 px-2 rounded-lg text-sm font-medium transition-all border ${
-              activePresetTab === 'stone'
-                ? 'bg-foreground text-background border-foreground shadow-md'
-                : 'bg-card text-muted-foreground border-border hover:bg-muted'
-            }`}
-          >
-            돌 1틱
-          </button>
-          <button
-            onClick={() => setActivePresetTab('deep')}
-            className={`py-2 px-2 rounded-lg text-sm font-medium transition-all border ${
-              activePresetTab === 'deep'
-                ? 'bg-indigo-600 text-white border-indigo-600 shadow-md'
-                : 'bg-card text-muted-foreground border-border hover:bg-indigo-50 dark:bg-indigo-950/20 dark:border-indigo-900/50'
-            }`}
-          >
-            심층암 1틱
-          </button>
-        </div>
-
-        <div className="flex gap-2 animate-in fade-in slide-in-from-top-1 duration-200">
-          {activePresetTab === 'stone' ? (
-            <>
-              <button
-                onClick={() => applyPreset('eff6')}
-                className="flex-1 py-1.5 text-xs font-medium text-foreground bg-card border border-border rounded-lg hover:border-slate-400 hover:bg-slate-50 dark:hover:bg-slate-900 transition-all"
-              >
-                효율 6
-              </button>
-              <button
-                onClick={() => applyPreset('haste2')}
-                className="flex-1 py-1.5 text-xs font-medium text-foreground bg-card border border-border rounded-lg hover:border-slate-400 hover:bg-slate-50 dark:hover:bg-slate-900 transition-all"
-              >
-                서두름 2
-              </button>
-            </>
-          ) : (
-            <>
-              <button
-                onClick={() => applyPreset('haste3')}
-                className="flex-1 py-1.5 text-xs font-medium text-indigo-600 dark:text-indigo-400 bg-card border border-indigo-100 dark:border-indigo-900/30 rounded-lg hover:border-indigo-400 transition-all"
-              >
-                효율7 · 서두름3
-              </button>
-              <button
-                onClick={() => applyPreset('eff9')}
-                className="flex-1 py-1.5 text-xs font-medium text-indigo-600 dark:text-indigo-400 bg-card border border-indigo-100 dark:border-indigo-900/30 rounded-lg hover:border-indigo-400 transition-all"
-              >
-                효율 9
-              </button>
-            </>
-          )}
-        </div>
+      <div className="flex items-center gap-2">
+        <button
+          onClick={() => onChange(Math.max(0, value - 1))}
+          disabled={value === 0}
+          className="h-7 w-7 rounded-lg border border-border bg-card hover:bg-muted disabled:opacity-25 transition-colors flex items-center justify-center font-bold text-base leading-none"
+        >
+          −
+        </button>
+        <span className="w-12 text-center text-sm font-bold font-mono text-foreground">
+          {value === 0 ? '없음' : ROMAN[value]}
+        </span>
+        <button
+          onClick={() => onChange(Math.min(max, value + 1))}
+          disabled={value === max}
+          className="h-7 w-7 rounded-lg border border-border bg-card hover:bg-muted disabled:opacity-25 transition-colors flex items-center justify-center font-bold text-base leading-none"
+        >
+          +
+        </button>
       </div>
-    </>
+    </div>
+  )
+}
+
+function EnchantSettings({ currentEff, setCurrentEff, currentHaste, setCurrentHaste }: EnchantSettingsProps) {
+  return (
+    <div className="space-y-2">
+      <EnchantStepper
+        label="효율"
+        icon={<img src="/img/enchant_icon/efficiency.png" className="h-4 w-4 object-contain" />}
+        value={currentEff}
+        onChange={setCurrentEff}
+        max={9}
+      />
+      <EnchantStepper
+        label="서두름"
+        icon={<img src="/img/enchant_icon/sweeping_edge.png" className="h-4 w-4 object-contain" />}
+        value={currentHaste}
+        onChange={setCurrentHaste}
+        max={5}
+      />
+    </div>
   )
 }
 

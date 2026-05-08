@@ -56,8 +56,3 @@ export function calculateCrafting(
     unluckyTries,
   };
 }
-
-export function getEnchantBookImage(name: string | undefined): string {
-  if (name?.includes("상급")) return "/img/enchant_book/rare_general_enchant_book.png";
-  return "/img/enchant_book/mythic_special_enchant_book.png";
-}
