@@ -20,6 +20,9 @@
     font-display: swap;
 }
 
+.pixel-art {
+  image-rendering: pixelated;
+}
 :root {
   --background: #ffffff;
   --foreground: oklch(0.15 0.01 260);

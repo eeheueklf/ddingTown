@@ -48,7 +48,7 @@ export function MiningEnchantClient() {
                   {/* 2. 현재 담긴 마법책 리스트 */}
                   <div className="pt-4 border-t border-border">
                     <div className="flex items-center justify-between mb-3">
-                      <span className="text-xs text-muted-foreground font-bold">선택된 마법책</span>
+                      <span className="text-xs text-muted-foreground font-bold">목표 인챈트</span>
                       <button
                         onClick={resetBooks}
                         className="text-[10px] text-muted-foreground hover:text-foreground underline underline-offset-2"
@@ -92,12 +92,10 @@ export function MiningEnchantClient() {
           </div>
 
           <div className="xl:col-span-7 space-y-6">
-            <div className="bg-card rounded-2xl border border-border shadow-sm overflow-hidden mt-4">
-              <CraftingSummary
-                calculation={calculation}
-                resultEnchants={resultEnchants}
-              />
-            </div>
+            <CraftingSummary
+              calculation={calculation}
+              resultEnchants={resultEnchants}
+            />
             <div className="bg-card p-6 rounded-2xl border border-border shadow-sm">
               <CostScenarios calculation={calculation} />
             </div>
@@ -123,7 +121,7 @@ function CraftingCalculatorHeader() {
         <div className="flex -space-x-2">
           <img src="/img/enchant_book/rare_general_enchant_book.png" className="h-9 w-9 object-contain" />
           <img src="/img/enchant_book/legendary_general_enchant_book.png" className="h-9 w-9 object-contain" />
-          <img src="/img/enchant_book/mythic_general_enchant_book.png" className="h-9 w-9 object-contain" />
+          <img src="/img/enchant_book/mythic_special_enchant_book.png" className="h-9 w-9 object-contain" />
         </div>
         <div>
           <span className="text-[10px] font-semibold tracking-widest text-muted-foreground uppercase">Enchant Simulator</span>

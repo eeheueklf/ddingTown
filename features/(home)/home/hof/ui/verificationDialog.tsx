@@ -11,6 +11,7 @@ import {
 } from "@/shared/ui/select";
 import { AlertCircle, Camera, Info, Upload } from "lucide-react";
 import { useVerificationForm } from '../hooks/useVerificationForm';
+import Image from "next/image";
 
 export default function VerificationDialog() {
   const {
@@ -94,18 +95,19 @@ export default function VerificationDialog() {
               className={`relative aspect-auto min-h-[200px] max-h-[320px] rounded-xl border-2 border-dashed transition-all cursor-pointer flex flex-col items-center justify-center overflow-hidden
                 ${previewUrl ? 'border-emerald-500/50 bg-zinc-50' : 'border-zinc-200 hover:border-zinc-300 bg-secondary/30'}`}
             >
-              {previewUrl ? (
+              {previewUrl && (
                 <>
-                  <img src={previewUrl} alt="Preview" className="w-full h-full object-cover" />
+                  <Image 
+                    src={previewUrl} 
+                    alt="Preview" 
+                    fill
+                    className="object-cover"
+                    unoptimized
+                  />                  
                   <div className="absolute inset-0 bg-black/40 opacity-0 hover:opacity-100 transition-opacity flex items-center justify-center">
-                    <p className="text-white text-sm font-medium">이미지 교체</p>
+                  <p className="text-white text-sm font-medium">이미지 교체</p>
                   </div>
                 </>
-              ) : (
-                <div className="flex flex-col items-center gap-2 text-muted-foreground">
-                  <Upload className="h-8 w-8 opacity-50" />
-                  <p className="text-xs">클릭하여 스크린샷 업로드</p>
-                </div>
               )}
             </div>
             <input
