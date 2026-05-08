@@ -6,6 +6,7 @@ import { Send, X, Calendar, MessageSquare, BadgeCheck, Camera, Pickaxe, Wheat, F
 import { MinecraftProfile } from '@/shared/components/minecraft-preview';
 import VerificationDialog from './verificationDialog';
 import { useRankBoard } from '../hooks/useRankBoard';
+import Image from 'next/image';
 
 const ITEM_TYPE_ICON: Record<string, React.ReactNode> = {
   pickaxe: <Pickaxe className="w-3.5 h-3.5" />,
@@ -171,8 +172,10 @@ export default function RankBoard() {
                 <div className="space-y-4">
                   <div className="aspect-auto min-h-[200px] w-full rounded-xl bg-secondary border border-border/50 overflow-hidden flex items-start justify-center">
                     {selectedUser.imageUrl ? (
-                      <img
+                      <Image
                         src={selectedUser.imageUrl}
+                        width={300}
+                        height={200}
                         className="w-full h-auto block cursor-zoom-in hover:opacity-95 transition-opacity"
                         alt="인증샷"
                         onClick={() => setIsZoomed(true)}

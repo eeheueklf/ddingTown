@@ -4,6 +4,7 @@ import { cn, TimeService } from "@/lib/utils/format"
 import { Clock, MessageCircle } from "lucide-react"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/shared/ui/tooltip"
 import { useUserProfile } from "@/lib/utils/userUtils";
+import Image from "next/image";
 
 interface BaseCardProps {
   image: string;
@@ -59,7 +60,7 @@ export function BaseCard({
 function CardThumbnail({ image, name, isCompleted }: { image: string, name: string, isCompleted?: boolean }) {
   return (
     <div className="relative size-20 shrink-0 bg-background/50 rounded-lg border border-border/50 flex items-center justify-center overflow-hidden">
-      <img src={image} alt={name} className="size-14 object-contain [image-rendering:pixelated]" />
+      <Image src={image} alt={name} width={56} height={56} className="object-contain" />
       {isCompleted && (
         <div className="absolute inset-0 bg-background/80 flex items-center justify-center">
           <span className="text-xs font-bold text-destructive rotate-[-15deg] border-2 border-destructive px-1">완료</span>
@@ -78,7 +79,14 @@ function CardUserInfo({ user, avatarUrl }: { user: any, avatarUrl: string }) {
           <p className="text-[11px] font-medium text-muted-foreground">{user.discord_id}</p>
         </div>
         <div className="size-8 rounded-full bg-muted border border-border/50 overflow-hidden">
-          <img src={avatarUrl} alt={`${user.name}'s avatar`} />
+          <Image
+            src={avatarUrl}
+            alt={`${user.name}'s avatar`}
+            width={32}
+            height={32}
+            unoptimized
+            className="object-cover"
+          />
         </div>
       </div>
       {user.message && <UserMessageTooltip message={user.message} />}

@@ -6,6 +6,7 @@ import { SliderInput } from './SliderInput';
 import { useMiningSimulator } from '../hooks/useMiningSimulator';
 import { CoinAmount } from '@/shared/components/coin-amount';
 import { MINING_TOOL_DATA, ORE_TYPES, OreType } from '@/lib/data/miner';
+import Image from 'next/image';
 
 export function MiningGuideClient() {
   const {
@@ -47,14 +48,12 @@ export function MiningGuideClient() {
 
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-8">
 
-          {/* 좌측: 입력 패널 */}
           <div className="xl:col-span-5 space-y-4">
 
             <section className="bg-card p-6 rounded-2xl shadow-sm border border-border">
               <h2 className="text-lg font-bold text-foreground mb-5">개인 설정</h2>
 
               <div className="space-y-4">
-                {/* 아코디언 1: 광석/횃불/지갑 */}
 
                 <div className="border border-border rounded-xl overflow-hidden transition-all duration-300">
                   <button
@@ -84,7 +83,14 @@ export function MiningGuideClient() {
                                   : `bg-card text-muted-foreground border-border ${ORE_COLORS[oreKey].unselected}`
                                 }`}
                             >
-                              <img src={ORE_COLORS[oreKey].img} alt={ORE_TYPES[oreKey].name} className="h-6 w-6 mb-1 object-contain" />
+                              <Image 
+                                src={ORE_COLORS[oreKey].img} 
+                                alt={ORE_TYPES[oreKey].name} 
+                                width={24} 
+                                height={24} 
+                                unoptimized 
+                                className="mb-1 object-contain" 
+                              />
                               {ORE_TYPES[oreKey].name}
                               <div className="text-[10px] mt-0.5 font-normal" style={{ color: targetOre === oreKey ? 'white' : 'var(--muted-foreground)' }}>
                                 횃불 {ORE_TYPES[oreKey].torches}개 필요
@@ -164,7 +170,6 @@ export function MiningGuideClient() {
                   )}
                 </div>
 
-                {/* 아코디언 2: 스킬 및 장비 세팅 */}
                 <div className="border border-border rounded-xl overflow-hidden transition-all duration-300">
                    <button
                     className="w-full bg-muted/50 p-4 flex justify-between items-center hover:bg-muted transition-colors"
@@ -183,10 +188,34 @@ export function MiningGuideClient() {
                     <div className="py-4 px-6 space-y-5">
                       <label className="text-xs text-muted-foreground">현재 전문가 레벨</label>
                       <div className="mt-3 space-y-4 p-3 rounded-lg bg-muted border border-border">
-                        <SliderInput label="반짝임의 시작" value={sparkle} setter={(v) => updateConfig('sparkle', v)} max={3} icon={<img src={SKILL_IMGS['반짝임의 시작']} className="h-4 w-4 object-contain" />} />
-                        <SliderInput label="반짝반짝 눈이부셔" value={dazzle} setter={(v) => updateConfig('dazzle', v)} max={6} icon={<img src={SKILL_IMGS['반짝반짝 눈이부셔']} className="h-4 w-4 object-contain" />} />
-                        <SliderInput label="럭키히트" value={lucky} setter={(v) => updateConfig('lucky', v)} max={10} icon={<img src={SKILL_IMGS['럭키히트']} className="h-4 w-4 object-contain" />} />
-                        <SliderInput label="불붙은 곡괭이" value={fiery} setter={(v) => updateConfig('fiery', v)} max={10} icon={<img src={SKILL_IMGS['불붙은 곡괭이']} className="h-4 w-4 object-contain" />} />
+                        <SliderInput 
+                          label="반짝임의 시작" 
+                          value={sparkle} 
+                          setter={(v) => updateConfig('sparkle', v)} 
+                          max={3} 
+                          icon={<Image src={SKILL_IMGS['반짝임의 시작']} alt="sparkle" width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />} 
+                        />
+                        <SliderInput 
+                          label="반짝반짝 눈이부셔" 
+                          value={dazzle} 
+                          setter={(v) => updateConfig('dazzle', v)} 
+                          max={6} 
+                          icon={<Image src={SKILL_IMGS['반짝반짝 눈이부셔']} alt="dazzle" width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />} 
+                        />
+                        <SliderInput 
+                          label="럭키히트" 
+                          value={lucky} 
+                          setter={(v) => updateConfig('lucky', v)} 
+                          max={10} 
+                          icon={<Image src={SKILL_IMGS['럭키히트']} alt="lucky" width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />} 
+                        />
+                        <SliderInput 
+                          label="불붙은 곡괭이" 
+                          value={fiery} 
+                          setter={(v) => updateConfig('fiery', v)} 
+                          max={10} 
+                          icon={<Image src={SKILL_IMGS['불붙은 곡괭이']} alt="fiery" width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />} 
+                        />
                       </div>
 
                       <div className="space-y-4 pt-1">
@@ -240,7 +269,6 @@ export function MiningGuideClient() {
               </div>
             </section>
 
-            {/* 누적 투자 정보 */}
             {isSimulated && (
               <section className="bg-card p-5 rounded-2xl border border-border animate-fade-in">
                 <h4 className="text-xs font-semibold text-muted-foreground mb-3">현재 내실 투자 비용</h4>
@@ -258,19 +286,24 @@ export function MiningGuideClient() {
             )}
           </div>
 
-          {/* 우측: 시뮬레이션 결과 */}
           <div className="xl:col-span-7">
             {isSimulated ? (
               <div className="space-y-4 animate-fade-in">
 
-                {/* 메인 수익 결과 — 선택 광석 색상으로 차별화 */}
                 <section className="relative overflow-hidden p-6 rounded-2xl shadow-sm border text-white" style={{ backgroundColor: ORE_COLORS[targetOre].hex, borderColor: ORE_COLORS[targetOre].hex }}>
                   <div className="absolute inset-0 bg-black/40" />
                   <div className="relative">
                     <div className="flex justify-between items-center mb-1">
                       <h3 className="text-white/70 text-sm font-medium">하루 예상 총수익</h3>
                       <div className="flex items-center gap-1.5">
-                        <img src={ORE_COLORS[targetOre].img} className="h-5 w-5 object-contain opacity-80" />
+                        <Image 
+                          src={ORE_COLORS[targetOre].img} 
+                          alt="ore icon" 
+                          width={20} 
+                          height={20} 
+                          unoptimized 
+                          className="object-contain opacity-80 [image-rendering:pixelated]" 
+                        />
                         <span className="text-white/60 text-xs">{ORE_TYPES[targetOre].name} 기준</span>
                       </div>
                     </div>
@@ -300,7 +333,6 @@ export function MiningGuideClient() {
                   </div>
                 </section>
 
-                {/* 아이템 물량 */}
                 <section className="bg-card p-6 rounded-2xl border border-border shadow-sm">
                   <div className="flex items-center justify-between mb-4">
                     <h3 className="text-base font-semibold text-foreground">예상 획득 아이템</h3>
@@ -310,9 +342,15 @@ export function MiningGuideClient() {
                   </div>
 
                   <div className="grid grid-cols-2 gap-3">
-                    {/* 광석 */}
                     <div className="bg-muted p-3 rounded-xl border border-border flex items-center justify-between">
-                      <img src={ORE_COLORS[targetOre].oreImg} alt={simulationResult.currentOre.name} className="h-7 w-7 object-contain" />
+                      <Image 
+                        src={ORE_COLORS[targetOre].oreImg} 
+                        alt={simulationResult.currentOre.name} 
+                        width={28} 
+                        height={28} 
+                        unoptimized 
+                        className="object-contain [image-rendering:pixelated]" 
+                      />
                       <div className="text-right">
                         <div className="text-[10px] text-muted-foreground">{simulationResult.currentOre.name} 광석</div>
                         <div className="font-bold text-foreground font-mono text-sm leading-tight">
@@ -326,9 +364,15 @@ export function MiningGuideClient() {
                       </div>
                     </div>
 
-                    {/* 주괴 — 선택 광석 색상 */}
                     <div className="p-3 rounded-xl border flex items-center justify-between" style={{ backgroundColor: `${ORE_COLORS[targetOre].hex}18`, borderColor: `${ORE_COLORS[targetOre].hex}40` }}>
-                      <img src={ORE_COLORS[targetOre].img} alt={simulationResult.currentOre.name} className="h-7 w-7 object-contain" />
+                      <Image 
+                        src={ORE_COLORS[targetOre].img} 
+                        alt={simulationResult.currentOre.name} 
+                        width={28} 
+                        height={28} 
+                        unoptimized 
+                        className="object-contain [image-rendering:pixelated]" 
+                      />
                       <div className="text-right">
                         <div className="text-[10px] font-normal" style={{ color: ORE_COLORS[targetOre].hex }}>{simulationResult.currentOre.name} 주괴</div>
                         <div className="font-bold font-mono text-sm leading-tight" style={{ color: ORE_COLORS[targetOre].hex }}>
@@ -342,9 +386,15 @@ export function MiningGuideClient() {
                       </div>
                     </div>
 
-                    {/* 보석 */}
                     <div className="bg-muted p-3 rounded-xl border border-border flex items-center justify-between">
-                      <img src={ORE_COLORS[targetOre].gemImg} alt={simulationResult.currentOre.gemName} className="h-7 w-7 object-contain" />
+                      <Image 
+                        src={ORE_COLORS[targetOre].gemImg} 
+                        alt={simulationResult.currentOre.gemName} 
+                        width={28} 
+                        height={28} 
+                        unoptimized 
+                        className="object-contain [image-rendering:pixelated]" 
+                      />
                       <div className="text-right">
                         <div className="text-[10px] text-muted-foreground">{simulationResult.currentOre.gemName}</div>
                         <div className="font-bold text-foreground font-mono text-sm leading-tight">
@@ -353,9 +403,15 @@ export function MiningGuideClient() {
                       </div>
                     </div>
 
-                    {/* 횃불 */}
                     <div className="bg-muted p-3 rounded-xl border border-border flex items-center justify-between">
-                      <img src='/img/miner/reinforced_torch.png' className="h-7 w-7 object-contain" />
+                      <Image 
+                        src='/img/miner/reinforced_torch.png' 
+                        alt="torch" 
+                        width={28} 
+                        height={28} 
+                        unoptimized 
+                        className="object-contain [image-rendering:pixelated]" 
+                      />
                       <div className="text-right">
                         <div className="text-[10px] text-muted-foreground">필요 횃불</div>
                         <div className={`${isTorchSelfMade ? 'text-muted-foreground line-through' : 'text-destructive'} font-bold font-mono text-sm leading-tight`}>
@@ -366,7 +422,6 @@ export function MiningGuideClient() {
                   </div>
                 </section>
 
-                {/* ROI 랭킹 테이블 */}
                 <section className="bg-card p-6 rounded-2xl border border-border shadow-sm">
                   <div className="flex justify-between items-end mb-4">
                     <h3 className="text-base font-semibold text-foreground">추천 전문가</h3>
@@ -385,7 +440,14 @@ export function MiningGuideClient() {
                                 {index + 1}
                               </span>
                               {getSkillImg(item.name) && (
-                                <img src={getSkillImg(item.name)!} className="h-5 w-5 object-contain" />
+                                <Image 
+                                  src={getSkillImg(item.name)!} 
+                                  alt={item.name} 
+                                  width={20} 
+                                  height={20} 
+                                  unoptimized 
+                                  className="object-contain [image-rendering:pixelated]" 
+                                />
                               )}
                               <span className="font-medium text-sm text-foreground">{item.name}</span>
                             </div>
@@ -443,9 +505,30 @@ export function MiningGuideHeader() {
     <header className="bg-card border border-border rounded-2xl shadow-sm px-6 py-5 flex items-center justify-between gap-4">
       <div className="flex items-center gap-4">
         <div className="flex -space-x-2">
-          <img src="/img/miner/corum_ingot.png" className="h-9 w-9 object-contain" />
-          <img src="/img/miner/leaftone_ingot.png" className="h-9 w-9 object-contain" />
-          <img src="/img/miner/serent_ingot.png" className="h-9 w-9 object-contain" />
+          <Image
+            src="/img/miner/corum_ingot.png"
+            alt="corum"
+            width={36}
+            height={36}
+            unoptimized
+            className="object-contain [image-rendering:pixelated]"
+          />
+          <Image
+            src="/img/miner/leaftone_ingot.png"
+            alt="leaftone"
+            width={36}
+            height={36}
+            unoptimized
+            className="object-contain [image-rendering:pixelated]"
+          />
+          <Image
+            src="/img/miner/serent_ingot.png"
+            alt="serent"
+            width={36}
+            height={36}
+            unoptimized
+            className="object-contain [image-rendering:pixelated]"
+          />
         </div>
         <div>
           <span className="text-[10px] font-semibold tracking-widest text-muted-foreground uppercase">Mining Guide</span>

@@ -2,6 +2,7 @@ import { type ReactNode } from "react"
 import { type EnchantValues } from "../hooks/useCraftingCalculator"
 import { Minus, Plus } from "lucide-react"
 import { ENCHANT_CONFIG } from "@/lib/data/enchant"
+import Image from "next/image";
 
 interface EnchantSettingsProps {
   enchants: EnchantValues
@@ -72,7 +73,16 @@ export function EnchantSettings({ enchants, setEnchant }: EnchantSettingsProps) 
         <EnchantStepper
           key={key}
           label={label}
-          icon={<img src={icon} className="h-4 w-4 object-contain" />}
+          icon={
+            <Image
+              src={icon}
+              alt={label}
+              width={16}
+              height={16}
+              unoptimized
+              className="object-contain [image-rendering:pixelated]"
+            />
+          }
           value={enchants[key]}
           onChange={(v) => setEnchant(key, v)}
           max={max}

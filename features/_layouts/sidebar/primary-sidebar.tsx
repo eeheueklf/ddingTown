@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils/format"
 import { usePathname } from "next/navigation"
 import { useEffect } from "react"
 import { type JobCategory, jobCategories } from "@/lib/config/menu" 
+import Image from "next/image";
 
 interface PrimarySidebarProps {
   activeJob: JobCategory | 'home' 
@@ -27,7 +28,7 @@ export function PrimarySidebar({ activeJob, onJobChange }: PrimarySidebarProps) 
   return (
     <aside className="w-[72px] h-screen border-r border-border/50 bg-sidebar-primary flex flex-col items-center py-6 gap-8 shrink-0 z-50">
       {/* 로고 영역 */}
-      <img src='/img/icon.png' className="h-9 w-9 mb-2 transition-transform hover:scale-105" alt="logo" />
+      <Image src='/img/icon.png' alt="logo" width={36} height={36} className="mb-2 transition-transform hover:scale-105 " />
       
       {/* 메뉴 리스트 - jobCategories를 직접 사용합니다. */}
       <nav className="flex flex-col gap-6 w-full items-center">

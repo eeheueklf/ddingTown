@@ -8,6 +8,7 @@ import { usePickaxeSellPostDetail, usePickaxeBuyPostDetail } from "../hooks/useP
 import { PickaxeOwnerBar } from "./pickaxe-owner.bar"
 import { PriceDisplay, UserInfo, DetailSkeleton, NotFound } from "@/shared/components/post-detail"
 import { CardService } from "@/features/(miner)/miner/dashboard/service/card-service"
+import Image from "next/image";
 
 export function PickaxePostDetailPage({ type, id }: { type: 'pickaxe-sell' | 'pickaxe-buy'; id: string }) {
   return type === 'pickaxe-sell' ? <PickaxeSellDetail id={id} /> : <PickaxeBuyDetail id={id} />
@@ -54,7 +55,7 @@ function PickaxeSellDetail({ id }: { id: string }) {
 
       <div className="rounded-xl border bg-card p-5 space-y-4">
         <div className="flex items-center gap-4">
-          <img src={icon} alt={itemName} className="w-16 h-16 object-contain" />
+          <Image src={icon} alt={itemName} width={64} height={64} className="w-16 h-16 object-contain" />
           <h1 className="text-lg font-bold">{itemName}</h1>
         </div>
 
@@ -113,7 +114,14 @@ function PickaxeBuyDetail({ id }: { id: string }) {
 
       <div className="rounded-xl border bg-card p-5 space-y-4">
         <div className="flex items-center gap-4">
-          <img src="/img/Enchanted_Diamond_Pickaxe.gif" alt="곡괭이" className="w-16 h-16 object-contain" />
+          <Image
+            src="/img/Enchanted_Diamond_Pickaxe.gif"
+            alt="곡괭이"
+            width={64}
+            height={64}
+            unoptimized
+            className="object-contain [image-rendering:pixelated]"
+          />
           <h1 className="text-lg font-bold">{itemName} 삽니다</h1>
         </div>
 

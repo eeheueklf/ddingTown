@@ -4,12 +4,20 @@ import { Skeleton } from "@/shared/ui/skeleton"
 import { MinecraftPreview } from "@/shared/components/minecraft-preview"
 import { AlertCircle } from "lucide-react"
 import { formatKoreanUnit } from "@/lib/utils/format"
+import Image from "next/image";
 
 // 가격 및 흥정 가능 뱃지 공통 컴포넌트
 export function PriceDisplay({ price, canHaggle }: { price: number; canHaggle?: boolean }) {
   return (
     <div className="flex items-center gap-2 border-t pt-4">
-      <img src="/img/coin.png" alt="coin" className="w-5 h-5" />
+      <Image
+        src="/img/coin.png"
+        alt="coin"
+        width={20}
+        height={20}
+        unoptimized
+        className="w-5 h-5 [image-rendering:pixelated]"
+      />
       <span className="font-a2z text-gold text-lg">{formatKoreanUnit(price)}</span>
       <span className="text-sm text-muted-foreground">({price.toLocaleString()})</span>
       {canHaggle && (
@@ -49,7 +57,14 @@ export function UserInfo({ user }: { user: TradeUser }) {
     <div className="space-y-3">
       <div className="flex items-center gap-3">
         {user.avatar_url ? (
-          <img src={user.avatar_url} alt={user.name} className="w-9 h-9 rounded-full" />
+          <Image
+            src={user.avatar_url}
+            alt={user.name || 'User avatar'}
+            width={36}
+            height={36}
+            unoptimized
+            className="rounded-full [image-rendering:pixelated]"
+          />
         ) : (
           <div className="w-9 h-9 rounded-full bg-secondary" />
         )}

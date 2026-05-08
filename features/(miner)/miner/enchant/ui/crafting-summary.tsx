@@ -1,6 +1,7 @@
 import { Sparkles, Hammer, BookOpen } from "lucide-react"
 import { CraftingCalculation } from "../service/crafting-calculator-service"
 import { EnchantValues } from "../hooks/useCraftingCalculator"
+import Image from "next/image";
 
 const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX']
 
@@ -99,7 +100,14 @@ export function CraftingSummary({ calculation, resultEnchants }: CraftingSummary
             return (
               <div key={key} className="flex items-center justify-between py-1.5 px-2 rounded-lg hover:bg-muted/30 transition-colors">
                 <div className="flex items-center gap-2.5">
-                  <img src={icon} className="h-4 w-4 object-contain opacity-80" />
+                  <Image 
+                    src={icon} 
+                    alt="icon" 
+                    width={16}
+                    height={16}
+                    unoptimized 
+                    className="object-contain opacity-80 [image-rendering:pixelated]" 
+                  />
                   <span className="text-sm text-muted-foreground">{label}</span>
                 </div>
                 {value === 0 ? (

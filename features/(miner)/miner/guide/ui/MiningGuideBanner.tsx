@@ -1,16 +1,38 @@
 import { ArrowRight, PickaxeIcon } from "lucide-react";
 import { Button } from "@/shared/ui/button";
 import Link from "next/link";
+import Image from "next/image";
 
 export function MiningGuideBanner() {
   return (
     <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-amber-600 via-orange-600 to-yellow-700 p-5 sm:p-6 text-white shadow-sm">
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,_rgba(255,255,255,0.12),_transparent_60%)]" />
-      {/* 주괴 3개를 우측 하단에 겹쳐서 장식으로 배치 */}
+      
       <div className="absolute -bottom-4 -right-4 flex -space-x-3 opacity-20 pointer-events-none rotate-[-15deg]">
-        <img src="/img/miner/corum_ingot.png" className="size-20 object-contain" />
-        <img src="/img/miner/leaftone_ingot.png" className="size-20 object-contain" />
-        <img src="/img/miner/serent_ingot.png" className="size-20 object-contain" />
+        <Image
+          src="/img/miner/corum_ingot.png"
+          alt="corum ingot"
+          width={80}
+          height={80}
+          unoptimized
+          className="object-contain [image-rendering:pixelated]"
+        />
+        <Image
+          src="/img/miner/leaftone_ingot.png"
+          alt="leaftone ingot"
+          width={80}
+          height={80}
+          unoptimized
+          className="object-contain [image-rendering:pixelated]"
+        />
+        <Image
+          src="/img/miner/serent_ingot.png"
+          alt="serent ingot"
+          width={80}
+          height={80}
+          unoptimized
+          className="object-contain [image-rendering:pixelated]"
+        />
       </div>
 
       <div className="relative z-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
@@ -21,9 +43,30 @@ export function MiningGuideBanner() {
               <span>MINING GUIDE</span>
             </div>
             <div className="flex -space-x-1.5">
-              <img src="/img/miner/corum_ingot.png" className="h-5 w-5 object-contain" />
-              <img src="/img/miner/leaftone_ingot.png" className="h-5 w-5 object-contain" />
-              <img src="/img/miner/serent_ingot.png" className="h-5 w-5 object-contain" />
+              <Image
+                src="/img/miner/corum_ingot.png"
+                alt="corum"
+                width={20}
+                height={20}
+                unoptimized
+                className="object-contain [image-rendering:pixelated]"
+              />
+              <Image
+                src="/img/miner/leaftone_ingot.png"
+                alt="leaftone"
+                width={20}
+                height={20}
+                unoptimized
+                className="object-contain [image-rendering:pixelated]"
+              />
+              <Image
+                src="/img/miner/serent_ingot.png"
+                alt="serent"
+                width={20}
+                height={20}
+                unoptimized
+                className="object-contain [image-rendering:pixelated]"
+              />
             </div>
           </div>
           <h2 className="text-xl md:text-2xl font-bold tracking-tight">

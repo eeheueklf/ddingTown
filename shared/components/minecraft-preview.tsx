@@ -1,5 +1,6 @@
 import { cn } from "@/lib/utils/format"
 import { MINECRAFT_AVATAR_API } from "../../features/(home)/auth/constants/profile-constants"
+import Image from "next/image";
 
 interface MinecraftPreviewProps {
   avatarId?: string;
@@ -20,13 +21,13 @@ export function MinecraftPreview({ avatarId, nickname }: MinecraftPreviewProps) 
       </p>
 
       <div className="size-16 rounded-lg overflow-hidden border-2 border-primary/20 bg-muted flex items-center justify-center">
-        <img 
+        <Image 
           src={avatarUrl} 
           alt={`${avatarId} minecraft avatar`}
-          className={cn(
-            "size-full object-cover",
-            "[image-rendering:pixelated]" 
-          )}
+          width={64}
+          height={64}
+          unoptimized
+          className="object-cover"
         />
       </div>
     </div>
@@ -41,14 +42,14 @@ export function MinecraftProfile({ avatarId, className }: MinecraftPreviewProps)
       "w-13 h-13 rounded-lg overflow-hidden border-2 border-primary/20 bg-muted flex items-center justify-center group-hover:border-success group-hover:ring-2 group-hover:ring-success/20 transition-all active:scale-95",
       className
     )}>
-      <img 
-        src={avatarUrl} 
-        alt={`${avatarId} minecraft avatar`}
-        className={cn(
-          "size-full object-cover",
-          "[image-rendering:pixelated]" 
-        )}
-      />
+      <Image 
+          src={avatarUrl} 
+          alt={`${avatarId} minecraft avatar`}
+          width={64}
+          height={64}
+          unoptimized
+          className="object-cover"
+        />
     </div>
   )
 }

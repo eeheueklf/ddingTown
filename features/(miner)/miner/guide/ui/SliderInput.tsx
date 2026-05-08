@@ -17,7 +17,7 @@ export function SliderInput({ label, value, setter, max, icon}: SliderInputProps
           <span>{label}</span>
         </div>
         <span className="text-xs font-bold bg-muted text-foreground px-2 py-0.5 rounded-md font-mono">
-            'Lv. ' + {value}
+            Lv. {value}
         </span>
       </div>
       <input

@@ -2,7 +2,7 @@ import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
 import { EnchantBook } from "@/lib/types/enchant";
 import { getEnchantBookImage } from "../hooks/useCraftingCalculator";
-
+import Image from "next/image";
 const RATE_OPTIONS = [10, 20, 30, 50]
 
 interface BookInputRowProps {
@@ -16,7 +16,14 @@ export function BookInputRow({ book, onUpdate, onRemove }: BookInputRowProps) {
     <div className="p-4 rounded-xl bg-white border border-slate-200 shadow-sm space-y-3 relative">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <img src={getEnchantBookImage(book.tier)} alt="" className="w-5 h-5 object-contain" />
+          <Image 
+            src={getEnchantBookImage(book.tier)} 
+            alt="인챈트 북" 
+            width={20} 
+            height={20} 
+            unoptimized 
+            className="object-contain" 
+          />
           <span className="text-sm font-bold text-slate-700">{book.name}</span>
         </div>
         

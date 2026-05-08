@@ -6,9 +6,9 @@ import { useCraftingCalculator } from "../hooks/useCraftingCalculator"
 import { BookInputRow } from "./book-input-row"
 import { CostScenarios } from "./cost-scenarios"
 import { CraftingSummary } from "./crafting-summary"
-import { EnchantBook } from "@/lib/types/enchant"
 import { BookCatalog } from "./book-catalog"
 import { EnchantSettings } from "./setting"
+import Image from "next/image";
 
 export function MiningEnchantClient() {
   const {
@@ -119,9 +119,30 @@ function CraftingCalculatorHeader() {
     <header className="bg-card border border-border rounded-2xl shadow-sm px-6 py-5 flex items-center justify-between gap-4">
       <div className="flex items-center gap-4">
         <div className="flex -space-x-2">
-          <img src="/img/enchant_book/rare_general_enchant_book.png" className="h-9 w-9 object-contain" />
-          <img src="/img/enchant_book/legendary_general_enchant_book.png" className="h-9 w-9 object-contain" />
-          <img src="/img/enchant_book/mythic_special_enchant_book.png" className="h-9 w-9 object-contain" />
+          <Image
+            src="/img/enchant_book/rare_general_enchant_book.png"
+            alt="rare book"
+            width={36}
+            height={36}
+            unoptimized
+            className="object-contain [image-rendering:pixelated]"
+          />
+          <Image
+            src="/img/enchant_book/legendary_general_enchant_book.png"
+            alt="legendary book"
+            width={36}
+            height={36}
+            unoptimized
+            className="object-contain [image-rendering:pixelated]"
+          />
+          <Image
+            src="/img/enchant_book/mythic_special_enchant_book.png"
+            alt="mythic book"
+            width={36}
+            height={36}
+            unoptimized
+            className="object-contain [image-rendering:pixelated]"
+          />
         </div>
         <div>
           <span className="text-[10px] font-semibold tracking-widest text-muted-foreground uppercase">Enchant Simulator</span>
