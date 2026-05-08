@@ -38,8 +38,8 @@ export function BookCatalog({ onSelectBook }: BookCatalogProps) {
             <Image
               src={getEnchantBookImage(book.tier)}
               alt={book.name}
-              width={36}
-              height={36}
+              width={27}
+              height={27}
               className="object-contain group-hover:-translate-y-1 transition-transform duration-200"
             />
 

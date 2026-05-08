@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card"
 import { Input } from "@/shared/ui/input"
 import { Label } from "@/shared/ui/label"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/tabs"
-import { CoinAmount } from "@/shared/components/coin-amount"
+import { CoinIcon } from "@/shared/components/coin-icon"
 
 const FEE_RATE = 0.05 // 5% transfer fee
 
@@ -62,18 +62,18 @@ export function FeeCalculator() {
                   <span className="text-muted-foreground flex items-center gap-1">
                     필요한 액수
                   </span>
-                  <span className="font-semibold"><CoinAmount amount={(Number(targetProfit))}/></span>
+                  <span className="font-semibold"><span className="inline-flex gap-1 font-medium font-mono">{Math.floor(Number(targetProfit)).toLocaleString('ko-KR')}<CoinIcon size={12} className="inline-block mb-0.5" /></span></span>
                 </div>
                 <div className="flex items-center justify-between text-xs">
                   <span className="text-muted-foreground flex items-center gap-1">
                     <RefreshCw className="h-3 w-3" />
                     수수료(5%)
                   </span>
-                  <span className="text-accent"><CoinAmount amount={(inverseFee)}/></span>
+                  <span className="text-accent"><span className="inline-flex gap-1 font-medium font-mono">{Math.floor(inverseFee).toLocaleString('ko-KR')}<CoinIcon size={12} className="inline-block mb-0.5" /></span></span>
                 </div>
                 <div className="flex items-center justify-between text-xs border-t border-border/50 pt-2">
                   <span className="text-muted-foreground">내가 보내는 금액</span>
-                  <span className="text-primary font-medium"><CoinAmount amount={(requiredListingPrice)}/></span>
+                  <span className="text-primary font-medium"><span className="inline-flex gap-1 font-medium font-mono">{Math.floor(requiredListingPrice).toLocaleString('ko-KR')}<CoinIcon size={12} className="inline-block mb-0.5" /></span></span>
                 </div>
               </div>
             )}
@@ -97,15 +97,15 @@ export function FeeCalculator() {
               <div className="space-y-2 rounded-lg bg-secondary/30 p-3">
                 <div className="flex items-center justify-between text-xs">
                   <span className="text-muted-foreground">수수료 (5%)</span>
-                  <span className="text-destructive font-medium">-<CoinAmount amount={(fee)}/></span>
+                  <span className="text-destructive font-medium">-<span className="inline-flex gap-1 font-medium font-mono">{Math.floor(fee).toLocaleString('ko-KR')}<CoinIcon size={12} className="inline-block mb-0.5" /></span></span>
                 </div>
                 <div className="flex items-center justify-between text-xs">
                   <span className="text-muted-foreground">실수익</span>
-                  <span className="text-primary font-semibold"><CoinAmount amount={(netProfit)}/></span>
+                  <span className="text-primary font-semibold"><span className="inline-flex gap-1 font-medium font-mono">{Math.floor(netProfit).toLocaleString('ko-KR')}<CoinIcon size={12} className="inline-block mb-0.5" /></span></span>
                 </div>
                 <div className="flex items-center justify-between text-xs border-t border-border/50 pt-2">
                   <span className="text-muted-foreground">구매자 지불액</span>
-                  <span className="font-medium"><CoinAmount amount={(buyerPays)}/></span>
+                  <span className="font-medium"><span className="inline-flex gap-1 font-medium font-mono">{Math.floor(buyerPays).toLocaleString('ko-KR')}<CoinIcon size={12} className="inline-block mb-0.5" /></span></span>
                 </div>
               </div>
             )}

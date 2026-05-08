@@ -4,7 +4,6 @@ import { AlertCircle, ChevronDown, ChevronUp, Plus, Sparkles } from "lucide-reac
 import { useState, type ReactNode } from "react"
 import { useCraftingCalculator } from "../hooks/useCraftingCalculator"
 import { BookInputRow } from "./book-input-row"
-import { CostScenarios } from "./cost-scenarios"
 import { CraftingSummary } from "./crafting-summary"
 import { BookCatalog } from "./book-catalog"
 import { EnchantSettings } from "./setting"
@@ -96,9 +95,6 @@ export function MiningEnchantClient() {
               calculation={calculation}
               resultEnchants={resultEnchants}
             />
-            <div className="bg-card p-6 rounded-2xl border border-border shadow-sm">
-              <CostScenarios calculation={calculation} />
-            </div>
             <div className="flex items-start gap-2 text-xs text-muted-foreground bg-muted p-5 rounded-2xl border border-border leading-relaxed shadow-sm">
               <AlertCircle className="h-4 w-4 shrink-0 text-muted-foreground mt-0.5" />
               <p>

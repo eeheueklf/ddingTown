@@ -4,7 +4,7 @@ import { Sparkles, TrendingUp, ChevronDown, ChevronUp, PickaxeIcon } from 'lucid
 import { Label } from '@/shared/ui/label';
 import { SliderInput } from './SliderInput';
 import { useMiningSimulator } from '../hooks/useMiningSimulator';
-import { CoinAmount } from '@/shared/components/coin-amount';
+import { CoinIcon } from '@/shared/components/coin-icon';
 import { MINING_TOOL_DATA, ORE_TYPES, OreType } from '@/lib/data/miner';
 import Image from 'next/image';
 
@@ -308,7 +308,10 @@ export function MiningGuideClient() {
                       </div>
                     </div>
                     <div className="flex items-baseline gap-2">
-                      <CoinAmount className="items-baseline gap-2 text-4xl md:text-5xl tracking-tight" amount={simulationResult.dailyExpectedGold}/>
+                      <span className="inline-flex font-medium font-mono items-baseline gap-2 text-4xl md:text-5xl tracking-tight">
+                        {Math.floor(simulationResult.dailyExpectedGold).toLocaleString('ko-KR')}
+                        <CoinIcon size={12} className="inline-block mb-0.5" />
+                      </span>
                     </div>
                     <div className="mt-4 pt-4 border-t border-white/20 grid grid-cols-3 gap-2 text-center">
                       <div>
@@ -426,7 +429,7 @@ export function MiningGuideClient() {
                   <div className="flex justify-between items-end mb-4">
                     <h3 className="text-base font-semibold text-foreground">추천 전문가</h3>
                     <div className="text-xs text-right text-muted-foreground">
-                      현재 자산: <CoinAmount amount={simulationResult.totalOwnedAssetsValue}/>
+                      현재 자산: <span className="inline-flex gap-1 font-medium font-mono">{Math.floor(simulationResult.totalOwnedAssetsValue).toLocaleString('ko-KR')}<CoinIcon size={12} className="inline-block mb-0.5" /></span>
                     </div>
                   </div>
 

@@ -6,7 +6,7 @@ import { BaseCard } from "@/shared/components/base-card"
 import type { PickaxeSellPosts } from "@/lib/types/pickaxe"
 import { useSellCard } from "../hooks/useSellCard"
 import { formatKoreanUnit } from "@/lib/utils/format"
-import Image from "next/image"
+import { CoinIcon } from "@/shared/components/coin-icon"
 
 export default function SellCard({
   item,
@@ -60,14 +60,7 @@ function EnchantmentBadges({ enchantments }: { enchantments: any[] }) {
 export function PriceInfo({ displayPrice }: { displayPrice: number }) {
   return (
     <div className="flex items-center gap-1 font-a2z text-gold">
-      <Image 
-        src="/img/coin.png" 
-        alt="coin" 
-        width={12} 
-        height={12} 
-        unoptimized 
-        className="object-contain [image-rendering:pixelated]" 
-      />
+      <CoinIcon size={12} className="object-contain" />
       <span className="text-[12px]">{formatKoreanUnit(Number(displayPrice))}</span>
       <span className="text-xs text-muted-foreground/80 px-1 font-mono">
        {displayPrice.toLocaleString()} G

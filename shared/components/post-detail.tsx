@@ -5,19 +5,13 @@ import { MinecraftPreview } from "@/shared/components/minecraft-preview"
 import { AlertCircle } from "lucide-react"
 import { formatKoreanUnit } from "@/lib/utils/format"
 import Image from "next/image";
+import { CoinIcon } from "@/shared/components/coin-icon";
 
 // 가격 및 흥정 가능 뱃지 공통 컴포넌트
 export function PriceDisplay({ price, canHaggle }: { price: number; canHaggle?: boolean }) {
   return (
     <div className="flex items-center gap-2 border-t pt-4">
-      <Image
-        src="/img/coin.png"
-        alt="coin"
-        width={20}
-        height={20}
-        unoptimized
-        className="w-5 h-5 [image-rendering:pixelated]"
-      />
+      <CoinIcon size={20} className="w-5 h-5" />
       <span className="font-a2z text-gold text-lg">{formatKoreanUnit(price)}</span>
       <span className="text-sm text-muted-foreground">({price.toLocaleString()})</span>
       {canHaggle && (
