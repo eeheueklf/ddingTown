@@ -258,8 +258,6 @@ export function MiningGuideClient() {
                 <button
                   onClick={() => {
                     setIsSimulated(true);
-                    setIsEnvExpanded(false);
-                    setIsStatExpanded(false);
                   }}
                   className="w-full mt-4 bg-foreground hover:bg-foreground/90 text-background font-medium py-3.5 rounded-xl text-sm transition-colors flex items-center justify-center gap-2 shadow-sm"
                 >

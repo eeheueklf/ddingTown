@@ -1,6 +1,6 @@
 "use client"
 
-import { AlertCircle, ChevronDown, ChevronUp, Plus, Sparkles } from "lucide-react"
+import { AlertCircle, ChevronDown, ChevronUp, Sparkles } from "lucide-react"
 import { useState, type ReactNode } from "react"
 import { useCraftingCalculator } from "../hooks/useCraftingCalculator"
 import { BookInputRow } from "./book-input-row"
@@ -94,12 +94,18 @@ export function MiningEnchantClient() {
             <CraftingSummary
               calculation={calculation}
               resultEnchants={resultEnchants}
+              bookList={bookList}
             />
-            <div className="flex items-start gap-2 text-xs text-muted-foreground bg-muted p-5 rounded-2xl border border-border leading-relaxed shadow-sm">
-              <AlertCircle className="h-4 w-4 shrink-0 text-muted-foreground mt-0.5" />
-              <p>
-                기대 비용은 <strong className="font-semibold text-foreground">평균 시도 횟수</strong>(예: 10% 확률 시 10회) 기준입니다. 실제 결과는 운 요소에 따라 크게 달라질 수 있습니다. 본 시뮬레이터는 직작의 리스크를 파악하는 참고용으로만 사용해 주세요.
-              </p>
+            <div className="flex items-start gap-3 bg-amber-500/5 border border-amber-500/20 p-4 rounded-2xl">
+              <div className="p-1.5 bg-amber-500/10 rounded-lg shrink-0 mt-0.5">
+                <AlertCircle className="h-3.5 w-3.5 text-amber-400" />
+              </div>
+              <div className="space-y-1">
+                <p className="text-xs font-semibold text-amber-300/80">참고 사항</p>
+                <p className="text-[11px] text-muted-foreground leading-relaxed">
+                  <span className="text-foreground font-medium">평균 시도 횟수</span> 기준 비용이며, 운에 따라 실제 결과는 크게 달라질 수 있습니다. <span className="text-foreground font-medium">참고용</span>으로만 활용해 주세요.
+                </p>
+              </div>
             </div>
           </div>
         </div>
@@ -148,8 +154,12 @@ function CraftingCalculatorHeader() {
           <p className="text-muted-foreground text-xs mt-0.5">운에 따른 인챈트 비용을 확인하세요</p>
         </div>
       </div>
-      <div className="hidden md:flex items-center gap-2 text-muted-foreground bg-muted px-3 py-2 rounded-xl border border-border">
-        <Sparkles className="h-5 w-5" />
+      <div className="hidden md:flex items-center gap-1.5 text-[11px] font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/40 px-2.5 py-1.5 rounded-full border border-indigo-200 dark:border-indigo-800">
+        <span className="relative flex h-2 w-2">
+          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-400 opacity-75"></span>
+          <span className="relative inline-flex rounded-full h-2 w-2 bg-indigo-500"></span>
+        </span>
+        자동 저장 중
       </div>
     </header>
   )

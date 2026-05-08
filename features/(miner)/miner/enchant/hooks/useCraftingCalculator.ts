@@ -1,26 +1,27 @@
 import { useMemo } from "react"
 import { calculateCrafting } from "../service/crafting-calculator-service"
 import { useLocalStorage } from "./useLocalStorage"
-import {  EnchantBook, EnchantBookTemplate } from "@/lib/types/enchant"
+import { EnchantBook, EnchantBookTemplate } from "@/lib/types/enchant"
+import { ENCHANT_CONFIG } from "@/lib/data/enchant"
 
 export interface EnchantValues {
-  efficiency: number
-  haste: number
-  smelter: number
-  fortune: number
-  rush: number
-  unbreaking: number
-  mending: number
+  Mending: number
+  Fortune: number
+  Efficiency: number
+  Reforged: number
+  Haste: number
+  'Vein Miner': number
+  Hasten: number
 }
 
 const DEFAULT_ENCHANTS: EnchantValues = {
-  efficiency: 0,
-  haste: 0,
-  smelter: 0,
-  fortune: 0,
-  rush: 0,
-  unbreaking: 0,
-  mending: 0,
+  Mending: 0,
+  Fortune: 0,
+  Efficiency: 0,
+  Reforged: 0,
+  Haste: 0,
+  'Vein Miner': 0,
+  Hasten: 0,
 }
 
 export function getEnchantBookImage(tier: string): string {
@@ -36,7 +37,7 @@ export function getEnchantBookImage(tier: string): string {
 
 export function useCraftingCalculator() {
   const [bookList, setBookList] = useLocalStorage<EnchantBook[]>('enchant-book-list', [])
-  const [isRemittance, setIsRemittance] = useLocalStorage<boolean>('enchant-is-remittance', false)
+  const [isRemittance] = useLocalStorage<boolean>('enchant-is-remittance', false)
   const [enchants, setEnchants] = useLocalStorage<EnchantValues>('enchant-current-values', DEFAULT_ENCHANTS)
   const [activePresetTab, setActivePresetTab] = useLocalStorage<'stone' | 'deep'>('enchant-preset-tab', 'stone')
 
@@ -73,7 +74,7 @@ export function useCraftingCalculator() {
         rate: template.rate,
         count: 1,
         tier: template.tier,
-        enchantStat: template.enchantStat,
+        key: template.key,
       });
     }
   }
@@ -83,21 +84,15 @@ export function useCraftingCalculator() {
     [bookList, isRemittance]
   )
 
-  const ENCHANT_MAX: EnchantValues = {
-    efficiency: 9,
-    haste: 5,
-    smelter: 3,
-    fortune: 5,
-    rush: 3,
-    unbreaking: 5,
-    mending: 1,
-  }
+  const ENCHANT_MAX = Object.fromEntries(
+    ENCHANT_CONFIG.map(({ key, max }) => [key, max])
+  ) as unknown as EnchantValues
 
   const resultEnchants = useMemo<EnchantValues>(() => {
     const fromBooks = (key: keyof EnchantValues) =>
-      bookList.filter(b => b.enchantStat === key).reduce((s, b) => s + (b.count || 1), 0)
-    return (Object.keys(enchants) as (keyof EnchantValues)[]).reduce((acc, key) => {
-      acc[key] = Math.min(ENCHANT_MAX[key], enchants[key] + fromBooks(key))
+      bookList.filter(b => b.key === key).reduce((s, b) => s + (b.count || 1), 0)
+    return ENCHANT_CONFIG.reduce((acc, { key }) => {
+      acc[key] = Math.min(ENCHANT_MAX[key], (enchants[key] ?? 0) + fromBooks(key))
       return acc
     }, {} as EnchantValues)
   }, [enchants, bookList])
@@ -112,8 +107,8 @@ export function useCraftingCalculator() {
     enchants,
     setEnchant,
     resultEnchants,
-    currentEff: enchants.efficiency,
-    currentHaste: enchants.haste,
+    currentEff: enchants.Efficiency,
+    currentHaste: enchants.Haste,
     activePresetTab,
     setActivePresetTab,
     handleSelectBookFromCatalog,

@@ -23,7 +23,7 @@ export function BookCatalog({ onSelectBook }: BookCatalogProps) {
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
         {MINER_BOOKS.map((book) => (
           <button
-            key={book.enchantStat}
+            key={book.key}
             onClick={() => onSelectBook(book)}
             className={`relative flex flex-col items-center justify-center p-3 gap-2 rounded-xl border border-border bg-card `+
                       `hover:bg-muted hover:shadow-md transition-all group `+

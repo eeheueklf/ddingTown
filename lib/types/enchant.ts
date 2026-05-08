@@ -9,7 +9,7 @@ export interface EnchantBook {
   rate: number;
   count: number;
   tier: EnchantBookTier;
-  enchantStat?: 'efficiency' | 'haste' | 'smelter' | 'fortune' | 'rush' | 'unbreaking' | 'mending';
+  key?: 'Mending' | 'Fortune' | 'Efficiency' | 'Haste' | 'Vein Miner' | 'Hasten' | 'Reforged';
 }
 export interface EnchantBookTemplate extends Omit<EnchantBook, 'id' | 'price' | 'count'> {
   defaultPrice: number;

@@ -8,7 +8,7 @@ import { Sparkles, Calculator, Lightbulb, LucideIcon } from "lucide-react"
 import { TabsList, TabsTrigger } from "@/shared/ui/tabs"
 
 export function CalculatorsView() {
-  const [activeTab, setActiveTab] = useState("crafting")
+  const [activeTab, setActiveTab] = useState("fee")
 
   return (
     <div className="space-y-6">

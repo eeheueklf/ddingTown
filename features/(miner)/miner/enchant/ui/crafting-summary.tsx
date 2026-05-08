@@ -1,7 +1,8 @@
 import { Sparkles, Hammer, BookOpen } from "lucide-react"
 import { CraftingCalculation } from "../service/crafting-calculator-service"
 import { EnchantValues } from "../hooks/useCraftingCalculator"
-import { EnchantBookTier } from "@/lib/types/enchant"
+import { EnchantBook, EnchantBookTier } from "@/lib/types/enchant"
+import { ENCHANT_CONFIG } from "@/lib/data/enchant"
 import Image from "next/image";
 import { CoinIcon } from "@/shared/components/coin-icon";
 
@@ -18,38 +19,54 @@ const TIER_TEXT: Record<EnchantBookTier, string> = {
   mythic:            'text-purple-300',
 }
 
-const BASE_ENCHANTS = [
-  { key: 'mending' as const,    label: '수선',        englishName: 'Mending',     icon: '/img/enchant_icon/mending.png',       tier: 'mythic' as const },
-  { key: 'fortune' as const,    label: '행운',        englishName: 'Fortune',     icon: '/img/enchant_icon/fortune.png',       tier: 'rare' as const },
-  { key: 'efficiency' as const, label: '효율',        englishName: 'Efficiency',  icon: '/img/enchant_icon/efficiency.png',    tier: 'rare' as const },
-  { key: 'unbreaking' as const, label: '견고함',      englishName: 'Unbreaking',  icon: '/img/enchant_icon/lucky_miner.png',   tier: 'legendary' as const },
-]
+const BASE_ENCHANTS    = ENCHANT_CONFIG.filter(e => !e.tier.includes('_special'))
+const SPECIAL_ENCHANTS = ENCHANT_CONFIG.filter(e => e.tier.includes('_special'))
+const ENCHANT_LIST     = ENCHANT_CONFIG
 
-const SPECIAL_ENCHANTS = [
-  { key: 'haste' as const,      label: '서두름',      englishName: 'Haste',       icon: '/img/enchant_icon/sweeping_edge.png', tier: 'mythic_special' as const },
-  { key: 'smelter' as const,    label: '노련한 손길',  englishName: 'VeinMiner',   icon: '/img/enchant_icon/smelter.png',       tier: 'mythic_special' as const },
-  { key: 'rush' as const,       label: '조급함',      englishName: 'Rush',        icon: '/img/enchant_icon/haste.png',         tier: 'legendary_special' as const },
-]
-
-const ENCHANT_LIST = [...BASE_ENCHANTS, ...SPECIAL_ENCHANTS]
+const ENCHANT_MAX = Object.fromEntries(
+  ENCHANT_CONFIG.map(({ key, max }) => [key, max])
+) as Record<keyof EnchantValues, number>
 
 interface CraftingSummaryProps {
   calculation: CraftingCalculation
   resultEnchants: EnchantValues
+  bookList: EnchantBook[]
 }
 
-export function CraftingSummary({ calculation, resultEnchants }: CraftingSummaryProps) {
+export function CraftingSummary({ calculation, resultEnchants, bookList }: CraftingSummaryProps) {
   if (calculation.totalBooksNeeded === 0) {
-  return (
-    <div className="flex flex-col items-center justify-center py-12 px-4 text-center bg-card border border-dashed border-border rounded-2xl">
-      <Sparkles className="w-8 h-8 text-muted-foreground/30 mb-3" />
-      <h3 className="text-sm font-bold text-foreground">계산기가 비어있습니다</h3>
-      <p className="text-xs text-muted-foreground mt-1 max-w-[200px]">
-        왼쪽 패널에서 목표 인챈트를 설정하고 마법책을 추가해보세요.
-      </p>
-    </div>
-  )
-}
+    return (
+      <div className="flex flex-col items-center justify-center py-12 px-4 text-center bg-card border border-dashed border-border rounded-2xl">
+        <Sparkles className="w-8 h-8 text-muted-foreground/30 mb-3" />
+        <h3 className="text-sm font-bold text-foreground">계산기가 비어있습니다</h3>
+        <p className="text-xs text-muted-foreground mt-1 max-w-[200px]">
+          왼쪽 패널에서 인챈트를 추가해보세요.
+        </p>
+      </div>
+    )
+  }
+
+  // 인챈트별 비용 breakdown
+  const enchantBreakdown = ENCHANT_LIST.map(({ key, label, icon, tier }) => {
+    const books = bookList.filter(b => b.key === key)
+    const cost = books.reduce((sum, b) => {
+      const r = b.rate / 100
+      const p = typeof b.price === 'string' ? parseFloat(b.price) || 0 : b.price
+      const count = b.count || 1
+      return sum + (r > 0 ? (1 / r) * p * count : 0)
+    }, 0)
+    return { key, label, icon, tier, cost: Math.floor(cost) }
+  }).filter(e => e.cost > 0).sort((a, b) => b.cost - a.cost)
+
+  const maxBreakdownCost = enchantBreakdown.length > 0 ? enchantBreakdown[0].cost : 1
+
+  // 스펙트럼 바: avg가 lucky~unlucky 사이 어디에 위치하는지
+  const lucky = calculation.luckyCost
+  const avg = calculation.totalExpectedCost
+  const unlucky = calculation.unluckyCost
+  const range = unlucky - lucky
+  const avgPercent = range > 0 ? Math.min(98, Math.max(2, ((avg - lucky) / range) * 100)) : 50
+
   return (
     <div className="space-y-4">
       {/* 1. 보라색 메인 비용 카드 */}
@@ -100,11 +117,11 @@ export function CraftingSummary({ calculation, resultEnchants }: CraftingSummary
                 </span>
                 <span className="text-[10px] text-emerald-200/60 mb-0.5">권</span>
               </div>
-              <div className="flex items-end gap-1">
+              <div className="flex items-center gap-1">
                 <span className="text-xs font-mono leading-none text-emerald-200/80">
                   {calculation.luckyCost.toLocaleString()}
                 </span>
-                <span className="text-[10px] text-emerald-200/50 mb-0.5">G</span>
+                <CoinIcon size={8} className="opacity-60" />
               </div>
             </div>
 
@@ -119,25 +136,81 @@ export function CraftingSummary({ calculation, resultEnchants }: CraftingSummary
                 </span>
                 <span className="text-[10px] text-red-200/60 mb-0.5">권</span>
               </div>
-              <div className="flex items-end gap-1">
+              <div className="flex items-center gap-1">
                 <span className="text-xs font-mono leading-none text-red-200/80">
                   {calculation.unluckyCost.toLocaleString()}
                 </span>
-                <span className="text-[10px] text-red-200/50 mb-0.5">G</span>
+                <CoinIcon size={8} className="opacity-60" />
               </div>
             </div>
           </div>
 
+          {/* 비용 스펙트럼 바 */}
+          {range > 0 && (
+            <div className="mt-5 space-y-1.5">
+              <div className="flex justify-between text-[9px] text-white/40 font-mono">
+                <span>최소 {lucky.toLocaleString()}</span>
+                <span>최대 {unlucky.toLocaleString()}</span>
+              </div>
+              <div className="relative h-2 rounded-full overflow-hidden bg-gradient-to-r from-emerald-400 via-white/20 to-red-400">
+                <div
+                  className="absolute top-0 h-full w-[2px] bg-white shadow-[0_0_4px_white]"
+                  style={{ left: `${avgPercent}%` }}
+                />
+              </div>
+              <div className="relative h-4 text-[9px] text-white/60 font-mono">
+                <span className="absolute -translate-x-1/2" style={{ left: `${avgPercent}%` }}>↑ 평균</span>
+              </div>
+            </div>
+          )}
         </div>
       </section>
 
-      {/* 2. 결과 인챈트 */}
+      {/* 2. 인챈트별 비용 분석 */}
+      {enchantBreakdown.length > 0 && (
+        <section className="px-4 py-2 space-y-2">
+          <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">인챈트별 예상 비용</span>
+          <div className="space-y-2.5">
+            {enchantBreakdown.map(({ key, label, icon, tier, cost }) => (
+              <div key={key} className="flex items-center gap-3">
+                <Image
+                  src={icon}
+                  alt={label}
+                  width={13}
+                  height={13}
+                  className="[image-rendering:pixelated] opacity-70 shrink-0"
+                  unoptimized
+                />
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center justify-between mb-1">
+                    <span className={`text-[10px] font-mono ${TIER_TEXT[tier]}`}>
+                      {key}<span className="opacity-50 text-[9px]"> ({label})</span>
+                    </span>
+                    <div className="flex items-center gap-1">
+                      <span className="text-[10px] font-mono text-muted-foreground">{cost.toLocaleString()}</span>
+                      <CoinIcon size={8} className="opacity-60" />
+                    </div>
+                  </div>
+                  <div className="h-1 rounded-full bg-muted overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-indigo-400/60 transition-all"
+                      style={{ width: `${(cost / maxBreakdownCost) * 100}%` }}
+                    />
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* 3. 결과 인챈트 */}
       <section className="px-4 py-2 space-y-2">
         <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">결과 인챈트</span>
 
         {/* 노란 테두리 래퍼 */}
         <div
-          className="rounded-[3px] p-[2px] w-[200px]"
+          className="rounded-[3px] p-[2px] w-fit min-w-[220px]"
           style={{ background: 'linear-gradient(to bottom, #C8A84B 0%, #7A5C1E 100%)' }}
         >
           <div className="rounded-[2px] p-[1px] bg-[#5C3D0A]">
@@ -171,9 +244,10 @@ export function CraftingSummary({ calculation, resultEnchants }: CraftingSummary
                 {BASE_ENCHANTS.some(({ key }) => resultEnchants[key] > 0) && (
                   <div className="space-y-1">
                     <span className="font-mono text-[#AAAAAA] text-[9px] tracking-widest">기본 인챈트</span>
-                    {BASE_ENCHANTS.map(({ key, label, englishName, icon, tier }) => {
+                    {BASE_ENCHANTS.map(({ key, label, icon, tier }) => {
                       const value = resultEnchants[key]
                       if (value === 0) return null
+                      const isMax = value >= ENCHANT_MAX[key]
                       return (
                         <div key={key} className="flex items-center gap-2">
                           <Image
@@ -184,12 +258,15 @@ export function CraftingSummary({ calculation, resultEnchants }: CraftingSummary
                             className="[image-rendering:pixelated] opacity-75 shrink-0"
                             unoptimized
                           />
-                          <span className={`font-mono text-[10px] tracking-wide ${TIER_TEXT[tier]}`}>
-                            <span className={`font-mono text-[11px] tracking-wide ${TIER_TEXT[tier]}`}>
-                              {englishName} <span className="opacity-60 text-[9px]">({label})</span>
-                              <span className="ml-1.5 font-bold">{ROMAN[value]}</span>
-                            </span>
+                          <span className={`font-mono text-[11px] tracking-wide ${TIER_TEXT[tier]}`}>
+                            {key} <span className="opacity-60 text-[9px]">({label})</span>
+                            <span className="ml-1.5 font-bold">{ROMAN[value]}</span>
                           </span>
+                          {isMax && (
+                            <span className="text-[7px] font-bold text-amber-300 border border-amber-300/50 px-1 py-0.5 rounded leading-none shrink-0">
+                              MAX
+                            </span>
+                          )}
                         </div>
                       )
                     })}
@@ -209,9 +286,10 @@ export function CraftingSummary({ calculation, resultEnchants }: CraftingSummary
                 {SPECIAL_ENCHANTS.some(({ key }) => resultEnchants[key] > 0) && (
                   <div className="space-y-1">
                     <span className="font-mono text-[#AAAAAA] text-[9px] tracking-widest">특수 인챈트</span>
-                    {SPECIAL_ENCHANTS.map(({ key, label, englishName, icon, tier }) => {
+                    {SPECIAL_ENCHANTS.map(({ key, label, icon, tier }) => {
                       const value = resultEnchants[key]
                       if (value === 0) return null
+                      const isMax = value >= ENCHANT_MAX[key]
                       return (
                         <div key={key} className="flex items-center gap-2">
                           <Image
@@ -222,9 +300,15 @@ export function CraftingSummary({ calculation, resultEnchants }: CraftingSummary
                             className="[image-rendering:pixelated] opacity-75 shrink-0"
                             unoptimized
                           />
-                          <span className={`font-mono text-[10px] tracking-wide ${TIER_TEXT[tier]}`}>
-                            {englishName}<span className="opacity-60">({label})</span> {ROMAN[value]}
+                          <span className={`font-mono text-[11px] tracking-wide ${TIER_TEXT[tier]}`}>
+                            {key} <span className="opacity-60 text-[9px]">({label})</span>
+                            <span className="ml-1.5 font-bold">{ROMAN[value]}</span>
                           </span>
+                          {isMax && (
+                            <span className="text-[7px] font-bold text-amber-300 border border-amber-300/50 px-1 py-0.5 rounded leading-none shrink-0">
+                              MAX
+                            </span>
+                          )}
                         </div>
                       )
                     })}
