@@ -1,4 +1,3 @@
-import { toRoman } from '@/lib/utils/format';
 import React from 'react';
 
 interface SliderInputProps {
@@ -7,11 +6,9 @@ interface SliderInputProps {
   setter: (v: number) => void;
   max: number;
   icon: React.ReactNode;
-  roman?: boolean;
 }
 
-export function SliderInput({ label, value, setter, max, icon, roman = false }: SliderInputProps) {
-  const display = roman ? toRoman(value) : value;
+export function SliderInput({ label, value, setter, max, icon}: SliderInputProps) {
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between">
@@ -20,12 +17,7 @@ export function SliderInput({ label, value, setter, max, icon, roman = false }: 
           <span>{label}</span>
         </div>
         <span className="text-xs font-bold bg-muted text-foreground px-2 py-0.5 rounded-md font-mono">
-          {roman ? ( 
-            <> {display} (Lv. {value}) </>
-          ) : (
-            'Lv. ' + display
-          )}
-
+            'Lv. ' + {value}
         </span>
       </div>
       <input

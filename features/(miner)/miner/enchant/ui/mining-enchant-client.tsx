@@ -8,6 +8,7 @@ import { CostScenarios } from "./cost-scenarios"
 import { CraftingSummary } from "./crafting-summary"
 import { EnchantBook } from "@/lib/types/enchant"
 import { BookCatalog } from "./book-catalog"
+import { EnchantSettings } from "./setting"
 
 export function MiningEnchantClient() {
   const {
@@ -16,12 +17,9 @@ export function MiningEnchantClient() {
     resetBooks,
     updateBook,
     calculation,
-    currentEff,
-    setCurrentEff,
-    currentHaste,
-    setCurrentHaste,
-    resultEff,
-    resultHaste,
+    enchants,
+    setEnchant,
+    resultEnchants,
     handleSelectBookFromCatalog,
   } = useCraftingCalculator()
 
@@ -38,20 +36,6 @@ export function MiningEnchantClient() {
             <section className="bg-card p-6 rounded-2xl shadow-sm border border-border">
               <h2 className="text-lg font-bold text-foreground mb-5">개인 설정</h2>
               <div className="space-y-4">
-                <Accordion
-                  title={<><span className="flex h-2 w-2 rounded-full bg-blue-500" />인챈트 설정</>}
-                  isExpanded={isSettingsExpanded}
-                  onToggle={() => setIsSettingsExpanded(v => !v)}
-                  contentClassName="py-4 px-6 space-y-5 border-t border-border animate-fade-in"
-                >
-                  <EnchantSettings
-                    currentEff={currentEff}
-                    setCurrentEff={setCurrentEff}
-                    currentHaste={currentHaste}
-                    setCurrentHaste={setCurrentHaste}
-                  />
-                </Accordion>
-
                 <Accordion
                   title="인챈트 마법책 구성"
                   isExpanded={isBooksExpanded}
@@ -91,6 +75,18 @@ export function MiningEnchantClient() {
                     </div>
                   </div>
                 </Accordion>
+                
+                <Accordion
+                  title={<><span className="flex h-2 w-2 rounded-full bg-blue-500" />현재 인챈트</>}
+                  isExpanded={isSettingsExpanded}
+                  onToggle={() => setIsSettingsExpanded(v => !v)}
+                  contentClassName="py-4 px-6 space-y-5 border-t border-border animate-fade-in"
+                >
+                  <EnchantSettings
+                    enchants={enchants}
+                    setEnchant={setEnchant}
+                  />
+                </Accordion>
               </div>
             </section>
           </div>
@@ -99,10 +95,7 @@ export function MiningEnchantClient() {
             <div className="bg-card rounded-2xl border border-border shadow-sm overflow-hidden mt-4">
               <CraftingSummary
                 calculation={calculation}
-                currentEff={currentEff}
-                currentHaste={currentHaste}
-                resultEff={resultEff}
-                resultHaste={resultHaste}
+                resultEnchants={resultEnchants}
               />
             </div>
             <div className="bg-card p-6 rounded-2xl border border-border shadow-sm">
@@ -169,109 +162,5 @@ function Accordion({ title, isExpanded, onToggle, children, contentClassName = "
       </button>
       {isExpanded && <div className={contentClassName}>{children}</div>}
     </div>
-  )
-}
-
-interface EnchantSettingsProps {
-  currentEff: number
-  setCurrentEff: (v: number) => void
-  currentHaste: number
-  setCurrentHaste: (v: number) => void
-}
-
-const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX']
-
-function EnchantStepper({ label, icon, value, onChange, max }: {
-  label: string; icon: ReactNode; value: number; onChange: (v: number) => void; max: number
-}) {
-  return (
-    <div className="flex items-center justify-between bg-muted/30 border border-border rounded-xl px-4 py-3">
-      <div className="flex items-center gap-2 text-sm">
-        {icon}
-        <span className="font-medium text-foreground">{label}</span>
-      </div>
-      <div className="flex items-center gap-2">
-        <button
-          onClick={() => onChange(Math.max(0, value - 1))}
-          disabled={value === 0}
-          className="h-7 w-7 rounded-lg border border-border bg-card hover:bg-muted disabled:opacity-25 transition-colors flex items-center justify-center font-bold text-base leading-none"
-        >
-          −
-        </button>
-        <span className="w-12 text-center text-sm font-bold font-mono text-foreground">
-          {value === 0 ? '없음' : ROMAN[value]}
-        </span>
-        <button
-          onClick={() => onChange(Math.min(max, value + 1))}
-          disabled={value === max}
-          className="h-7 w-7 rounded-lg border border-border bg-card hover:bg-muted disabled:opacity-25 transition-colors flex items-center justify-center font-bold text-base leading-none"
-        >
-          +
-        </button>
-      </div>
-    </div>
-  )
-}
-
-function EnchantSettings({ currentEff, setCurrentEff, currentHaste, setCurrentHaste }: EnchantSettingsProps) {
-  return (
-    <div className="space-y-2">
-      <EnchantStepper
-        label="효율"
-        icon={<img src="/img/enchant_icon/efficiency.png" className="h-4 w-4 object-contain" />}
-        value={currentEff}
-        onChange={setCurrentEff}
-        max={9}
-      />
-      <EnchantStepper
-        label="서두름"
-        icon={<img src="/img/enchant_icon/sweeping_edge.png" className="h-4 w-4 object-contain" />}
-        value={currentHaste}
-        onChange={setCurrentHaste}
-        max={5}
-      />
-    </div>
-  )
-}
-
-interface BookListProps {
-  bookList: EnchantBook[]
-  onAdd: () => void
-  onReset: () => void
-  onUpdate: (id: number, updates: Partial<EnchantBook>) => void
-  onRemove: (id: number) => void
-}
-
-function BookList({ bookList, onAdd, onReset, onUpdate, onRemove }: BookListProps) {
-  return (
-    <>
-      <div className="flex items-center justify-between mb-3">
-        <span className="text-xs text-muted-foreground">인챈트 목록</span>
-        <div className="flex items-center gap-2">
-          <button
-            onClick={onReset}
-            className="text-xs text-muted-foreground px-3 py-1.5 rounded-lg border border-border hover:bg-muted transition-colors font-medium"
-          >
-            초기화
-          </button>
-          <button
-            onClick={onAdd}
-            className="text-xs bg-foreground text-background px-3 py-1.5 rounded-lg hover:bg-foreground/90 transition-colors flex items-center gap-1 font-medium shadow-sm"
-          >
-            <Plus className="h-3 w-3" /> 추가
-          </button>
-        </div>
-      </div>
-      <div className="space-y-3">
-        {bookList.map((book) => (
-          <BookInputRow
-            key={book.id}
-            book={book}
-            onUpdate={onUpdate}
-            onRemove={onRemove}
-          />
-        ))}
-      </div>
-    </>
   )
 }

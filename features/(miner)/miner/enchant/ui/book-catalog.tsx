@@ -19,10 +19,10 @@ export function BookCatalog({ onSelectBook }: BookCatalogProps) {
     <div className="space-y-3">
       <span className="text-xs font-bold text-muted-foreground">인챈트 빠른 추가</span>
 
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
         {MINER_BOOKS.map((book) => (
           <button
-            key={book.id}
+            key={book.enchantStat}
             onClick={() => onSelectBook(book)}
             className={`relative flex flex-col items-center justify-center p-3 gap-2 rounded-xl border border-border bg-card `+
                       `hover:bg-muted hover:shadow-md transition-all group `+

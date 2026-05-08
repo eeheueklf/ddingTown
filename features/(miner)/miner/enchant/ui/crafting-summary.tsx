@@ -1,20 +1,26 @@
 import { Sparkles, Hammer, BookOpen } from "lucide-react"
 import { CraftingCalculation } from "../service/crafting-calculator-service"
+import { EnchantValues } from "../hooks/useCraftingCalculator"
 
-const ROMAN = ['없음', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX']
+const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX']
+
+const ENCHANT_LIST = [
+  { key: 'mending' as const,    label: '수선',      icon: '/img/enchant_icon/mending.png' },
+  { key: 'fortune' as const,    label: '행운',      icon: '/img/enchant_icon/fortune.png' },
+  { key: 'efficiency' as const, label: '효율',      icon: '/img/enchant_icon/efficiency.png' },
+  { key: 'haste' as const,      label: '서두름',    icon: '/img/enchant_icon/sweeping_edge.png' },
+  { key: 'smelter' as const,    label: '노련한 손길', icon: '/img/enchant_icon/smelter.png' },
+  { key: 'rush' as const,       label: '조급함',    icon: '/img/enchant_icon/haste.png' },
+  { key: 'unbreaking' as const, label: '견고함',    icon: '/img/enchant_icon/lucky_miner.png' },
+]
 
 interface CraftingSummaryProps {
   calculation: CraftingCalculation
-  currentEff: number
-  currentHaste: number
-  resultEff: number
-  resultHaste: number
+  resultEnchants: EnchantValues
 }
 
-export function CraftingSummary({ calculation, currentEff, currentHaste, resultEff, resultHaste }: CraftingSummaryProps) {
-  const effChanged = resultEff !== currentEff
-  const hasteChanged = resultHaste !== currentHaste
-  const hasChange = effChanged || hasteChanged
+export function CraftingSummary({ calculation, resultEnchants }: CraftingSummaryProps) {
+
   return (
     <div className="space-y-4">
       {/* 1. 보라색 메인 비용 카드 */}
@@ -85,31 +91,28 @@ export function CraftingSummary({ calculation, currentEff, currentHaste, resultE
       </section>
 
       {/* 2. 결과 인챈트 */}
-      {hasChange && (
-        <section className="px-6 py-4 border-t border-border">
-          <h4 className="text-xs font-semibold text-muted-foreground mb-3">결과 인챈트</h4>
-          <div className="flex gap-6">
-            {effChanged && (
-              <div className="flex items-center gap-2">
-                <img src="/img/enchant_icon/efficiency.png" className="h-4 w-4 object-contain" />
-                <span className="text-xs text-muted-foreground">효율</span>
-                <span className="text-sm font-bold font-mono text-muted-foreground">{ROMAN[currentEff]}</span>
-                <span className="text-xs text-muted-foreground">→</span>
-                <span className="text-sm font-bold font-mono text-foreground">{ROMAN[resultEff]}</span>
+      <section className="px-6 py-4 space-y-1">
+        <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">결과 인챈트</span>
+        <div className="pt-1 space-y-0.5">
+          {ENCHANT_LIST.map(({ key, label, icon }) => {
+            const value = resultEnchants[key]
+            return (
+              <div key={key} className="flex items-center justify-between py-1.5 px-2 rounded-lg hover:bg-muted/30 transition-colors">
+                <div className="flex items-center gap-2.5">
+                  <img src={icon} className="h-4 w-4 object-contain opacity-80" />
+                  <span className="text-sm text-muted-foreground">{label}</span>
+                </div>
+                {value === 0 ? (
+                  <span className="text-xs text-muted-foreground/40">없음</span>
+                ) : (
+                  <span className="text-sm font-bold font-mono text-indigo-500">{ROMAN[value]}</span>
+                )}
               </div>
-            )}
-            {hasteChanged && (
-              <div className="flex items-center gap-2">
-                <img src="/img/enchant_icon/sweeping_edge.png" className="h-4 w-4 object-contain" />
-                <span className="text-xs text-muted-foreground">서두름</span>
-                <span className="text-sm font-bold font-mono text-muted-foreground">{ROMAN[currentHaste]}</span>
-                <span className="text-xs text-muted-foreground">→</span>
-                <span className="text-sm font-bold font-mono text-foreground">{ROMAN[resultHaste]}</span>
-              </div>
-            )}
-          </div>
-        </section>
-      )}
+            )
+          })}
+        </div>
+      </section>
+
     </div>
   )
 }
