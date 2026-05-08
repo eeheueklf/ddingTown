@@ -1,5 +1,5 @@
-import { Avatar, AvatarImage } from "@/features/not/ui/avatar"
-import { getDiscordAvatarUrl } from "@/lib/userUtils"
+import { Avatar, AvatarImage } from "@/shared/ui/avatar"
+import { getDiscordAvatarUrl } from "@/lib/utils/userUtils"
 
 interface UserAvatarProps {
   user: { 

@@ -1,7 +1,7 @@
 import { useUser } from "@/features/_layouts/hooks/useUser"
-import LoginButton from "@/widgets/header/login-button"
+import LoginButton from "@/features/_layouts/header/login-button"
 import { UserMenu } from "./user-menu" 
-import { Badge } from "@/features/not/ui/badge"
+import { Badge } from "@/shared/ui/badge"
 
 export function AuthStatus() {
   const { user, isLoading, logout } = useUser();

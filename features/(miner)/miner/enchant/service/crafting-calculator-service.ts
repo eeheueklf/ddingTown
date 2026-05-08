@@ -1,0 +1,58 @@
+import { EnchantBook } from "@/lib/types/enchant";
+
+function getAttemptsByPercentile(rate: number, percentile: number): number {
+  if (rate >= percentile * 100) return 1;
+  const r = rate / 100;
+  return Math.max(1, Math.ceil(Math.log(1 - percentile) / Math.log(1 - r)));
+}
+
+export interface CraftingCalculation {
+  totalExpectedCost: number;
+  totalBooksNeeded: number;
+  totalAttempts: number;
+  luckyCost: number;
+  unluckyCost: number;
+  luckyTries: number;
+  avgTries: number;
+  unluckyTries: number;
+}
+
+export function calculateCrafting(
+  bookList: EnchantBook[],
+): CraftingCalculation {
+  let totalExpectedCost = 0;
+  let totalAttempts = 0;
+  let luckyCost = 0;
+  let unluckyCost = 0;
+  let luckyTries = 0;
+  let unluckyTries = 0;
+
+  bookList.forEach((book) => {
+    const p = typeof book.price === 'string' ? parseFloat(book.price) || 0 : book.price;
+    const r = book.rate / 100;
+    const count = book.count || 1;
+
+    if (r > 0) {
+      const expectedTries = 1 / r;
+      const unlucky = getAttemptsByPercentile(book.rate, 0.90);
+      totalAttempts += expectedTries * count;
+      totalExpectedCost += (expectedTries * p) * count;
+      luckyCost += (p * 1) * count;
+      unluckyCost += (p * unlucky) * count;
+      luckyTries += 1 * count;
+      unluckyTries += unlucky * count;
+    }
+  });
+
+
+  return {
+    totalExpectedCost: Math.floor(totalExpectedCost),
+    totalBooksNeeded: bookList.length,
+    totalAttempts: Math.floor(totalAttempts * 10) / 10,
+    luckyCost: Math.floor(luckyCost),
+    unluckyCost: Math.floor(unluckyCost),
+    luckyTries,
+    avgTries: Math.ceil(totalAttempts),
+    unluckyTries,
+  };
+}

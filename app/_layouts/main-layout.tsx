@@ -1,11 +1,12 @@
 "use client"
 
 import { useState } from "react"
-import { cn } from "@/lib/utils"
-import { PrimarySidebar } from "../../widgets/sidebar/primary-sidebar"
-import { SecondarySidebar } from "../../widgets/sidebar/secondary-sidebar"
-import { HeaderNavigation } from "@/widgets/header/header-navigation"
+import { cn } from "@/lib/utils/format"
 import Link from "next/link"
+
+import { PrimarySidebar } from "@/features/_layouts/sidebar/primary-sidebar"
+import { SecondarySidebar } from "@/features/_layouts/sidebar/secondary-sidebar"
+import { HeaderNavigation } from "@/features/_layouts/header/header-navigation"
 
 export function MainLayout({ children }: { children: React.ReactNode }) {
   const [activeJob, setActiveJob] = useState<any>('home')

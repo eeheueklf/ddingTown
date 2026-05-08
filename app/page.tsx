@@ -1,10 +1,10 @@
 
 import type { Metadata } from 'next'
-import { ProfileCard } from "@/features/auth/ui/profile-card"
-import { ProfileSetting } from "@/features/auth/ui/profile-setting"
-import { EventBanner } from '@/features/home/notice/event-banner';
-import { NoticeBoard } from '@/features/home/notice/notice-board';
-import { MiningGuideBanner } from '@/features/miner/guide/ui/MiningGuideBanner';
+import { ProfileCard } from "@/features/(home)/auth/ui/profile-card"
+import { ProfileSetting } from "@/features/(home)/auth/ui/profile-setting"
+import { EventBanner } from '@/features/(home)/home/notice/event-banner';
+import { NoticeBoard } from '@/features/(home)/home/notice/notice-board';
+import { MiningGuideBanner } from '@/features/(miner)/miner/guide/ui/MiningGuideBanner';
 
 export const metadata: Metadata = {
   title: '홈',

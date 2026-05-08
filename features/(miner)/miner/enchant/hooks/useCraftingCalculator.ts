@@ -1,0 +1,116 @@
+import { useMemo } from "react"
+import { calculateCrafting } from "../service/crafting-calculator-service"
+import { useLocalStorage } from "./useLocalStorage"
+import { EnchantBook, EnchantBookTemplate } from "@/lib/types/enchant"
+import { ENCHANT_CONFIG } from "@/lib/data/enchant"
+
+export interface EnchantValues {
+  Mending: number
+  Fortune: number
+  Efficiency: number
+  Reforged: number
+  Haste: number
+  'Vein Miner': number
+  Hasten: number
+}
+
+const DEFAULT_ENCHANTS: EnchantValues = {
+  Mending: 0,
+  Fortune: 0,
+  Efficiency: 0,
+  Reforged: 0,
+  Haste: 0,
+  'Vein Miner': 0,
+  Hasten: 0,
+}
+
+export function getEnchantBookImage(tier: string): string {
+  switch (tier) {
+    case "rare": return "/img/enchant_book/rare_general_enchant_book.png";
+    case "legendary": return "/img/enchant_book/legendary_general_enchant_book.png";
+    case "legendary_special": return "/img/enchant_book/legendary_special_enchant_book.png";
+    case "mythic": return "/img/enchant_book/mythic_general_enchant_book.png";
+    case "mythic_special": return "/img/enchant_book/mythic_special_enchant_book.png";
+  }
+  return "/img/enchant_book/mythic_special_enchant_book.png";
+}
+
+export function useCraftingCalculator() {
+  const [bookList, setBookList] = useLocalStorage<EnchantBook[]>('enchant-book-list', [])
+  const [isRemittance] = useLocalStorage<boolean>('enchant-is-remittance', false)
+  const [enchants, setEnchants] = useLocalStorage<EnchantValues>('enchant-current-values', DEFAULT_ENCHANTS)
+  const [activePresetTab, setActivePresetTab] = useLocalStorage<'stone' | 'deep'>('enchant-preset-tab', 'stone')
+
+  const setEnchant = (key: keyof EnchantValues, value: number) => {
+    setEnchants(prev => ({ ...prev, [key]: value }))
+  }
+
+  const addBook = (book: Omit<EnchantBook, 'id'>) => {
+    setBookList(prev => [...prev, { ...book, id: Date.now() + Math.random() }])
+  }
+
+  const removeBook = (id: number) => {
+    setBookList(prev => prev.filter(b => b.id !== id))
+  }
+
+  const updateBook = (id: number, updates: Partial<EnchantBook>) => {
+    setBookList(prev => prev.map(b => b.id === id ? { ...b, ...updates } : b))
+  }
+
+  const resetBooks = () => {
+    setBookList([])
+  }
+
+  // --- 카탈로그 연동 로직 ---
+    const handleSelectBookFromCatalog = (template: EnchantBookTemplate) => {
+    const existingBook = bookList.find(b => b.name === template.name);
+    
+    if (existingBook) {
+      updateBook(existingBook.id as number, { count: (existingBook.count || 1) + 1 });
+    } else {
+      addBook({
+        name: template.name,
+        price: template.defaultPrice,
+        rate: template.rate,
+        count: 1,
+        tier: template.tier,
+        key: template.key,
+      });
+    }
+  }
+
+  const calculation = useMemo(
+    () => calculateCrafting(bookList),
+    [bookList, isRemittance]
+  )
+
+  const ENCHANT_MAX = Object.fromEntries(
+    ENCHANT_CONFIG.map(({ key, max }) => [key, max])
+  ) as unknown as EnchantValues
+
+  const resultEnchants = useMemo<EnchantValues>(() => {
+    const fromBooks = (key: keyof EnchantValues) =>
+      bookList.filter(b => b.key === key).reduce((s, b) => s + (b.count || 1), 0)
+    return ENCHANT_CONFIG.reduce((acc, { key }) => {
+      acc[key] = Math.min(ENCHANT_MAX[key], (enchants[key] ?? 0) + fromBooks(key))
+      return acc
+    }, {} as EnchantValues)
+  }, [enchants, bookList])
+
+  return {
+    bookList,
+    addBook,
+    removeBook,
+    resetBooks,
+    updateBook,
+    calculation,
+    enchants,
+    setEnchant,
+    resultEnchants,
+    currentEff: enchants.Efficiency,
+    currentHaste: enchants.Haste,
+    activePresetTab,
+    setActivePresetTab,
+    handleSelectBookFromCatalog,
+  }
+}

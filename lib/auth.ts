@@ -1,6 +1,6 @@
 import { cookies } from "next/headers"
 import { jwtVerify, SignJWT } from "jose"
-import { User } from "@/types/user"
+import { User } from "@/lib/types/user"
 
 const COOKIE_NAME = "ddingTown_session"
 

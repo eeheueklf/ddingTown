@@ -20,6 +20,9 @@
     font-display: swap;
 }
 
+.pixel-art {
+  image-rendering: pixelated;
+}
 :root {
   --background: #ffffff;
   --foreground: oklch(0.15 0.01 260);
@@ -154,19 +157,19 @@
 
 @layer utilities {
   .glass-card {
-    @apply bg-white/80 backdrop-blur-xl border border-white/50 shadow-lg shadow-black/5;
+    @apply bg-card/80 backdrop-blur-xl border border-border shadow-lg shadow-black/10;
   }
   .glass-card-solid {
-    @apply bg-white border border-[#F3F4F6] shadow-lg shadow-black/5;
+    @apply bg-card border border-border shadow-lg shadow-black/10;
   }
   .glass-ticker {
-    @apply bg-white/90 backdrop-blur-md border-b border-[#F3F4F6];
+    @apply bg-card/90 backdrop-blur-md border-b border-border;
   }
   .profit-badge {
-    @apply bg-emerald-50 text-emerald-700 border border-emerald-200;
+    @apply bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/30 dark:text-emerald-400 dark:border-emerald-800/50;
   }
   .loss-badge {
-    @apply bg-red-50 text-red-700 border border-red-200;
+    @apply bg-red-50 text-red-700 border border-red-200 dark:bg-red-950/30 dark:text-red-400 dark:border-red-800/50;
   }
   .sold-stamp {
     @apply relative after:content-['SOLD'] after:absolute after:inset-0 after:flex after:items-center after:justify-center after:text-4xl after:font-black after:text-red-500/30 after:-rotate-12;

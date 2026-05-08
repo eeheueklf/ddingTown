@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { Geist, Geist_Mono } from 'next/font/google'
 import { ThemeProvider } from '@/features/theme-provider'
-import { Toaster } from '@/features/not/ui/sonner'
+import { Toaster } from '@/shared/ui/sonner'
 
 import './globals.css'
 import { MainLayout } from '@/app/_layouts/main-layout'
@@ -45,7 +45,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     "@type": "WebSite",
     "name": "띵타운",
     "alternateName": ["DdingTown"], 
-    "url": "https://dding-town.vercel.app",
+    "url": "https://ddingtown.vercel.app",
   }; 
 
   return (
