@@ -1,5 +1,5 @@
 import { Coins, Save, ArrowRightLeft } from "lucide-react"
-import { RECIPES, ITEM_METADATA, RECIPE_STEPS } from "@/lib/data/fisher"
+import { RECIPES, ITEM_METADATA, RECIPE_STEPS, SUB_MATERIAL_SLUG, type SubMaterial } from "@/lib/data/fisher"
 import type { CalculationResult } from "../hooks/use-seafood-calculator"
 
 type SummaryProps = {
@@ -174,6 +174,12 @@ export function Summary({ result, hoardIntensity, onApplyLeftovers }: SummaryPro
                         <div className="flex flex-wrap gap-1.5">
                           {subEntries.map(([sub, qty]) => (
                             <div key={sub} className="text-xs px-2.5 py-1.5 rounded-md bg-muted/50 border border-border text-foreground flex items-center gap-1.5">
+                              {/* ✅ 부재료 아이콘 추가 */}
+                              <img 
+                                src={`/img/fisher/sub/${SUB_MATERIAL_SLUG[sub as SubMaterial]}.png`} 
+                                alt={sub} 
+                                className="w-4 h-4 [image-rendering:pixelated]" 
+                              />
                               <span>{sub}</span>
                               <span className="font-bold text-amber-500">{fmtQty(qty)}</span>
                             </div>
