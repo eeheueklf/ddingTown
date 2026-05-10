@@ -1,6 +1,6 @@
 import { 
   Pickaxe, Wheat, Fish, Sword, Home, Calculator,  Bell,  LayoutDashboard,
-  Store, Trophy, Compass, BookPlus, 
+  Store, Trophy, Compass, BookPlus, Shell,
   type LucideIcon, 
 } from "lucide-react"
 
@@ -31,7 +31,8 @@ export const secondaryMenus: Record<JobCategory, { id: string; label: string; hr
 
   ],
   fisher: [
-    { id: 'm-calc', label: '연금품 계산기', href: '/fisher/dashboard', icon: Calculator },
+    { id: 'f-calc', label: '연금품 계산기', href: '/fisher/dashboard', icon: Calculator },
+    { id: 'f-info', label: '어패류 정보', href: '/fisher/info', icon: Shell },
   ],
   hunter: [],
 }

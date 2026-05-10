@@ -1,74 +1,12 @@
 "use client"
 
-import { AlertCircle, ChevronDown, ChevronUp, Anchor, Shell, Coins, Save, SlidersHorizontal, Calculator, Cpu, Sparkles, ArrowRightLeft } from "lucide-react"
-import { useState, useEffect, useMemo, type ReactNode } from "react"
-
-// --- 1. 데이터 및 타입 정의 ---
-
-const RAW_TYPES = ["굴", "소라", "문어", "미역", "성게"] as const;
-type RawType = typeof RAW_TYPES[number];
-
-const SUB_MATERIALS = [
-  "깐새우", "도미회", "청어회", "금붕어회", "농어회",
-  "켈프", "발광열매", "철주괴", "금주괴", "다이아몬드",
-  "레드스톤블록", "청금석블록", "거품산호", "뇌산호", "사방산호", "불산호", "관산호"
-] as const;
-type SubMaterial = typeof SUB_MATERIALS[number];
-
-const MAX_SHADOW_VALUE = { 1: 850, 2: 1850, 3: 3630 };
-
-const RECIPES = [
-  {
-    id: "무저의척추", name: "무저의 척추", tier: 3, baseValue: 22227,
-    req: { "문어3": 2, "성게3": 2, "소라3": 1, "미역3": 1 },
-    subs: { "켈프": 36, "발광열매": 12, "거품산호": 2, "뇌산호": 2, "불산호": 2 }
-  },
-  {
-    id: "나우틸러스의손", name: "나우틸러스의 손", tier: 3, baseValue: 22088,
-    req: { "소라3": 1, "굴3": 2, "미역3": 2, "문어3": 1 },
-    subs: { "켈프": 36, "발광열매": 12, "사방산호": 2, "불산호": 2, "관산호": 2 }
-  },
-  {
-    id: "아쿠아펄스파편", name: "아쿠아 펄스 파편", tier: 3, baseValue: 21833,
-    req: { "굴3": 2, "미역3": 1, "소라3": 2, "성게3": 1 },
-    subs: { "켈프": 36, "발광열매": 12, "관산호": 2, "사방산호": 2, "뇌산호": 2 }
-  },
-  {
-    id: "추출된희석액", name: "추출된 희석액", tier: "special", baseValue: 18444,
-    req: { "성게1": 3, "굴1": 3, "문어2": 2, "굴2": 2, "문어3": 1, "성게3": 1 },
-    subs: { "농어회": 3, "켈프": 28, "철주괴": 6, "발광열매": 4, "거품산호": 2 }
-  },
-  {
-    id: "청해룡의날개", name: "청해룡의 날개", tier: 2, baseValue: 11399,
-    req: { "문어2": 2, "굴2": 2, "성게2": 1, "미역2": 1 },
-    subs: { "켈프": 24, "철주괴": 3, "다이아몬드": 1, "청금석블록": 1 }
-  },
-  {
-    id: "침묵의심해비약", name: "침묵의 심해 비약", tier: 2, baseValue: 11242,
-    req: { "소라2": 2, "성게2": 2, "미역2": 1, "문어2": 1 },
-    subs: { "켈프": 24, "레드스톤블록": 1, "금주괴": 2, "다이아몬드": 1 }
-  },
-  {
-    id: "해구파동의코어", name: "해구 파동의 코어", tier: 2, baseValue: 11131,
-    req: { "굴2": 1, "미역2": 2, "소라2": 2, "성게2": 1 },
-    subs: { "켈프": 24, "청금석블록": 1, "레드스톤블록": 1, "금주괴": 2 }
-  },
-  {
-    id: "리바이던의깃털", name: "리바이던의 깃털", tier: 1, baseValue: 5393,
-    req: { "성게1": 1, "굴1": 2, "소라1": 2, "문어1": 1 },
-    subs: { "농어회": 1, "도미회": 1, "깐새우": 1 }
-  },
-  {
-    id: "크라켄의광란체", name: "크라켄의 광란체", tier: 1, baseValue: 5234,
-    req: { "문어1": 2, "미역1": 2, "소라1": 1, "성게1": 1 },
-    subs: { "청어회": 1, "금붕어회": 1, "도미회": 1 }
-  },
-  {
-    id: "영생의아쿠티스", name: "영생의 아쿠티스", tier: 1, baseValue: 5159,
-    req: { "굴1": 1, "소라1": 1, "문어1": 1, "미역1": 2, "성게1": 1 },
-    subs: { "깐새우": 1, "청어회": 1, "금붕어회": 1 }
-  }
-];
+import { ChevronDown, ChevronUp, Anchor, Shell, Coins, Save, Calculator, Cpu, Sparkles, ArrowRightLeft, Loader2, RotateCcw } from "lucide-react"
+import { useState, useEffect, type ReactNode } from "react"
+import {
+  SEAFOOD_TYPES, SEAFOOD_SLUG, SUB_MATERIALS, SHADOW_CAP,
+  RECIPES,
+  type Recipe, type SeafoodType, type StarLevel, type SubMaterial,
+} from "@/lib/data/fisher"
 
 export type CalculationResult = {
   craftResults: Record<string, number>;
@@ -78,6 +16,86 @@ export type CalculationResult = {
   netProfit: number;
   leftovers: Record<string, number>;
   shadowValue: number;
+};
+
+// --- 1. 중간 재료 UI 렌더링용 상수 (Frontend 단독 사용) ---
+
+type IntermediateTier = "1성" | "2성" | "3성";
+
+const INTERMEDIATE_ITEMS: Record<string, { slug: string; tier: IntermediateTier }> = {
+  "수호의정수": { slug: "t1_1star_purple", tier: "1성" },
+  "파동의정수": { slug: "t1_1star_blue",   tier: "1성" },
+  "혼란의정수": { slug: "t1_1star_red",    tier: "1성" },
+  "생명의정수": { slug: "t1_1star_green",  tier: "1성" },
+  "부식의정수": { slug: "t1_1star_orange", tier: "1성" },
+  "수호에센스": { slug: "t1_2star_purple", tier: "2성" },
+  "파동에센스": { slug: "t1_2star_blue",   tier: "2성" },
+  "혼란에센스": { slug: "t1_2star_red",    tier: "2성" },
+  "생명에센스": { slug: "t1_2star_green",  tier: "2성" },
+  "부식에센스": { slug: "t1_2star_orange", tier: "2성" },
+  "수호의엘릭서": { slug: "t1_3star_purple", tier: "3성" },
+  "파동의엘릭서": { slug: "t1_3star_blue",   tier: "3성" },
+  "혼란의엘릭서": { slug: "t1_3star_red",    tier: "3성" },
+  "생명의엘릭서": { slug: "t1_3star_green",  tier: "3성" },
+  "부식의엘릭서": { slug: "t1_3star_orange", tier: "3성" },
+  "물결수호의핵": { slug: "t2_1star_purple", tier: "1성" },
+  "파동오염의핵": { slug: "t2_1star_blue",   tier: "1성" },
+  "질서파괴의핵": { slug: "t2_1star_red",    tier: "1성" },
+  "활력붕괴의핵": { slug: "t2_1star_green",  tier: "1성" },
+  "침식방어의핵": { slug: "t2_1star_orange", tier: "1성" },
+  "활기보존의결정": { slug: "t2_2star_purple", tier: "2성" },
+  "파도침식의결정": { slug: "t2_2star_blue",   tier: "2성" },
+  "방어오염의결정": { slug: "t2_2star_red",    tier: "2성" },
+  "격류재생의결정": { slug: "t2_2star_green",  tier: "2성" },
+  "맹독혼란의결정": { slug: "t2_2star_orange", tier: "2성" },
+  "불멸재생의영약": { slug: "t2_3star_purple", tier: "3성" },
+  "파동장벽의영약": { slug: "t2_3star_blue",   tier: "3성" },
+  "타락침식의영약": { slug: "t2_3star_red",    tier: "3성" },
+  "생명광란의영약": { slug: "t2_3star_green",  tier: "3성" },
+  "맹독파동의영약": { slug: "t2_3star_orange", tier: "3성" },
+};
+
+const INTERMEDIATE_STEPS: Record<string, { level2: Record<string, number>, level1: Record<string, number> }> = {
+  "t3_1star_spirit": {
+    level2: { "물결수호의핵": 1, "질서파괴의핵": 1, "활력붕괴의핵": 1 },
+    level1: { "수호의정수": 1, "파동의정수": 1, "혼란의정수": 1, "생명의정수": 2, "부식의정수": 1 },
+  },
+  "t3_1star_powder": {
+    level2: { "질서파괴의핵": 1, "활력붕괴의핵": 1, "파동오염의핵": 1 },
+    level1: { "혼란의정수": 2, "생명의정수": 2, "부식의정수": 1, "파동의정수": 1 },
+  },
+  "t3_1star_feather": {
+    level2: { "침식방어의핵": 1, "파동오염의핵": 1, "물결수호의핵": 1 },
+    level1: { "부식의정수": 1, "수호의정수": 2, "파동의정수": 2, "혼란의정수": 1 },
+  },
+  "t3_2star_wing": {
+    level2: { "방어오염의결정": 1, "맹독혼란의결정": 1, "활기보존의결정": 1 },
+    level1: { "혼란에센스": 2, "수호에센스": 2, "부식에센스": 1, "생명에센스": 1 },
+  },
+  "t3_2star_fluid": {
+    level2: { "파도침식의결정": 1, "격류재생의결정": 1, "맹독혼란의결정": 1 },
+    level1: { "파동에센스": 2, "부식에센스": 2, "생명에센스": 1, "혼란에센스": 1 },
+  },
+  "t3_2star_core": {
+    level2: { "활기보존의결정": 1, "파도침식의결정": 1, "격류재생의결정": 1 },
+    level1: { "수호에센스": 1, "생명에센스": 2, "파동에센스": 2, "부식에센스": 1 },
+  },
+  "t3_3star_shard": {
+    level2: { "불멸재생의영약": 1, "파동장벽의영약": 1, "맹독파동의영약": 1 },
+    level1: { "수호의엘릭서": 2, "생명의엘릭서": 1, "파동의엘릭서": 2, "부식의엘릭서": 1 },
+  },
+  "t3_3star_hand": {
+    level2: { "파동장벽의영약": 1, "생명광란의영약": 1, "불멸재생의영약": 1 },
+    level1: { "파동의엘릭서": 1, "수호의엘릭서": 2, "생명의엘릭서": 2, "혼란의엘릭서": 1 },
+  },
+  "t3_3star_spine": {
+    level2: { "타락침식의영약": 1, "맹독파동의영약": 1, "생명광란의영약": 1 },
+    level1: { "혼란의엘릭서": 2, "부식의엘릭서": 2, "파동의엘릭서": 1, "생명의엘릭서": 1 },
+  },
+  "t3_0star_tonic": {
+    level2: { "침식방어의핵": 3, "방어오염의결정": 2, "타락침식의영약": 1 },
+    level1: { "부식의정수": 3, "수호의정수": 3, "혼란에센스": 2, "수호에센스": 2, "혼란의엘릭서": 1, "부식의엘릭서": 1 },
+  },
 };
 
 // --- 2. 컴포넌트: 세트/낱개 입력용 스마트 인풋 (우클릭 추가) ---
@@ -120,42 +138,32 @@ function StackInput({ value, onChange }: { value: number, onChange: (val: number
     setLocalVal(formatToStackString(value));
   };
 
-  const addSet = () => onChange(value + 64);
-  const subtractSet = (e: React.MouseEvent) => {
-    e.preventDefault(); // 기본 우클릭 메뉴 뜨는 것 방지
-    onChange(Math.max(0, value - 64)); // 0 이하로 내려가지 않도록 처리
-  };
-
   return (
-    <div className="flex flex-col gap-1.5 items-center w-full">
-      <input
-        type="text"
-        placeholder="0/0"
-        className="w-full text-center text-sm p-1.5 bg-muted/50 border border-border rounded-md focus:ring-2 focus:ring-blue-500 outline-none transition-all"
-        value={localVal}
-        onChange={handleChange}
-        onBlur={handleBlur}
-      />
-      <button
-        type="button"
-        onClick={addSet}
-        onContextMenu={subtractSet}
-        title="좌클릭: +1셋 추가 / 우클릭: -1셋 감소"
-        className="text-[10px] font-bold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/30 px-2 py-1 rounded border border-blue-200 dark:border-blue-800 w-full hover:bg-blue-100 dark:hover:bg-blue-900/50 transition-colors"
-      >
-        +1셋
-      </button>
-    </div>
+    <input
+      type="text"
+      placeholder="0/0"
+      className="w-full text-center text-sm p-1.5 bg-muted/50 border border-border rounded-md focus:ring-2 focus:ring-blue-500 outline-none transition-all"
+      value={localVal}
+      onChange={handleChange}
+      onBlur={handleBlur}
+    />
   )
 }
+
+const HOARD_PRESETS = [
+  { label: "재고 소진", desc: "파밍분 최대한 소진", value: 0 },
+  { label: "균형", desc: "이익 나는 조합만 제작", value: 50 },
+  { label: "미래 대비", desc: "미래 수익 극대화", value: 100 },
+] as const;
 
 // --- 3. 커스텀 훅 (LNS 메인 최적화 엔진 + 상태 관리) ---
 
 function useSeafoodCalculator() {
   const [inventory, setInventory] = useState<Record<string, number>>({});
   const [prices, setPrices] = useState<Record<string, number>>({});
-  const [hoardIntensity, setHoardIntensity] = useState<number>(50); 
+  const [hoardIntensity, setHoardIntensity] = useState<number>(50);
   const [result, setResult] = useState<CalculationResult | null>(null);
+  const [isCalculating, setIsCalculating] = useState(false);
 
   useEffect(() => {
     const savedPrices = localStorage.getItem("seafood_prices");
@@ -170,7 +178,7 @@ function useSeafoodCalculator() {
     }
   }, [prices]);
 
-  const updateInventory = (type: RawType, star: number, val: number) => {
+  const updateInventory = (type: SeafoodType, star: number, val: number) => {
     setInventory(prev => ({ ...prev, [`${type}${star}`]: Math.max(0, val) }));
   };
 
@@ -180,12 +188,17 @@ function useSeafoodCalculator() {
 
   const applyPreset = () => {
     const newInv: Record<string, number> = {};
-    RAW_TYPES.forEach(type => {
+    SEAFOOD_TYPES.forEach(type => {
       newInv[`${type}1`] = 128; // 2셋
       newInv[`${type}2`] = 64;  // 1셋
       newInv[`${type}3`] = 32;  // 반셋
     });
     setInventory(newInv);
+    setResult(null);
+  };
+
+  const resetInventory = () => {
+    setInventory({});
     setResult(null);
   };
 
@@ -201,39 +214,43 @@ function useSeafoodCalculator() {
   };
 
   const runCalculation = () => {
+    setIsCalculating(true);
+    setTimeout(() => {
     const RES_INDEX: Record<string, number> = {};
     let idx = 0;
     [1, 2, 3].forEach(star => {
-      RAW_TYPES.forEach(type => {
+      SEAFOOD_TYPES.forEach(type => {
         RES_INDEX[`${type}${star}`] = idx++;
       });
     });
 
     const availablePool = new Array(15).fill(0);
-    RAW_TYPES.forEach(type => {
+    SEAFOOD_TYPES.forEach(type => {
       [1, 2, 3].forEach(star => {
         const rawAmt = inventory[`${type}${star}`] || 0;
         availablePool[RES_INDEX[`${type}${star}`]] = star === 3 ? rawAmt : Math.floor(rawAmt / 2) * 2;
       });
     });
 
-    const validRecipes: typeof RECIPES = [];
+    const validRecipes: Recipe[] = [];
     const reqMatrix: number[][] = [];
     const marginalProfits: number[] = [];
 
     RECIPES.forEach((r) => {
       let subCost = 0;
       Object.entries(r.subs).forEach(([subName, qty]) => {
-        subCost += (prices[subName] || 0) * qty;
+        subCost += (prices[subName] || 0) * (qty as number);
       });
       const netProfit = r.baseValue - subCost;
 
       const reqArr = new Array(15).fill(0);
       let shadowCost = 0;
-      Object.entries(r.req).forEach(([k, v]) => {
-        reqArr[RES_INDEX[k]] = v;
-        const star = parseInt(k.slice(-1)) as 1 | 2 | 3;
-        shadowCost += v * (MAX_SHADOW_VALUE[star] * (hoardIntensity / 100));
+      
+      // ✅ 배열 구조로 변경된 req 데이터 처리
+      r.req.forEach(({ seafood, star, amount }) => {
+        const k = `${seafood}${star}`;
+        reqArr[RES_INDEX[k]] = amount;
+        shadowCost += amount * (SHADOW_CAP[star] * (hoardIntensity / 100));
       });
 
       const mp = netProfit - shadowCost;
@@ -349,8 +366,8 @@ function useSeafoodCalculator() {
 
         let cCost = 0;
         Object.entries(r.subs).forEach(([sName, qty]) => {
-          usedSubs[sName] = (usedSubs[sName] || 0) + qty * count;
-          cCost += (prices[sName] || 0) * qty * count;
+          usedSubs[sName] = (usedSubs[sName] || 0) + (qty as number) * count;
+          cCost += (prices[sName] || 0) * (qty as number) * count;
         });
         totalCost += cCost;
         totalNet += count * (r.baseValue - (cCost / count));
@@ -363,12 +380,12 @@ function useSeafoodCalculator() {
     let shadowValue = 0;
     let pIdx = 0;
     [1, 2, 3].forEach(star => {
-      RAW_TYPES.forEach(type => {
+      SEAFOOD_TYPES.forEach(type => {
         const k = `${type}${star}`;
         if (finalPool[pIdx] > 0) {
           globalLeftovers[k] = finalPool[pIdx];
-          const st = star as 1 | 2 | 3;
-          shadowValue += finalPool[pIdx] * (MAX_SHADOW_VALUE[st] * (hoardIntensity / 100));
+          const st = star as StarLevel;
+          shadowValue += finalPool[pIdx] * (SHADOW_CAP[st] * (hoardIntensity / 100));
         }
         const rawAmt = inventory[k] || 0;
         if (rawAmt % 2 !== 0 && star !== 3) {
@@ -387,26 +404,30 @@ function useSeafoodCalculator() {
       leftovers: globalLeftovers,
       shadowValue
     });
+    setIsCalculating(false);
+    }, 0);
   };
 
-  return { 
-    inventory, updateInventory, 
-    prices, updatePrice, 
-    hoardIntensity, setHoardIntensity, 
+  return {
+    inventory, updateInventory,
+    prices, updatePrice,
+    hoardIntensity, setHoardIntensity,
     result, runCalculation,
-    applyPreset, applyLeftovers
+    isCalculating,
+    applyPreset, resetInventory, applyLeftovers
   };
 }
 
 // --- 4. 메인 UI 컴포넌트 ---
 
 export function SeafoodCraftingClient() {
-  const { 
-    inventory, updateInventory, 
-    prices, updatePrice, 
-    hoardIntensity, setHoardIntensity, 
+  const {
+    inventory, updateInventory,
+    prices, updatePrice,
+    hoardIntensity, setHoardIntensity,
     result, runCalculation,
-    applyPreset, applyLeftovers
+    isCalculating,
+    applyPreset, resetInventory, applyLeftovers
   } = useSeafoodCalculator();
   
   const [isInventoryExpanded, setIsInventoryExpanded] = useState(true);
@@ -429,26 +450,35 @@ export function SeafoodCraftingClient() {
               <div className="space-y-4">
                 
                 <Accordion
-                  title={<><span className="flex h-2 w-2 rounded-full bg-emerald-500" />이월(존버) 강도 조절</>}
+                  title={<>
+                    <span className="flex h-2 w-2 rounded-full bg-emerald-500" />
+                    미래 대비
+                    <span className="ml-1 text-[11px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded">
+                      {HOARD_PRESETS.find(p => p.value === hoardIntensity)?.label ?? hoardIntensity}
+                    </span>
+                  </>}
                   isExpanded={isSliderExpanded}
                   onToggle={() => setIsSliderExpanded(v => !v)}
-                  contentClassName="p-4 border-t border-border space-y-4 bg-muted/10"
+                  contentClassName="p-4 border-t border-border bg-muted/10"
                 >
-                  <div className="space-y-3">
-                    <div className="flex justify-between items-center text-xs text-muted-foreground font-medium">
-                      <span>당일 털어내기 (0%)</span>
-                      <span className="text-emerald-600 dark:text-emerald-400 font-black text-sm bg-emerald-500/10 px-2 py-0.5 rounded">{hoardIntensity}%</span>
-                      <span>수익 극대화 (100%)</span>
-                    </div>
-                    <input
-                      type="range"
-                      min="0"
-                      max="100"
-                      step="10"
-                      value={hoardIntensity}
-                      onChange={(e) => setHoardIntensity(Number(e.target.value))}
-                      className="w-full accent-emerald-500 cursor-pointer"
-                    />
+                  <div className="grid grid-cols-3 gap-2">
+                    {HOARD_PRESETS.map(({ label, desc, value }) => (
+                      <button
+                        key={value}
+                        type="button"
+                        onClick={() => setHoardIntensity(value)}
+                        className={`flex flex-col items-center gap-1.5 p-3 rounded-xl border-2 transition-all ${
+                          hoardIntensity === value
+                            ? "border-emerald-500 bg-emerald-50 dark:bg-emerald-950/30 shadow-sm"
+                            : "border-border bg-background hover:border-emerald-300 dark:hover:border-emerald-700 hover:bg-muted/30"
+                        }`}
+                      >
+                        <span className={`text-sm font-black ${
+                          hoardIntensity === value ? "text-emerald-600 dark:text-emerald-400" : "text-foreground"
+                        }`}>{label}</span>
+                        <span className="text-[10px] text-muted-foreground leading-tight text-center">{desc}</span>
+                      </button>
+                    ))}
                   </div>
                 </Accordion>
 
@@ -461,29 +491,54 @@ export function SeafoodCraftingClient() {
                   <div className="flex flex-col gap-2">
                     <div className="flex justify-between items-center bg-amber-50/50 dark:bg-amber-900/10 p-2 rounded-lg border border-amber-100 dark:border-amber-900/30">
                       <p className="text-[11px] text-amber-700 dark:text-amber-500 leading-tight">
-                        <strong>Tip.</strong> <code className="bg-background px-1 rounded">150</code> 입력 후 바탕 클릭 시 <strong>2/22</strong>로 자동 변환되며,<br/>버튼을 <strong>우클릭하면 -1셋</strong>이 차감됩니다.
+                        <strong>Tip.</strong> 이미지를 클릭하면 <strong> +1셋</strong> 우클릭하면 <strong>-1셋</strong>
                       </p>
-                      <button 
-                        onClick={applyPreset}
-                        className="text-[11px] font-bold text-amber-600 bg-white dark:bg-black px-2 py-1 rounded shadow-sm border border-amber-200 flex items-center gap-1 hover:bg-amber-100 transition-colors shrink-0"
-                      >
-                        <Sparkles className="w-3 h-3" /> 일일 평균치 채우기
-                      </button>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <button
+                          onClick={resetInventory}
+                          className="text-[11px] font-bold text-slate-500 dark:text-slate-400 bg-white dark:bg-black px-2 py-1 rounded shadow-sm border border-slate-200 dark:border-slate-700 flex items-center gap-1 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                        >
+                          <RotateCcw className="w-3 h-3" /> 전체 초기화
+                        </button>
+                        <button
+                          onClick={applyPreset}
+                          className="text-[11px] font-bold text-amber-600 bg-white dark:bg-black px-2 py-1 rounded shadow-sm border border-amber-200 flex items-center gap-1 hover:bg-amber-100 transition-colors"
+                        >
+                          <Sparkles className="w-3 h-3" /> 일일 평균치 채우기
+                        </button>
+                      </div>
                     </div>
                   </div>
 
-                  {[1, 2, 3].map(star => (
+                  {([
+                    { star: 1, color: "text-slate-400", stars: "★" },
+                    { star: 2, color: "text-blue-500",  stars: "★★" },
+                    { star: 3, color: "text-amber-400", stars: "★★★" },
+                  ] as const).map(({ star, color, stars }) => (
                     <div key={`star-${star}`} className="space-y-2">
-                      <div className="text-xs font-bold text-foreground flex items-center gap-1">
-                        {Array(star).fill("★").join("")} {star}성 어패류
+                      <div className={`text-xs font-bold flex items-center gap-1 ${color}`}>
+                        {stars} {star}성 어패류
                       </div>
                       <div className="grid grid-cols-5 gap-2">
-                        {RAW_TYPES.map(type => (
+                        {SEAFOOD_TYPES.map(type => (
                           <div key={`${type}${star}`} className="flex flex-col gap-1 items-center">
-                            <label className="text-[10px] text-muted-foreground text-center font-medium">{type}</label>
-                            <StackInput 
-                              value={inventory[`${type}${star}`] || 0} 
-                              onChange={(val) => updateInventory(type, star, val)} 
+                            <button
+                              type="button"
+                              onClick={() => updateInventory(type, star, (inventory[`${type}${star}`] || 0) + 64)}
+                              onContextMenu={(e) => { e.preventDefault(); updateInventory(type, star, Math.max(0, (inventory[`${type}${star}`] || 0) - 64)); }}
+                              title="좌클릭: +1셋 추가 / 우클릭: -1셋 감소"
+                              className="hover:scale-110 active:scale-95 transition-transform cursor-pointer"
+                            >
+                              <img
+                                src={`/img/fisher/seafood/${star}star_${SEAFOOD_SLUG[type]}.png`}
+                                alt={type}
+                                className="[image-rendering:pixelated] w-8 h-8 object-contain"
+                              />
+                            </button>
+                            <span className="text-[10px] text-muted-foreground font-medium">{type}</span>
+                            <StackInput
+                              value={inventory[`${type}${star}`] || 0}
+                              onChange={(val) => updateInventory(type, star, val)}
                             />
                           </div>
                         ))}
@@ -523,10 +578,20 @@ export function SeafoodCraftingClient() {
               <div className="mt-6">
                 <button
                   onClick={runCalculation}
-                  className="w-full py-3 px-4 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl flex items-center justify-center gap-2 transition-colors shadow-sm"
+                  disabled={isCalculating}
+                  className="w-full py-3 px-4 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 disabled:cursor-not-allowed text-white font-bold rounded-xl flex items-center justify-center gap-2 transition-colors shadow-sm"
                 >
-                  <Calculator className="w-5 h-5" />
-                  최적 조합 계산하기
+                  {isCalculating ? (
+                    <>
+                      <Loader2 className="w-5 h-5 animate-spin" />
+                      계산 중...
+                    </>
+                  ) : (
+                    <>
+                      <Calculator className="w-5 h-5" />
+                      최적 조합 계산하기
+                    </>
+                  )}
                 </button>
               </div>
             </section>
@@ -604,19 +669,20 @@ function Accordion({ title, isExpanded, onToggle, children, contentClassName }: 
 }
 
 function Summary({ result, hoardIntensity, onApplyLeftovers }: { result: CalculationResult, hoardIntensity: number, onApplyLeftovers: (leftovers: Record<string, number>) => void }) {
-  const { craftResults, usedSubs, totalRevenue, totalCost, netProfit, leftovers, shadowValue } = result;
+  const { craftResults, totalRevenue, totalCost, netProfit, leftovers, shadowValue } = result;
   const hasResults = Object.keys(craftResults).length > 0;
   
   const validLeftovers = Object.entries(leftovers).filter(([k, v]) => v > 0 && !k.includes("_raw"));
   const rawLeftovers = Object.entries(leftovers).filter(([k, v]) => v > 0 && k.includes("_raw"));
   const hasAnyLeftovers = validLeftovers.length > 0 || rawLeftovers.length > 0;
 
+  // ✅ 0성(추출액)이 최상단에 오고, 그 다음 3성 -> 2성 -> 1성 순으로 정렬되도록 로직 변경
   const sortedCrafts = Object.entries(craftResults).sort((a, b) => {
     const rA = RECIPES.find(r => r.id === a[0])!;
     const rB = RECIPES.find(r => r.id === b[0])!;
-    const tierA = rA.tier === "special" ? 4 : (rA.tier as number);
-    const tierB = rB.tier === "special" ? 4 : (rB.tier as number);
-    return tierB - tierA; 
+    const valA = rA.tier === 0 ? 4 : rA.tier;
+    const valB = rB.tier === 0 ? 4 : rB.tier;
+    return valB - valA; 
   });
 
   return (
@@ -651,21 +717,127 @@ function Summary({ result, hoardIntensity, onApplyLeftovers }: { result: Calcula
               현재 설정된 존버 강도({hoardIntensity}%) 기준으로는 제작 시 오히려 손해를 보는 상태입니다.
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              {sortedCrafts.map(([id, qty]) => {
-                const recipe = RECIPES.find(r => r.id === id);
+            <div className="space-y-4">
+              {/* ✅ tier 구분을 number로 완전히 통일 */([
+                { tier: 0, label: "0성 (추출액)", stars: "◆", color: "text-purple-500", bg: "bg-purple-50/50 dark:bg-purple-900/10", border: "border-purple-200 dark:border-purple-800/50" },
+                { tier: 3, label: "3성", stars: "★★★", color: "text-amber-500",  bg: "bg-amber-50/50 dark:bg-amber-900/10",   border: "border-amber-200 dark:border-amber-800/50" },
+                { tier: 2, label: "2성", stars: "★★",  color: "text-blue-500",   bg: "bg-blue-50/50 dark:bg-blue-900/10",     border: "border-blue-200 dark:border-blue-800/50" },
+                { tier: 1, label: "1성", stars: "★",   color: "text-slate-400",  bg: "bg-muted/30",                           border: "border-border" },
+              ].map(({ tier, label, stars, color, bg, border }) => {
+                const group = sortedCrafts.filter(([id]) => RECIPES.find(r => r.id === id)?.tier === tier);
+                if (group.length === 0) return null;
                 return (
-                  <div key={id} className="flex justify-between items-center p-3 rounded-lg border border-border bg-background">
-                    <span className="text-sm font-medium text-foreground">{recipe?.name}</span>
-                    <div className="flex items-center gap-2">
-                      <span className="text-sm font-bold bg-muted px-2 py-0.5 rounded-md text-foreground">{qty}개</span>
+                  <div key={String(tier)} className="space-y-2">
+                    <div className={`text-xs font-bold flex items-center gap-1.5 ${color}`}>
+                      <span>{stars}</span>
+                      <span>{label}</span>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      {group.map(([id, qty]) => {
+                        const recipe = RECIPES.find(r => r.id === id);
+                        const totalGross = qty * (recipe?.baseValue ?? 0);
+                        return (
+                          <div key={id} className={`flex justify-between items-center p-3 rounded-lg border ${border} ${bg} gap-2`}>
+                            <div className="flex items-center gap-2.5 min-w-0">
+                              <img
+                                src={`/img/fisher/t/${id}.png`}
+                                alt={recipe?.name}
+                                className="w-9 h-9 rounded-md object-contain shrink-0 [image-rendering:pixelated]"
+                              />
+                              <div className="min-w-0">
+                                <div className="text-sm font-medium text-foreground truncate">{recipe?.name}</div>
+                                <div className="text-[11px] text-muted-foreground mt-0.5">개당 {recipe?.baseValue.toLocaleString()} G</div>
+                              </div>
+                            </div>
+                            <div className="flex flex-col items-end gap-0.5 shrink-0">
+                              <span className="text-sm font-bold bg-background px-2 py-0.5 rounded-md text-foreground">{qty}개</span>
+                              <span className={`text-[11px] font-bold ${color}`}>{totalGross.toLocaleString()} G</span>
+                            </div>
+                          </div>
+                        )
+                      })}
                     </div>
                   </div>
                 )
-              })}
+              }))}
             </div>
           )}
         </div>
+
+        {hasResults && (() => {
+          const byTier: Record<"1성" | "2성" | "3성", { l1: Record<string, number>, l2: Record<string, number> }> = {
+            "1성": { l1: {}, l2: {} },
+            "2성": { l1: {}, l2: {} },
+            "3성": { l1: {}, l2: {} },
+          };
+          for (const [id, qty] of Object.entries(craftResults)) {
+            const steps = INTERMEDIATE_STEPS[id];
+            if (!steps) continue;
+            for (const [item, count] of Object.entries(steps.level1)) {
+              const tier: IntermediateTier | undefined = INTERMEDIATE_ITEMS[item]?.tier;
+              if (tier) byTier[tier].l1[item] = (byTier[tier].l1[item] || 0) + count * qty;
+            }
+            for (const [item, count] of Object.entries(steps.level2)) {
+              const tier: IntermediateTier | undefined = INTERMEDIATE_ITEMS[item]?.tier;
+              if (tier) byTier[tier].l2[item] = (byTier[tier].l2[item] || 0) + count * qty;
+            }
+          }
+          const tierConfig = [
+            { key: "1성" as const, stars: "★",   color: "text-slate-400",  l1Label: "정수", l2Label: "핵" },
+            { key: "2성" as const, stars: "★★",  color: "text-blue-500",   l1Label: "에센스", l2Label: "결정" },
+            { key: "3성" as const, stars: "★★★", color: "text-amber-400",  l1Label: "엘릭서", l2Label: "영약" },
+          ] as const;
+          const hasAny = tierConfig.some(({ key }) => Object.keys(byTier[key].l1).length > 0 || Object.keys(byTier[key].l2).length > 0);
+          if (!hasAny) return null;
+
+          const ItemBadge = ({ item, qty, variant }: { item: string, qty: number, variant: "l1" | "l2" }) => (
+            <div className={`text-xs px-2 py-1.5 rounded-md flex items-center gap-1.5 ${
+              variant === "l2"
+                ? "bg-violet-50/50 dark:bg-violet-900/10 border border-violet-200 dark:border-violet-800/50"
+                : "bg-sky-50/50 dark:bg-sky-900/10 border border-sky-200 dark:border-sky-800/50"
+            } text-foreground`}>
+              {INTERMEDIATE_ITEMS[item]?.slug && (
+                <img src={`/img/fisher/intermeditate/${INTERMEDIATE_ITEMS[item].slug}.png`} alt={item} className="w-6 h-6 [image-rendering:pixelated] shrink-0" />
+              )}
+              <span>{item}</span>
+              <span className={`font-bold ${variant === "l2" ? "text-violet-600 dark:text-violet-400" : "text-sky-600 dark:text-sky-400"}`}>{qty}개</span>
+            </div>
+          );
+
+          return (
+            <div className="space-y-4 pt-4 border-t border-border">
+              <h4 className="text-xs font-bold text-muted-foreground">중간 제작 재료 총합</h4>
+              {tierConfig.map(({ key, stars, color, l1Label, l2Label }) => {
+                const l1Entries = Object.entries(byTier[key].l1);
+                const l2Entries = Object.entries(byTier[key].l2);
+                if (l1Entries.length === 0 && l2Entries.length === 0) return null;
+                return (
+                  <div key={key} className="space-y-2">
+                    <div className={`text-xs font-bold flex items-center gap-1 ${color}`}>
+                      <span>{stars}</span><span>{key}</span>
+                    </div>
+                    {l1Entries.length > 0 && (
+                      <div className="space-y-1">
+                        <p className="text-[11px] text-muted-foreground pl-0.5">▸ {l1Label}</p>
+                        <div className="flex flex-wrap gap-2">
+                          {l1Entries.map(([item, qty]) => <ItemBadge key={item} item={item} qty={qty} variant="l1" />)}
+                        </div>
+                      </div>
+                    )}
+                    {l2Entries.length > 0 && (
+                      <div className="space-y-1">
+                        <p className="text-[11px] text-muted-foreground pl-0.5">▸ {l2Label}</p>
+                        <div className="flex flex-wrap gap-2">
+                          {l2Entries.map(([item, qty]) => <ItemBadge key={item} item={item} qty={qty} variant="l2" />)}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          );
+        })()}
 
         {hasAnyLeftovers && (
           <div className="space-y-3 pt-4 border-t border-border">
@@ -707,19 +879,52 @@ function Summary({ result, hoardIntensity, onApplyLeftovers }: { result: Calcula
           </div>
         )}
 
-        {hasResults && Object.keys(usedSubs).length > 0 && (
-          <div className="space-y-3 pt-4 border-t border-border">
-            <h4 className="text-xs font-bold text-muted-foreground">필요한 추가 부재료 총합</h4>
-            <div className="flex flex-wrap gap-2">
-              {Object.entries(usedSubs).map(([sub, qty]) => (
-                <div key={sub} className="text-xs px-2.5 py-1.5 rounded-md bg-muted/50 border border-border text-foreground flex items-center gap-1.5">
-                  <span>{sub}</span>
-                  <span className="font-bold text-amber-500">{Math.floor(qty / 64) > 0 ? `${Math.floor(qty / 64)}셋 ${qty % 64}개` : `${qty}개`}</span>
-                </div>
-              ))}
+        {hasResults && (() => {
+          const subsByTier: Record<string, Record<string, number>> = {};
+          for (const [id, qty] of Object.entries(craftResults)) {
+            const recipe = RECIPES.find(r => r.id === id);
+            if (!recipe) continue;
+            const tierKey = String(recipe.tier);
+            if (!subsByTier[tierKey]) subsByTier[tierKey] = {};
+            for (const [sub, count] of Object.entries(recipe.subs)) {
+              subsByTier[tierKey][sub] = (subsByTier[tierKey][sub] || 0) + (count as number) * qty;
+            }
+          }
+          // ✅ 서브 재료 총합 표시부도 0성(추출액) 대응 추가
+          const tierConfig = [
+            { key: "0", stars: "◆", label: "0성 (추출액)", color: "text-purple-500" },
+            { key: "3", stars: "★★★", label: "3성",  color: "text-amber-400" },
+            { key: "2", stars: "★★",  label: "2성",  color: "text-blue-500" },
+            { key: "1", stars: "★",   label: "1성",  color: "text-slate-400" },
+          ];
+          const hasAnySubs = tierConfig.some(({ key }) => Object.keys(subsByTier[key] || {}).length > 0);
+          if (!hasAnySubs) return null;
+          const fmtQty = (qty: number) => Math.floor(qty / 64) > 0 ? `${Math.floor(qty / 64)}셋 ${qty % 64}개` : `${qty}개`;
+          return (
+            <div className="space-y-4 pt-4 border-t border-border">
+              <h4 className="text-xs font-bold text-muted-foreground">필요한 추가 부재료 총합</h4>
+              {tierConfig.map(({ key, stars, label, color }) => {
+                const entries = Object.entries(subsByTier[key] || {});
+                if (entries.length === 0) return null;
+                return (
+                  <div key={key} className="space-y-1.5">
+                    <div className={`text-xs font-bold flex items-center gap-1 ${color}`}>
+                      <span>{stars}</span><span>{label}</span>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      {entries.map(([sub, qty]) => (
+                        <div key={sub} className="text-xs px-2.5 py-1.5 rounded-md bg-muted/50 border border-border text-foreground flex items-center gap-1.5">
+                          <span>{sub}</span>
+                          <span className="font-bold text-amber-500">{fmtQty(qty)}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })}
             </div>
-          </div>
-        )}
+          );
+        })()}
       </div>
     </div>
   )
