@@ -1,6 +1,6 @@
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef } from "react"
 import {
-  SEAFOOD_TYPES, SUB_MATERIALS, SHADOW_CAP,
+  SEAFOOD_TYPES, SHADOW_CAP,
   RECIPES,
   type SeafoodType, type StarLevel, type SubMaterial,
 } from "@/lib/data/fisher"
@@ -15,25 +15,47 @@ export type CalculationResult = {
   shadowValue: number;
 };
 
+function loadStorage<T>(key: string, fallback: T): T {
+  if (typeof window === "undefined") return fallback;
+  try {
+    const v = localStorage.getItem(key);
+    return v !== null ? (JSON.parse(v) as T) : fallback;
+  } catch { return fallback; }
+}
+
 export function useSeafoodCalculator() {
-  const [inventory, setInventory] = useState<Record<string, number>>({});
-  const [prices, setPrices] = useState<Record<string, number>>({});
+  const [inventory, setInventory] = useState<Record<string, number>>(
+    () => loadStorage("seafood_inventory", {})
+  );
+  const [prices, setPrices] = useState<Record<string, number>>(
+    () => loadStorage("seafood_prices", {})
+  );
   const [hoardIntensity, setHoardIntensity] = useState<number>(50);
+  const [excludeExtract, setExcludeExtract] = useState<boolean>(
+    () => loadStorage("seafood_exclude_extract", false)
+  );
   const [result, setResult] = useState<CalculationResult | null>(null);
   const [isCalculating, setIsCalculating] = useState(false);
 
   useEffect(() => {
-    const savedPrices = localStorage.getItem("seafood_prices");
-    if (savedPrices) {
-      try { setPrices(JSON.parse(savedPrices)); } catch (e) {}
-    }
-  }, []);
+    localStorage.setItem("seafood_inventory", JSON.stringify(inventory));
+  }, [inventory]);
 
   useEffect(() => {
     if (Object.keys(prices).length > 0) {
       localStorage.setItem("seafood_prices", JSON.stringify(prices));
     }
   }, [prices]);
+
+  const excludeExtractMounted = useRef(false);
+  useEffect(() => {
+    if (!excludeExtractMounted.current) {
+      excludeExtractMounted.current = true;
+      return;
+    }
+    localStorage.setItem("seafood_exclude_extract", JSON.stringify(excludeExtract));
+    setResult(null);
+  }, [excludeExtract]);
 
   const updateInventory = (type: SeafoodType, star: number, val: number) => {
     setInventory(prev => ({ ...prev, [`${type}${star}`]: Math.max(0, val) }));
@@ -93,7 +115,9 @@ export function useSeafoodCalculator() {
       const reqMatrix: number[][] = [];
       const marginalProfits: number[] = [];
 
-      RECIPES.forEach((r) => {
+      const filteredRecipes = excludeExtract ? RECIPES.filter(r => r.tier !== 0) : RECIPES;
+
+      filteredRecipes.forEach((r) => {
         let subCost = 0;
         Object.entries(r.subs).forEach(([subName, qty]) => {
           subCost += (prices[subName] || 0) * qty;
@@ -268,6 +292,7 @@ export function useSeafoodCalculator() {
     inventory, updateInventory,
     prices, updatePrice,
     hoardIntensity, setHoardIntensity,
+    excludeExtract, setExcludeExtract,
     result, runCalculation,
     isCalculating,
     applyPreset, resetInventory, applyLeftovers,

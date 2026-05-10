@@ -4,11 +4,11 @@ import { Shell, Calculator, Cpu, Loader2, RotateCcw, Sparkles } from "lucide-rea
 import { useState } from "react"
 import { SEAFOOD_TYPES, SEAFOOD_SLUG, SUB_MATERIALS } from "@/lib/data/fisher"
 import type { SubMaterial } from "@/lib/data/fisher"
-import { useSeafoodCalculator } from "./hooks/use-seafood-calculator"
-import { StackInput } from "./components/stack-input"
-import { Header } from "./components/header"
-import { Accordion } from "./components/accordion"
-import { Summary } from "./components/summary"
+import { useSeafoodCalculator } from "../hooks/use-seafood-calculator"
+import { StackInput } from "./stack-input"
+import { Header } from "./header"
+import { Accordion } from "./accordion"
+import { Summary } from "./summary"
 
 const HOARD_PRESETS = [
   { label: "재고 소진", desc: "파밍분 최대한 소진", value: 0 },
@@ -21,6 +21,7 @@ export function SeafoodCraftingClient() {
     inventory, updateInventory,
     prices, updatePrice,
     hoardIntensity, setHoardIntensity,
+    excludeExtract, setExcludeExtract,
     result, runCalculation,
     isCalculating,
     applyPreset, resetInventory, applyLeftovers,
@@ -29,6 +30,7 @@ export function SeafoodCraftingClient() {
   const [isInventoryExpanded, setIsInventoryExpanded] = useState(true);
   const [isPricesExpanded, setIsPricesExpanded] = useState(false);
   const [isSliderExpanded, setIsSliderExpanded] = useState(true);
+  const [useStack, setUseStack] = useState(false);
 
   return (
     <div className="min-h-screen text-foreground p-4 md:p-8 font-sans bg-background">
@@ -48,7 +50,7 @@ export function SeafoodCraftingClient() {
                 <Accordion
                   title={<>
                     <span className="flex h-2 w-2 rounded-full bg-emerald-500" />
-                    미래 대비
+                    탐색 조건
                     <span className="ml-1 text-[11px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded">
                       {HOARD_PRESETS.find(p => p.value === hoardIntensity)?.label ?? hoardIntensity}
                     </span>
@@ -171,7 +173,18 @@ export function SeafoodCraftingClient() {
                 </Accordion>
               </div>
 
-              <div className="mt-6">
+              <div className="mt-6 space-y-2">
+                <button
+                  type="button"
+                  onClick={() => setExcludeExtract(v => !v)}
+                  className={`w-full py-2 px-4 rounded-xl border-2 text-sm font-bold flex items-center justify-center gap-2 transition-all ${
+                    excludeExtract
+                      ? "border-red-400 bg-red-50 dark:bg-red-950/30 text-red-600 dark:text-red-400"
+                      : "border-border bg-background text-muted-foreground hover:border-slate-400"
+                  }`}
+                >
+                  0성 (추출액) {excludeExtract ? "제외 중" : "포함 중"}
+                </button>
                 <button
                   onClick={runCalculation}
                   disabled={isCalculating}
@@ -196,7 +209,7 @@ export function SeafoodCraftingClient() {
           {/* Right Column */}
           <div className="lg:col-span-7 space-y-6">
             {result ? (
-              <Summary result={result} hoardIntensity={hoardIntensity} onApplyLeftovers={applyLeftovers} />
+              <Summary result={result} hoardIntensity={hoardIntensity} onApplyLeftovers={applyLeftovers} useStack={useStack} onToggleStack={() => setUseStack(v => !v)} />
             ) : (
               <div className="bg-card border border-border rounded-2xl shadow-sm p-12 h-full min-h-[400px] flex flex-col items-center justify-center text-center space-y-4">
                 <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center">

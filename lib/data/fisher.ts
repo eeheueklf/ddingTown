@@ -69,7 +69,7 @@ export interface Recipe {
   subs: Partial<Record<SubMaterial, number>>;
 }
 
-type Component =
+export type Component =
   | { type: "seafood"; name: SeafoodType; star: StarLevel; amount: number }
   | { type: "sub"; name: SubMaterial; amount: number }
   | { type: "item"; name: CraftingItemName; amount: number };
@@ -144,6 +144,12 @@ export const ITEM_METADATA = Object.entries(MASTER_DATA).reduce((acc, [name, def
   return acc;
 }, {} as Record<string, { id: string, tier: RecipeTier }>);
 
+export const ITEM_DIRECT_RECIPE = Object.entries(MASTER_DATA).reduce((acc, [name, def]) => {
+  acc[name as CraftingItemName] = def.ingredients;
+  return acc;
+}, {} as Record<string, Component[]>);
+
+
 export const RECIPE_STEPS: Record<string, { level2: Record<string, number>, level1: Record<string, number> }> = {};
 
 for (const [name, def] of Object.entries(MASTER_DATA)) {
@@ -196,6 +202,14 @@ function calculateTotalMaterials(itemName: CraftingItemName, multiplier: number 
     amount
   }));
   return { req: reqArray, subs: subsMap };
+}
+
+export const ITEM_SEAFOOD_MAP: Partial<Record<string, SeafoodType>> = {};
+for (const [name, def] of Object.entries(MASTER_DATA)) {
+  const seafoodIng = def.ingredients.find(i => i.type === "seafood");
+  if (seafoodIng && seafoodIng.type === "seafood") {
+    ITEM_SEAFOOD_MAP[name] = seafoodIng.name;
+  }
 }
 
 export const RECIPES: Recipe[] = (Object.entries(MASTER_DATA) as [CraftingItemName, CraftingDefinition][])
