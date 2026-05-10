@@ -10,7 +10,7 @@ export const jobCategories = [
 { id: 'home' as const, label: '홈', icon: Home, available: true },
   { id: 'miner', label: '채광', icon: Pickaxe, available: true },
   { id: 'farmer', label: '재배', icon: Wheat, available: false },
-  { id: 'fisher', label: '해양', icon: Fish, available: true },
+  { id: 'fisher', label: '해양', icon: Fish, available: false },
   { id: 'hunter', label: '사냥', icon: Sword, available: false },
 ] as const
 
@@ -27,12 +27,8 @@ export const secondaryMenus: Record<JobCategory, { id: string; label: string; hr
     { id: 'm-enchant', label: '바닐라 인챈트', href: '/miner/enchant', icon: BookPlus },
     { id: 'm-calc', label: '적정가 계산기', href: '/miner/calculator', icon: Calculator },
   ],
-  farmer: [
-
-  ],
-  fisher: [
-    { id: 'm-calc', label: '연금품 계산기', href: '/fisher/dashboard', icon: Calculator },
-  ],
+  farmer: [],
+  fisher: [],
   hunter: [],
 }
 
