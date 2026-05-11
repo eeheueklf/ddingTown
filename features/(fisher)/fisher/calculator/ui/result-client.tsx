@@ -46,7 +46,7 @@ export function ResultClient() {
 
   return (
     <div className="min-h-screen bg-background p-4 md:p-8 font-sans">
-      <div className="max-w-7xl mx-auto space-y-6">
+      <div className="max-w-4xl mx-auto space-y-6">
         <button
           onClick={() => router.back()}
           className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
@@ -62,6 +62,7 @@ export function ResultClient() {
           onApplyLeftovers={() => {
             router.push("/fisher/dashboard");
           }}
+          fullscreen
         />
       </div>
     </div>

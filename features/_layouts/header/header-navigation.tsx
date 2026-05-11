@@ -22,7 +22,7 @@ export function HeaderNavigation({
             {/* 버전 및 비공식 뱃지 (항상 노출) */}
             <div className="flex items-center gap-1.5">
               <span className="text-[10px] font-black font-mono bg-primary/10 text-primary px-1.5 py-0.5 rounded shadow-sm">
-                v0.1.0
+                v0.5.0
               </span>
               <span className="text-[10px] font-bold border border-amber-500/30 bg-amber-500/10 text-amber-600 px-1.5 py-0.5 rounded shadow-sm">
                 비공식

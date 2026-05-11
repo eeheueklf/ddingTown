@@ -272,7 +272,7 @@ export function useSeafoodCalculator() {
           }
           const rawAmt = inventory[k] || 0;
           if (rawAmt % 2 !== 0 && star !== 3) {
-            globalLeftovers[`${k}_raw`] = 1;
+            globalLeftovers[k] = (globalLeftovers[k] || 0) + 1;
           }
           pIdx++;
         });

@@ -5,7 +5,7 @@ import { useState } from "react"
 import { useRouter } from "next/navigation"
 import {
   RECIPES, ITEM_METADATA, RECIPE_STEPS, SUB_MATERIAL_SLUG,
-  SEAFOOD_SLUG, ITEM_DIRECT_RECIPE, type SubMaterial, type Component
+  SEAFOOD_SLUG, ITEM_DIRECT_RECIPE, type SubMaterial, type Component, type SeafoodType
 } from "@/lib/data/fisher"
 import type { CalculationResult } from "../hooks/use-seafood-calculator"
 
@@ -15,6 +15,7 @@ type SummaryProps = {
   onApplyLeftovers: (leftovers: Record<string, number>) => void;
   useStack: boolean;
   onToggleStack: () => void;
+  fullscreen?: boolean;
 };
 
 const ITEM_ORDER: Record<string, number> = {
@@ -44,7 +45,7 @@ const sortByOrder = <T extends [string, unknown]>(entries: T[]) =>
 const TIER_CONFIG = [
   { tier: 0, label: "0성 (추출액)", stars: "◆", color: "text-purple-500", bg: "bg-purple-50/50 dark:bg-purple-900/10", border: "border-purple-200 dark:border-purple-800/50", headerBg: "bg-purple-50/30 dark:bg-purple-900/10" },
   { tier: 3, label: "3성",         stars: "★★★", color: "text-amber-500",  bg: "bg-amber-50/50 dark:bg-amber-900/10",   border: "border-amber-200 dark:border-amber-800/50",   headerBg: "bg-amber-50/30 dark:bg-amber-900/10" },
-  { tier: 2, label: "2성",         stars: "★★",  color: "text-blue-500",   bg: "bg-blue-50/50 dark:bg-blue-900/10",     border: "border-blue-200 dark:border-blue-800/50",     headerBg: "bg-blue-50/30 dark:bg-blue-900/10" },
+  { tier: 2, label: "2성",         stars: "★★",  color: "text-indigo-600",   bg: "bg-blue-50/50 dark:bg-blue-900/10",     border: "border-blue-200 dark:border-blue-800/50",     headerBg: "bg-blue-50/30 dark:bg-blue-900/10" },
   { tier: 1, label: "1성",         stars: "★",   color: "text-slate-400",  bg: "bg-muted/30",                           border: "border-border",                               headerBg: "bg-muted/20" },
 ] as const;
 
@@ -105,7 +106,7 @@ function ItemBadge({ item, qty, variant, useStack, fullName }: { item: string; q
   );
 }
 
-export function Summary({ result, hoardIntensity, onApplyLeftovers, useStack, onToggleStack }: SummaryProps) {
+export function Summary({ result, hoardIntensity, onApplyLeftovers, useStack, onToggleStack, fullscreen = false }: SummaryProps) {
   const { craftResults, totalRevenue, totalCost, netProfit, leftovers, shadowValue } = result;
   const hasResults = Object.keys(craftResults).length > 0;
   const router = useRouter();
@@ -116,9 +117,8 @@ export function Summary({ result, hoardIntensity, onApplyLeftovers, useStack, on
     router.push("/fisher/result");
   };
 
-  const validLeftovers = Object.entries(leftovers).filter(([k, v]) => v > 0 && !k.includes("_raw"));
-  const rawLeftovers = Object.entries(leftovers).filter(([k, v]) => v > 0 && k.includes("_raw"));
-  const hasAnyLeftovers = validLeftovers.length > 0 || rawLeftovers.length > 0;
+  const allLeftovers = Object.entries(leftovers).filter(([k, v]) => v > 0);
+  const hasAnyLeftovers = allLeftovers.length > 0;
 
   return (
     <div className="bg-card border border-border rounded-2xl shadow-sm overflow-hidden flex flex-col gap-0 animate-in fade-in zoom-in-95 duration-200">
@@ -132,8 +132,8 @@ export function Summary({ result, hoardIntensity, onApplyLeftovers, useStack, on
             onClick={() => setFullName(v => !v)}
             className={`text-[11px] font-bold px-2.5 py-1 rounded-md border transition-colors ${
               fullName
-                ? "bg-emerald-500 text-white border-emerald-500"
-                : "bg-background text-muted-foreground border-border hover:border-emerald-400 hover:text-emerald-500"
+                ? "bg-blue-600 text-white border-blue-600"
+                : "bg-background text-muted-foreground border-border hover:border-indigo-600 hover:text-blue-600"
             }`}
           >
             {fullName ? "풀네임 ON" : "풀네임 OFF"}
@@ -142,8 +142,8 @@ export function Summary({ result, hoardIntensity, onApplyLeftovers, useStack, on
             onClick={onToggleStack}
             className={`text-[11px] font-bold px-2.5 py-1 rounded-md border transition-colors ${
               useStack
-                ? "bg-blue-500 text-white border-blue-500"
-                : "bg-background text-muted-foreground border-border hover:border-blue-400 hover:text-blue-500"
+                ? "bg-blue-600 text-white border-blue-600"
+                : "bg-background text-muted-foreground border-border hover:border-indigo-600 hover:text-blue-600"
             }`}
           >
             {useStack ? "셋 표시 ON" : "셋 표시 OFF"}
@@ -159,22 +159,6 @@ export function Summary({ result, hoardIntensity, onApplyLeftovers, useStack, on
       </div>
 
       <div className="p-5 space-y-6">
-        {/* 수익 요약 */}
-        <div className="grid grid-cols-3 gap-3">
-          <div className="p-3 bg-muted/50 rounded-xl border border-border text-center space-y-1">
-            <div className="text-[10px] font-bold text-muted-foreground uppercase">총 매출 (Gross)</div>
-            <div className="text-lg font-black text-foreground">{totalRevenue.toLocaleString()} <span className="text-xs">G</span></div>
-          </div>
-          <div className="p-3 bg-muted/50 rounded-xl border border-border text-center space-y-1">
-            <div className="text-[10px] font-bold text-muted-foreground uppercase">부재료 비용 (Cost)</div>
-            <div className="text-lg font-black text-red-500">-{totalCost.toLocaleString()} <span className="text-xs">G</span></div>
-          </div>
-          <div className="p-3 bg-blue-50 dark:bg-blue-900/20 rounded-xl border border-blue-200 dark:border-blue-900/50 text-center space-y-1">
-            <div className="text-[10px] font-bold text-blue-600 dark:text-blue-400 uppercase">당일 순수익 (Net)</div>
-            <div className="text-xl font-black text-blue-600 dark:text-blue-400">{netProfit.toLocaleString()} <span className="text-xs">G</span></div>
-          </div>
-        </div>
-
         {/* Tier별 결과 */}
         {!hasResults ? (
           <div className="py-8 text-center text-xs text-muted-foreground bg-muted/30 rounded-xl border border-dashed border-border">
@@ -240,36 +224,32 @@ export function Summary({ result, hoardIntensity, onApplyLeftovers, useStack, on
                     {/* 완성품 */}
                     <div className="p-3 space-y-3">
                       <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-wide flex items-center gap-1.5">
-                        <span className="w-1.5 h-1.5 rounded-full bg-blue-500 opacity-70"></span>
+                        <span className="w-1.5 h-1.5 rounded-full bg-indigo-600 opacity-70"></span>
                         완성품
                       </p>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                      <div className={`grid gap-3 ${fullscreen ? "grid-cols-3" : "grid-cols-2"}`}>
                         {tierCrafts.map(([id, qty]) => {
                           const recipe = RECIPES.find(r => r.id === id);
                           const gross = qty * (recipe?.baseValue ?? 0);
                           return (
-                            <div 
-                              key={id} 
-                              className={`group flex items-center justify-between p-3 rounded-xl border ${border} ${bg} shadow-sm hover:shadow-md transition-all gap-3`}
+                            <div
+                              key={id}
+                              className={`flex items-center justify-between p-3 rounded-xl border ${border} ${bg} gap-3`}
                             >
-                              {/* 좌측: 게임 인벤토리 스타일 아이콘 & 기본 정보 */}
                               <div className="flex items-center gap-3 min-w-0">
-                                {/* 아이콘 + 수량 뱃지 오버레이 */}
                                 <div className="relative shrink-0">
-                                  <div className="p-1.5 bg-white/60 dark:bg-black/20 rounded-lg border border-black/5 dark:border-white/5 shadow-sm">
+                                  <div className="p-1.5 bg-white/60 dark:bg-black/20 rounded-lg border border-black/5 dark:border-white/5">
                                     <img
                                       src={`/img/fisher/t/${id}.png`}
                                       alt={recipe?.name}
                                       className="w-8 h-8 object-contain [image-rendering:pixelated]"
                                     />
                                   </div>
-                                  {/* 우측 하단에 수량 표시 (게임 스타일) */}
-                                  <span className="absolute -bottom-1 -right-1 flex items-center justify-center min-w-[1.25rem] px-1 h-5 text-[10px] font-black text-background bg-foreground rounded-md border-2 border-background leading-none shadow-sm">
+                                  <span className="absolute -bottom-1 -right-1 flex items-center justify-center min-w-[1.25rem] px-1 h-5 text-[10px] font-black text-background bg-foreground rounded-md border-2 border-background leading-none">
                                     {fmtQty(qty, useStack)}
                                   </span>
                                 </div>
 
-                                {/* 아이템 이름 및 단가 */}
                                 <div className="flex flex-col min-w-0 py-0.5">
                                   <span className="text-sm font-bold text-foreground truncate">
                                     {recipe?.name}
@@ -280,9 +260,7 @@ export function Summary({ result, hoardIntensity, onApplyLeftovers, useStack, on
                                 </div>
                               </div>
 
-                              {/* 우측: 총 수익 강조 (영수증 스타일 구분선) */}
                               <div className="flex flex-col items-end shrink-0 pl-3 border-l border-black/10 dark:border-white/10">
-                                <span className="text-[9px] font-bold text-muted-foreground uppercase mb-0.5">총 수익</span>
                                 <span className={`text-sm font-black ${color}`}>
                                   {gross.toLocaleString()} G
                                 </span>
@@ -365,34 +343,33 @@ export function Summary({ result, hoardIntensity, onApplyLeftovers, useStack, on
           <div className="space-y-3 pt-4 border-t border-border">
             <div className="flex justify-between items-end">
               <h4 className="text-xs font-bold text-muted-foreground flex items-center gap-1.5">
-                <Save className="w-3.5 h-3.5 text-emerald-500" />
+                <Save className="w-3.5 h-3.5 text-blue-600" />
                 남는 재고(이월 추천)
               </h4>
               {hoardIntensity > 0 && (
-                <span className="text-[10px] text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/30 px-2 py-0.5 rounded font-bold">
+                <span className="text-[10px] text-blue-600 dark:text-indigo-600 bg-blue-50 dark:bg-blue-950/30 px-2 py-0.5 rounded font-bold">
                   미래 잠재 수익: +{shadowValue.toLocaleString()} G
                 </span>
               )}
             </div>
 
             <div className="flex flex-wrap gap-2">
-              {validLeftovers.map(([k, v]) => (
-                <div key={k} className="text-[11px] px-2.5 py-1.5 rounded-md bg-emerald-50/50 dark:bg-emerald-900/10 border border-emerald-200 dark:border-emerald-800/50 text-foreground flex items-center gap-1.5">
+              {allLeftovers.map(([k, v]) => (
+                <div key={k} className="text-[11px] px-2.5 py-1.5 rounded-md bg-blue-50/50 dark:bg-blue-900/10 border border-blue-200 dark:border-blue-800/50 text-foreground flex items-center gap-1.5">
+                  <img
+                    src={`/img/fisher/seafood/${k.slice(-1)}star_${SEAFOOD_SLUG[k.slice(0, -1) as SeafoodType]}.png`}
+                    alt={k}
+                    className="w-5 h-5 [image-rendering:pixelated] shrink-0"
+                  />
                   <span>{k.replace(/(\d)$/, ' ($1성)')}</span>
-                  <span className="font-bold text-emerald-600 dark:text-emerald-400">{fmtQty(v, useStack)}</span>
-                </div>
-              ))}
-              {rawLeftovers.map(([k, v]) => (
-                <div key={k} className="text-[11px] px-2.5 py-1.5 rounded-md bg-muted/50 border border-border text-muted-foreground flex items-center gap-1.5 opacity-70">
-                  <span>{k.replace('_raw', '').replace(/(\d)$/, '')} 날것 (짝수 미달)</span>
-                  <span className="font-bold">{v}개</span>
+                  <span className="font-bold text-blue-600 dark:text-indigo-600">{fmtQty(v, useStack)}</span>
                 </div>
               ))}
             </div>
 
             {/* <button
               onClick={() => onApplyLeftovers(leftovers)}
-              className="mt-3 w-full py-2.5 bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 text-xs font-bold rounded-lg hover:bg-emerald-200 dark:hover:bg-emerald-900/50 transition-colors flex justify-center items-center gap-2"
+              className="mt-3 w-full py-2.5 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-indigo-600 text-xs font-bold rounded-lg hover:bg-blue-200 dark:hover:bg-blue-900/50 transition-colors flex justify-center items-center gap-2"
             >
               <ArrowRightLeft className="w-4 h-4" />
               남은 재고를 내일로 이월하기 (입력칸 덮어쓰기)

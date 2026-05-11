@@ -2,7 +2,7 @@
 
 import { Shell, Calculator, Cpu, Loader2, RotateCcw, Sparkles } from "lucide-react"
 import { useState } from "react"
-import { SEAFOOD_TYPES, SEAFOOD_SLUG, SUB_MATERIALS } from "@/lib/data/fisher"
+import { SEAFOOD_TYPES, SEAFOOD_SLUG, SUB_MATERIALS, RECIPES } from "@/lib/data/fisher"
 import type { SubMaterial } from "@/lib/data/fisher"
 import { useSeafoodCalculator } from "../hooks/use-seafood-calculator"
 import { StackInput } from "./stack-input"
@@ -41,23 +41,22 @@ export function SeafoodCraftingClient() {
           {/* Left Column */}
           <div className="lg:col-span-5 space-y-4">
             <section className="bg-card p-6 rounded-2xl shadow-sm border border-border">
-              <h2 className="text-lg font-bold text-foreground mb-5 flex items-center gap-2">
-                <Shell className="w-5 h-5 text-blue-500" />
-                재료 및 환경 설정
+              <h2 className="text-lg font-bold text-foreground mb-5">
+                기본 설정
               </h2>
               <div className="space-y-4">
 
                 <Accordion
                   title={<>
-                    <span className="flex h-2 w-2 rounded-full bg-emerald-500" />
+                    <span className="flex h-2 w-2 rounded-full bg-indigo-600" />
                     탐색 조건
-                    <span className="ml-1 text-[11px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded">
+                    <span className="ml-1 text-[11px] font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-600/10 px-1.5 py-0.5 rounded">
                       {HOARD_PRESETS.find(p => p.value === hoardIntensity)?.label ?? hoardIntensity}
                     </span>
                   </>}
                   isExpanded={isSliderExpanded}
                   onToggle={() => setIsSliderExpanded(v => !v)}
-                  contentClassName="p-4 border-t border-border bg-muted/10"
+                  contentClassName="py-4 px-6 border-t border-border bg-muted/10"
                 >
                   <div className="grid grid-cols-3 gap-2">
                     {HOARD_PRESETS.map(({ label, desc, value }) => (
@@ -65,16 +64,14 @@ export function SeafoodCraftingClient() {
                         key={value}
                         type="button"
                         onClick={() => setHoardIntensity(value)}
-                        className={`flex flex-col items-center gap-1.5 p-3 rounded-xl border-2 transition-all ${
+                        className={`py-2 px-1 rounded-lg text-sm font-bold transition-all border flex flex-col items-center ${
                           hoardIntensity === value
-                            ? "border-emerald-500 bg-emerald-50 dark:bg-emerald-950/30 shadow-sm"
-                            : "border-border bg-background hover:border-emerald-300 dark:hover:border-emerald-700 hover:bg-muted/30"
+                            ? "bg-indigo-600 text-white border-indigo-600 shadow-md"
+                            : "bg-card text-muted-foreground border-border hover:border-indigo-500"
                         }`}
                       >
-                        <span className={`text-sm font-black ${
-                          hoardIntensity === value ? "text-emerald-600 dark:text-emerald-400" : "text-foreground"
-                        }`}>{label}</span>
-                        <span className="text-[10px] text-muted-foreground leading-tight text-center">{desc}</span>
+                        {label}
+                        <div className={`text-[10px] mt-0.5 font-normal ${hoardIntensity === value ? "text-indigo-100" : "text-muted-foreground"}`}>{desc}</div>
                       </button>
                     ))}
                   </div>
@@ -84,7 +81,8 @@ export function SeafoodCraftingClient() {
                   title="보유 어패류 입력"
                   isExpanded={isInventoryExpanded}
                   onToggle={() => setIsInventoryExpanded(v => !v)}
-                  contentClassName="p-4 border-t border-border space-y-4"
+                  headerClassName="bg-muted/50"
+                  contentClassName="py-4 px-6 border-t border-border space-y-4"
                 >
                   <div className="flex flex-col gap-2">
                     <div className="flex justify-between items-center bg-amber-50/50 dark:bg-amber-900/10 p-2 rounded-lg border border-amber-100 dark:border-amber-900/30">
@@ -149,7 +147,8 @@ export function SeafoodCraftingClient() {
                   title={<><span className="flex h-2 w-2 rounded-full bg-amber-500" />주요 부재료 시세 (선택)</>}
                   isExpanded={isPricesExpanded}
                   onToggle={() => setIsPricesExpanded(v => !v)}
-                  contentClassName="p-4 border-t border-border space-y-3"
+                  headerClassName="bg-muted/50"
+                  contentClassName="py-4 px-6 border-t border-border space-y-3"
                 >
                   <p className="text-[11px] text-muted-foreground mb-2">입력한 시세는 브라우저에 <strong>자동 저장</strong>됩니다.</p>
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
@@ -173,7 +172,7 @@ export function SeafoodCraftingClient() {
                 </Accordion>
               </div>
 
-              <div className="mt-6 space-y-2">
+              <div className="mt-4 space-y-2">
                 <button
                   type="button"
                   onClick={() => setExtractMode(m => m === "all" ? "exclude" : m === "exclude" ? "only" : "all")}
@@ -191,7 +190,8 @@ export function SeafoodCraftingClient() {
                 <button
                   onClick={runCalculation}
                   disabled={isCalculating}
-                  className="w-full py-3 px-4 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 disabled:cursor-not-allowed text-white font-bold rounded-xl flex items-center justify-center gap-2 transition-colors shadow-sm"
+                  // ✨ 수정된 부분: 인디고 -> 블루 그라데이션 적용 및 hover 시 약간 더 진해지도록 변경
+                  className="w-full py-3 px-4 bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 disabled:opacity-60 disabled:cursor-not-allowed text-white font-bold rounded-xl flex items-center justify-center gap-2 transition-all shadow-md shadow-indigo-500/20"
                 >
                   {isCalculating ? (
                     <>
@@ -212,7 +212,53 @@ export function SeafoodCraftingClient() {
           {/* Right Column */}
           <div className="lg:col-span-7 space-y-6">
             {result ? (
-              <Summary result={result} hoardIntensity={hoardIntensity} onApplyLeftovers={applyLeftovers} useStack={useStack} onToggleStack={() => setUseStack(v => !v)} />
+              <>
+                <section className="relative overflow-hidden p-6 rounded-3xl shadow-sm border border-indigo-500/30 bg-gradient-to-br from-indigo-300 to-blue-700 text-white">
+                  <div className="absolute inset-0 bg-black/40" />
+                  <div className="relative space-y-4">
+                    <div>
+                      <p className="text-[11px] text-white/50 uppercase tracking-widest font-semibold mb-2">하루 예상 순수익</p>
+                      <div className="flex items-baseline gap-2 mb-3">
+                        <span className="font-black font-mono text-4xl md:text-5xl tracking-tight">
+                          {Math.floor(result.netProfit).toLocaleString('ko-KR')}
+                        </span>
+                        <span className="text-lg font-bold text-white/70">G</span>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2 text-xs">
+                        <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/10 backdrop-blur-sm">
+                          <span className="text-white/60">총 매출</span>
+                          <span className="font-mono font-bold">{result.totalRevenue.toLocaleString()}</span>
+                          <span className="text-white/50">G</span>
+                        </span>
+                        <span className="text-white/30 text-base">−</span>
+                        <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-red-500/20 backdrop-blur-sm">
+                          <span className="text-white/60">부재료</span>
+                          <span className="font-mono font-bold text-red-300">{result.totalCost.toLocaleString()}</span>
+                          <span className="text-white/50">G</span>
+                        </span>
+                      </div>
+                    </div>
+                    <div className="pt-4 border-t border-white/20 grid grid-cols-4 gap-2 text-center">
+                      {([1, 2, 3, 0] as const).map((tier) => {
+                        const TIER_COLORS: Record<number, string> = { 1: 'text-slate-300', 2: 'text-blue-200', 3: 'text-amber-300', 0: 'text-purple-300' };
+                        const tierRevenue = Object.entries(result.craftResults).reduce((sum, [id, qty]) => {
+                          const recipe = RECIPES.find(r => r.id === id);
+                          return recipe?.tier === tier ? sum + qty * recipe.baseValue : sum;
+                        }, 0);
+                        return (
+                          <div key={tier} className="space-y-1">
+                            <div className="text-[10px] text-white/50">{tier}성</div>
+                            <div className={`font-mono text-sm font-bold ${TIER_COLORS[tier]}`}>
+                              {tierRevenue > 0 ? tierRevenue.toLocaleString() : <span className="text-white/25">—</span>}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </section>
+                <Summary result={result} hoardIntensity={hoardIntensity} onApplyLeftovers={applyLeftovers} useStack={useStack} onToggleStack={() => setUseStack(v => !v)} />
+              </>
             ) : (
               <div className="bg-card border border-border rounded-2xl shadow-sm p-12 h-full min-h-[400px] flex flex-col items-center justify-center text-center space-y-4">
                 <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center">
@@ -220,24 +266,13 @@ export function SeafoodCraftingClient() {
                 </div>
                 <div>
                   <p className="text-lg font-bold text-foreground">결과 대기 중</p>
-                  <p className="text-sm text-muted-foreground mt-1">좌측에서 재료를 입력하고 하단의 <strong className="text-blue-500">계산하기</strong> 버튼을 눌러주세요.</p>
+                  <p className="text-sm text-muted-foreground mt-1">
+                    좌측에서 재료를 입력하고 하단의 <strong className="text-indigo-600 dark:text-indigo-400">계산하기</strong> 버튼을 눌러주세요.
+                  </p>
                 </div>
               </div>
             )}
 
-            <div className="flex items-start gap-3 bg-indigo-500/5 border border-indigo-500/20 p-4 rounded-2xl">
-              <div className="p-1.5 bg-indigo-500/10 rounded-lg shrink-0 mt-0.5">
-                <Cpu className="h-3.5 w-3.5 text-indigo-500" />
-              </div>
-              <div className="space-y-1">
-                <p className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 flex items-center gap-1.5">
-                  LNS V2 (초정밀 최적화 엔진) 가동 중
-                </p>
-                <p className="text-[11px] text-muted-foreground leading-relaxed">
-                  <strong>확정적 탐욕 해 주입</strong>과 <strong>동점자 타이-브레이커 로직</strong>이 적용되어, 아무리 악조건이라도 절대 최적 효율 미만으로 떨어지지 않는 무결점 최적화 경로를 찾아냅니다.
-                </p>
-              </div>
-            </div>
           </div>
         </div>
       </div>
