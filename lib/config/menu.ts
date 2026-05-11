@@ -31,6 +31,7 @@ export const secondaryMenus: Record<JobCategory, { id: string; label: string; hr
   farmer: [
   ],
   fisher: [
+  { id: 'f-calc', label: '연금품 계산기', href: '/fisher/dashboard', icon: Calculator },
     { id: 'f-calc', label: '연금품 계산기', href: '/fisher/calculator', icon: Calculator },
     { id: 'f-info', label: '연금 제작 정보', href: '/fisher/info', icon: Shell },
   ],
