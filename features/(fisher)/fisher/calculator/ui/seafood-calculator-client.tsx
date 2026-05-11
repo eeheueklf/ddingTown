@@ -2,7 +2,7 @@
 
 import { Shell, Calculator, Loader2, RotateCcw, Sparkles } from "lucide-react"
 import { useState } from "react"
-import { SEAFOOD_TYPES, SEAFOOD_SLUG, SUB_MATERIALS, RECIPES } from "@/lib/data/fisher"
+import { SEAFOOD_TYPES, SEAFOOD_SLUG, SUB_MATERIALS, SHADOW_CAP, RECIPES } from "@/lib/data/fisher"
 import type { SubMaterial } from "@/lib/data/fisher"
 import { useSeafoodCalculator } from "../hooks/use-seafood-calculator"
 import { StackInput } from "./stack-input"
@@ -21,6 +21,7 @@ export function SeafoodCraftingClient() {
   const {
     inventory, updateInventory,
     prices, updatePrice,
+    seafoodPrices, updateSeafoodPrice,
     hoardIntensity, setHoardIntensity,
     extractMode, setExtractMode,
     result, runCalculation,
