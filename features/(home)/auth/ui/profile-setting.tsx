@@ -41,7 +41,7 @@ export function ProfileSetting() {
   if (isLoading) return <div className="animate-pulse p-4 text-sm text-muted-foreground">설정 불러오는 중...</div>
 
   return (
-    <Card className="max-w-sm border-border/50 bg-secondary/20 shadow-none overflow-hidden">
+    <Card className="border-border/50 bg-card shadow-none overflow-hidden">
       <CardHeader className="pb-3">
         <CardTitle className="text-sm font-bold flex items-center gap-2">
           <Settings className="w-4 h-4 text-primary" />
@@ -56,7 +56,7 @@ export function ProfileSetting() {
               <User className="size-3.5" />
               한글 닉네임
             </label>
-            <div className="text-foreground text-base md:text-sm h-9 px-3 py-1 w-full min-w-0 flex items-center gap-2 px-3 py-1.5 rounded-lg bg-background/50 border border-border/40 focus-within:border-primary/50 transition-colors">
+            <div className="flex items-center gap-2 h-9 px-3 rounded-lg bg-background/50 border border-border/40 focus-within:border-primary/50 transition-colors">
               <input
                 {...register("nickname")}
                 placeholder="닉네임을 입력하세요"
@@ -75,7 +75,7 @@ export function ProfileSetting() {
               <Gamepad2 className="size-3.5" />
               Minecraft ID
             </label>
-            <div className="text-foreground text-base md:text-sm h-9 flex items-center gap-2 px-3 py-3 rounded-lg bg-background/50 border border-border/40 focus-within:border-primary/50 transition-colors">
+            <div className="flex items-center gap-2 h-9 px-3 rounded-lg bg-background/50 border border-border/40 focus-within:border-primary/50 transition-colors">
               <input
                 {...register("minecraftId")}
                 placeholder="Minecraft ID를 입력하세요"

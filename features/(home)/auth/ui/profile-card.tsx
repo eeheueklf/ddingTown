@@ -12,7 +12,7 @@ export function ProfileCard() {
   const { data: tradeCounts } = useTradeCounts(user?.id)
 
   return (
-    <div className="flex flex-col gap-4 p-4 border border-border/50 rounded-xl bg-secondary/20 max-w-sm">
+    <div className="flex flex-col gap-4 p-4 border border-border/50 rounded-xl bg-card">
       <UserInfoHeader user={user} isLoggedIn={isLoggedIn} />
       <MinecraftPreview avatarId={user?.minecraft_id} nickname={user?.nickname}/>
       <TradeStats selling={tradeCounts?.selling ?? 0} buying={tradeCounts?.buying ?? 0} />

@@ -23,9 +23,9 @@ export const secondaryMenus: Record<JobCategory, { id: string; label: string; hr
     { id: 'notice', label: '공지사항', href: '/home/notice', icon: Bell },
   ],
   miner: [
-    { id: 'm-market', label: '곡괭이 거래소', href: '/miner/dashboard', icon: Store },
     { id: 'm-guide', label: '전문가 가이드', href: '/miner/guide', icon: Compass },
     { id: 'm-enchant', label: '바닐라 인챈트', href: '/miner/enchant', icon: BookPlus },
+    { id: 'm-market', label: '곡괭이 거래소', href: '/miner/dashboard', icon: Store },
     { id: 'm-calc', label: '적정가 계산기', href: '/miner/calculator', icon: Calculator },
   ],
   farmer: [
