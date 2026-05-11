@@ -218,3 +218,21 @@ export const RECIPES: Recipe[] = (Object.entries(MASTER_DATA) as [CraftingItemNa
     const { req, subs } = calculateTotalMaterials(name);
     return { id: def.id, name, tier: def.tier, baseValue: def.baseValue!, req, subs };
   });
+
+export type IntermediateItem = {
+  name: CraftingItemName;
+  id: string;
+  tier: RecipeTier;
+  produces: number;
+  ingredients: Component[];
+};
+
+export const INTERMEDIATE_ITEMS: IntermediateItem[] = (Object.entries(MASTER_DATA) as [CraftingItemName, CraftingDefinition][])
+  .filter(([_, def]) => def.baseValue === undefined)
+  .map(([name, def]) => ({
+    name,
+    id: def.id,
+    tier: def.tier,
+    produces: def.produces ?? 1,
+    ingredients: def.ingredients,
+  }));

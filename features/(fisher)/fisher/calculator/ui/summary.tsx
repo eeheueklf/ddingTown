@@ -8,6 +8,7 @@ import {
   SEAFOOD_SLUG, ITEM_DIRECT_RECIPE, type SubMaterial, type Component, type SeafoodType
 } from "@/lib/data/fisher"
 import type { CalculationResult } from "../hooks/use-seafood-calculator"
+import { CoinIcon } from "@/shared/components/coin-icon"
 
 type SummaryProps = {
   result: CalculationResult;
@@ -130,9 +131,9 @@ export function Summary({ result, hoardIntensity, onApplyLeftovers, useStack, on
         <div className="flex items-center gap-2">
           <button
             onClick={() => setFullName(v => !v)}
-            className={`text-[11px] font-bold px-2.5 py-1 rounded-md border transition-colors ${
+            className={`text-[11px] font-bold px-2.5 py-1 rounded-md border transition-all ${
               fullName
-                ? "bg-blue-600 text-white border-blue-600"
+                ? "bg-background border-blue-400 dark:border-blue-500 text-blue-700 dark:text-blue-300"
                 : "bg-background text-muted-foreground border-border hover:border-indigo-600 hover:text-blue-600"
             }`}
           >
@@ -140,10 +141,10 @@ export function Summary({ result, hoardIntensity, onApplyLeftovers, useStack, on
           </button>
           <button
             onClick={onToggleStack}
-            className={`text-[11px] font-bold px-2.5 py-1 rounded-md border transition-colors ${
+            className={`text-[11px] font-bold px-2.5 py-1 rounded-md border transition-all ${
               useStack
-                ? "bg-blue-600 text-white border-blue-600"
-                : "bg-background text-muted-foreground border-border hover:border-indigo-600 hover:text-blue-600"
+                ? "bg-background border-blue-400 dark:border-blue-500 text-blue-700 dark:text-blue-300"
+                : "bg-background text-muted-foreground border-border hover:border-indigo-600 hover:text-indigo-600"
             }`}
           >
             {useStack ? "셋 표시 ON" : "셋 표시 OFF"}
@@ -262,7 +263,7 @@ export function Summary({ result, hoardIntensity, onApplyLeftovers, useStack, on
 
                               <div className="flex flex-col items-end shrink-0 pl-3 border-l border-black/10 dark:border-white/10">
                                 <span className={`text-sm font-black ${color}`}>
-                                  {gross.toLocaleString()} G
+                                  {gross.toLocaleString()} <CoinIcon size={10} className="inline-block mb-0.5"/>
                                 </span>
                               </div>
                             </div>

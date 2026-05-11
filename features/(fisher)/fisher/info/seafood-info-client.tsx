@@ -1,36 +1,33 @@
 "use client"
 
 import { useState } from "react"
-import { 
-  Search, Info, ChevronRight, Layers, Box, Droplets, 
-  ArrowRight, Database, ExternalLink, 
-  Shell
+import {
+  Search, Box,
+  Database,
+  Shell,
+  Fish
 } from "lucide-react"
-import { 
-  RECIPES, SEAFOOD_TYPES, SEAFOOD_SLUG, SUB_MATERIALS, 
-  type Recipe, type SeafoodType, type SubMaterial 
+import {
+  RECIPES, SEAFOOD_TYPES, SEAFOOD_SLUG, SUB_MATERIALS, ITEM_METADATA, SUB_MATERIAL_SLUG,
+  INTERMEDIATE_ITEMS,
+  type Recipe, type SeafoodType, type SubMaterial, type IntermediateItem
 } from "@/lib/data/fisher"
 
 // --- 1. UI용 헬퍼 함수 및 상수 ---
 
 const CATEGORY_MAP = {
-  seafood: "기초 어패류",
-  sub: "기타 부재료",
-  intermediate: "중간 제작 아이템",
+  seafood: "어패류",
+  sub: "부재료",
+  intermediate: "중간 재료",
   final: "최종 가공품"
 } as const;
 
 // --- 2. 메인 컴포넌트 ---
 
 export function SeafoodInfoClient() {
-  const [searchTerm, setSearchTerm] = useState("");
   const [activeTab, setActiveTab] = useState<keyof typeof CATEGORY_MAP>("final");
 
   // 검색 필터링 로직
-  const filteredRecipes = RECIPES.filter(r => 
-    r.name.includes(searchTerm) || r.id.includes(searchTerm)
-  );
-
   return (
     <div className="min-h-screen bg-background text-foreground p-4 md:p-8 space-y-8">
       {/* 상단 헤더 */}
@@ -38,24 +35,14 @@ export function SeafoodInfoClient() {
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div className="space-y-1">
             <h1 className="text-3xl font-black tracking-tight flex items-center gap-2">
-              <Database className="w-8 h-8 text-blue-500" />
-              어패류 제작 백과사전
+              <Fish className="w-8 h-8 text-blue-500" />
+              어패류 제작 정보
             </h1>
             <p className="text-muted-foreground text-sm">
-              기초 재료부터 최종 가공품까지 모든 조합법과 상세 수치를 확인하세요.
+              
             </p>
           </div>
           
-          <div className="relative w-full md:w-80">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-            <input 
-              type="text"
-              placeholder="아이템 이름으로 검색..."
-              className="w-full pl-10 pr-4 py-2 bg-card border border-border rounded-xl focus:ring-2 focus:ring-blue-500 outline-none transition-all"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-            />
-          </div>
         </div>
 
         {/* 카테고리 탭 */}
@@ -80,7 +67,7 @@ export function SeafoodInfoClient() {
         {/* 1. 최종 가공품 섹션 (Pre-computed 데이터 활용) */}
         {activeTab === "final" && (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            {filteredRecipes.map((recipe) => (
+            {RECIPES.map((recipe) => (
               <FinalItemCard key={recipe.id} recipe={recipe} />
             ))}
           </div>
@@ -99,23 +86,58 @@ export function SeafoodInfoClient() {
 
         {/* 3. 기타 부재료 섹션 */}
         {activeTab === "sub" && (
-          <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
+          <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-3">
             {SUB_MATERIALS.map(sub => (
-              <div key={sub} className="bg-card p-4 rounded-2xl border border-border flex flex-col items-center gap-2 text-center">
-                <div className="w-10 h-10 bg-muted rounded-lg flex items-center justify-center font-bold text-muted-foreground">
-                  {sub[0]}
-                </div>
-                <span className="text-xs font-bold">{sub}</span>
+              <div key={sub} className="bg-card p-3 rounded-2xl border border-border flex flex-col items-center gap-2 text-center group hover:border-blue-400 transition-colors">
+                <img
+                  src={`/img/fisher/sub/${SUB_MATERIAL_SLUG[sub]}.png`}
+                  alt={sub}
+                  className="w-10 h-10 [image-rendering:pixelated] group-hover:scale-110 transition-transform"
+                />
+                <span className="text-[11px] font-bold leading-tight">{sub}</span>
               </div>
             ))}
           </div>
         )}
         
-        {/* 중간 재료 섹션 - MASTER_DATA 구조를 보여줄 수 있는 시각화 필요 */}
         {activeTab === "intermediate" && (
-          <div className="text-center py-20 bg-card border border-dashed border-border rounded-3xl">
-            <Layers className="w-12 h-12 text-muted-foreground mx-auto mb-4 opacity-20" />
-            <p className="text-muted-foreground">중간 단계 아이템의 상세 조합 트리 뷰는 준비 중입니다.</p>
+          <div className="space-y-10">
+            {([1, 2, 3] as const).map(tier => {
+              const tierItems = INTERMEDIATE_ITEMS.filter(item => item.tier === tier);
+              const l1Items = tierItems.filter(item => item.ingredients.some(ing => ing.type === "seafood"));
+              const l2Items = tierItems.filter(item => item.ingredients.some(ing => ing.type === "item"));
+              const { stars, color } = {
+                1: { stars: "★", color: "text-slate-400" },
+                2: { stars: "★★", color: "text-blue-500" },
+                3: { stars: "★★★", color: "text-amber-500" },
+              }[tier];
+              return (
+                <section key={tier} className="space-y-4">
+                  <h2 className={`text-base font-black flex items-center gap-2 ${color}`}>
+                    <span>{stars}</span>
+                    <span>{tier}성 중간 재료</span>
+                  </h2>
+                  <div className="space-y-4">
+                    {l1Items.length > 0 && (
+                      <div className="space-y-2">
+                        <p className="text-xs font-bold text-muted-foreground">▸ 1단계</p>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3">
+                          {l1Items.map(item => <IntermediateItemCard key={item.name} item={item} />)}
+                        </div>
+                      </div>
+                    )}
+                    {l2Items.length > 0 && (
+                      <div className="space-y-2">
+                        <p className="text-xs font-bold text-muted-foreground">▸ 2단계</p>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3">
+                          {l2Items.map(item => <IntermediateItemCard key={item.name} item={item} />)}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </section>
+              );
+            })}
           </div>
         )}
       </main>
@@ -186,11 +208,18 @@ function FinalItemCard({ recipe }: { recipe: Recipe }) {
             <h4 className="text-xs font-bold text-muted-foreground flex items-center gap-1.5">
               <Box className="w-3 h-3" /> 총 부재료 필요량
             </h4>
-            <div className="grid grid-cols-1 gap-1">
+            <div className="flex flex-wrap gap-2">
               {Object.entries(recipe.subs).map(([name, amount]) => (
-                <div key={name} className="flex justify-between items-center text-xs p-1.5 bg-muted/30 rounded-md">
-                  <span className="text-muted-foreground">{name}</span>
-                  <span className="font-bold">{amount}개</span>
+                <div key={name} className="flex items-center gap-2 bg-muted/50 p-1.5 pr-3 rounded-lg border border-border">
+                  <img
+                    src={`/img/fisher/sub/${SUB_MATERIAL_SLUG[name as SubMaterial]}.png`}
+                    className="w-6 h-6 [image-rendering:pixelated]"
+                    alt={name}
+                  />
+                  <div className="flex flex-col">
+                    <span className="text-[10px] font-bold leading-none">{name}</span>
+                    <span className="text-xs font-black text-blue-600">{amount}개</span>
+                  </div>
                 </div>
               ))}
             </div>
@@ -207,7 +236,7 @@ function BaseSeafoodCard({ type, star }: { type: SeafoodType, star: 1 | 2 | 3 })
 
   return (
     <div className="bg-card p-4 rounded-2xl border border-border flex flex-col items-center gap-2 group hover:border-blue-400 transition-colors">
-      <img 
+      <img
         src={`/img/fisher/seafood/${star}star_${SEAFOOD_SLUG[type]}.png`}
         className="w-10 h-10 [image-rendering:pixelated] group-hover:scale-110 transition-transform"
         alt={type}
@@ -215,6 +244,56 @@ function BaseSeafoodCard({ type, star }: { type: SeafoodType, star: 1 | 2 | 3 })
       <div className="text-center">
         <p className={`text-[10px] font-black leading-none mb-1 ${color}`}>{stars}</p>
         <p className="text-sm font-bold">{type}</p>
+      </div>
+    </div>
+  )
+}
+
+function IntermediateItemCard({ item }: { item: IntermediateItem }) {
+  return (
+    <div className="bg-card p-4 rounded-2xl border border-border space-y-3 hover:border-blue-300 transition-colors">
+      <div className="flex items-center gap-3">
+        <img
+          src={`/img/fisher/intermeditate/${item.id}.png`}
+          alt={item.name}
+          className="w-10 h-10 [image-rendering:pixelated] shrink-0"
+        />
+        <div className="min-w-0">
+          <p className="text-sm font-bold leading-tight">{item.name}</p>
+          {item.produces > 1 && (
+            <p className="text-[11px] text-blue-500 font-bold">× {item.produces}개 생산</p>
+          )}
+        </div>
+      </div>
+
+      <div className="space-y-1.5">
+        {item.ingredients.map((ing, i) => {
+          if (ing.type === "seafood") return (
+            <div key={i} className="flex items-center gap-1.5 text-xs">
+              <img src={`/img/fisher/seafood/${ing.star}star_${SEAFOOD_SLUG[ing.name]}.png`} alt={ing.name} className="w-5 h-5 [image-rendering:pixelated]" />
+              <span className="text-muted-foreground truncate">{ing.name} {ing.star}성</span>
+              <span className="ml-auto font-bold text-blue-600 shrink-0">{ing.amount}개</span>
+            </div>
+          );
+          if (ing.type === "sub") return (
+            <div key={i} className="flex items-center gap-1.5 text-xs">
+              <img src={`/img/fisher/sub/${SUB_MATERIAL_SLUG[ing.name]}.png`} alt={ing.name} className="w-5 h-5 [image-rendering:pixelated]" />
+              <span className="text-muted-foreground truncate">{ing.name}</span>
+              <span className="ml-auto font-bold shrink-0">{ing.amount}개</span>
+            </div>
+          );
+          if (ing.type === "item") {
+            const meta = ITEM_METADATA[ing.name];
+            return (
+              <div key={i} className="flex items-center gap-1.5 text-xs">
+                {meta?.id && <img src={`/img/fisher/intermeditate/${meta.id}.png`} alt={ing.name} className="w-5 h-5 [image-rendering:pixelated]" />}
+                <span className="text-muted-foreground truncate">{ing.name}</span>
+                <span className="ml-auto font-bold text-violet-600 shrink-0">{ing.amount}개</span>
+              </div>
+            );
+          }
+          return null;
+        })}
       </div>
     </div>
   )

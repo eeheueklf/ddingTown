@@ -9,6 +9,7 @@ import { StackInput } from "./stack-input"
 import { Header } from "./header"
 import { Accordion } from "./accordion"
 import { Summary } from "./summary"
+import { CoinIcon } from "@/shared/components/coin-icon"
 
 const HOARD_PRESETS = [
   { label: "재고 소진", desc: "파밍분 최대한 소진", value: 0 },
@@ -53,27 +54,52 @@ export function SeafoodCraftingClient() {
                     <span className="ml-1 text-[11px] font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-600/10 px-1.5 py-0.5 rounded">
                       {HOARD_PRESETS.find(p => p.value === hoardIntensity)?.label ?? hoardIntensity}
                     </span>
+                    {extractMode !== "all" && (
+                      <span className={`ml-1 text-[11px] font-bold px-1.5 py-0.5 rounded ${
+                        extractMode === "exclude"
+                          ? "text-red-600 dark:text-red-400 bg-red-600/10"
+                          : "text-violet-600 dark:text-violet-400 bg-violet-600/10"
+                      }`}>
+                        추출액 {extractMode === "exclude" ? "제외" : "만"}
+                      </span>
+                    )}
                   </>}
                   isExpanded={isSliderExpanded}
                   onToggle={() => setIsSliderExpanded(v => !v)}
                   contentClassName="py-4 px-6 border-t border-border bg-muted/10"
                 >
-                  <div className="grid grid-cols-3 gap-2">
-                    {HOARD_PRESETS.map(({ label, desc, value }) => (
-                      <button
-                        key={value}
-                        type="button"
-                        onClick={() => setHoardIntensity(value)}
-                        className={`py-2 px-1 rounded-lg text-sm font-bold transition-all border flex flex-col items-center ${
-                          hoardIntensity === value
-                            ? "bg-indigo-600 text-white border-indigo-600 shadow-md"
-                            : "bg-card text-muted-foreground border-border hover:border-indigo-500"
-                        }`}
-                      >
-                        {label}
-                        <div className={`text-[10px] mt-0.5 font-normal ${hoardIntensity === value ? "text-indigo-100" : "text-muted-foreground"}`}>{desc}</div>
-                      </button>
-                    ))}
+                  <div className="space-y-3">
+                    <div className="grid grid-cols-3 gap-2">
+                      {HOARD_PRESETS.map(({ label, desc, value }) => (
+                        <button
+                          key={value}
+                          type="button"
+                          onClick={() => setHoardIntensity(value)}
+                          className={`py-2 px-1 rounded-lg text-sm font-bold transition-all border flex flex-col items-center ${
+                            hoardIntensity === value
+                              ? "bg-blue-800/75 text-white border-blue-400 shadow-md"
+                              : "bg-card text-muted-foreground border-border hover:border-indigo-500"
+                          }`}
+                        >
+                          {label}
+                          <div className={`text-[10px] mt-0.5 font-normal ${hoardIntensity === value ? "text-indigo-100" : "text-muted-foreground"}`}>{desc}</div>
+                        </button>
+                      ))}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setExtractMode(m => m === "all" ? "exclude" : m === "exclude" ? "only" : "all")}
+                      className={`w-full py-2 px-4 rounded-xl border-2 text-sm font-bold flex items-center justify-center gap-2 transition-all ${
+                        extractMode === "exclude"
+                          ? "border-red-400 bg-red-50 dark:bg-red-950/30 text-red-600 dark:text-red-400"
+                          : extractMode === "only"
+                          ? "border-violet-400 bg-violet-50 dark:bg-violet-950/30 text-violet-600 dark:text-violet-400"
+                          : "border-border bg-background text-muted-foreground hover:border-slate-400"
+                      }`}
+                    >
+                      0성 (추출액){" "}
+                      {extractMode === "exclude" ? "제외 중" : extractMode === "only" ? "만 계산" : "포함 중"}
+                    </button>
                   </div>
                 </Accordion>
 
@@ -84,25 +110,15 @@ export function SeafoodCraftingClient() {
                   headerClassName="bg-muted/50"
                   contentClassName="py-4 px-6 border-t border-border space-y-4"
                 >
-                  <div className="flex flex-col gap-2">
-                    <div className="flex justify-between items-center bg-amber-50/50 dark:bg-amber-900/10 p-2 rounded-lg border border-amber-100 dark:border-amber-900/30">
-                      <p className="text-[11px] text-amber-700 dark:text-amber-500 leading-tight">
-                        <strong>Tip.</strong> 이미지를 클릭하면 <strong> +1셋</strong> 우클릭하면 <strong>-1셋</strong>
-                      </p>
-                      <div className="flex items-center gap-1.5 shrink-0">
-                        <button
-                          onClick={resetInventory}
-                          className="text-[11px] font-bold text-slate-500 dark:text-slate-400 bg-white dark:bg-black px-2 py-1 rounded shadow-sm border border-slate-200 dark:border-slate-700 flex items-center gap-1 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-                        >
-                          <RotateCcw className="w-3 h-3" /> 전체 초기화
-                        </button>
-                        <button
-                          onClick={applyPreset}
-                          className="text-[11px] font-bold text-amber-600 bg-white dark:bg-black px-2 py-1 rounded shadow-sm border border-amber-200 flex items-center gap-1 hover:bg-amber-100 transition-colors"
-                        >
-                          <Sparkles className="w-3 h-3" /> 일일 평균치 채우기
-                        </button>
-                      </div>
+                  <div className="flex items-center justify-between">
+                    <p className="text-[11px] text-muted-foreground">이미지 클릭 <span className="font-semibold">+1셋</span> · 우클릭 <span className="font-semibold">-1셋</span></p>
+                    <div className="flex items-center gap-2">
+                      <button onClick={resetInventory} className="text-[11px] text-muted-foreground flex items-center gap-1 hover:text-foreground transition-colors">
+                        <RotateCcw className="w-3 h-3" /> 초기화
+                      </button>
+                      <button onClick={applyPreset} className="text-[11px] text-amber-600 dark:text-amber-400 flex items-center gap-1 hover:text-amber-500 transition-colors">
+                        <Sparkles className="w-3 h-3" /> 평균치 채우기
+                      </button>
                     </div>
                   </div>
 
@@ -144,13 +160,12 @@ export function SeafoodCraftingClient() {
                 </Accordion>
 
                 <Accordion
-                  title={<><span className="flex h-2 w-2 rounded-full bg-amber-500" />주요 부재료 시세 (선택)</>}
+                  title={<><span className="flex h-2 w-2 rounded-full bg-amber-500" />주요 부재료 시세 (개당)</>}
                   isExpanded={isPricesExpanded}
                   onToggle={() => setIsPricesExpanded(v => !v)}
                   headerClassName="bg-muted/50"
                   contentClassName="py-4 px-6 border-t border-border space-y-3"
                 >
-                  <p className="text-[11px] text-muted-foreground mb-2">입력한 시세는 브라우저에 <strong>자동 저장</strong>됩니다.</p>
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                     {SUB_MATERIALS.map(sub => (
                       <div key={sub} className="flex flex-col gap-1">
@@ -172,26 +187,12 @@ export function SeafoodCraftingClient() {
                 </Accordion>
               </div>
 
-              <div className="mt-4 space-y-2">
-                <button
-                  type="button"
-                  onClick={() => setExtractMode(m => m === "all" ? "exclude" : m === "exclude" ? "only" : "all")}
-                  className={`w-full py-2 px-4 rounded-xl border-2 text-sm font-bold flex items-center justify-center gap-2 transition-all ${
-                    extractMode === "exclude"
-                      ? "border-red-400 bg-red-50 dark:bg-red-950/30 text-red-600 dark:text-red-400"
-                      : extractMode === "only"
-                      ? "border-violet-400 bg-violet-50 dark:bg-violet-950/30 text-violet-600 dark:text-violet-400"
-                      : "border-border bg-background text-muted-foreground hover:border-slate-400"
-                  }`}
-                >
-                  0성 (추출액){" "}
-                  {extractMode === "exclude" ? "제외 중" : extractMode === "only" ? "만 계산" : "포함 중"}
-                </button>
+              <div className="mt-4">
                 <button
                   onClick={runCalculation}
                   disabled={isCalculating}
                   // ✨ 수정된 부분: 인디고 -> 블루 그라데이션 적용 및 hover 시 약간 더 진해지도록 변경
-                  className="w-full py-3 px-4 bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 disabled:opacity-60 disabled:cursor-not-allowed text-white font-bold rounded-xl flex items-center justify-center gap-2 transition-all shadow-md shadow-indigo-500/20"
+                  className="w-full py-3 px-4 bg-blue-800/75 hover:bg-indigo-900 disabled:opacity-60 disabled:cursor-not-allowed text-white font-bold rounded-xl flex items-center justify-center gap-2 transition-all shadow-md shadow-blue-800/20"
                 >
                   {isCalculating ? (
                     <>
@@ -222,7 +223,7 @@ export function SeafoodCraftingClient() {
                         <span className="font-black font-mono text-4xl md:text-5xl tracking-tight">
                           {Math.floor(result.netProfit).toLocaleString('ko-KR')}
                         </span>
-                        <span className="text-lg font-bold text-white/70">G</span>
+                        <CoinIcon size={15}/>
                       </div>
                       <div className="flex flex-wrap items-center gap-2 text-xs">
                         <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/10 backdrop-blur-sm">
