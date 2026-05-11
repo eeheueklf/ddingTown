@@ -25,7 +25,7 @@ const ITEM_ORDER: Record<string, number> = {
   // 1성 l2 (핵)
   "물결 수호의 핵": 0, "파동 오염의 핵": 1, "질서 파괴의 핵": 2, "활력 붕괴의 핵": 3, "침식 방어의 핵": 4,
   // 1성 l1 (정수)
-  "수호의 정수": 0, "파동의 정수": 1, "생명의 정수": 2, "부식의 정수": 3, "혼란의 정수": 4,
+  "수호의 정수": 0, "파동의 정수": 1, "혼란의 정수": 2, "생명의 정수": 3, "부식의 정수": 4,
   // 2성 최종
   "t3_2star_core": 0, "t3_2star_fluid": 1, "t3_2star_wing": 2,
   // 2성 l2 (결정)
@@ -43,11 +43,24 @@ const ITEM_ORDER: Record<string, number> = {
 const sortByOrder = <T extends [string, unknown]>(entries: T[]) =>
   [...entries].sort(([a], [b]) => (ITEM_ORDER[a] ?? 99) - (ITEM_ORDER[b] ?? 99));
 
+// 공통 재료는 앞, 그 다음 굴→소라→문어→미역→성게 순
+const SUB_MATERIAL_ORDER: Record<string, number> = {
+  "해초": -2, "켈프": -2, "불우렁쉥이": -2, "유리병": -2, "발광열매": -2,
+  "점토": 0,  "깐새우": 0,  "참나무잎": 0,      "청금석블록": 0,    "네더랙": 0,      "죽은관산호블록": 0,
+  "모래": 10, "도미회": 10, "가문비나무잎": 10,  "레드스톤블록": 10, "마그마블록": 10, "죽은사방산호블록": 10,
+  "흙": 20,   "청어회": 20, "자작나무잎": 20,    "철주괴": 20,       "영혼흙": 20,     "죽은거품산호블록": 20,
+  "자갈": 30, "금붕어회": 30,"벚나무잎": 30,      "금주괴": 30,       "진홍빛자루": 30, "죽은불산호블록": 30,
+  "화강암": 40,"농어회": 40, "짙은참나무잎": 40,  "다이아몬드": 40,   "뒤틀린자루": 40, "죽은뇌산호블록": 40,
+};
+
+const sortBySub = <T extends [string, unknown]>(entries: T[]) =>
+  [...entries].sort(([a], [b]) => (SUB_MATERIAL_ORDER[a] ?? 99) - (SUB_MATERIAL_ORDER[b] ?? 99));
+
 const TIER_CONFIG = [
-  { tier: 0, label: "0성 (추출액)", stars: "◆", color: "text-purple-500", bg: "bg-purple-50/50 dark:bg-purple-900/10", border: "border-purple-200 dark:border-purple-800/50", headerBg: "bg-purple-50/30 dark:bg-purple-900/10" },
-  { tier: 3, label: "3성",         stars: "★★★", color: "text-amber-500",  bg: "bg-amber-50/50 dark:bg-amber-900/10",   border: "border-amber-200 dark:border-amber-800/50",   headerBg: "bg-amber-50/30 dark:bg-amber-900/10" },
-  { tier: 2, label: "2성",         stars: "★★",  color: "text-indigo-600",   bg: "bg-blue-50/50 dark:bg-blue-900/10",     border: "border-blue-200 dark:border-blue-800/50",     headerBg: "bg-blue-50/30 dark:bg-blue-900/10" },
   { tier: 1, label: "1성",         stars: "★",   color: "text-slate-400",  bg: "bg-muted/30",                           border: "border-border",                               headerBg: "bg-muted/20" },
+  { tier: 2, label: "2성",         stars: "★★",  color: "text-indigo-600",   bg: "bg-blue-50/50 dark:bg-blue-900/10",     border: "border-blue-200 dark:border-blue-800/50",     headerBg: "bg-blue-50/30 dark:bg-blue-900/10" },
+  { tier: 3, label: "3성",         stars: "★★★", color: "text-amber-500",  bg: "bg-amber-50/50 dark:bg-amber-900/10",   border: "border-amber-200 dark:border-amber-800/50",   headerBg: "bg-amber-50/30 dark:bg-amber-900/10" },
+  { tier: 0, label: "0성 (추출액)", stars: "◆", color: "text-purple-500", bg: "bg-purple-50/50 dark:bg-purple-900/10", border: "border-purple-200 dark:border-purple-800/50", headerBg: "bg-purple-50/30 dark:bg-purple-900/10" },
 ] as const;
 
 // ── 시간 포맷 및 계산 함수 ──────────────────────────────────────────
@@ -291,8 +304,8 @@ export function Summary({ result, hoardIntensity, onApplyLeftovers, useStack, on
 
               const l1Entries = sortByOrder(Object.entries(l1) as [string, number][]);
               const l2Entries = sortByOrder(Object.entries(l2) as [string, number][]);
-              const l1SubEntries = Object.entries(l1Subs);
-              const l2SubEntries = Object.entries(l2Subs);
+              const l1SubEntries = sortBySub(Object.entries(l1Subs));
+              const l2SubEntries = sortBySub(Object.entries(l2Subs));
               const hasIntermediates = l1Entries.length > 0 || l2Entries.length > 0;
               const hasSubs = l1SubEntries.length > 0 || l2SubEntries.length > 0;
 
