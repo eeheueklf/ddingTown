@@ -9,6 +9,14 @@ export interface Notice {
 
 export const NOTICES: Notice[] = [
   {
+id: 'u-2026-05-11-v2',
+type: 'update',
+title: 'v.0.5.1 메뉴 및 헤더',
+date: '2026-05-11',
+content:`메뉴 및 헤더 UI가 개선되었습니다.
+`
+  },
+  {
 id: 'u-2026-05-11-v1',
 type: 'update',
 title: 'v.0.5.0 해양 계산기 출시',

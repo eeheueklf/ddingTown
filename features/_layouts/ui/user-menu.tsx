@@ -31,7 +31,7 @@ export function UserMenu({ user, onLogout }: { user: any; onLogout: () => void }
         <DropdownMenuSeparator />
         <div className="px-2 py-1.5 mb-1">
           <p className="text-xs font-semibold">{user.name}</p>
-          <p className="text-xs text-muted-foreground">{user.email}</p> 
+          <p className="text-xs text-muted-foreground">{user.email}</p>
         </div>
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={onLogout} className="text-destructive focus:text-destructive">
