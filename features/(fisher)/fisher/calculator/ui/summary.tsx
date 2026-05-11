@@ -125,30 +125,9 @@ function ItemBadge({ item, qty, variant, useStack, fullName, timeSec }: { item: 
       {/* 호버 툴팁 */}
       {mainIngredients.length > 0 && (
         <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-3 py-2 bg-zinc-800 dark:bg-zinc-100 border border-zinc-700 dark:border-zinc-300 rounded-lg shadow-xl opacity-0 group-hover:opacity-100 transition-all duration-200 pointer-events-none z-50 flex flex-col items-center gap-1.5 w-max scale-95 group-hover:scale-100 origin-bottom">
-          <div className="flex items-center gap-2">
-            {mainIngredients.map((ing, idx) => (
-              <div key={idx} className="flex items-center gap-1">
-                {idx > 0 && <span className="text-zinc-500 text-[10px] mx-0.5">+</span>}
-                <img
-                  src={
-                    ing.type === "seafood"
-                      ? `/img/fisher/seafood/${ing.star}star_${SEAFOOD_SLUG[ing.name]}.png`
-                      : `/img/fisher/intermeditate/${ITEM_METADATA[ing.name]?.id}.png`
-                  }
-                  className="w-4 h-4 [image-rendering:pixelated]"
-                  alt={ing.name}
-                />
-                <span className="text-[10px] font-black text-zinc-100 dark:text-zinc-800">
-                  {ing.amount * qty}
-                </span>
-              </div>
-            ))}
-          </div>
-
           {/* 소요 시간 표시 (툴팁 하단) */}
           {timeSec > 0 && (
             <div className="w-full flex flex-col gap-1.5 mt-0.5">
-              <div className="w-full h-px bg-zinc-700 dark:bg-zinc-300/30" />
               <div className="flex items-center justify-center gap-1 text-[10px] text-zinc-300 dark:text-zinc-600 font-bold">
                 <Clock className="w-3 h-3" />
                 <span>제작 {formatTime(timeSec)}</span>
