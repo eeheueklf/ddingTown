@@ -1,17 +1,18 @@
 import { 
   Pickaxe, Wheat, Fish, Sword, Home, Calculator,  Bell,  LayoutDashboard,
-  Store, Trophy, Compass, BookPlus, 
-  type LucideIcon, 
+  Store, Trophy, Compass, BookPlus, Shell,
+  type LucideIcon,
+  Settings, 
 } from "lucide-react"
 
 export type JobCategory = 'home' | 'miner' | 'farmer' | 'fisher' | 'hunter'
 
 export const jobCategories = [
-{ id: 'home' as const, label: '홈', icon: Home, available: true },
-  { id: 'miner', label: '채광', icon: Pickaxe, available: true },
-  { id: 'farmer', label: '재배', icon: Wheat, available: false },
-  { id: 'fisher', label: '해양', icon: Fish, available: false },
-  { id: 'hunter', label: '사냥', icon: Sword, available: false },
+  { id: 'home'   as const, label: '홈',   icon: Home,    available: true,  color: { active: 'bg-red-500/10 text-red-400',     text: 'text-red-400',    hover: 'group-hover:bg-red-500/10 group-hover:text-red-400',    linkActive: 'bg-red-500/10 text-red-400',    linkHover: 'hover:bg-red-500/10 hover:text-red-400'    } },
+  { id: 'miner'  as const, label: '채광', icon: Pickaxe, available: true,  color: { active: 'bg-amber-500/10 text-amber-400', text: 'text-amber-400',  hover: 'group-hover:bg-amber-500/10 group-hover:text-amber-400', linkActive: 'bg-amber-500/10 text-amber-400', linkHover: 'hover:bg-amber-500/10 hover:text-amber-400' } },
+  { id: 'farmer' as const, label: '재배', icon: Wheat,   available: false, color: { active: 'bg-green-500/10 text-green-400', text: 'text-green-400',  hover: 'group-hover:bg-green-500/10 group-hover:text-green-400', linkActive: 'bg-green-500/10 text-green-400', linkHover: 'hover:bg-green-500/10 hover:text-green-400' } },
+  { id: 'fisher' as const, label: '해양', icon: Fish,    available: true,  color: { active: 'bg-blue-500/10 text-blue-500',   text: 'text-blue-500',   hover: 'group-hover:bg-blue-500/10 group-hover:text-blue-500',   linkActive: 'bg-blue-500/10 text-blue-500',   linkHover: 'hover:bg-blue-500/10 hover:text-blue-500'   } },
+  { id: 'hunter' as const, label: '사냥', icon: Sword,   available: false, color: { active: 'bg-rose-500/10 text-rose-400',   text: 'text-rose-400',   hover: 'group-hover:bg-rose-500/10 group-hover:text-rose-400',   linkActive: 'bg-rose-500/10 text-rose-400',   linkHover: 'hover:bg-rose-500/10 hover:text-rose-400'   } },
 ] as const
 
 export const secondaryMenus: Record<JobCategory, { id: string; label: string; href: string; icon: LucideIcon }[]> = {
@@ -27,8 +28,13 @@ export const secondaryMenus: Record<JobCategory, { id: string; label: string; hr
     { id: 'm-enchant', label: '바닐라 인챈트', href: '/miner/enchant', icon: BookPlus },
     { id: 'm-calc', label: '적정가 계산기', href: '/miner/calculator', icon: Calculator },
   ],
-  farmer: [],
-  fisher: [],
+  farmer: [
+  ],
+  fisher: [
+  { id: 'f-calc', label: '연금품 계산기', href: '/fisher/dashboard', icon: Calculator },
+    { id: 'f-calc', label: '연금품 계산기', href: '/fisher/calculator', icon: Calculator },
+    { id: 'f-info', label: '연금 제작 정보', href: '/fisher/info', icon: Shell },
+  ],
   hunter: [],
 }
 

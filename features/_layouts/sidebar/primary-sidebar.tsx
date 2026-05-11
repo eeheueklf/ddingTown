@@ -5,7 +5,7 @@ import Link from "next/link"
 import { cn } from "@/lib/utils/format"
 import { usePathname } from "next/navigation"
 import { useEffect } from "react"
-import { type JobCategory, jobCategories } from "@/lib/config/menu" 
+import { type JobCategory, jobCategories, secondaryMenus } from "@/lib/config/menu"
 import Image from "next/image";
 
 interface PrimarySidebarProps {
@@ -53,12 +53,11 @@ function PrimaryNavItem({ item, isActive, onClick }: {
   isActive: boolean,
   onClick: () => void 
 }) {
-  const { id, label, icon: Icon, available } = item
+  const { id, label, icon: Icon, available, color } = item
   const isDisabled = !available
-  
-  // 경로 설정: home이면 '/', 나머지는 /id
-  const href = id === 'home' ? '/' : `/${id}/dashboard`
-  
+
+  const href = secondaryMenus[id as JobCategory]?.[0]?.href ?? `/${id}`
+
   const Content = (
     <div className={cn(
       "group flex flex-col items-center gap-2 w-full transition-all",
@@ -66,16 +65,16 @@ function PrimaryNavItem({ item, isActive, onClick }: {
     )}>
       <div className={cn(
         "flex h-12 w-12 items-center justify-center rounded-2xl transition-all duration-300",
-        isActive 
-          ? "bg-primary text-primary-foreground shadow-lg shadow-primary/20 scale-110" 
-          : "text-muted-foreground group-hover:bg-secondary/80 group-hover:text-foreground"
+        isActive
+          ? color.active
+          : `text-muted-foreground ${color.hover}`
       )}>
         <Icon className="h-6 w-6" />
       </div>
 
       <span className={cn(
         "text-xs font-bold tracking-tight transition-colors",
-        isActive ? "text-primary" : "text-muted-foreground group-hover:text-foreground"
+        isActive ? color.text : "text-muted-foreground group-hover:text-foreground"
       )}>
         {label}
       </span>
