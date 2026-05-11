@@ -16,6 +16,30 @@ type SummaryProps = {
   onToggleStack: () => void;
 };
 
+const ITEM_ORDER: Record<string, number> = {
+  // 1성 최종
+  "t3_1star_powder": 0, "t3_1star_coin": 1, "t3_1star_feather": 2,
+  // 1성 l2 (핵)
+  "물결 수호의 핵": 0, "파동 오염의 핵": 1, "질서 파괴의 핵": 2, "활력 붕괴의 핵": 3, "침식 방어의 핵": 4,
+  // 1성 l1 (정수)
+  "수호의 정수": 0, "파동의 정수": 1, "생명의 정수": 2, "부식의 정수": 3, "혼란의 정수": 4,
+  // 2성 최종
+  "t3_2star_core": 0, "t3_2star_fluid": 1, "t3_2star_wing": 2,
+  // 2성 l2 (결정)
+  "활기 보존의 결정": 0, "파도 침식의 결정": 1, "방어 오염의 결정": 2, "격류 재생의 결정": 3, "맹독 혼란의 결정": 4,
+  // 2성 l1 (에센스)
+  "수호 에센스": 0, "파동 에센스": 1, "혼란 에센스": 2, "생명 에센스": 3, "부식 에센스": 4,
+  // 3성 최종
+  "t3_3star_shard": 0, "t3_3star_hand": 1, "t3_3star_spine": 2,
+  // 3성 l2 (영약)
+  "불멸 재생의 영약": 0, "파동 장벽의 영약": 1, "타락 침식의 영약": 2, "생명 광란의 영약": 3, "맹독 파동의 영약": 4,
+  // 3성 l1 (엘릭서)
+  "수호의 엘릭서": 0, "파동의 엘릭서": 1, "혼란의 엘릭서": 2, "생명의 엘릭서": 3, "부식의 엘릭서": 4,
+};
+
+const sortByOrder = <T extends [string, unknown]>(entries: T[]) =>
+  [...entries].sort(([a], [b]) => (ITEM_ORDER[a] ?? 99) - (ITEM_ORDER[b] ?? 99));
+
 const TIER_CONFIG = [
   { tier: 0, label: "0성 (추출액)", stars: "◆", color: "text-purple-500", bg: "bg-purple-50/50 dark:bg-purple-900/10", border: "border-purple-200 dark:border-purple-800/50", headerBg: "bg-purple-50/30 dark:bg-purple-900/10" },
   { tier: 3, label: "3성",         stars: "★★★", color: "text-amber-500",  bg: "bg-amber-50/50 dark:bg-amber-900/10",   border: "border-amber-200 dark:border-amber-800/50",   headerBg: "bg-amber-50/30 dark:bg-amber-900/10" },
@@ -147,7 +171,7 @@ export function Summary({ result, hoardIntensity, onApplyLeftovers, useStack, on
         ) : (
           <div className="space-y-4">
             {TIER_CONFIG.map(({ tier, label, stars, color, bg, border, headerBg }) => {
-              const tierCrafts = Object.entries(craftResults).filter(([id]) => RECIPES.find(r => r.id === id)?.tier === tier);
+              const tierCrafts = sortByOrder(Object.entries(craftResults).filter(([id]) => RECIPES.find(r => r.id === id)?.tier === tier) as [string, number][]);
               if (tierCrafts.length === 0) return null;
 
               // 중간 재료 집계
@@ -160,21 +184,37 @@ export function Summary({ result, hoardIntensity, onApplyLeftovers, useStack, on
                 for (const [item, count] of Object.entries(steps.level2)) l2[item] = (l2[item] || 0) + count * qty;
               }
 
-              // 부재료 집계
-              const subs: Record<string, number> = {};
+              // 부재료 집계 (전체)
+              const totalSubs: Record<string, number> = {};
               for (const [id, qty] of tierCrafts) {
                 const recipe = RECIPES.find(r => r.id === id);
                 if (!recipe) continue;
                 for (const [sub, count] of Object.entries(recipe.subs)) {
-                  subs[sub] = (subs[sub] || 0) + (count as number) * qty;
+                  totalSubs[sub] = (totalSubs[sub] || 0) + (count as number) * qty;
                 }
               }
 
-              const l1Entries = Object.entries(l1);
-              const l2Entries = Object.entries(l2);
-              const subEntries = Object.entries(subs);
+              // 2단계 부재료 (핵/결정/영약, produces=1이므로 qty 그대로)
+              const l2Subs: Record<string, number> = {};
+              for (const [itemName, qty] of Object.entries(l2)) {
+                for (const ing of (ITEM_DIRECT_RECIPE[itemName] || []) as Component[]) {
+                  if (ing.type === "sub") l2Subs[ing.name] = (l2Subs[ing.name] || 0) + ing.amount * qty;
+                }
+              }
+
+              // 1단계 부재료 = 전체 - 2단계
+              const l1Subs: Record<string, number> = {};
+              for (const [sub, total] of Object.entries(totalSubs)) {
+                const l2Amount = l2Subs[sub] || 0;
+                if (total - l2Amount > 0) l1Subs[sub] = total - l2Amount;
+              }
+
+              const l1Entries = sortByOrder(Object.entries(l1) as [string, number][]);
+              const l2Entries = sortByOrder(Object.entries(l2) as [string, number][]);
+              const l1SubEntries = Object.entries(l1Subs);
+              const l2SubEntries = Object.entries(l2Subs);
               const hasIntermediates = l1Entries.length > 0 || l2Entries.length > 0;
-              const hasSubs = subEntries.length > 0;
+              const hasSubs = l1SubEntries.length > 0 || l2SubEntries.length > 0;
 
               return (
                 <div key={tier} className={`rounded-xl border ${border} overflow-hidden`}>
@@ -268,20 +308,37 @@ export function Summary({ result, hoardIntensity, onApplyLeftovers, useStack, on
                     {hasSubs && (
                       <div className="p-3 space-y-2">
                         <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wide">부재료</p>
-                        <div className="flex flex-wrap gap-1.5">
-                          {subEntries.map(([sub, qty]) => (
-                            <div key={sub} className="text-xs px-2.5 py-1.5 rounded-md bg-muted/50 border border-border text-foreground flex items-center gap-1.5">
-                              {/* ✅ 부재료 아이콘 추가 */}
-                              <img 
-                                src={`/img/fisher/sub/${SUB_MATERIAL_SLUG[sub as SubMaterial]}.png`} 
-                                alt={sub} 
-                                className="w-4 h-4 [image-rendering:pixelated]" 
-                              />
-                              <span>{sub}</span>
-                              <span className="font-bold text-amber-500">{fmtQty(qty, useStack)}</span>
+                        {l2SubEntries.length > 0 && (
+                          <div className="space-y-1">
+                            <p className="text-[11px] text-muted-foreground pl-0.5">▸ 2단계</p>
+                            <div className="flex flex-wrap gap-1.5">
+                              {l2SubEntries.map(([sub, qty]: [string, number]) => (
+                                <div key={sub} className="text-xs px-2.5 py-1.5 rounded-md bg-muted/50 border border-border text-foreground flex items-center gap-1.5">
+                                  <img src={`/img/fisher/sub/${SUB_MATERIAL_SLUG[sub as SubMaterial]}.png`} alt={sub} className="w-4 h-4 [image-rendering:pixelated]" />
+                                  <span>{sub}</span>
+                                  <span className="font-bold text-amber-500">{fmtQty(qty, useStack)}</span>
+                                </div>
+                              ))}
                             </div>
-                          ))}
-                        </div>
+                          </div>
+                        )}
+                        {l1SubEntries.length > 0 && l2SubEntries.length > 0 && (
+                          <div className="border-t border-border/60" />
+                        )}
+                        {l1SubEntries.length > 0 && (
+                          <div className="space-y-1">
+                            <p className="text-[11px] text-muted-foreground pl-0.5">▸ 1단계</p>
+                            <div className="flex flex-wrap gap-1.5">
+                              {l1SubEntries.map(([sub, qty]: [string, number]) => (
+                                <div key={sub} className="text-xs px-2.5 py-1.5 rounded-md bg-muted/50 border border-border text-foreground flex items-center gap-1.5">
+                                  <img src={`/img/fisher/sub/${SUB_MATERIAL_SLUG[sub as SubMaterial]}.png`} alt={sub} className="w-4 h-4 [image-rendering:pixelated]" />
+                                  <span>{sub}</span>
+                                  <span className="font-bold text-amber-500">{fmtQty(qty, useStack)}</span>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        )}
                       </div>
                     )}
                   </div>

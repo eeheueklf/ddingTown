@@ -31,8 +31,8 @@ export function useSeafoodCalculator() {
     () => loadStorage("seafood_prices", {})
   );
   const [hoardIntensity, setHoardIntensity] = useState<number>(50);
-  const [excludeExtract, setExcludeExtract] = useState<boolean>(
-    () => loadStorage("seafood_exclude_extract", false)
+  const [extractMode, setExtractMode] = useState<"all" | "exclude" | "only">(
+    () => loadStorage("seafood_extract_mode", "all")
   );
   const [result, setResult] = useState<CalculationResult | null>(null);
   const [isCalculating, setIsCalculating] = useState(false);
@@ -47,15 +47,15 @@ export function useSeafoodCalculator() {
     }
   }, [prices]);
 
-  const excludeExtractMounted = useRef(false);
+  const extractModeMounted = useRef(false);
   useEffect(() => {
-    if (!excludeExtractMounted.current) {
-      excludeExtractMounted.current = true;
+    if (!extractModeMounted.current) {
+      extractModeMounted.current = true;
       return;
     }
-    localStorage.setItem("seafood_exclude_extract", JSON.stringify(excludeExtract));
+    localStorage.setItem("seafood_extract_mode", JSON.stringify(extractMode));
     setResult(null);
-  }, [excludeExtract]);
+  }, [extractMode]);
 
   const updateInventory = (type: SeafoodType, star: number, val: number) => {
     setInventory(prev => ({ ...prev, [`${type}${star}`]: Math.max(0, val) }));
@@ -115,7 +115,10 @@ export function useSeafoodCalculator() {
       const reqMatrix: number[][] = [];
       const marginalProfits: number[] = [];
 
-      const filteredRecipes = excludeExtract ? RECIPES.filter(r => r.tier !== 0) : RECIPES;
+      const filteredRecipes =
+        extractMode === "exclude" ? RECIPES.filter(r => r.tier !== 0) :
+        extractMode === "only"    ? RECIPES.filter(r => r.tier === 0) :
+        RECIPES;
 
       filteredRecipes.forEach((r) => {
         let subCost = 0;
@@ -292,7 +295,7 @@ export function useSeafoodCalculator() {
     inventory, updateInventory,
     prices, updatePrice,
     hoardIntensity, setHoardIntensity,
-    excludeExtract, setExcludeExtract,
+    extractMode, setExtractMode,
     result, runCalculation,
     isCalculating,
     applyPreset, resetInventory, applyLeftovers,

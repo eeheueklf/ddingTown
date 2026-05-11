@@ -21,7 +21,7 @@ export function SeafoodCraftingClient() {
     inventory, updateInventory,
     prices, updatePrice,
     hoardIntensity, setHoardIntensity,
-    excludeExtract, setExcludeExtract,
+    extractMode, setExtractMode,
     result, runCalculation,
     isCalculating,
     applyPreset, resetInventory, applyLeftovers,
@@ -176,14 +176,17 @@ export function SeafoodCraftingClient() {
               <div className="mt-6 space-y-2">
                 <button
                   type="button"
-                  onClick={() => setExcludeExtract(v => !v)}
+                  onClick={() => setExtractMode(m => m === "all" ? "exclude" : m === "exclude" ? "only" : "all")}
                   className={`w-full py-2 px-4 rounded-xl border-2 text-sm font-bold flex items-center justify-center gap-2 transition-all ${
-                    excludeExtract
+                    extractMode === "exclude"
                       ? "border-red-400 bg-red-50 dark:bg-red-950/30 text-red-600 dark:text-red-400"
+                      : extractMode === "only"
+                      ? "border-violet-400 bg-violet-50 dark:bg-violet-950/30 text-violet-600 dark:text-violet-400"
                       : "border-border bg-background text-muted-foreground hover:border-slate-400"
                   }`}
                 >
-                  0성 (추출액) {excludeExtract ? "제외 중" : "포함 중"}
+                  0성 (추출액){" "}
+                  {extractMode === "exclude" ? "제외 중" : extractMode === "only" ? "만 계산" : "포함 중"}
                 </button>
                 <button
                   onClick={runCalculation}
