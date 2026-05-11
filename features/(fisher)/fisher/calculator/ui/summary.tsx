@@ -302,6 +302,31 @@ export function Summary({ result, hoardIntensity, onApplyLeftovers, useStack, on
                 if (total - l2Amount > 0) l1Subs[sub] = total - l2Amount;
               }
 
+              // 필요 어패류 집계
+              const requiredSeafood: Record<string, number> = {};
+              for (const [itemName, qty] of [...Object.entries(l1), ...Object.entries(l2)]) {
+                for (const ing of (ITEM_DIRECT_RECIPE[itemName] || []) as Component[]) {
+                  if (ing.type === "seafood") {
+                    const key = `${ing.name}${ing.star}`;
+                    requiredSeafood[key] = (requiredSeafood[key] || 0) + ing.amount * qty;
+                  }
+                }
+              }
+              const seafoodEntries = Object.entries(requiredSeafood)
+                .map(([key, qty]) => {
+                  // 1성/2성 l1 재료(정수/에센스)는 2개씩 제작 → 어패류 소모도 짝수 단위
+                  const rounded = (tier === 1 || tier === 2) && qty % 2 !== 0 ? qty - 1 : qty;
+                  return [key, rounded] as [string, number];
+                })
+                .filter(([, qty]) => qty > 0)
+                .sort(([a], [b]) => {
+                  const starA = Number(a.slice(-1)), starB = Number(b.slice(-1));
+                  if (starA !== starB) return starA - starB;
+                  const ORDER = ["굴", "소라", "문어", "미역", "성게"];
+                  return ORDER.indexOf(a.slice(0, -1)) - ORDER.indexOf(b.slice(0, -1));
+                });
+              const hasSeafood = seafoodEntries.length > 0;
+
               const l1Entries = sortByOrder(Object.entries(l1) as [string, number][]);
               const l2Entries = sortByOrder(Object.entries(l2) as [string, number][]);
               const l1SubEntries = sortBySub(Object.entries(l1Subs));
@@ -387,16 +412,6 @@ export function Summary({ result, hoardIntensity, onApplyLeftovers, useStack, on
                     {hasIntermediates && (
                       <div className="p-3 space-y-2">
                         <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wide">중간 재료</p>
-                        {l2Entries.length > 0 && (
-                          <div className="space-y-1">
-                            <p className="text-[11px] text-muted-foreground pl-0.5">▸ 2단계</p>
-                            <div className="flex flex-wrap gap-1.5">
-                              {l2Entries.map(([item, qty]) => (
-                                <ItemBadge key={item} item={item} qty={qty} variant="l2" useStack={useStack} fullName={fullName} timeSec={getItemTimeSec(item, qty, false, tier)} />
-                              ))}
-                            </div>
-                          </div>
-                        )}
                         {l1Entries.length > 0 && (
                           <div className="space-y-1">
                             <p className="text-[11px] text-muted-foreground pl-0.5">▸ 1단계</p>
@@ -407,6 +422,37 @@ export function Summary({ result, hoardIntensity, onApplyLeftovers, useStack, on
                             </div>
                           </div>
                         )}
+                        {l2Entries.length > 0 && (
+                          <div className="space-y-1">
+                            <p className="text-[11px] text-muted-foreground pl-0.5">▸ 2단계</p>
+                            <div className="flex flex-wrap gap-1.5">
+                              {l2Entries.map(([item, qty]) => (
+                                <ItemBadge key={item} item={item} qty={qty} variant="l2" useStack={useStack} fullName={fullName} timeSec={getItemTimeSec(item, qty, false, tier)} />
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    {/* 필요 어패류 */}
+                    {hasSeafood && (
+                      <div className="p-3 space-y-2">
+                        <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wide">필요 어패류 </p>
+                        <div className="flex flex-wrap gap-1.5">
+                          {seafoodEntries.map(([key, qty]) => {
+                            const star = key.slice(-1);
+                            const name = key.slice(0, -1) as SeafoodType;
+                            return (
+                              <div key={key} className="text-xs px-2.5 py-1.5 rounded-md bg-muted/50 border border-border text-foreground flex items-center gap-1.5">
+                                <img src={`/img/fisher/seafood/${star}star_${SEAFOOD_SLUG[name]}.png`} alt={key} className="w-4 h-4 [image-rendering:pixelated]" />
+                                <span>{name}</span>
+                                <span className="text-[10px] font-bold text-muted-foreground"></span>
+                                <span className="font-black text-[10px] px-1.5 py-0.5 bg-foreground/10 rounded text-foreground">{fmtQty(qty, useStack)}</span>
+                              </div>
+                            );
+                          })}
+                        </div>
                       </div>
                     )}
 
@@ -414,11 +460,11 @@ export function Summary({ result, hoardIntensity, onApplyLeftovers, useStack, on
                     {hasSubs && (
                       <div className="p-3 space-y-2">
                         <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wide">부재료</p>
-                        {l2SubEntries.length > 0 && (
+                        {l1SubEntries.length > 0 && (
                           <div className="space-y-1">
-                            <p className="text-[11px] text-muted-foreground pl-0.5">▸ 2단계</p>
+                            <p className="text-[11px] text-muted-foreground pl-0.5">▸ 1단계</p>
                             <div className="flex flex-wrap gap-1.5">
-                              {l2SubEntries.map(([sub, qty]: [string, number]) => (
+                              {l1SubEntries.map(([sub, qty]: [string, number]) => (
                                 <div key={sub} className="text-xs px-2.5 py-1.5 rounded-md bg-muted/50 border border-border text-foreground flex items-center gap-1.5">
                                   <img src={`/img/fisher/sub/${SUB_MATERIAL_SLUG[sub as SubMaterial]}.png`} alt={sub} className="w-4 h-4 [image-rendering:pixelated]" />
                                   <span>{sub}</span>
@@ -431,11 +477,11 @@ export function Summary({ result, hoardIntensity, onApplyLeftovers, useStack, on
                         {l1SubEntries.length > 0 && l2SubEntries.length > 0 && (
                           <div className="border-t border-border/60" />
                         )}
-                        {l1SubEntries.length > 0 && (
+                        {l2SubEntries.length > 0 && (
                           <div className="space-y-1">
-                            <p className="text-[11px] text-muted-foreground pl-0.5">▸ 1단계</p>
+                            <p className="text-[11px] text-muted-foreground pl-0.5">▸ 2단계</p>
                             <div className="flex flex-wrap gap-1.5">
-                              {l1SubEntries.map(([sub, qty]: [string, number]) => (
+                              {l2SubEntries.map(([sub, qty]: [string, number]) => (
                                 <div key={sub} className="text-xs px-2.5 py-1.5 rounded-md bg-muted/50 border border-border text-foreground flex items-center gap-1.5">
                                   <img src={`/img/fisher/sub/${SUB_MATERIAL_SLUG[sub as SubMaterial]}.png`} alt={sub} className="w-4 h-4 [image-rendering:pixelated]" />
                                   <span>{sub}</span>
