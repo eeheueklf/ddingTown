@@ -5,7 +5,7 @@ import Link from "next/link"
 import { cn } from "@/lib/utils/format"
 import { usePathname } from "next/navigation"
 import { useEffect } from "react"
-import { type JobCategory, jobCategories } from "@/lib/config/menu" 
+import { type JobCategory, jobCategories, secondaryMenus } from "@/lib/config/menu"
 import Image from "next/image";
 
 interface PrimarySidebarProps {
@@ -56,8 +56,7 @@ function PrimaryNavItem({ item, isActive, onClick }: {
   const { id, label, icon: Icon, available, color } = item
   const isDisabled = !available
 
-  // 경로 설정: home이면 '/', 나머지는 /id
-  const href = id === 'home' ? '/' : `/${id}/dashboard`
+  const href = secondaryMenus[id as JobCategory]?.[0]?.href ?? `/${id}`
 
   const Content = (
     <div className={cn(
