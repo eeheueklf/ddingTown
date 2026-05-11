@@ -13,7 +13,7 @@ import { CoinIcon } from "@/shared/components/coin-icon"
 
 const HOARD_PRESETS = [
   { label: "재고 소진", desc: "파밍분 최대한 소진", value: 0 },
-  { label: "균형", desc: "이익 나는 조합만 제작", value: 50 },
+  { label: "수정중", desc: "fix", value: 50 },
   { label: "미래 대비", desc: "미래 수익 극대화", value: 100 },
 ] as const;
 

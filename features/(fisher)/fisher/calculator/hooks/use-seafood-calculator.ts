@@ -24,33 +24,38 @@ function loadStorage<T>(key: string, fallback: T): T {
 }
 
 export function useSeafoodCalculator() {
-  const [inventory, setInventory] = useState<Record<string, number>>(
-    () => loadStorage("seafood_inventory", {})
-  );
-  const [prices, setPrices] = useState<Record<string, number>>(
-    () => loadStorage("seafood_prices", {})
-  );
-  const [seafoodPrices, setSeafoodPrices] = useState<Record<string, number>>(
-    () => loadStorage("seafood_star_prices", {})
-  );
+  const [inventory, setInventory] = useState<Record<string, number>>({});
+  const [prices, setPrices] = useState<Record<string, number>>({});
+  const [seafoodPrices, setSeafoodPrices] = useState<Record<string, number>>({});
   const [hoardIntensity, setHoardIntensity] = useState<number>(50);
-  const [extractMode, setExtractMode] = useState<"all" | "exclude" | "only">(
-    () => loadStorage("seafood_extract_mode", "all")
-  );
+  const [extractMode, setExtractMode] = useState<"all" | "exclude" | "only">("all");
   const [result, setResult] = useState<CalculationResult | null>(null);
   const [isCalculating, setIsCalculating] = useState(false);
 
+  const storageLoaded = useRef(false);
+
   useEffect(() => {
+    setInventory(loadStorage("seafood_inventory", {}));
+    setPrices(loadStorage("seafood_prices", {}));
+    setSeafoodPrices(loadStorage("seafood_star_prices", {}));
+    setExtractMode(loadStorage("seafood_extract_mode", "all"));
+    storageLoaded.current = true;
+  }, []);
+
+  useEffect(() => {
+    if (!storageLoaded.current) return;
     localStorage.setItem("seafood_inventory", JSON.stringify(inventory));
   }, [inventory]);
 
   useEffect(() => {
+    if (!storageLoaded.current) return;
     if (Object.keys(prices).length > 0) {
       localStorage.setItem("seafood_prices", JSON.stringify(prices));
     }
   }, [prices]);
 
   useEffect(() => {
+    if (!storageLoaded.current) return;
     if (Object.keys(seafoodPrices).length > 0) {
       localStorage.setItem("seafood_star_prices", JSON.stringify(seafoodPrices));
     }
@@ -67,8 +72,7 @@ export function useSeafoodCalculator() {
   }, [extractMode]);
 
   const updateInventory = (type: SeafoodType, star: number, val: number) => {
-    const adjusted = star !== 3 ? Math.floor(val / 2) * 2 : val;
-    setInventory(prev => ({ ...prev, [`${type}${star}`]: Math.max(0, adjusted) }));
+    setInventory(prev => ({ ...prev, [`${type}${star}`]: Math.max(0, val) }));
   };
 
   const updatePrice = (sub: SubMaterial, val: number) => {
@@ -177,7 +181,12 @@ export function useSeafoodCalculator() {
             const possible = getMax(pool, reqMatrix[rIdx]);
             if (possible > 0) {
               state[rIdx] += possible;
-              for (let k = 0; k < 15; k++) pool[k] -= possible * reqMatrix[rIdx][k];
+              for (let k = 0; k < 15; k++) {
+                const cost = possible * reqMatrix[rIdx][k];
+                // k >= 10 은 3성 어패류를 의미하므로 그대로 차감, 나머지는 짝수 올림 차감
+                const actualCost = (k >= 10) ? cost : Math.ceil(cost / 2) * 2;
+                pool[k] -= actualCost;
+              }
             }
           }
         };
@@ -211,10 +220,15 @@ export function useSeafoodCalculator() {
             const ruinDegree = 0.1 + Math.random() * 0.7;
             for (let i = 0; i < N; i++) {
               if (nextState[i] > 0) {
-                const keep = Math.floor(nextState[i] * (1 - ruinDegree * Math.random()));
-                const removed = nextState[i] - keep;
+                const oldAmount = nextState[i];
+                const keep = Math.floor(oldAmount * (1 - ruinDegree * Math.random()));
                 nextState[i] = keep;
-                for (let k = 0; k < 15; k++) nextPool[k] += removed * reqMatrix[i][k];
+                for (let k = 0; k < 15; k++) {
+                  // 기존 차감량과 새로운 차감량의 차이만큼 풀에 정확히 반환
+                  const oldCost = (k >= 10) ? oldAmount * reqMatrix[i][k] : Math.ceil((oldAmount * reqMatrix[i][k]) / 2) * 2;
+                  const newCost = (k >= 10) ? keep * reqMatrix[i][k] : Math.ceil((keep * reqMatrix[i][k]) / 2) * 2;
+                  nextPool[k] += (oldCost - newCost);
+                }
               }
             }
 
@@ -246,6 +260,26 @@ export function useSeafoodCalculator() {
           }
         }
       }
+      const SUB_MAP: Record<string, { name: string, ratio: number }[]> = {
+        // 1성 정수 (어패류 2개당 부재료 2~8개 -> 어패류 1개당 비율 1~4)
+        "굴1": [{ name: "점토", ratio: 1 }],
+        "소라1": [{ name: "모래", ratio: 2 }],
+        "문어1": [{ name: "흙", ratio: 4 }],
+        "미역1": [{ name: "자갈", ratio: 2 }],
+        "성게1": [{ name: "화강암", ratio: 1 }],
+        
+        // 2성 에센스 (어패류 2개당 부재료 6개씩 -> 어패류 1개당 비율 3)
+        "굴2": [{ name: "해초", ratio: 3 }, { name: "참나무잎", ratio: 3 }],
+        "소라2": [{ name: "해초", ratio: 3 }, { name: "가문비나무잎", ratio: 3 }],
+        "문어2": [{ name: "해초", ratio: 3 }, { name: "자작나무잎", ratio: 3 }],
+        "미역2": [{ name: "해초", ratio: 3 }, { name: "벚나무잎", ratio: 3 }],
+        "성게2": [{ name: "해초", ratio: 3 }, { name: "짙은참나무잎", ratio: 3 }],
+      };
+
+      const INDEX_TO_KEY: string[] = new Array(15);
+      Object.entries(RES_INDEX).forEach(([key, val]) => {
+        INDEX_TO_KEY[val] = key;
+      });
 
       const craftResults: Record<string, number> = {};
       const usedSubs: Record<string, number> = {};
@@ -262,14 +296,35 @@ export function useSeafoodCalculator() {
           totalGross += count * r.baseValue;
 
           let cCost = 0;
+          
+          // 1. 기본 레시피 요구량만큼 부재료 1차 합산 (65개어치)
           Object.entries(r.subs).forEach(([sName, qty]) => {
             usedSubs[sName] = (usedSubs[sName] || 0) + qty * count;
             cCost += (prices[sName] || 0) * qty * count;
           });
+
+          // 2. 어패류 차감 및 짝수 보정
+          for (let k = 0; k < 15; k++) {
+            const cost = count * reqMatrix[i][k]; // 홀수 값 (예: 65)
+            const actualCost = (k >= 10) ? cost : Math.ceil(cost / 2) * 2; // 짝수 올림 (예: 66)
+            finalPool[k] -= actualCost;
+
+            // 3. 짝수 올림으로 인해 어패류가 추가 소모되었다면, 짝꿍 부재료도 비율 맞춰 추가!
+            if (k < 10 && actualCost > cost) {
+              const diff = actualCost - cost; // 추가된 양 (예: 1)
+              const subList = SUB_MAP[INDEX_TO_KEY[k]];
+              if (subList) {
+                subList.forEach(sub => {
+                  const extraAmount = diff * sub.ratio;
+                  usedSubs[sub.name] = (usedSubs[sub.name] || 0) + extraAmount;
+                  cCost += (prices[sub.name] || 0) * extraAmount;
+                });
+              }
+            }
+          }
+
           totalCost += cCost;
           totalNet += count * (r.baseValue - (cCost / count));
-
-          for (let k = 0; k < 15; k++) finalPool[k] -= count * reqMatrix[i][k];
         }
       }
 
@@ -279,10 +334,18 @@ export function useSeafoodCalculator() {
       [1, 2, 3].forEach(star => {
         SEAFOOD_TYPES.forEach(type => {
           const k = `${type}${star}`;
-          if (finalPool[pIdx] > 0) {
-            globalLeftovers[k] = finalPool[pIdx];
+          const rawAmt = inventory[k] || 0;
+          
+          // 1성, 2성에서 홀수 입력 시 계산 풀(pool)에 들어가지 못하고 남은 1개
+          const remainder = star !== 3 ? rawAmt % 2 : 0;
+
+          // 계산을 마친 후 남은 짝수 재고 + 아예 소모되지 못한 나머지 1개
+          const totalLeftover = finalPool[pIdx] + remainder;
+
+          if (totalLeftover > 0) {
+            globalLeftovers[k] = totalLeftover;
             const st = star as StarLevel;
-            shadowValue += finalPool[pIdx] * ((seafoodPrices[k] ?? SHADOW_CAP[st]) * (hoardIntensity / 100));
+            shadowValue += totalLeftover * ((seafoodPrices[k] ?? SHADOW_CAP[st]) * (hoardIntensity / 100));
           }
           pIdx++;
         });
