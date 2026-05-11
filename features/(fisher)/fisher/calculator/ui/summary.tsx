@@ -320,7 +320,15 @@ export function Summary({ result, hoardIntensity, onApplyLeftovers, useStack, on
                 });
               const hasSeafood = seafoodEntries.length > 0;
 
-              const l1Entries = sortByOrder(Object.entries(l1) as [string, number][]);
+              const l1Entries = sortByOrder(
+                Object.entries(l1).map(([item, qty]) => {
+                  const itemTier = ITEM_METADATA[item]?.tier;
+                  // 1성(정수)과 2성(에센스)은 2개씩 제작되므로 짝수 올림 처리
+                  const isPairCraft = itemTier === 1 || itemTier === 2;
+                  const displayQty = isPairCraft ? Math.ceil(qty / 2) * 2 : qty;
+                  return [item, displayQty];
+                }) as [string, number][]
+              );
               const l2Entries = sortByOrder(Object.entries(l2) as [string, number][]);
               const l1SubEntries = sortBySub(Object.entries(l1Subs));
               const l2SubEntries = sortBySub(Object.entries(l2Subs));
