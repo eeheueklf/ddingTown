@@ -277,47 +277,40 @@ export function Summary({ result, hoardIntensity, onApplyLeftovers, useStack, on
                 for (const [item, count] of Object.entries(steps.level2)) l2[item] = (l2[item] || 0) + count * qty;
               }
 
-              // 부재료 집계 (전체)
-              const totalSubs: Record<string, number> = {};
-              for (const [id, qty] of tierCrafts) {
-                const recipe = RECIPES.find(r => r.id === id);
-                if (!recipe) continue;
-                for (const [sub, count] of Object.entries(recipe.subs)) {
-                  totalSubs[sub] = (totalSubs[sub] || 0) + (count as number) * qty;
-                }
-              }
-
-              // 2단계 부재료 집계
-              const l2Subs: Record<string, number> = {};
-              for (const [itemName, qty] of Object.entries(l2)) {
-                for (const ing of (ITEM_DIRECT_RECIPE[itemName] || []) as Component[]) {
-                  if (ing.type === "sub") l2Subs[ing.name] = (l2Subs[ing.name] || 0) + ing.amount * qty;
-                }
-              }
-
-              // 1단계 부재료 = 전체 - 2단계
-              const l1Subs: Record<string, number> = {};
-              for (const [sub, total] of Object.entries(totalSubs)) {
-                const l2Amount = l2Subs[sub] || 0;
-                if (total - l2Amount > 0) l1Subs[sub] = total - l2Amount;
-              }
-
-              // 필요 어패류 집계
+              // 부재료 및 어패류 직접 집계 (계산기 로직과 동일하게 짝수 올림 적용)
               const requiredSeafood: Record<string, number> = {};
-              for (const [itemName, qty] of [...Object.entries(l1), ...Object.entries(l2)]) {
+              const l1Subs: Record<string, number> = {};
+              const l2Subs: Record<string, number> = {};
+
+              // 1단계 (정수, 에센스, 엘릭서) - 어패류 및 1단계 부재료
+              for (const [itemName, qty] of Object.entries(l1)) {
+                // 아이템 자체의 티어를 확인하여 1성(정수), 2성(에센스)일 경우 짝수 올림
+                const itemTier = ITEM_METADATA[itemName]?.tier;
+                const isPairCraft = itemTier === 1 || itemTier === 2;
+                
+                const actualQty = isPairCraft ? Math.ceil(qty / 2) * 2 : qty;
+                const craftRuns = isPairCraft ? actualQty / 2 : actualQty;
+
                 for (const ing of (ITEM_DIRECT_RECIPE[itemName] || []) as Component[]) {
                   if (ing.type === "seafood") {
                     const key = `${ing.name}${ing.star}`;
-                    requiredSeafood[key] = (requiredSeafood[key] || 0) + ing.amount * qty;
+                    requiredSeafood[key] = (requiredSeafood[key] || 0) + craftRuns * ing.amount;
+                  } else if (ing.type === "sub") {
+                    l1Subs[ing.name] = (l1Subs[ing.name] || 0) + craftRuns * ing.amount;
                   }
                 }
               }
+
+              // 2단계 (핵, 결정, 영약) - 2단계 부재료 (1개씩 제작)
+              for (const [itemName, qty] of Object.entries(l2)) {
+                for (const ing of (ITEM_DIRECT_RECIPE[itemName] || []) as Component[]) {
+                  if (ing.type === "sub") {
+                    l2Subs[ing.name] = (l2Subs[ing.name] || 0) + qty * ing.amount;
+                  }
+                }
+              }
+
               const seafoodEntries = Object.entries(requiredSeafood)
-                .map(([key, qty]) => {
-                  // 1성/2성 l1 재료(정수/에센스)는 2개씩 제작 → 어패류 소모도 짝수 단위
-                  const rounded = (tier === 1 || tier === 2) && qty % 2 !== 0 ? qty - 1 : qty;
-                  return [key, rounded] as [string, number];
-                })
                 .filter(([, qty]) => qty > 0)
                 .sort(([a], [b]) => {
                   const starA = Number(a.slice(-1)), starB = Number(b.slice(-1));
