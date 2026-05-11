@@ -1,6 +1,6 @@
 // ── Domain types ─────────────────────────────────────────────────────────────
 
-export const SEAFOOD_TYPES = ["굴", "소라", "미역", "성게", "문어"] as const;
+export const SEAFOOD_TYPES = ["굴", "소라", "문어", "미역", "성게"] as const;
 export type SeafoodType = typeof SEAFOOD_TYPES[number];
 
 export const STAR_LEVELS = [1, 2, 3] as const;

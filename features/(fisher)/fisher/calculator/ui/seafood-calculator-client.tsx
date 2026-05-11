@@ -1,6 +1,6 @@
 "use client"
 
-import { Shell, Calculator, Cpu, Loader2, RotateCcw, Sparkles } from "lucide-react"
+import { Shell, Calculator, Loader2, RotateCcw, Sparkles } from "lucide-react"
 import { useState } from "react"
 import { SEAFOOD_TYPES, SEAFOOD_SLUG, SUB_MATERIALS, RECIPES } from "@/lib/data/fisher"
 import type { SubMaterial } from "@/lib/data/fisher"
@@ -136,6 +136,7 @@ export function SeafoodCraftingClient() {
                           <div key={`${type}${star}`} className="flex flex-col gap-1 items-center">
                             <button
                               type="button"
+                              tabIndex={-1}
                               onClick={() => updateInventory(type, star, (inventory[`${type}${star}`] || 0) + 64)}
                               onContextMenu={(e) => { e.preventDefault(); updateInventory(type, star, Math.max(0, (inventory[`${type}${star}`] || 0) - 64)); }}
                               title="좌클릭: +1셋 추가 / 우클릭: -1셋 감소"
