@@ -1,6 +1,7 @@
 "use client"
 
 import { Coins, Save, ArrowRightLeft, Maximize2 } from "lucide-react"
+import { useState } from "react"
 import { useRouter } from "next/navigation"
 import {
   RECIPES, ITEM_METADATA, RECIPE_STEPS, SUB_MATERIAL_SLUG,
@@ -54,7 +55,7 @@ function fmtQty(qty: number, useStack: boolean) {
   return rem > 0 ? `${sets}셋 ${rem}개` : `${sets}셋`;
 }
 
-function ItemBadge({ item, qty, variant, useStack }: { item: string; qty: number; variant: "l1" | "l2"; useStack: boolean }) {
+function ItemBadge({ item, qty, variant, useStack, fullName }: { item: string; qty: number; variant: "l1" | "l2"; useStack: boolean; fullName: boolean }) {
   const meta = ITEM_METADATA[item];
   const ingredients = ITEM_DIRECT_RECIPE[item] || [];
   
@@ -62,17 +63,17 @@ function ItemBadge({ item, qty, variant, useStack }: { item: string; qty: number
   const mainIngredients = (ingredients as Component[]).filter(ing => ing.type !== "sub");
 
   return (
-    <div className={`relative group text-xs px-2 py-1.5 rounded-md flex items-center gap-1.5 ${
+    <div title={item} className={`relative group text-xs px-2 py-1.5 rounded-md flex items-center gap-1.5 ${
       variant === "l2"
         ? "bg-violet-50/50 dark:bg-violet-900/10 border border-violet-200 dark:border-violet-800/50 text-violet-700 dark:text-violet-300"
         : "bg-sky-50/50 dark:bg-sky-900/10 border border-sky-200 dark:border-sky-800/50 text-sky-700 dark:text-sky-300"
     } cursor-help transition-colors hover:bg-opacity-80`}>
-      
+
       {/* 뱃지 기본 내용 */}
       {meta?.id && (
         <img src={`/img/fisher/intermeditate/${meta.id}.png`} alt={item} className="w-6 h-6 [image-rendering:pixelated] shrink-0" />
       )}
-      <span className="font-medium text-foreground">{item}</span>
+      <span className="font-medium text-foreground">{fullName ? item : item.slice(0, 2)}</span>
       <span className="font-bold">{fmtQty(qty, useStack)}</span>
 
       {/* ✅ 호버 툴팁 (부재료 제외) */}
@@ -108,9 +109,10 @@ export function Summary({ result, hoardIntensity, onApplyLeftovers, useStack, on
   const { craftResults, totalRevenue, totalCost, netProfit, leftovers, shadowValue } = result;
   const hasResults = Object.keys(craftResults).length > 0;
   const router = useRouter();
+  const [fullName, setFullName] = useState(false);
 
   const handleViewAll = () => {
-    localStorage.setItem("seafood_result", JSON.stringify({ result, hoardIntensity, useStack }));
+    localStorage.setItem("seafood_result", JSON.stringify({ result, hoardIntensity }));
     router.push("/fisher/result");
   };
 
@@ -126,6 +128,16 @@ export function Summary({ result, hoardIntensity, onApplyLeftovers, useStack, on
           최적 산출 결과
         </h3>
         <div className="flex items-center gap-2">
+          <button
+            onClick={() => setFullName(v => !v)}
+            className={`text-[11px] font-bold px-2.5 py-1 rounded-md border transition-colors ${
+              fullName
+                ? "bg-emerald-500 text-white border-emerald-500"
+                : "bg-background text-muted-foreground border-border hover:border-emerald-400 hover:text-emerald-500"
+            }`}
+          >
+            {fullName ? "풀네임 ON" : "풀네임 OFF"}
+          </button>
           <button
             onClick={onToggleStack}
             className={`text-[11px] font-bold px-2.5 py-1 rounded-md border transition-colors ${
@@ -227,59 +239,59 @@ export function Summary({ result, hoardIntensity, onApplyLeftovers, useStack, on
                   <div className="divide-y divide-border/60">
                     {/* 완성품 */}
                     <div className="p-3 space-y-3">
-  <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-wide flex items-center gap-1.5">
-    <span className="w-1.5 h-1.5 rounded-full bg-blue-500 opacity-70"></span>
-    완성품
-  </p>
-  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-    {tierCrafts.map(([id, qty]) => {
-      const recipe = RECIPES.find(r => r.id === id);
-      const gross = qty * (recipe?.baseValue ?? 0);
-      return (
-        <div 
-          key={id} 
-          className={`group flex items-center justify-between p-3 rounded-xl border ${border} ${bg} shadow-sm hover:shadow-md transition-all gap-3`}
-        >
-          {/* 좌측: 게임 인벤토리 스타일 아이콘 & 기본 정보 */}
-          <div className="flex items-center gap-3 min-w-0">
-            {/* 아이콘 + 수량 뱃지 오버레이 */}
-            <div className="relative shrink-0">
-              <div className="p-1.5 bg-white/60 dark:bg-black/20 rounded-lg border border-black/5 dark:border-white/5 shadow-sm">
-                <img
-                  src={`/img/fisher/t/${id}.png`}
-                  alt={recipe?.name}
-                  className="w-8 h-8 object-contain [image-rendering:pixelated]"
-                />
-              </div>
-              {/* 우측 하단에 수량 표시 (게임 스타일) */}
-              <span className="absolute -bottom-1 -right-1 flex items-center justify-center min-w-[1.25rem] px-1 h-5 text-[10px] font-black text-background bg-foreground rounded-md border-2 border-background leading-none shadow-sm">
-                {fmtQty(qty, useStack)}
-              </span>
-            </div>
+                      <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-wide flex items-center gap-1.5">
+                        <span className="w-1.5 h-1.5 rounded-full bg-blue-500 opacity-70"></span>
+                        완성품
+                      </p>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                        {tierCrafts.map(([id, qty]) => {
+                          const recipe = RECIPES.find(r => r.id === id);
+                          const gross = qty * (recipe?.baseValue ?? 0);
+                          return (
+                            <div 
+                              key={id} 
+                              className={`group flex items-center justify-between p-3 rounded-xl border ${border} ${bg} shadow-sm hover:shadow-md transition-all gap-3`}
+                            >
+                              {/* 좌측: 게임 인벤토리 스타일 아이콘 & 기본 정보 */}
+                              <div className="flex items-center gap-3 min-w-0">
+                                {/* 아이콘 + 수량 뱃지 오버레이 */}
+                                <div className="relative shrink-0">
+                                  <div className="p-1.5 bg-white/60 dark:bg-black/20 rounded-lg border border-black/5 dark:border-white/5 shadow-sm">
+                                    <img
+                                      src={`/img/fisher/t/${id}.png`}
+                                      alt={recipe?.name}
+                                      className="w-8 h-8 object-contain [image-rendering:pixelated]"
+                                    />
+                                  </div>
+                                  {/* 우측 하단에 수량 표시 (게임 스타일) */}
+                                  <span className="absolute -bottom-1 -right-1 flex items-center justify-center min-w-[1.25rem] px-1 h-5 text-[10px] font-black text-background bg-foreground rounded-md border-2 border-background leading-none shadow-sm">
+                                    {fmtQty(qty, useStack)}
+                                  </span>
+                                </div>
 
-            {/* 아이템 이름 및 단가 */}
-            <div className="flex flex-col min-w-0 py-0.5">
-              <span className="text-sm font-bold text-foreground truncate">
-                {recipe?.name}
-              </span>
-              <span className="text-[10px] font-medium text-muted-foreground truncate">
-                단가 {recipe?.baseValue.toLocaleString()} G
-              </span>
-            </div>
-          </div>
+                                {/* 아이템 이름 및 단가 */}
+                                <div className="flex flex-col min-w-0 py-0.5">
+                                  <span className="text-sm font-bold text-foreground truncate">
+                                    {recipe?.name}
+                                  </span>
+                                  <span className="text-[10px] font-medium text-muted-foreground truncate">
+                                    단가 {recipe?.baseValue.toLocaleString()} G
+                                  </span>
+                                </div>
+                              </div>
 
-          {/* 우측: 총 수익 강조 (영수증 스타일 구분선) */}
-          <div className="flex flex-col items-end shrink-0 pl-3 border-l border-black/10 dark:border-white/10">
-            <span className="text-[9px] font-bold text-muted-foreground uppercase mb-0.5">총 수익</span>
-            <span className={`text-sm font-black ${color}`}>
-              {gross.toLocaleString()} G
-            </span>
-          </div>
-        </div>
-      );
-    })}
-  </div>
-</div>
+                              {/* 우측: 총 수익 강조 (영수증 스타일 구분선) */}
+                              <div className="flex flex-col items-end shrink-0 pl-3 border-l border-black/10 dark:border-white/10">
+                                <span className="text-[9px] font-bold text-muted-foreground uppercase mb-0.5">총 수익</span>
+                                <span className={`text-sm font-black ${color}`}>
+                                  {gross.toLocaleString()} G
+                                </span>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
 
                     {/* 중간 재료 */}
                     {hasIntermediates && (
@@ -289,7 +301,7 @@ export function Summary({ result, hoardIntensity, onApplyLeftovers, useStack, on
                           <div className="space-y-1">
                             <p className="text-[11px] text-muted-foreground pl-0.5">▸ 2단계</p>
                             <div className="flex flex-wrap gap-1.5">
-                              {l2Entries.map(([item, qty]) => <ItemBadge key={item} item={item} qty={qty} variant="l2" useStack={useStack} />)}
+                              {l2Entries.map(([item, qty]) => <ItemBadge key={item} item={item} qty={qty} variant="l2" useStack={useStack} fullName={fullName} />)}
                             </div>
                           </div>
                         )}
@@ -297,7 +309,7 @@ export function Summary({ result, hoardIntensity, onApplyLeftovers, useStack, on
                           <div className="space-y-1">
                             <p className="text-[11px] text-muted-foreground pl-0.5">▸ 1단계</p>
                             <div className="flex flex-wrap gap-1.5">
-                              {l1Entries.map(([item, qty]) => <ItemBadge key={item} item={item} qty={qty} variant="l1" useStack={useStack} />)}
+                              {l1Entries.map(([item, qty]) => <ItemBadge key={item} item={item} qty={qty} variant="l1" useStack={useStack} fullName={fullName} />)}
                             </div>
                           </div>
                         )}
@@ -316,7 +328,7 @@ export function Summary({ result, hoardIntensity, onApplyLeftovers, useStack, on
                                 <div key={sub} className="text-xs px-2.5 py-1.5 rounded-md bg-muted/50 border border-border text-foreground flex items-center gap-1.5">
                                   <img src={`/img/fisher/sub/${SUB_MATERIAL_SLUG[sub as SubMaterial]}.png`} alt={sub} className="w-4 h-4 [image-rendering:pixelated]" />
                                   <span>{sub}</span>
-                                  <span className="font-bold text-amber-500">{fmtQty(qty, useStack)}</span>
+                                  <span className="font-black text-[10px] px-1.5 py-0.5 bg-foreground/10 rounded text-foreground">{fmtQty(qty, useStack)}</span>
                                 </div>
                               ))}
                             </div>
@@ -333,7 +345,7 @@ export function Summary({ result, hoardIntensity, onApplyLeftovers, useStack, on
                                 <div key={sub} className="text-xs px-2.5 py-1.5 rounded-md bg-muted/50 border border-border text-foreground flex items-center gap-1.5">
                                   <img src={`/img/fisher/sub/${SUB_MATERIAL_SLUG[sub as SubMaterial]}.png`} alt={sub} className="w-4 h-4 [image-rendering:pixelated]" />
                                   <span>{sub}</span>
-                                  <span className="font-bold text-amber-500">{fmtQty(qty, useStack)}</span>
+                                  <span className="font-black text-[10px] px-1.5 py-0.5 bg-foreground/10 rounded text-foreground">{fmtQty(qty, useStack)}</span>
                                 </div>
                               ))}
                             </div>
@@ -354,7 +366,7 @@ export function Summary({ result, hoardIntensity, onApplyLeftovers, useStack, on
             <div className="flex justify-between items-end">
               <h4 className="text-xs font-bold text-muted-foreground flex items-center gap-1.5">
                 <Save className="w-3.5 h-3.5 text-emerald-500" />
-                이월(존버) 추천 재고
+                남는 재고(이월 추천)
               </h4>
               {hoardIntensity > 0 && (
                 <span className="text-[10px] text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/30 px-2 py-0.5 rounded font-bold">
@@ -378,13 +390,13 @@ export function Summary({ result, hoardIntensity, onApplyLeftovers, useStack, on
               ))}
             </div>
 
-            <button
+            {/* <button
               onClick={() => onApplyLeftovers(leftovers)}
               className="mt-3 w-full py-2.5 bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 text-xs font-bold rounded-lg hover:bg-emerald-200 dark:hover:bg-emerald-900/50 transition-colors flex justify-center items-center gap-2"
             >
               <ArrowRightLeft className="w-4 h-4" />
               남은 재고를 내일로 이월하기 (입력칸 덮어쓰기)
-            </button>
+            </button> */}
           </div>
         )}
       </div>

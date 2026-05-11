@@ -9,13 +9,12 @@ import type { CalculationResult } from "../hooks/use-seafood-calculator"
 type SavedResult = {
   result: CalculationResult;
   hoardIntensity: number;
-  useStack: boolean;
 };
 
 export function ResultClient() {
   const router = useRouter();
   const [saved, setSaved] = useState<SavedResult | null>(null);
-  const [localUseStack, setLocalUseStack] = useState(false);
+  const [localUseStack, setLocalUseStack] = useState(true);
 
   useEffect(() => {
     try {
@@ -23,7 +22,6 @@ export function ResultClient() {
       if (raw) {
         const parsed: SavedResult = JSON.parse(raw);
         setSaved(parsed);
-        setLocalUseStack(parsed.useStack);
       }
     } catch {}
   }, []);

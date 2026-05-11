@@ -30,7 +30,7 @@ export function SeafoodCraftingClient() {
   const [isInventoryExpanded, setIsInventoryExpanded] = useState(true);
   const [isPricesExpanded, setIsPricesExpanded] = useState(false);
   const [isSliderExpanded, setIsSliderExpanded] = useState(true);
-  const [useStack, setUseStack] = useState(false);
+  const [useStack, setUseStack] = useState(true);
 
   return (
     <div className="min-h-screen text-foreground p-4 md:p-8 font-sans bg-background">
