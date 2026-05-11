@@ -20,8 +20,10 @@ export function SecondarySidebar({ activeJob, collapsed, onToggle }: SecondarySi
   // 2. activeJob(부모상태)이 home이더라도 URL이 miner라면 miner 메뉴를 보여줌
   const effectiveJob = activeJob === 'home' ? urlJob : activeJob
   const currentMenus = secondaryMenus[effectiveJob] ?? []
-  const currentJobLabel = jobCategories.find((j) => j.id === effectiveJob)?.label ?? "홈"
-  
+  const currentJobData = jobCategories.find((j) => j.id === effectiveJob)
+  const currentJobLabel = currentJobData?.label ?? "홈"
+  const color = currentJobData?.color
+
   return (
     <div className="relative flex h-screen">
       <aside
@@ -41,10 +43,11 @@ export function SecondarySidebar({ activeJob, collapsed, onToggle }: SecondarySi
         <nav className="flex-1 p-3 flex flex-col gap-1 overflow-y-auto">
           {currentMenus.length > 0 ? (
             currentMenus.map((item) => (
-              <NavItem 
-                key={item.id} 
-                item={item} 
-                isActive={pathname === item.href} 
+              <NavItem
+                key={item.id}
+                item={item}
+                isActive={pathname === item.href}
+                color={color}
               />
             ))
           ) : (
@@ -69,7 +72,9 @@ interface MenuItem {
 /** * 서브 컴포넌트: 메뉴 아이템
  * Props가 단순하여 내부 컴포넌트로 두었으나, 재사용이 필요하면 파일 분리 권장
  */
-function NavItem({ item, isActive }: { item: MenuItem; isActive: boolean }) {
+type JobColor = typeof import("@/lib/config/menu").jobCategories[number]["color"] | undefined
+
+function NavItem({ item, isActive, color }: { item: MenuItem; isActive: boolean; color: JobColor }) {
   const Icon = item.icon
   return (
     <Link
@@ -81,7 +86,7 @@ function NavItem({ item, isActive }: { item: MenuItem; isActive: boolean }) {
           : "text-muted-foreground hover:bg-secondary/50 hover:text-foreground"
       )}
     >
-      <Icon className={cn("h-4 w-4 shrink-0", isActive ? "text-primary" : "text-muted-foreground")} />
+      <Icon className={cn("h-4 w-4 shrink-0", isActive ? (color?.text ?? "text-primary") : "text-muted-foreground")} />
       <span className="truncate">{item.label}</span>
     </Link>
   )
