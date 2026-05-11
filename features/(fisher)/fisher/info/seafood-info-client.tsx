@@ -36,7 +36,7 @@ export function SeafoodInfoClient() {
           <div className="space-y-1">
             <h1 className="text-3xl font-black tracking-tight flex items-center gap-2">
               <Fish className="w-8 h-8 text-blue-500" />
-              어패류 제작 정보
+              연금 제작 정보
             </h1>
             <p className="text-muted-foreground text-sm">
               
