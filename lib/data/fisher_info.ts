@@ -1,4 +1,4 @@
-export const MARINE_TOOL_DATA = [
+export const FISHER_TOOL_DATA = [
   { lv: 1, shellfishDrop: 2, clamProb: 1, power: 17 },
   { lv: 2, shellfishDrop: 2, clamProb: 1, power: 20 },
   { lv: 3, shellfishDrop: 3, clamProb: 2, power: 22 },
@@ -16,7 +16,7 @@ export const MARINE_TOOL_DATA = [
   { lv: 15, shellfishDrop: 10, clamProb: 15, power: 150 },
 ];
 
-export const MARINE_SKILL_DATA = {
+export const FISHER_SKILL_DATA = {
   // [아일랜드] 심해 채집꾼 (어패류 추가 드롭 확률)
   DEEP_SEA: [
     { lv: 1, point: 1, gold: 10000, stone: 2, effect: 5 },

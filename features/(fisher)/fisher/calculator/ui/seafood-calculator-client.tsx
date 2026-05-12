@@ -1,8 +1,8 @@
 "use client"
 
 import { Shell, Calculator, Loader2, RotateCcw, Sparkles } from "lucide-react"
-import { useState } from "react"
-import { SEAFOOD_TYPES, SEAFOOD_SLUG, SUB_MATERIALS, SHADOW_CAP, RECIPES } from "@/lib/data/fisher"
+import { useState, useEffect, useRef } from "react"
+import { SEAFOOD_TYPES, SEAFOOD_SLUG, SUB_MATERIALS, SUB_MATERIAL_SLUG, RECIPES } from "@/lib/data/fisher"
 import type { SubMaterial } from "@/lib/data/fisher"
 import { useSeafoodCalculator } from "../hooks/use-seafood-calculator"
 import { StackInput } from "./stack-input"
@@ -13,7 +13,6 @@ import { CoinIcon } from "@/shared/components/coin-icon"
 
 const HOARD_PRESETS = [
   { label: "재고 소진", desc: "파밍분 최대한 소진", value: 0 },
-  { label: "수정중", desc: "fix", value: 50 },
   { label: "미래 대비", desc: "미래 수익 극대화", value: 100 },
 ] as const;
 
@@ -21,7 +20,6 @@ export function SeafoodCraftingClient() {
   const {
     inventory, updateInventory,
     prices, updatePrice,
-    seafoodPrices, updateSeafoodPrice,
     hoardIntensity, setHoardIntensity,
     extractMode, setExtractMode,
     result, runCalculation,
@@ -33,6 +31,28 @@ export function SeafoodCraftingClient() {
   const [isPricesExpanded, setIsPricesExpanded] = useState(false);
   const [isSliderExpanded, setIsSliderExpanded] = useState(true);
   const [useStack, setUseStack] = useState(true);
+  const [selectedSubs, setSelectedSubs] = useState<Set<SubMaterial>>(new Set());
+  const subsInitialized = useRef(false);
+
+  useEffect(() => {
+    if (!subsInitialized.current && Object.keys(prices).length > 0) {
+      setSelectedSubs(new Set(SUB_MATERIALS.filter(s => (prices[s] ?? 0) > 0)));
+      subsInitialized.current = true;
+    }
+  }, [prices]);
+
+  const toggleSub = (sub: SubMaterial) => {
+    setSelectedSubs(prev => {
+      const next = new Set(prev);
+      if (next.has(sub)) {
+        next.delete(sub);
+        updatePrice(sub, 0);
+      } else {
+        next.add(sub);
+      }
+      return next;
+    });
+  };
 
   return (
     <div className="min-h-screen text-foreground p-4 md:p-8 font-sans bg-background">
@@ -168,24 +188,47 @@ export function SeafoodCraftingClient() {
                   headerClassName="bg-muted/50"
                   contentClassName="py-4 px-6 border-t border-border space-y-3"
                 >
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                  <div className="grid grid-cols-5 gap-1.5">
                     {SUB_MATERIALS.map(sub => (
-                      <div key={sub} className="flex flex-col gap-1">
-                        <label className="text-xs text-foreground font-medium">{sub}</label>
-                        <div className="relative">
-                          <input
-                            type="number"
-                            min="0"
-                            placeholder="0"
-                            className="w-full text-right text-sm p-1.5 pr-6 bg-muted/50 border border-border rounded-md focus:ring-2 focus:ring-amber-500 outline-none"
-                            value={prices[sub] || ""}
-                            onChange={e => updatePrice(sub as SubMaterial, parseInt(e.target.value) || 0)}
-                          />
-                          <span className="absolute right-2 top-1.5 text-xs text-muted-foreground">G</span>
-                        </div>
-                      </div>
+                      <button
+                        key={sub}
+                        type="button"
+                        onClick={() => toggleSub(sub as SubMaterial)}
+                        className={`flex flex-col items-center gap-1 p-1.5 rounded-lg border transition-all ${
+                          selectedSubs.has(sub as SubMaterial)
+                            ? "border-amber-400 bg-amber-50 dark:bg-amber-950/30"
+                            : "border-border bg-muted/30 hover:border-slate-400"
+                        }`}
+                      >
+                        <img src={`/img/fisher/sub/${SUB_MATERIAL_SLUG[sub]}.png`} alt={sub} className="w-6 h-6 [image-rendering:pixelated]" />
+                        <span className="text-[9px] text-center leading-tight text-muted-foreground">{sub}</span>
+                      </button>
                     ))}
                   </div>
+                  {selectedSubs.size > 0 && (
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-3 border-t border-border">
+                      {SUB_MATERIALS.filter(sub => selectedSubs.has(sub as SubMaterial)).map(sub => (
+                        <div key={sub} className="flex flex-col gap-1">
+                          <div className="flex items-center gap-1">
+                            <img src={`/img/fisher/sub/${SUB_MATERIAL_SLUG[sub]}.png`} alt={sub} className="w-4 h-4 [image-rendering:pixelated]" />
+                            <span className="text-xs text-foreground font-medium">{sub}</span>
+                          </div>
+                          <div className="relative">
+                            <input
+                              type="number"
+                              min="0"
+                              placeholder="0"
+                              autoFocus={prices[sub] === undefined}
+                              className="w-full text-right text-sm p-1.5 pr-6 bg-muted/50 border border-border rounded-md focus:ring-2 focus:ring-amber-500 outline-none"
+                              value={prices[sub] || ""}
+                              onChange={e => updatePrice(sub as SubMaterial, parseInt(e.target.value) || 0)}
+                            />
+                            <span className="absolute right-2 top-1.5 text-xs text-muted-foreground">G</span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </Accordion>
               </div>
 
@@ -279,6 +322,15 @@ export function SeafoodCraftingClient() {
           </div>
         </div>
       </div>
+
+      <p className="text-center text-[11px] text-muted-foreground/50 mt-8 leading-relaxed">
+        이 계산기는 해양 전문가{" "}
+        <span className="font-semibold text-muted-foreground/70">@Louui3E</span>
+        의 피눈물로 검증되었습니다.{" "}
+        오류 발생 시 모든 책임은{" "}
+        <span className="font-semibold text-muted-foreground/70">@Louui3E</span>
+        에게 있습니다.
+      </p>
     </div>
   );
 }

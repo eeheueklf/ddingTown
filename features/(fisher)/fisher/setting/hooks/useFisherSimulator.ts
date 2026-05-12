@@ -2,8 +2,8 @@
 
 import { useLocalStorage } from '@/features/(miner)/miner/enchant/hooks/useLocalStorage';
 import { useState, useMemo, useCallback } from 'react';
-import { calculateMarineSimulation } from '../ui/marine-simulator-service';
-export interface MarineConfig {
+import { calculateFisherSimulation } from '../service/fisher-simulator-service';
+export interface FisherConfig {
   deepSea: number;
   clamRefill: number;
   starStar: number;
@@ -11,29 +11,26 @@ export interface MarineConfig {
   alchemyPrice: number;
   timeReduction: number;
   rodStage: number;
-  stamina: number;
-  ownedGold: number;
-  ownedStones: number;
 }
 
-const DEFAULT_CONFIG: MarineConfig = {
+const DEFAULT_CONFIG: FisherConfig = {
   deepSea: 0, clamRefill: 0, starStar: 0,
   craftPrice: 0, alchemyPrice: 0, timeReduction: 0,
-  rodStage: 0, stamina: 3000, ownedGold: 0, ownedStones: 0,
+  rodStage: 0,
 };
 
-export function useMarineSimulator() {
-  const [config, setConfig] = useLocalStorage<MarineConfig>('marine-expert-config', DEFAULT_CONFIG);
+export function useFisherSimulator() {
+  const [config, setConfig] = useLocalStorage<FisherConfig>('fisher-expert-config', DEFAULT_CONFIG);
 
-  const updateConfig = useCallback(<K extends keyof MarineConfig>(key: K, value: MarineConfig[K]) => {
+  const updateConfig = useCallback(<K extends keyof FisherConfig>(key: K, value: FisherConfig[K]) => {
     setConfig((prev) => ({ ...prev, [key]: value }));
   }, [setConfig]);
 
-  const [isSimulated, setIsSimulated] = useLocalStorage<boolean>('marine-simulator-simulated', false);
+  const [isSimulated, setIsSimulated] = useLocalStorage<boolean>('fisher-simulator-simulated', false);
   const [isStatExpanded, setIsStatExpanded] = useState(true);
 
   // 계산 로직 호출
-  const simulationResult = useMemo(() => calculateMarineSimulation(config), [config]);
+  const simulationResult = useMemo(() => calculateFisherSimulation(config), [config]);
 
   return {
     ...config,

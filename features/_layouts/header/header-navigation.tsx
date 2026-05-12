@@ -99,7 +99,7 @@ function PrimaryNavItem({ item, isActive, pathname, onClick }: {
   const href = secondary[0]?.href ?? `/${id}`
 
   const clearTimer = () => { if (timerRef.current) clearTimeout(timerRef.current) }
-  const scheduleClose = () => { clearTimer(); setOpen(false) }
+  const scheduleClose = () => { clearTimer(); timerRef.current = setTimeout(() => setOpen(false), 150) }
 
   if (isDisabled) {
     return (
