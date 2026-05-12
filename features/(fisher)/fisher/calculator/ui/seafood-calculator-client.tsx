@@ -1,8 +1,8 @@
 "use client"
 
 import { Shell, Calculator, Loader2, RotateCcw, Sparkles } from "lucide-react"
-import { useState } from "react"
-import { SEAFOOD_TYPES, SEAFOOD_SLUG, SUB_MATERIALS, SHADOW_CAP, RECIPES } from "@/lib/data/fisher"
+import { useState, useEffect, useRef } from "react"
+import { SEAFOOD_TYPES, SEAFOOD_SLUG, SUB_MATERIALS, SUB_MATERIAL_SLUG } from "@/lib/data/fisher"
 import type { SubMaterial } from "@/lib/data/fisher"
 import { useSeafoodCalculator } from "../hooks/use-seafood-calculator"
 import { StackInput } from "./stack-input"
@@ -10,19 +10,12 @@ import { Header } from "./header"
 import { Accordion } from "./accordion"
 import { Summary } from "./summary"
 import { CoinIcon } from "@/shared/components/coin-icon"
-
-const HOARD_PRESETS = [
-  { label: "재고 소진", desc: "파밍분 최대한 소진", value: 0 },
-  { label: "수정중", desc: "fix", value: 50 },
-  { label: "미래 대비", desc: "미래 수익 극대화", value: 100 },
-] as const;
+import Image from "next/image"
 
 export function SeafoodCraftingClient() {
   const {
     inventory, updateInventory,
     prices, updatePrice,
-    seafoodPrices, updateSeafoodPrice,
-    hoardIntensity, setHoardIntensity,
     extractMode, setExtractMode,
     result, runCalculation,
     isCalculating,
@@ -33,6 +26,28 @@ export function SeafoodCraftingClient() {
   const [isPricesExpanded, setIsPricesExpanded] = useState(false);
   const [isSliderExpanded, setIsSliderExpanded] = useState(true);
   const [useStack, setUseStack] = useState(true);
+  const [selectedSubs, setSelectedSubs] = useState<Set<SubMaterial>>(new Set());
+  const subsInitialized = useRef(false);
+
+  useEffect(() => {
+    if (!subsInitialized.current && Object.keys(prices).length > 0) {
+      setSelectedSubs(new Set(SUB_MATERIALS.filter(s => (prices[s] ?? 0) > 0)));
+      subsInitialized.current = true;
+    }
+  }, [prices]);
+
+  const toggleSub = (sub: SubMaterial) => {
+    setSelectedSubs(prev => {
+      const next = new Set(prev);
+      if (next.has(sub)) {
+        next.delete(sub);
+        updatePrice(sub, 0);
+      } else {
+        next.add(sub);
+      }
+      return next;
+    });
+  };
 
   return (
     <div className="min-h-screen text-foreground p-4 md:p-8 font-sans bg-background">
@@ -52,9 +67,6 @@ export function SeafoodCraftingClient() {
                   title={<>
                     <span className="flex h-2 w-2 rounded-full bg-indigo-600" />
                     탐색 조건
-                    <span className="ml-1 text-[11px] font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-600/10 px-1.5 py-0.5 rounded">
-                      {HOARD_PRESETS.find(p => p.value === hoardIntensity)?.label ?? hoardIntensity}
-                    </span>
                     {extractMode !== "all" && (
                       <span className={`ml-1 text-[11px] font-bold px-1.5 py-0.5 rounded ${
                         extractMode === "exclude"
@@ -69,38 +81,40 @@ export function SeafoodCraftingClient() {
                   onToggle={() => setIsSliderExpanded(v => !v)}
                   contentClassName="py-4 px-6 border-t border-border bg-muted/10"
                 >
-                  <div className="space-y-3">
-                    <div className="grid grid-cols-3 gap-2">
-                      {HOARD_PRESETS.map(({ label, desc, value }) => (
-                        <button
-                          key={value}
-                          type="button"
-                          onClick={() => setHoardIntensity(value)}
-                          className={`py-2 px-1 rounded-lg text-sm font-bold transition-all border flex flex-col items-center ${
-                            hoardIntensity === value
-                              ? "bg-blue-800/75 text-white border-blue-400 shadow-md"
-                              : "bg-card text-muted-foreground border-border hover:border-indigo-500"
-                          }`}
-                        >
-                          {label}
-                          <div className={`text-[10px] mt-0.5 font-normal ${hoardIntensity === value ? "text-indigo-100" : "text-muted-foreground"}`}>{desc}</div>
-                        </button>
-                      ))}
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setExtractMode(m => m === "all" ? "exclude" : m === "exclude" ? "only" : "all")}
-                      className={`w-full py-2 px-4 rounded-xl border-2 text-sm font-bold flex items-center justify-center gap-2 transition-all ${
-                        extractMode === "exclude"
-                          ? "border-red-400 bg-red-50 dark:bg-red-950/30 text-red-600 dark:text-red-400"
-                          : extractMode === "only"
-                          ? "border-violet-400 bg-violet-50 dark:bg-violet-950/30 text-violet-600 dark:text-violet-400"
-                          : "border-border bg-background text-muted-foreground hover:border-slate-400"
-                      }`}
-                    >
-                      0성 (추출액){" "}
-                      {extractMode === "exclude" ? "제외 중" : extractMode === "only" ? "만 계산" : "포함 중"}
-                    </button>
+                  <div className="grid grid-cols-3 gap-2">
+                    {([
+                      { label: "추출액 포함", value: "all",     badge: "✓", badgeColor: "bg-emerald-500" },
+                      { label: "추출액 제외",  value: "exclude", badge: "✕", badgeColor: "bg-red-500" },
+                      { label: "추출액만",    value: "only",    badge: null, badgeColor: "" },
+                    ] as const).map(({ label, value, badge, badgeColor }) => (
+                      <button
+                        key={value}
+                        type="button"
+                        onClick={() => setExtractMode(value)}
+                        className={`py-2 px-1 rounded-lg text-sm font-bold transition-all border flex flex-col items-center ${
+                          extractMode === value
+                            ? "bg-blue-800/75 text-white border-blue-400 shadow-md"
+                            : "bg-card text-muted-foreground border-border hover:border-indigo-500"
+                        }`}
+                      >
+                        <div className="relative mb-1">
+                          <Image
+                            src="/img/fisher/t/t3_0star_tonic.png"
+                            alt="추출액"
+                            width={24}
+                            height={24}
+                            unoptimized
+                            className="object-contain [image-rendering:pixelated]"
+                          />
+                          {badge && (
+                            <span className={`absolute -bottom-1 -right-1 text-[9px] font-black text-white leading-none w-3.5 h-3.5 flex items-center justify-center rounded-full ${badgeColor}`}>
+                              {badge}
+                            </span>
+                          )}
+                        </div>
+                        {label}
+                      </button>
+                    ))}
                   </div>
                 </Accordion>
 
@@ -168,24 +182,47 @@ export function SeafoodCraftingClient() {
                   headerClassName="bg-muted/50"
                   contentClassName="py-4 px-6 border-t border-border space-y-3"
                 >
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                  <div className="grid grid-cols-5 gap-1.5">
                     {SUB_MATERIALS.map(sub => (
-                      <div key={sub} className="flex flex-col gap-1">
-                        <label className="text-xs text-foreground font-medium">{sub}</label>
-                        <div className="relative">
-                          <input
-                            type="number"
-                            min="0"
-                            placeholder="0"
-                            className="w-full text-right text-sm p-1.5 pr-6 bg-muted/50 border border-border rounded-md focus:ring-2 focus:ring-amber-500 outline-none"
-                            value={prices[sub] || ""}
-                            onChange={e => updatePrice(sub as SubMaterial, parseInt(e.target.value) || 0)}
-                          />
-                          <span className="absolute right-2 top-1.5 text-xs text-muted-foreground">G</span>
-                        </div>
-                      </div>
+                      <button
+                        key={sub}
+                        type="button"
+                        onClick={() => toggleSub(sub as SubMaterial)}
+                        className={`flex flex-col items-center gap-1 p-1.5 rounded-lg border transition-all ${
+                          selectedSubs.has(sub as SubMaterial)
+                            ? "border-amber-400 bg-amber-50 dark:bg-amber-950/30"
+                            : "border-border bg-muted/30 hover:border-slate-400"
+                        }`}
+                      >
+                        <img src={`/img/fisher/sub/${SUB_MATERIAL_SLUG[sub]}.png`} alt={sub} className="w-6 h-6 [image-rendering:pixelated]" />
+                        <span className="text-[9px] text-center leading-tight text-muted-foreground">{sub}</span>
+                      </button>
                     ))}
                   </div>
+                  {selectedSubs.size > 0 && (
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-3 border-t border-border">
+                      {SUB_MATERIALS.filter(sub => selectedSubs.has(sub as SubMaterial)).map(sub => (
+                        <div key={sub} className="flex flex-col gap-1">
+                          <div className="flex items-center gap-1">
+                            <img src={`/img/fisher/sub/${SUB_MATERIAL_SLUG[sub]}.png`} alt={sub} className="w-4 h-4 [image-rendering:pixelated]" />
+                            <span className="text-xs text-foreground font-medium">{sub}</span>
+                          </div>
+                          <div className="relative">
+                            <input
+                              type="number"
+                              min="0"
+                              placeholder="0"
+                              autoFocus={prices[sub] === undefined}
+                              className="w-full text-right text-sm p-1.5 pr-6 bg-muted/50 border border-border rounded-md focus:ring-2 focus:ring-amber-500 outline-none"
+                              value={prices[sub] || ""}
+                              onChange={e => updatePrice(sub as SubMaterial, parseInt(e.target.value) || 0)}
+                            />
+                            <span className="absolute right-2 top-1.5 text-xs text-muted-foreground">G</span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </Accordion>
               </div>
 
@@ -230,9 +267,19 @@ export function SeafoodCraftingClient() {
                       <div className="flex flex-wrap items-center gap-2 text-xs">
                         <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/10 backdrop-blur-sm">
                           <span className="text-white/60">총 매출</span>
-                          <span className="font-mono font-bold">{result.totalRevenue.toLocaleString()}</span>
+                          <span className="font-mono font-bold">{(result.totalRevenue - result.alchemyBonusRevenue).toLocaleString()}</span>
                           <span className="text-white/50">G</span>
                         </span>
+                        {result.alchemyBonusRevenue > 0 && (
+                          <>
+                            <span className="text-white/30 text-base">+</span>
+                            <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/20 backdrop-blur-sm">
+                              <span className="text-white/60">연금 스킬</span>
+                              <span className="font-mono font-bold text-emerald-300">+{result.alchemyBonusRevenue.toLocaleString()}</span>
+                              <span className="text-white/50">G</span>
+                            </span>
+                          </>
+                        )}
                         <span className="text-white/30 text-base">−</span>
                         <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-red-500/20 backdrop-blur-sm">
                           <span className="text-white/60">부재료</span>
@@ -244,10 +291,7 @@ export function SeafoodCraftingClient() {
                     <div className="pt-4 border-t border-white/20 grid grid-cols-4 gap-2 text-center">
                       {([1, 2, 3, 0] as const).map((tier) => {
                         const TIER_COLORS: Record<number, string> = { 1: 'text-slate-300', 2: 'text-blue-200', 3: 'text-amber-300', 0: 'text-purple-300' };
-                        const tierRevenue = Object.entries(result.craftResults).reduce((sum, [id, qty]) => {
-                          const recipe = RECIPES.find(r => r.id === id);
-                          return recipe?.tier === tier ? sum + qty * recipe.baseValue : sum;
-                        }, 0);
+                        const tierRevenue = result.tierRevenues[tier] ?? 0;
                         return (
                           <div key={tier} className="space-y-1">
                             <div className="text-[10px] text-white/50">{tier}성</div>
@@ -260,7 +304,7 @@ export function SeafoodCraftingClient() {
                     </div>
                   </div>
                 </section>
-                <Summary result={result} hoardIntensity={hoardIntensity} onApplyLeftovers={applyLeftovers} useStack={useStack} onToggleStack={() => setUseStack(v => !v)} />
+                <Summary result={result} onApplyLeftovers={applyLeftovers} useStack={useStack} onToggleStack={() => setUseStack(v => !v)} />
               </>
             ) : (
               <div className="bg-card border border-border rounded-2xl shadow-sm p-12 h-full min-h-[400px] flex flex-col items-center justify-center text-center space-y-4">
@@ -279,6 +323,15 @@ export function SeafoodCraftingClient() {
           </div>
         </div>
       </div>
+
+      <p className="text-center text-[11px] text-muted-foreground/50 mt-8 leading-relaxed">
+        이 계산기는 해양 전문가{" "}
+        <span className="font-semibold text-muted-foreground/70">@Louui3E</span>
+        의 피눈물로 검증되었습니다.{" "}
+        오류 발생 시 모든 책임은{" "}
+        <span className="font-semibold text-muted-foreground/70">@Louui3E</span>
+        에게 있습니다.
+      </p>
     </div>
   );
 }

@@ -9,6 +9,16 @@ export interface Notice {
 
 export const NOTICES: Notice[] = [
   {
+id: 'u-2026-05-12-v1',
+type: 'update',
+title: 'v.0.5.2 해양 전문가 세팅',
+date: '2026-05-12',
+content:`해양 전문가 단계를 기록할 수 있는 기능이 추가되었습니다.
+- 연금계산기에 해양 전문가 단계를 고려한 가격 상승분, 시간 단축분이 기록됩니다.
+- 부재료 UI를 개선하였습니다
+`
+  },
+  {
 id: 'u-2026-05-11-v2',
 type: 'update',
 title: 'v.0.5.1 메뉴 및 헤더',

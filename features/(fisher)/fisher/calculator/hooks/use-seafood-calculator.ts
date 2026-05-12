@@ -1,9 +1,10 @@
 import { useState, useEffect, useRef } from "react"
 import {
-  SEAFOOD_TYPES, SHADOW_CAP,
+  SEAFOOD_TYPES,
   RECIPES,
-  type SeafoodType, type StarLevel, type SubMaterial,
+  type SeafoodType, type SubMaterial,
 } from "@/lib/data/fisher"
+import { FISHER_SKILL_DATA } from "@/lib/data/fisher_info"
 
 export type CalculationResult = {
   craftResults: Record<string, number>;
@@ -13,6 +14,8 @@ export type CalculationResult = {
   netProfit: number;
   leftovers: Record<string, number>;
   shadowValue: number;
+  tierRevenues: Record<number, number>;
+  alchemyBonusRevenue: number;
 };
 
 function loadStorage<T>(key: string, fallback: T): T {
@@ -26,9 +29,7 @@ function loadStorage<T>(key: string, fallback: T): T {
 export function useSeafoodCalculator() {
   const [inventory, setInventory] = useState<Record<string, number>>({});
   const [prices, setPrices] = useState<Record<string, number>>({});
-  const [seafoodPrices, setSeafoodPrices] = useState<Record<string, number>>({});
-  const [hoardIntensity, setHoardIntensity] = useState<number>(50);
-  const [extractMode, setExtractMode] = useState<"all" | "exclude" | "only">("all");
+  const [extractMode, setExtractMode] = useState<"all" | "exclude" | "only">("exclude");
   const [result, setResult] = useState<CalculationResult | null>(null);
   const [isCalculating, setIsCalculating] = useState(false);
 
@@ -37,7 +38,6 @@ export function useSeafoodCalculator() {
   useEffect(() => {
     setInventory(loadStorage("seafood_inventory", {}));
     setPrices(loadStorage("seafood_prices", {}));
-    setSeafoodPrices(loadStorage("seafood_star_prices", {}));
     setExtractMode(loadStorage("seafood_extract_mode", "all"));
     storageLoaded.current = true;
   }, []);
@@ -53,13 +53,6 @@ export function useSeafoodCalculator() {
       localStorage.setItem("seafood_prices", JSON.stringify(prices));
     }
   }, [prices]);
-
-  useEffect(() => {
-    if (!storageLoaded.current) return;
-    if (Object.keys(seafoodPrices).length > 0) {
-      localStorage.setItem("seafood_star_prices", JSON.stringify(seafoodPrices));
-    }
-  }, [seafoodPrices]);
 
   const extractModeMounted = useRef(false);
   useEffect(() => {
@@ -77,10 +70,6 @@ export function useSeafoodCalculator() {
 
   const updatePrice = (sub: SubMaterial, val: number) => {
     setPrices(prev => ({ ...prev, [sub]: Math.max(0, val) }));
-  };
-
-  const updateSeafoodPrice = (key: string, val: number) => {
-    setSeafoodPrices(prev => ({ ...prev, [key]: Math.max(0, val) }));
   };
 
   const applyPreset = () => {
@@ -138,23 +127,30 @@ export function useSeafoodCalculator() {
         extractMode === "only"    ? RECIPES.filter(r => r.tier === 0) :
         RECIPES;
 
+      const fisherConfig = loadStorage<{ alchemyPrice: number }>(
+        'fisher-expert-config', { alchemyPrice: 0 }
+      );
+      const alchemyBonus = fisherConfig.alchemyPrice > 0
+        ? FISHER_SKILL_DATA.ALCHEMY_PRICE[fisherConfig.alchemyPrice - 1].effect / 100 : 0;
+
+      const getAdjustedValue = (r: (typeof RECIPES)[number]) =>
+        Math.floor(r.baseValue * (1 + alchemyBonus));
+
       filteredRecipes.forEach((r) => {
         let subCost = 0;
         Object.entries(r.subs).forEach(([subName, qty]) => {
           subCost += (prices[subName] || 0) * qty;
         });
-        const netProfit = r.baseValue - subCost;
+        const netProfit = getAdjustedValue(r) - subCost;
 
         const reqArr = new Array(15).fill(0);
-        let shadowCost = 0;
 
         r.req.forEach(({ seafood, star, amount }) => {
           const k = `${seafood}${star}`;
           reqArr[RES_INDEX[k]] = amount;
-          shadowCost += amount * ((seafoodPrices[`${seafood}${star}`] ?? SHADOW_CAP[star]) * (hoardIntensity / 100));
         });
 
-        const mp = netProfit - shadowCost;
+        const mp = netProfit;
         if (mp > 0) {
           validRecipes.push(r);
           reqMatrix.push(reqArr);
@@ -246,8 +242,8 @@ export function useSeafoodCalculator() {
                 bestState = [...currentState];
               }
             } else if (nextScore === currentScore) {
-              const currentGross = currentState.reduce((sum, count, i) => sum + count * validRecipes[i].baseValue, 0);
-              const nextGross = nextState.reduce((sum, count, i) => sum + count * validRecipes[i].baseValue, 0);
+              const currentGross = currentState.reduce((sum, count, i) => sum + count * getAdjustedValue(validRecipes[i]), 0);
+              const nextGross = nextState.reduce((sum, count, i) => sum + count * getAdjustedValue(validRecipes[i]), 0);
 
               if (nextGross > currentGross) {
                 currentState = [...nextState];
@@ -283,17 +279,22 @@ export function useSeafoodCalculator() {
 
       const craftResults: Record<string, number> = {};
       const usedSubs: Record<string, number> = {};
+      const tierRevenues: Record<number, number> = { 0: 0, 1: 0, 2: 0, 3: 0 };
       let totalGross = 0;
       let totalCost = 0;
       let totalNet = 0;
+      let totalAlchemyBonus = 0;
       const finalPool = [...availablePool];
 
       for (let i = 0; i < N; i++) {
         if (bestState[i] > 0) {
           const r = validRecipes[i];
           const count = bestState[i];
+          const adjustedValue = getAdjustedValue(r);
           craftResults[r.id] = count;
-          totalGross += count * r.baseValue;
+          tierRevenues[r.tier] = (tierRevenues[r.tier] || 0) + count * adjustedValue;
+          totalGross += count * adjustedValue;
+          totalAlchemyBonus += count * (adjustedValue - r.baseValue);
 
           let cCost = 0;
           
@@ -324,12 +325,11 @@ export function useSeafoodCalculator() {
           }
 
           totalCost += cCost;
-          totalNet += count * (r.baseValue - (cCost / count));
+          totalNet += count * adjustedValue - cCost;
         }
       }
 
       const globalLeftovers: Record<string, number> = {};
-      let shadowValue = 0;
       let pIdx = 0;
       [1, 2, 3].forEach(star => {
         SEAFOOD_TYPES.forEach(type => {
@@ -344,8 +344,6 @@ export function useSeafoodCalculator() {
 
           if (totalLeftover > 0) {
             globalLeftovers[k] = totalLeftover;
-            const st = star as StarLevel;
-            shadowValue += totalLeftover * ((seafoodPrices[k] ?? SHADOW_CAP[st]) * (hoardIntensity / 100));
           }
           pIdx++;
         });
@@ -358,7 +356,9 @@ export function useSeafoodCalculator() {
         totalCost,
         netProfit: totalNet,
         leftovers: globalLeftovers,
-        shadowValue,
+        shadowValue: 0,
+        tierRevenues,
+        alchemyBonusRevenue: totalAlchemyBonus,
       });
       setIsCalculating(false);
     }, 0);
@@ -367,8 +367,6 @@ export function useSeafoodCalculator() {
   return {
     inventory, updateInventory,
     prices, updatePrice,
-    seafoodPrices, updateSeafoodPrice,
-    hoardIntensity, setHoardIntensity,
     extractMode, setExtractMode,
     result, runCalculation,
     isCalculating,

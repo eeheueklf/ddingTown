@@ -7,12 +7,12 @@ import {
   RECIPES, ITEM_METADATA, RECIPE_STEPS, SUB_MATERIAL_SLUG,
   SEAFOOD_SLUG, ITEM_DIRECT_RECIPE, type SubMaterial, type Component, type SeafoodType
 } from "@/lib/data/fisher"
+import { FISHER_SKILL_DATA } from "@/lib/data/fisher_info"
 import type { CalculationResult } from "../hooks/use-seafood-calculator"
 import { CoinIcon } from "@/shared/components/coin-icon"
 
 type SummaryProps = {
   result: CalculationResult;
-  hoardIntensity: number;
   onApplyLeftovers: (leftovers: Record<string, number>) => void;
   useStack: boolean;
   onToggleStack: () => void;
@@ -143,14 +143,23 @@ function ItemBadge({ item, qty, variant, useStack, fullName, timeSec }: { item: 
   );
 }
 
-export function Summary({ result, hoardIntensity, onApplyLeftovers, useStack, onToggleStack, fullscreen = false }: SummaryProps) {
-  const { craftResults, totalRevenue, totalCost, netProfit, leftovers, shadowValue } = result;
+export function Summary({ result, onApplyLeftovers, useStack, onToggleStack, fullscreen = false }: SummaryProps) {
+  const { craftResults, totalRevenue, totalCost, netProfit, leftovers } = result;
   const hasResults = Object.keys(craftResults).length > 0;
   const router = useRouter();
   const [fullName, setFullName] = useState(false);
 
+  // --- 시간 단축 스킬 적용 ---
+  const fisherConfig = typeof window !== "undefined"
+    ? (() => { try { return JSON.parse(localStorage.getItem("fisher-expert-config") || "{}"); } catch { return {}; } })()
+    : {};
+  const timeReductionLv: number = fisherConfig.timeReduction ?? 0;
+  const timeReductionRate = timeReductionLv > 0
+    ? FISHER_SKILL_DATA.TIME_REDUCTION[timeReductionLv - 1].effect / 100 : 0;
+
   // --- 시간 계산 프로세스 ---
   let totalTimeSec = 0;
+  let timeSaved = 0;
   const tierTimes: Record<number, number> = {};
 
   if (hasResults) {
@@ -178,10 +187,19 @@ export function Summary({ result, hoardIntensity, onApplyLeftovers, useStack, on
       tierTimes[tier] = tTime;
       totalTimeSec += tTime;
     }
+
+    const originalTimeSec = totalTimeSec;
+    if (timeReductionRate > 0) {
+      for (const tier of Object.keys(tierTimes)) {
+        tierTimes[Number(tier)] = Math.floor(tierTimes[Number(tier)] * (1 - timeReductionRate));
+      }
+      totalTimeSec = Math.floor(totalTimeSec * (1 - timeReductionRate));
+    }
+    timeSaved = originalTimeSec - totalTimeSec;
   }
 
   const handleViewAll = () => {
-    localStorage.setItem("seafood_result", JSON.stringify({ result, hoardIntensity }));
+    localStorage.setItem("seafood_result", JSON.stringify({ result }));
     router.push("/fisher/result");
   };
 
@@ -200,6 +218,11 @@ export function Summary({ result, hoardIntensity, onApplyLeftovers, useStack, on
             <span className="text-[11px] font-bold px-2 py-1 rounded-md bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 flex items-center gap-1.5 border border-indigo-200 dark:border-indigo-800/50 w-fit">
               <Clock className="w-3.5 h-3.5" />
               총 소요 시간: {formatTime(totalTimeSec)}
+              {timeSaved > 0 && (
+                <span className="text-emerald-600 dark:text-emerald-400 font-bold">
+                  (-{formatTime(timeSaved)})
+                </span>
+              )}
             </span>
           )}
         </div>
@@ -212,7 +235,7 @@ export function Summary({ result, hoardIntensity, onApplyLeftovers, useStack, on
                 : "bg-background text-muted-foreground border-border hover:border-indigo-600 hover:text-blue-600"
             }`}
           >
-            {fullName ? "풀네임 ON" : "풀네임 OFF"}
+            {fullName ? "풀네임" : "풀네임"}
           </button>
           <button
             onClick={onToggleStack}
@@ -222,7 +245,7 @@ export function Summary({ result, hoardIntensity, onApplyLeftovers, useStack, on
                 : "bg-background text-muted-foreground border-border hover:border-indigo-600 hover:text-indigo-600"
             }`}
           >
-            {useStack ? "셋 표시 ON" : "셋 표시 OFF"}
+            {useStack ? "세트" : "세트"}
           </button>
           <button
             onClick={handleViewAll}
@@ -238,7 +261,7 @@ export function Summary({ result, hoardIntensity, onApplyLeftovers, useStack, on
         {/* Tier별 결과 */}
         {!hasResults ? (
           <div className="py-8 text-center text-xs text-muted-foreground bg-muted/30 rounded-xl border border-dashed border-border">
-            현재 설정된 존버 강도({hoardIntensity}%) 기준으로는 제작 시 오히려 손해를 보는 상태입니다.
+            현재 설정으로는 제작 시 오히려 손해를 보는 상태입니다.
           </div>
         ) : (
           <div className="space-y-4">
@@ -488,11 +511,6 @@ export function Summary({ result, hoardIntensity, onApplyLeftovers, useStack, on
                 <Save className="w-3.5 h-3.5 text-blue-600" />
                 남는 재고(이월 추천)
               </h4>
-              {hoardIntensity > 0 && (
-                <span className="text-[10px] text-blue-600 dark:text-indigo-600 bg-blue-50 dark:bg-blue-950/30 px-2 py-0.5 rounded font-bold">
-                  미래 잠재 수익: +{shadowValue.toLocaleString()} G
-                </span>
-              )}
             </div>
 
             <div className="flex flex-wrap gap-2">

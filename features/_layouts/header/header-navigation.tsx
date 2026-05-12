@@ -48,7 +48,7 @@ export function HeaderNavigation({ activeJob, onJobChange, className }: HeaderNa
               <div className="flex items-center gap-2">
                 <span className="text-sm font-bold tracking-tight">띵타운</span>
                 <span className="text-[10px] font-mono bg-primary/10 text-primary px-1.5 py-0.5 rounded-md font-semibold">
-                  v0.5.0
+                  v0.5.2
                 </span>
               </div>
               {/* 💡 긴 텍스트를 간결한 뱃지로 축소하여 공간 확보 */}
@@ -99,7 +99,7 @@ function PrimaryNavItem({ item, isActive, pathname, onClick }: {
   const href = secondary[0]?.href ?? `/${id}`
 
   const clearTimer = () => { if (timerRef.current) clearTimeout(timerRef.current) }
-  const scheduleClose = () => { clearTimer(); setOpen(false) }
+  const scheduleClose = () => { clearTimer(); timerRef.current = setTimeout(() => setOpen(false), 150) }
 
   if (isDisabled) {
     return (
