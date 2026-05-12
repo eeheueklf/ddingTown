@@ -8,6 +8,7 @@ import { CraftingSummary } from "./crafting-summary"
 import { BookCatalog } from "./book-catalog"
 import { EnchantSettings } from "./setting"
 import Image from "next/image";
+import { Accordion } from "@/shared/components/accordion"
 
 export function MiningEnchantClient() {
   const {
@@ -162,30 +163,5 @@ function CraftingCalculatorHeader() {
         자동 저장 중
       </div>
     </header>
-  )
-}
-
-interface AccordionProps {
-  title: ReactNode
-  isExpanded: boolean
-  onToggle: () => void
-  children: ReactNode
-  contentClassName?: string
-}
-
-function Accordion({ title, isExpanded, onToggle, children, contentClassName = "py-4 px-6 border-t border-border" }: AccordionProps) {
-  return (
-    <div className="border border-border rounded-xl overflow-hidden transition-all duration-300">
-      <button
-        className="w-full p-4 flex justify-between items-center hover:bg-muted transition-colors"
-        onClick={onToggle}
-      >
-        <span className="text-sm font-semibold text-foreground flex items-center gap-1.5">{title}</span>
-        <span className="text-muted-foreground">
-          {isExpanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
-        </span>
-      </button>
-      {isExpanded && <div className={contentClassName}>{children}</div>}
-    </div>
   )
 }
