@@ -1,6 +1,7 @@
 "use client";
 
-import { Sparkles, TrendingUp, ChevronDown, ChevronUp, PickaxeIcon } from 'lucide-react';
+import { Sparkles, TrendingUp, PickaxeIcon } from 'lucide-react';
+import { Accordion } from '@/shared/components/accordion';
 import { Label } from '@/shared/ui/label';
 import { SliderInput } from './SliderInput';
 import { useMiningSimulator } from '../hooks/useMiningSimulator';
@@ -55,205 +56,183 @@ export function MiningGuideClient() {
 
               <div className="space-y-4">
 
-                <div className="border border-border rounded-xl overflow-hidden transition-all duration-300">
-                  <button
-                    className="w-full p-4 flex justify-between items-center hover:bg-muted transition-colors"
-                    onClick={() => setIsEnvExpanded(!isEnvExpanded)}
-                  >
-                    <span className="text-sm font-semibold text-foreground">
-                     기본 세팅
-                    </span>
-                    <span className="text-muted-foreground">
-                      {isEnvExpanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
-                    </span>
-                  </button>
-
-                  {isEnvExpanded && (
-                    <div className="py-4 px-6 space-y-5 border-t border-border animate-fade-in">
-                      <div>
-                        <label className="block text-sm font-bold mb-2">목표 광석 선택</label>
-                        <div className="grid grid-cols-3 gap-2">
-                          {(['corum', 'leaftone', 'serent'] as const).map((oreKey) => (
-                            <button
-                              key={oreKey}
-                              onClick={() => updateConfig('targetOre', oreKey)}
-                              className={`py-2 px-1 rounded-lg text-sm font-bold transition-all border-1 flex flex-col items-center
-                                ${targetOre === oreKey
-                                  ? ORE_COLORS[oreKey].selected
-                                  : `bg-card text-muted-foreground border-border ${ORE_COLORS[oreKey].unselected}`
-                                }`}
-                            >
-                              <Image 
-                                src={ORE_COLORS[oreKey].img} 
-                                alt={ORE_TYPES[oreKey].name} 
-                                width={24} 
-                                height={24} 
-                                unoptimized 
-                                className="mb-1 object-contain" 
-                              />
-                              {ORE_TYPES[oreKey].name}
-                              <div className="text-[10px] mt-0.5 font-normal" style={{ color: targetOre === oreKey ? 'white' : 'var(--muted-foreground)' }}>
-                                횃불 {ORE_TYPES[oreKey].torches}개 필요
-                              </div>
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-
-                      <div className="pt-4 border-t border-border">
-                        <label className="block text-sm text-foreground font-bold mb-2">횃불 조달</label>
-                        <div className="grid grid-cols-2 gap-2 mb-3">
-                          <button
-                            onClick={() => updateConfig('isTorchSelfMade', false)}
-                            className={`py-2 px-2 rounded-lg text-sm font-medium transition-all border
-                              ${!isTorchSelfMade
-                                ? 'bg-foreground text-background border-foreground'
-                                : 'bg-card text-muted-foreground border-border hover:border-muted-foreground'
-                              }`}
-                          >
-                            구입
-                          </button>
-                          <button
-                            onClick={() => updateConfig('isTorchSelfMade', true)}
-                            className={`py-2 px-2 rounded-lg text-sm font-medium transition-all border
-                              ${isTorchSelfMade
-                                ? ORE_COLORS[targetOre].selected
-                                : `bg-card text-muted-foreground border-border ${ORE_COLORS[targetOre].unselected}`
-                              }`}
-                          >
-                            자체 제작
-                          </button>
-                        </div>
-                        {!isTorchSelfMade && (
-                          <div className="flex items-center gap-2">
-                            <span className="text-[11px] text-muted-foreground">1세트(64개) 가격:</span>
-                            <input
-                              type="number"
-                              value={torchStackPrice}
-                              onChange={(e) => updateConfig('torchStackPrice', Number(e.target.value))}
-                              className="flex-1 p-2 border border-border rounded-lg text-sm font-mono text-right focus:outline-none focus:border-ring bg-card text-foreground"
-                            />
-                          </div>
-                        )}
-                      </div>
-
-                      <div className="pt-4 border-t border-border">
-                        <label className="block text-sm font-bold text-foreground mb-2">내 지갑</label>
-                        <div className="grid grid-cols-2 gap-3">
-                          <div>
-                            <label className="block text-[10px] text-muted-foreground mb-1">보유 골드</label>
-                            <div className="flex items-center gap-1.5">
-                              <input
-                                type="number"
-                                value={ownedGold === 0 ? '' : ownedGold}
-                                placeholder="골드 입력"
-                                onChange={(e) => updateConfig('ownedGold', Number(e.target.value))}
-                                className="w-full p-2 border border-border rounded-lg text-sm font-mono text-right focus:outline-none focus:border-ring bg-card text-foreground"
-                              />
-                            </div>
-                          </div>
-                          <div>
-                            <label className="block text-[10px] text-muted-foreground mb-1">어빌리티 스톤</label>
-                            <div className="flex items-center gap-1.5">
-                              <input
-                                type="number"
-                                value={ownedStones === 0 ? '' : ownedStones}
-                                placeholder="스톤 개수"
-                                onChange={(e) => updateConfig('ownedStones', Number(e.target.value))}
-                                className="w-full p-2 border border-border rounded-lg text-sm font-mono text-right focus:outline-none focus:border-ring bg-card text-foreground"
-                              />
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                <div className="border border-border rounded-xl overflow-hidden transition-all duration-300">
-                   <button
-                    className="w-full bg-muted/50 p-4 flex justify-between items-center hover:bg-muted transition-colors"
-                    onClick={() => setIsStatExpanded(!isStatExpanded)}
-                  >
-                    <span className="text-sm font-semibold text-foreground flex items-center gap-1.5">
-                      <Sparkles className="h-4 w-4 text-muted-foreground" />
-                      내 스탯 & 장비 세팅
-                    </span>
-                    <span className="text-muted-foreground">
-                      {isStatExpanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
-                    </span>
-                  </button>
-
-                  {isStatExpanded && (
-                    <div className="py-4 px-6 space-y-5">
-                      <label className="text-xs text-muted-foreground">현재 전문가 레벨</label>
-                      <div className="mt-3 space-y-4 p-3 rounded-lg bg-muted border border-border">
-                        <SliderInput 
-                          label="반짝임의 시작" 
-                          value={sparkle} 
-                          setter={(v) => updateConfig('sparkle', v)} 
-                          max={3} 
-                          icon={<Image src={SKILL_IMGS['반짝임의 시작']} alt="sparkle" width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />} 
-                        />
-                        <SliderInput 
-                          label="반짝반짝 눈이부셔" 
-                          value={dazzle} 
-                          setter={(v) => updateConfig('dazzle', v)} 
-                          max={6} 
-                          icon={<Image src={SKILL_IMGS['반짝반짝 눈이부셔']} alt="dazzle" width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />} 
-                        />
-                        <SliderInput 
-                          label="럭키히트" 
-                          value={lucky} 
-                          setter={(v) => updateConfig('lucky', v)} 
-                          max={10} 
-                          icon={<Image src={SKILL_IMGS['럭키히트']} alt="lucky" width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />} 
-                        />
-                        <SliderInput 
-                          label="불붙은 곡괭이" 
-                          value={fiery} 
-                          setter={(v) => updateConfig('fiery', v)} 
-                          max={10} 
-                          icon={<Image src={SKILL_IMGS['불붙은 곡괭이']} alt="fiery" width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />} 
-                        />
-                      </div>
-
-                      <div className="space-y-4 pt-1">
-                        <div className="space-y-1.5">
-                          <Label className="text-xs text-muted-foreground">곡괭이 강화 단계</Label>
-                          <select
-                            value={pickaxeStage}
-                            onChange={(e) => updateConfig('pickaxeStage', Number(e.target.value))}
-                            className="w-full h-9 px-3 rounded-md text-sm bg-card border border-border text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
-                          >
-                            <option value="0">장착 안함 / 0강 (기본 1강 스탯)</option>
-                            {MINING_TOOL_DATA.map((tool) => (
-                              <option key={tool.lv} value={tool.lv}>{tool.lv}강 (기본드롭 {tool.drop}개)</option>
-                            ))}
-                          </select>
-                        </div>
-
-                        <div className="space-y-2">
-                          <div className="flex items-center justify-between">
-                            <Label className="text-xs text-muted-foreground">오늘 소모할 총 스태미너</Label>
-                            <span className="text-xs font-bold font-mono bg-muted text-foreground px-2 py-0.5 rounded-md">
-                              {stamina.toLocaleString()}
-                            </span>
-                          </div>
-                          <input
-                            type="range" min="3000" max="8000" step="100" value={stamina}
-                            onChange={(e) => updateConfig('stamina', Number(e.target.value))}
-                            className="w-full h-1.5 rounded-lg appearance-none cursor-pointer accent-blue-600 bg-muted"
+                <Accordion
+                  title="기본 세팅"
+                  isExpanded={isEnvExpanded}
+                  onToggle={() => setIsEnvExpanded(!isEnvExpanded)}
+                  contentClassName="py-4 px-6 space-y-5 border-t border-border"
+                >
+                  <div>
+                    <label className="block text-sm font-bold mb-2">목표 광석 선택</label>
+                    <div className="grid grid-cols-3 gap-2">
+                      {(['corum', 'leaftone', 'serent'] as const).map((oreKey) => (
+                        <button
+                          key={oreKey}
+                          onClick={() => updateConfig('targetOre', oreKey)}
+                          className={`py-2 px-1 rounded-lg text-sm font-bold transition-all border-1 flex flex-col items-center
+                            ${targetOre === oreKey
+                              ? ORE_COLORS[oreKey].selected
+                              : `bg-card text-muted-foreground border-border ${ORE_COLORS[oreKey].unselected}`
+                            }`}
+                        >
+                          <Image
+                            src={ORE_COLORS[oreKey].img}
+                            alt={ORE_TYPES[oreKey].name}
+                            width={24}
+                            height={24}
+                            unoptimized
+                            className="mb-1 object-contain"
                           />
-                          <div className="flex justify-between text-[10px] text-muted-foreground font-mono">
-                            <span>기본 3,000</span>
-                            <span>Max 8,000</span>
+                          {ORE_TYPES[oreKey].name}
+                          <div className="text-[10px] mt-0.5 font-normal" style={{ color: targetOre === oreKey ? 'white' : 'var(--muted-foreground)' }}>
+                            횃불 {ORE_TYPES[oreKey].torches}개 필요
                           </div>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="pt-4 border-t border-border">
+                    <label className="block text-sm text-foreground font-bold mb-2">횃불 조달</label>
+                    <div className="grid grid-cols-2 gap-2 mb-3">
+                      <button
+                        onClick={() => updateConfig('isTorchSelfMade', false)}
+                        className={`py-2 px-2 rounded-lg text-sm font-medium transition-all border
+                          ${!isTorchSelfMade
+                            ? 'bg-foreground text-background border-foreground'
+                            : 'bg-card text-muted-foreground border-border hover:border-muted-foreground'
+                          }`}
+                      >
+                        구입
+                      </button>
+                      <button
+                        onClick={() => updateConfig('isTorchSelfMade', true)}
+                        className={`py-2 px-2 rounded-lg text-sm font-medium transition-all border
+                          ${isTorchSelfMade
+                            ? ORE_COLORS[targetOre].selected
+                            : `bg-card text-muted-foreground border-border ${ORE_COLORS[targetOre].unselected}`
+                          }`}
+                      >
+                        자체 제작
+                      </button>
+                    </div>
+                    {!isTorchSelfMade && (
+                      <div className="flex items-center gap-2">
+                        <span className="text-[11px] text-muted-foreground">1세트(64개) 가격:</span>
+                        <input
+                          type="number"
+                          value={torchStackPrice}
+                          onChange={(e) => updateConfig('torchStackPrice', Number(e.target.value))}
+                          className="flex-1 p-2 border border-border rounded-lg text-sm font-mono text-right focus:outline-none focus:border-ring bg-card text-foreground"
+                        />
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="pt-4 border-t border-border">
+                    <label className="block text-sm font-bold text-foreground mb-2">내 지갑</label>
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-[10px] text-muted-foreground mb-1">보유 골드</label>
+                        <div className="flex items-center gap-1.5">
+                          <input
+                            type="number"
+                            value={ownedGold === 0 ? '' : ownedGold}
+                            placeholder="골드 입력"
+                            onChange={(e) => updateConfig('ownedGold', Number(e.target.value))}
+                            className="w-full p-2 border border-border rounded-lg text-sm font-mono text-right focus:outline-none focus:border-ring bg-card text-foreground"
+                          />
+                        </div>
+                      </div>
+                      <div>
+                        <label className="block text-[10px] text-muted-foreground mb-1">어빌리티 스톤</label>
+                        <div className="flex items-center gap-1.5">
+                          <input
+                            type="number"
+                            value={ownedStones === 0 ? '' : ownedStones}
+                            placeholder="스톤 개수"
+                            onChange={(e) => updateConfig('ownedStones', Number(e.target.value))}
+                            className="w-full p-2 border border-border rounded-lg text-sm font-mono text-right focus:outline-none focus:border-ring bg-card text-foreground"
+                          />
                         </div>
                       </div>
                     </div>
-                  )}
-                </div>
+                  </div>
+                </Accordion>
+
+                <Accordion
+                  title={<><Sparkles className="h-4 w-4 text-muted-foreground" />내 스탯 & 장비 세팅</>}
+                  isExpanded={isStatExpanded}
+                  onToggle={() => setIsStatExpanded(!isStatExpanded)}
+                  headerClassName="bg-muted/50"
+                  contentClassName="py-4 px-6 space-y-5"
+                >
+                  <label className="text-xs text-muted-foreground">현재 전문가 레벨</label>
+                  <div className="mt-3 space-y-4 p-3 rounded-lg bg-muted border border-border">
+                    <SliderInput
+                      label="반짝임의 시작"
+                      value={sparkle}
+                      setter={(v) => updateConfig('sparkle', v)}
+                      max={3}
+                      icon={<Image src={SKILL_IMGS['반짝임의 시작']} alt="sparkle" width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />}
+                    />
+                    <SliderInput
+                      label="반짝반짝 눈이부셔"
+                      value={dazzle}
+                      setter={(v) => updateConfig('dazzle', v)}
+                      max={6}
+                      icon={<Image src={SKILL_IMGS['반짝반짝 눈이부셔']} alt="dazzle" width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />}
+                    />
+                    <SliderInput
+                      label="럭키히트"
+                      value={lucky}
+                      setter={(v) => updateConfig('lucky', v)}
+                      max={10}
+                      icon={<Image src={SKILL_IMGS['럭키히트']} alt="lucky" width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />}
+                    />
+                    <SliderInput
+                      label="불붙은 곡괭이"
+                      value={fiery}
+                      setter={(v) => updateConfig('fiery', v)}
+                      max={10}
+                      icon={<Image src={SKILL_IMGS['불붙은 곡괭이']} alt="fiery" width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />}
+                    />
+                  </div>
+
+                  <div className="space-y-4 pt-1">
+                    <div className="space-y-1.5">
+                      <Label className="text-xs text-muted-foreground">곡괭이 강화 단계</Label>
+                      <select
+                        value={pickaxeStage}
+                        onChange={(e) => updateConfig('pickaxeStage', Number(e.target.value))}
+                        className="w-full h-9 px-3 rounded-md text-sm bg-card border border-border text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                      >
+                        <option value="0">장착 안함 / 0강 (기본 1강 스탯)</option>
+                        {MINING_TOOL_DATA.map((tool) => (
+                          <option key={tool.lv} value={tool.lv}>{tool.lv}강 (기본드롭 {tool.drop}개)</option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between">
+                        <Label className="text-xs text-muted-foreground">오늘 소모할 총 스태미너</Label>
+                        <span className="text-xs font-bold font-mono bg-muted text-foreground px-2 py-0.5 rounded-md">
+                          {stamina.toLocaleString()}
+                        </span>
+                      </div>
+                      <input
+                        type="range" min="3000" max="8000" step="100" value={stamina}
+                        onChange={(e) => updateConfig('stamina', Number(e.target.value))}
+                        className="w-full h-1.5 rounded-lg appearance-none cursor-pointer accent-blue-600 bg-muted"
+                      />
+                      <div className="flex justify-between text-[10px] text-muted-foreground font-mono">
+                        <span>기본 3,000</span>
+                        <span>Max 8,000</span>
+                      </div>
+                    </div>
+                  </div>
+                </Accordion>
 
                 <button
                   onClick={() => {

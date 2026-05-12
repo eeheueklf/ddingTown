@@ -8,8 +8,10 @@ import Link from 'next/link';
 import { FisherBanner } from '@/features/(fisher)/fisher/calculator/ui/fisher-banner';
 
 export const metadata: Metadata = {
-  title: '홈',
-  description: '띵타운 공지사항과 내 프로필을 확인하세요.',
+  title: {
+    absolute: '띵타운 - 띵타이쿤 계산기',
+  },
+  description: '띵타이쿤 채광, 해양 계산기 및 전문가 가이드',
 }
 
 export default function Home() {
@@ -18,10 +20,10 @@ export default function Home() {
 
       <div className="space-y-6 order-1 lg:order-1">
         <Link href="/home/hof" className="block">
-          <Image src="/img/banner/banner-hof.png" alt="명예의 전당 배너" width={900} height={300} className="w-full h-auto rounded-lg" />
+          <Image src="/img/banner/banner-hof-3.png" alt="명예의 전당 배너" width={900} height={300} className="w-full h-auto rounded-lg" />
         </Link>
-        <MiningGuideBanner/>
         <FisherBanner/>
+        <MiningGuideBanner/>
       </div>
 
       <aside className="order-2 lg:order-2 lg:sticky lg:top-20 lg:self-start space-y-3">

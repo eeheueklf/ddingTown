@@ -9,7 +9,7 @@ interface CountdownBadgeProps {
 function calcCountdown(endDate: string) {
   const now = new Date();
   const end = new Date(endDate);
-  end.setHours(8, 0, 0, 0);
+  end.setHours(9, 0, 0, 0);
   const diff = end.getTime() - now.getTime();
 
   if (diff <= 0) return { label: "종료", done: true };
