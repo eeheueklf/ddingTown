@@ -30,15 +30,6 @@ export function FisherSettingClient() {
     <div className="min-h-screen text-foreground p-4 md:p-8 font-sans">
       <div className="max-w-7xl mx-auto space-y-6">
         
-        <header className="bg-card border border-border rounded-2xl shadow-sm px-6 py-5">
-          <span className="text-[10px] font-semibold tracking-widest text-muted-foreground uppercase">Fisher Setting</span>
-          <h1 className="text-xl md:text-2xl font-black tracking-tight leading-tight text-foreground mt-1">
-            해양 전문가 수익 시뮬레이터
-          </h1>
-          <p className="text-muted-foreground text-xs mt-1">
-            설정한 레벨은 브라우저에 자동 저장되며, 예상 수익을 즉시 계산합니다.
-          </p>
-        </header>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           
@@ -104,12 +95,6 @@ export function FisherSettingClient() {
                   )}
                 </div>
 
-                <button
-                  onClick={() => setIsSimulated(true)}
-                  className="w-full mt-4 bg-blue-600 hover:bg-blue-700 text-white font-medium py-3.5 rounded-xl text-sm transition-colors flex items-center justify-center gap-2 shadow-sm"
-                >
-                  <TrendingUp className="h-4 w-4" /> 결과 확인하기
-                </button>
               </div>
             </section>
           </div>

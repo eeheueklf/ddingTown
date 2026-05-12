@@ -2,7 +2,7 @@
 
 import { Shell, Calculator, Loader2, RotateCcw, Sparkles } from "lucide-react"
 import { useState, useEffect, useRef } from "react"
-import { SEAFOOD_TYPES, SEAFOOD_SLUG, SUB_MATERIALS, SUB_MATERIAL_SLUG, RECIPES } from "@/lib/data/fisher"
+import { SEAFOOD_TYPES, SEAFOOD_SLUG, SUB_MATERIALS, SUB_MATERIAL_SLUG } from "@/lib/data/fisher"
 import type { SubMaterial } from "@/lib/data/fisher"
 import { useSeafoodCalculator } from "../hooks/use-seafood-calculator"
 import { StackInput } from "./stack-input"
@@ -282,15 +282,19 @@ export function SeafoodCraftingClient() {
                           <span className="font-mono font-bold text-red-300">{result.totalCost.toLocaleString()}</span>
                           <span className="text-white/50">G</span>
                         </span>
+                        {result.alchemyBonusRevenue > 0 && (
+                          <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/20 backdrop-blur-sm">
+                            <span className="text-white/60">연금 스킬</span>
+                            <span className="font-mono font-bold text-emerald-300">+{result.alchemyBonusRevenue.toLocaleString()}</span>
+                            <span className="text-white/50">G</span>
+                          </span>
+                        )}
                       </div>
                     </div>
                     <div className="pt-4 border-t border-white/20 grid grid-cols-4 gap-2 text-center">
                       {([1, 2, 3, 0] as const).map((tier) => {
                         const TIER_COLORS: Record<number, string> = { 1: 'text-slate-300', 2: 'text-blue-200', 3: 'text-amber-300', 0: 'text-purple-300' };
-                        const tierRevenue = Object.entries(result.craftResults).reduce((sum, [id, qty]) => {
-                          const recipe = RECIPES.find(r => r.id === id);
-                          return recipe?.tier === tier ? sum + qty * recipe.baseValue : sum;
-                        }, 0);
+                        const tierRevenue = result.tierRevenues[tier] ?? 0;
                         return (
                           <div key={tier} className="space-y-1">
                             <div className="text-[10px] text-white/50">{tier}성</div>
