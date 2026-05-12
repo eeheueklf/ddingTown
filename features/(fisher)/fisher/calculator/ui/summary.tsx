@@ -13,7 +13,6 @@ import { CoinIcon } from "@/shared/components/coin-icon"
 
 type SummaryProps = {
   result: CalculationResult;
-  hoardIntensity: number;
   onApplyLeftovers: (leftovers: Record<string, number>) => void;
   useStack: boolean;
   onToggleStack: () => void;
@@ -144,8 +143,8 @@ function ItemBadge({ item, qty, variant, useStack, fullName, timeSec }: { item: 
   );
 }
 
-export function Summary({ result, hoardIntensity, onApplyLeftovers, useStack, onToggleStack, fullscreen = false }: SummaryProps) {
-  const { craftResults, totalRevenue, totalCost, netProfit, leftovers, shadowValue } = result;
+export function Summary({ result, onApplyLeftovers, useStack, onToggleStack, fullscreen = false }: SummaryProps) {
+  const { craftResults, totalRevenue, totalCost, netProfit, leftovers } = result;
   const hasResults = Object.keys(craftResults).length > 0;
   const router = useRouter();
   const [fullName, setFullName] = useState(false);
@@ -200,7 +199,7 @@ export function Summary({ result, hoardIntensity, onApplyLeftovers, useStack, on
   }
 
   const handleViewAll = () => {
-    localStorage.setItem("seafood_result", JSON.stringify({ result, hoardIntensity }));
+    localStorage.setItem("seafood_result", JSON.stringify({ result }));
     router.push("/fisher/result");
   };
 
@@ -262,7 +261,7 @@ export function Summary({ result, hoardIntensity, onApplyLeftovers, useStack, on
         {/* Tier별 결과 */}
         {!hasResults ? (
           <div className="py-8 text-center text-xs text-muted-foreground bg-muted/30 rounded-xl border border-dashed border-border">
-            현재 설정된 존버 강도({hoardIntensity}%) 기준으로는 제작 시 오히려 손해를 보는 상태입니다.
+            현재 설정으로는 제작 시 오히려 손해를 보는 상태입니다.
           </div>
         ) : (
           <div className="space-y-4">
@@ -512,11 +511,6 @@ export function Summary({ result, hoardIntensity, onApplyLeftovers, useStack, on
                 <Save className="w-3.5 h-3.5 text-blue-600" />
                 남는 재고(이월 추천)
               </h4>
-              {hoardIntensity > 0 && (
-                <span className="text-[10px] text-blue-600 dark:text-indigo-600 bg-blue-50 dark:bg-blue-950/30 px-2 py-0.5 rounded font-bold">
-                  미래 잠재 수익: +{shadowValue.toLocaleString()} G
-                </span>
-              )}
             </div>
 
             <div className="flex flex-wrap gap-2">
