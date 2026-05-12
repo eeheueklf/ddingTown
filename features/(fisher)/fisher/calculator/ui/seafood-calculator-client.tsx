@@ -267,22 +267,25 @@ export function SeafoodCraftingClient() {
                       <div className="flex flex-wrap items-center gap-2 text-xs">
                         <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/10 backdrop-blur-sm">
                           <span className="text-white/60">총 매출</span>
-                          <span className="font-mono font-bold">{result.totalRevenue.toLocaleString()}</span>
+                          <span className="font-mono font-bold">{(result.totalRevenue - result.alchemyBonusRevenue).toLocaleString()}</span>
                           <span className="text-white/50">G</span>
                         </span>
+                        {result.alchemyBonusRevenue > 0 && (
+                          <>
+                            <span className="text-white/30 text-base">+</span>
+                            <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/20 backdrop-blur-sm">
+                              <span className="text-white/60">연금 스킬</span>
+                              <span className="font-mono font-bold text-emerald-300">+{result.alchemyBonusRevenue.toLocaleString()}</span>
+                              <span className="text-white/50">G</span>
+                            </span>
+                          </>
+                        )}
                         <span className="text-white/30 text-base">−</span>
                         <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-red-500/20 backdrop-blur-sm">
                           <span className="text-white/60">부재료</span>
                           <span className="font-mono font-bold text-red-300">{result.totalCost.toLocaleString()}</span>
                           <span className="text-white/50">G</span>
                         </span>
-                        {result.alchemyBonusRevenue > 0 && (
-                          <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/20 backdrop-blur-sm">
-                            <span className="text-white/60">연금 스킬</span>
-                            <span className="font-mono font-bold text-emerald-300">+{result.alchemyBonusRevenue.toLocaleString()}</span>
-                            <span className="text-white/50">G</span>
-                          </span>
-                        )}
                       </div>
                     </div>
                     <div className="pt-4 border-t border-white/20 grid grid-cols-4 gap-2 text-center">
