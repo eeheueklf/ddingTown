@@ -212,7 +212,7 @@ export function useSeafoodCalculator() {
              const D = detFn(Asq);
              if (Math.abs(D) < 0.001) continue;
              
-             const sol = Array.from({length: n}, (_, i) => Math.max(0, Math.round(detFn(replaceCol(Asq, i, bVec)) / D)));
+             const sol = Array.from({length: n}, (_, i) => Math.max(0, Math.floor(detFn(replaceCol(Asq, i, bVec)) / D)));
              
              for (let iter = 0; iter < 30; iter++) {
                  let maxOver = 0, worstSi = -1;

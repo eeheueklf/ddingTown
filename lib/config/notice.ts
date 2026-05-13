@@ -9,6 +9,15 @@ export interface Notice {
 
 export const NOTICES: Notice[] = [
   {
+id: 'u-2026-05-13-v2',
+type: 'update',
+title: 'v.0.5.4 다크모드 색상 개선, 신기능 안내',
+date: '2026-05-13',
+content:`다크모드 가독성을 높이고 눈이 편안하도록 색상을 부드럽게 개선했습니다. (도움: @팜캣님)
+띵타운의 신기능 업데이트를 확인할 수 있는 신기능 타임라인을 추가하였습니다.
+`
+  },
+  {
 id: 'u-2026-05-13-v1',
 type: 'update',
 title: 'v.0.5.3 연금 계산기 패치',

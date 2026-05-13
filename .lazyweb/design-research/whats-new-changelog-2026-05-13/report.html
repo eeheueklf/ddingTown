@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Design Research: What's New / Changelog 페이지</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    line-height: 1.7;
+    color: #1a1a1a;
+    background: #f9f9f9;
+    padding: 40px 20px;
+  }
+  .container { max-width: 900px; margin: 0 auto; background: white; border-radius: 16px; padding: 48px; box-shadow: 0 2px 20px rgba(0,0,0,0.07); }
+  h1 { font-size: 2rem; font-weight: 800; margin-bottom: 8px; }
+  .meta { color: #666; font-size: 0.875rem; margin-bottom: 32px; padding-bottom: 24px; border-bottom: 1px solid #eee; }
+  h2 { font-size: 1.25rem; font-weight: 700; margin: 40px 0 16px; color: #111; }
+  h3 { font-size: 1rem; font-weight: 700; margin: 24px 0 8px; color: #333; }
+  p { margin-bottom: 12px; color: #333; }
+  ul, ol { padding-left: 24px; margin-bottom: 16px; color: #333; }
+  li { margin-bottom: 6px; }
+  .tldr {
+    background: #eff6ff;
+    border-left: 4px solid #3b82f6;
+    border-radius: 0 8px 8px 0;
+    padding: 20px 24px;
+    margin-bottom: 32px;
+    color: #1e3a5f;
+  }
+  .tldr strong { color: #1d4ed8; }
+  pre, code {
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: 0.8rem;
+  }
+  pre {
+    background: #f4f4f5;
+    border-radius: 8px;
+    padding: 16px;
+    overflow-x: auto;
+    margin: 12px 0 20px;
+    line-height: 1.5;
+  }
+  code {
+    background: #f4f4f5;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 0.85em;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0 24px;
+    font-size: 0.9rem;
+  }
+  th {
+    background: #f4f4f5;
+    text-align: left;
+    padding: 10px 14px;
+    font-weight: 600;
+    border: 1px solid #e4e4e7;
+  }
+  td {
+    padding: 10px 14px;
+    border: 1px solid #e4e4e7;
+  }
+  tr:nth-child(even) td { background: #fafafa; }
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+  .badge-new { background: #dcfce7; color: #16a34a; }
+  .badge-improve { background: #dbeafe; color: #1d4ed8; }
+  .badge-fix { background: #ffedd5; color: #c2410c; }
+  .ref-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin: 16px 0 24px; }
+  .ref-card {
+    border: 1px solid #e4e4e7;
+    border-radius: 10px;
+    padding: 16px;
+    background: #fafafa;
+  }
+  .ref-card h4 { font-size: 0.9rem; font-weight: 700; margin-bottom: 6px; }
+  .ref-card p { font-size: 0.82rem; color: #555; margin: 0; }
+  .anti { background: #fef2f2; border-radius: 8px; padding: 12px 16px; margin: 8px 0; color: #7f1d1d; font-size: 0.875rem; }
+  .star { background: #fefce8; border-radius: 8px; padding: 12px 16px; margin: 8px 0; color: #713f12; font-size: 0.875rem; }
+  .sources { margin-top: 40px; padding-top: 24px; border-top: 1px solid #eee; font-size: 0.85rem; }
+  .sources a { color: #3b82f6; text-decoration: none; }
+  .sources a:hover { text-decoration: underline; }
+  hr { border: none; border-top: 1px solid #eee; margin: 32px 0; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>🔍 Design Research: What's New / Changelog 페이지</h1>
+  <div class="meta">
+    리서치 대상: ddingTown 해양 계산기 &nbsp;|&nbsp; 일자: 2026-05-13 &nbsp;|&nbsp;
+    레퍼런스: Gather Town, Linear, Vercel, Notion, Clerk, Stripe, Figma
+  </div>
+
+  <div class="tldr">
+    <strong>TL;DR</strong> — 현재 ddingTown What's New 페이지는 깔끔한 카드 레이아웃이지만,
+    <strong>카테고리 태그 부재와 미디어 없는 텍스트 전용 구성</strong>이 아쉽다.
+    Linear·Clerk·Vercel 등 업계 최고 사례는 한결같이 태그(NEW / FIX / 개선)로 스캐너빌리티를 높이고, 주요 업데이트엔 스크린샷·GIF를 붙인다.
+    가장 빠른 개선은 <strong>① 카테고리 배지 추가, ② 최신 업데이트 히어로 카드, ③ 버전 번호 뱃지 시각화</strong>다.
+  </div>
+
+  <h2>현재 상태 분석</h2>
+  <ul>
+    <li>아이콘 + 날짜 + 제목 + 설명의 수평 카드 (3개씩 더 보기)</li>
+    <li>업데이트별 고유 색상 아이콘 시스템 (Zap, PartyPopper, Palette 등) — <strong>좋음</strong></li>
+    <li>버전 번호(<code>version</code>)가 데이터에 있으나 UI에 미표시 — <strong>미활용</strong></li>
+    <li>미디어 없음 (텍스트 + 아이콘만) — <strong>개선 가능</strong></li>
+    <li>카테고리/태그 없음 — <strong>개선 필요</strong></li>
+    <li>다크 모드 지원 — <strong>좋음</strong></li>
+  </ul>
+
+  <h2>권장 개선 사항</h2>
+
+  <h3>① 카테고리 배지 추가 <span class="badge badge-new">High Impact</span></h3>
+  <p>Clerk는 green(feature), blue(improvement), orange(fix) 뱃지로 사용자가 카드를 열지 않고도 업데이트 성격을 파악한다.</p>
+  <p>배지 예시: <span class="badge badge-new">NEW</span> &nbsp; <span class="badge badge-improve">개선</span> &nbsp; <span class="badge badge-fix">수정</span></p>
+  <pre>┌─────────────────────────────────────────────────┐
+│  ⚡         v1.1.0  [NEW]        2026.05.13      │
+│  ─────────────────────────────────────────────  │
+│  정밀 수익 최적화 및 로직 고도화                    │
+│  '팜캣'님의 피드백으로 핵심 알고리즘을 전면 개편…    │
+└─────────────────────────────────────────────────┘</pre>
+
+  <h3>② 최신 업데이트 히어로 카드 <span class="badge badge-new">High Impact</span></h3>
+  <p>Linear·Notion은 가장 최근·중요한 업데이트를 다른 엔트리보다 크게 표시한다. 첫 번째 카드를 hero 스타일로 만들면 "지금 뭐가 달라졌나"를 즉시 전달할 수 있다.</p>
+  <pre>┌─────────────────────────────────────────────────────────┐
+│  ★ 최신 업데이트                          v1.1.0 [NEW]  │
+│                                                         │
+│   ⚡  정밀 수익 최적화 및 로직 고도화                     │
+│                                                         │
+│   '팜캣'님의 날카로운 피드백을 바탕으로, 핵심 알고리즘을   │
+│   전면 개편했습니다. 1원이라도 더 정확한 계산을 위해.     │
+│                                                         │
+│   2026.05.13                                            │
+└─────────────────────────────────────────────────────────┘
+
+┌──────────────┐  ┌──────────────┐  ┌──────────────┐
+│ 🔔 v1.0.8    │  │ 🎉 v1.0.5    │  │ 🎨 v1.0.1    │
+│ [개선]        │  │ [NEW]        │  │ [개선]        │
+│ 알림 모두 읽음│  │ 축하 효과!   │  │ 공간 색상    │
+│ 05.08        │  │ 05.05        │  │ 05.01        │
+└──────────────┘  └──────────────┘  └──────────────┘</pre>
+
+  <h3>③ 버전 번호 뱃지 시각화 <span class="badge badge-improve">Low effort</span></h3>
+  <p>데이터에 이미 <code>version</code> 필드가 있다. mono 폰트 뱃지로 노출하면 파워유저에게 신뢰감을 준다.</p>
+  <pre>┌─ v1.1.0 ─┐  ← monospace, 회색 배경 뱃지</pre>
+
+  <h3>④ 제목을 사용자 행동 중심으로 <span class="badge badge-improve">Medium Impact</span></h3>
+  <p>Buffer 사례: 기능명보다 "이제 X 할 수 있습니다" 패턴이 체감 가치를 높인다.</p>
+  <table>
+    <tr><th>현재 제목</th><th>개선 제안</th></tr>
+    <tr><td>정밀 수익 최적화 및 로직 고도화</td><td>이제 1원 단위까지 더 정확하게 계산돼요</td></tr>
+    <tr><td>활동 알림 모두 읽음 처리</td><td>알림 쌓임? 한 번에 싹 정리하세요</td></tr>
+    <tr><td>축하 효과 추가!</td><td>🎉 꽃가루를 날려보세요</td></tr>
+  </table>
+
+  <h3>⑤ 날짜 헤더 그룹핑 (Gather Town 스타일) — 선택</h3>
+  <p>업데이트가 많아질수록 월별 그룹핑이 스캐너빌리티를 높인다.</p>
+  <pre>── 2026년 5월 ─────────────────────
+  [v1.1.0] [NEW] 정밀 수익 최적화…   05.13
+  [v1.0.8] [개선] 알림 모두 읽음…    05.08
+  [v1.0.5] [NEW] 축하 효과 추가!     05.05
+
+── 2026년 4월 ─────────────────────
+  [v1.0.0] [NEW] 해양 계산기 정식 출시  04.25</pre>
+
+  <hr>
+
+  <h2>주요 레퍼런스 사례</h2>
+  <div class="ref-grid">
+    <div class="ref-card">
+      <h4>Linear — 타임라인의 황금 표준</h4>
+      <p>모노크롬 + 가끔씩 스크린샷. 넉넉한 여백이 신뢰감 조성. 날짜 → 굵은 제목 → 짧은 설명 → 스크린샷 구조.</p>
+    </div>
+    <div class="ref-card">
+      <h4>Clerk — 색상 배지의 정석</h4>
+      <p>초록(feature), 파랑(improvement), 주황(fix) 배지. 카드를 열기 전에 성격 파악 가능.</p>
+    </div>
+    <div class="ref-card">
+      <h4>Vercel — 태그 기반 필터링</h4>
+      <p>product-area 태그로 관심 영역만 필터링. 개발자 친화적 구조.</p>
+    </div>
+    <div class="ref-card">
+      <h4>Notion — 매거진 레이아웃</h4>
+      <p>주요 기능은 커버 이미지 + GIF. 마이너 업데이트는 월별 라운드업으로 묶음.</p>
+    </div>
+    <div class="ref-card">
+      <h4>Gather Town (레퍼런스)</h4>
+      <p>이모지를 1차 시각 신호로 활용. 날짜 헤더 그룹핑. 문화·계절 이벤트 반영.</p>
+    </div>
+    <div class="ref-card">
+      <h4>Frill — 인앱 위젯 + 반응</h4>
+      <p>이모지 반응으로 인기 업데이트 즉시 파악. 슬라이드아웃 위젯으로 앱 이탈 없이 확인.</p>
+    </div>
+  </div>
+
+  <h2>공통 패턴 (업계 표준)</h2>
+  <ol>
+    <li><strong>역시간순</strong> — 최신 → 과거 (모든 사례 동일)</li>
+    <li><strong>카테고리 태그</strong> — NEW / FIX / IMPROVEMENT</li>
+    <li><strong>버전 번호</strong> — mono 폰트 뱃지</li>
+    <li><strong>2문장 이하 설명</strong> — 클릭 없이 파악 가능한 길이</li>
+    <li><strong>더 보기 버튼</strong> — 초기 로드 3-5개</li>
+    <li><strong>내부 링크</strong> — 상세 도움말 연결</li>
+  </ol>
+
+  <h2>피해야 할 안티패턴</h2>
+  <div class="anti">❌ <strong>날짜 없는 엔트리</strong> — "언제 된 건지?" 불신 유발</div>
+  <div class="anti">❌ <strong>기술 중심 제목</strong> — "알고리즘 최적화" < "더 정확해진 계산"</div>
+  <div class="anti">❌ <strong>불규칙한 업데이트 주기</strong> — 수주 공백 = "이 서비스 살아있나?"</div>
+  <div class="anti">❌ <strong>미디어 남발</strong> — 모든 엔트리에 GIF = 시각 피로</div>
+  <div class="anti">❌ <strong>30개 이상에 필터 없음</strong> — 탐색 불가</div>
+
+  <h2>독창적인 포인트</h2>
+  <div class="star">⭐ <strong>Gather Town</strong> — 계절·문화 이벤트 반영 이모지 → "살아있는 서비스" 느낌</div>
+  <div class="star">⭐ <strong>Frill</strong> — 이모지 반응으로 어떤 업데이트가 인기인지 즉시 파악</div>
+  <div class="star">⭐ <strong>Arc Browser</strong> — 커스텀 일러스트 + 캐주얼한 말투로 브랜드 일관성 유지</div>
+
+  <div class="sources">
+    <strong>소스</strong><br>
+    <a href="https://frill.co/blog/posts/changelog-examples">15 Best Changelog Examples — Frill</a> ·
+    <a href="https://usersnap.com/blog/changelog-examples/">10 Inspiring Changelog Examples — Usersnap</a> ·
+    <a href="https://www.worknotes.ai/blog/best-changelog-page-designs">Best Changelog Page Designs — Worknotes</a> ·
+    <a href="https://linear.app/changelog">Linear Changelog</a> ·
+    <a href="https://vercel.com/changelog">Vercel Changelog</a> ·
+    <a href="https://www.gather.town/whats-new">Gather Town What's New</a> ·
+    <a href="https://uxdesign.cc/design-better-release-notes-3e8c8c785231">Design Better Release Notes — UX Collective</a>
+  </div>
+</div>
+</body>
+</html>

@@ -64,40 +64,40 @@
 }
 
 .dark {
-  --background: #121214;
-  --foreground: oklch(0.95 0 0);
-  --card: #18181e;
-  --card-foreground: oklch(0.95 0 0);
-  --popover: oklch(0.14 0.01 260);
-  --popover-foreground: oklch(0.95 0 0);
-  --primary: #982424;
-  --primary-foreground: oklch(0.1 0 0);
-  --secondary: #1B1B1E;
-  --secondary-foreground: oklch(0.9 0 0);
-  --muted: rgb(26, 26, 33);
-  --muted-foreground: oklch(0.65 0 0);
-  --accent: oklch(51.612% 0.16186 253.544);
-  --accent-foreground: oklch(0.1 0 0);
+  --background: #17171B;
+  --foreground: #F0F0F5;
+  --card: #202026;
+  --card-foreground: #F0F0F5;
+  --popover: #26262D;
+  --popover-foreground: #F0F0F5;
+  --primary: #DE2020;
+  --primary-foreground: #FFFFFF;
+  --secondary: #25252C;
+  --secondary-foreground: #E2E2EA;
+  --muted: #1C1C21;
+  --muted-foreground: #8A8A9C;
+  --accent: #2A1A1A;
+  --accent-foreground: #F28080;
   --destructive: oklch(0.55 0.22 25);
-  --destructive-foreground: oklch(0.95 0 0);
+  --destructive-foreground: #F0F0F5;
   --success: oklch(56.591% 0.17676 144.509);
   --success-foreground: oklch(1 0 0);
-  --border: oklch(0.28 0.02 260);
-  --input: oklch(0.22 0.015 260);
-  --ring: oklch(47.142% 0.13493 146.073);
+  --border: #2C2C34;
+  --input: #25252C;
+  --ring: #DE2020;
   --chart-1: oklch(0.65 0.2 145);
   --chart-2: oklch(0.6 0.18 200);
   --chart-3: oklch(0.7 0.18 80);
   --chart-4: oklch(0.55 0.22 25);
   --chart-5: oklch(0.6 0.15 280);
-  --sidebar: oklch(0.1 0.01 260);
-  --sidebar-foreground: oklch(0.95 0 0);
-  --sidebar-primary: #121214;
-  --sidebar-primary-foreground: oklch(62.006% 0.00007 271.152);
-  --sidebar-accent: oklch(0.22 0.02 260);
-  --sidebar-accent-foreground: oklch(0.95 0 0);
-  --sidebar-border: oklch(0.28 0.02 260);
-  --sidebar-ring: oklch(0.65 0.2 145);
+  --sidebar: #17171B;
+  --sidebar-foreground: #F0F0F5;
+  --sidebar-primary: #17171B;
+  --sidebar-primary-foreground: #8A8A9C;
+  --sidebar-accent: #202026;
+  --sidebar-accent-foreground: #F0F0F5;
+  --sidebar-border: #2C2C34;
+  --sidebar-ring: #DE2020;
 }
 
 @theme inline {

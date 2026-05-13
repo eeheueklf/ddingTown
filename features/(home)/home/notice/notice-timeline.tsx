@@ -2,11 +2,11 @@
 
 import { useState } from 'react';
 import { Megaphone, Wrench, ChevronDown } from 'lucide-react';
-import { NOTICES } from '@/lib/data/notice';
+import { NOTICES } from '@/lib/config/notice';
 
 const ITEMS_PER_PAGE = 5;
 
-export function WhatsNewTimeline() {
+export function NoticeTimeline() {
   const [visibleCount, setVisibleCount] = useState(ITEMS_PER_PAGE);
 
   const visibleNotices = NOTICES.slice(0, visibleCount);

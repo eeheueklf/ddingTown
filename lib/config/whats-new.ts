@@ -1,0 +1,87 @@
+
+export const NEWFEATURES = [
+  {
+    version: "v0.5.4",
+    date: "2026.05.13",
+    title: "다크모드 테마 색상 개선 🌙",
+    description: `다크모드 가독성을 높이고 눈이 편안하도록 색상을 부드럽게 개선했습니다. (도움: @팜캣님)`,
+    img: "/img/whats-new/v0.5.4.png",
+  },
+  {
+    version: "v0.5.3",
+    date: "2026.05.13",
+    title: "연금 계산기에서 남은 재료 표시",
+    description: `연금 제작 후 남은 중간 재료(정수, 에센스) 수량까지 꼼꼼하게 확인할 수 있습니다.`,
+    img: "/img/whats-new/v0.5.3.png",
+  },
+  {
+    version: "v0.5.2",
+    date: "2026.05.12",
+    title: "해양 전문가 세팅",
+    description: `해양 전문가 단계에 따른 가격 상승분과 시간 단축 로직을 연금 계산기에 반영했습니다.`,
+    img: "/img/whats-new/v0.5.2.png",
+  },
+  {
+    version: "v0.5.1",
+    date: "2026.05.11",
+    title: "메뉴 및 헤더",
+    description: `더 편리한 이동과 이용을 위해 전체적인 메뉴 및 헤더 UI를 직관적으로 개선했습니다.`,
+    img: "/img/whats-new/v0.5.1.png",
+  },
+  {
+    version: "v0.5.0",
+    date: "2026.05.11",
+    title: "해양 계산기 출시",
+    description: `연금품 제작에 필요한 재료와 예상 비용을 한눈에 계산해주는 해양 전문가 전용 탭이 오픈되었습니다.`,
+    img: "/img/whats-new/v0.5.0.png",
+  },
+  {
+    version: "v0.4.0",
+    date: "2026.05.08",
+    title: "곡괭이 인챈트 계산기 출시",
+    description: `인챈트 확률에 따른 예상 시도 횟수와 비용을 계산하고 설정을 자동으로 저장합니다.`,
+    img: "/img/whats-new/v0.4.0.png",
+  },
+  {
+    version: "v0.3.0",
+    date: "2026.05.07",
+    title: "채광 전문가 가이드 패치",
+    description: `11강 세이지 곡괭이까지의 최적 스킬트리와 누적 투자 비용을 고려한 스펙업 가이드를 추가했습니다.`,
+    img: "/img/whats-new/v0.3.0.png",
+  },
+  {
+    version: "v0.2.3",
+    date: "2026.05.06",
+    title: "세이지 계산기 출시",
+    description: `세이지 도구 강화에 필요한 재료와 예상 비용을 한눈에 계산해줍니다!`,
+    img: "/img/whats-new/v0.2.3.png",
+  },
+  {
+    version: "v0.2.2",
+    date: "2026.05.06",
+    title: "한글닉 & 세이지 계산기 패치내역",
+    description: `프로필 한글 닉네임 설정 기능을 추가하고 세이지 강화 1회 소모 재료 정보를 보강했습니다.`,
+    img: "/img/whats-new/v0.2.2.png",
+  },
+  {
+    version: "v0.2.1",
+    date: "2026.05.05",
+    title: "거래소 & 명예의 전당 패치내역",
+    description: `거래소 게시글 수정 및 끌올 기능과 명예의 전당 소통을 위한 댓글 시스템을 도입했습니다.`,
+    img: "/img/whats-new/v0.2.1.png",
+  },
+  {
+    version: "v0.2.0",
+    date: "2026.05.04",
+    title: "명예의 전당 이벤트 오픈! 💎",
+    description: `나의 세이지 도구를 자랑하고 특별한 혜택과 참가상을 받을 수 있는 명예의 전당이 오픈했습니다.`,
+    img: "/img/whats-new/v0.2.0.png",
+  },
+  {
+    version: "v0.1.0",
+    date: "2026.05.02",
+    title: "띵타운 정식 오픈",
+    description: `띵타운이 정식으로 오픈합니다!`,
+    img: "/img/whats-new/v0.1.0.png",
+  }
+]

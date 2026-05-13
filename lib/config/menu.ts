@@ -1,8 +1,8 @@
-import { 
-  Pickaxe, Wheat, Fish, Sword, Home, Calculator,  Bell,  LayoutDashboard,
-  Store, Trophy, Compass, BookPlus, Shell,
+import {
+  Pickaxe, Wheat, Fish, Sword, Home, Calculator, Bell, LayoutDashboard,
+  Store, Trophy, Compass, BookPlus, Shell, Sparkles,
   type LucideIcon,
-  Settings, 
+  Settings,
 } from "lucide-react"
 
 export type JobCategory = 'home' | 'miner' | 'farmer' | 'fisher' | 'hunter'
@@ -21,6 +21,7 @@ export const secondaryMenus: Record<JobCategory, { id: string; label: string; hr
     { id: 'hof', label: '명예의 전당', href: '/home/hof', icon: Trophy },
     { id: 'calculator', label: '세이지 계산기', href: '/home/calculator', icon: Calculator },
     { id: 'notice', label: '공지사항', href: '/home/notice', icon: Bell },
+    { id: 'whats-new', label: '신기능', href: '/home/whats-new', icon: Sparkles },
   ],
   miner: [
     { id: 'm-guide', label: '전문가 가이드', href: '/miner/guide', icon: Compass },
