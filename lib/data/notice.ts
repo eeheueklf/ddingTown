@@ -9,6 +9,15 @@ export interface Notice {
 
 export const NOTICES: Notice[] = [
   {
+id: 'u-2026-05-13-v1',
+type: 'update',
+title: 'v.0.5.3 연금 계산기 패치',
+date: '2026-05-13',
+content:`연금 계산기 로직을 고도화하였습니다.
+이제 연금 후 남은 중간 재료(정수, 에센스)도 표시합니다
+`
+  },
+  {
 id: 'u-2026-05-12-v1',
 type: 'update',
 title: 'v.0.5.2 해양 전문가 세팅',
