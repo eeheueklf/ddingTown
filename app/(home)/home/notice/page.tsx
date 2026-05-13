@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { WhatsNewTimeline } from '@/features/(home)/home/whats-new/whats-new-timeline';
+import { NoticeTimeline } from '@/features/(home)/home/notice/notice-timeline';
 
 export const metadata: Metadata = {
   title: '공지사항',
@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 export default function NoticePage() {
   return (
     <div className="max-w-4xl mx-auto w-full">
-      <WhatsNewTimeline />
+      <NoticeTimeline />
     </div>
   );
 }

@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell($env:PATH -split ';' | Where-Object { $_ -ne '' } | Select-Object -First 20)",
+      "PowerShell(npx -y @anthropic-ai/claude-code plugin marketplace add https://github.com/aboul3ata/lazyweb-skill 2>&1)",
+      "PowerShell(npx -y @anthropic-ai/claude-code plugin install lazyweb@lazyweb 2>&1)"
+    ]
+  }
+}

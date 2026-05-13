@@ -3,7 +3,7 @@
 import { cn } from "@/lib/utils/format"
 import { AuthStatus } from "@/features/_layouts/ui/auth-status"
 import { ThemeToggle } from "./theme-toggle"
-import { AlertCircle } from "lucide-react"
+import { AlertCircle, Sparkles } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
@@ -46,7 +46,7 @@ export function HeaderNavigation({ activeJob, onJobChange, className }: HeaderNa
             />
             <div className="flex flex-col justify-center">
               <div className="flex items-center gap-2">
-                <span className="text-sm font-bold tracking-tight">띵타운</span>
+                <span className="font-a2z text-sm font-bold tracking-tight">띵타운</span>
                 <span className="text-[10px] font-mono bg-primary/10 text-primary px-1.5 py-0.5 rounded-md font-semibold">
                   v0.5.3
                 </span>
@@ -57,6 +57,18 @@ export function HeaderNavigation({ activeJob, onJobChange, className }: HeaderNa
                 비공식 팬사이트
               </div>
             </div>
+            <Link href="/home/whats-new">
+              <div className={cn(
+                "relative flex items-center gap-1.5 px-3 h-8 rounded-full text-xs font-semibold transition-all",
+                pathname === '/home/whats-new'
+                  ? "bg-violet-500/15 text-violet-500"
+                  : "bg-violet-500/10 text-violet-500 hover:bg-violet-500/20"
+              )}>
+                <Sparkles className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">신기능</span>
+                <span className="absolute -top-1 -right-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-violet-500 text-[8px] font-bold text-white leading-none">N</span>
+              </div>
+            </Link>
           </div>
 
           {/* 가운데: 직업 선택 nav */}
@@ -72,10 +84,10 @@ export function HeaderNavigation({ activeJob, onJobChange, className }: HeaderNa
             ))}
           </nav>
 
-          {/* 오른쪽: 테마 + 로그인 */}
+          {/* 오른쪽: 신기능 + 테마 + 로그인 */}
           <div className="flex items-center gap-3 shrink-0">
             <ThemeToggle />
-            <div className="h-4 w-px bg-border/50 hidden sm:block" /> {/* 구분선 추가 */}
+            <div className="h-4 w-px bg-border/50 hidden sm:block" />
             <AuthStatus />
           </div>
         </div>
