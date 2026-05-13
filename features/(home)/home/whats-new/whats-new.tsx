@@ -37,14 +37,14 @@ export function WhatsNewTimeline() {
     <div className="max-w-4xl mx-auto w-full px-4 py-12 md:py-16">
       {/* 헤더 부분 개선 */}
       <div className="mb-12 text-center">
-        <div className="inline-flex items-center gap-2 bg-[#f4f4f5] text-[#71717a] px-3 py-1 rounded-full text-sm mb-4">
+        <div className="inline-flex items-center gap-2 bg-muted text-muted-foreground px-3 py-1 rounded-full text-sm mb-4">
           <MapPin className="w-4 h-4" />
           띵타운 소식
         </div>
-        <h2 className="mb-4 font-extrabold text-4xl md:text-5xl text-zinc-900 tracking-tight">
+        <h2 className="mb-4 font-extrabold text-4xl md:text-5xl text-foreground tracking-tight">
           새로운 기능 <span className="text-violet-500">업데이트!</span>
         </h2>
-        <p className="text-zinc-600 text-lg max-w-xl mx-auto">
+        <p className="text-muted-foreground text-lg max-w-xl mx-auto">
           띵타운의 최신 기능과 수정 사항들을 확인해보세요!
         </p>
       </div>
@@ -54,8 +54,8 @@ export function WhatsNewTimeline() {
           {/* 월별 헤더 추가 */}
           <div className="flex items-center gap-4 mb-8">
             <div className="w-4 h-4 rounded-full bg-violet-500"></div>
-            <h3 className="text-2xl font-bold text-zinc-950">{group.label}</h3>
-            <div className="flex-1 h-px bg-zinc-200"></div>
+            <h3 className="text-2xl font-bold text-foreground">{group.label}</h3>
+            <div className="flex-1 h-px bg-border"></div>
           </div>
 
           <div className="space-y-6">
@@ -63,7 +63,7 @@ export function WhatsNewTimeline() {
                 return (
                   <div
                     key={idx}
-                    className={`flex flex-col md:flex-row gap-6 bg-white rounded-3xl p-6 border border-zinc-100 shadow-lg hover:shadow-xl transition-shadow ${update.isLatest ? 'border-2 border-violet-500' : ''}`}
+                    className={`flex flex-col md:flex-row gap-6 bg-card rounded-3xl p-6 border border-border shadow-lg hover:shadow-xl transition-shadow ${update.isLatest ? 'border-2 border-violet-500' : ''}`}
                   >
                     {/* 이미지 영역 */}
                     <div className="w-full md:w-[280px] h-[180px] rounded-2xl shrink-0 overflow-hidden relative border">
@@ -79,16 +79,16 @@ export function WhatsNewTimeline() {
                     <div className="flex flex-col gap-2 min-w-0 flex-1">
                       <div className="flex items-center gap-3 flex-wrap">
 
-                        <time className="text-sm font-medium text-zinc-500">
+                        <time className="text-sm font-medium text-muted-foreground">
                           {update.date}
                         </time>
                       </div>
                       
-                      <h4 className="text-2xl font-extrabold text-zinc-950 leading-tight tracking-tight mt-1">
+                      <h4 className="text-2xl font-extrabold text-foreground leading-tight tracking-tight mt-1">
                         {update.title}
                       </h4>
-                      
-                      <p className="text-base text-zinc-700 leading-relaxed mt-1">
+
+                      <p className="text-base text-foreground/70 leading-relaxed mt-1">
                         {update.description}
                       </p>
                     </div>
@@ -105,9 +105,9 @@ export function WhatsNewTimeline() {
         <div className="mt-12 flex justify-center">
           <button
             onClick={() => setShowAllMonths(true)}
-            className="flex items-center gap-2 px-8 py-3.5 rounded-full bg-[#f4f4f5] hover:bg-[#e4e4e7] text-zinc-900 text-base font-semibold transition-colors shadow-sm"
+            className="flex items-center gap-2 px-8 py-3.5 rounded-full bg-muted hover:bg-muted/80 text-foreground text-base font-semibold transition-colors shadow-sm"
           >
-            <ChevronDown className="w-5 h-5 text-zinc-600" />
+            <ChevronDown className="w-5 h-5 text-muted-foreground" />
             과거 업데이트 소식 더 보기
           </button>
         </div>
