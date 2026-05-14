@@ -3,9 +3,9 @@ import type { Metadata } from 'next'
 import { ProfileCard } from "@/features/(home)/auth/ui/profile-card"
 import { ProfileSetting } from "@/features/(home)/auth/ui/profile-setting"
 import { MiningGuideBanner } from '@/features/(miner)/miner/guide/ui/MiningGuideBanner';
-import Image from 'next/image';
 import Link from 'next/link';
 import { FisherBanner } from '@/features/(fisher)/fisher/calculator/ui/fisher-banner';
+import Image from 'next/image';
 
 export const metadata: Metadata = {
   title: {
@@ -24,6 +24,7 @@ export default function Home() {
         </Link>
         <FisherBanner/>
         <MiningGuideBanner/>
+        <Contributors/>
       </div>
 
       <aside className="order-2 lg:order-2 lg:sticky lg:top-20 lg:self-start space-y-3">
@@ -33,4 +34,101 @@ export default function Home() {
     </div>
 
   )
+}
+
+import { MinecraftProfile } from "@/shared/components/minecraft-preview";
+import { Sparkles, Fish, Pickaxe, Paintbrush, Heart, Plus, type LucideIcon } from 'lucide-react';
+
+const ROLE_CONFIG: Record<string, { icon: LucideIcon; color: string }> = {
+  vice: { 
+    icon: Sparkles, 
+    color: "fill-amber-500 text-amber-500" 
+  },
+  ocean: { 
+    icon: Fish, 
+    color: "fill-blue-400 text-blue-400" 
+  },
+  mining: { 
+    icon: Pickaxe, 
+    color: "fill-slate-400 text-slate-400" 
+  },
+  design: { 
+    icon: Paintbrush, 
+    color: "fill-pink-400 text-pink-400" 
+  },
+  default: { 
+    icon: Heart, 
+    color: "fill-red-400 text-red-400" 
+  },
+};
+
+interface ContributorProps {
+  name: string;
+  role: string;
+  type: string;
+  mcId?: string;
+}
+
+const CONTRIBUTORS: ContributorProps[] = [
+  { name: "Louui3E", role: "부이장", type: "vice", mcId: "Louui3E" },
+  { name: "팜캣", role: "해양 베타테스터", type: "ocean", mcId: "Farmcat_" },
+];
+
+export function Contributors() {
+  return (
+    <section className="mt-10 p-6 rounded-2xl bg-card border border-slate-100 dark:border-slate-800">
+      <div className="flex items-center gap-2 mb-6">
+        <h2 className="text-lg font-extrabold flex items-center gap-2">
+          도움 주신 분들
+        </h2>
+        <span className="text-xs text-muted-foreground bg-muted px-2.5 py-1 rounded-full font-medium">
+          {CONTRIBUTORS.length}명
+        </span>
+      </div>
+
+      <div className="flex flex-wrap gap-x-4 gap-y-10 justify-start">
+        {CONTRIBUTORS.map((c) => {
+          const config = ROLE_CONFIG[c.type] || ROLE_CONFIG.default;
+          const Icon = config.icon;
+
+          return (
+            <div key={c.name} className="relative pt-2 group hover:z-50 cursor-pointer">
+              <Icon 
+                className={`absolute -top-3 left-1/2 -translate-x-1/2 size-6 ${config.color} drop-shadow transition-transform group-hover:scale-110`} 
+              />
+              
+              <MinecraftProfile avatarId={c.mcId} />
+              
+              <p className="mt-1 text-xs font-medium text-muted-foreground text-center">
+                {c.name}
+              </p>
+              
+              {/* 툴팁 */}
+              <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 px-2 py-1 bg-zinc-800 text-white text-[10px] rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none z-10">
+                {c.role}
+              </div>
+            </div>
+          );
+        })}
+
+        {/* ✅ 다음 기여자 대기 슬롯 추가 */}
+        <div className="relative pt-2 group cursor-pointer flex flex-col items-center">
+          {/* MinecraftProfile과 비슷한 크기를 맞추기 위한 래퍼 (크기 조정 필요 시 size-14 등 수정) */}
+          <div className="flex size-14 items-center justify-center rounded-lg border-2 border-dashed border-muted-foreground/30 bg-muted/20 text-muted-foreground transition-colors group-hover:border-muted-foreground/60 group-hover:bg-muted/50">
+            <Plus className="size-6 transition-transform group-hover:scale-110 group-hover:text-foreground" />
+          </div>
+          
+          {/* 다른 프로필 카드와 세로 줄맞춤을 위한 투명 텍스트 */}
+          <p className="mt-1 text-xs font-medium opacity-0 select-none">
+            추가
+          </p>
+
+          {/* 대기 슬롯 툴팁 */}
+          <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 px-2 py-1 bg-zinc-800 text-white text-[10px] rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none z-10">
+            다음 기여자를 기다립니다 ✨
+          </div>
+        </div>
+      </div>
+    </section>
+  );
 }
