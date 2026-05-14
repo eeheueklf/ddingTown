@@ -46,10 +46,20 @@ export function SeafoodCraftingClient() {
   const [isPricesExpanded, setIsPricesExpanded] = useState(false);
   const [isSliderExpanded, setIsSliderExpanded] = useState(true);
   const [useStack, setUseStack] = useState(true);
+  const [useSlot, setUseSlot] = useState(false);
   const [selectedSubs, setSelectedSubs] = useState<Set<SubMaterial>>(new Set());
   const [intermediateInventory, setIntermediateInventory] = useState<Record<string, number>>({});
 
   const subsInitialized = useRef(false);
+
+  useEffect(() => {
+    try {
+      const stack = localStorage.getItem("fisher-use-stack");
+      if (stack !== null) setUseStack(stack !== "false");
+      const slot = localStorage.getItem("fisher-use-slot");
+      if (slot !== null) setUseSlot(slot === "true");
+    } catch { /* ignore */ }
+  }, []);
 
   useEffect(() => {
     if (!subsInitialized.current && Object.keys(prices).length > 0) {
@@ -98,7 +108,7 @@ export function SeafoodCraftingClient() {
                           ? "text-red-600 dark:text-red-400 bg-red-600/10"
                           : "text-violet-600 dark:text-violet-400 bg-violet-600/10"
                       }`}>
-                        추출액 {extractMode === "exclude" ? "제외" : "만"}
+                        희석액 {extractMode === "exclude" ? "제외" : "만"}
                       </span>
                     )}
                   </>}
@@ -108,9 +118,9 @@ export function SeafoodCraftingClient() {
                 >
                   <div className="grid grid-cols-3 gap-2">
                     {([
-                      { label: "추출액 포함", value: "all",     badge: "✓", badgeColor: "bg-emerald-500" },
-                      { label: "추출액 제외",  value: "exclude", badge: "✕", badgeColor: "bg-red-500" },
-                      { label: "추출액만",    value: "only",    badge: null, badgeColor: "" },
+                      { label: "희석액 포함", value: "all",     badge: "✓", badgeColor: "bg-emerald-500" },
+                      { label: "희석액 제외",  value: "exclude", badge: "✕", badgeColor: "bg-red-500" },
+                      { label: "희석액만",    value: "only",    badge: null, badgeColor: "" },
                     ] as const).map(({ label, value, badge, badgeColor }) => (
                       <button
                         key={value}
@@ -125,7 +135,7 @@ export function SeafoodCraftingClient() {
                         <div className="relative mb-1">
                           <Image
                             src="/img/fisher/t/t3_0star_tonic.png"
-                            alt="추출액"
+                            alt="희석액"
                             width={24}
                             height={24}
                             unoptimized
@@ -388,7 +398,13 @@ export function SeafoodCraftingClient() {
                     </div>
                   </div>
                 </section>
-                <Summary result={result} useStack={useStack} onToggleStack={() => setUseStack(v => !v)} />
+                <Summary
+                  result={result}
+                  useStack={useStack}
+                  onToggleStack={() => setUseStack(v => { const next = !v; localStorage.setItem("fisher-use-stack", String(next)); return next; })}
+                  useSlot={useSlot}
+                  onToggleSlot={() => setUseSlot(v => { const next = !v; localStorage.setItem("fisher-use-slot", String(next)); return next; })}
+                />
               </>
             ) : (
               <div className="bg-card border border-border rounded-2xl shadow-sm p-12 h-full min-h-[400px] flex flex-col items-center justify-center text-center space-y-4">

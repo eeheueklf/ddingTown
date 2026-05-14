@@ -72,6 +72,7 @@ interface ContributorProps {
 const CONTRIBUTORS: ContributorProps[] = [
   { name: "Louui3E", role: "부이장", type: "vice", mcId: "Louui3E" },
   { name: "팜캣", role: "해양 베타테스터", type: "ocean", mcId: "Farmcat_" },
+  { name: "세링", role: "해양 베타테스터", type: "ocean", mcId: "Ring_o_o" },
 ];
 
 export function Contributors() {

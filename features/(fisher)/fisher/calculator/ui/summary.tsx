@@ -1,7 +1,7 @@
 "use client"
 
-import { Coins, Save, ArrowRightLeft, Maximize2, Clock } from "lucide-react"
-import { useState } from "react"
+import { Coins, Save, ArrowRightLeft, Maximize2, Clock, ChevronDown } from "lucide-react"
+import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import {
   RECIPES, ITEM_METADATA, RECIPE_STEPS, SUB_MATERIAL_SLUG,
@@ -15,7 +15,8 @@ type SummaryProps = {
   result: CalculationResult;
   useStack: boolean;
   onToggleStack: () => void;
-  fullscreen?: boolean;
+  useSlot: boolean;
+  onToggleSlot: () => void;
 };
 
 const ITEM_ORDER: Record<string, number> = {
@@ -46,10 +47,10 @@ const sortBySub = <T extends [string, unknown]>(entries: T[]) =>
   [...entries].sort(([a], [b]) => (SUB_MATERIAL_ORDER[a] ?? 99) - (SUB_MATERIAL_ORDER[b] ?? 99));
 
 const TIER_CONFIG = [
+  { tier: 0, label: "0성 (희석액)", stars: "◆", color: "text-purple-500", bg: "bg-purple-50/50 dark:bg-purple-900/10", border: "border-purple-200 dark:border-purple-800/50", headerBg: "bg-purple-50/30 dark:bg-purple-900/10" },
   { tier: 1, label: "1성",         stars: "★",   color: "text-slate-400",  bg: "bg-muted/30",                           border: "border-border",                               headerBg: "bg-muted/20" },
   { tier: 2, label: "2성",         stars: "★★",  color: "text-indigo-600",   bg: "bg-blue-50/50 dark:bg-blue-900/10",     border: "border-blue-200 dark:border-blue-800/50",     headerBg: "bg-blue-50/30 dark:bg-blue-900/10" },
   { tier: 3, label: "3성",         stars: "★★★", color: "text-amber-500",  bg: "bg-amber-50/50 dark:bg-amber-900/10",   border: "border-amber-200 dark:border-amber-800/50",   headerBg: "bg-amber-50/30 dark:bg-amber-900/10" },
-  { tier: 0, label: "0성 (추출액)", stars: "◆", color: "text-purple-500", bg: "bg-purple-50/50 dark:bg-purple-900/10", border: "border-purple-200 dark:border-purple-800/50", headerBg: "bg-purple-50/30 dark:bg-purple-900/10" },
 ] as const;
 
 function formatTime(seconds: number) {
@@ -79,14 +80,30 @@ function getItemTimeSec(name: string, qty: number, isFinal: boolean, tier: numbe
   return 0;
 }
 
-function fmtQty(qty: number, useStack: boolean) {
+function getSlotSize(name: string): number {
+  if (name.endsWith("정수")) return 98;
+  if (name.endsWith("핵")) return 50;
+  if (name.endsWith("엘릭서")) return 24;
+  if (name.endsWith("에센스")) return 66;
+  if (name.endsWith("결정")) return 24;
+  if (name.endsWith("영약")) return 24;
+  return 0;
+}
+
+function fmtQty(qty: number, useStack: boolean, useSlot: boolean = false, slotSize: number = 0) {
+  if (useSlot && slotSize > 0) {
+    const slots = Math.floor(qty / slotSize);
+    if(slots === 0) return `${qty}개`;
+    const rem = qty % slotSize;
+    return rem > 0 ? `${slots}칸 ${rem}개` : `${slots}칸`;
+  }
   if (!useStack || qty < 64) return `${qty}개`;
   const sets = Math.floor(qty / 64);
   const rem = qty % 64;
   return rem > 0 ? `${sets}셋 ${rem}개` : `${sets}셋`;
 }
 
-function ItemBadge({ item, qty, variant, useStack, fullName, timeSec }: { item: string; qty: number; variant: "l1" | "l2"; useStack: boolean; fullName: boolean; timeSec: number }) {
+function ItemBadge({ item, qty, variant, useStack, useSlot, fullName, timeSec }: { item: string; qty: number; variant: "l1" | "l2"; useStack: boolean; useSlot: boolean; fullName: boolean; timeSec: number }) {
   const meta = ITEM_METADATA[item];
   const ingredients = ITEM_DIRECT_RECIPE[item] || [];
   const mainIngredients = (ingredients as Component[]).filter(ing => ing.type !== "sub");
@@ -101,7 +118,7 @@ function ItemBadge({ item, qty, variant, useStack, fullName, timeSec }: { item: 
         <img src={`/img/fisher/intermeditate/${meta.id}.png`} alt={item} className="w-6 h-6 [image-rendering:pixelated] shrink-0" />
       )}
       <span className="font-medium text-foreground">{fullName ? item : item.slice(0, 2)}</span>
-      <span className="font-bold">{fmtQty(qty, useStack)}</span>
+      <span className="font-bold">{fmtQty(qty, useStack, useSlot, getSlotSize(item))}</span>
 
       {mainIngredients.length > 0 && (
         <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-3 py-2 bg-zinc-800 dark:bg-zinc-100 border border-zinc-700 dark:border-zinc-300 rounded-lg shadow-xl opacity-0 group-hover:opacity-100 transition-all duration-200 pointer-events-none z-50 flex flex-col items-center gap-1.5 w-max scale-95 group-hover:scale-100 origin-bottom">
@@ -120,28 +137,41 @@ function ItemBadge({ item, qty, variant, useStack, fullName, timeSec }: { item: 
   );
 }
 
-export function Summary({ result, useStack, onToggleStack, fullscreen = false }: SummaryProps) {
+export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot }: SummaryProps) {
   // 👈 leftoverIntermediates를 구조분해 할당에 추가 (기존 캐시 호환을 위해 기본값 {} 설정)
   const { craftResults, totalRevenue, totalCost, netProfit, leftovers, leftoverIntermediates = {} } = result;
   const hasResults = Object.keys(craftResults).length > 0;
   const router = useRouter();
   const [fullName, setFullName] = useState(false);
+  const [openTiers, setOpenTiers] = useState<Record<number, boolean>>({ 0: true, 1: true, 2: true, 3: true });
+  
+  const toggleTier = (tier: number) => setOpenTiers(prev => ({ ...prev, [tier]: !prev[tier] }));
 
-  const fisherConfig = typeof window !== "undefined"
-    ? (() => { try { return JSON.parse(localStorage.getItem("fisher-expert-config") || "{}"); } catch { return {}; } })()
-    : {};
+  const [fisherConfig, setFisherConfig] = useState<Record<string, number>>({});
+  useEffect(() => {
+    try {
+      setFisherConfig(JSON.parse(localStorage.getItem("fisher-expert-config") || "{}"));
+      const savedFullName = localStorage.getItem("fisher-summary-fullname");
+      if (savedFullName !== null) setFullName(savedFullName === "true");
+    } catch { /* ignore */ }
+  }, []);
+
   const timeReductionLv: number = fisherConfig.timeReduction ?? 0;
   const timeReductionRate = timeReductionLv > 0
     ? FISHER_SKILL_DATA.TIME_REDUCTION[timeReductionLv - 1].effect / 100 : 0;
 
+
   let totalTimeSec = 0;
   let timeSaved = 0;
   const tierTimes: Record<number, number> = {};
+  const tierFinalTimes: Record<number, number> = {};
+  const tierIntermediateTimes: Record<number, number> = {};
 
   if (hasResults) {
     for (const { tier } of TIER_CONFIG) {
       const tierCrafts = sortByOrder(Object.entries(craftResults).filter(([id]) => RECIPES.find(r => r.id === id)?.tier === tier) as [string, number][]);
-      let tTime = 0;
+      let finalTime = 0;
+      let intermediateTime = 0;
 
       const l1: Record<string, number> = {};
       const l2: Record<string, number> = {};
@@ -149,7 +179,7 @@ export function Summary({ result, useStack, onToggleStack, fullscreen = false }:
       for (const [id, qty] of tierCrafts) {
         const recipe = RECIPES.find(r => r.id === id);
         if (recipe) {
-          tTime += getItemTimeSec(recipe.name, qty, true, tier);
+          finalTime += getItemTimeSec(recipe.name, qty, true, tier);
         }
         const steps = RECIPE_STEPS[id];
         if (!steps) continue;
@@ -157,27 +187,30 @@ export function Summary({ result, useStack, onToggleStack, fullscreen = false }:
         for (const [item, count] of Object.entries(steps.level2)) l2[item] = (l2[item] || 0) + count * qty;
       }
 
-      for (const [item, qty] of Object.entries(l1)) tTime += getItemTimeSec(item, qty, false, tier);
-      for (const [item, qty] of Object.entries(l2)) tTime += getItemTimeSec(item, qty, false, tier);
+      for (const [item, qty] of Object.entries(l1)) intermediateTime += getItemTimeSec(item, qty, false, tier);
+      for (const [item, qty] of Object.entries(l2)) intermediateTime += getItemTimeSec(item, qty, false, tier);
 
-      tierTimes[tier] = tTime;
-      totalTimeSec += tTime;
+      tierFinalTimes[tier] = finalTime;
+      tierIntermediateTimes[tier] = intermediateTime;
+      tierTimes[tier] = finalTime + intermediateTime;
+      totalTimeSec += finalTime + intermediateTime;
     }
 
     const originalTimeSec = totalTimeSec;
     if (timeReductionRate > 0) {
       for (const tier of Object.keys(tierTimes)) {
-        tierTimes[Number(tier)] = Math.floor(tierTimes[Number(tier)] * (1 - timeReductionRate));
+        const t = Number(tier);
+        tierFinalTimes[t] = Math.floor(tierFinalTimes[t] * (1 - timeReductionRate));
+        tierIntermediateTimes[t] = Math.floor(tierIntermediateTimes[t] * (1 - timeReductionRate));
+        tierTimes[t] = tierFinalTimes[t] + tierIntermediateTimes[t];
       }
       totalTimeSec = Math.floor(totalTimeSec * (1 - timeReductionRate));
     }
     timeSaved = originalTimeSec - totalTimeSec;
   }
 
-  const handleViewAll = () => {
-    localStorage.setItem("seafood_result", JSON.stringify({ result }));
-    router.push("/fisher/result");
-  };
+  const totalFinalTimeSec = Object.values(tierFinalTimes).reduce((a, b) => a + b, 0);
+  const totalIntermediateTimeSec = Object.values(tierIntermediateTimes).reduce((a, b) => a + b, 0);
 
   // 👈 잉여 재고 리스트 정리
   const allLeftovers = Object.entries(leftovers).filter(([k, v]) => v > 0);
@@ -193,27 +226,29 @@ export function Summary({ result, useStack, onToggleStack, fullscreen = false }:
             최적 산출 결과
           </h3>
           {hasResults && (
-            <span className="text-[11px] font-bold px-2 py-1 rounded-md bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 flex items-center gap-1.5 border border-indigo-200 dark:border-indigo-800/50 w-fit">
-              <Clock className="w-3.5 h-3.5" />
-              총 소요 시간: {formatTime(totalTimeSec)}
-              {timeSaved > 0 && (
-                <span className="text-emerald-600 dark:text-emerald-400 font-bold">
-                  (-{formatTime(timeSaved)})
-                </span>
-              )}
-            </span>
+            <div className="flex flex-wrap gap-1.5">
+              <span className="text-[11px] font-bold px-2 py-1 rounded-md bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 flex items-center gap-1.5 border border-indigo-200 dark:border-indigo-800/50">
+                <Clock className="w-3.5 h-3.5" />
+                총 소요 시간: {formatTime(totalTimeSec)}
+                {timeSaved > 0 && (
+                  <span className="text-emerald-600 dark:text-emerald-400 font-bold">
+                    (-{formatTime(timeSaved)})
+                  </span>
+                )}
+              </span>
+            </div>
           )}
         </div>
         <div className="flex items-center gap-2 self-start sm:self-auto">
           <button
-            onClick={() => setFullName(v => !v)}
+            onClick={() => setFullName(v => { const next = !v; localStorage.setItem("fisher-summary-fullname", String(next)); return next; })}
             className={`text-[11px] font-bold px-2.5 py-1 rounded-md border transition-all ${
               fullName
                 ? "bg-background border-blue-400 dark:border-blue-500 text-blue-700 dark:text-blue-300"
                 : "bg-background text-muted-foreground border-border hover:border-indigo-600 hover:text-blue-600"
             }`}
           >
-            {fullName ? "풀네임" : "풀네임"}
+            풀네임
           </button>
           <button
             onClick={onToggleStack}
@@ -223,14 +258,17 @@ export function Summary({ result, useStack, onToggleStack, fullscreen = false }:
                 : "bg-background text-muted-foreground border-border hover:border-indigo-600 hover:text-indigo-600"
             }`}
           >
-            {useStack ? "세트" : "세트"}
+            세트
           </button>
           <button
-            onClick={handleViewAll}
-            className="text-[11px] font-bold px-2.5 py-1 rounded-md border border-border bg-background text-muted-foreground hover:border-amber-400 hover:text-amber-500 transition-colors flex items-center gap-1"
+            onClick={onToggleSlot}
+            className={`text-[11px] font-bold px-2.5 py-1 rounded-md border transition-all ${
+              useSlot
+                ? "bg-background border-blue-400 dark:border-blue-500 text-blue-700 dark:text-blue-300"
+                : "bg-background text-muted-foreground border-border hover:border-indigo-600 hover:text-indigo-600"
+            }`}
           >
-            <Maximize2 className="w-3 h-3" />
-            전체로 보기
+            칸변환
           </button>
         </div>
       </div>
@@ -242,6 +280,20 @@ export function Summary({ result, useStack, onToggleStack, fullscreen = false }:
           </div>
         ) : (
           <div className="space-y-4">
+            <div className="flex flex-wrap gap-1.5">
+              {totalFinalTimeSec > 0 && (
+                <span className="text-[11px] font-semibold px-2 py-1 rounded-md bg-background flex items-center gap-1 border border-border/50 text-muted-foreground">
+                  <Clock className="w-3 h-3" />
+                  완성품 {formatTime(totalFinalTimeSec)}
+                </span>
+              )}
+              {totalIntermediateTimeSec > 0 && (
+                <span className="text-[11px] font-semibold px-2 py-1 rounded-md bg-background flex items-center gap-1 border border-border/50 text-muted-foreground">
+                  나머지 {formatTime(totalIntermediateTimeSec)}
+                </span>
+              )}
+
+            </div>
             {TIER_CONFIG.map(({ tier, label, stars, color, bg, border, headerBg }) => {
               const tierCrafts = sortByOrder(Object.entries(craftResults).filter(([id]) => RECIPES.find(r => r.id === id)?.tier === tier) as [string, number][]);
               if (tierCrafts.length === 0) return null;
@@ -308,44 +360,52 @@ export function Summary({ result, useStack, onToggleStack, fullscreen = false }:
               const hasIntermediates = l1Entries.length > 0 || l2Entries.length > 0;
               const hasSubs = l1SubEntries.length > 0 || l2SubEntries.length > 0;
 
+              const isOpen = openTiers[tier] ?? true;
               return (
                 <div key={tier} className={`rounded-xl border ${border} overflow-hidden`}>
-                  <div className={`px-4 py-2.5 ${headerBg} flex items-center justify-between`}>
+                  <button
+                    onClick={() => toggleTier(tier)}
+                    className={`w-full px-4 py-2.5 ${headerBg} flex items-center justify-between cursor-pointer hover:brightness-95 transition-all`}
+                  >
                     <div className="flex items-center gap-1.5">
                       <span className={`text-xs font-black ${color}`}>{stars}</span>
                       <span className={`text-xs font-bold ${color}`}>{label}</span>
                     </div>
-                    <div className="flex items-center gap-1.5 text-[11px] font-semibold text-muted-foreground bg-background/50 px-2 py-0.5 rounded border border-border/50">
-                      <Clock className="w-3 h-3" />
-                      소요 {formatTime(tierTimes[tier])}
+                    <div className="flex items-center gap-1.5 text-[11px] font-semibold text-muted-foreground">
+                      <div className="flex items-center gap-1 bg-background/50 px-2 py-0.5 rounded border border-border/50">
+                        <Clock className="w-3 h-3" />
+                        완성품 {formatTime(tierFinalTimes[tier])}
+                      </div>
+                      {tierIntermediateTimes[tier] > 0 && (
+                        <div className="flex items-center gap-1 bg-background/50 px-2 py-0.5 rounded border border-border/50">
+                          나머지 {formatTime(tierIntermediateTimes[tier])}
+                        </div>
+                      )}
+                      <ChevronDown className={`w-3.5 h-3.5 text-muted-foreground transition-transform duration-200 ${isOpen ? "" : "-rotate-90"}`} />
                     </div>
-                  </div>
+                  </button>
 
-                  <div className="divide-y divide-border/60">
+                  {isOpen && <div className="divide-y divide-border/60">
                     <div className="p-3 space-y-3">
                       <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-wide flex items-center gap-1.5">
-                        <span className="w-1.5 h-1.5 rounded-full bg-indigo-600 opacity-70"></span>
+                        <span className={`w-1.5 h-1.5 rounded-full opacity-70 ${color.replace("text-", "bg-")}`}></span>
                         완성품
                       </p>
-                      <div className={`grid gap-3 ${fullscreen ? "grid-cols-3" : "grid-cols-2"}`}>
+                      <div className="flex flex-col gap-2">
                         {tierCrafts.map(([id, qty]) => {
                           const recipe = RECIPES.find(r => r.id === id);
                           const gross = qty * (recipe?.baseValue ?? 0);
-                          const finalTimeSec = getItemTimeSec(recipe?.name || "", qty, true, tier);
+                          const finalTimeSec = Math.floor(getItemTimeSec(recipe?.name || "", qty, true, tier) * (1 - timeReductionRate));
 
                           return (
                             <div key={id} className={`flex items-center justify-between p-3 rounded-xl border ${border} ${bg} gap-3`}>
-                              <div className="flex items-center gap-3 min-w-0">
-                                <div className="relative shrink-0">
-                                  <div className="p-1.5 bg-white/60 dark:bg-black/20 rounded-lg border border-black/5 dark:border-white/5">
-                                    <img src={`/img/fisher/t/${id}.png`} alt={recipe?.name} className="w-8 h-8 object-contain [image-rendering:pixelated]" />
+                              <div className="flex items-center gap-2.5 min-w-0">
+                                <img src={`/img/fisher/t/${id}.png`} alt={recipe?.name} className="w-8 h-8 object-contain [image-rendering:pixelated] shrink-0" />
+                                <div className="flex flex-col min-w-0">
+                                  <div className="flex items-baseline gap-1.5 min-w-0">
+                                    <span className="text-sm font-bold text-foreground truncate">{recipe?.name}</span>
+                                    <span className="font-black text-xs px-1.5 py-0.5 bg-foreground/10 rounded text-foreground whitespace-nowrap">{fmtQty(qty, useStack, useSlot, tier === 0 ? 33 : 50)}</span>
                                   </div>
-                                  <span className="absolute -bottom-1 -right-1 flex items-center justify-center min-w-[1.25rem] px-1 h-5 text-[10px] font-black text-background bg-foreground rounded-md border-2 border-background leading-none">
-                                    {fmtQty(qty, useStack)}
-                                  </span>
-                                </div>
-                                <div className="flex flex-col min-w-0 py-0.5">
-                                  <span className="text-sm font-bold text-foreground truncate">{recipe?.name}</span>
                                   <div className="flex items-center gap-1.5 mt-0.5">
                                     <span className="text-[10px] font-medium text-muted-foreground whitespace-nowrap">
                                       단가 {recipe?.baseValue.toLocaleString()} G
@@ -359,7 +419,7 @@ export function Summary({ result, useStack, onToggleStack, fullscreen = false }:
                                 </div>
                               </div>
                               <div className="flex flex-col items-end shrink-0 pl-3 border-l border-black/10 dark:border-white/10">
-                                <span className={`text-sm font-black ${color}`}>
+                                <span className={`font-bold font-mono text-sm leading-tight ${color}`}>
                                   {gross.toLocaleString()} <CoinIcon size={10} className="inline-block mb-0.5"/>
                                 </span>
                               </div>
@@ -377,7 +437,7 @@ export function Summary({ result, useStack, onToggleStack, fullscreen = false }:
                             <p className="text-[11px] text-muted-foreground pl-0.5">▸ 1단계</p>
                             <div className="flex flex-wrap gap-1.5">
                               {l1Entries.map(([item, qty]) => (
-                                <ItemBadge key={item} item={item} qty={qty} variant="l1" useStack={useStack} fullName={fullName} timeSec={getItemTimeSec(item, qty, false, tier)} />
+                                <ItemBadge key={item} item={item} qty={qty} variant="l1" useStack={useStack} useSlot={useSlot} fullName={fullName} timeSec={Math.floor(getItemTimeSec(item, qty, false, tier) * (1 - timeReductionRate))} />
                               ))}
                             </div>
                           </div>
@@ -387,7 +447,7 @@ export function Summary({ result, useStack, onToggleStack, fullscreen = false }:
                             <p className="text-[11px] text-muted-foreground pl-0.5">▸ 2단계</p>
                             <div className="flex flex-wrap gap-1.5">
                               {l2Entries.map(([item, qty]) => (
-                                <ItemBadge key={item} item={item} qty={qty} variant="l2" useStack={useStack} fullName={fullName} timeSec={getItemTimeSec(item, qty, false, tier)} />
+                                <ItemBadge key={item} item={item} qty={qty} variant="l2" useStack={useStack} useSlot={useSlot} fullName={fullName} timeSec={Math.floor(getItemTimeSec(item, qty, false, tier) * (1 - timeReductionRate))} />
                               ))}
                             </div>
                           </div>
@@ -450,7 +510,7 @@ export function Summary({ result, useStack, onToggleStack, fullscreen = false }:
                         )}
                       </div>
                     )}
-                  </div>
+                  </div>}
                 </div>
               );
             })}
@@ -505,7 +565,7 @@ export function Summary({ result, useStack, onToggleStack, fullscreen = false }:
                             />
                           )}
                           <span>{k}</span>
-                          <span className="font-bold text-violet-600 dark:text-violet-400">{fmtQty(v, useStack)}</span>
+                          <span className="font-bold text-violet-600 dark:text-violet-400">{fmtQty(v, useStack, useSlot, getSlotSize(k))}</span>
                         </div>
                       );
                     })}
