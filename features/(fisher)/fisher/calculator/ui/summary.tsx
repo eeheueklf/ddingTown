@@ -80,6 +80,12 @@ function getItemTimeSec(name: string, qty: number, isFinal: boolean, tier: numbe
   return 0;
 }
 
+function getSlotSize(name: string): number {
+  if (name.endsWith("핵")) return 50;
+  if (name.endsWith("결정")) return 24;
+  if (name.endsWith("영약")) return 24;
+  return 0;
+}
 
 function fmtQty(qty: number, useStack: boolean, useSlot: boolean = false, slotSize: number = 0) {
   if (useSlot && slotSize > 0) {
@@ -94,7 +100,7 @@ function fmtQty(qty: number, useStack: boolean, useSlot: boolean = false, slotSi
   return rem > 0 ? `${sets}셋 ${rem}개` : `${sets}셋`;
 }
 
-function ItemBadge({ item, qty, variant, useStack, fullName, timeSec }: { item: string; qty: number; variant: "l1" | "l2"; useStack: boolean; fullName: boolean; timeSec: number }) {
+function ItemBadge({ item, qty, variant, useStack, useSlot = false, fullName, timeSec }: { item: string; qty: number; variant: "l1" | "l2"; useStack: boolean; useSlot?: boolean; fullName: boolean; timeSec: number }) {
   const meta = ITEM_METADATA[item];
   const ingredients = ITEM_DIRECT_RECIPE[item] || [];
   const mainIngredients = (ingredients as Component[]).filter(ing => ing.type !== "sub");
@@ -109,7 +115,7 @@ function ItemBadge({ item, qty, variant, useStack, fullName, timeSec }: { item: 
         <img src={`/img/fisher/intermeditate/${meta.id}.png`} alt={item} className="w-6 h-6 [image-rendering:pixelated] shrink-0" />
       )}
       <span className="font-medium text-foreground">{fullName ? item : item.slice(0, 2)}</span>
-      <span className="font-bold">{fmtQty(qty, useStack)}</span>
+      <span className="font-bold">{fmtQty(qty, useStack, useSlot, getSlotSize(item))}</span>
 
       {mainIngredients.length > 0 && (
         <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-3 py-2 bg-zinc-800 dark:bg-zinc-100 border border-zinc-700 dark:border-zinc-300 rounded-lg shadow-xl opacity-0 group-hover:opacity-100 transition-all duration-200 pointer-events-none z-50 flex flex-col items-center gap-1.5 w-max scale-95 group-hover:scale-100 origin-bottom">
@@ -438,7 +444,7 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
                             <p className="text-[11px] text-muted-foreground pl-0.5">▸ 2단계</p>
                             <div className="flex flex-wrap gap-1.5">
                               {l2Entries.map(([item, qty]) => (
-                                <ItemBadge key={item} item={item} qty={qty} variant="l2" useStack={useStack} fullName={fullName} timeSec={Math.floor(getItemTimeSec(item, qty, false, tier) * (1 - timeReductionRate))} />
+                                <ItemBadge key={item} item={item} qty={qty} variant="l2" useStack={useStack} useSlot={useSlot} fullName={fullName} timeSec={Math.floor(getItemTimeSec(item, qty, false, tier) * (1 - timeReductionRate))} />
                               ))}
                             </div>
                           </div>
