@@ -13,7 +13,6 @@ import { CoinIcon } from "@/shared/components/coin-icon"
 
 type SummaryProps = {
   result: CalculationResult;
-  onApplyLeftovers: (leftovers: Record<string, number>) => void;
   useStack: boolean;
   onToggleStack: () => void;
   fullscreen?: boolean;
@@ -121,7 +120,7 @@ function ItemBadge({ item, qty, variant, useStack, fullName, timeSec }: { item: 
   );
 }
 
-export function Summary({ result, onApplyLeftovers, useStack, onToggleStack, fullscreen = false }: SummaryProps) {
+export function Summary({ result, useStack, onToggleStack, fullscreen = false }: SummaryProps) {
   // 👈 leftoverIntermediates를 구조분해 할당에 추가 (기존 캐시 호환을 위해 기본값 {} 설정)
   const { craftResults, totalRevenue, totalCost, netProfit, leftovers, leftoverIntermediates = {} } = result;
   const hasResults = Object.keys(craftResults).length > 0;

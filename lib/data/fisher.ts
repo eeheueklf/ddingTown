@@ -84,6 +84,7 @@ interface CraftingDefinition {
 
 // ── 3. 데이터 완전 통합 (MASTER_DATA) ──────────────────────────────────────────
 
+
 const MASTER_DATA: Record<CraftingItemName, CraftingDefinition> = {
   // --- 1성 라인 (정수 -> 핵) ---
   "수호의 정수": { id: "t1_1star_blue", tier: 1, produces: 2, ingredients: [{ type: "seafood", name: "굴", star: 1, amount: 2 }, { type: "sub", name: "점토", amount: 2 }] },

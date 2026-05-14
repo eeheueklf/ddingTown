@@ -92,16 +92,6 @@ export function useSeafoodCalculator() {
     setResult(null);
   };
 
-  const applyLeftovers = (leftovers: Record<string, number>) => {
-    const newInv: Record<string, number> = {};
-    for (const [k, v] of Object.entries(leftovers)) {
-      newInv[k] = (newInv[k] || 0) + v;
-    }
-    setInventory(newInv);
-    setResult(null);
-    alert("남은 재고가 입력칸으로 이월되었습니다. 오늘 파밍한 수량을 추가로 더해주세요!");
-  };
-
   const runCalculation = () => {
     setIsCalculating(true);
     setTimeout(() => {
@@ -492,6 +482,6 @@ export function useSeafoodCalculator() {
     extractMode, setExtractMode,
     result, runCalculation,
     isCalculating,
-    applyPreset, resetInventory, applyLeftovers,
+    applyPreset, resetInventory,
   };
 }
