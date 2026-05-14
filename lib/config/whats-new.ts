@@ -1,6 +1,13 @@
 
 export const NEWFEATURES = [
   {
+    version: "v0.5.5",
+    date: "2026.05.13",
+    title: "정밀 연금 제작 시간 분리",
+    description: `정밀 연금 제작시간과 나머지 제작 시간을 분리하였습니다. (제안: @팜캣님)`,
+    img: "/img/whats-new/v0.5.5.png",
+  },
+  {
     version: "v0.5.4",
     date: "2026.05.13",
     title: "다크모드 테마 색상 개선 🌙",
