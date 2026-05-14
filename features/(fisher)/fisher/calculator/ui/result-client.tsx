@@ -6,9 +6,9 @@ import { ArrowLeft, Shell } from "lucide-react"
 import { Summary } from "./summary"
 import type { CalculationResult } from "../hooks/use-seafood-calculator"
 
+
 type SavedResult = {
   result: CalculationResult;
-  hoardIntensity: number;
 };
 
 export function ResultClient() {
@@ -56,12 +56,8 @@ export function ResultClient() {
         </button>
         <Summary
           result={saved.result}
-          hoardIntensity={saved.hoardIntensity}
           useStack={localUseStack}
           onToggleStack={() => setLocalUseStack(v => !v)}
-          onApplyLeftovers={() => {
-            router.push("/fisher/dashboard");
-          }}
           fullscreen
         />
       </div>

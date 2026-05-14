@@ -2,7 +2,7 @@
 
 import { Shell, Calculator, Loader2, RotateCcw, Sparkles } from "lucide-react"
 import { useState, useEffect, useRef } from "react"
-import { SEAFOOD_TYPES, SEAFOOD_SLUG, SUB_MATERIALS, SUB_MATERIAL_SLUG } from "@/lib/data/fisher"
+import { SEAFOOD_TYPES, SEAFOOD_SLUG, SUB_MATERIALS, SUB_MATERIAL_SLUG, ITEM_METADATA } from "@/lib/data/fisher"
 import type { SubMaterial } from "@/lib/data/fisher"
 import { useSeafoodCalculator } from "../hooks/use-seafood-calculator"
 import { StackInput } from "./stack-input"
@@ -12,6 +12,25 @@ import { Summary } from "./summary"
 import { CoinIcon } from "@/shared/components/coin-icon"
 import Image from "next/image"
 
+const INTERMEDIATE_GROUPS = [
+  {
+    title: "1단계 중간 재료",
+    items: [
+      { label: "1성 (정수)", list: ["수호의 정수", "파동의 정수", "혼란의 정수", "생명의 정수", "부식의 정수"] },
+      { label: "2성 (에센스)", list: ["수호 에센스", "파동 에센스", "혼란 에센스", "생명 에센스", "부식 에센스"] },
+      { label: "3성 (엘릭서)", list: ["수호의 엘릭서", "파동의 엘릭서", "혼란의 엘릭서", "생명의 엘릭서", "부식의 엘릭서"] }
+    ]
+  },
+  {
+    title: "2단계 중간 재료",
+    items: [
+      { label: "1성 (핵)", list: ["물결 수호의 핵", "파동 오염의 핵", "질서 파괴의 핵", "활력 붕괴의 핵", "침식 방어의 핵"] },
+      { label: "2성 (결정)", list: ["활기 보존의 결정", "파도 침식의 결정", "방어 오염의 결정", "격류 재생의 결정", "맹독 혼란의 결정"] },
+      { label: "3성 (영약)", list: ["불멸 재생의 영약", "파동 장벽의 영약", "타락 침식의 영약", "생명 광란의 영약", "맹독 파동의 영약"] }
+    ]
+  }
+];
+
 export function SeafoodCraftingClient() {
   const {
     inventory, updateInventory,
@@ -19,14 +38,17 @@ export function SeafoodCraftingClient() {
     extractMode, setExtractMode,
     result, runCalculation,
     isCalculating,
-    applyPreset, resetInventory, applyLeftovers,
+    applyPreset, resetInventory,
   } = useSeafoodCalculator();
 
   const [isInventoryExpanded, setIsInventoryExpanded] = useState(true);
+  const [isIntermediateExpanded, setIsIntermediateExpanded] = useState(false);
   const [isPricesExpanded, setIsPricesExpanded] = useState(false);
   const [isSliderExpanded, setIsSliderExpanded] = useState(true);
   const [useStack, setUseStack] = useState(true);
   const [selectedSubs, setSelectedSubs] = useState<Set<SubMaterial>>(new Set());
+  const [intermediateInventory, setIntermediateInventory] = useState<Record<string, number>>({});
+
   const subsInitialized = useRef(false);
 
   useEffect(() => {
@@ -48,7 +70,10 @@ export function SeafoodCraftingClient() {
       return next;
     });
   };
-
+  
+  const updateIntermediate = (name: string, val: number) => {
+    setIntermediateInventory(prev => ({ ...prev, [name]: Math.max(0, val) }));
+  };
   return (
     <div className="min-h-screen text-foreground p-4 md:p-8 font-sans bg-background">
       <div className="max-w-7xl mx-auto space-y-6">
@@ -175,6 +200,65 @@ export function SeafoodCraftingClient() {
                   ))}
                 </Accordion>
 
+                {/* 중간 재료 입력란 추가 */}
+                <Accordion
+                  title="보유 중간 재료 입력 (준비중-작동X)"
+                  isExpanded={isIntermediateExpanded}
+                  onToggle={() => setIsIntermediateExpanded(v => !v)}
+                  headerClassName="bg-muted/50"
+                  contentClassName="py-4 px-6 border-t border-border space-y-6"
+                >
+                  <div className="flex items-center justify-between">
+                    <p className="text-[11px] text-muted-foreground">이미지 클릭 <span className="font-semibold">+1개</span> · 우클릭 <span className="font-semibold">-1개</span></p>
+                    <button onClick={() => setIntermediateInventory({})} className="text-[11px] text-muted-foreground flex items-center gap-1 hover:text-foreground transition-colors">
+                      <RotateCcw className="w-3 h-3" /> 초기화
+                    </button>
+                  </div>
+
+                  {INTERMEDIATE_GROUPS.map((group) => (
+                    <div key={group.title} className="space-y-4">
+                      <h4 className="text-sm font-bold border-b border-border pb-1 text-foreground/80">{group.title}</h4>
+                      {group.items.map(({ label, list }) => (
+                        <div key={label} className="space-y-2">
+                          <div className="text-xs font-bold text-muted-foreground">{label}</div>
+                          <div className="grid grid-cols-5 gap-2">
+                            {list.map(name => {
+                              const meta = ITEM_METADATA[name as keyof typeof ITEM_METADATA];
+                              return (
+                                <div key={name} className="flex flex-col gap-1 items-center">
+                                  <button
+                                    type="button"
+                                    tabIndex={-1}
+                                    onClick={() => updateIntermediate(name, (intermediateInventory[name] || 0) + 1)}
+                                    onContextMenu={(e) => { e.preventDefault(); updateIntermediate(name, Math.max(0, (intermediateInventory[name] || 0) - 1)); }}
+                                    title="좌클릭: +1개 추가 / 우클릭: -1개 감소"
+                                    className="hover:scale-110 active:scale-95 transition-transform cursor-pointer p-1.5 rounded-lg border border-transparent hover:border-border"
+                                  >
+                                    {meta?.id && (
+                                      <img
+                                        src={`/img/fisher/intermeditate/${meta.id}.png`}
+                                        alt={name}
+                                        className="[image-rendering:pixelated] w-8 h-8 object-contain"
+                                      />
+                                    )}
+                                  </button>
+                                  <span className="text-[10px] text-muted-foreground font-medium text-center leading-tight h-6 flex items-center break-keep">
+                                    {name.replace(" ", "\n")}
+                                  </span>
+                                  <StackInput
+                                    value={intermediateInventory[name] || 0}
+                                    onChange={(val) => updateIntermediate(name, val)}
+                                  />
+                                </div>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ))}
+                </Accordion>
+                
                 <Accordion
                   title={<><span className="flex h-2 w-2 rounded-full bg-amber-500" />주요 부재료 시세 (개당)</>}
                   isExpanded={isPricesExpanded}
@@ -304,7 +388,7 @@ export function SeafoodCraftingClient() {
                     </div>
                   </div>
                 </section>
-                <Summary result={result} onApplyLeftovers={applyLeftovers} useStack={useStack} onToggleStack={() => setUseStack(v => !v)} />
+                <Summary result={result} useStack={useStack} onToggleStack={() => setUseStack(v => !v)} />
               </>
             ) : (
               <div className="bg-card border border-border rounded-2xl shadow-sm p-12 h-full min-h-[400px] flex flex-col items-center justify-center text-center space-y-4">
