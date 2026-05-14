@@ -1,154 +1,127 @@
 import type { Metadata } from 'next';
-import { Trophy, Calendar, Gift, MousePointer2, AlertCircle, Star, Pickaxe, Swords, Fish, Shovel } from 'lucide-react';
-import { Button } from "@/shared/ui/button";
-import Image from "next/image";
+import { Trophy, Gift, Star, Pickaxe, Swords, Fish, Shovel, PartyPopper, Crown } from 'lucide-react';
 import Link from "next/link";
+import { Button } from "@/shared/ui/button";
+import { MinecraftProfile } from "@/shared/components/minecraft-preview";
 
 export const metadata: Metadata = {
-  title: '이벤트',
-  description: '띵타운 공식 이벤트 — 명예의 전당 OPEN!',
+  title: '이벤트 결과 발표',
+  description: '띵타운 명예의 전당 이벤트 결과 발표',
 };
 
-const TOOLS = [
-  { name: '곡괭이', icon: Pickaxe },
-  { name: '낚싯대', icon: Fish },
-  { name: '대검', icon: Swords },
-  { name: '괭이', icon: Shovel },
+const OVERALL_WINNER: string | null = 'sung04'; 
+
+const TOOL_MVPS: { tool: string; icon: React.ComponentType<{ className?: string }>; winner: string | null }[] = [
+  { tool: '곡괭이', icon: Pickaxe, winner: 'NerBin1217' },
+  { tool: '낚싯대', icon: Fish, winner: 'Ha_Roo' },
+  { tool: '대검', icon: Swords, winner: 'remi_nyang' },
+  { tool: '괭이', icon: Shovel, winner: 'ibseel'  },
 ];
 
-const STEPS = [
-  { step: '01', title: '띵타운 접속', desc: '서비스에 로그인하세요.' },
-  { step: '02', title: 'ID 입력 필수', desc: '홈에서 마인크래프트 ID를 꼭 입력해 주세요!', highlight: true },
-  { step: '03', title: '명예의 전당', desc: '홈 메뉴에서 명예의 전당으로 이동하세요.' },
-  { step: '04', title: '스크린샷 업로드', desc: '도구 스크린샷을 올리면 참여 완료!' },
-];
+const PARTICIPATION_WINNERS: string[] = ['busi0727', 'tmdalsl23', 'Farmcat_', 'bbosiraegi', 'leedongjae'];
 
-const NOTICES = [
-  '모든 이벤트는 정기점검 전까지 제출된 데이터만을 기준으로 산정합니다.',
-  '부적절한 이미지(합성, 도용 등) 업로드 시 당첨이 취소될 수 있습니다.',
-  '마인크래프트 ID가 부정확할 경우 경품 지급이 제한될 수 있으니 꼭 확인해 주세요.',
-  '개인정보 수집 및 이용에 관한 내용은 서비스 하단 방침을 참고해 주세요.',
-];
-
-export default function EventPage() {
+export default function EventResultPage() {
   return (
     <div className="max-w-3xl mx-auto w-full space-y-10 pb-12">
 
       {/* 헤더 */}
-      <div className="space-y-5">
-        <div className="flex flex-col items-center gap-3 text-center">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-bold border border-primary/20 tracking-wide">
-            <Trophy className="size-3.5" />
-            띵타운 공식 이벤트
-          </span>
-          <h1 className="text-2xl font-black tracking-tight">명예의 전당 OPEN!</h1>
-          <span className="inline-flex items-center gap-2 px-4 py-1.5 bg-secondary rounded-lg border border-border text-sm text-muted-foreground">
-            <Calendar className="size-3.5 text-primary shrink-0" />
-            2026. 05. 04 — 05. 14 (정기점검 전까지)
-          </span>
-        </div>
-        <div className="overflow-hidden rounded-2xl border border-border shadow-sm">
-          <Image src="/banner.png" alt="이벤트 배너" width={1200} height={400} className="w-full object-cover" />
-        </div>
+      <div className="flex flex-col items-center gap-3 text-center">
+        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-bold border border-primary/20 tracking-wide">
+          <PartyPopper className="size-3.5" />
+          이벤트 결과 발표
+        </span>
+        <h1 className="text-2xl font-black tracking-tight">명예의 전당 OPEN 이벤트</h1>
+        <p className="text-sm text-muted-foreground">2026. 05. 04 — 05. 14 이벤트가 종료되었습니다.<br />참여해 주신 모든 분들께 감사드립니다!</p>
       </div>
 
-      {/* 이벤트 보상 */}
-      <section className="space-y-5">
-        <SectionTitle icon={<Gift className="size-5 text-primary" />} title="이벤트 보상" />
-
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          {/* 전체 1등 */}
-          <div className="relative rounded-2xl border border-amber-400/40 bg-gradient-to-b from-amber-50 to-white dark:from-amber-950/20 dark:to-transparent overflow-hidden shadow-sm">
-            <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400" />
-            <div className="p-5 pt-6 space-y-3">
-              <div className="flex items-center gap-2">
-                <Star className="size-4 fill-amber-400 text-amber-400" />
-                <span className="text-[11px] font-black text-amber-600 tracking-widest uppercase">전체 1등</span>
-              </div>
-              <p className="text-base font-bold leading-snug">스타벅스<br />1만원권</p>
-              <p className="text-xs text-muted-foreground leading-relaxed">+ 띵타운 메인 페이지 1주일 단독 박제!</p>
-              <div className="pt-2 border-t border-amber-200/60 dark:border-amber-800/30">
-                <p className="text-[11px] text-amber-600 font-medium">강화 수치 최우선 (동점 시 각인 합산)</p>
-              </div>
-            </div>
-          </div>
-
-          {/* 도구별 MVP */}
-          <div className="relative rounded-2xl border border-primary/20 bg-gradient-to-b from-primary/5 to-white dark:to-transparent overflow-hidden shadow-sm">
-            <div className="absolute top-0 left-0 right-0 h-1 bg-primary" />
-            <div className="p-5 pt-6 space-y-3">
-              <div className="flex items-center gap-2">
-                <Trophy className="size-4 text-primary" />
-                <span className="text-[11px] font-black text-primary tracking-widest uppercase">도구별 MVP</span>
-              </div>
-              <p className="text-base font-bold leading-snug">싸이버거 세트<br /><span className="text-muted-foreground font-normal text-sm">4명</span></p>
-              <p className="text-xs text-muted-foreground leading-relaxed">각 도구별 8강 이상 보유자 중 도구당 1명 개별 추첨</p>
-              <div className="pt-2 border-t border-border/50 flex gap-1.5 flex-wrap">
-                {TOOLS.map(({ name, icon: Icon }) => (
-                  <span key={name} className="inline-flex items-center gap-1 text-[10px] bg-secondary px-2 py-0.5 rounded-md border border-border font-medium">
-                    <Icon className="size-2.5" />{name}
-                  </span>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {/* 참가상 */}
-          <div className="relative rounded-2xl border border-border bg-card overflow-hidden shadow-sm">
-            <div className="absolute top-0 left-0 right-0 h-1 bg-muted-foreground/40" />
-            <div className="p-5 pt-6 space-y-3">
-              <div className="flex items-center gap-2">
-                <Gift className="size-4 text-muted-foreground" />
-                <span className="text-[11px] font-black text-muted-foreground tracking-widest uppercase">참가상</span>
-              </div>
-              <p className="text-base font-bold leading-snug">메가커피<br />아메리카노 <span className="text-muted-foreground font-normal text-sm">5명</span></p>
-              <p className="text-xs text-muted-foreground leading-relaxed">인증에 참여한 모든 유저 대상 전체 추첨</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 참여 방법 */}
-      <section className="space-y-5">
-        <SectionTitle icon={<MousePointer2 className="size-5 text-primary" />} title="참여 방법" />
-
-        <div className="rounded-2xl border border-border bg-secondary/30 p-6 space-y-8">
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
-            {STEPS.map((item, i) => (
-              <div key={item.step} className="relative pl-1">
-                {/* connector line */}
-                {i < STEPS.length - 1 && (
-                  <div className="hidden md:block absolute top-3 left-full w-full h-px bg-border -translate-y-1/2 z-0" style={{ width: 'calc(100% - 1rem)' }} />
-                )}
-                <div className="relative z-10 space-y-2">
-                  <div className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-black ${item.highlight ? 'bg-primary text-white' : 'bg-background border-2 border-border text-muted-foreground'}`}>
-                    {i + 1}
-                  </div>
-                  <h4 className={`text-sm font-bold ${item.highlight ? 'text-primary' : 'text-foreground'}`}>{item.title}</h4>
-                  <p className="text-xs text-muted-foreground leading-relaxed">{item.desc}</p>
+      {/* 전체 1등 */}
+      <section className="space-y-4">
+        <SectionTitle icon={<Star className="size-5 fill-amber-400 text-amber-400" />} title="강화 수치 최고 달성자" sub="스타벅스 1만원권" />
+        <div className="relative rounded-2xl border border-amber-400/40 bg-gradient-to-b from-amber-50 to-white dark:from-amber-950/20 dark:to-transparent overflow-hidden shadow-sm">
+          <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400" />
+          <div className="p-8 flex flex-col items-center gap-3">
+            {OVERALL_WINNER ? (
+              <>
+                <div className="relative">
+                  <Crown className="absolute -top-4 left-1/2 -translate-x-1/2 size-6 fill-amber-400 text-amber-400 drop-shadow" />
+                  <MinecraftProfile avatarId={OVERALL_WINNER} />
                 </div>
-              </div>
-            ))}
-          </div>
-
-          <div className="flex justify-center">
-            <Link href="/home/hof">
-              <Button size="lg" className="px-10 font-bold shadow-md shadow-primary/20 hover:scale-105 transition-transform duration-150">
-                지금 바로 인증하러 가기 →
-              </Button>
-            </Link>
+                <p className="text-lg font-black text-amber-600 tracking-tight">{OVERALL_WINNER}</p>
+              </>
+            ) : (
+              <>
+                <Trophy className="size-10 text-amber-400" />
+                <p className="text-2xl font-black text-amber-600 tracking-tight">추후 발표 예정</p>
+                <p className="text-xs text-muted-foreground">강화 수치 최고 달성자 1명</p>
+              </>
+            )}
           </div>
         </div>
       </section>
 
-      {/* 주의사항 */}
+      {/* 도구별 MVP */}
+      <section className="space-y-4">
+        <SectionTitle icon={<Trophy className="size-5 text-primary" />} title="도구별 MVP" sub="싸이버거 세트 × 4명" />
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          {TOOL_MVPS.map(({ tool, icon: Icon, winner }) => (
+            <div key={tool} className="rounded-xl border border-primary/20 bg-primary/5 p-4 flex flex-col items-center gap-2 text-center">
+              <div className="flex items-center gap-1 text-xs font-bold text-primary">
+                <Icon className="size-3.5" />
+                {tool}
+              </div>
+              {winner ? (
+                <>
+                  <MinecraftProfile avatarId={winner} />
+                  <p className="text-sm font-black text-foreground truncate max-w-full">{winner}</p>
+                </>
+              ) : (
+                <>
+                  <div className="size-10 rounded-full bg-primary/10 flex items-center justify-center">
+                    <Icon className="size-5 text-primary opacity-30" />
+                  </div>
+                  <p className="text-xs text-muted-foreground/50">추후 발표</p>
+                </>
+              )}
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* 참가상 */}
+      <section className="space-y-4">
+        <SectionTitle icon={<Gift className="size-5 text-muted-foreground" />} title="참가상" sub="메가커피 아메리카노 × 5명" />
+        <div className="rounded-2xl border border-border bg-card p-6">
+          {PARTICIPATION_WINNERS.length > 0 ? (
+            <ul className="flex flex-wrap justify-center gap-4">
+              {PARTICIPATION_WINNERS.map((name, i) => (
+                <li key={i} className="flex flex-col items-center gap-1">
+                  <MinecraftProfile avatarId={name} />
+                  <span className="text-xs font-semibold text-foreground truncate max-w-[68px] text-center">{name}</span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div className="flex flex-col items-center gap-2 py-4 text-center text-muted-foreground">
+              <Gift className="size-8 opacity-40" />
+              <p className="text-sm font-medium">추후 발표 예정</p>
+              <p className="text-xs">인증 참여자 전체 대상 추첨</p>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* 경품 수령 안내 */}
       <section className="rounded-xl border border-border/70 bg-muted/40 p-5 space-y-3">
         <h5 className="text-sm font-bold flex items-center gap-2 text-muted-foreground">
-          <AlertCircle className="size-4 shrink-0" />
-          꼭 확인해주세요
+          <Trophy className="size-4 shrink-0" />
+          경품 수령 안내
         </h5>
         <ul className="space-y-2">
-          {NOTICES.map((notice, i) => (
+          {[
+            '당첨자에게는 디스코드로 개별 연락 드릴 예정입니다.',
+            '당첨 후 7일 이내 응답이 없을 경우 당첨이 취소될 수 있습니다.',
+            '정확한 ID를 입력하지 않으셨을 경우 경품 지급이 제한될 수 있습니다.',
+          ].map((notice, i) => (
             <li key={i} className="flex items-start gap-2 text-xs text-muted-foreground leading-relaxed">
               <span className="mt-1 size-1 rounded-full bg-muted-foreground/40 shrink-0" />
               {notice}
@@ -156,16 +129,18 @@ export default function EventPage() {
           ))}
         </ul>
       </section>
-
     </div>
   );
 }
 
-function SectionTitle({ icon, title }: { icon: React.ReactNode; title: string }) {
+function SectionTitle({ icon, title, sub }: { icon: React.ReactNode; title: string; sub?: string }) {
   return (
-    <h2 className="text-lg font-bold flex items-center gap-2">
-      {icon}
-      {title}
-    </h2>
+    <div className="flex items-center justify-between">
+      <h2 className="text-lg font-bold flex items-center gap-2">
+        {icon}
+        {title}
+      </h2>
+      {sub && <span className="text-xs text-muted-foreground font-medium">{sub}</span>}
+    </div>
   );
 }
