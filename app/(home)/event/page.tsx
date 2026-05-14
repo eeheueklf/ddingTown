@@ -119,7 +119,6 @@ export default function EventResultPage() {
         <ul className="space-y-2">
           {[
             '당첨자에게는 디스코드로 개별 연락 드릴 예정입니다.',
-            '당첨 후 7일 이내 응답이 없을 경우 당첨이 취소될 수 있습니다.',
             '정확한 ID를 입력하지 않으셨을 경우 경품 지급이 제한될 수 있습니다.',
           ].map((notice, i) => (
             <li key={i} className="flex items-start gap-2 text-xs text-muted-foreground leading-relaxed">
