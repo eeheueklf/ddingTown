@@ -446,18 +446,18 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
                             <div key={id} className={`relative group flex items-center justify-between p-3 rounded-xl border ${border} ${bg} gap-3 cursor-help`}>
                               {recipeIngredients && recipeIngredients.length > 0 && (
                                 <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-3 py-2 bg-zinc-800 dark:bg-zinc-100 border border-zinc-700 dark:border-zinc-300 rounded-lg shadow-xl opacity-0 group-hover:opacity-100 transition-all duration-200 pointer-events-none z-50 flex flex-col gap-2 w-max scale-95 group-hover:scale-100 origin-bottom">
-                                  <div className="flex items-center gap-2 text-[11px] text-zinc-200 dark:text-zinc-700">
+                                  <div className="flex flex-col gap-1">
                                     {recipeIngredients.map((ing, i) => (
-                                      <div key={i} className="flex items-center gap-1">
+                                      <div key={i} className="flex items-center gap-1.5 text-[11px] text-zinc-200 dark:text-zinc-700">
                                         {ing.type === "item" ? (
                                           <img src={`/img/fisher/intermeditate/${ITEM_METADATA[ing.name]?.id}.png`} alt={ing.name} className="w-4 h-4 [image-rendering:pixelated]" />
                                         ) : ing.type === "sub" ? (
                                           <img src={`/img/fisher/sub/${SUB_MATERIAL_SLUG[ing.name as SubMaterial]}.png`} alt={ing.name} className="w-4 h-4 [image-rendering:pixelated]" />
                                         ) : null}
                                         <span>{ing.name.slice(0, 2)}</span>
+                                        <span className="font-bold ml-auto pl-2">{fmtQty(ing.amount * qty, useStack)}</span>
                                       </div>
                                     ))}
-                                    <span className="font-bold pl-1 border-l border-zinc-600 dark:border-zinc-400">{fmtQty(qty, useStack)}씩</span>
                                   </div>
                                   <div className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-zinc-800 dark:border-t-zinc-100" />
                                 </div>
