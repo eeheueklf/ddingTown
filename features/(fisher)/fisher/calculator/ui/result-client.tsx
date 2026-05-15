@@ -15,6 +15,7 @@ export function ResultClient() {
   const router = useRouter();
   const [saved, setSaved] = useState<SavedResult | null>(null);
   const [localUseStack, setLocalUseStack] = useState(true);
+  const [localUseSlot, setLocalUseSlot] = useState(false);
 
   useEffect(() => {
     try {
@@ -58,7 +59,8 @@ export function ResultClient() {
           result={saved.result}
           useStack={localUseStack}
           onToggleStack={() => setLocalUseStack(v => !v)}
-          fullscreen
+          useSlot={localUseSlot}
+          onToggleSlot={() => setLocalUseSlot(v => !v)}
         />
       </div>
     </div>

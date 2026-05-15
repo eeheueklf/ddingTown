@@ -1,6 +1,6 @@
 "use client"
 
-import { Shell, Calculator, Loader2, RotateCcw, Sparkles } from "lucide-react"
+import { Shell, Calculator, Loader2, RotateCcw, Sparkles, ChevronDown, ChevronUp } from "lucide-react"
 import { useState, useEffect, useRef } from "react"
 import { SEAFOOD_TYPES, SEAFOOD_SLUG, SUB_MATERIALS, SUB_MATERIAL_SLUG, ITEM_METADATA } from "@/lib/data/fisher"
 import type { SubMaterial } from "@/lib/data/fisher"
@@ -36,6 +36,7 @@ export function SeafoodCraftingClient() {
     inventory, updateInventory,
     prices, updatePrice,
     extractMode, setExtractMode,
+    intermediateInventory, updateIntermediateInventory, resetIntermediateInventory,
     result, runCalculation,
     isCalculating,
     applyPreset, resetInventory,
@@ -43,12 +44,12 @@ export function SeafoodCraftingClient() {
 
   const [isInventoryExpanded, setIsInventoryExpanded] = useState(true);
   const [isIntermediateExpanded, setIsIntermediateExpanded] = useState(false);
+  const [expandedIntermediateGroups, setExpandedIntermediateGroups] = useState<Set<string>>(new Set());
   const [isPricesExpanded, setIsPricesExpanded] = useState(false);
   const [isSliderExpanded, setIsSliderExpanded] = useState(true);
   const [useStack, setUseStack] = useState(true);
   const [useSlot, setUseSlot] = useState(false);
   const [selectedSubs, setSelectedSubs] = useState<Set<SubMaterial>>(new Set());
-  const [intermediateInventory, setIntermediateInventory] = useState<Record<string, number>>({});
 
   const subsInitialized = useRef(false);
 
@@ -81,9 +82,6 @@ export function SeafoodCraftingClient() {
     });
   };
   
-  const updateIntermediate = (name: string, val: number) => {
-    setIntermediateInventory(prev => ({ ...prev, [name]: Math.max(0, val) }));
-  };
   return (
     <div className="min-h-screen text-foreground p-4 md:p-8 font-sans bg-background">
       <div className="max-w-7xl mx-auto space-y-6">
@@ -212,23 +210,38 @@ export function SeafoodCraftingClient() {
 
                 {/* 중간 재료 입력란 추가 */}
                 <Accordion
-                  title="보유 중간 재료 입력 (준비중-작동X)"
+                  title="보유 중간 재료 입력 (소량)"
                   isExpanded={isIntermediateExpanded}
                   onToggle={() => setIsIntermediateExpanded(v => !v)}
                   headerClassName="bg-muted/50"
                   contentClassName="py-4 px-6 border-t border-border space-y-6"
                 >
                   <div className="flex items-center justify-between">
+                    <p className="text-[11px] text-muted-foreground">입력 후 계산하기를 눌러주세요</p>
                     <p className="text-[11px] text-muted-foreground">이미지 클릭 <span className="font-semibold">+1개</span> · 우클릭 <span className="font-semibold">-1개</span></p>
-                    <button onClick={() => setIntermediateInventory({})} className="text-[11px] text-muted-foreground flex items-center gap-1 hover:text-foreground transition-colors">
+                    <button onClick={resetIntermediateInventory} className="text-[11px] text-muted-foreground flex items-center gap-1 hover:text-foreground transition-colors">
                       <RotateCcw className="w-3 h-3" /> 초기화
                     </button>
                   </div>
 
-                  {INTERMEDIATE_GROUPS.map((group) => (
+                  {INTERMEDIATE_GROUPS.map((group) => {
+                    const isGroupExpanded = expandedIntermediateGroups.has(group.title);
+                    return (
                     <div key={group.title} className="space-y-4">
-                      <h4 className="text-sm font-bold border-b border-border pb-1 text-foreground/80">{group.title}</h4>
-                      {group.items.map(({ label, list }) => (
+                      <button
+                        type="button"
+                        onClick={() => setExpandedIntermediateGroups(prev => {
+                          const next = new Set(prev);
+                          if (next.has(group.title)) next.delete(group.title);
+                          else next.add(group.title);
+                          return next;
+                        })}
+                        className="w-full flex items-center justify-between border-b border-border pb-1 group"
+                      >
+                        <h4 className="text-sm font-bold text-foreground/80">{group.title}</h4>
+                        {isGroupExpanded ? <ChevronUp className="h-3.5 w-3.5 text-muted-foreground" /> : <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />}
+                      </button>
+                      {isGroupExpanded && group.items.map(({ label, list }) => (
                         <div key={label} className="space-y-2">
                           <div className="text-xs font-bold text-muted-foreground">{label}</div>
                           <div className="grid grid-cols-5 gap-2">
@@ -239,8 +252,8 @@ export function SeafoodCraftingClient() {
                                   <button
                                     type="button"
                                     tabIndex={-1}
-                                    onClick={() => updateIntermediate(name, (intermediateInventory[name] || 0) + 1)}
-                                    onContextMenu={(e) => { e.preventDefault(); updateIntermediate(name, Math.max(0, (intermediateInventory[name] || 0) - 1)); }}
+                                    onClick={() => updateIntermediateInventory(name, (intermediateInventory[name] || 0) + 1)}
+                                    onContextMenu={(e) => { e.preventDefault(); updateIntermediateInventory(name, Math.max(0, (intermediateInventory[name] || 0) - 1)); }}
                                     title="좌클릭: +1개 추가 / 우클릭: -1개 감소"
                                     className="hover:scale-110 active:scale-95 transition-transform cursor-pointer p-1.5 rounded-lg border border-transparent hover:border-border"
                                   >
@@ -257,7 +270,7 @@ export function SeafoodCraftingClient() {
                                   </span>
                                   <StackInput
                                     value={intermediateInventory[name] || 0}
-                                    onChange={(val) => updateIntermediate(name, val)}
+                                    onChange={(val) => updateIntermediateInventory(name, val)}
                                   />
                                 </div>
                               );
@@ -266,7 +279,7 @@ export function SeafoodCraftingClient() {
                         </div>
                       ))}
                     </div>
-                  ))}
+                  );})}
                 </Accordion>
                 
                 <Accordion
@@ -404,6 +417,7 @@ export function SeafoodCraftingClient() {
                   onToggleStack={() => setUseStack(v => { const next = !v; localStorage.setItem("fisher-use-stack", String(next)); return next; })}
                   useSlot={useSlot}
                   onToggleSlot={() => setUseSlot(v => { const next = !v; localStorage.setItem("fisher-use-slot", String(next)); return next; })}
+                  intermediateInventory={intermediateInventory}
                 />
               </>
             ) : (

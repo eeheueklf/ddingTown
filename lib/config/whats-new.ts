@@ -1,8 +1,15 @@
 
 export const NEWFEATURES = [
   {
+    version: "v0.5.6",
+    date: "2026.05.15",
+    title: "보유 중간 재료 입력 기능 추가",
+    description: `보유 중간 재료를 입력할 수 있습니다! 계산 결과에서 보유 중간재료가 차감되어 보입니다.`,
+    img: "/img/whats-new/v0.5.6.png",
+  },
+  {
     version: "v0.5.5",
-    date: "2026.05.13",
+    date: "2026.05.14",
     title: "정밀 연금 제작 시간 분리",
     description: `정밀 연금 제작시간과 나머지 제작 시간을 분리하였습니다. (제안: @팜캣님)`,
     img: "/img/whats-new/v0.5.5.png",

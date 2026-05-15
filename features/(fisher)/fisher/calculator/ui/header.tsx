@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Settings } from "lucide-react";
+import { Settings, Zap } from "lucide-react";
 
 export function Header() {
   return (
@@ -44,6 +44,13 @@ export function Header() {
         </div>
       </div>
       <div className="flex items-center gap-2">
+        {/* <Link
+          href="/fisher/calculator/lite"
+          className="flex items-center gap-1.5 text-[11px] font-bold text-muted-foreground border border-border px-2.5 py-1.5 rounded-full hover:border-blue-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+        >
+          <Zap className="w-3 h-3" />
+          LITE 버전
+        </Link> */}
         <Link
           href="/fisher/setting"
           className="flex items-center gap-1.5 text-[11px] font-bold text-muted-foreground border border-border px-2.5 py-1.5 rounded-full hover:border-blue-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"

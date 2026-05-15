@@ -17,6 +17,7 @@ type SummaryProps = {
   onToggleStack: () => void;
   useSlot: boolean;
   onToggleSlot: () => void;
+  intermediateInventory?: Record<string, number>;
 };
 
 const ITEM_ORDER: Record<string, number> = {
@@ -100,7 +101,7 @@ function fmtQty(qty: number, useStack: boolean, useSlot: boolean = false, slotSi
   return rem > 0 ? `${sets}셋 ${rem}개` : `${sets}셋`;
 }
 
-function ItemBadge({ item, qty, variant, useStack, useSlot = false, fullName, timeSec }: { item: string; qty: number; variant: "l1" | "l2"; useStack: boolean; useSlot?: boolean; fullName: boolean; timeSec: number }) {
+function ItemBadge({ item, qty, variant, useStack, useSlot = false, fullName, timeSec, fromInventory = 0 }: { item: string; qty: number; variant: "l1" | "l2"; useStack: boolean; useSlot?: boolean; fullName: boolean; timeSec: number; fromInventory?: number }) {
   const meta = ITEM_METADATA[item];
   const ingredients = ITEM_DIRECT_RECIPE[item] || [];
 
@@ -115,6 +116,9 @@ function ItemBadge({ item, qty, variant, useStack, useSlot = false, fullName, ti
       )}
       <span className="font-medium text-foreground">{fullName ? item : item.slice(0, 2)}</span>
       <span className="font-bold">{fmtQty(qty, useStack, useSlot, getSlotSize(item))}</span>
+      {fromInventory > 0 && (
+        <span className="text-[10px] font-medium opacity-60">(보유{fmtQty(fromInventory, useStack)})</span>
+      )}
 
       {ingredients.length > 0 && (
         <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-3 py-2 bg-zinc-800 dark:bg-zinc-100 border border-zinc-700 dark:border-zinc-300 rounded-lg shadow-xl opacity-0 group-hover:opacity-100 transition-all duration-200 pointer-events-none z-50 flex flex-col gap-2 w-max scale-95 group-hover:scale-100 origin-bottom">
@@ -146,7 +150,7 @@ function ItemBadge({ item, qty, variant, useStack, useSlot = false, fullName, ti
   );
 }
 
-export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot }: SummaryProps) {
+export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot, intermediateInventory = {} }: SummaryProps) {
   // 👈 leftoverIntermediates를 구조분해 할당에 추가 (기존 캐시 호환을 위해 기본값 {} 설정)
   const { craftResults, totalRevenue, totalCost, netProfit, leftovers, leftoverIntermediates = {} } = result;
   const hasResults = Object.keys(craftResults).length > 0;
@@ -194,6 +198,18 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
         if (!steps) continue;
         for (const [item, count] of Object.entries(steps.level1)) l1[item] = (l1[item] || 0) + count * qty;
         for (const [item, count] of Object.entries(steps.level2)) l2[item] = (l2[item] || 0) + count * qty;
+      }
+
+      for (const [item, have] of Object.entries(intermediateInventory)) {
+        if (have > 0 && l1[item] !== undefined) l1[item] = Math.max(0, l1[item] - have);
+        if (have > 0 && l2[item] !== undefined) {
+          const deducted = Math.min(have, l2[item]);
+          l2[item] = Math.max(0, l2[item] - have);
+          for (const ing of (ITEM_DIRECT_RECIPE[item] || []) as Component[]) {
+            if (ing.type === "item" && l1[ing.name] !== undefined)
+              l1[ing.name] = Math.max(0, l1[ing.name] - deducted * ing.amount);
+          }
+        }
       }
 
       for (const [item, qty] of Object.entries(l1)) intermediateTime += getItemTimeSec(item, qty, false, tier);
@@ -314,6 +330,25 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
                 if (!steps) continue;
                 for (const [item, count] of Object.entries(steps.level1)) l1[item] = (l1[item] || 0) + count * qty;
                 for (const [item, count] of Object.entries(steps.level2)) l2[item] = (l2[item] || 0) + count * qty;
+              }
+
+              const l1Inv: Record<string, number> = {};
+              const l2Inv: Record<string, number> = {};
+              for (const [item, have] of Object.entries(intermediateInventory)) {
+                if (have > 0 && l1[item] !== undefined) {
+                  const d = Math.min(have, l1[item]);
+                  l1[item] = Math.max(0, l1[item] - have);
+                  if (d > 0) l1Inv[item] = (l1Inv[item] || 0) + d;
+                }
+                if (have > 0 && l2[item] !== undefined) {
+                  const deducted = Math.min(have, l2[item]);
+                  l2[item] = Math.max(0, l2[item] - have);
+                  if (deducted > 0) l2Inv[item] = (l2Inv[item] || 0) + deducted;
+                  for (const ing of (ITEM_DIRECT_RECIPE[item] || []) as Component[]) {
+                    if (ing.type === "item" && l1[ing.name] !== undefined)
+                      l1[ing.name] = Math.max(0, l1[ing.name] - deducted * ing.amount);
+                  }
+                }
               }
 
               const requiredSeafood: Record<string, number> = {};
@@ -446,7 +481,7 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
                             <p className="text-[11px] text-muted-foreground pl-0.5">▸ 1단계</p>
                             <div className="flex flex-wrap gap-1.5">
                               {l1Entries.map(([item, qty]) => (
-                                <ItemBadge key={item} item={item} qty={qty} variant="l1" useStack={useStack} fullName={fullName} timeSec={Math.floor(getItemTimeSec(item, qty, false, tier) * (1 - timeReductionRate))} />
+                                <ItemBadge key={item} item={item} qty={qty} variant="l1" useStack={useStack} fullName={fullName} timeSec={Math.floor(getItemTimeSec(item, qty, false, tier) * (1 - timeReductionRate))} fromInventory={l1Inv[item] || 0} />
                               ))}
                             </div>
                           </div>
@@ -456,7 +491,7 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
                             <p className="text-[11px] text-muted-foreground pl-0.5">▸ 2단계</p>
                             <div className="flex flex-wrap gap-1.5">
                               {l2Entries.map(([item, qty]) => (
-                                <ItemBadge key={item} item={item} qty={qty} variant="l2" useStack={useStack} useSlot={useSlot} fullName={fullName} timeSec={Math.floor(getItemTimeSec(item, qty, false, tier) * (1 - timeReductionRate))} />
+                                <ItemBadge key={item} item={item} qty={qty} variant="l2" useStack={useStack} useSlot={useSlot} fullName={fullName} timeSec={Math.floor(getItemTimeSec(item, qty, false, tier) * (1 - timeReductionRate))} fromInventory={l2Inv[item] || 0} />
                               ))}
                             </div>
                           </div>
