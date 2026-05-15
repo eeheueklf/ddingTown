@@ -1,6 +1,6 @@
 "use client"
 
-import { Shell, Calculator, Loader2, RotateCcw, Sparkles } from "lucide-react"
+import { Shell, Calculator, Loader2, RotateCcw, Sparkles, ChevronDown, ChevronUp } from "lucide-react"
 import { useState, useEffect, useRef } from "react"
 import { SEAFOOD_TYPES, SEAFOOD_SLUG, SUB_MATERIALS, SUB_MATERIAL_SLUG, ITEM_METADATA } from "@/lib/data/fisher"
 import type { SubMaterial } from "@/lib/data/fisher"
@@ -44,6 +44,7 @@ export function SeafoodCraftingClient() {
 
   const [isInventoryExpanded, setIsInventoryExpanded] = useState(true);
   const [isIntermediateExpanded, setIsIntermediateExpanded] = useState(false);
+  const [expandedIntermediateGroups, setExpandedIntermediateGroups] = useState<Set<string>>(new Set());
   const [isPricesExpanded, setIsPricesExpanded] = useState(false);
   const [isSliderExpanded, setIsSliderExpanded] = useState(true);
   const [useStack, setUseStack] = useState(true);
@@ -223,10 +224,24 @@ export function SeafoodCraftingClient() {
                     </button>
                   </div>
 
-                  {INTERMEDIATE_GROUPS.map((group) => (
+                  {INTERMEDIATE_GROUPS.map((group) => {
+                    const isGroupExpanded = expandedIntermediateGroups.has(group.title);
+                    return (
                     <div key={group.title} className="space-y-4">
-                      <h4 className="text-sm font-bold border-b border-border pb-1 text-foreground/80">{group.title}</h4>
-                      {group.items.map(({ label, list }) => (
+                      <button
+                        type="button"
+                        onClick={() => setExpandedIntermediateGroups(prev => {
+                          const next = new Set(prev);
+                          if (next.has(group.title)) next.delete(group.title);
+                          else next.add(group.title);
+                          return next;
+                        })}
+                        className="w-full flex items-center justify-between border-b border-border pb-1 group"
+                      >
+                        <h4 className="text-sm font-bold text-foreground/80">{group.title}</h4>
+                        {isGroupExpanded ? <ChevronUp className="h-3.5 w-3.5 text-muted-foreground" /> : <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />}
+                      </button>
+                      {isGroupExpanded && group.items.map(({ label, list }) => (
                         <div key={label} className="space-y-2">
                           <div className="text-xs font-bold text-muted-foreground">{label}</div>
                           <div className="grid grid-cols-5 gap-2">
@@ -264,7 +279,7 @@ export function SeafoodCraftingClient() {
                         </div>
                       ))}
                     </div>
-                  ))}
+                  );})}
                 </Accordion>
                 
                 <Accordion
