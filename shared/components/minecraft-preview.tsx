@@ -6,6 +6,7 @@ interface MinecraftPreviewProps {
   avatarId?: string;
   nickname?: string;
   className?: string;
+  size?: "sm" | "md";
 }
 
 export function MinecraftPreview({ avatarId, nickname }: MinecraftPreviewProps) {
@@ -42,14 +43,14 @@ export function MinecraftProfile({ avatarId, className }: MinecraftPreviewProps)
       "w-13 h-13 rounded-lg overflow-hidden border-2 border-primary/20 bg-muted flex items-center justify-center group-hover:border-success group-hover:ring-2 group-hover:ring-success/20 transition-all active:scale-95",
       className
     )}>
-      <Image 
-          src={avatarUrl} 
-          alt={`${avatarId} minecraft avatar`}
-          width={64}
-          height={64}
-          unoptimized
-          className="object-cover"
-        />
+      <Image
+        src={avatarUrl}
+        alt={`${avatarId} minecraft avatar`}
+        width={64}
+        height={64}
+        unoptimized
+        className="object-cover"
+      />
     </div>
   )
 }

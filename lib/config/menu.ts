@@ -3,6 +3,7 @@ import {
   Store, Trophy, Compass, BookPlus, Shell, Sparkles,
   type LucideIcon,
   Settings,
+  FlowerIcon,
 } from "lucide-react"
 
 export type JobCategory = 'home' | 'miner' | 'farmer' | 'fisher' | 'hunter'
@@ -33,8 +34,8 @@ export const secondaryMenus: Record<JobCategory, { id: string; label: string; hr
   ],
   fisher: [
     { id: 'f-setting', label: '전문가 세팅', href: '/fisher/setting', icon: Settings },
-    { id: 'f-calc', label: '연금품 계산기', href: '/fisher/calculator', icon: Calculator },
-    { id: 'f-info', label: '연금 제작 정보', href: '/fisher/info', icon: Shell },
+    { id: 'f-calc', label: '연금품', href: '/fisher/calculator', icon: Calculator },
+    { id: 'f-craft', label: '공예품', href: '/fisher/craft/price', icon: FlowerIcon},
   ],
   hunter: [],
 }
