@@ -214,8 +214,14 @@ export function SeafoodCraftingClient() {
                   isExpanded={isIntermediateExpanded}
                   onToggle={() => setIsIntermediateExpanded(v => !v)}
                   headerClassName="bg-muted/50"
-                  contentClassName="py-4 px-6 border-t border-border space-y-6"
+                  contentClassName="py-4 px-6 border-t border-border space-y-5"
                 >
+                  <div className="flex items-start gap-2 rounded-md bg-muted/60 border border-border px-3 py-2">
+                    <span className="mt-px text-xs text-muted-foreground">💡</span>
+                    <p className="text-xs text-muted-foreground leading-relaxed">
+                      최종 목표 수량 계산 시 보유 중간 재료 만큼 제외됩니다.
+                    </p>
+                  </div>
                   <div className="flex items-center justify-between">
                     <p className="text-[11px] text-muted-foreground">입력 후 계산하기를 눌러주세요</p>
                     <p className="text-[11px] text-muted-foreground">이미지 클릭 <span className="font-semibold">+1개</span> · 우클릭 <span className="font-semibold">-1개</span></p>

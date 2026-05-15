@@ -73,6 +73,7 @@ const CONTRIBUTORS: ContributorProps[] = [
   { name: "Louui3E", role: "부이장", type: "vice", mcId: "Louui3E" },
   { name: "팜캣", role: "해양 베타테스터", type: "ocean", mcId: "Farmcat_" },
   { name: "세링", role: "해양 베타테스터", type: "ocean", mcId: "Ring_o_o" },
+  { name: "보노보노(쿠아)", role: "해양 베타테스터", type: "ocean", mcId: "devil_qua" },
 ];
 
 export function Contributors() {
@@ -93,14 +94,14 @@ export function Contributors() {
           const Icon = config.icon;
 
           return (
-            <div key={c.name} className="relative pt-2 group hover:z-50 cursor-pointer">
+            <div key={c.name} className="relative pt-2 group hover:z-50 cursor-pointer w-13">
               <Icon 
                 className={`absolute -top-3 left-1/2 -translate-x-1/2 size-6 ${config.color} drop-shadow transition-transform group-hover:scale-110`} 
               />
               
               <MinecraftProfile avatarId={c.mcId} />
               
-              <p className="mt-1 text-xs font-medium text-muted-foreground text-center">
+              <p className="mt-1 text-xs font-medium text-muted-foreground text-center line-clamp-2 break-all">
                 {c.name}
               </p>
               
