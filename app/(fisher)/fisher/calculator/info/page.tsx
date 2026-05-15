@@ -1,4 +1,4 @@
-import { SeafoodInfoClient } from "@/features/(fisher)/fisher/info/seafood-info-client";
+import { SeafoodInfoClient } from "@/features/(fisher)/fisher/calculator/info/seafood-info-client";
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
