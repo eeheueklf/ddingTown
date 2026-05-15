@@ -9,6 +9,16 @@ export interface Notice {
 
 export const NOTICES: Notice[] = [
   {
+id: 'u-2026-05-15-v2',
+type: 'update',
+title: 'v.0.6.0 공예품 기능 추가',
+date: '2026-05-15',
+content:`공예품 시세를 확인할 수 있습니다!
+- 시세를 입력하시면 서버에 업로드됩니다.
+공예품 계산기에 필요한 기능입니다. (공예품 계산기는 준비중입니다)
+`
+  },
+  {
 id: 'u-2026-05-15-v1',
 type: 'update',
 title: 'v.0.5.6 연금 편리성 패치',
