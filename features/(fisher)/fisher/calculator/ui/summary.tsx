@@ -17,6 +17,7 @@ type SummaryProps = {
   onToggleStack: () => void;
   useSlot: boolean;
   onToggleSlot: () => void;
+  intermediateInventory?: Record<string, number>;
 };
 
 const ITEM_ORDER: Record<string, number> = {
@@ -146,7 +147,7 @@ function ItemBadge({ item, qty, variant, useStack, useSlot = false, fullName, ti
   );
 }
 
-export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot }: SummaryProps) {
+export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot, intermediateInventory = {} }: SummaryProps) {
   // 👈 leftoverIntermediates를 구조분해 할당에 추가 (기존 캐시 호환을 위해 기본값 {} 설정)
   const { craftResults, totalRevenue, totalCost, netProfit, leftovers, leftoverIntermediates = {} } = result;
   const hasResults = Object.keys(craftResults).length > 0;
@@ -194,6 +195,18 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
         if (!steps) continue;
         for (const [item, count] of Object.entries(steps.level1)) l1[item] = (l1[item] || 0) + count * qty;
         for (const [item, count] of Object.entries(steps.level2)) l2[item] = (l2[item] || 0) + count * qty;
+      }
+
+      for (const [item, have] of Object.entries(intermediateInventory)) {
+        if (have > 0 && l1[item] !== undefined) l1[item] = Math.max(0, l1[item] - have);
+        if (have > 0 && l2[item] !== undefined) {
+          const deducted = Math.min(have, l2[item]);
+          l2[item] = Math.max(0, l2[item] - have);
+          for (const ing of (ITEM_DIRECT_RECIPE[item] || []) as Component[]) {
+            if (ing.type === "item" && l1[ing.name] !== undefined)
+              l1[ing.name] = Math.max(0, l1[ing.name] - deducted * ing.amount);
+          }
+        }
       }
 
       for (const [item, qty] of Object.entries(l1)) intermediateTime += getItemTimeSec(item, qty, false, tier);
@@ -314,6 +327,18 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
                 if (!steps) continue;
                 for (const [item, count] of Object.entries(steps.level1)) l1[item] = (l1[item] || 0) + count * qty;
                 for (const [item, count] of Object.entries(steps.level2)) l2[item] = (l2[item] || 0) + count * qty;
+              }
+
+              for (const [item, have] of Object.entries(intermediateInventory)) {
+                if (have > 0 && l1[item] !== undefined) l1[item] = Math.max(0, l1[item] - have);
+                if (have > 0 && l2[item] !== undefined) {
+                  const deducted = Math.min(have, l2[item]);
+                  l2[item] = Math.max(0, l2[item] - have);
+                  for (const ing of (ITEM_DIRECT_RECIPE[item] || []) as Component[]) {
+                    if (ing.type === "item" && l1[ing.name] !== undefined)
+                      l1[ing.name] = Math.max(0, l1[ing.name] - deducted * ing.amount);
+                  }
+                }
               }
 
               const requiredSeafood: Record<string, number> = {};

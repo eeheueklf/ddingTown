@@ -1,0 +1,377 @@
+"use client"
+
+import { Shell, Calculator, Loader2, RotateCcw } from "lucide-react"
+import { useState, useEffect, useRef } from "react"
+import { SUB_MATERIALS, SUB_MATERIAL_SLUG, ITEM_METADATA } from "@/lib/data/fisher"
+import type { SubMaterial } from "@/lib/data/fisher"
+import { useSeafoodCalculator } from "../hooks/use-seafood-calculator"
+import { Accordion } from "@/shared/components/accordion"
+import { Summary } from "./summary"
+import { CoinIcon } from "@/shared/components/coin-icon"
+import Image from "next/image"
+import { StackInput } from "../../ui/stack-input"
+import { Header } from "../../ui/header"
+
+const INTERMEDIATE_GROUPS = [
+  {
+    title: "1단계 중간 재료",
+    items: [
+      { label: "1성 (정수)", list: ["수호의 정수", "파동의 정수", "혼란의 정수", "생명의 정수", "부식의 정수"] },
+      { label: "2성 (에센스)", list: ["수호 에센스", "파동 에센스", "혼란 에센스", "생명 에센스", "부식 에센스"] },
+      { label: "3성 (엘릭서)", list: ["수호의 엘릭서", "파동의 엘릭서", "혼란의 엘릭서", "생명의 엘릭서", "부식의 엘릭서"] }
+    ]
+  },
+  {
+    title: "2단계 중간 재료",
+    items: [
+      { label: "1성 (핵)", list: ["물결 수호의 핵", "파동 오염의 핵", "질서 파괴의 핵", "활력 붕괴의 핵", "침식 방어의 핵"] },
+      { label: "2성 (결정)", list: ["활기 보존의 결정", "파도 침식의 결정", "방어 오염의 결정", "격류 재생의 결정", "맹독 혼란의 결정"] },
+      { label: "3성 (영약)", list: ["불멸 재생의 영약", "파동 장벽의 영약", "타락 침식의 영약", "생명 광란의 영약", "맹독 파동의 영약"] }
+    ]
+  }
+];
+
+export function SeafoodCraftingClient() {
+  const {
+    prices, updatePrice,
+    extractMode, setExtractMode,
+    intermediateInventory, updateIntermediateInventory, resetIntermediateInventory,
+    result, runCalculation,
+    isCalculating,
+  } = useSeafoodCalculator();
+
+  const [isIntermediateExpanded, setIsIntermediateExpanded] = useState(true);
+  const [isPricesExpanded, setIsPricesExpanded] = useState(false);
+  const [isSliderExpanded, setIsSliderExpanded] = useState(true);
+  const [useStack, setUseStack] = useState(true);
+  const [useSlot, setUseSlot] = useState(false);
+  const [selectedSubs, setSelectedSubs] = useState<Set<SubMaterial>>(new Set());
+
+  const subsInitialized = useRef(false);
+
+  useEffect(() => {
+    try {
+      const stack = localStorage.getItem("fisher-use-stack");
+      if (stack !== null) setUseStack(stack !== "false");
+      const slot = localStorage.getItem("fisher-use-slot");
+      if (slot !== null) setUseSlot(slot === "true");
+    } catch { /* ignore */ }
+  }, []);
+
+  useEffect(() => {
+    if (!subsInitialized.current && Object.keys(prices).length > 0) {
+      setSelectedSubs(new Set(SUB_MATERIALS.filter(s => (prices[s] ?? 0) > 0)));
+      subsInitialized.current = true;
+    }
+  }, [prices]);
+
+  const toggleSub = (sub: SubMaterial) => {
+    setSelectedSubs(prev => {
+      const next = new Set(prev);
+      if (next.has(sub)) {
+        next.delete(sub);
+        updatePrice(sub, 0);
+      } else {
+        next.add(sub);
+      }
+      return next;
+    });
+  };
+
+  return (
+    <div className="min-h-screen text-foreground p-4 md:p-8 font-sans bg-background">
+      <div className="max-w-7xl mx-auto space-y-6">
+        <Header />
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
+          {/* Left Column */}
+          <div className="lg:col-span-5 space-y-4">
+            <section className="bg-card p-6 rounded-2xl shadow-sm border border-border">
+              <h2 className="text-lg font-bold text-foreground mb-5">
+                기본 설정
+              </h2>
+              <div className="space-y-4">
+
+                <Accordion
+                  title={<>
+                    <span className="flex h-2 w-2 rounded-full bg-indigo-600" />
+                    탐색 조건
+                    {extractMode !== "all" && (
+                      <span className={`ml-1 text-[11px] font-bold px-1.5 py-0.5 rounded ${
+                        extractMode === "exclude"
+                          ? "text-red-600 dark:text-red-400 bg-red-600/10"
+                          : "text-violet-600 dark:text-violet-400 bg-violet-600/10"
+                      }`}>
+                        희석액 {extractMode === "exclude" ? "제외" : "만"}
+                      </span>
+                    )}
+                  </>}
+                  isExpanded={isSliderExpanded}
+                  onToggle={() => setIsSliderExpanded(v => !v)}
+                  contentClassName="py-4 px-6 border-t border-border bg-muted/10"
+                >
+                  <div className="grid grid-cols-3 gap-2">
+                    {([
+                      { label: "희석액 포함", value: "all",     badge: "✓", badgeColor: "bg-emerald-500" },
+                      { label: "희석액 제외",  value: "exclude", badge: "✕", badgeColor: "bg-red-500" },
+                      { label: "희석액만",    value: "only",    badge: null, badgeColor: "" },
+                    ] as const).map(({ label, value, badge, badgeColor }) => (
+                      <button
+                        key={value}
+                        type="button"
+                        onClick={() => setExtractMode(value)}
+                        className={`py-2 px-1 rounded-lg text-sm font-bold transition-all border flex flex-col items-center ${
+                          extractMode === value
+                            ? "bg-blue-800/75 text-white border-blue-400 shadow-md"
+                            : "bg-card text-muted-foreground border-border hover:border-indigo-500"
+                        }`}
+                      >
+                        <div className="relative mb-1">
+                          <Image
+                            src="/img/fisher/t/t3_0star_tonic.png"
+                            alt="희석액"
+                            width={24}
+                            height={24}
+                            unoptimized
+                            className="object-contain [image-rendering:pixelated]"
+                          />
+                          {badge && (
+                            <span className={`absolute -bottom-1 -right-1 text-[9px] font-black text-white leading-none w-3.5 h-3.5 flex items-center justify-center rounded-full ${badgeColor}`}>
+                              {badge}
+                            </span>
+                          )}
+                        </div>
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                </Accordion>
+
+                {/* 중간 재료 입력 (메인 입력) */}
+                <Accordion
+                  title="보유 중간 재료 입력"
+                  isExpanded={isIntermediateExpanded}
+                  onToggle={() => setIsIntermediateExpanded(v => !v)}
+                  headerClassName="bg-muted/50"
+                  contentClassName="py-4 px-6 border-t border-border space-y-6"
+                >
+                  <div className="flex items-center justify-between">
+                    <p className="text-[11px] text-muted-foreground">이미지 클릭 <span className="font-semibold">+1개</span> · 우클릭 <span className="font-semibold">-1개</span></p>
+                    <button onClick={resetIntermediateInventory} className="text-[11px] text-muted-foreground flex items-center gap-1 hover:text-foreground transition-colors">
+                      <RotateCcw className="w-3 h-3" /> 초기화
+                    </button>
+                  </div>
+
+                  {INTERMEDIATE_GROUPS.map((group) => (
+                    <div key={group.title} className="space-y-4">
+                      <h4 className="text-sm font-bold border-b border-border pb-1 text-foreground/80">{group.title}</h4>
+                      {group.items.map(({ label, list }) => (
+                        <div key={label} className="space-y-2">
+                          <div className="text-xs font-bold text-muted-foreground">{label}</div>
+                          <div className="grid grid-cols-5 gap-2">
+                            {list.map(name => {
+                              const meta = ITEM_METADATA[name as keyof typeof ITEM_METADATA];
+                              return (
+                                <div key={name} className="flex flex-col gap-1 items-center">
+                                  <button
+                                    type="button"
+                                    tabIndex={-1}
+                                    onClick={() => updateIntermediateInventory(name, (intermediateInventory[name] || 0) + 1)}
+                                    onContextMenu={(e) => { e.preventDefault(); updateIntermediateInventory(name, Math.max(0, (intermediateInventory[name] || 0) - 1)); }}
+                                    title="좌클릭: +1개 추가 / 우클릭: -1개 감소"
+                                    className="hover:scale-110 active:scale-95 transition-transform cursor-pointer p-1.5 rounded-lg border border-transparent hover:border-border"
+                                  >
+                                    {meta?.id && (
+                                      <img
+                                        src={`/img/fisher/intermeditate/${meta.id}.png`}
+                                        alt={name}
+                                        className="[image-rendering:pixelated] w-8 h-8 object-contain"
+                                      />
+                                    )}
+                                  </button>
+                                  <span className="text-[10px] text-muted-foreground font-medium text-center leading-tight h-6 flex items-center break-keep">
+                                    {name.replace(" ", "\n")}
+                                  </span>
+                                  <StackInput
+                                    value={intermediateInventory[name] || 0}
+                                    onChange={(val) => updateIntermediateInventory(name, val)}
+                                  />
+                                </div>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ))}
+                </Accordion>
+
+                <Accordion
+                  title={<><span className="flex h-2 w-2 rounded-full bg-amber-500" />주요 부재료 시세 (개당)</>}
+                  isExpanded={isPricesExpanded}
+                  onToggle={() => setIsPricesExpanded(v => !v)}
+                  headerClassName="bg-muted/50"
+                  contentClassName="py-4 px-6 border-t border-border space-y-3"
+                >
+                  <div className="grid grid-cols-5 gap-1.5">
+                    {SUB_MATERIALS.map(sub => (
+                      <button
+                        key={sub}
+                        type="button"
+                        onClick={() => toggleSub(sub as SubMaterial)}
+                        className={`flex flex-col items-center gap-1 p-1.5 rounded-lg border transition-all ${
+                          selectedSubs.has(sub as SubMaterial)
+                            ? "border-amber-400 bg-amber-50 dark:bg-amber-950/30"
+                            : "border-border bg-muted/30 hover:border-slate-400"
+                        }`}
+                      >
+                        <img src={`/img/fisher/sub/${SUB_MATERIAL_SLUG[sub]}.png`} alt={sub} className="w-6 h-6 [image-rendering:pixelated]" />
+                        <span className="text-[9px] text-center leading-tight text-muted-foreground">{sub}</span>
+                      </button>
+                    ))}
+                  </div>
+                  {selectedSubs.size > 0 && (
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-3 border-t border-border">
+                      {SUB_MATERIALS.filter(sub => selectedSubs.has(sub as SubMaterial)).map(sub => (
+                        <div key={sub} className="flex flex-col gap-1">
+                          <div className="flex items-center gap-1">
+                            <img src={`/img/fisher/sub/${SUB_MATERIAL_SLUG[sub]}.png`} alt={sub} className="w-4 h-4 [image-rendering:pixelated]" />
+                            <span className="text-xs text-foreground font-medium">{sub}</span>
+                          </div>
+                          <div className="relative">
+                            <input
+                              type="number"
+                              min="0"
+                              placeholder="0"
+                              autoFocus={prices[sub] === undefined}
+                              className="w-full text-right text-sm p-1.5 pr-6 bg-muted/50 border border-border rounded-md focus:ring-2 focus:ring-amber-500 outline-none"
+                              value={prices[sub] || ""}
+                              onChange={e => updatePrice(sub as SubMaterial, parseInt(e.target.value) || 0)}
+                            />
+                            <span className="absolute right-2 top-1.5 text-xs text-muted-foreground">G</span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </Accordion>
+              </div>
+
+              <div className="mt-4">
+                <button
+                  onClick={runCalculation}
+                  disabled={isCalculating}
+                  className="w-full py-3 px-4 bg-blue-800/75 hover:bg-indigo-900 disabled:opacity-60 disabled:cursor-not-allowed text-white font-bold rounded-xl flex items-center justify-center gap-2 transition-all shadow-md shadow-blue-800/20"
+                >
+                  {isCalculating ? (
+                    <>
+                      <Loader2 className="w-5 h-5 animate-spin" />
+                      계산 중...
+                    </>
+                  ) : (
+                    <>
+                      <Calculator className="w-5 h-5" />
+                      최적 조합 계산하기
+                    </>
+                  )}
+                </button>
+              </div>
+            </section>
+          </div>
+
+          {/* Right Column */}
+          <div className="lg:col-span-7 space-y-6">
+            {result ? (
+              <>
+                <section className="relative overflow-hidden p-6 rounded-3xl shadow-sm border border-indigo-500/30 bg-gradient-to-br from-indigo-300 to-blue-700 text-white">
+                  <div className="absolute inset-0 bg-black/40" />
+                  <div className="relative space-y-4">
+                    <div>
+                      <p className="text-[11px] text-white/50 uppercase tracking-widest font-semibold mb-2">예상 순수익</p>
+                      <div className="flex items-baseline gap-2 mb-3">
+                        <span className="font-black font-mono text-4xl md:text-5xl tracking-tight">
+                          {Math.floor(result.netProfit).toLocaleString('ko-KR')}
+                        </span>
+                        <CoinIcon size={15}/>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2 text-xs">
+                        <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/10 backdrop-blur-sm">
+                          <span className="text-white/60">총 매출</span>
+                          <span className="font-mono font-bold">{(result.totalRevenue - result.alchemyBonusRevenue).toLocaleString()}</span>
+                          <span className="text-white/50">G</span>
+                        </span>
+                        {result.alchemyBonusRevenue > 0 && (
+                          <>
+                            <span className="text-white/30 text-base">+</span>
+                            <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/20 backdrop-blur-sm">
+                              <span className="text-white/60">연금 스킬</span>
+                              <span className="font-mono font-bold text-emerald-300">+{result.alchemyBonusRevenue.toLocaleString()}</span>
+                              <span className="text-white/50">G</span>
+                            </span>
+                          </>
+                        )}
+                        {result.totalCost > 0 && (
+                          <>
+                            <span className="text-white/30 text-base">−</span>
+                            <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-red-500/20 backdrop-blur-sm">
+                              <span className="text-white/60">부재료</span>
+                              <span className="font-mono font-bold text-red-300">{result.totalCost.toLocaleString()}</span>
+                              <span className="text-white/50">G</span>
+                            </span>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                    <div className="pt-4 border-t border-white/20 grid grid-cols-4 gap-2 text-center">
+                      {([1, 2, 3, 0] as const).map((tier) => {
+                        const TIER_COLORS: Record<number, string> = { 1: 'text-slate-300', 2: 'text-blue-200', 3: 'text-amber-300', 0: 'text-purple-300' };
+                        const tierRevenue = result.tierRevenues[tier] ?? 0;
+                        return (
+                          <div key={tier} className="space-y-1">
+                            <div className="text-[10px] text-white/50">{tier}성</div>
+                            <div className={`font-mono text-sm font-bold ${TIER_COLORS[tier]}`}>
+                              {tierRevenue > 0 ? tierRevenue.toLocaleString() : <span className="text-white/25">—</span>}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </section>
+                <Summary
+                  result={result}
+                  useStack={useStack}
+                  onToggleStack={() => setUseStack(v => { const next = !v; localStorage.setItem("fisher-use-stack", String(next)); return next; })}
+                  useSlot={useSlot}
+                  onToggleSlot={() => setUseSlot(v => { const next = !v; localStorage.setItem("fisher-use-slot", String(next)); return next; })}
+                  intermediateInventory={intermediateInventory}
+                />
+              </>
+            ) : (
+              <div className="bg-card border border-border rounded-2xl shadow-sm p-12 h-full min-h-[400px] flex flex-col items-center justify-center text-center space-y-4">
+                <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center">
+                  <Shell className="w-8 h-8 text-muted-foreground" />
+                </div>
+                <div>
+                  <p className="text-lg font-bold text-foreground">결과 대기 중</p>
+                  <p className="text-sm text-muted-foreground mt-1">
+                    보유한 중간 재료를 입력하고 <strong className="text-indigo-600 dark:text-indigo-400">계산하기</strong> 버튼을 눌러주세요.
+                  </p>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
+      <p className="text-center text-[11px] text-muted-foreground/50 mt-8 leading-relaxed">
+        이 계산기는 해양 전문가{" "}
+        <span className="font-semibold text-muted-foreground/70">@Louui3E</span>
+        의 피눈물로 검증되었습니다.{" "}
+        오류 발생 시 모든 책임은{" "}
+        <span className="font-semibold text-muted-foreground/70">@Louui3E</span>
+        에게 있습니다.
+      </p>
+    </div>
+  );
+}

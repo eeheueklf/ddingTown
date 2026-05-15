@@ -34,16 +34,19 @@ export function useSeafoodCalculator() {
   const [inventory, setInventory] = useState<Record<string, number>>({});
   const [prices, setPrices] = useState<Record<string, number>>({});
   const [extractMode, setExtractMode] = useState<"all" | "exclude" | "only">("exclude");
+  const [intermediateInventory, setIntermediateInventory] = useState<Record<string, number>>({});
   const [result, setResult] = useState<CalculationResult | null>(null);
   const [isCalculating, setIsCalculating] = useState(false);
 
   const inventoryMounted = useRef(false);
   const pricesMounted = useRef(false);
+  const intermediateMounted = useRef(false);
 
   useEffect(() => {
     setInventory(loadStorage("seafood_inventory", {}));
     setPrices(loadStorage("seafood_prices", {}));
     setExtractMode(loadStorage("seafood_extract_mode", "all"));
+    setIntermediateInventory(loadStorage("seafood_intermediate_inventory", {}));
   }, []);
 
   useEffect(() => {
@@ -68,6 +71,11 @@ export function useSeafoodCalculator() {
     setResult(null);
   }, [extractMode]);
 
+  useEffect(() => {
+    if (!intermediateMounted.current) { intermediateMounted.current = true; return; }
+    localStorage.setItem("seafood_intermediate_inventory", JSON.stringify(intermediateInventory));
+  }, [intermediateInventory]);
+
   const updateInventory = (type: SeafoodType, star: number, val: number) => {
     setInventory(prev => ({ ...prev, [`${type}${star}`]: Math.max(0, val) }));
   };
@@ -76,6 +84,7 @@ export function useSeafoodCalculator() {
     setPrices(prev => ({ ...prev, [sub]: Math.max(0, val) }));
   };
 
+  //평균치 채우기
   const applyPreset = () => {
     const newInv: Record<string, number> = {};
     SEAFOOD_TYPES.forEach(type => {
@@ -89,6 +98,15 @@ export function useSeafoodCalculator() {
 
   const resetInventory = () => {
     setInventory({});
+    setResult(null);
+  };
+
+  const updateIntermediateInventory = (name: string, val: number) => {
+    setIntermediateInventory(prev => ({ ...prev, [name]: Math.max(0, val) }));
+  };
+
+  const resetIntermediateInventory = () => {
+    setIntermediateInventory({});
     setResult(null);
   };
 
@@ -445,18 +463,54 @@ export function useSeafoodCalculator() {
         }
       });
 
-      // 3) 총 요구량과 실제 게임 내 생산량(배치 단위)을 비교하여 남는 개수 도출
+      // 3) 보유 중간재료로 인한 부재료 비용 절감 적용 (상위 단계 → 하위 단계 순으로 처리해 이중 차감 방지)
+      const applyIntermediateSavings = (itemName: string, savedAmount: number) => {
+        const def = INTERMEDIATE_ITEMS.find(i => i.name === itemName);
+        if (!def) return;
+        const batchesSaved = savedAmount / def.produces;
+        def.ingredients.forEach(ing => {
+          if (ing.type === "sub") {
+            const savedAmt = ing.amount * batchesSaved;
+            const savedCost = (prices[ing.name] || 0) * savedAmt;
+            usedSubs[ing.name] = Math.max(0, (usedSubs[ing.name] || 0) - savedAmt);
+            totalCost -= savedCost;
+            totalNet += savedCost;
+          } else if (ing.type === "item") {
+            const subItemSaved = ing.amount * batchesSaved;
+            intermediateNeeds[ing.name] = Math.max(0, (intermediateNeeds[ing.name] || 0) - subItemSaved);
+            applyIntermediateSavings(ing.name, subItemSaved);
+          }
+        });
+      };
+
+      Object.entries(intermediateInventory)
+        .filter(([, have]) => have > 0)
+        .sort(([aName], [bName]) => {
+          const aTier = INTERMEDIATE_ITEMS.find(i => i.name === aName)?.tier ?? 0;
+          const bTier = INTERMEDIATE_ITEMS.find(i => i.name === bName)?.tier ?? 0;
+          return bTier - aTier;
+        })
+        .forEach(([name, have]) => {
+          const needed = intermediateNeeds[name];
+          if (!needed || needed <= 0) return;
+          const usedFromStock = Math.min(have, needed);
+          applyIntermediateSavings(name, usedFromStock);
+        });
+
+      // 4) 총 요구량과 실제 게임 내 생산량(배치 단위)을 비교하여 남는 개수 도출
       Object.entries(intermediateNeeds).forEach(([name, needed]) => {
         const intermediateDef = INTERMEDIATE_ITEMS.find(i => i.name === name);
-        // 한 번에 2개 이상 만들어지는 재료(정수, 에센스 등)만 잉여분이 발생할 수 있음
-        if (intermediateDef && intermediateDef.produces > 1) {
-          const batches = Math.ceil(needed / intermediateDef.produces); // 실제 제작 횟수 (올림)
-          const produced = batches * intermediateDef.produces;          // 실제 획득량
-          const leftover = produced - needed;                           // 잉여분
-          
-          if (leftover > 0) {
-            leftoverIntermediates[name] = leftover;
-          }
+        if (!intermediateDef) return;
+
+        const alreadyHave = intermediateInventory[name] || 0;
+        const actualNeeded = Math.max(0, needed - alreadyHave);
+
+        if (intermediateDef.produces > 1) {
+          const batches = Math.ceil(actualNeeded / intermediateDef.produces);
+          const leftover = alreadyHave + batches * intermediateDef.produces - needed;
+          if (leftover > 0) leftoverIntermediates[name] = leftover;
+        } else if (alreadyHave > needed) {
+          leftoverIntermediates[name] = alreadyHave - needed;
         }
       });
       
@@ -480,6 +534,7 @@ export function useSeafoodCalculator() {
     inventory, updateInventory,
     prices, updatePrice,
     extractMode, setExtractMode,
+    intermediateInventory, updateIntermediateInventory, resetIntermediateInventory,
     result, runCalculation,
     isCalculating,
     applyPreset, resetInventory,

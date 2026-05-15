@@ -9,6 +9,15 @@ export interface Notice {
 
 export const NOTICES: Notice[] = [
   {
+id: 'u-2026-05-15-v1',
+type: 'update',
+title: 'v.0.5.6 연금 편리성 패치',
+date: '2026-05-15',
+content:`보유 중간 재료를 입력할 수 있습니다!
+- 입력한 보유 중간 재료 수량만큼 계산 결과에서 차감하여 보여줍니다.
+`
+  },
+  {
 id: 'u-2026-05-14-v2',
 type: 'update',
 title: 'v.0.5.5 연금 편리성 패치',
