@@ -1,6 +1,13 @@
 
 export const NEWFEATURES = [
   {
+    version: "v0.6.0",
+    date: "2026.05.15",
+    title: "공예품 시세 탭",
+    description: `공예품 시세를 확인할 수 있습니다! 시세를 입력하시면 서버에 업로드됩니다.`,
+    img: "/img/whats-new/v0.6.0.png",
+  },
+  {
     version: "v0.5.6",
     date: "2026.05.15",
     title: "보유 중간 재료 입력 기능 추가",
