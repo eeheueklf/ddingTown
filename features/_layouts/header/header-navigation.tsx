@@ -36,14 +36,16 @@ export function HeaderNavigation({ activeJob, onJobChange, className }: HeaderNa
           {/* 왼쪽: 로고 + 뱃지 */}
           <div className="flex items-center gap-3 shrink-0">
             {/* 💡 priority 속성 추가로 LCP 최적화 */}
-            <Image 
-              src='/img/icon.png' 
-              alt="logo" 
-              width={34} 
-              height={34} 
-              priority
-              className="transition-transform duration-300 hover:scale-110 shrink-0" 
-            />
+            <Link href="/" className="block">
+              <Image 
+                src='/img/icon.png' 
+                alt="logo" 
+                width={34} 
+                height={34} 
+                priority
+                className="transition-transform duration-300 hover:scale-110 shrink-0" 
+              />
+            </Link>
             <div className="flex flex-col justify-center">
               <div className="flex items-center gap-2">
                 <span className="font-a2z text-sm font-bold tracking-tight">띵타운</span>

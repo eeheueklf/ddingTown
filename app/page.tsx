@@ -20,10 +20,13 @@ export default function Home() {
 
       <div className="space-y-6 order-1 lg:order-1">
         <Link href="/home/hof" className="block">
-          <Image src="/img/banner/banner-hof-10.png" alt="명예의 전당 배너" width={900} height={300} className="w-full h-auto rounded-lg" />
+          <Image src="/img/banner/banner-hof-11.png" alt="명예의 전당 배너" width={900} height={300} className="w-full h-auto rounded-lg" />
         </Link>
         <FisherBanner/>
         <MiningGuideBanner/>
+        <Link href="/home/hof" className="block">
+          <Image src="/img/banner/banner-add.png" alt="명예의 전당 배너" width={200} height={100} className="h-auto" />
+        </Link>
         <Contributors/>
       </div>
 
