@@ -224,9 +224,9 @@ export function SeafoodCraftingClient() {
                       </p>
                       <Link
                         href="/fisher/calculator/lite"
-                        className="text-[11px] text-indigo-500 dark:text-indigo-400 hover:underline"
+                        className="text-[11px] text-red-700 dark:text-red-400 hover:underline"
                       >
-                        중간 재료가 많다면 → 라이트 계산기 사용하기
+                        중간 재료가  수라면 라이트 계산기 사용해주셔요!! - 라이트계산기 바로가기
                       </Link>
                     </div>
                   </div>

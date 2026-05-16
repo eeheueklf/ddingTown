@@ -98,7 +98,12 @@ function solveTierLP(items: CraftingItemName[], currentPool: number[], alchemyBo
           const bVec = [currentPool[r1], currentPool[r2]];
           const x1 = det2([[bVec[0], Asq[0][1]], [bVec[1], Asq[1][1]]]) / D;
           const x2 = det2([[Asq[0][0], bVec[0]], [Asq[1][0], bVec[1]]]) / D;
-          if (x1 >= 0 && x2 >= 0) evaluateAndKeep([Math.floor(x1), Math.floor(x2), 0].slice(0, N));
+          if (x1 >= 0 && x2 >= 0) {
+          const sol = new Array(N).fill(0);
+          sol[i1] = Math.floor(x1);
+          sol[i2] = Math.floor(x2);
+          evaluateAndKeep(sol);
+        }
         }
       }
     }
