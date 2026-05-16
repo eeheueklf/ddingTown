@@ -35,12 +35,7 @@ export function CraftsPrice() {
   const [open, setOpen] = useState(false);
 
   const openDialog = () => {
-    const initialDraft = CRAFTED_ITEMS.reduce((acc, item) => {
-      acc[item] = prices[item] || 0;
-      return acc;
-    }, {} as Record<string, number>);
-    
-    setDraft(initialDraft);
+    setDraft({});
     setOpen(true);
   };
 
@@ -98,7 +93,9 @@ export function CraftsPrice() {
               {analysis.map((item) => (
                 <div
                   key={item.name}
-                  className="group flex items-center justify-between px-4 py-3 rounded-2xl bg-background border border-border/40 hover:border-violet-400/50 hover:bg-violet-500/[0.03] hover:shadow-sm hover:shadow-violet-500/10 transition-all duration-200"
+                  className={`group flex items-center justify-between px-4 py-3 rounded-2xl bg-background border border-border/40 
+                    hover:border-violet-400/50 hover:bg-violet-500/[0.03] hover:shadow-sm hover:shadow-violet-500/10 transition-all duration-200
+                    ${item.percentage >= 90 && "border-violet-400/50 bg-violet-500/[0.03] shadow-violet-500/10"}`}
                 >
                   <div className="flex items-center gap-3.5">
                     <div className="w-11 h-11 bg-gradient-to-br from-violet-500/10 to-purple-500/5 rounded-xl flex items-center justify-center shrink-0 border border-violet-200/40 dark:border-violet-500/20 group-hover:scale-105 transition-transform duration-200">
@@ -115,7 +112,7 @@ export function CraftsPrice() {
                   <div className="flex items-center gap-3">
                     {item.currentPrice > 0 && (
                       <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                        item.percentage >= 100 ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
+                        item.percentage >= 90 ? "bg-violet-500/15 text-violet-600 dark:text-violet-400"
                         : item.percentage >= 70 ? "bg-amber-500/15 text-amber-600 dark:text-amber-400"
                         : item.percentage >= 40 ? "bg-orange-500/15 text-orange-600 dark:text-orange-400"
                         : "bg-red-500/15 text-red-600 dark:text-red-400"

@@ -181,6 +181,7 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
   const tierIntermediateTimes: Record<number, number> = {};
 
   if (hasResults) {
+    const remainingInvForTime = { ...intermediateInventory };
     for (const { tier } of TIER_CONFIG) {
       const tierCrafts = sortByOrder(Object.entries(craftResults).filter(([id]) => RECIPES.find(r => r.id === id)?.tier === tier) as [string, number][]);
       let finalTime = 0;
@@ -200,11 +201,19 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
         for (const [item, count] of Object.entries(steps.level2)) l2[item] = (l2[item] || 0) + count * qty;
       }
 
-      for (const [item, have] of Object.entries(intermediateInventory)) {
-        if (have > 0 && l1[item] !== undefined) l1[item] = Math.max(0, l1[item] - have);
-        if (have > 0 && l2[item] !== undefined) {
-          const deducted = Math.min(have, l2[item]);
-          l2[item] = Math.max(0, l2[item] - have);
+      for (const item of Object.keys(remainingInvForTime)) {
+        const have = remainingInvForTime[item];
+        if (have <= 0) continue;
+        if (l1[item] !== undefined) {
+          const d = Math.min(have, l1[item]);
+          l1[item] = Math.max(0, l1[item] - d);
+          remainingInvForTime[item] -= d;
+        }
+        const haveNow = remainingInvForTime[item];
+        if (haveNow > 0 && l2[item] !== undefined) {
+          const deducted = Math.min(haveNow, l2[item]);
+          l2[item] = Math.max(0, l2[item] - deducted);
+          remainingInvForTime[item] -= deducted;
           for (const ing of (ITEM_DIRECT_RECIPE[item] || []) as Component[]) {
             if (ing.type === "item" && l1[ing.name] !== undefined)
               l1[ing.name] = Math.max(0, l1[ing.name] - deducted * ing.amount);
@@ -241,6 +250,53 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
   const allLeftovers = Object.entries(leftovers).filter(([k, v]) => v > 0);
   const allLeftoverIntermediates = Object.entries(leftoverIntermediates).filter(([k, v]) => v > 0);
   const hasAnyLeftovers = allLeftovers.length > 0 || allLeftoverIntermediates.length > 0;
+
+  // 0성->1성->2성->3성 순으로 보유 중간재료를 순차 차감
+  const remainingInvForRender = { ...intermediateInventory };
+  const tierInventoryData: Record<number, {
+    l1: Record<string, number>;
+    l2: Record<string, number>;
+    l1Inv: Record<string, number>;
+    l2Inv: Record<string, number>;
+  }> = {};
+  for (const { tier } of TIER_CONFIG) {
+    const tierCraftsForInv = sortByOrder(
+      Object.entries(craftResults).filter(([id]) => RECIPES.find(r => r.id === id)?.tier === tier) as [string, number][]
+    );
+    const l1: Record<string, number> = {};
+    const l2: Record<string, number> = {};
+    for (const [id, qty] of tierCraftsForInv) {
+      const steps = RECIPE_STEPS[id];
+      if (!steps) continue;
+      for (const [item, count] of Object.entries(steps.level1)) l1[item] = (l1[item] || 0) + count * qty;
+      for (const [item, count] of Object.entries(steps.level2)) l2[item] = (l2[item] || 0) + count * qty;
+    }
+    const l1Inv: Record<string, number> = {};
+    const l2Inv: Record<string, number> = {};
+    for (const item of Object.keys(remainingInvForRender)) {
+      const have = remainingInvForRender[item];
+      if (have <= 0) continue;
+      if (l1[item] !== undefined) {
+        const d = Math.min(have, l1[item]);
+        l1[item] = Math.max(0, l1[item] - d);
+        if (d > 0) { l1Inv[item] = (l1Inv[item] || 0) + d; remainingInvForRender[item] -= d; }
+      }
+      const haveNow = remainingInvForRender[item];
+      if (haveNow > 0 && l2[item] !== undefined) {
+        const deducted = Math.min(haveNow, l2[item]);
+        l2[item] = Math.max(0, l2[item] - deducted);
+        if (deducted > 0) {
+          l2Inv[item] = (l2Inv[item] || 0) + deducted;
+          remainingInvForRender[item] -= deducted;
+          for (const ing of (ITEM_DIRECT_RECIPE[item] || []) as Component[]) {
+            if (ing.type === "item" && l1[ing.name] !== undefined)
+              l1[ing.name] = Math.max(0, l1[ing.name] - deducted * ing.amount);
+          }
+        }
+      }
+    }
+    tierInventoryData[tier] = { l1, l2, l1Inv, l2Inv };
+  }
 
   return (
     <div className="bg-card border border-border rounded-2xl shadow-sm overflow-hidden flex flex-col gap-0 animate-in fade-in zoom-in-95 duration-200">
@@ -323,33 +379,7 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
               const tierCrafts = sortByOrder(Object.entries(craftResults).filter(([id]) => RECIPES.find(r => r.id === id)?.tier === tier) as [string, number][]);
               if (tierCrafts.length === 0) return null;
 
-              const l1: Record<string, number> = {};
-              const l2: Record<string, number> = {};
-              for (const [id, qty] of tierCrafts) {
-                const steps = RECIPE_STEPS[id];
-                if (!steps) continue;
-                for (const [item, count] of Object.entries(steps.level1)) l1[item] = (l1[item] || 0) + count * qty;
-                for (const [item, count] of Object.entries(steps.level2)) l2[item] = (l2[item] || 0) + count * qty;
-              }
-
-              const l1Inv: Record<string, number> = {};
-              const l2Inv: Record<string, number> = {};
-              for (const [item, have] of Object.entries(intermediateInventory)) {
-                if (have > 0 && l1[item] !== undefined) {
-                  const d = Math.min(have, l1[item]);
-                  l1[item] = Math.max(0, l1[item] - have);
-                  if (d > 0) l1Inv[item] = (l1Inv[item] || 0) + d;
-                }
-                if (have > 0 && l2[item] !== undefined) {
-                  const deducted = Math.min(have, l2[item]);
-                  l2[item] = Math.max(0, l2[item] - have);
-                  if (deducted > 0) l2Inv[item] = (l2Inv[item] || 0) + deducted;
-                  for (const ing of (ITEM_DIRECT_RECIPE[item] || []) as Component[]) {
-                    if (ing.type === "item" && l1[ing.name] !== undefined)
-                      l1[ing.name] = Math.max(0, l1[ing.name] - deducted * ing.amount);
-                  }
-                }
-              }
+              const { l1, l2, l1Inv, l2Inv } = tierInventoryData[tier];
 
               const requiredSeafood: Record<string, number> = {};
               const l1Subs: Record<string, number> = {};

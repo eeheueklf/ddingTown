@@ -11,10 +11,11 @@ import { Accordion } from "@/shared/components/accordion"
 import { Summary } from "./summary"
 import { CoinIcon } from "@/shared/components/coin-icon"
 import Image from "next/image"
+import Link from "next/link"
 
 const INTERMEDIATE_GROUPS = [
   {
-    title: "1단계 중간 재료",
+    title: "1단계 중간 재료 (T1)",
     items: [
       { label: "1성 (정수)", list: ["수호의 정수", "파동의 정수", "혼란의 정수", "생명의 정수", "부식의 정수"] },
       { label: "2성 (에센스)", list: ["수호 에센스", "파동 에센스", "혼란 에센스", "생명 에센스", "부식 에센스"] },
@@ -22,7 +23,7 @@ const INTERMEDIATE_GROUPS = [
     ]
   },
   {
-    title: "2단계 중간 재료",
+    title: "2단계 중간 재료 (T2)",
     items: [
       { label: "1성 (핵)", list: ["물결 수호의 핵", "파동 오염의 핵", "질서 파괴의 핵", "활력 붕괴의 핵", "침식 방어의 핵"] },
       { label: "2성 (결정)", list: ["활기 보존의 결정", "파도 침식의 결정", "방어 오염의 결정", "격류 재생의 결정", "맹독 혼란의 결정"] },
@@ -161,10 +162,10 @@ export function SeafoodCraftingClient() {
                   <div className="flex items-center justify-between">
                     <p className="text-[11px] text-muted-foreground">이미지 클릭 <span className="font-semibold">+1셋</span> · 우클릭 <span className="font-semibold">-1셋</span></p>
                     <div className="flex items-center gap-2">
-                      <button onClick={resetInventory} className="text-[11px] text-muted-foreground flex items-center gap-1 hover:text-foreground transition-colors">
+                      <button onClick={resetInventory} className="cursor-pointer text-[11px] text-muted-foreground flex items-center gap-1 hover:text-foreground transition-colors">
                         <RotateCcw className="w-3 h-3" /> 초기화
                       </button>
-                      <button onClick={applyPreset} className="text-[11px] text-amber-600 dark:text-amber-400 flex items-center gap-1 hover:text-amber-500 transition-colors">
+                      <button onClick={applyPreset} className="cursor-pointer text-[11px] text-amber-600 dark:text-amber-400 flex items-center gap-1 hover:text-amber-500 transition-colors">
                         <Sparkles className="w-3 h-3" /> 평균치 채우기
                       </button>
                     </div>
@@ -208,9 +209,8 @@ export function SeafoodCraftingClient() {
                   ))}
                 </Accordion>
 
-                {/* 중간 재료 입력란 추가 */}
                 <Accordion
-                  title="보유 중간 재료 입력 (소량)"
+                  title="보유 중간 재료 입력"
                   isExpanded={isIntermediateExpanded}
                   onToggle={() => setIsIntermediateExpanded(v => !v)}
                   headerClassName="bg-muted/50"
@@ -218,48 +218,69 @@ export function SeafoodCraftingClient() {
                 >
                   <div className="flex items-start gap-2 rounded-md bg-muted/60 border border-border px-3 py-2">
                     <span className="mt-px text-xs text-muted-foreground">💡</span>
-                    <p className="text-xs text-muted-foreground leading-relaxed">
-                      최종 목표 수량 계산 시 보유 중간 재료 만큼 제외됩니다.
-                    </p>
+                    <div className="flex flex-col gap-1">
+                      <p className="text-xs text-muted-foreground leading-relaxed">
+                        최종 목표 수량 계산 시 보유 중간 재료 만큼 제외됩니다.
+                      </p>
+                      <Link
+                        href="/fisher/calculator/lite"
+                        className="text-[11px] text-indigo-500 dark:text-indigo-400 hover:underline"
+                      >
+                        중간 재료가 많다면 → 라이트 계산기 사용하기
+                      </Link>
+                    </div>
                   </div>
+
                   <div className="flex items-center justify-between">
                     <p className="text-[11px] text-muted-foreground">입력 후 계산하기를 눌러주세요</p>
-                    <p className="text-[11px] text-muted-foreground">이미지 클릭 <span className="font-semibold">+1개</span> · 우클릭 <span className="font-semibold">-1개</span></p>
-                    <button onClick={resetIntermediateInventory} className="text-[11px] text-muted-foreground flex items-center gap-1 hover:text-foreground transition-colors">
+                    <p className="text-[11px] text-muted-foreground">
+                      이미지 클릭 <span className="font-semibold">+1개</span> · 우클릭 <span className="font-semibold">-1개</span>
+                    </p>
+                    <button
+                      onClick={resetIntermediateInventory}
+                      className="cursor-pointer text-[11px] text-muted-foreground flex items-center gap-1 hover:text-foreground transition-colors"
+                    >
                       <RotateCcw className="w-3 h-3" /> 초기화
                     </button>
                   </div>
 
                   {INTERMEDIATE_GROUPS.map((group) => {
                     const isGroupExpanded = expandedIntermediateGroups.has(group.title);
+
+                    const toggleGroup = () =>
+                      setExpandedIntermediateGroups(prev => {
+                        const next = new Set(prev);
+                        if (next.has(group.title)) next.delete(group.title);
+                        else next.add(group.title);
+                        return next;
+                      });
+
                     return (
-                    <div key={group.title} className="space-y-4">
-                      <button
-                        type="button"
-                        onClick={() => setExpandedIntermediateGroups(prev => {
-                          const next = new Set(prev);
-                          if (next.has(group.title)) next.delete(group.title);
-                          else next.add(group.title);
-                          return next;
-                        })}
-                        className="w-full flex items-center justify-between border-b border-border pb-1 group"
-                      >
-                        <h4 className="text-sm font-bold text-foreground/80">{group.title}</h4>
-                        {isGroupExpanded ? <ChevronUp className="h-3.5 w-3.5 text-muted-foreground" /> : <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />}
-                      </button>
-                      {isGroupExpanded && group.items.map(({ label, list }) => (
-                        <div key={label} className="space-y-2">
-                          <div className="text-xs font-bold text-muted-foreground">{label}</div>
-                          <div className="grid grid-cols-5 gap-2">
+                      <div key={group.title} className="space-y-4">
+                        <button
+                          type="button"
+                          onClick={toggleGroup}
+                          className="cursor-pointer w-full flex items-center justify-between border-b border-border pb-1"
+                        >
+                          <h4 className="text-sm font-bold text-foreground/80">{group.title}</h4>
+                          {isGroupExpanded
+                            ? <ChevronUp className="h-3.5 w-3.5 text-muted-foreground" />
+                            : <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
+                          }
+                        </button>
+
+                        {isGroupExpanded && group.items.map(({ label, list }) => (
+                          <div key={label} className="grid grid-cols-5 gap-2">
                             {list.map(name => {
                               const meta = ITEM_METADATA[name as keyof typeof ITEM_METADATA];
+                              const count = intermediateInventory[name] || 0;
                               return (
                                 <div key={name} className="flex flex-col gap-1 items-center">
                                   <button
                                     type="button"
                                     tabIndex={-1}
-                                    onClick={() => updateIntermediateInventory(name, (intermediateInventory[name] || 0) + 1)}
-                                    onContextMenu={(e) => { e.preventDefault(); updateIntermediateInventory(name, Math.max(0, (intermediateInventory[name] || 0) - 1)); }}
+                                    onClick={() => updateIntermediateInventory(name, count + 1)}
+                                    onContextMenu={(e) => { e.preventDefault(); updateIntermediateInventory(name, Math.max(0, count - 1)); }}
                                     title="좌클릭: +1개 추가 / 우클릭: -1개 감소"
                                     className="hover:scale-110 active:scale-95 transition-transform cursor-pointer p-1.5 rounded-lg border border-transparent hover:border-border"
                                   >
@@ -275,17 +296,17 @@ export function SeafoodCraftingClient() {
                                     {name.replace(" ", "\n")}
                                   </span>
                                   <StackInput
-                                    value={intermediateInventory[name] || 0}
+                                    value={count}
                                     onChange={(val) => updateIntermediateInventory(name, val)}
                                   />
                                 </div>
                               );
                             })}
                           </div>
-                        </div>
-                      ))}
-                    </div>
-                  );})}
+                        ))}
+                      </div>
+                    );
+                  })}
                 </Accordion>
                 
                 <Accordion
