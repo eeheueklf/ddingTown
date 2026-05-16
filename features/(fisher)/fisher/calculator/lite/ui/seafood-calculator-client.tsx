@@ -23,14 +23,6 @@ const INTERMEDIATE_GROUPS = [
       { label: "2성 (에센스)", list: ["수호 에센스", "파동 에센스", "혼란 에센스", "생명 에센스", "부식 에센스"] },
       { label: "3성 (엘릭서)", list: ["수호의 엘릭서", "파동의 엘릭서", "혼란의 엘릭서", "생명의 엘릭서", "부식의 엘릭서"] }
     ]
-  },
-  {
-    title: "2단계 중간 재료",
-    items: [
-      { label: "1성 (핵)", list: ["물결 수호의 핵", "파동 오염의 핵", "질서 파괴의 핵", "활력 붕괴의 핵", "침식 방어의 핵"] },
-      { label: "2성 (결정)", list: ["활기 보존의 결정", "파도 침식의 결정", "방어 오염의 결정", "격류 재생의 결정", "맹독 혼란의 결정"] },
-      { label: "3성 (영약)", list: ["불멸 재생의 영약", "파동 장벽의 영약", "타락 침식의 영약", "생명 광란의 영약", "맹독 파동의 영약"] }
-    ]
   }
 ];
 
@@ -160,7 +152,7 @@ export function SeafoodCraftingLiteClient() {
                 </Accordion>
 
                 <Accordion
-                  title="중간 재료(T1, T2) 입력"
+                  title="1단계 중간 재료 입력"
                   isExpanded={isIntermediateExpanded}
                   onToggle={() => setIsIntermediateExpanded(v => !v)}
                   headerClassName="bg-muted/50"

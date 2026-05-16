@@ -33,7 +33,14 @@ const ITEM_ORDER: Record<string, number> = {
 };
 
 const sortByOrder = <T extends [string, unknown]>(entries: T[]) =>
-  [...entries].sort(([a], [b]) => (ITEM_ORDER[a] ?? 99) - (ITEM_ORDER[b] ?? 99));
+  [...entries].sort(([a], [b]) => {
+    const tierA = ITEM_METADATA[a]?.tier ?? 99;
+    const tierB = ITEM_METADATA[b]?.tier ?? 99;
+    if (tierA !== tierB) {
+      return tierA - tierB;
+    }
+    return (ITEM_ORDER[a] ?? 99) - (ITEM_ORDER[b] ?? 99);
+  });
 
 const SUB_MATERIAL_ORDER: Record<string, number> = {
   "해초": -2, "켈프": -2, "불우렁쉥이": -2, "유리병": -2, "발광열매": -2,
@@ -207,6 +214,7 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
         for (const [item, count] of Object.entries(steps.level2)) l2[item] = (l2[item] || 0) + count * qty;
       }
 
+      // T1 인벤토리만 차감
       for (const item of Object.keys(remainingInvForTime)) {
         const have = remainingInvForTime[item];
         if (have <= 0) continue;
@@ -214,16 +222,6 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
           const d = Math.min(have, l1[item]);
           l1[item] = Math.max(0, l1[item] - d);
           remainingInvForTime[item] -= d;
-        }
-        const haveNow = remainingInvForTime[item];
-        if (haveNow > 0 && l2[item] !== undefined) {
-          const deducted = Math.min(haveNow, l2[item]);
-          l2[item] = Math.max(0, l2[item] - deducted);
-          remainingInvForTime[item] -= deducted;
-          for (const ing of (ITEM_DIRECT_RECIPE[item] || []) as Component[]) {
-            if (ing.type === "item" && l1[ing.name] !== undefined)
-              l1[ing.name] = Math.max(0, l1[ing.name] - deducted * ing.amount);
-          }
         }
       }
 
@@ -239,13 +237,12 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
   const totalFinalTimeSec = Object.values(tierFinalTimes).reduce((a, b) => a + b, 0);
   const totalIntermediateTimeSec = Object.values(tierIntermediateTimes).reduce((a, b) => a + b, 0);
 
-  // 렌더링용 중간 재료 (0성→1성→2성→3성 순차 차감)
+  // 렌더링용 중간 재료 (T1 인벤토리 전용으로 처리)
   const remainingInvForRender = { ...intermediateInventory };
   const tierInventoryData: Record<number, {
     l1: Record<string, number>;
     l2: Record<string, number>;
     l1Inv: Record<string, number>;
-    l2Inv: Record<string, number>;
   }> = {};
 
   for (const { tier } of TIER_CONFIG) {
@@ -261,7 +258,8 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
       for (const [item, count] of Object.entries(steps.level2)) l2[item] = (l2[item] || 0) + count * qty;
     }
     const l1Inv: Record<string, number> = {};
-    const l2Inv: Record<string, number> = {};
+    
+    // T1 인벤토리만 차감 반영
     for (const item of Object.keys(remainingInvForRender)) {
       const have = remainingInvForRender[item];
       if (have <= 0) continue;
@@ -270,21 +268,8 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
         l1[item] = Math.max(0, l1[item] - d);
         if (d > 0) { l1Inv[item] = (l1Inv[item] || 0) + d; remainingInvForRender[item] -= d; }
       }
-      const haveNow = remainingInvForRender[item];
-      if (haveNow > 0 && l2[item] !== undefined) {
-        const deducted = Math.min(haveNow, l2[item]);
-        l2[item] = Math.max(0, l2[item] - deducted);
-        if (deducted > 0) {
-          l2Inv[item] = (l2Inv[item] || 0) + deducted;
-          remainingInvForRender[item] -= deducted;
-          for (const ing of (ITEM_DIRECT_RECIPE[item] || []) as Component[]) {
-            if (ing.type === "item" && l1[ing.name] !== undefined)
-              l1[ing.name] = Math.max(0, l1[ing.name] - deducted * ing.amount);
-          }
-        }
-      }
     }
-    tierInventoryData[tier] = { l1, l2, l1Inv, l2Inv };
+    tierInventoryData[tier] = { l1, l2, l1Inv };
   }
 
   return (
@@ -365,7 +350,7 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
               );
               if (tierCrafts.length === 0) return null;
 
-              const { l1, l2, l1Inv, l2Inv } = tierInventoryData[tier];
+              const { l1, l2, l1Inv } = tierInventoryData[tier];
 
               const requiredSeafood: Record<string, number> = {};
               const l2Subs: Record<string, number> = {};
@@ -521,7 +506,7 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
                               <p className="text-[11px] text-muted-foreground pl-0.5">▸ 2단계</p>
                               <div className="flex flex-wrap gap-1.5">
                                 {l2Entries.map(([item, qty]) => (
-                                  <ItemBadge key={item} item={item} qty={qty} variant="l2" useStack={useStack} useSlot={useSlot} fullName={fullName} timeSec={Math.floor(getItemTimeSec(item, qty, false, tier) * (1 - timeReductionRate))} fromInventory={l2Inv[item] || 0} />
+                                  <ItemBadge key={item} item={item} qty={qty} variant="l2" useStack={useStack} useSlot={useSlot} fullName={fullName} timeSec={Math.floor(getItemTimeSec(item, qty, false, tier) * (1 - timeReductionRate))} />
                                 ))}
                               </div>
                             </div>

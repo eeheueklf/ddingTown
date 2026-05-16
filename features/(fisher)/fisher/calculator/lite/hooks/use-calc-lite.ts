@@ -121,7 +121,7 @@ function solveTierLP(items: CraftingItemName[], currentPool: number[]) {
     }
   }
 
-  // 수학적 내림 처리 이후 남은 잉여 자원을 탐욕법으로 싹싹 긁어모음 (Greedy Fill)
+  // 수학적 내림 처리 이후 Greedy Fill
   let improved = true;
   while(improved) {
     improved = false;
@@ -147,8 +147,7 @@ function solveTierLP(items: CraftingItemName[], currentPool: number[]) {
   return { counts: bestSol, reqs: A };
 }
 
-function evaluateExactResult(combination: Record<string, number>, t1Inv: Record<string, number>, t2Inv: Record<string, number>) {
-  let tempT2 = { ...t2Inv };
+function evaluateExactResult(combination: Record<string, number>, t1Inv: Record<string, number>) {
   let tempT1 = { ...t1Inv };
   let revenue = 0;
 
@@ -165,36 +164,27 @@ function evaluateExactResult(combination: Record<string, number>, t1Inv: Record<
 
     for (let i = 0; i < count; i++) {
       let snapshotT1 = { ...tempT1 };
-      let snapshotT2 = { ...tempT2 };
       let canCraft = true;
 
       for (const ing of recipe.ingredients) {
         if (ing.type === "item") {
-          let amountLeft = ing.amount;
           if (!T1_LIST.includes(ing.name)) {
-            const useT2 = Math.min(snapshotT2[ing.name] || 0, amountLeft);
-            snapshotT2[ing.name] = (snapshotT2[ing.name] || 0) - useT2;
-            amountLeft -= useT2;
-
-            if (amountLeft > 0) {
-              const subRecipe = MASTER_DATA[ing.name as CraftingItemName];
-              for (const subIng of subRecipe?.ingredients || []) {
-                if (subIng.type === "item") {
-                  if ((snapshotT1[subIng.name] || 0) < subIng.amount * amountLeft) canCraft = false;
-                  snapshotT1[subIng.name] = (snapshotT1[subIng.name] || 0) - subIng.amount * amountLeft;
-                }
+            const subRecipe = MASTER_DATA[ing.name as CraftingItemName];
+            for (const subIng of subRecipe?.ingredients || []) {
+              if (subIng.type === "item") {
+                if ((snapshotT1[subIng.name] || 0) < subIng.amount * ing.amount) canCraft = false;
+                snapshotT1[subIng.name] = (snapshotT1[subIng.name] || 0) - subIng.amount * ing.amount;
               }
             }
           } else {
-            if ((snapshotT1[ing.name] || 0) < amountLeft) canCraft = false;
-            snapshotT1[ing.name] = (snapshotT1[ing.name] || 0) - amountLeft;
+            if ((snapshotT1[ing.name] || 0) < ing.amount) canCraft = false;
+            snapshotT1[ing.name] = (snapshotT1[ing.name] || 0) - ing.amount;
           }
         }
       }
 
       if (canCraft) {
         tempT1 = snapshotT1;
-        tempT2 = snapshotT2;
         revenue += recipe.baseValue || 0;
         crafted++;
       } else {
@@ -212,20 +202,16 @@ export function calculateBestSeafoodMix(
   intermediateInventory: Record<string, number>,
   extractMode: "all" | "exclude" | "only"
 ) {
-  // 1. T1, T2 인벤토리 분리 및 풀 통합 평탄화
+  // 1. 1단계(T1) 인벤토리 전용으로 풀 초기화 및 세팅
   const initialPool = new Array(15).fill(0);
   const t1Inv: Record<string, number> = {};
-  const t2Inv: Record<string, number> = {};
 
   for (const [name, amount] of Object.entries(intermediateInventory)) {
-    if (amount > 0) {
-      if (T1_LIST.includes(name)) t1Inv[name] = amount;
-      else t2Inv[name] = amount;
-      
-      const req = getFlattenedReqs(name).t1;
-      for (let i = 0; i < 15; i++) {
-        initialPool[i] += amount * req[i];
-      }
+    // T1 재료만 들어오므로 바로 인덱스에 매핑하여 풀 추가
+    if (amount > 0 && T1_LIST.includes(name)) {
+      t1Inv[name] = amount;
+      const idx = T1_LIST.indexOf(name);
+      initialPool[idx] += amount;
     }
   }
 
@@ -290,8 +276,7 @@ export function calculateBestSeafoodMix(
       });
     }
 
-    // 3. 실제 비용 검증 및 정산 처리
-    const exact = evaluateExactResult(combination, t1Inv, t2Inv);
+    const exact = evaluateExactResult(combination, t1Inv);
     
     if (exact.valid && exact.profit > globalBestResult.netProfit) {
       globalBestResult = {
