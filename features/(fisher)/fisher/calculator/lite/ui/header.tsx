@@ -36,7 +36,7 @@ export function Header() {
           <span className="text-[10px] font-black font-mono bg-primary/10 text-primary px-1.5 py-0.5 rounded shadow-sm">
             BETA 
           </span>
-          <span className="text-[10px] font-semibold tracking-widest text-muted-foreground uppercase"> 개발 진행중입니다!! (정확한 결과를 보장하지 않습니다.)</span>
+          <span className="text-[10px] font-semibold tracking-widest text-muted-foreground uppercase">베타 버전입니다. 자동 저장된 수치가 초기화 될 수 있습니다</span>
           <h1 className="text-xl md:text-2xl font-black tracking-tight leading-tight text-foreground">
           연금 계산기 LITE
           </h1>

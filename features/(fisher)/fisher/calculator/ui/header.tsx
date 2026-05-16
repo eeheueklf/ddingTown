@@ -49,7 +49,7 @@ export function Header() {
           className="flex items-center gap-1.5 text-[11px] font-bold text-muted-foreground border border-border px-2.5 py-1.5 rounded-full hover:border-blue-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
         >
           <Zap className="w-3 h-3" />
-          보유량 사용 계산
+          T1 계산기
         </Link>
         <Link
           href="/fisher/calculator/info"

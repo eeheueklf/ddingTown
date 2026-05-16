@@ -216,20 +216,27 @@ export function SeafoodCraftingClient() {
                   headerClassName="bg-muted/50"
                   contentClassName="py-4 px-6 border-t border-border space-y-5"
                 >
-                  <div className="flex items-start gap-2 rounded-md bg-muted/60 border border-border px-3 py-2">
-                    <span className="mt-px text-xs text-muted-foreground">💡</span>
-                    <div className="flex flex-col gap-1">
-                      <p className="text-xs text-muted-foreground leading-relaxed">
-                        최종 목표 수량 계산 시 보유 중간 재료 만큼 제외됩니다.
-                      </p>
-                      <Link
-                        href="/fisher/calculator/lite"
-                        className="text-[11px] text-red-700 dark:text-red-400 hover:underline"
-                      >
-                        중간 재료가  수라면 라이트 계산기 사용해주셔요!! - 라이트계산기 바로가기
-                      </Link>
-                    </div>
+                  <div className="flex flex-col gap-2 rounded-md bg-muted/60 border border-border px-3 py-2.5">
+                    <p className="text-sm text-muted-foreground leading-relaxed flex items-start gap-1.5">
+                      <span>💡</span>
+                      <span>최종 목표 수량 계산 시 보유 중간 재료만큼 자동으로 제외됩니다.</span>
+                    </p>
+                    <Link
+                      href="/fisher/calculator/lite"
+                      className="inline-flex items-center gap-1 self-end text-xs font-medium text-red-700 dark:text-red-400 bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800 rounded px-2.5 py-1 hover:bg-red-100 dark:hover:bg-red-900/30 transition-colors"
+                    >
+                      중간 재료가 많다면? T1 계산기 바로가기 →
+                    </Link>
                   </div>
+
+                  {Object.values(intermediateInventory).some(count => count > 64) && (
+                    <div className="flex items-center gap-2 rounded-md bg-amber-50 dark:bg-amber-950/30 border border-amber-300 dark:border-amber-700 px-3 py-2">
+                      <span className="text-amber-500 text-sm">⚠️</span>
+                      <p className="text-xs text-amber-700 dark:text-amber-400 font-medium">
+                        중간 재료가 너무 많습니다! 보유중인 중간재료가 많다면 T1 계산기를 이용해주세요
+                      </p>
+                    </div>
+                  )}
 
                   <div className="flex items-center justify-between">
                     <p className="text-[11px] text-muted-foreground">입력 후 계산하기를 눌러주세요</p>
@@ -246,6 +253,9 @@ export function SeafoodCraftingClient() {
 
                   {INTERMEDIATE_GROUPS.map((group) => {
                     const isGroupExpanded = expandedIntermediateGroups.has(group.title);
+                    const groupHasOverSet = group.items.some(({ list }) =>
+                      list.some(name => (intermediateInventory[name] || 0) > 64)
+                    );
 
                     const toggleGroup = () =>
                       setExpandedIntermediateGroups(prev => {
@@ -262,7 +272,14 @@ export function SeafoodCraftingClient() {
                           onClick={toggleGroup}
                           className="cursor-pointer w-full flex items-center justify-between border-b border-border pb-1"
                         >
-                          <h4 className="text-sm font-bold text-foreground/80">{group.title}</h4>
+                          <div className="flex items-center gap-1.5">
+                            <h4 className="text-sm font-bold text-foreground/80">{group.title}</h4>
+                            {groupHasOverSet && (
+                              <span className="text-[10px] font-semibold text-amber-600 dark:text-amber-400 bg-amber-100 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-700 rounded px-1.5 py-0.5">
+                                1세트 초과
+                              </span>
+                            )}
+                          </div>
                           {isGroupExpanded
                             ? <ChevronUp className="h-3.5 w-3.5 text-muted-foreground" />
                             : <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
@@ -274,24 +291,30 @@ export function SeafoodCraftingClient() {
                             {list.map(name => {
                               const meta = ITEM_METADATA[name as keyof typeof ITEM_METADATA];
                               const count = intermediateInventory[name] || 0;
+                              const isOverSet = count > 64;
                               return (
                                 <div key={name} className="flex flex-col gap-1 items-center">
-                                  <button
-                                    type="button"
-                                    tabIndex={-1}
-                                    onClick={() => updateIntermediateInventory(name, count + 1)}
-                                    onContextMenu={(e) => { e.preventDefault(); updateIntermediateInventory(name, Math.max(0, count - 1)); }}
-                                    title="좌클릭: +1개 추가 / 우클릭: -1개 감소"
-                                    className="hover:scale-110 active:scale-95 transition-transform cursor-pointer p-1.5 rounded-lg border border-transparent hover:border-border"
-                                  >
-                                    {meta?.id && (
-                                      <img
-                                        src={`/img/fisher/intermeditate/${meta.id}.png`}
-                                        alt={name}
-                                        className="[image-rendering:pixelated] w-8 h-8 object-contain"
-                                      />
+                                  <div className="relative">
+                                    <button
+                                      type="button"
+                                      tabIndex={-1}
+                                      onClick={() => updateIntermediateInventory(name, count + 1)}
+                                      onContextMenu={(e) => { e.preventDefault(); updateIntermediateInventory(name, Math.max(0, count - 1)); }}
+                                      title="좌클릭: +1개 추가 / 우클릭: -1개 감소"
+                                      className={`hover:scale-110 active:scale-95 transition-transform cursor-pointer p-1.5 rounded-lg border ${isOverSet ? "border-amber-400 bg-amber-50 dark:bg-amber-950/30" : "border-transparent hover:border-border"}`}
+                                    >
+                                      {meta?.id && (
+                                        <img
+                                          src={`/img/fisher/intermeditate/${meta.id}.png`}
+                                          alt={name}
+                                          className="[image-rendering:pixelated] w-8 h-8 object-contain"
+                                        />
+                                      )}
+                                    </button>
+                                    {isOverSet && (
+                                      <span className="absolute -top-1 -right-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-amber-500 text-[8px] text-white font-bold">!</span>
                                     )}
-                                  </button>
+                                  </div>
                                   <span className="text-[10px] text-muted-foreground font-medium text-center leading-tight h-6 flex items-center break-keep">
                                     {name.replace(" ", "\n")}
                                   </span>
