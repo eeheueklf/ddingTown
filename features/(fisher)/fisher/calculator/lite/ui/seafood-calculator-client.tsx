@@ -1,6 +1,6 @@
 "use client"
 
-import { Shell, Calculator, Loader2, RotateCcw } from "lucide-react"
+import { Shell, Calculator, Loader2, RotateCcw, ChevronDown } from "lucide-react"
 import { useState, useEffect } from "react"
 import Image from "next/image"
 
@@ -9,7 +9,7 @@ import { ITEM_METADATA } from "@/lib/data/fisher"
 import { StackInput } from "../../ui/stack-input"
 import { Accordion } from "@/shared/components/accordion"
 import { CoinIcon } from "@/shared/components/coin-icon"
-import { Header } from "../../ui/header"
+import { Header } from "./header"
 
 import { calculateBestSeafoodMix } from "../hooks/use-calc-lite"
 import { Summary } from "./summary"
@@ -37,6 +37,9 @@ const INTERMEDIATE_GROUPS = [
 export function SeafoodCraftingLiteClient() {
   // UI 상태 관리
   const [isIntermediateExpanded, setIsIntermediateExpanded] = useState(true);
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>(
+    () => Object.fromEntries(INTERMEDIATE_GROUPS.map(g => [g.title, true]))
+  );
   const [isSliderExpanded, setIsSliderExpanded] = useState(true);
   const [useStack, setUseStack] = useState(true);
   const [useSlot, setUseSlot] = useState(false);
@@ -172,14 +175,19 @@ export function SeafoodCraftingLiteClient() {
                   </div>
 
                   {INTERMEDIATE_GROUPS.map((group) => {
+                    const isOpen = openGroups[group.title] ?? true;
                     return (
                     <div key={group.title} className="space-y-4">
-                      <div className="w-full flex items-center border-b border-border pb-1">
+                      <button
+                        type="button"
+                        onClick={() => setOpenGroups(prev => ({ ...prev, [group.title]: !isOpen }))}
+                        className="w-full flex items-center justify-between border-b border-border pb-1 cursor-pointer"
+                      >
                         <h4 className="text-sm font-bold text-foreground/80">{group.title}</h4>
-                      </div>
-                      {group.items.map(({ label, list }) => (
+                        <ChevronDown className={`w-4 h-4 text-muted-foreground transition-transform ${isOpen ? "" : "-rotate-90"}`} />
+                      </button>
+                      {isOpen && group.items.map(({ label, list }) => (
                         <div key={label} className="space-y-2">
-                          <div className="text-xs font-bold text-muted-foreground">{label}</div>
                           <div className="grid grid-cols-5 gap-2">
                             {list.map(name => {
                               const meta = ITEM_METADATA[name as keyof typeof ITEM_METADATA];

@@ -462,7 +462,6 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
                   {isOpen && <div className="divide-y divide-border/60">
                     <div className="p-3 space-y-3">
                       <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-wide flex items-center gap-1.5">
-                        <span className={`w-1.5 h-1.5 rounded-full opacity-70 ${color.replace("text-", "bg-")}`}></span>
                         완성품
                       </p>
                       <div className="flex flex-col gap-2">
@@ -524,7 +523,7 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
 
                     {hasIntermediates && (
                       <div className="p-3 space-y-2">
-                        <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wide">중간 재료</p>
+                        <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wide">제작할 중간 재료</p>
                         {l1Entries.length > 0 && (
                           <div className="space-y-1">
                             <p className="text-[11px] text-muted-foreground pl-0.5">▸ 1단계</p>
@@ -569,7 +568,7 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
 
                     {hasSubs && (
                       <div className="p-3 space-y-2">
-                        <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wide">부재료</p>
+                        <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wide">필요 부재료</p>
                         {l1SubEntries.length > 0 && (
                           <div className="space-y-1">
                             <p className="text-[11px] text-muted-foreground pl-0.5">▸ 1단계</p>

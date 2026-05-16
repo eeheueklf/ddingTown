@@ -119,7 +119,7 @@ function ItemBadge({ item, qty, variant, useStack, useSlot = false, fullName, ti
       <span className="font-medium text-foreground">{fullName ? item : item.slice(0, 2)}</span>
       <span className="font-bold">{fmtQty(qty, useStack, useSlot, getSlotSize(item))}</span>
       {fromInventory > 0 && (
-        <span className="text-[10px] font-medium opacity-60">(보유{fmtQty(fromInventory, useStack)})</span>
+        <span className="text-[10px] font-medium opacity-60">(+보유{fmtQty(fromInventory, useStack)})</span>
       )}
       {(ingredients as Component[]).length > 0 && (
         <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-3 py-2 bg-zinc-800 dark:bg-zinc-100 border border-zinc-700 dark:border-zinc-300 rounded-lg shadow-xl opacity-0 group-hover:opacity-100 transition-all duration-200 pointer-events-none z-50 flex flex-col gap-2 w-max scale-95 group-hover:scale-100 origin-bottom">
@@ -368,7 +368,6 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
               const { l1, l2, l1Inv, l2Inv } = tierInventoryData[tier];
 
               const requiredSeafood: Record<string, number> = {};
-              const l1Subs: Record<string, number> = {};
               const l2Subs: Record<string, number> = {};
 
               for (const [itemName, qty] of Object.entries(l1)) {
@@ -380,8 +379,6 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
                   if (ing.type === "seafood") {
                     const key = `${ing.name}${ing.star}`;
                     requiredSeafood[key] = (requiredSeafood[key] || 0) + craftRuns * ing.amount;
-                  } else if (ing.type === "sub") {
-                    l1Subs[ing.name] = (l1Subs[ing.name] || 0) + craftRuns * ing.amount;
                   }
                 }
               }
@@ -413,10 +410,9 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
                 }) as [string, number][]
               ).filter(([, q]) => q > 0);
               const l2Entries = sortByOrder(Object.entries(l2) as [string, number][]).filter(([, q]) => q > 0);
-              const l1SubEntries = sortBySub(Object.entries(l1Subs));
               const l2SubEntries = sortBySub(Object.entries(l2Subs));
               const hasIntermediates = l1Entries.length > 0 || l2Entries.length > 0;
-              const hasSubs = l1SubEntries.length > 0 || l2SubEntries.length > 0;
+              const hasSubs = l2SubEntries.length > 0;
 
               const isOpen = openTiers[tier] ?? true;
               return (
@@ -449,7 +445,6 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
                     <div className="divide-y divide-border/60">
                       <div className="p-3 space-y-3">
                         <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-wide flex items-center gap-1.5">
-                          <span className={`w-1.5 h-1.5 rounded-full opacity-70 ${color.replace("text-", "bg-")}`}></span>
                           완성품
                         </p>
                         <div className="flex flex-col gap-2">
@@ -510,7 +505,7 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
 
                       {hasIntermediates && (
                         <div className="p-3 space-y-2">
-                          <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wide">중간 재료</p>
+                          <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wide">제작할 중간 재료</p>
                           {l1Entries.length > 0 && (
                             <div className="space-y-1">
                               <p className="text-[11px] text-muted-foreground pl-0.5">▸ 1단계</p>
@@ -555,36 +550,16 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
 
                       {hasSubs && (
                         <div className="p-3 space-y-2">
-                          <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wide">부재료</p>
-                          {l1SubEntries.length > 0 && (
-                            <div className="space-y-1">
-                              <p className="text-[11px] text-muted-foreground pl-0.5">▸ 1단계</p>
-                              <div className="flex flex-wrap gap-1.5">
-                                {l1SubEntries.map(([sub, qty]: [string, number]) => (
-                                  <div key={sub} className="text-xs px-2.5 py-1.5 rounded-md bg-muted/50 border border-border text-foreground flex items-center gap-1.5">
-                                    <img src={`/img/fisher/sub/${SUB_MATERIAL_SLUG[sub as SubMaterial]}.png`} alt={sub} className="w-4 h-4 [image-rendering:pixelated]" />
-                                    <span>{sub}</span>
-                                    <span className="font-black text-[10px] px-1.5 py-0.5 bg-foreground/10 rounded text-foreground ml-1">{fmtQty(qty, useStack)}</span>
-                                  </div>
-                                ))}
-                              </div>
-                            </div>
-                          )}
-                          {l1SubEntries.length > 0 && l2SubEntries.length > 0 && (
-                            <div className="border-t border-border/60" />
-                          )}
+                          <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wide">필요 부재료</p>
                           {l2SubEntries.length > 0 && (
-                            <div className="space-y-1">
-                              <p className="text-[11px] text-muted-foreground pl-0.5">▸ 2단계</p>
-                              <div className="flex flex-wrap gap-1.5">
-                                {l2SubEntries.map(([sub, qty]: [string, number]) => (
-                                  <div key={sub} className="text-xs px-2.5 py-1.5 rounded-md bg-muted/50 border border-border text-foreground flex items-center gap-1.5">
-                                    <img src={`/img/fisher/sub/${SUB_MATERIAL_SLUG[sub as SubMaterial]}.png`} alt={sub} className="w-4 h-4 [image-rendering:pixelated]" />
-                                    <span>{sub}</span>
-                                    <span className="font-black text-[10px] px-1.5 py-0.5 bg-foreground/10 rounded text-foreground ml-1">{fmtQty(qty, useStack)}</span>
-                                  </div>
-                                ))}
-                              </div>
+                            <div className="flex flex-wrap gap-1.5">
+                              {l2SubEntries.map(([sub, qty]: [string, number]) => (
+                                <div key={sub} className="text-xs px-2.5 py-1.5 rounded-md bg-muted/50 border border-border text-foreground flex items-center gap-1.5">
+                                  <img src={`/img/fisher/sub/${SUB_MATERIAL_SLUG[sub as SubMaterial]}.png`} alt={sub} className="w-4 h-4 [image-rendering:pixelated]" />
+                                  <span>{sub}</span>
+                                  <span className="font-black text-[10px] px-1.5 py-0.5 bg-foreground/10 rounded text-foreground ml-1">{fmtQty(qty, useStack)}</span>
+                                </div>
+                              ))}
                             </div>
                           )}
                         </div>
