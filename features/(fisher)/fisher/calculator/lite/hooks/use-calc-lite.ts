@@ -1,4 +1,5 @@
 import { MASTER_DATA, CraftingItemName } from "@/lib/data/fisher";
+import { FISHER_SKILL_DATA } from "@/lib/data/fisher_info";
 
 // 1단계 기초 재료 15종 (방정식의 미지수로 사용될 축)
 const T1_LIST = [
@@ -28,11 +29,13 @@ const getFlattenedReqs = (itemName: string) => {
   return { t1 };
 };
 
-function solveTierLP(items: CraftingItemName[], currentPool: number[]) {
+function solveTierLP(items: CraftingItemName[], currentPool: number[], alchemyBonus: number) {
   const N = items.length;
   const reqs = items.map(item => getFlattenedReqs(item));
   const A = reqs.map(r => r.t1);
-  const profits = items.map(item => MASTER_DATA[item].baseValue!);
+  
+  // ✨ 연금 스킬 보너스가 적용된 수익 산출
+  const profits = items.map(item => Math.floor(MASTER_DATA[item].baseValue! * (1 + alchemyBonus)));
   
   let bestSol = new Array(N).fill(0);
   let bestScore = -1;
@@ -147,15 +150,21 @@ function solveTierLP(items: CraftingItemName[], currentPool: number[]) {
   return { counts: bestSol, reqs: A };
 }
 
-function evaluateExactResult(combination: Record<string, number>, t1Inv: Record<string, number>) {
+function evaluateExactResult(combination: Record<string, number>, t1Inv: Record<string, number>, alchemyBonus: number) {
   let tempT1 = { ...t1Inv };
   let revenue = 0;
+  let alchemyBonusRevenue = 0; // ✨ 연금 보너스 추적
 
   const actualCombination: Record<string, number> = {};
 
+  // 가격 기준 정렬 시에도 연금 보너스를 반영하여 정렬
   const sortedItems = Object.entries(combination)
     .filter(([_, count]) => count > 0)
-    .sort(([a], [b]) => (MASTER_DATA[b as CraftingItemName]?.baseValue || 0) - (MASTER_DATA[a as CraftingItemName]?.baseValue || 0));
+    .sort(([a], [b]) => {
+      const aVal = Math.floor((MASTER_DATA[a as CraftingItemName]?.baseValue || 0) * (1 + alchemyBonus));
+      const bVal = Math.floor((MASTER_DATA[b as CraftingItemName]?.baseValue || 0) * (1 + alchemyBonus));
+      return bVal - aVal;
+    });
 
   for (const [item, count] of sortedItems) {
     let crafted = 0;
@@ -185,7 +194,10 @@ function evaluateExactResult(combination: Record<string, number>, t1Inv: Record<
 
       if (canCraft) {
         tempT1 = snapshotT1;
-        revenue += recipe.baseValue || 0;
+        const baseV = recipe.baseValue || 0;
+        const adjustedV = Math.floor(baseV * (1 + alchemyBonus)); // ✨ 연금 보너스 적용
+        revenue += adjustedV;
+        alchemyBonusRevenue += (adjustedV - baseV);
         crafted++;
       } else {
         break;
@@ -194,7 +206,7 @@ function evaluateExactResult(combination: Record<string, number>, t1Inv: Record<
     if (crafted > 0) actualCombination[item] = crafted;
   }
 
-  return { valid: true, cost: 0, revenue, profit: revenue, actualCombination };
+  return { valid: true, cost: 0, revenue, profit: revenue, actualCombination, alchemyBonusRevenue };
 }
 
 // 메인 Export 함수
@@ -202,6 +214,20 @@ export function calculateBestSeafoodMix(
   intermediateInventory: Record<string, number>,
   extractMode: "all" | "exclude" | "only"
 ) {
+  // ✨ 로컬 스토리지에서 연금 스킬 가져오기
+  let alchemyBonus = 0;
+  if (typeof window !== "undefined") {
+    try {
+      const configStr = localStorage.getItem('fisher-expert-config');
+      if (configStr) {
+        const config = JSON.parse(configStr);
+        if (config.alchemyPrice > 0) {
+          alchemyBonus = (FISHER_SKILL_DATA?.ALCHEMY_PRICE?.[config.alchemyPrice - 1]?.effect || 0) / 100;
+        }
+      }
+    } catch { /* ignore */ }
+  }
+
   // 1. 1단계(T1) 인벤토리 전용으로 풀 초기화 및 세팅
   const initialPool = new Array(15).fill(0);
   const t1Inv: Record<string, number> = {};
@@ -232,7 +258,6 @@ export function calculateBestSeafoodMix(
   let globalBestResult = {
     netProfit: -1,
     totalRevenue: 0,
-    totalCost: 0,
     alchemyBonusRevenue: 0,
     tierRevenues: { 0: 0, 1: 0, 2: 0, 3: 0 } as Record<number, number>,
     combination: {} as Record<string, number>
@@ -256,39 +281,43 @@ export function calculateBestSeafoodMix(
     const combination: Record<string, number> = { [tonicItem]: tonic };
 
     // extractMode가 "only"가 아닐 때만 하위 티어 최적화
+    // ✨ solveTierLP에 alchemyBonus 인자 추가
     if (extractMode !== "only") {
-      const t1Res = solveTierLP(TIER1_ITEMS, currentPool);
+      const t1Res = solveTierLP(TIER1_ITEMS, currentPool, alchemyBonus);
       t1Res.counts.forEach((c, i) => {
         combination[TIER1_ITEMS[i]] = c;
         for(let k=0; k<15; k++) currentPool[k] -= c * t1Res.reqs[i][k];
       });
 
-      const t2Res = solveTierLP(TIER2_ITEMS, currentPool);
+      const t2Res = solveTierLP(TIER2_ITEMS, currentPool, alchemyBonus);
       t2Res.counts.forEach((c, i) => {
         combination[TIER2_ITEMS[i]] = c;
         for(let k=0; k<15; k++) currentPool[k] -= c * t2Res.reqs[i][k];
       });
 
-      const t3Res = solveTierLP(TIER3_ITEMS, currentPool);
+      const t3Res = solveTierLP(TIER3_ITEMS, currentPool, alchemyBonus);
       t3Res.counts.forEach((c, i) => {
         combination[TIER3_ITEMS[i]] = c;
         for(let k=0; k<15; k++) currentPool[k] -= c * t3Res.reqs[i][k];
       });
     }
 
-    const exact = evaluateExactResult(combination, t1Inv);
+    // ✨ evaluateExactResult에 alchemyBonus 인자 추가
+    const exact = evaluateExactResult(combination, t1Inv, alchemyBonus);
     
     if (exact.valid && exact.profit > globalBestResult.netProfit) {
+      // ✨ 티어별 매출 계산용 헬퍼 함수
+      const getAdjustedValue = (item: string) => Math.floor((MASTER_DATA[item as CraftingItemName]?.baseValue || 0) * (1 + alchemyBonus));
+
       globalBestResult = {
         netProfit: exact.profit,
         totalRevenue: exact.revenue,
-        totalCost: exact.cost,
-        alchemyBonusRevenue: 0,
+        alchemyBonusRevenue: exact.alchemyBonusRevenue, // ✨ 산출된 보너스 사용
         tierRevenues: {
-          0: (combination[tonicItem] || 0) * (MASTER_DATA[tonicItem as CraftingItemName]?.baseValue || 0),
-          1: TIER1_ITEMS.reduce((sum, item) => sum + (combination[item] || 0) * MASTER_DATA[item].baseValue!, 0),
-          2: TIER2_ITEMS.reduce((sum, item) => sum + (combination[item] || 0) * MASTER_DATA[item].baseValue!, 0),
-          3: TIER3_ITEMS.reduce((sum, item) => sum + (combination[item] || 0) * MASTER_DATA[item].baseValue!, 0),
+          0: (combination[tonicItem] || 0) * getAdjustedValue(tonicItem),
+          1: TIER1_ITEMS.reduce((sum, item) => sum + (combination[item] || 0) * getAdjustedValue(item), 0),
+          2: TIER2_ITEMS.reduce((sum, item) => sum + (combination[item] || 0) * getAdjustedValue(item), 0),
+          3: TIER3_ITEMS.reduce((sum, item) => sum + (combination[item] || 0) * getAdjustedValue(item), 0),
         },
         combination: { ...combination }
       };

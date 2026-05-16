@@ -1,4 +1,4 @@
-import { SeafoodCraftingLiteClient } from '@/features/(fisher)/fisher/calculator/lite/ui/seafood-calculator-client';
+import { CalcLiteClient } from '@/features/(fisher)/fisher/calculator/lite/ui/calc-lite-client';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
@@ -7,5 +7,5 @@ export const metadata: Metadata = {
 }
 
 export default function CalculatorPage() {
-  return <SeafoodCraftingLiteClient />
+  return <CalcLiteClient />
 }

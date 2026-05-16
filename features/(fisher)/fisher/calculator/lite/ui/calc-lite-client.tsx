@@ -26,7 +26,7 @@ const INTERMEDIATE_GROUPS = [
   }
 ];
 
-export function SeafoodCraftingLiteClient() {
+export function CalcLiteClient() {
   // UI 상태 관리
   const [isIntermediateExpanded, setIsIntermediateExpanded] = useState(true);
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>(
@@ -273,12 +273,6 @@ export function SeafoodCraftingLiteClient() {
                             </span>
                           </>
                         )}
-                        <span className="text-white/30 text-base">−</span>
-                        <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-red-500/20 backdrop-blur-sm">
-                          <span className="text-white/60">부재료</span>
-                          <span className="font-mono font-bold text-red-300">{result.totalCost.toLocaleString()}</span>
-                          <span className="text-white/50">G</span>
-                        </span>
                       </div>
                     </div>
                     <div className="pt-4 border-t border-white/20 grid grid-cols-4 gap-2 text-center">
@@ -298,7 +292,6 @@ export function SeafoodCraftingLiteClient() {
                   </div>
                 </section>
                 
-                {/* Summary 컴포넌트가 존재한다고 가정 */}
                 <Summary
                   result={result}
                   useStack={useStack}
@@ -325,15 +318,6 @@ export function SeafoodCraftingLiteClient() {
           </div>
         </div>
       </div>
-
-      <p className="text-center text-[11px] text-muted-foreground/50 mt-8 leading-relaxed">
-        이 계산기는 해양 전문가{" "}
-        <span className="font-semibold text-muted-foreground/70">@Louui3E</span>
-        의 피눈물로 검증되었습니다.{" "}
-        오류 발생 시 모든 책임은{" "}
-        <span className="font-semibold text-muted-foreground/70">@Louui3E</span>
-        에게 있습니다.
-      </p>
     </div>
   );
 }
