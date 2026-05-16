@@ -70,7 +70,7 @@ function solveTierLP(items: CraftingItemName[], currentPool: number[]) {
     }
   };
 
-  // N=1 (하나만 몰빵하는 경우)
+  // N=1 
   for (let i = 0; i < N; i++) {
     let maxC = 999999;
     for (const k of activeRes) {
@@ -212,7 +212,7 @@ export function calculateBestSeafoodMix(
   intermediateInventory: Record<string, number>,
   extractMode: "all" | "exclude" | "only"
 ) {
-  // 1. T1, T2 인벤토리 분리 및 풀(Pool) 통합 평탄화
+  // 1. T1, T2 인벤토리 분리 및 풀 통합 평탄화
   const initialPool = new Array(15).fill(0);
   const t1Inv: Record<string, number> = {};
   const t2Inv: Record<string, number> = {};
