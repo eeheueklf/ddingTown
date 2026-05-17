@@ -1,6 +1,13 @@
 
 export const NEWFEATURES = [
   {
+    version: "v0.7.0",
+    date: "2026.05.17",
+    title: "홈 화면 개편 — Quick Access & 주 직업",
+    description: `자주 쓰는 도구를 한눈에 볼 수 있는 Quick Access 패널과 그리팅 헤더가 추가되었습니다. 프로필에서 주 직업을 선택하면 그리팅에 반영됩니다.`,
+    img: "/img/whats-new/v0.7.0.png",
+  },
+  {
     version: "v0.6.1",
     date: "2026.05.17",
     title: "연금품 T1 계산기 출시",

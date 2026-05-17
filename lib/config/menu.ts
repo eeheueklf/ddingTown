@@ -9,33 +9,30 @@ import {
 export type JobCategory = 'home' | 'miner' | 'farmer' | 'fisher' | 'hunter'
 
 export const jobCategories = [
-  { id: 'home'   as const, label: '홈',   icon: Home,    available: true,  color: { active: 'bg-red-500/10 text-red-400',     text: 'text-red-400',    hover: 'group-hover:bg-red-500/10 group-hover:text-red-400',    linkActive: 'bg-red-500/10 text-red-400',    linkHover: 'hover:bg-red-500/10 hover:text-red-400'    } },
-  { id: 'miner'  as const, label: '채광', icon: Pickaxe, available: true,  color: { active: 'bg-amber-500/10 text-amber-400', text: 'text-amber-400',  hover: 'group-hover:bg-amber-500/10 group-hover:text-amber-400', linkActive: 'bg-amber-500/10 text-amber-400', linkHover: 'hover:bg-amber-500/10 hover:text-amber-400' } },
-  { id: 'farmer' as const, label: '재배', icon: Wheat,   available: false, color: { active: 'bg-green-500/10 text-green-400', text: 'text-green-400',  hover: 'group-hover:bg-green-500/10 group-hover:text-green-400', linkActive: 'bg-green-500/10 text-green-400', linkHover: 'hover:bg-green-500/10 hover:text-green-400' } },
-  { id: 'fisher' as const, label: '해양', icon: Fish,    available: true,  color: { active: 'bg-blue-500/10 text-blue-500',   text: 'text-blue-500',   hover: 'group-hover:bg-blue-500/10 group-hover:text-blue-500',   linkActive: 'bg-blue-500/10 text-blue-500',   linkHover: 'hover:bg-blue-500/10 hover:text-blue-500'   } },
-  { id: 'hunter' as const, label: '사냥', icon: Sword,   available: false, color: { active: 'bg-rose-500/10 text-rose-400',   text: 'text-rose-400',   hover: 'group-hover:bg-rose-500/10 group-hover:text-rose-400',   linkActive: 'bg-rose-500/10 text-rose-400',   linkHover: 'hover:bg-rose-500/10 hover:text-rose-400'   } },
+  { id: 'home' as const, label: '홈', icon: Home, available: true, color: { active: 'bg-red-500/10 text-red-400', text: 'text-red-400', hover: 'group-hover:bg-red-500/10 group-hover:text-red-400', linkActive: 'bg-red-500/10 text-red-400', linkHover: 'hover:bg-red-500/10 hover:text-red-400' } },
+  { id: 'miner' as const, label: '채광', icon: Pickaxe, available: true, color: { active: 'bg-amber-500/10 text-amber-400', text: 'text-amber-400', hover: 'group-hover:bg-amber-500/10 group-hover:text-amber-400', linkActive: 'bg-amber-500/10 text-amber-400', linkHover: 'hover:bg-amber-500/10 hover:text-amber-400' } },
+  { id: 'farmer' as const, label: '재배', icon: Wheat, available: false, color: { active: 'bg-green-500/10 text-green-400', text: 'text-green-400', hover: 'group-hover:bg-green-500/10 group-hover:text-green-400', linkActive: 'bg-green-500/10 text-green-400', linkHover: 'hover:bg-green-500/10 hover:text-green-400' } },
+  { id: 'fisher' as const, label: '해양', icon: Fish, available: true, color: { active: 'bg-blue-500/10 text-blue-500', text: 'text-blue-500', hover: 'group-hover:bg-blue-500/10 group-hover:text-blue-500', linkActive: 'bg-blue-500/10 text-blue-500', linkHover: 'hover:bg-blue-500/10 hover:text-blue-500' } },
+  { id: 'hunter' as const, label: '사냥', icon: Sword, available: false, color: { active: 'bg-rose-500/10 text-rose-400', text: 'text-rose-400', hover: 'group-hover:bg-rose-500/10 group-hover:text-rose-400', linkActive: 'bg-rose-500/10 text-rose-400', linkHover: 'hover:bg-rose-500/10 hover:text-rose-400' } },
 ] as const
 
 export const secondaryMenus: Record<JobCategory, { id: string; label: string; href: string; icon: LucideIcon }[]> = {
   home: [
     { id: 'dashboard', label: '홈', href: '/', icon: LayoutDashboard },
     { id: 'hof', label: '명예의 전당', href: '/home/hof', icon: Trophy },
-    { id: 'calculator', label: '세이지 계산기', href: '/home/calculator', icon: Calculator },
     { id: 'notice', label: '공지사항', href: '/home/notice', icon: Bell },
-    { id: 'whats-new', label: '신기능', href: '/home/whats-new', icon: Sparkles },
   ],
   miner: [
     { id: 'm-guide', label: '전문가 가이드', href: '/miner/guide', icon: Compass },
     { id: 'm-enchant', label: '바닐라 인챈트', href: '/miner/enchant', icon: BookPlus },
     { id: 'm-market', label: '곡괭이 거래소', href: '/miner/dashboard', icon: Store },
-    { id: 'm-calc', label: '적정가 계산기', href: '/miner/calculator', icon: Calculator },
   ],
   farmer: [
   ],
   fisher: [
     { id: 'f-setting', label: '전문가 세팅', href: '/fisher/setting', icon: Settings },
-    { id: 'f-calc', label: '연금품', href: '/fisher/calculator', icon: Calculator },
-    { id: 'f-craft', label: '공예품', href: '/fisher/craft/price', icon: FlowerIcon},
+    { id: 'f-calc', label: '연금품 계산기', href: '/fisher/calculator', icon: Calculator },
+    { id: 'f-craft', label: '공예품 시세', href: '/fisher/craft/price', icon: FlowerIcon },
   ],
   hunter: [],
 }

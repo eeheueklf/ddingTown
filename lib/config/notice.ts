@@ -9,6 +9,17 @@ export interface Notice {
 
 export const NOTICES: Notice[] = [
   {
+    id: 'u-2026-05-17-v2',
+    type: 'update',
+    title: 'v.0.7.0 홈 화면 개편 — Quick Access & 주 직업',
+    date: '2026-05-17',
+    content: `홈 화면이 새롭게 개편되었습니다.
+- Quick Access 패널: 자주 쓰는 도구를 한눈에 볼 수 있고, 방문 기록과 즐겨찾기를 기반으로 자동 정렬됩니다.
+- 주 직업: 프로필 설정에서 주 직업(채광/재배/해양/사냥)을 선택할 수 있습니다.
+- 주 직업을 설정하지 않은 경우, 최근 방문 기록을 기반으로 자동 추론되어 저장됩니다.
+`
+  },
+  {
     id: 'u-2026-05-17-v1',
     type: 'update',
     title: 'v.0.6.1 연금품 T1 계산기 (LITE) 출시',

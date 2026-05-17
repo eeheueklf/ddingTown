@@ -75,6 +75,20 @@ lib/
 - `hooks/use*.ts` — 서비스 함수를 감싸는 React Query 훅
 - `ui/*.tsx` — 훅을 사용하는 프레젠테이션 컴포넌트
 
+### 홈 화면 구성 (`features/(home)/home`)
+
+- `greeting/` — 그리팅 헤더, HoF CTA 카드, 직업 뱃지, `usePrimaryJob` (명시적 설정 vs 최근 방문 추론)
+- `quick-access/` — 자주 쓰는 도구 패널. `useQuickAccess`가 favorites + recent + fallback 우선순위로 8개 노출. 헤더 네비게이션이 클릭 시 `useRecordVisit`으로 방문 기록 저장.
+- `hof/` — 명예의 전당. `useMyHofStatus`로 본인 인증 상태(승인/대기 개수) 조회.
+
+### 유저 프로필
+
+`profiles` 테이블 주요 컬럼:
+- `id`, `name`, `discord_id`, `provider_id`, `avatar_url`
+- `minecraft_id` — 마인크래프트 닉네임
+- `nickname` — 한글 닉네임
+- `primary_job` — 주력 직업 (`miner` | `farmer` | `fisher` | `hunter` | `null`)
+
 ### 환경 변수
 
 `.env.local`에 필요한 값:
@@ -87,6 +101,10 @@ AUTH_SECRET=
 ---
 
 ## 할 일
+### 홈
+- [ ] Quick Access 카드 이미지 채우기 (`/img/quick-access/*.png`)
+- [ ] 각 직업 몇명인지 표시
+- [ ] 그리팅 헤더 비로그인 상태 카피라이팅 다듬기
 
 ### 해양 — 연금 계산기
 - [ ] 0성 재료 표시 방식 결정 (괄호 표시 vs 별도 표시)
@@ -97,11 +115,14 @@ AUTH_SECRET=
 - [ ] 기본 계산기 — 중간재료 많아지면 경고창
 - [ ] 스태미나 추천 기능
 - [ ] 고정거래 구하기 (1성/2성/3성)
+- [ ] 타이머 설정?
 
 ### 해양 — 공예
 - [ ] 공예품 연계
+- [ ] 최근 30일 가장 높은 가격
 
 ### 채광
+- [ ] 횃불 연속 타이머
 
 ### 기타
 - [ ] 문의사항란 (문의 생기면)
@@ -110,6 +131,12 @@ AUTH_SECRET=
 ---
 
 ## 완료된 일
+
+### 홈 (최근)
+- [x] **주 직업** 선택 (`profiles.primary_job` 컬럼) — 프로필 설정에서 변경 가능
+- [x] **Quick Access 패널** — 헤더 네비 클릭 시 방문 기록 저장(`ddingTown_recent_tools`), 즐겨찾기(`ddingTown_favorite_tools`), 최근/즐겨찾기 8개 표시 + fallback
+- [x] **그리팅 헤더 + HoF CTA 카드** — 로그인/HoF 인증 상태별 메시지 분기 (`useMyHofStatus`)
+- [x] **직업 자동 추론** — 명시적 `primary_job` 없을 때 최근 방문 기록으로 추론 → 자동 저장 (`usePrimaryJob`)
 
 ### 해양 — 연금 계산기 (기본)
 - [x] 골드 계산 수정
