@@ -1,3 +1,5 @@
+export type PrimaryJob = 'miner' | 'farmer' | 'fisher' | 'hunter'
+
 export interface User {
   id: string;
   name: string;
@@ -7,4 +9,5 @@ export interface User {
   nickname?:string;
   avatar_url?: string;
   created_at?: string;
+  primary_job?: PrimaryJob | null;
 }

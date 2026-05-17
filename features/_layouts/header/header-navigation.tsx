@@ -9,6 +9,7 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useEffect, useRef, useState } from "react"
 import { type JobCategory, jobCategories, secondaryMenus } from "@/lib/config/menu"
+import { useRecordVisit } from "@/features/(home)/home/quick-access/use-quick-access"
 
 interface HeaderNavigationProps {
   activeJob: JobCategory | 'home'
@@ -106,6 +107,7 @@ function PrimaryNavItem({ item, isActive, pathname, onClick }: {
 }) {
   const [open, setOpen] = useState(false)
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const recordVisit = useRecordVisit()
 
   const { id, label, icon: Icon, available, color } = item
   const isDisabled = !available
@@ -161,6 +163,7 @@ function PrimaryNavItem({ item, isActive, pathname, onClick }: {
                 <Link
                   key={sub.id}
                   href={sub.href}
+                  onClick={() => recordVisit(sub.id)}
                   className={cn(
                     "flex items-center gap-2.5 px-3 py-2.5 text-sm rounded-lg transition-all whitespace-nowrap",
                     isSubActive

@@ -50,6 +50,21 @@ export function useUser() {
     }
   })
 
+  const updatePrimaryJobMutation = useMutation({
+    mutationFn: async (job: 'miner' | 'farmer' | 'fisher' | 'hunter' | null) => {
+      const user = query.data
+      if (!user) throw new Error("로그인이 필요합니다.")
+      return authService.updateProfilePrimaryJob(user.id, job)
+    },
+    onSuccess: (_data, job) => {
+      queryClient.invalidateQueries({ queryKey: ['authUser'] })
+      if (job) toast.success("주력 직업이 저장되었습니다!")
+    },
+    onError: (error: any) => {
+      toast.error("저장 실패: " + error.message)
+    }
+  })
+
   // 로그아웃 처리
   const logout = async () => {
     try {
@@ -68,7 +83,8 @@ export function useUser() {
     isLoggedIn: !!query.data,
     updateMinecraftId: updateMinecraftIdMutation.mutate,
     updateNickname: updateNickname.mutate,
-    isUpdating: updateMinecraftIdMutation.isPending,
+    updatePrimaryJob: updatePrimaryJobMutation.mutate,
+    isUpdating: updateMinecraftIdMutation.isPending || updatePrimaryJobMutation.isPending,
     logout
   }
 }

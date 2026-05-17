@@ -1,6 +1,6 @@
 // @/features/auth/service/authService.ts
 import { createBrowserClient } from "@supabase/ssr"
-import { User } from "@/lib/types/user"
+import { User, PrimaryJob } from "@/lib/types/user"
 
 const supabase = createBrowserClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -46,6 +46,19 @@ export const updateProfileMinecraftId = async (userId: string, minecraftId: stri
   return true
 }
 
+
+/**
+ * 주력 직업을 업데이트합니다. null 전달 시 미설정으로 초기화.
+ */
+export const updateProfilePrimaryJob = async (userId: string, job: PrimaryJob | null) => {
+  const { error } = await supabase
+    .from('profiles')
+    .update({ primary_job: job })
+    .eq('id', userId)
+
+  if (error) throw error
+  return true
+}
 
 /**
  * 한글닉을 업데이트합니다.

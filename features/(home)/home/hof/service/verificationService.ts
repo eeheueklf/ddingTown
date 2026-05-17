@@ -156,6 +156,33 @@ export async function submitVerification(payload: VerificationPayload): Promise<
 }
 
 
+export interface MyHofStatus {
+  hasApproved: boolean
+  hasPending: boolean
+  approvedCount: number
+  pendingCount: number
+}
+
+export async function getMyHofStatus(userId: string): Promise<MyHofStatus> {
+  const { data, error } = await supabase
+    .from('item_verifications')
+    .select('status')
+    .eq('profile_id', userId)
+
+  if (error) throw error
+
+  const rows = data ?? []
+  const approvedCount = rows.filter(r => r.status === 'approved').length
+  const pendingCount = rows.filter(r => r.status === 'pending').length
+
+  return {
+    hasApproved: approvedCount > 0,
+    hasPending: pendingCount > 0,
+    approvedCount,
+    pendingCount,
+  }
+}
+
 export async function getMyLatestVerification(itemType: string) { // 💡 파라미터 추가
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return null;

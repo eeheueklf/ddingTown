@@ -2,10 +2,11 @@
 import type { Metadata } from 'next'
 import { ProfileCard } from "@/features/(home)/auth/ui/profile-card"
 import { ProfileSetting } from "@/features/(home)/auth/ui/profile-setting"
-import { MiningGuideBanner } from '@/features/(miner)/miner/guide/ui/MiningGuideBanner';
 import Link from 'next/link';
-import { FisherBanner } from '@/features/(fisher)/fisher/calculator/ui/fisher-banner';
 import Image from 'next/image';
+import { QuickAccessPanel } from '@/features/(home)/home/quick-access/quick-access-panel';
+import { GreetingHeader } from '@/features/(home)/home/greeting/greeting-header';
+import { HofCtaCard } from '@/features/(home)/home/greeting/hof-cta-card';
 
 export const metadata: Metadata = {
   title: {
@@ -22,17 +23,16 @@ export default function Home() {
         <Link href="/home/hof" className="block">
           <Image src="/img/banner/banner-hof-11.png" alt="명예의 전당 배너" width={900} height={300} className="w-full h-auto rounded-lg" />
         </Link>
-        <FisherBanner/>
-        <MiningGuideBanner/>
         <Link href="/home/hof" className="block">
           <Image src="/img/banner/banner-add.png" alt="명예의 전당 배너" width={200} height={100} className="h-auto" />
         </Link>
-        <Contributors/>
+        <QuickAccessPanel />
+        <Contributors />
       </div>
 
       <aside className="order-2 lg:order-2 lg:sticky lg:top-20 lg:self-start space-y-3">
-        <ProfileCard/>
-        <ProfileSetting/>
+        <ProfileCard />
+        <ProfileSetting />
       </aside>
     </div>
 
@@ -43,25 +43,25 @@ import { MinecraftProfile } from "@/shared/components/minecraft-preview";
 import { Sparkles, Fish, Pickaxe, Paintbrush, Heart, Plus, type LucideIcon } from 'lucide-react';
 
 const ROLE_CONFIG: Record<string, { icon: LucideIcon; color: string }> = {
-  vice: { 
-    icon: Sparkles, 
-    color: "fill-amber-500 text-amber-500" 
+  vice: {
+    icon: Sparkles,
+    color: "fill-amber-500 text-amber-500"
   },
-  ocean: { 
-    icon: Fish, 
-    color: "fill-blue-400 text-blue-400" 
+  ocean: {
+    icon: Fish,
+    color: "fill-blue-400 text-blue-400"
   },
-  mining: { 
-    icon: Pickaxe, 
-    color: "fill-slate-400 text-slate-400" 
+  mining: {
+    icon: Pickaxe,
+    color: "fill-slate-400 text-slate-400"
   },
-  design: { 
-    icon: Paintbrush, 
-    color: "fill-pink-400 text-pink-400" 
+  design: {
+    icon: Paintbrush,
+    color: "fill-pink-400 text-pink-400"
   },
-  default: { 
-    icon: Heart, 
-    color: "fill-red-400 text-red-400" 
+  default: {
+    icon: Heart,
+    color: "fill-red-400 text-red-400"
   },
 };
 
@@ -76,7 +76,7 @@ const CONTRIBUTORS: ContributorProps[] = [
   { name: "Louui3E", role: "부이장", type: "vice", mcId: "Louui3E" },
   { name: "팜캣", role: "해양 베타테스터", type: "ocean", mcId: "Farmcat_" },
   { name: "세링", role: "해양 베타테스터", type: "ocean", mcId: "Ring_o_o" },
-  { name: "보노보노(쿠아)", role: "해양 베타테스터", type: "ocean", mcId: "devil_qua" },
+  { name: "보노보노 (쿠아)", role: "해양 베타테스터", type: "ocean", mcId: "devil_qua" },
   { name: "파이", role: "해양 베타테스터", type: "ocean", mcId: "kenzo_carry" },
   { name: "reuminem", role: "해양 베타테스터", type: "ocean", mcId: "reuminem" },
 ];
@@ -100,16 +100,20 @@ export function Contributors() {
 
           return (
             <div key={c.name} className="relative pt-2 group hover:z-50 cursor-pointer w-13">
-              <Icon 
-                className={`absolute -top-3 left-1/2 -translate-x-1/2 size-6 ${config.color} drop-shadow transition-transform group-hover:scale-110`} 
+              <Icon
+                className={`absolute -top-3 left-1/2 -translate-x-1/2 size-6 ${config.color} drop-shadow transition-transform group-hover:scale-110`}
               />
-              
+
               <MinecraftProfile avatarId={c.mcId} />
-              
-              <p className="mt-1 text-xs font-medium text-muted-foreground text-center line-clamp-2 break-all">
-                {c.name}
+
+              <p className="mt-1 text-xs font-medium text-muted-foreground text-center line-clamp-2 leading-tight">
+                {c.name.split(' ').map((word, i) => (
+                  <span key={i} className="block break-keep">
+                    {word}
+                  </span>
+                ))}
               </p>
-              
+
               {/* 툴팁 */}
               <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 px-2 py-1 bg-zinc-800 text-white text-[10px] rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none z-10">
                 {c.role}
@@ -124,7 +128,7 @@ export function Contributors() {
           <div className="flex size-14 items-center justify-center rounded-lg border-2 border-dashed border-muted-foreground/30 bg-muted/20 text-muted-foreground transition-colors group-hover:border-muted-foreground/60 group-hover:bg-muted/50">
             <Plus className="size-6 transition-transform group-hover:scale-110 group-hover:text-foreground" />
           </div>
-          
+
           {/* 다른 프로필 카드와 세로 줄맞춤을 위한 투명 텍스트 */}
           <p className="mt-1 text-xs font-medium opacity-0 select-none">
             추가

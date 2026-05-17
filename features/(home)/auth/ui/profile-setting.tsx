@@ -2,41 +2,51 @@
 
 import { useEffect } from "react"
 import { useForm } from "react-hook-form"
-import { Settings, Info, Search, Gamepad2, User } from "lucide-react"
+import { Settings, Info, Search, Gamepad2, User, Briefcase } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card"
 import { useUser } from "@/features/_layouts/hooks/useUser"
 import { cn } from "@/lib/utils/format"
+import { jobCategories } from "@/lib/config/menu"
+import type { PrimaryJob } from "@/lib/types/user"
 
 type FormValues = {
   minecraftId: string
   nickname: string
+  primaryJob: PrimaryJob | ""
 }
 
-export function ProfileSetting() {
-  const { user, isLoading, isLoggedIn, updateMinecraftId, updateNickname, isUpdating } = useUser()
+const SELECTABLE_JOBS = jobCategories.filter(j => j.id !== 'home') as Array<typeof jobCategories[number] & { id: PrimaryJob }>
 
-  const { register, handleSubmit, reset, formState: { isDirty } } = useForm<FormValues>({
-    defaultValues: { minecraftId: "" , nickname: "" }
+export function ProfileSetting() {
+  const { user, isLoading, isLoggedIn, updateMinecraftId, updateNickname, updatePrimaryJob, isUpdating } = useUser()
+
+  const { register, handleSubmit, reset, watch, setValue, formState: { isDirty } } = useForm<FormValues>({
+    defaultValues: { minecraftId: "", nickname: "", primaryJob: "" }
   })
 
+  const selectedJob = watch("primaryJob")
+
   useEffect(() => {
-  if (user) {
-    reset({ 
-      minecraftId: user.minecraft_id || "", 
-      nickname: user.nickname || "" 
-    })
-  }
-  // 객체 내부의 원시 값(string)들을 각각 감시합니다.
-}, [user?.minecraft_id, user?.nickname, reset]) 
+    if (user) {
+      reset({
+        minecraftId: user.minecraft_id || "",
+        nickname: user.nickname || "",
+        primaryJob: user.primary_job ?? "",
+      })
+    }
+    // 객체 내부의 원시 값(string)들을 각각 감시합니다.
+  }, [user?.minecraft_id, user?.nickname, user?.primary_job, reset])
 
   const onSubmit = async (values: FormValues) => {
     const mId = values.minecraftId.trim()
     const nick = values.nickname.trim()
-    
+    const job = values.primaryJob === "" ? null : values.primaryJob
+
     if (!isLoggedIn) return
 
     if (mId !== user?.minecraft_id) await updateMinecraftId(mId)
     if (nick !== user?.nickname) await updateNickname(nick)
+    if (job !== (user?.primary_job ?? null)) await updatePrimaryJob(job)
   }
   if (isLoading) return <div className="animate-pulse p-4 text-sm text-muted-foreground">설정 불러오는 중...</div>
 
@@ -65,7 +75,7 @@ export function ProfileSetting() {
                   "outline-none focus:ring-0 focus-visible:ring-0 focus-visible:ring-offset-0", // 클릭 효과 제거
                 )}
                 disabled={!isLoggedIn || isUpdating}
-                autoComplete="off" 
+                autoComplete="off"
               />
             </div>
           </div>
@@ -84,8 +94,38 @@ export function ProfileSetting() {
                   "outline-none focus:ring-0 focus-visible:ring-0 focus-visible:ring-offset-0", // 클릭 효과 제거
                 )}
                 disabled={!isLoggedIn || isUpdating}
-                autoComplete="off" 
+                autoComplete="off"
               />
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+              <Briefcase className="size-3.5" />
+              주 직업
+            </label>
+            <div className="grid grid-cols-2 gap-1.5">
+              {SELECTABLE_JOBS.map(j => {
+                const Icon = j.icon
+                const isActive = selectedJob === j.id
+                return (
+                  <button
+                    key={j.id}
+                    type="button"
+                    onClick={() => setValue("primaryJob", j.id, { shouldDirty: true })}
+                    disabled={!isLoggedIn || isUpdating}
+                    className={cn(
+                      "h-9 rounded-lg text-xs font-semibold transition-all border flex items-center justify-center gap-1.5",
+                      isActive
+                        ? cn(j.color.active, "border-current")
+                        : "bg-background/50 text-muted-foreground border-border/40 hover:border-border"
+                    )}
+                  >
+                    <Icon className="size-3.5" />
+                    {j.label}
+                  </button>
+                )
+              })}
             </div>
           </div>
 

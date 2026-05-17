@@ -2,7 +2,7 @@
 export const NEWFEATURES = [
   {
     version: "v0.6.1",
-    date: "2026.05.15",
+    date: "2026.05.17",
     title: "연금품 T1 계산기 출시",
     description: `연금 Tier 1 재료를 입력하여 연금품을 계산해주는 연금 계산기 T1 버전이 출시되었습니다! (개선 제안: @팜캣님 @파이님)`,
     img: "/img/whats-new/v0.6.1.png",
