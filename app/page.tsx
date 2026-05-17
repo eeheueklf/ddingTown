@@ -78,6 +78,7 @@ const CONTRIBUTORS: ContributorProps[] = [
   { name: "세링", role: "해양 베타테스터", type: "ocean", mcId: "Ring_o_o" },
   { name: "보노보노(쿠아)", role: "해양 베타테스터", type: "ocean", mcId: "devil_qua" },
   { name: "파이", role: "해양 베타테스터", type: "ocean", mcId: "kenzo_carry" },
+  { name: "reuminem", role: "해양 베타테스터", type: "ocean", mcId: "reuminem" },
 ];
 
 export function Contributors() {
