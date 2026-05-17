@@ -1,4 +1,5 @@
-import { useState, useEffect, useRef } from "react";
+import { useState } from "react";
+import { useLocalStorage } from "@/shared/hooks/use-local-storage";
 import {
   SEAFOOD_TYPES,
   RECIPES,
@@ -31,50 +32,12 @@ function loadStorage<T>(key: string, fallback: T): T {
 }
 
 export function useSeafoodCalculator() {
-  const [inventory, setInventory] = useState<Record<string, number>>({});
-  const [prices, setPrices] = useState<Record<string, number>>({});
-  const [extractMode, setExtractMode] = useState<"all" | "exclude" | "only">("exclude");
-  const [intermediateInventory, setIntermediateInventory] = useState<Record<string, number>>({});
+  const [inventory, setInventory] = useLocalStorage<Record<string, number>>("seafood_inventory", {});
+  const [prices, setPrices] = useLocalStorage<Record<string, number>>("seafood_prices", {});
+  const [extractMode, setExtractMode] = useLocalStorage<"all" | "exclude" | "only">("seafood_extract_mode", "all");
+  const [intermediateInventory, setIntermediateInventory] = useLocalStorage<Record<string, number>>("seafood_intermediate_inventory", {});
   const [result, setResult] = useState<CalculationResult | null>(null);
   const [isCalculating, setIsCalculating] = useState(false);
-
-  const inventoryMounted = useRef(false);
-  const pricesMounted = useRef(false);
-  const intermediateMounted = useRef(false);
-
-  useEffect(() => {
-    setInventory(loadStorage("seafood_inventory", {}));
-    setPrices(loadStorage("seafood_prices", {}));
-    setExtractMode(loadStorage("seafood_extract_mode", "all"));
-    setIntermediateInventory(loadStorage("seafood_intermediate_inventory", {}));
-  }, []);
-
-  useEffect(() => {
-    if (!inventoryMounted.current) { inventoryMounted.current = true; return; }
-    localStorage.setItem("seafood_inventory", JSON.stringify(inventory));
-  }, [inventory]);
-
-  useEffect(() => {
-    if (!pricesMounted.current) { pricesMounted.current = true; return; }
-    if (Object.keys(prices).length > 0) {
-      localStorage.setItem("seafood_prices", JSON.stringify(prices));
-    }
-  }, [prices]);
-
-  const extractModeMounted = useRef(false);
-  useEffect(() => {
-    if (!extractModeMounted.current) {
-      extractModeMounted.current = true;
-      return;
-    }
-    localStorage.setItem("seafood_extract_mode", JSON.stringify(extractMode));
-    setResult(null);
-  }, [extractMode]);
-
-  useEffect(() => {
-    if (!intermediateMounted.current) { intermediateMounted.current = true; return; }
-    localStorage.setItem("seafood_intermediate_inventory", JSON.stringify(intermediateInventory));
-  }, [intermediateInventory]);
 
   const updateInventory = (type: SeafoodType, star: number, val: number) => {
     setInventory(prev => ({ ...prev, [`${type}${star}`]: Math.max(0, val) }));
@@ -98,6 +61,11 @@ export function useSeafoodCalculator() {
 
   const resetInventory = () => {
     setInventory({});
+    setResult(null);
+  };
+
+  const updateExtractMode = (mode: "all" | "exclude" | "only") => {
+    setExtractMode(mode);
     setResult(null);
   };
 
@@ -533,7 +501,7 @@ export function useSeafoodCalculator() {
   return {
     inventory, updateInventory,
     prices, updatePrice,
-    extractMode, setExtractMode,
+    extractMode, setExtractMode: updateExtractMode,
     intermediateInventory, updateIntermediateInventory, resetIntermediateInventory,
     result, runCalculation,
     isCalculating,

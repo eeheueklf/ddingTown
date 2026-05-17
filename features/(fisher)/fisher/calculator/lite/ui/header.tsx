@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Book, Settings, Zap } from "lucide-react";
+import { Book, Heart, Settings, Zap } from "lucide-react";
 
 export function Header() {
   return (
@@ -34,9 +34,8 @@ export function Header() {
         </div>
         <div>
           <span className="text-[10px] font-black font-mono bg-primary/10 text-primary px-1.5 py-0.5 rounded shadow-sm">
-            BETA 
+            OFFICIAL  
           </span>
-          <span className="text-[10px] font-semibold tracking-widest text-muted-foreground uppercase">베타 버전입니다. 자동 저장된 수치가 초기화 될 수 있습니다</span>
           <h1 className="text-xl md:text-2xl font-black tracking-tight leading-tight text-foreground">
           연금 계산기 LITE
           </h1>
@@ -44,7 +43,13 @@ export function Header() {
         </div>
       </div>
       <div className="flex items-center gap-2">
-       
+        <Link
+          href="/fisher/calculator"
+          className="flex items-center gap-1.5 text-[11px] font-bold text-muted-foreground border border-border px-2.5 py-1.5 rounded-full hover:border-blue-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+        >
+          <Heart className="w-3 h-3" />
+          기본 계산기
+        </Link>
         <Link
           href="/fisher/calculator/info"
           className="flex items-center gap-1.5 text-[11px] font-bold text-muted-foreground border border-border px-2.5 py-1.5 rounded-full hover:border-blue-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"

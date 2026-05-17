@@ -1,7 +1,8 @@
 "use client"
 
 import { Shell, Calculator, Loader2, RotateCcw, ChevronDown } from "lucide-react"
-import { useState, useEffect } from "react"
+import { useState } from "react"
+import { useLocalStorage } from "@/shared/hooks/use-local-storage"
 import Image from "next/image"
 
 import { ITEM_METADATA } from "@/lib/data/fisher"
@@ -33,29 +34,17 @@ export function CalcLiteClient() {
     () => Object.fromEntries(INTERMEDIATE_GROUPS.map(g => [g.title, true]))
   );
   const [isSliderExpanded, setIsSliderExpanded] = useState(true);
-  const [useStack, setUseStack] = useState(true);
-  const [useSlot, setUseSlot] = useState(false);
+  const [useStack, setUseStack] = useLocalStorage("fisher-use-stack", true);
+  const [useSlot, setUseSlot] = useLocalStorage("fisher-use-slot", false);
   
-  const [extractMode, setExtractMode] = useState<"all" | "exclude" | "only">("all");
-  const [intermediateInventory, setIntermediateInventory] = useState<Record<string, number>>({});
+  const [extractMode, setExtractMode] = useLocalStorage<"all" | "exclude" | "only">("fisher-extract-mode", "all");
+  const [intermediateInventory, setIntermediateInventory] = useLocalStorage<Record<string, number>>("fisher-intermediate-inventory", {});
   const [isCalculating, setIsCalculating] = useState(false);
   const [result, setResult] = useState<ReturnType<typeof calculateBestSeafoodMix> | null>(null);
 
-  useEffect(() => {
-    try {
-      const stack = localStorage.getItem("fisher-use-stack");
-      if (stack !== null) setUseStack(stack !== "false");
-      const slot = localStorage.getItem("fisher-use-slot");
-      if (slot !== null) setUseSlot(slot === "true");
-    } catch { /* ignore */ }
-  }, []);
-
   // 💡 추가된 부분: 인벤토리 업데이트 및 초기화 핸들러
   const updateIntermediateInventory = (name: string, amount: number) => {
-    setIntermediateInventory(prev => ({
-      ...prev,
-      [name]: Math.max(0, amount) // 음수 방지
-    }));
+    setIntermediateInventory(prev => ({ ...prev, [name]: Math.max(0, amount) }));
   };
 
   const resetIntermediateInventory = () => {
@@ -295,9 +284,9 @@ export function CalcLiteClient() {
                 <Summary
                   result={result}
                   useStack={useStack}
-                  onToggleStack={() => setUseStack(v => { const next = !v; localStorage.setItem("fisher-use-stack", String(next)); return next; })}
+                  onToggleStack={() => setUseStack(v => !v)}
                   useSlot={useSlot}
-                  onToggleSlot={() => setUseSlot(v => { const next = !v; localStorage.setItem("fisher-use-slot", String(next)); return next; })}
+                  onToggleSlot={() => setUseSlot(v => !v)}
                   intermediateInventory={intermediateInventory}
                 />
               </>

@@ -191,6 +191,7 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
 
   // 소요 시간 계산 (0성→1성→2성→3성 순차 차감)
   let totalTimeSec = 0;
+  let timeSaved = 0;
   const tierFinalTimes: Record<number, number> = {};
   const tierIntermediateTimes: Record<number, number> = {};
 
@@ -228,10 +229,21 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
       for (const [item, qty] of Object.entries(l1)) intermediateTime += getItemTimeSec(item, qty, false, tier);
       for (const [item, qty] of Object.entries(l2)) intermediateTime += getItemTimeSec(item, qty, false, tier);
 
-      tierFinalTimes[tier] = Math.floor(finalTime * (1 - timeReductionRate));
-      tierIntermediateTimes[tier] = Math.floor(intermediateTime * (1 - timeReductionRate));
-      totalTimeSec += tierFinalTimes[tier] + tierIntermediateTimes[tier];
+      tierFinalTimes[tier] = finalTime;
+      tierIntermediateTimes[tier] = intermediateTime;
+      totalTimeSec += finalTime + intermediateTime;
     }
+
+    const originalTimeSec = totalTimeSec;
+    if (timeReductionRate > 0) {
+      for (const tier of Object.keys(tierFinalTimes)) {
+        const t = Number(tier);
+        tierFinalTimes[t] = Math.floor(tierFinalTimes[t] * (1 - timeReductionRate));
+        tierIntermediateTimes[t] = Math.floor(tierIntermediateTimes[t] * (1 - timeReductionRate));
+      }
+      totalTimeSec = Math.floor(totalTimeSec * (1 - timeReductionRate));
+    }
+    timeSaved = originalTimeSec - totalTimeSec;
   }
 
   const totalFinalTimeSec = Object.values(tierFinalTimes).reduce((a, b) => a + b, 0);
@@ -284,6 +296,11 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
             <span className="text-[11px] font-bold px-2 py-1 rounded-md bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 flex items-center gap-1.5 border border-indigo-200 dark:border-indigo-800/50">
               <Clock className="w-3.5 h-3.5" />
               총 소요 시간: {formatTime(totalTimeSec)}
+              {timeSaved > 0 && (
+                <span className="text-emerald-600 dark:text-emerald-400 font-bold">
+                  (-{formatTime(timeSaved)})
+                </span>
+              )}
             </span>
           )}
         </div>

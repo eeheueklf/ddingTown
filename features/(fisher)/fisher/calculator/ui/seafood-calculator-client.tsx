@@ -2,6 +2,7 @@
 
 import { Shell, Calculator, Loader2, RotateCcw, Sparkles, ChevronDown, ChevronUp } from "lucide-react"
 import { useState, useEffect, useRef } from "react"
+import { useLocalStorage } from "@/shared/hooks/use-local-storage"
 import { SEAFOOD_TYPES, SEAFOOD_SLUG, SUB_MATERIALS, SUB_MATERIAL_SLUG, ITEM_METADATA } from "@/lib/data/fisher"
 import type { SubMaterial } from "@/lib/data/fisher"
 import { useSeafoodCalculator } from "../hooks/use-seafood-calculator"
@@ -48,20 +49,11 @@ export function SeafoodCraftingClient() {
   const [expandedIntermediateGroups, setExpandedIntermediateGroups] = useState<Set<string>>(new Set());
   const [isPricesExpanded, setIsPricesExpanded] = useState(false);
   const [isSliderExpanded, setIsSliderExpanded] = useState(true);
-  const [useStack, setUseStack] = useState(true);
-  const [useSlot, setUseSlot] = useState(false);
+  const [useStack, setUseStack] = useLocalStorage("fisher-use-stack", true);
+  const [useSlot, setUseSlot] = useLocalStorage("fisher-use-slot", false);
   const [selectedSubs, setSelectedSubs] = useState<Set<SubMaterial>>(new Set());
 
   const subsInitialized = useRef(false);
-
-  useEffect(() => {
-    try {
-      const stack = localStorage.getItem("fisher-use-stack");
-      if (stack !== null) setUseStack(stack !== "false");
-      const slot = localStorage.getItem("fisher-use-slot");
-      if (slot !== null) setUseSlot(slot === "true");
-    } catch { /* ignore */ }
-  }, []);
 
   useEffect(() => {
     if (!subsInitialized.current && Object.keys(prices).length > 0) {
@@ -464,9 +456,9 @@ export function SeafoodCraftingClient() {
                 <Summary
                   result={result}
                   useStack={useStack}
-                  onToggleStack={() => setUseStack(v => { const next = !v; localStorage.setItem("fisher-use-stack", String(next)); return next; })}
+                  onToggleStack={() => setUseStack(v => !v)}
                   useSlot={useSlot}
-                  onToggleSlot={() => setUseSlot(v => { const next = !v; localStorage.setItem("fisher-use-slot", String(next)); return next; })}
+                  onToggleSlot={() => setUseSlot(v => !v)}
                   intermediateInventory={intermediateInventory}
                 />
               </>
