@@ -40,28 +40,38 @@ export default function Home() {
 }
 
 import { MinecraftProfile } from "@/shared/components/minecraft-preview";
-import { Sparkles, Fish, Pickaxe, Paintbrush, Heart, Plus, type LucideIcon } from 'lucide-react';
+import { Sparkles, Fish, Pickaxe, Paintbrush, Heart, Plus, MessageCircle, type LucideIcon } from 'lucide-react';
 
-const ROLE_CONFIG: Record<string, { icon: LucideIcon; color: string }> = {
+const ROLE_CONFIG: Record<string, { icon: LucideIcon; color: string; border: string }> = {
   vice: {
     icon: Sparkles,
-    color: "fill-amber-500 text-amber-500"
+    color: "fill-amber-500 text-amber-500",
+    border: "border-amber-500/20",
   },
   ocean: {
     icon: Fish,
-    color: "fill-blue-400 text-blue-400"
+    color: "fill-blue-400 text-blue-400",
+    border: "border-blue-400/20",
+  },
+  "ocean-feedback": {
+    icon: MessageCircle,
+    color: "fill-blue-400 text-blue-400",
+    border: "border-blue-400/20",
   },
   mining: {
     icon: Pickaxe,
-    color: "fill-slate-400 text-slate-400"
+    color: "fill-slate-400 text-slate-400",
+    border: "border-slate-400/20",
   },
   design: {
     icon: Paintbrush,
-    color: "fill-pink-400 text-pink-400"
+    color: "fill-pink-400 text-pink-400",
+    border: "border-pink-400/20",
   },
   default: {
     icon: Heart,
-    color: "fill-red-400 text-red-400"
+    color: "fill-red-400 text-red-400",
+    border: "border-red-400/20",
   },
 };
 
@@ -79,6 +89,7 @@ const CONTRIBUTORS: ContributorProps[] = [
   { name: "보노보노 (쿠아)", role: "해양 베타테스터", type: "ocean", mcId: "devil_qua" },
   { name: "파이", role: "해양 베타테스터", type: "ocean", mcId: "kenzo_carry" },
   { name: "reuminem", role: "해양 베타테스터", type: "ocean", mcId: "reuminem" },
+  { name: "부시", role: "해양 피드백", type: "ocean-feedback", mcId: "busi0727" },
 ];
 
 export function Contributors() {
@@ -104,7 +115,7 @@ export function Contributors() {
                 className={`absolute -top-3 left-1/2 -translate-x-1/2 size-6 ${config.color} drop-shadow transition-transform group-hover:scale-110`}
               />
 
-              <MinecraftProfile avatarId={c.mcId} />
+              <MinecraftProfile avatarId={c.mcId} className={config.border} />
 
               <p className="mt-1 text-xs font-medium text-muted-foreground text-center line-clamp-2 leading-tight">
                 {c.name.split(' ').map((word, i) => (

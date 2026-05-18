@@ -1,17 +1,16 @@
 "use client"
 
 import Link from "next/link"
+import Image from "next/image"
 import { usePathname } from "next/navigation"
-import { Sparkles, Coins, FlaskConical, Gem, type LucideIcon } from "lucide-react"
 import { cn } from "@/lib/utils/format"
 import { Tooltip, TooltipTrigger, TooltipContent } from "@/shared/ui/tooltip"
 
 interface CalcNavItem {
   id: string
   label: string
-  description: string
   href: string
-  icon: LucideIcon
+  image?: string
   colorActive: string
   available: boolean
 }
@@ -20,36 +19,23 @@ export const CALCULATOR_NAV: CalcNavItem[] = [
   {
     id: 'sage',
     label: '세이지 계산기',
-    description: '도구 도감 · 강화 계산',
     href: '/home/calculator',
-    icon: Sparkles,
+    image: '/img/quick-access/sage.png',
     colorActive: 'bg-violet-500/10 text-violet-400',
     available: true,
   },
   {
     id: 'fee',
     label: '수수료 계산기',
-    description: '거래 수수료 5% 환산',
     href: '/home/calculator/fee',
-    icon: Coins,
+    image: '/img/quick-access/random_badge18.png',
     colorActive: 'bg-amber-500/10 text-amber-400',
     available: true,
   },
   {
-    id: 'alchemy-resale',
-    label: '연금 대리판매 계산기',
-    description: '대리판매 수익 분석',
-    href: '/home/calculator/alchemy-resale',
-    icon: FlaskConical,
-    colorActive: 'bg-blue-500/10 text-blue-400',
-    available: false,
-  },
-  {
     id: 'gem-resale',
     label: '보석 대리판매 계산기',
-    description: '대리판매 수익 분석',
     href: '/home/calculator/gem-resale',
-    icon: Gem,
     colorActive: 'bg-pink-500/10 text-pink-400',
     available: false,
   },
@@ -68,8 +54,6 @@ export function CalculatorNav() {
 }
 
 function NavCard({ item, isActive }: { item: CalcNavItem; isActive: boolean }) {
-  const Icon = item.icon
-
   const card = (
     <div
       className={cn(
@@ -85,8 +69,9 @@ function NavCard({ item, isActive }: { item: CalcNavItem; isActive: boolean }) {
           "flex size-10 items-center justify-center rounded-lg transition-transform duration-300",
           item.available ? cn(item.colorActive, !isActive && "group-hover:scale-110") : "bg-muted/40 text-muted-foreground/50"
         )}>
-          <Icon className="size-6" />
+          {item.image && <Image src={item.image} alt={item.label} width={28} height={28} unoptimized />}
         </div>
+
         {!item.available && (
           <div className="absolute -top-1 -right-1 z-20">
             <span className="text-[8px] font-semibold text-muted-foreground/90 bg-muted/80 backdrop-blur-sm border border-border/50 px-1 py-0.5 rounded leading-none shadow-sm">
@@ -110,7 +95,6 @@ function NavCard({ item, isActive }: { item: CalcNavItem; isActive: boolean }) {
       <TooltipContent side="bottom" sideOffset={8} hideArrow>
         <div className="flex flex-col items-center">
           <p className="font-semibold text-xs">{item.label}</p>
-          <p className="text-[10px] text-muted-foreground/80 mt-0.5">{item.description}</p>
         </div>
       </TooltipContent>
     </Tooltip>
