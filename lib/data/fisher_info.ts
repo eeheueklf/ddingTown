@@ -1,21 +1,3 @@
-export const FISHER_TOOL_DATA = [
-  { lv: 1, shellfishDrop: 2, clamProb: 1, power: 17 },
-  { lv: 2, shellfishDrop: 2, clamProb: 1, power: 20 },
-  { lv: 3, shellfishDrop: 3, clamProb: 2, power: 22 },
-  { lv: 4, shellfishDrop: 3, clamProb: 2, power: 25 },
-  { lv: 5, shellfishDrop: 3, clamProb: 2, power: 30 },
-  { lv: 6, shellfishDrop: 4, clamProb: 3, power: 35 },
-  { lv: 7, shellfishDrop: 4, clamProb: 3, power: 45 },
-  { lv: 8, shellfishDrop: 4, clamProb: 3, power: 50 },
-  { lv: 9, shellfishDrop: 5, clamProb: 5, power: 57 },
-  { lv: 10, shellfishDrop: 5, clamProb: 5, power: 65 },
-  { lv: 11, shellfishDrop: 5, clamProb: 7, power: 78 },
-  { lv: 12, shellfishDrop: 6, clamProb: 7, power: 90 },
-  { lv: 13, shellfishDrop: 6, clamProb: 9, power: 100 },
-  { lv: 14, shellfishDrop: 7, clamProb: 9, power: 110 },
-  { lv: 15, shellfishDrop: 10, clamProb: 15, power: 150 },
-];
-
 export const FISHER_SKILL_DATA = {
   // [아일랜드] 심해 채집꾼 (어패류 추가 드롭 확률)
   DEEP_SEA: [

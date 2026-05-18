@@ -4,7 +4,8 @@ import { DropletIcon, HammerIcon, TrendingUp, ChevronDown, ChevronUp } from 'luc
 import { CoinIcon } from '@/shared/components/coin-icon';
 import { Label } from '@/shared/ui/label';
 import { SliderInput } from '@/features/(miner)/miner/guide/ui/SliderInput';
-import { FISHER_SKILL_DATA, FISHER_TOOL_DATA } from '@/lib/data/fisher_info';
+import { FISHER_SKILL_DATA } from '@/lib/data/fisher_info';
+import { ALL_DATA } from '@/lib/data/sageInfo';
 import { useFisherSimulator } from '../hooks/useFisherSimulator';
 import Image from 'next/image';
 
@@ -86,8 +87,8 @@ export function FisherSettingClient() {
                             className="w-full h-9 px-3 rounded-md text-sm bg-card border border-border text-foreground focus:ring-2 focus:ring-blue-500 outline-none"
                           >
                             <option value="0">장착 안함 / 0강 (기본 스탯)</option>
-                            {FISHER_TOOL_DATA.map((tool) => (
-                              <option key={tool.lv} value={tool.lv}>{tool.lv}강 (어패류 기본 {tool.shellfishDrop}개)</option>
+                            {ALL_DATA.fishing.map((tool: any) => (
+                              <option key={tool.lv} value={tool.lv}>{tool.lv}강 (어패류 기본 {tool.shellDrop}개)</option>
                             ))}
                           </select>
                         </div>

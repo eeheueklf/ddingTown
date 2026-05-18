@@ -4,6 +4,7 @@ import {
   type LucideIcon,
   Settings,
   FlowerIcon,
+  Battery,
 } from "lucide-react"
 
 export type JobCategory = 'home' | 'miner' | 'farmer' | 'fisher' | 'hunter'
@@ -31,6 +32,7 @@ export const secondaryMenus: Record<JobCategory, { id: string; label: string; hr
   ],
   fisher: [
     { id: 'f-setting', label: '전문가 세팅', href: '/fisher/setting', icon: Settings },
+    { id: 'f-stamina', label: '스태미나 계산기', href: '/fisher/stamina', icon: Battery },
     { id: 'f-calc', label: '연금품 계산기', href: '/fisher/calculator', icon: Calculator },
     { id: 'f-craft', label: '공예품 시세', href: '/fisher/craft/price', icon: FlowerIcon },
   ],

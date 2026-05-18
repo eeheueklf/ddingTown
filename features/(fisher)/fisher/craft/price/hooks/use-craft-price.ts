@@ -18,20 +18,27 @@ function deduplicateReporters(reporters: Reporter[]): ReporterWithCount[] {
 import { toast } from "sonner";
 import { craftPriceService } from "../service/craft-price";
 
+export type MaxPriceEntry = { price: number; at: string };
+
 export function useCraftPrices() {
   const [prices, setPrices] = useState<Record<string, number>>({});
   const [updatedAt, setUpdatedAt] = useState<string | null>(null);
   const [reporters, setReporters] = useState<ReporterWithCount[]>([]);
+  const [maxPrices30d, setMaxPrices30d] = useState<Record<string, MaxPriceEntry>>({});
   const [isLoading, setIsLoading] = useState(true);
 
   // 초기 데이터 불러오기
   useEffect(() => {
     const fetchPrices = async () => {
       try {
-        const result = await craftPriceService.getLatestPrices();
+        const [result, maxResult] = await Promise.all([
+          craftPriceService.getLatestPrices(),
+          craftPriceService.getMaxPrices30d(),
+        ]);
         setPrices(result.prices);
         setUpdatedAt(result.updatedAt);
         setReporters(deduplicateReporters(result.reporters));
+        setMaxPrices30d(maxResult);
       } catch (error) {
         console.error("DB에서 시세를 불러오는 중 오류 발생:", error);
       } finally {
@@ -54,12 +61,16 @@ export function useCraftPrices() {
     try {
       // 2. 저장 요청
       await craftPriceService.savePrices(draft);
-      
+
       // 3. 저장이 완료되면 DB에서 최신 데이터를 다시 불러와서 제보자 목록까지 갱신
-      const result = await craftPriceService.getLatestPrices();
+      const [result, maxResult] = await Promise.all([
+        craftPriceService.getLatestPrices(),
+        craftPriceService.getMaxPrices30d(),
+      ]);
       setPrices(result.prices);
       setUpdatedAt(result.updatedAt);
       setReporters(deduplicateReporters(result.reporters));
+      setMaxPrices30d(maxResult);
 
       toast.success("시세가 성공적으로 반영되었습니다.");
       return true;
@@ -79,6 +90,7 @@ export function useCraftPrices() {
     prices,
     updatedAt,
     reporters,
+    maxPrices30d,
     isLoading,
     savePrices
   };

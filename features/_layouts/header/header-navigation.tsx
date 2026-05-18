@@ -7,7 +7,7 @@ import { AlertCircle, Sparkles } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { useEffect, useRef, useState } from "react"
+import { useEffect } from "react"
 import { type JobCategory, jobCategories, secondaryMenus } from "@/lib/config/menu"
 import { useRecordVisit } from "@/features/(home)/home/quick-access/use-quick-access"
 
@@ -105,17 +105,12 @@ function PrimaryNavItem({ item, isActive, pathname, onClick }: {
   pathname: string
   onClick: () => void
 }) {
-  const [open, setOpen] = useState(false)
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const recordVisit = useRecordVisit()
 
   const { id, label, icon: Icon, available, color } = item
   const isDisabled = !available
   const secondary = secondaryMenus[id as JobCategory] ?? []
   const href = secondary[0]?.href ?? `/${id}`
-
-  const clearTimer = () => { if (timerRef.current) clearTimeout(timerRef.current) }
-  const scheduleClose = () => { clearTimer(); timerRef.current = setTimeout(() => setOpen(false), 150) }
 
   if (isDisabled) {
     return (
@@ -127,11 +122,7 @@ function PrimaryNavItem({ item, isActive, pathname, onClick }: {
   }
 
   return (
-    <div
-      className="relative group"
-      onMouseEnter={() => { clearTimer(); setOpen(true) }}
-      onMouseLeave={scheduleClose}
-    >
+    <div className="relative group">
       <Link href={href} onClick={onClick}>
         <div className={cn(
           "flex items-center gap-2 px-4 h-9 rounded-full text-sm font-medium transition-all shrink-0",
@@ -144,16 +135,14 @@ function PrimaryNavItem({ item, isActive, pathname, onClick }: {
         </div>
       </Link>
 
-      {/* 💡 CSS 트랜지션을 활용한 부드러운 드롭다운 애니메이션 */}
       {secondary.length > 0 && (
         <div
           className={cn(
             "absolute top-full left-1/2 -translate-x-1/2 pt-2 z-50 min-w-[160px]",
             "transition-all duration-200 origin-top",
-            open ? "opacity-100 scale-100 translate-y-0 visible" : "opacity-0 scale-95 -translate-y-2 invisible"
+            "opacity-0 scale-95 -translate-y-2 invisible",
+            "group-hover:opacity-100 group-hover:scale-100 group-hover:translate-y-0 group-hover:visible"
           )}
-          onMouseEnter={clearTimer}
-          onMouseLeave={scheduleClose}
         >
           <div className="bg-popover/95 backdrop-blur-md border border-border/50 rounded-xl shadow-xl p-1.5 flex flex-col gap-0.5">
             {secondary.map((sub) => {
@@ -171,7 +160,7 @@ function PrimaryNavItem({ item, isActive, pathname, onClick }: {
                       : "text-muted-foreground font-medium hover:text-foreground hover:bg-secondary/50"
                   )}
                 >
-                  <SubIcon className={cn("h-4 w-4 shrink-0 transition-transform group-hover:scale-110", isSubActive ? color.text : "")} />
+                  <SubIcon className={cn("h-4 w-4 shrink-0", isSubActive ? color.text : "")} />
                   {sub.label}
                 </Link>
               )
