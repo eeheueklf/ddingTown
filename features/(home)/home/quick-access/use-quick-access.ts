@@ -71,13 +71,6 @@ const EXTRA_TOOLS: Array<Omit<ToolEntry, 'jobColor'>> = [
     icon: Coins,
     jobId: 'miner',
   },
-  {
-    id: 'seafood-purchase',
-    label: '어패류 매입 계산기',
-    href: '/home/calculator/seafood-purchase',
-    icon: FlaskConical,
-    jobId: 'fisher',
-  },
 ]
 
 const FALLBACK_IDS = [

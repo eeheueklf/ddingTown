@@ -33,14 +33,6 @@ export const CALCULATOR_NAV: CalcNavItem[] = [
     available: true,
   },
   {
-    id: 'seafood-purchase',
-    label: '어패류 매입 계산기',
-    href: '/home/calculator/seafood-purchase',
-    image: '/img/quick-access/random_badge9.png',
-    colorActive: 'bg-blue-500/10 text-blue-400',
-    available: true,
-  },
-  {
     id: 'gem-resale',
     label: '보석 대리판매 계산기',
     href: '/home/calculator/gem-resale',

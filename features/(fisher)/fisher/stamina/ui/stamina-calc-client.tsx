@@ -290,7 +290,7 @@ export function StaminaCalcClient() {
                 </Accordion>
 
                 <Accordion
-                  title={'각인'}
+                  title={'각인 - 테스트중입니다 (공예 수익도 반영 예정)'}
                   isExpanded={isEngravingExpanded}
                   onToggle={() => setIsEngravingExpanded(!isEngravingExpanded)}
                   headerClassName="bg-muted/50"

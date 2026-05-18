@@ -48,10 +48,26 @@ export function SeafoodCraftingClient() {
   const [isIntermediateExpanded, setIsIntermediateExpanded] = useState(false);
   const [expandedIntermediateGroups, setExpandedIntermediateGroups] = useState<Set<string>>(new Set());
   const [isPricesExpanded, setIsPricesExpanded] = useState(false);
+  const [isBuyPriceExpanded, setIsBuyPriceExpanded] = useState(false);
   const [isSliderExpanded, setIsSliderExpanded] = useState(true);
   const [useStack, setUseStack] = useLocalStorage("fisher-use-stack", true);
   const [useSlot, setUseSlot] = useLocalStorage("fisher-use-slot", false);
   const [selectedSubs, setSelectedSubs] = useState<Set<SubMaterial>>(new Set());
+  const [seafoodBuyPrices, setSeafoodBuyPrices] = useLocalStorage<{ star1: number; star2: number; star3: number }>(
+    "fisher-seafood-buy-prices",
+    { star1: 0, star2: 0, star3: 0 },
+  );
+
+  const updateSeafoodBuyPrice = (star: 1 | 2 | 3, val: number) => {
+    setSeafoodBuyPrices(prev => ({ ...prev, [`star${star}`]: Math.max(0, val) }));
+  };
+
+  const seafoodBuyCost = SEAFOOD_TYPES.reduce((sum, type) => {
+    return sum
+      + (inventory[`${type}1`] || 0) * seafoodBuyPrices.star1
+      + (inventory[`${type}2`] || 0) * seafoodBuyPrices.star2
+      + (inventory[`${type}3`] || 0) * seafoodBuyPrices.star3;
+  }, 0);
 
   const subsInitialized = useRef(false);
 
@@ -373,6 +389,49 @@ export function SeafoodCraftingClient() {
                     </div>
                   )}
                 </Accordion>
+
+                <Accordion
+                  title={<><span className="flex h-2 w-2 rounded-full bg-rose-500" />어패류 매입가 (개당)</>}
+                  isExpanded={isBuyPriceExpanded}
+                  onToggle={() => setIsBuyPriceExpanded(v => !v)}
+                  headerClassName="bg-muted/50"
+                  contentClassName="py-4 px-6 border-t border-border space-y-3"
+                >
+                  <p className="text-[11px] text-muted-foreground">
+                    어패류를 직접 채집하지 않고 매입한 경우, 1성·2성·3성 개당 매입가를 입력하면 순수익에서 차감됩니다.
+                  </p>
+                  <div className="grid grid-cols-3 gap-3">
+                    {([1, 2, 3] as const).map(star => {
+                      const tone = star === 1 ? "text-slate-400" : star === 2 ? "text-indigo-400" : "text-amber-400";
+                      const value = seafoodBuyPrices[`star${star}` as "star1" | "star2" | "star3"];
+                      return (
+                        <div key={star} className="flex flex-col gap-1">
+                          <span className={`text-xs font-semibold ${tone}`}>{star}성 어패류</span>
+                          <div className="relative">
+                            <input
+                              type="number"
+                              min="0"
+                              placeholder="0"
+                              className="w-full text-right text-sm p-1.5 pr-6 bg-muted/50 border border-border rounded-md focus:ring-2 focus:ring-rose-500 outline-none"
+                              value={value || ""}
+                              onChange={e => updateSeafoodBuyPrice(star, parseInt(e.target.value) || 0)}
+                            />
+                            <span className="absolute right-2 top-1.5 text-xs text-muted-foreground">G</span>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                  {seafoodBuyCost > 0 && (
+                    <div className="pt-3 border-t border-border flex items-center justify-between text-xs">
+                      <span className="text-muted-foreground">총 어패류 매입비용</span>
+                      <span className="inline-flex items-center gap-1 font-mono font-semibold text-rose-500">
+                        -{Math.floor(seafoodBuyCost).toLocaleString("ko-KR")}
+                        <CoinIcon size={12} />
+                      </span>
+                    </div>
+                  )}
+                </Accordion>
               </div>
 
               <div className="mt-4">
@@ -409,7 +468,7 @@ export function SeafoodCraftingClient() {
                       <p className="text-[11px] text-white/50 uppercase tracking-widest font-semibold mb-2">하루 예상 순수익</p>
                       <div className="flex items-baseline gap-2 mb-3">
                         <span className="font-black font-mono text-4xl md:text-5xl tracking-tight">
-                          {Math.floor(result.netProfit).toLocaleString('ko-KR')}
+                          {Math.floor(result.netProfit - seafoodBuyCost).toLocaleString('ko-KR')}
                         </span>
                         <CoinIcon size={15}/>
                       </div>
@@ -435,6 +494,16 @@ export function SeafoodCraftingClient() {
                           <span className="font-mono font-bold text-red-300">{result.totalCost.toLocaleString()}</span>
                           <span className="text-white/50">G</span>
                         </span>
+                        {seafoodBuyCost > 0 && (
+                          <>
+                            <span className="text-white/30 text-base">−</span>
+                            <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-500/20 backdrop-blur-sm">
+                              <span className="text-white/60">어패류 매입</span>
+                              <span className="font-mono font-bold text-rose-300">{Math.floor(seafoodBuyCost).toLocaleString()}</span>
+                              <span className="text-white/50">G</span>
+                            </span>
+                          </>
+                        )}
                       </div>
                     </div>
                     <div className="pt-4 border-t border-white/20 grid grid-cols-4 gap-2 text-center">
