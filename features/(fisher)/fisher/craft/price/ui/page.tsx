@@ -111,17 +111,23 @@ export function CraftsPrice() {
                       <span className="text-sm font-bold text-foreground leading-none">{item.name}</span>
                       {item.max30d && (
                         <div
-                          className="flex items-center gap-1 text-[10px] font-medium tabular-nums text-violet-600/90 dark:text-violet-400/90 px-1.5 py-0.5 rounded-md border border-violet-500/20 cursor-help transition-colors hover:bg-violet-500/10 w-fit"
+                          className={`flex items-center gap-1 text-[10px] font-medium tabular-nums px-1.5 py-0.5 rounded-md border cursor-help transition-colors w-fit
+                            ${item.currentPrice >= item.max30d.price
+                              ? "text-violet-600/90 dark:text-violet-400/90 border-violet-500/20 bg-violet-500/5 hover:bg-violet-500/10"
+                              : "text-muted-foreground/70 border-border/40 hover:bg-muted/50"
+                            }`}
                           title="최근 30일 최고 시세"
                         >
-                          <TrendingUp className="w-2.5 h-2.5 opacity-80" />
-                          <span className="font-bold text-violet-700 dark:text-violet-300">
+                          <TrendingUp className={`w-2.5 h-2.5 ${item.currentPrice >= item.max30d.price ? "opacity-80" : "opacity-50"}`} />
+                          <span className={`font-bold ${item.currentPrice >= item.max30d.price ? "text-violet-700 dark:text-violet-300" : "text-muted-foreground/90"}`}>
                             {item.max30d.price.toLocaleString()}
                           </span>
                           {item.max30d.at && (
                             <>
                               <span className="opacity-40">·</span>
-                              <span className="opacity-80 font-normal">{formatRelativeTime(item.max30d.at)}</span>
+                              <span className={`font-normal ${item.currentPrice >= item.max30d.price ? "opacity-80" : "opacity-60"}`}>
+                                {formatRelativeTime(item.max30d.at)}
+                              </span>
                             </>
                           )}
                         </div>
