@@ -32,6 +32,17 @@ const DEFAULT_CONFIG: FisherConfig = {
   rodStage: 0,
 };
 
+interface EngravingConfig {
+  clamSearch: number;
+  seafoodLuck: number;
+  spiritWhale: number;
+  fishermanRoulette: number;
+}
+
+const DEFAULT_ENGRAVING: EngravingConfig = {
+  clamSearch: 0, seafoodLuck: 0, spiritWhale: 0, fishermanRoulette: 0,
+};
+
 const MAX_STAMINA = 12000;
 
 const EXPERT_IMG = {
@@ -43,6 +54,19 @@ const EXPERT_IMG = {
 } as const;
 
 function ExpertIcon({ src, alt }: { src: string; alt: string }) {
+  return (
+    <Image
+      src={src}
+      alt={alt}
+      width={16}
+      height={16}
+      unoptimized
+      className="object-contain [image-rendering:pixelated]"
+    />
+  );
+}
+
+function EngravingIcon({ src, alt }: { src: string; alt: string }) {
   return (
     <Image
       src={src}
@@ -69,14 +93,20 @@ function formatSets(n: number) {
 
 export function StaminaCalcClient() {
   const [config, setConfig] = useLocalStorage<FisherConfig>("fisher-expert-config", DEFAULT_CONFIG);
+  const [engraving, setEngraving] = useLocalStorage<EngravingConfig>("fisher-engraving-config", DEFAULT_ENGRAVING);
   const [stamina, setStamina] = useLocalStorage<number>("fisher-stamina-input", 3000);
   const [seafoodPrices] = useLocalStorage<Record<string, number>>("seafood_prices", {});
 
   const [isStaminaExpanded, setIsStaminaExpanded] = useState(true);
   const [isStatExpanded, setIsStatExpanded] = useState(true);
+  const [isEngravingExpanded, setIsEngravingExpanded] = useState(true);
 
   const updateConfig = <K extends keyof FisherConfig>(key: K, value: FisherConfig[K]) => {
     setConfig(prev => ({ ...prev, [key]: value }));
+  };
+
+  const updateEngraving = <K extends keyof EngravingConfig>(key: K, value: EngravingConfig[K]) => {
+    setEngraving(prev => ({ ...prev, [key]: value }));
   };
 
   const forward = useMemo(() => simulateStamina({
@@ -85,7 +115,8 @@ export function StaminaCalcClient() {
     deepSea: config.deepSea,
     starStar: config.starStar,
     clamRefill: config.clamRefill,
-  }), [stamina, config]);
+    ...engraving,
+  }), [stamina, config, engraving]);
 
   const perTypeSim = useMemo(() => simulateStamina({
     stamina: stamina / 5,
@@ -93,7 +124,8 @@ export function StaminaCalcClient() {
     deepSea: config.deepSea,
     starStar: config.starStar,
     clamRefill: config.clamRefill,
-  }), [stamina, config]);
+    ...engraving,
+  }), [stamina, config, engraving]);
 
   const profit = useMemo(() => {
     if (perTypeSim.totalFish <= 0) return null;
@@ -257,6 +289,48 @@ export function StaminaCalcClient() {
                   </div>
                 </Accordion>
 
+                <Accordion
+                  title={'각인'}
+                  isExpanded={isEngravingExpanded}
+                  onToggle={() => setIsEngravingExpanded(!isEngravingExpanded)}
+                  headerClassName="bg-muted/50"
+                  contentClassName="py-4 px-6 space-y-5"
+                >
+                  <div className="space-y-4 p-3 rounded-lg bg-muted border border-border">
+                    <SliderInput
+                      label="조개 탐색"
+                      value={engraving.clamSearch}
+                      setter={(v) => updateEngraving("clamSearch", v)}
+                      max={3}
+                      icon={<EngravingIcon src="/img/enchant_icon/stick/respiration.png" alt="조개 탐색" />}
+                    />
+                    <SliderInput
+                      label="어패 행운"
+                      value={engraving.seafoodLuck}
+                      setter={(v) => updateEngraving("seafoodLuck", v)}
+                      max={4}
+                      icon={<EngravingIcon src="/img/enchant_icon/stick/luck_of_the_sea.png" alt="어패 행운" />}
+                    />
+                    <SliderInput
+                      label="정령 고래"
+                      value={engraving.spiritWhale}
+                      setter={(v) => updateEngraving("spiritWhale", v)}
+                      max={5}
+                      icon={<EngravingIcon src="/img/enchant_icon/stick/treasure_hunter.png" alt="정령 고래" />}
+                    />
+                    <SliderInput
+                      label="어부 룰렛"
+                      value={engraving.fishermanRoulette}
+                      setter={(v) => updateEngraving("fishermanRoulette", v)}
+                      max={5}
+                      icon={<EngravingIcon src="/img/enchant_icon/stick/wind_burst.png" alt="어부 룰렛" />}
+                    />
+                  </div>
+                  <p className="text-[10px] text-muted-foreground/70 mt-2">
+                    정령 고래 / 어부 룰렛 / 어패 행운 효과는 평균 기대값으로 반영됩니다.
+                  </p>
+                </Accordion>
+
                 {rodUnequipped && (
                   <div className="bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-300 rounded-xl p-3 text-xs font-medium">
                     낚싯대를 장착해야 어패류가 드롭됩니다. 강수를 선택해주세요.
@@ -280,10 +354,16 @@ export function StaminaCalcClient() {
                 </div>
                 <div className="flex items-baseline gap-2">
                   <span className="inline-flex font-medium font-mono items-baseline gap-2 text-4xl md:text-5xl tracking-tight">
-                    {formatNum(profit?.totalRevenue ?? 0)}
+                    {formatNum((profit?.totalRevenue ?? 0) + forward.whaleRevenue)}
                     <CoinIcon size={14} className="inline-block mb-0.5" />
                   </span>
                 </div>
+                {forward.whaleRevenue > 0 && (
+                  <div className="mt-1 text-[11px] text-white/70">
+                    <span className="text-white/50">└ 어패류 {formatNum(profit?.totalRevenue ?? 0).toLocaleString()}G</span>
+                    <span className="text-cyan-200 ml-2">+ 정령 고래 {formatNum(forward.whaleRevenue)}G</span>
+                  </div>
+                )}
                 {totalCraftSec > 0 && (
                   <div className="mt-2 flex items-center gap-2 flex-wrap">
                     <div className="inline-flex items-center gap-1.5 text-[11px] text-white/80 bg-white/10 px-2.5 py-1 rounded-full border border-white/20">
@@ -310,8 +390,12 @@ export function StaminaCalcClient() {
                     <div className="font-mono text-sm">+{forward.effects.starStar}%</div>
                   </div>
                   <div>
-                    <div className="text-[10px] text-white/60 mb-1">조개 무한리필</div>
-                    <div className="font-mono text-sm">+{forward.effects.clamRefill}%</div>
+                    <div className="text-[10px] text-white/60 mb-1">조개 등장 확률</div>
+                    <div className="font-mono text-sm">{(forward.clamRate * 100).toFixed(0)}%</div>
+                  </div>
+                  <div>
+                    <div className="text-[10px] text-white/60 mb-1">(각인) 1개 추가 드롭</div>
+                    <div className="font-mono text-sm">{forward.effects.seafoodLuck}%</div>
                   </div>
                 </div>
                 <p className="text-[10px] text-white/50 mt-2">
