@@ -29,6 +29,7 @@ const IMAGE_OVERRIDES: Record<string, string> = {
   'f-calc-lite': '/img/quick-access/fisher-calc-lite.png',
   'f-craft': '/img/quick-access/fisher-craft.png',
   'f-stamina': '/img/quick-access/stamina_drink.png',
+  'calc-hub': '/img/quick-access/prefix_scroll.png',
 }
 
 interface RecentEntry {
@@ -38,8 +39,8 @@ interface RecentEntry {
 
 const RECENT_KEY = "ddingTown_recent_tools"
 const FAVORITE_KEY = "ddingTown_favorite_tools"
-const MAX_RECENT = 12
-const MAX_DISPLAY = 9
+const MAX_RECENT = 10
+const MAX_DISPLAY = 10
 
 // secondaryMenus에 없는 QuickAccess 전용 추가 도구 (헤더 드롭다운엔 안 나옴)
 const EXTRA_TOOLS: Array<Omit<ToolEntry, 'jobColor'>> = [
@@ -74,28 +75,29 @@ const EXTRA_TOOLS: Array<Omit<ToolEntry, 'jobColor'>> = [
 ]
 
 const FALLBACK_IDS = [
-  "calc-hub",
   "hof",
+  "f-stamina",
+  "f-calc",
+  "f-calc-lite",
+  "f-craft",
+  "calc-hub",
   "calculator",
   "m-guide",
   "m-enchant",
   "m-calc",
-  "f-calc",
-  "f-calc-lite",
-  "f-craft",
-  "f-stamina",
 ]
 
 const FALLBACK_IDS_MINER = [
   "m-guide",
   "m-enchant",
   "m-calc",
+  "f-stamina",
+  "f-calc-lite",
+  "f-calc",
+  "f-craft",
   "calc-hub",
   "hof",
   "calculator",
-  "f-stamina",
-  "f-craft",
-  "f-calc",
 ]
 
 const FALLBACK_IDS_FISHER = [
@@ -108,6 +110,7 @@ const FALLBACK_IDS_FISHER = [
   "calculator",
   "m-guide",
   "m-enchant",
+  "m-calc",
 ]
 
 // QuickAccess에서 노출 차단 (recent/favorites에 있어도 무시)
@@ -145,12 +148,14 @@ export function useToolRegistry(): Record<string, ToolEntry> {
 
 export function useRecordVisit() {
   const [, setRecent] = useLocalStorage<RecentEntry[]>(RECENT_KEY, [])
+  const [, setHidden] = useLocalStorage<string[]>("ddingTown_hidden_tools", [])
   return useCallback((id: string) => {
+    setHidden(prev => prev.filter(x => x !== id))
     setRecent(prev => {
       const filtered = prev.filter(entry => entry.id !== id)
       return [{ id, visitedAt: Date.now() }, ...filtered].slice(0, MAX_RECENT)
     })
-  }, [setRecent])
+  }, [setRecent, setHidden])
 }
 
 export function useQuickAccess() {
@@ -158,13 +163,15 @@ export function useQuickAccess() {
   const { user } = useUser()
   const [recent, setRecent] = useLocalStorage<RecentEntry[]>(RECENT_KEY, [])
   const [favorites, setFavorites] = useLocalStorage<string[]>(FAVORITE_KEY, [])
+  const [hidden, setHidden] = useLocalStorage<string[]>("ddingTown_hidden_tools", [])
 
   const recordVisit = useCallback((id: string) => {
+    setHidden(prev => prev.filter(x => x !== id))
     setRecent(prev => {
       const filtered = prev.filter(entry => entry.id !== id)
       return [{ id, visitedAt: Date.now() }, ...filtered].slice(0, MAX_RECENT)
     })
-  }, [setRecent])
+  }, [setRecent, setHidden])
 
   const toggleFavorite = useCallback((id: string) => {
     setFavorites(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id])
@@ -172,13 +179,16 @@ export function useQuickAccess() {
 
   const removeRecent = useCallback((id: string) => {
     setRecent(prev => prev.filter(entry => entry.id !== id))
-  }, [setRecent])
+    setHidden(prev => prev.includes(id) ? prev : [...prev, id])
+  }, [setRecent, setHidden])
 
   const displayed = useMemo(() => {
     const seen = new Set<string>()
     const result: Array<{ tool: ToolEntry; pinned: boolean; isFallback: boolean }> = []
 
-    for (const fid of favorites) {
+    const effectiveFavorites = Array.from(new Set(["calc-hub", ...favorites]))
+
+    for (const fid of effectiveFavorites) {
       if (BLOCKED_IDS.has(fid)) continue
       const tool = registry[fid]
       if (!tool || seen.has(fid)) continue
@@ -188,7 +198,7 @@ export function useQuickAccess() {
     }
 
     for (const entry of recent) {
-      if (BLOCKED_IDS.has(entry.id)) continue
+      if (BLOCKED_IDS.has(entry.id) || hidden.includes(entry.id)) continue
       const tool = registry[entry.id]
       if (!tool || seen.has(entry.id)) continue
       seen.add(entry.id)
@@ -204,7 +214,7 @@ export function useQuickAccess() {
     }
 
     for (const fid of activeFallbacks) {
-      if (BLOCKED_IDS.has(fid)) continue
+      if (BLOCKED_IDS.has(fid) || hidden.includes(fid)) continue
       const tool = registry[fid]
       if (!tool || seen.has(fid)) continue
       seen.add(fid)
@@ -221,6 +231,6 @@ export function useQuickAccess() {
     recordVisit,
     toggleFavorite,
     removeRecent,
-    isFavorite: (id: string) => favorites.includes(id),
+    isFavorite: (id: string) => id === "calc-hub" || favorites.includes(id),
   }
 }

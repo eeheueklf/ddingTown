@@ -62,6 +62,19 @@ export function ToolCard({ tool, pinned, isFallback, onVisit, onTogglePin, onRem
             <Star className={cn("size-3", pinned && "fill-amber-400")} />
           </button>
 
+          {!pinned && (
+            <button
+              type="button"
+              aria-label="삭제"
+              onClick={handleRemoveClick}
+              className={cn(
+                "absolute -bottom-1.5 -right-1.5 p-1 rounded-full transition-all z-20 bg-background/90 shadow-sm border border-border/50 backdrop-blur-md hover:bg-rose-500/10 text-muted-foreground/40 opacity-0 group-hover:opacity-100 hover:text-rose-500"
+              )}
+            >
+              <X className="size-3" />
+            </button>
+          )}
+
 
           <div className="z-10 relative pointer-events-none flex items-center justify-center w-full h-full">
             {tool.image ? (
