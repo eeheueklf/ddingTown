@@ -1,6 +1,13 @@
 
 export const NEWFEATURES = [
   {
+    version: "v0.8.1",
+    date: "2026.05.19",
+    title: "어패류 매입가 추가",
+    description: `해양 스태미나 계산기에 어패류 매입가를 추가했습니다! (제안: @부시님)`,
+    img: "/img/whats-new/v0.8.1.png",
+  },
+  {
     version: "v0.8.0",
     date: "2026.05.18",
     title: "해양 스태미나 계산기",

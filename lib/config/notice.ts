@@ -9,6 +9,18 @@ export interface Notice {
 
 export const NOTICES: Notice[] = [
   {
+    id: 'u-2026-05-18-v2',
+    type: 'update',
+    title: 'v.0.8.1 어패류 매입가 추가',
+    date: '2026-05-18',
+    content: `
+1. 어패류 매입가 추가
+- 스태미나 계산기에서 어패류 단가를 입력하면 스태미나당 예상 수익을 계산할 수 있습니다.
+2. 헤더 드롭다운 메뉴 개선
+- 드롭다운이 깜빡이던 현상을 수정하였습니다.
+`
+  },
+  {
     id: 'u-2026-05-18-v1',
     type: 'update',
     title: 'v.0.8.0 해양 스태미나 계산기',
