@@ -14,6 +14,7 @@ export interface ToolEntry {
   jobId: JobCategory
   jobColor: typeof jobCategories[number]['color']
   image?: string
+  isNew?: boolean
 }
 
 // 각 메뉴별 카드 이미지. 미지정 항목은 Lucide 아이콘으로 폴백.
@@ -129,6 +130,7 @@ export function useToolRegistry(): Record<string, ToolEntry> {
           jobId: job.id as JobCategory,
           jobColor: job.color,
           image: IMAGE_OVERRIDES[sub.id],
+          isNew: sub.isNew,
         }
       }
     }

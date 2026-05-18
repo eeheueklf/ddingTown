@@ -33,6 +33,7 @@ function computeNetProfit(
   prices: Record<string, number>,
 ): number {
   if (config.rodStage <= 0) return 0;
+  
   const perTypeSim = simulateStamina({
     stamina: stamina / 5,
     rodStage: config.rodStage,
@@ -40,7 +41,9 @@ function computeNetProfit(
     starStar: config.starStar,
     clamRefill: config.clamRefill,
   });
+  
   if (perTypeSim.totalFish <= 0) return 0;
+  
   const inventory: Record<string, number> = {};
   SEAFOOD_TYPES.forEach(type => {
     inventory[`${type}1`] = Math.floor(perTypeSim.star1);

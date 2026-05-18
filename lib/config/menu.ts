@@ -17,7 +17,7 @@ export const jobCategories = [
   { id: 'hunter' as const, label: '사냥', icon: Sword, available: false, color: { active: 'bg-rose-500/10 text-rose-400', text: 'text-rose-400', hover: 'group-hover:bg-rose-500/10 group-hover:text-rose-400', linkActive: 'bg-rose-500/10 text-rose-400', linkHover: 'hover:bg-rose-500/10 hover:text-rose-400' } },
 ] as const
 
-export const secondaryMenus: Record<JobCategory, { id: string; label: string; href: string; icon: LucideIcon }[]> = {
+export const secondaryMenus: Record<JobCategory, { id: string; label: string; href: string; icon: LucideIcon; isNew?: boolean }[]> = {
   home: [
     { id: 'dashboard', label: '홈', href: '/', icon: LayoutDashboard },
     { id: 'hof', label: '명예의 전당', href: '/home/hof', icon: Trophy },
@@ -32,7 +32,7 @@ export const secondaryMenus: Record<JobCategory, { id: string; label: string; hr
   ],
   fisher: [
     { id: 'f-setting', label: '전문가 세팅', href: '/fisher/setting', icon: Settings },
-    { id: 'f-stamina', label: '스태미나 계산기', href: '/fisher/stamina', icon: Battery },
+    { id: 'f-stamina', label: '스태미나 계산기', href: '/fisher/stamina', icon: Battery, isNew: true },
     { id: 'f-calc', label: '연금품 계산기', href: '/fisher/calculator', icon: Calculator },
     { id: 'f-craft', label: '공예품 시세', href: '/fisher/craft/price', icon: FlowerIcon },
   ],
