@@ -74,6 +74,7 @@ const EXTRA_TOOLS: Array<Omit<ToolEntry, 'jobColor'>> = [
 ]
 
 const FALLBACK_IDS = [
+  "f-stamina",
   "calc-hub",
   "hof",
   "calculator",
@@ -81,19 +82,18 @@ const FALLBACK_IDS = [
   "m-enchant",
   "m-calc",
   "f-calc",
-  "f-calc-lite",
   "f-craft",
-  "f-stamina",
+  "f-calc-lite",
 ]
 
 const FALLBACK_IDS_MINER = [
   "m-guide",
   "m-enchant",
   "m-calc",
+  "f-stamina",
   "calc-hub",
   "hof",
   "calculator",
-  "f-stamina",
   "f-craft",
   "f-calc",
 ]
