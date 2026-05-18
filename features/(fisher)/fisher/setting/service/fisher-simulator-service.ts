@@ -1,4 +1,4 @@
-import { FISHER_SKILL_DATA, FISHER_TOOL_DATA } from "@/lib/data/fisher_info";
+import { FISHER_SKILL_DATA } from "@/lib/data/fisher_info";
 
 export interface FisherSimulationParams {
   deepSea: number;

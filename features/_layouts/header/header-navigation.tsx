@@ -7,7 +7,7 @@ import { AlertCircle, Sparkles } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { useEffect, useRef, useState } from "react"
+import { useEffect } from "react"
 import { type JobCategory, jobCategories, secondaryMenus } from "@/lib/config/menu"
 import { useRecordVisit } from "@/features/(home)/home/quick-access/use-quick-access"
 
@@ -33,25 +33,25 @@ export function HeaderNavigation({ activeJob, onJobChange, className }: HeaderNa
     <header className={cn("w-full bg-background/85 backdrop-blur supports-[backdrop-filter]:bg-background/70", className)}>
       <div className="mx-auto max-w-7xl px-4">
         <div className="flex h-16 items-center gap-6">
-          
+
           {/* 왼쪽: 로고 + 뱃지 */}
           <div className="flex items-center gap-3 shrink-0">
             {/* 💡 priority 속성 추가로 LCP 최적화 */}
             <Link href="/" className="block">
-              <Image 
-                src='/img/icon.png' 
-                alt="logo" 
-                width={34} 
-                height={34} 
+              <Image
+                src='/img/icon.png'
+                alt="logo"
+                width={34}
+                height={34}
                 priority
-                className="transition-transform duration-300 hover:scale-110 shrink-0" 
+                className="transition-transform duration-300 hover:scale-110 shrink-0"
               />
             </Link>
             <div className="flex flex-col justify-center">
               <div className="flex items-center gap-2">
                 <span className="font-a2z text-sm font-bold tracking-tight">띵타운</span>
                 <span className="text-[10px] font-mono bg-primary/10 text-primary px-1.5 py-0.5 rounded-md font-semibold">
-                  v0.7.0
+                  v0.8.0
                 </span>
               </div>
               {/* 💡 긴 텍스트를 간결한 뱃지로 축소하여 공간 확보 */}
@@ -105,17 +105,12 @@ function PrimaryNavItem({ item, isActive, pathname, onClick }: {
   pathname: string
   onClick: () => void
 }) {
-  const [open, setOpen] = useState(false)
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const recordVisit = useRecordVisit()
 
   const { id, label, icon: Icon, available, color } = item
   const isDisabled = !available
   const secondary = secondaryMenus[id as JobCategory] ?? []
   const href = secondary[0]?.href ?? `/${id}`
-
-  const clearTimer = () => { if (timerRef.current) clearTimeout(timerRef.current) }
-  const scheduleClose = () => { clearTimer(); timerRef.current = setTimeout(() => setOpen(false), 150) }
 
   if (isDisabled) {
     return (
@@ -127,11 +122,7 @@ function PrimaryNavItem({ item, isActive, pathname, onClick }: {
   }
 
   return (
-    <div
-      className="relative group"
-      onMouseEnter={() => { clearTimer(); setOpen(true) }}
-      onMouseLeave={scheduleClose}
-    >
+    <div className="relative group">
       <Link href={href} onClick={onClick}>
         <div className={cn(
           "flex items-center gap-2 px-4 h-9 rounded-full text-sm font-medium transition-all shrink-0",
@@ -144,16 +135,14 @@ function PrimaryNavItem({ item, isActive, pathname, onClick }: {
         </div>
       </Link>
 
-      {/* 💡 CSS 트랜지션을 활용한 부드러운 드롭다운 애니메이션 */}
       {secondary.length > 0 && (
         <div
           className={cn(
             "absolute top-full left-1/2 -translate-x-1/2 pt-2 z-50 min-w-[160px]",
             "transition-all duration-200 origin-top",
-            open ? "opacity-100 scale-100 translate-y-0 visible" : "opacity-0 scale-95 -translate-y-2 invisible"
+            "opacity-0 scale-95 -translate-y-2 invisible",
+            "group-hover:opacity-100 group-hover:scale-100 group-hover:translate-y-0 group-hover:visible"
           )}
-          onMouseEnter={clearTimer}
-          onMouseLeave={scheduleClose}
         >
           <div className="bg-popover/95 backdrop-blur-md border border-border/50 rounded-xl shadow-xl p-1.5 flex flex-col gap-0.5">
             {secondary.map((sub) => {
@@ -171,7 +160,7 @@ function PrimaryNavItem({ item, isActive, pathname, onClick }: {
                       : "text-muted-foreground font-medium hover:text-foreground hover:bg-secondary/50"
                   )}
                 >
-                  <SubIcon className={cn("h-4 w-4 shrink-0 transition-transform group-hover:scale-110", isSubActive ? color.text : "")} />
+                  <SubIcon className={cn("h-4 w-4 shrink-0", isSubActive ? color.text : "")} />
                   {sub.label}
                 </Link>
               )

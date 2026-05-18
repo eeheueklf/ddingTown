@@ -52,6 +52,7 @@ export function useMiningSimulator() {
   }, [setConfig]);
 
   const [isSimulated, setIsSimulated] = useLocalStorage<boolean>('mining-simulator-simulated', false);
+  const [excludeStoneValue, setExcludeStoneValue] = useLocalStorage<boolean>('mining-exclude-stone-value', false);
   const [isEnvExpanded, setIsEnvExpanded] = useState(true);
   const [isStatExpanded, setIsStatExpanded] = useState(true);
 
@@ -60,8 +61,9 @@ export function useMiningSimulator() {
     return calculateMiningSimulation({
       ...config,
       targetOre: validTargetOre, // 검증된 값 주입
+      excludeStoneValue,
     });
-  }, [config, validTargetOre]);
+  }, [config, validTargetOre, excludeStoneValue]);
 
   // 5. 컴포넌트에서 쓰기 편하게 펼쳐서 반환
   return {
@@ -86,6 +88,7 @@ export function useMiningSimulator() {
     
     // UI State
     isSimulated, setIsSimulated,
+    excludeStoneValue, setExcludeStoneValue,
     isEnvExpanded, setIsEnvExpanded,
     isStatExpanded, setIsStatExpanded,
     

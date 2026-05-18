@@ -4,6 +4,7 @@ import { useCallback, useMemo } from "react"
 import { useLocalStorage } from "@/shared/hooks/use-local-storage"
 import { jobCategories, secondaryMenus, type JobCategory } from "@/lib/config/menu"
 import { FlaskConical, Coins, Calculator, LayoutGrid, type LucideIcon } from "lucide-react"
+import { useUser } from "@/features/_layouts/hooks/useUser"
 
 export interface ToolEntry {
   id: string
@@ -13,6 +14,7 @@ export interface ToolEntry {
   jobId: JobCategory
   jobColor: typeof jobCategories[number]['color']
   image?: string
+  isNew?: boolean
 }
 
 // 각 메뉴별 카드 이미지. 미지정 항목은 Lucide 아이콘으로 폴백.
@@ -26,6 +28,7 @@ const IMAGE_OVERRIDES: Record<string, string> = {
   'f-calc': '/img/quick-access/fisher-calc.png',
   'f-calc-lite': '/img/quick-access/fisher-calc-lite.png',
   'f-craft': '/img/quick-access/fisher-craft.png',
+  'f-stamina': '/img/quick-access/stamina_drink.png',
 }
 
 interface RecentEntry {
@@ -80,6 +83,31 @@ const FALLBACK_IDS = [
   "f-calc",
   "f-calc-lite",
   "f-craft",
+  "f-stamina",
+]
+
+const FALLBACK_IDS_MINER = [
+  "m-guide",
+  "m-enchant",
+  "m-calc",
+  "calc-hub",
+  "hof",
+  "calculator",
+  "f-stamina",
+  "f-craft",
+  "f-calc",
+]
+
+const FALLBACK_IDS_FISHER = [
+  "f-stamina",
+  "f-craft",
+  "f-calc",
+  "f-calc-lite",
+  "calc-hub",
+  "hof",
+  "calculator",
+  "m-guide",
+  "m-enchant",
 ]
 
 // QuickAccess에서 노출 차단 (recent/favorites에 있어도 무시)
@@ -102,6 +130,7 @@ export function useToolRegistry(): Record<string, ToolEntry> {
           jobId: job.id as JobCategory,
           jobColor: job.color,
           image: IMAGE_OVERRIDES[sub.id],
+          isNew: sub.isNew,
         }
       }
     }
@@ -126,6 +155,7 @@ export function useRecordVisit() {
 
 export function useQuickAccess() {
   const registry = useToolRegistry()
+  const { user } = useUser()
   const [recent, setRecent] = useLocalStorage<RecentEntry[]>(RECENT_KEY, [])
   const [favorites, setFavorites] = useLocalStorage<string[]>(FAVORITE_KEY, [])
 
@@ -166,7 +196,14 @@ export function useQuickAccess() {
       if (result.length >= MAX_DISPLAY) return result
     }
 
-    for (const fid of FALLBACK_IDS) {
+    let activeFallbacks = FALLBACK_IDS
+    if (user?.primary_job === "miner") {
+      activeFallbacks = FALLBACK_IDS_MINER
+    } else if (user?.primary_job === "fisher") {
+      activeFallbacks = FALLBACK_IDS_FISHER
+    }
+
+    for (const fid of activeFallbacks) {
       if (BLOCKED_IDS.has(fid)) continue
       const tool = registry[fid]
       if (!tool || seen.has(fid)) continue
@@ -176,7 +213,7 @@ export function useQuickAccess() {
     }
 
     return result
-  }, [registry, recent, favorites])
+  }, [registry, recent, favorites, user?.primary_job])
 
   return {
     displayed,

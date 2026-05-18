@@ -30,7 +30,7 @@ function formatRelativeTime(isoString: string): string {
 }
 
 export function CraftsPrice() {
-  const { prices, updatedAt, reporters, savePrices } = useCraftPrices();
+  const { prices, updatedAt, reporters, maxPrices30d, savePrices } = useCraftPrices();
   const [draft, setDraft] = useState<Record<string, number>>({});
   const [open, setOpen] = useState(false);
 
@@ -58,9 +58,10 @@ export function CraftsPrice() {
       const percentage = currentPrice > 0 && basePrice > 0
         ? (currentPrice / basePrice) * 100
         : 0;
-      return { name, currentPrice, percentage };
+      const max30d = maxPrices30d[name];
+      return { name, currentPrice, percentage, max30d };
     });
-  }, [prices]);
+  }, [prices, maxPrices30d]);
 
   return (
     <div className="min-h-screen text-foreground p-4 md:p-8 font-sans bg-background">
@@ -106,21 +107,45 @@ export function CraftsPrice() {
                         onError={e => (e.currentTarget.style.opacity = "0.3")}
                       />
                     </div>
-                    <span className="text-sm font-bold text-foreground">{item.name}</span>
+                    <div className="flex flex-col gap-1.5 justify-center">
+                      <span className="text-sm font-bold text-foreground leading-none">{item.name}</span>
+                      {item.max30d && (
+                        <div
+                          className={`flex items-center gap-1 text-[10px] font-medium tabular-nums px-1.5 py-0.5 rounded-md border cursor-help transition-colors w-fit
+                            ${item.currentPrice >= item.max30d.price
+                              ? "text-violet-600/90 dark:text-violet-400/90 border-violet-500/20 bg-violet-500/5 hover:bg-violet-500/10"
+                              : "text-muted-foreground/70 border-border/40 hover:bg-muted/50"
+                            }`}
+                          title="최근 30일 최고 시세"
+                        >
+                          <TrendingUp className={`w-2.5 h-2.5 ${item.currentPrice >= item.max30d.price ? "opacity-80" : "opacity-50"}`} />
+                          <span className={`font-bold ${item.currentPrice >= item.max30d.price ? "text-violet-700 dark:text-violet-300" : "text-muted-foreground/90"}`}>
+                            {item.max30d.price.toLocaleString()}
+                          </span>
+                          {item.max30d.at && (
+                            <>
+                              <span className="opacity-40">·</span>
+                              <span className={`font-normal ${item.currentPrice >= item.max30d.price ? "opacity-80" : "opacity-60"}`}>
+                                {formatRelativeTime(item.max30d.at)}
+                              </span>
+                            </>
+                          )}
+                        </div>
+                      )}
+                    </div>
                   </div>
 
                   <div className="flex items-center gap-3">
                     {item.currentPrice > 0 && (
-                      <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                        item.percentage >= 90 ? "bg-violet-500/15 text-violet-600 dark:text-violet-400"
+                      <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${item.percentage >= 90 ? "bg-violet-500/15 text-violet-600 dark:text-violet-400"
                         : item.percentage >= 70 ? "bg-amber-500/15 text-amber-600 dark:text-amber-400"
-                        : item.percentage >= 40 ? "bg-orange-500/15 text-orange-600 dark:text-orange-400"
-                        : "bg-red-500/15 text-red-600 dark:text-red-400"
-                      }`}>
+                          : item.percentage >= 40 ? "bg-orange-500/15 text-orange-600 dark:text-orange-400"
+                            : "bg-red-500/15 text-red-600 dark:text-red-400"
+                        }`}>
                         {item.percentage.toFixed(0)}%
                       </span>
                     )}
-                    <div className="flex items-center gap-1 font-mono font-bold text-base tabular-nums min-w-[90px] justify-end">
+                    <div className="flex items-center gap-1 font-mono font-bold text-base tabular-nums justify-end min-w-[90px]">
                       {item.currentPrice > 0 ? item.currentPrice.toLocaleString() : <span className="text-muted-foreground/40">—</span>}
                       <CoinIcon size={14} />
                     </div>
@@ -133,14 +158,14 @@ export function CraftsPrice() {
           {reporters.length > 0 && (
             <section className="bg-card p-6 rounded-3xl border border-border/60 sticky top-6">
               <h2 className="text-sm font-extrabold text-foreground mb-5 flex items-center gap-2">
-                💜 최근 시세 기여자
+                💜 최근 시세 입력
               </h2>
               {/* 수정된 부분: grid 사용 및 예쁜 프로필 카드 레이아웃 */}
               <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-3 gap-y-5 gap-x-2">
                 {reporters.map((r) => (
                   <div key={r.name || r.minecraft_id || r.nickname} className="flex flex-col items-center gap-2 group">
                     <div className="relative">
-                        <MinecraftProfile avatarId={r.minecraft_id ?? undefined}/>
+                      <MinecraftProfile avatarId={r.minecraft_id ?? undefined} />
                       <span className="absolute -top-2 -right-2 z-10 min-w-[20px] h-[20px] text-[11px] font-black bg-violet-500 text-white rounded-full flex items-center justify-center leading-none shadow-sm border-2 border-card">
                         {r.count || 1}
                       </span>

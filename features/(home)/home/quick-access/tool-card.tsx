@@ -41,6 +41,12 @@ export function ToolCard({ tool, pinned, isFallback, onVisit, onTogglePin, onRem
           )}
         >
           <Link href={tool.href} onClick={onVisit} className="absolute inset-0 z-0 rounded-xl" aria-label={tool.label} />
+          
+          {tool.isNew && (
+            <div className="absolute -top-1.5 -right-1.5 px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[8px] font-black tracking-wider leading-none shadow-sm z-20 pointer-events-none ring-2 ring-background">
+              NEW
+            </div>
+          )}
 
           <button
             type="button"

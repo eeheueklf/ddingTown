@@ -7,6 +7,7 @@ import { SliderInput } from './SliderInput';
 import { useMiningSimulator } from '../hooks/useMiningSimulator';
 import { CoinIcon } from '@/shared/components/coin-icon';
 import { MINING_TOOL_DATA, ORE_TYPES, OreType } from '@/lib/data/miner';
+import { STONE_PRICE_ABILITY } from '@/lib/data/skillInfo';
 import Image from 'next/image';
 
 export function MiningGuideClient() {
@@ -19,6 +20,7 @@ export function MiningGuideClient() {
     ownedGold,ownedStones,
     updateConfig,
     isSimulated, setIsSimulated,
+    excludeStoneValue, setExcludeStoneValue,
     isEnvExpanded, setIsEnvExpanded,
     isStatExpanded, setIsStatExpanded,
     simulationResult,
@@ -47,9 +49,9 @@ export function MiningGuideClient() {
 
         <MiningGuideHeader />
 
-        <div className="grid grid-cols-1 xl:grid-cols-12 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
 
-          <div className="xl:col-span-5 space-y-4">
+          <div className="lg:col-span-5 space-y-4">
 
             <section className="bg-card p-6 rounded-2xl shadow-sm border border-border">
               <h2 className="text-lg font-bold text-foreground mb-5">개인 설정</h2>
@@ -263,7 +265,7 @@ export function MiningGuideClient() {
             )}
           </div>
 
-          <div className="xl:col-span-7">
+          <div className="lg:col-span-7">
             {isSimulated ? (
               <div className="space-y-4 animate-fade-in">
 
@@ -403,10 +405,26 @@ export function MiningGuideClient() {
                 </section>
 
                 <section className="bg-card p-6 rounded-2xl border border-border shadow-sm">
-                  <div className="flex justify-between items-end mb-4">
+                  <div className="flex justify-between items-end mb-4 gap-3 flex-wrap">
                     <h3 className="text-base font-semibold text-foreground">추천 전문가</h3>
-                    <div className="text-xs text-right text-muted-foreground">
-                      현재 자산: <span className="inline-flex gap-1 font-medium font-mono">{Math.floor(simulationResult.totalOwnedAssetsValue).toLocaleString('ko-KR')}<CoinIcon size={12} className="inline-block mb-0.5" /></span>
+                    <div className="flex items-center gap-3 ml-auto">
+                      <button
+                        type="button"
+                        onClick={() => setExcludeStoneValue(!excludeStoneValue)}
+                        className={`inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1 rounded-full border transition-colors ${excludeStoneValue
+                          ? 'bg-blue-50 dark:bg-blue-950/40 border-blue-300 dark:border-blue-700 text-blue-700 dark:text-blue-300'
+                          : 'bg-muted border-border text-muted-foreground hover:border-muted-foreground'
+                          }`}
+                        title={`어빌리티 스톤 시세 ${STONE_PRICE_ABILITY.toLocaleString()}G 기준`}
+                      >
+                        <span
+                          className={`w-2 h-2 rounded-full ${excludeStoneValue ? 'bg-blue-500' : 'bg-muted-foreground/40'}`}
+                        />
+                        어빌리티 스톤 값 제외
+                      </button>
+                      <div className="text-xs text-right text-muted-foreground">
+                        현재 자산: <span className="inline-flex gap-1 font-medium font-mono">{Math.floor(simulationResult.totalOwnedAssetsValue).toLocaleString('ko-KR')}<CoinIcon size={12} className="inline-block mb-0.5" /></span>
+                      </div>
                     </div>
                   </div>
 

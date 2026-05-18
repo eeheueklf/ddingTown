@@ -9,6 +9,18 @@ export interface Notice {
 
 export const NOTICES: Notice[] = [
   {
+    id: 'u-2026-05-18-v1',
+    type: 'update',
+    title: 'v.0.8.0 해양 스태미나 계산기',
+    date: '2026-05-18',
+    content: `
+1. 해양 스태미나 계산기 출시
+2. Quick Access 주 직업 맞춤화
+- 프로필에서 설정한 주 직업에 따라 Quick Access의 추천 도구(Fallback) 배치 순서가 자동으로 최적화되도록 개선하였습니다.
+3. 해양 공예품 시세 UI 개선
+`
+  },
+  {
     id: 'u-2026-05-17-v2',
     type: 'update',
     title: 'v.0.7.0 홈 화면 개편 — Quick Access & 주 직업',

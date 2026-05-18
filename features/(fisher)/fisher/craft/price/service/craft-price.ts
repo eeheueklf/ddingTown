@@ -28,6 +28,33 @@ export const craftPriceService = {
   },
 
   /**
+   * 최근 30일 내 아이템별 최고가와 그 시점 가져오기
+   */
+  async getMaxPrices30d() {
+    const since = new Date(Date.now() - 30 * 86400_000).toISOString();
+    const { data, error } = await supabase
+      .from("fisher_craft_prices")
+      .select("prices, updated_at")
+      .gte("updated_at", since);
+
+    if (error) throw error;
+
+    const maxByItem: Record<string, { price: number; at: string }> = {};
+    for (const row of data ?? []) {
+      const prices = row.prices as Record<string, number>;
+      const at = row.updated_at as string;
+      for (const [name, price] of Object.entries(prices)) {
+        if (typeof price !== "number" || price <= 0) continue;
+        const prev = maxByItem[name];
+        if (!prev || price > prev.price) {
+          maxByItem[name] = { price, at };
+        }
+      }
+    }
+    return maxByItem;
+  },
+
+  /**
    * 최신 시세와 최근 제보자 20명 목록 가져오기
    */
   async getLatestPrices() {

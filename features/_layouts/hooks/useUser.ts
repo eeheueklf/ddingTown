@@ -18,7 +18,7 @@ export function useUser() {
     ...query.data,
     avatarUrl: getDiscordAvatarUrl(query.data),
   } : null;
-  
+
   // 마인크래프트 ID 업데이트 뮤테이션
   const updateMinecraftIdMutation = useMutation({
     mutationFn: async (minecraftId: string) => {
@@ -58,7 +58,7 @@ export function useUser() {
     },
     onSuccess: (_data, job) => {
       queryClient.invalidateQueries({ queryKey: ['authUser'] })
-      if (job) toast.success("주력 직업이 저장되었습니다!")
+      if (job) toast.success("주 전문가가 저장되었습니다!")
     },
     onError: (error: any) => {
       toast.error("저장 실패: " + error.message)
@@ -99,7 +99,7 @@ export function useTradeCounts(userId: string | undefined) {
     queryFn: async () => {
       if (!userId) return { selling: 0, buying: 0 };
       const { selling, buying } = await authService.getTradeCounts(userId);
-      
+
       return { selling, buying };
     },
     enabled: !!userId,
