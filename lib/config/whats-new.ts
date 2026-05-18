@@ -1,6 +1,13 @@
 
 export const NEWFEATURES = [
   {
+    version: "v0.8.0",
+    date: "2026.05.18",
+    title: "해양 스태미나 계산기",
+    description: `해양 스태미나 계산기가 출시되었습니다! (아이디어: @세링님)`,
+    img: "/img/whats-new/v0.8.0.png",
+  },
+  {
     version: "v0.7.0",
     date: "2026.05.17",
     title: "홈 화면 개편",

@@ -84,11 +84,11 @@ function rodCostBetween(current: number, target: number): number {
 }
 
 const SKILLS = [
-  { key: "deepSea" as const,       label: "심해 채집꾼",   table: FISHER_SKILL_DATA.DEEP_SEA,      max: 5  },
-  { key: "starStar" as const,      label: "별별별!",       table: FISHER_SKILL_DATA.STAR_STAR,     max: 6  },
-  { key: "clamRefill" as const,    label: "조개 무한리필", table: FISHER_SKILL_DATA.CLAM_REFILL,   max: 10 },
-  { key: "alchemyPrice" as const,  label: "프리미엄 한정가", table: FISHER_SKILL_DATA.ALCHEMY_PRICE, max: 8  },
-  { key: "timeReduction" as const, label: "물 흐르듯 술술", table: FISHER_SKILL_DATA.TIME_REDUCTION, max: 5  },
+  { key: "deepSea" as const, label: "심해 채집꾼", table: FISHER_SKILL_DATA.DEEP_SEA, max: 5 },
+  { key: "starStar" as const, label: "별별별!", table: FISHER_SKILL_DATA.STAR_STAR, max: 6 },
+  { key: "clamRefill" as const, label: "조개 무한리필", table: FISHER_SKILL_DATA.CLAM_REFILL, max: 10 },
+  { key: "alchemyPrice" as const, label: "프리미엄 한정가", table: FISHER_SKILL_DATA.ALCHEMY_PRICE, max: 8 },
+  { key: "timeReduction" as const, label: "물 흐르듯 술술", table: FISHER_SKILL_DATA.TIME_REDUCTION, max: 5 },
 ];
 
 export function recommendExperts(
