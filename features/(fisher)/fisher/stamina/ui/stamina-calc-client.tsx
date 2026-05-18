@@ -15,7 +15,6 @@ import { calculateCraftTime, formatCraftTime } from "@/features/(fisher)/fisher/
 import { CoinIcon } from "@/shared/components/coin-icon";
 import { STAMINA_PER_CATCH, simulateStamina } from "../lib/stamina-simulator";
 import { recommendExperts } from "../lib/recommend-experts";
-import { STONE_PRICE_ABILITY } from "@/lib/data/skillInfo";
 
 interface FisherConfig {
   deepSea: number;
@@ -72,9 +71,6 @@ export function StaminaCalcClient() {
   const [config, setConfig] = useLocalStorage<FisherConfig>("fisher-expert-config", DEFAULT_CONFIG);
   const [stamina, setStamina] = useLocalStorage<number>("fisher-stamina-input", 3000);
   const [seafoodPrices] = useLocalStorage<Record<string, number>>("seafood_prices", {});
-  const [ownedGold, setOwnedGold] = useLocalStorage<number>("fisher-owned-gold", 0);
-  const [ownedStones, setOwnedStones] = useLocalStorage<number>("fisher-owned-stones", 0);
-  const [excludeStoneValue, setExcludeStoneValue] = useLocalStorage<boolean>("fisher-exclude-stone-value", false);
 
   const [isStaminaExpanded, setIsStaminaExpanded] = useState(true);
   const [isStatExpanded, setIsStatExpanded] = useState(true);
@@ -127,13 +123,9 @@ export function StaminaCalcClient() {
     return calculateCraftTime(profit.craftResults, rate);
   }, [profit, config.timeReduction]);
 
-  const totalOwnedAssetsValue = excludeStoneValue
-    ? ownedGold
-    : ownedGold + ownedStones * STONE_PRICE_ABILITY;
-
   const recommendation = useMemo(
-    () => recommendExperts(config, stamina, seafoodPrices, totalOwnedAssetsValue, excludeStoneValue),
-    [config, stamina, seafoodPrices, totalOwnedAssetsValue, excludeStoneValue],
+    () => recommendExperts(config, stamina, seafoodPrices),
+    [config, stamina, seafoodPrices],
   );
 
   const rodUnequipped = config.rodStage === 0;
@@ -194,32 +186,6 @@ export function StaminaCalcClient() {
                         {v.toLocaleString()}
                       </button>
                     ))}
-                  </div>
-
-                  <div className="pt-4 border-t border-border">
-                    <label className="block text-sm font-bold text-foreground mb-2">내 지갑</label>
-                    <div className="grid grid-cols-2 gap-3">
-                      <div>
-                        <label className="block text-[10px] text-muted-foreground mb-1">보유 골드</label>
-                        <input
-                          type="number"
-                          value={ownedGold === 0 ? "" : ownedGold}
-                          placeholder="골드 입력"
-                          onChange={(e) => setOwnedGold(Number(e.target.value))}
-                          className="w-full p-2 border border-border rounded-lg text-sm font-mono text-right focus:outline-none focus:border-ring bg-card text-foreground"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-[10px] text-muted-foreground mb-1">어빌리티 스톤</label>
-                        <input
-                          type="number"
-                          value={ownedStones === 0 ? "" : ownedStones}
-                          placeholder="스톤 개수"
-                          onChange={(e) => setOwnedStones(Number(e.target.value))}
-                          className="w-full p-2 border border-border rounded-lg text-sm font-mono text-right focus:outline-none focus:border-ring bg-card text-foreground"
-                        />
-                      </div>
-                    </div>
                   </div>
                 </Accordion>
 
@@ -450,29 +416,6 @@ export function StaminaCalcClient() {
                     * 물 흐르듯 술술, 조개 무한리필은 제외되었습니다!
                   </span>
                 </div>
-                <div className="flex items-center gap-3 ml-auto">
-                  <button
-                    type="button"
-                    onClick={() => setExcludeStoneValue(!excludeStoneValue)}
-                    className={`inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1 rounded-full border transition-colors ${excludeStoneValue
-                      ? "bg-blue-50 dark:bg-blue-950/40 border-blue-300 dark:border-blue-700 text-blue-700 dark:text-blue-300"
-                      : "bg-muted border-border text-muted-foreground hover:border-muted-foreground"
-                      }`}
-                    title={`어빌리티 스톤 시세 ${STONE_PRICE_ABILITY.toLocaleString()}G 기준`}
-                  >
-                    <span
-                      className={`w-2 h-2 rounded-full ${excludeStoneValue ? "bg-blue-500" : "bg-muted-foreground/40"}`}
-                    />
-                    어빌리티 스톤 값 제외
-                  </button>
-                  <div className="text-xs text-right text-muted-foreground">
-                    현재 자산:{" "}
-                    <span className="inline-flex gap-1 font-medium font-mono">
-                      {Math.floor(totalOwnedAssetsValue).toLocaleString("ko-KR")}
-                      <CoinIcon size={12} className="inline-block mb-0.5" />
-                    </span>
-                  </div>
-                </div>
               </div>
 
               {recommendation.candidates.length > 0 ? (
@@ -480,19 +423,11 @@ export function StaminaCalcClient() {
                   {recommendation.candidates.slice(0, 5).map((item, index) => (
                     <div
                       key={`${item.category}-${item.skillKey}-${item.targetLevel}`}
-                      className={`flex flex-col p-4 rounded-xl border transition-colors ${item.isAffordable
-                        ? "bg-emerald-50/30 dark:bg-emerald-950/20 border-emerald-200 dark:border-emerald-800"
-                        : "bg-muted/50 border-border"
-                        }`}
+                      className="flex flex-col p-4 rounded-xl border transition-colors bg-muted/50 border-border"
                     >
                       <div className="flex items-center justify-between mb-2">
                         <div className="flex items-center gap-2.5">
-                          <span
-                            className={`text-xs font-bold px-2 py-1 rounded-md ${item.isAffordable
-                              ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-400"
-                              : "bg-muted text-muted-foreground"
-                              }`}
-                          >
+                          <span className="text-xs font-bold px-2 py-1 rounded-md bg-muted text-muted-foreground">
                             {index + 1}
                           </span>
                           {item.category === "skill" && item.skillKey && EXPERT_IMG[item.skillKey as keyof typeof EXPERT_IMG] && (
@@ -521,15 +456,6 @@ export function StaminaCalcClient() {
                           <span className="mx-2 opacity-30">|</span>
                           본전 <span className="font-medium text-foreground">{Math.ceil(item.daysToRecover)}일</span>
                         </div>
-                        {item.isAffordable ? (
-                          <span className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
-                            즉시 달성
-                          </span>
-                        ) : (
-                          <span className="text-[11px] text-muted-foreground">
-                            D-{item.daysToAfford}일
-                          </span>
-                        )}
                       </div>
                     </div>
                   ))}

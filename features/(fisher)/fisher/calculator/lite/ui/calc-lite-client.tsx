@@ -7,7 +7,7 @@ import Image from "next/image"
 
 import { ITEM_METADATA } from "@/lib/data/fisher"
 
-import { StackInput } from "../../ui/stack-input"
+import { StackInput } from "@/shared/components/stack-input"
 import { Accordion } from "@/shared/components/accordion"
 import { CoinIcon } from "@/shared/components/coin-icon"
 import { Header } from "./header"

@@ -17,19 +17,18 @@ export interface ToolEntry {
   isNew?: boolean
 }
 
-// 각 메뉴별 카드 이미지. 미지정 항목은 Lucide 아이콘으로 폴백.
-// 이미지 만들면 아래 줄 주석 풀고 경로만 맞춰주세요.
 const IMAGE_OVERRIDES: Record<string, string> = {
   hof: '/img/quick-access/hof.png',
   calculator: '/img/quick-access/sage.png',
   'm-guide': '/img/quick-access/miner-guide.png',
   'm-enchant': '/img/quick-access/enchant.png',
-  // 'm-calc':     '/img/quick-access/miner-calc.png',
   'f-calc': '/img/quick-access/fisher-calc.png',
   'f-calc-lite': '/img/quick-access/fisher-calc-lite.png',
   'f-craft': '/img/quick-access/fisher-craft.png',
   'f-stamina': '/img/quick-access/stamina_drink.png',
   'calc-hub': '/img/quick-access/prefix_scroll.png',
+  'm-calc': '/img/quick-access/random_badge18.png',
+  'seafood-purchase': '/img/quick-access/random_badge9.png',
 }
 
 interface RecentEntry {
@@ -72,6 +71,13 @@ const EXTRA_TOOLS: Array<Omit<ToolEntry, 'jobColor'>> = [
     icon: Coins,
     jobId: 'miner',
   },
+  {
+    id: 'seafood-purchase',
+    label: '어패류 매입 계산기',
+    href: '/home/calculator/seafood-purchase',
+    icon: FlaskConical,
+    jobId: 'fisher',
+  },
 ]
 
 const FALLBACK_IDS = [
@@ -80,6 +86,7 @@ const FALLBACK_IDS = [
   "f-calc",
   "f-calc-lite",
   "f-craft",
+  "seafood-purchase",
   "calc-hub",
   "calculator",
   "m-guide",
@@ -95,6 +102,7 @@ const FALLBACK_IDS_MINER = [
   "f-calc-lite",
   "f-calc",
   "f-craft",
+  "seafood-purchase",
   "calc-hub",
   "hof",
   "calculator",
@@ -105,6 +113,7 @@ const FALLBACK_IDS_FISHER = [
   "f-craft",
   "f-calc",
   "f-calc-lite",
+  "seafood-purchase",
   "calc-hub",
   "hof",
   "calculator",
@@ -116,6 +125,7 @@ const FALLBACK_IDS_FISHER = [
 // QuickAccess에서 노출 차단 (recent/favorites에 있어도 무시)
 const BLOCKED_IDS = new Set<string>([
   "m-market",
+  "dashboard",
 ])
 
 export function useToolRegistry(): Record<string, ToolEntry> {
