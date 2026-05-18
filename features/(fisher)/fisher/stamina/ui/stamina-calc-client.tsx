@@ -584,7 +584,7 @@ function StaminaHeader() {
         <div>
           <span className="text-[10px] font-semibold tracking-widest text-muted-foreground uppercase">Fisher Stamina</span>
           <h1 className="text-xl md:text-2xl font-black tracking-tight leading-tight text-foreground">
-            스태미나로 얼마까지 벌 수 있을까?
+            스태미나 계산기
           </h1>
           <p className="text-muted-foreground text-xs mt-0.5">현재 스펙으로 채집 가능한 어패류와 예상 수익을 계산합니다</p>
         </div>
