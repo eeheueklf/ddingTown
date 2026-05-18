@@ -40,7 +40,7 @@ interface RecentEntry {
 const RECENT_KEY = "ddingTown_recent_tools"
 const FAVORITE_KEY = "ddingTown_favorite_tools"
 const MAX_RECENT = 10
-const MAX_DISPLAY = 10
+const MAX_DISPLAY = 9
 
 // secondaryMenus에 없는 QuickAccess 전용 추가 도구 (헤더 드롭다운엔 안 나옴)
 const EXTRA_TOOLS: Array<Omit<ToolEntry, 'jobColor'>> = [
@@ -158,7 +158,7 @@ export function useRecordVisit() {
   }, [setRecent, setHidden])
 }
 
-export function useQuickAccess() {
+export function useQuickAccess(isExpanded: boolean = false) {
   const registry = useToolRegistry()
   const { user } = useUser()
   const [recent, setRecent] = useLocalStorage<RecentEntry[]>(RECENT_KEY, [])
@@ -194,16 +194,16 @@ export function useQuickAccess() {
       if (!tool || seen.has(fid)) continue
       seen.add(fid)
       result.push({ tool, pinned: true, isFallback: false })
-      if (result.length >= MAX_DISPLAY) return result
+      if (!isExpanded && result.length >= MAX_DISPLAY) return result
     }
 
     for (const entry of recent) {
-      if (BLOCKED_IDS.has(entry.id) || hidden.includes(entry.id)) continue
+      if (BLOCKED_IDS.has(entry.id) || (!isExpanded && hidden.includes(entry.id))) continue
       const tool = registry[entry.id]
       if (!tool || seen.has(entry.id)) continue
       seen.add(entry.id)
       result.push({ tool, pinned: false, isFallback: false })
-      if (result.length >= MAX_DISPLAY) return result
+      if (!isExpanded && result.length >= MAX_DISPLAY) return result
     }
 
     let activeFallbacks = FALLBACK_IDS
@@ -214,16 +214,26 @@ export function useQuickAccess() {
     }
 
     for (const fid of activeFallbacks) {
-      if (BLOCKED_IDS.has(fid) || hidden.includes(fid)) continue
+      if (BLOCKED_IDS.has(fid) || (!isExpanded && hidden.includes(fid))) continue
       const tool = registry[fid]
       if (!tool || seen.has(fid)) continue
       seen.add(fid)
       result.push({ tool, pinned: false, isFallback: true })
-      if (result.length >= MAX_DISPLAY) return result
+      if (!isExpanded && result.length >= MAX_DISPLAY) return result
+    }
+
+    if (isExpanded) {
+      for (const tool of Object.values(registry)) {
+        if (BLOCKED_IDS.has(tool.id)) continue
+        if (!seen.has(tool.id)) {
+          seen.add(tool.id)
+          result.push({ tool, pinned: false, isFallback: true })
+        }
+      }
     }
 
     return result
-  }, [registry, recent, favorites, user?.primary_job])
+  }, [registry, recent, favorites, user?.primary_job, hidden, isExpanded])
 
   return {
     displayed,

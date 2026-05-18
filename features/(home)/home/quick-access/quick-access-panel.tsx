@@ -1,13 +1,14 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { Zap } from "lucide-react"
+import { Zap, ChevronDown, ChevronUp } from "lucide-react"
 import { ToolCard } from "./tool-card"
 import { useQuickAccess } from "./use-quick-access"
 
 export function QuickAccessPanel() {
   const [mounted, setMounted] = useState(false)
-  const { displayed, recordVisit, toggleFavorite, removeRecent } = useQuickAccess()
+  const [isExpanded, setIsExpanded] = useState(false)
+  const { displayed, recordVisit, toggleFavorite, removeRecent } = useQuickAccess(isExpanded)
 
   useEffect(() => { setMounted(true) }, [])
 
@@ -59,6 +60,14 @@ export function QuickAccessPanel() {
             onRemove={() => removeRecent(tool.id)}
           />
         ))}
+        
+        <button
+          onClick={() => setIsExpanded(!isExpanded)}
+          className="group flex flex-col items-center justify-center p-2 rounded-xl transition-all duration-300 size-[60px] bg-card/20 border border-border/40 hover:bg-card/60 hover:border-primary/40 text-muted-foreground hover:text-foreground"
+        >
+          {isExpanded ? <ChevronUp className="size-5 mb-0.5 group-hover:-translate-y-0.5 transition-transform" /> : <ChevronDown className="size-5 mb-0.5 group-hover:translate-y-0.5 transition-transform" />}
+          <span className="text-[9px] font-medium leading-none">{isExpanded ? "접기" : "전체"}</span>
+        </button>
       </div>
     </section>
   )
