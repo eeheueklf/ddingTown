@@ -4,7 +4,7 @@ export const NEWFEATURES = [
     version: "v0.9.0",
     date: "2026.05.19",
     title: "공예품 계산기 출시",
-    description: `공예품 제작에 필요한 재료와 예상 비용을 계산할 수 있습니다! (제안: @파이님)`,
+    description: `공예품 제작에 필요한 재료와 예상 비용을 계산할 수 있습니다! (제안: @파이님, @해드림율님)`,
     img: "/img/whats-new/v0.9.0.png",
   },
   {

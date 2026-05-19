@@ -133,10 +133,10 @@ export function simulateStamina(input: StaminaSimInput): StaminaSimResult {
       deepSea: deepSeaEff,
       starStar: starStarEff,
       clamRefill: clamRefillEff,
-      clamSearch: clamSearch.value,
-      seafoodLuck: seafoodLuck.value,
-      spiritWhale: spiritWhale.value,
-      fishermanRoulette: roulette.value,
+      clamSearch: clamSearchEff,
+      seafoodLuck: seafoodLuckEff,
+      spiritWhale: spiritWhaleEff,
+      fishermanRoulette: rouletteEff,
     },
   };
 }

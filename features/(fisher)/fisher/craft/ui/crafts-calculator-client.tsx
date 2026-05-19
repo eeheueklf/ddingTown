@@ -10,6 +10,12 @@ import { ITEM_IMAGES, CRAFT_RECIPES, RECYCLE_TO_TRASH } from "@/lib/data/fisher_
 import { Header } from "./header";
 import { useCraftsCalculator } from "../hooks/use-crafts-calculator";
 
+function formatSets(n: number) {
+  const sets = Math.floor(n / 64);
+  const rem = n % 64;
+  return rem > 0 ? `${sets}셋 ${rem}개` : `${sets}셋`;
+}
+
 export function CraftsCalculator() {
   const {
     selectedCraft, setSelectedCraft,
@@ -57,7 +63,7 @@ export function CraftsCalculator() {
               <StackInput value={ownedPearl} onChange={(v) => updateInv(recipe.pearl, v)} />
               <p className="text-xs text-muted-foreground mt-2">
                 진주 <span className="font-semibold text-foreground">{ownedPearl}</span>개 → 공예품{" "}
-                <span className="font-bold text-violet-500">{craftCount}</span>개 제작 가능
+                <span className="font-bold text-violet-500">{craftCount >= 64 ? formatSets(craftCount) : `${craftCount}개`}</span> 제작 가능
               </p>
             </section>
 
@@ -102,7 +108,7 @@ export function CraftsCalculator() {
               <div className="relative space-y-4">
                 <div>
                   <p className="text-[11px] text-white/50 uppercase tracking-widest font-semibold mb-2">
-                    예상 순이익 · {craftCount.toLocaleString()}개 제작
+                    예상 순이익 · {craftCount >= 64 ? formatSets(craftCount) : `${craftCount}개`} 제작
                   </p>
                   <div className="flex items-baseline gap-2 mb-3">
                     <span className={`font-black font-mono text-4xl md:text-5xl tracking-tight ${netProfit < 0 ? "text-rose-200" : ""}`}>
@@ -204,7 +210,7 @@ export function CraftsCalculator() {
             </section>
 
             <section className="bg-card p-6 rounded-2xl border border-border shadow-sm">
-              <h3 className="text-base font-semibold mb-4">재료 필요분 / 부족분 구매가</h3>
+              <h3 className="text-base font-semibold mb-4"> 재료 필요분 / 부족분 구매가</h3>
 
               {craftCount === 0 ? (
                 <div className="py-8 text-center text-sm text-muted-foreground bg-muted rounded-xl border border-border">
@@ -227,15 +233,15 @@ export function CraftsCalculator() {
                           <span className="text-[10px] text-muted-foreground whitespace-nowrap">({m.perCraft}/개)</span>
                         </div>
                         <span className="text-xs font-mono whitespace-nowrap">
-                          보유 <span className={m.shortage > 0 ? "text-foreground" : "text-emerald-600 dark:text-emerald-400 font-semibold"}>{m.owned}</span>
+                          보유 <span className={m.shortage > 0 ? "text-foreground" : "text-emerald-600 dark:text-emerald-400 font-semibold"}>{m.owned >= 64 ? formatSets(m.owned) : `${m.owned}개`}</span>
                           <span className="text-muted-foreground mx-1">/</span>
-                          필요 <span className="text-foreground font-semibold">{m.need}</span>
+                          필요 <span className="text-foreground font-semibold">{m.need >= 64 ? formatSets(m.need) : `${m.need}개`}</span>
                         </span>
                       </div>
                       {m.shortage > 0 && (
                         <div className="flex items-center gap-2 pt-2 border-t border-border/40 flex-wrap">
                           <span className="text-xs text-rose-600 dark:text-rose-400 whitespace-nowrap font-semibold">
-                            부족 {m.shortage}개
+                            {m.shortage >= 64 ? formatSets(m.shortage) : `${m.shortage}개`} 부족
                           </span>
                           <Input
                             type="number"
