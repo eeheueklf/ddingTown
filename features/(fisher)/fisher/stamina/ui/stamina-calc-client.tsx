@@ -6,7 +6,7 @@ import { Sparkles, Fish, Shell } from "lucide-react";
 import { Accordion } from "@/shared/components/accordion";
 import { Label } from "@/shared/ui/label";
 import { SliderInput } from "@/features/(miner)/miner/guide/ui/SliderInput";
-import { useLocalStorage } from "@/features/(miner)/miner/enchant/hooks/useLocalStorage";
+import { useLocalStorage } from "@/shared/hooks/use-local-storage";
 import { ALL_DATA } from "@/lib/data/sageInfo";
 import { SEAFOOD_TYPES } from "@/lib/data/fisher";
 import { FISHER_SKILL_DATA } from "@/lib/data/fisher_info";
@@ -472,7 +472,7 @@ export function StaminaCalcClient() {
 
                 <div className="bg-muted p-3 rounded-xl border border-border flex items-center justify-between">
                   <Image
-                    src="/img/fisher/crafts/tide_shell.png"
+                    src="/img/fisher/crafts/mystery_shell.png"
                     alt="조개"
                     width={28}
                     height={28}

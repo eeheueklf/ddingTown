@@ -1,142 +1,29 @@
 "use client";
 
-import { useMemo } from "react";
 import Image from "next/image";
-import { Hammer, RotateCcw } from "lucide-react";
+import Link from "next/link";
+import { RotateCcw, TrendingUp, Loader2 } from "lucide-react";
 import { CoinIcon } from "@/shared/components/coin-icon";
 import { Input } from "@/shared/ui/input";
-import { useLocalStorage } from "@/shared/hooks/use-local-storage";
-import { ITEM_IMAGES } from "@/lib/data/fisher_crafts";
-
-const CRAFT_RECIPES = [
-  {
-    name: "조개껍데기 브로치",
-    pearl: "노란빛 진주",
-    shell: 1,
-    recycles: { "금속 재활용품": 1 },
-    subs: { "거미줄": 4 },
-  },
-  {
-    name: "푸른 향수병",
-    pearl: "푸른빛 진주",
-    shell: 2,
-    recycles: { "합성수지 재활용품": 1, "플라스틱 재활용품": 1 },
-    subs: { "양동이": 8 },
-  },
-  {
-    name: "자개 손거울",
-    pearl: "청록빛 진주",
-    shell: 3,
-    recycles: { "합금 재활용품": 2, "플라스틱 재활용품": 2 },
-    subs: { "유리판": 16 },
-  },
-  {
-    name: "분홍 헤어핀",
-    pearl: "분홍빛 진주",
-    shell: 4,
-    recycles: { "합성수지 재활용품": 3, "섬유 재활용품": 3 },
-    subs: { "대나무": 64, "분홍 꽃잎": 16 },
-  },
-  {
-    name: "자개 부채",
-    pearl: "보라빛 진주",
-    shell: 5,
-    recycles: { "합금 재활용품": 5, "합성수지 재활용품": 5 },
-    subs: { "막대기": 64, "자수정 조각": 16 },
-  },
-  {
-    name: "흑진주 시계",
-    pearl: "흑진주",
-    shell: 7,
-    recycles: { "금속 재활용품": 7, "합금 재활용품": 7, "섬유 재활용품": 7 },
-    subs: { "흑요석": 16, "시계": 8 },
-  },
-] as const;
-
-const TRASH_TO_RECYCLE: Record<string, string> = {
-  "캔": "금속 재활용품",
-  "통조림": "합금 재활용품",
-  "비닐봉지": "합성수지 재활용품",
-  "페트병": "플라스틱 재활용품",
-  "신발": "섬유 재활용품",
-};
-
-const RECYCLE_TO_TRASH: Record<string, string> = Object.fromEntries(
-  Object.entries(TRASH_TO_RECYCLE).map(([t, r]) => [r, t]),
-);
+import { StackInput } from "@/shared/components/stack-input";
+import { ITEM_IMAGES, CRAFT_RECIPES, RECYCLE_TO_TRASH } from "@/lib/data/fisher_crafts";
+import { Header } from "./header";
+import { useCraftsCalculator } from "../hooks/use-crafts-calculator";
 
 export function CraftsCalculator() {
-  const [selectedCraft, setSelectedCraft] = useLocalStorage<string>("fisher-craft-selected", "조개껍데기 브로치");
-  const [inventory, setInventory] = useLocalStorage<Record<string, number>>("fisher-craft-inventory", {});
-  const [prices, setPrices] = useLocalStorage<Record<string, number>>("fisher-craft-prices", {});
-
-  const recipe = CRAFT_RECIPES.find(r => r.name === selectedCraft) ?? CRAFT_RECIPES[0];
-
-  const updateInv = (k: string, v: number) =>
-    setInventory(p => ({ ...p, [k]: Math.max(0, v) }));
-  const updatePrice = (k: string, v: number) =>
-    setPrices(p => ({ ...p, [k]: Math.max(0, v) }));
-  const resetInv = () => setInventory({});
-
-  const ownedPearl = inventory[recipe.pearl] || 0;
-  const craftCount = ownedPearl;
-
-  // 보유 쓰레기 → 재활용품 1:1 자동 변환된 인벤토리
-  const effectiveInv = useMemo(() => {
-    const copy: Record<string, number> = { ...inventory };
-    for (const [trash, recycle] of Object.entries(TRASH_TO_RECYCLE)) {
-      const t = copy[trash] || 0;
-      if (t > 0) copy[recycle] = (copy[recycle] || 0) + t;
-    }
-    return copy;
-  }, [inventory]);
-
-  // 필요 재료별 부족분/비용 산출
-  const materials = useMemo(() => {
-    type Row = {
-      name: string;
-      perCraft: number;
-      need: number;
-      owned: number;
-      shortage: number;
-      price: number;
-      cost: number;
-    };
-    const rows: Row[] = [];
-
-    const addRow = (name: string, perCraft: number) => {
-      const need = perCraft * craftCount;
-      const owned = effectiveInv[name] || 0;
-      const shortage = Math.max(0, need - owned);
-      const price = prices[name] || 0;
-      rows.push({ name, perCraft, need, owned, shortage, price, cost: shortage * price });
-    };
-
-    addRow("깨진 조개껍데기", recipe.shell);
-    for (const [mat, req] of Object.entries(recipe.recycles)) addRow(mat, req);
-    for (const [sub, req] of Object.entries(recipe.subs)) addRow(sub, req);
-    return rows;
-  }, [recipe, craftCount, effectiveInv, prices]);
-
-  const totalCost = materials.reduce((s, m) => s + m.cost, 0);
-  const salePrice = prices[recipe.name] || 0;
-  const revenue = craftCount * salePrice;
-  const netProfit = revenue - totalCost;
+  const {
+    selectedCraft, setSelectedCraft,
+    inventory, prices, priceMode, setPriceMode,
+    recipe, ownedPearl, craftCount,
+    materials, totalCost, revenue, craftBonusRevenue, netProfit,
+    marketSalePrice, marketUpdatedAt, isLoadingMarket,
+    updateInv, updatePrice, resetInv,
+  } = useCraftsCalculator();
 
   return (
     <div className="min-h-screen text-foreground p-4 md:p-8 font-sans">
       <div className="max-w-7xl mx-auto space-y-6">
-
-        <header className="bg-card border border-border rounded-2xl shadow-sm px-6 py-5 flex items-center gap-4">
-          <div className="flex items-center justify-center size-11 rounded-xl bg-indigo-500/15 text-indigo-500">
-            <Hammer className="size-6" />
-          </div>
-          <div>
-            <span className="text-[10px] font-semibold tracking-widest text-muted-foreground uppercase">Craft Calculator</span>
-            <h1 className="text-xl md:text-2xl font-black tracking-tight leading-tight">공예 순이익 계산기</h1>
-            <p className="text-muted-foreground text-xs mt-0.5">공예품 1개를 선택해 부족분만 구매했을 때 순이익을 계산합니다</p>
-          </div>
-        </header>
+        <Header />
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
 
@@ -150,7 +37,7 @@ export function CraftsCalculator() {
                     key={r.name}
                     onClick={() => setSelectedCraft(r.name)}
                     className={`p-3 rounded-xl border-2 transition-all flex flex-col items-center gap-1 ${selectedCraft === r.name
-                      ? "border-indigo-500 bg-indigo-500/10"
+                      ? "border-violet-500 bg-violet-500/10"
                       : "border-border bg-card hover:border-muted-foreground"
                       }`}
                   >
@@ -167,16 +54,10 @@ export function CraftsCalculator() {
                 <Image src={ITEM_IMAGES[recipe.pearl]} alt={recipe.pearl} width={22} height={22} unoptimized className="[image-rendering:pixelated]" />
                 보유 {recipe.pearl}
               </h3>
-              <Input
-                type="number"
-                placeholder="0"
-                value={ownedPearl || ""}
-                onChange={(e) => updateInv(recipe.pearl, parseInt(e.target.value) || 0)}
-                className="h-10 text-right font-mono"
-              />
+              <StackInput value={ownedPearl} onChange={(v) => updateInv(recipe.pearl, v)} />
               <p className="text-xs text-muted-foreground mt-2">
                 진주 <span className="font-semibold text-foreground">{ownedPearl}</span>개 → 공예품{" "}
-                <span className="font-bold text-indigo-500">{craftCount}</span>개 제작 가능
+                <span className="font-bold text-violet-500">{craftCount}</span>개 제작 가능
               </p>
             </section>
 
@@ -216,47 +97,110 @@ export function CraftsCalculator() {
 
           <div className="lg:col-span-7 space-y-4">
 
-            <section className="relative overflow-hidden p-6 rounded-2xl shadow-sm border bg-indigo-500 border-indigo-500 text-white">
+            <section className="relative overflow-hidden p-6 rounded-3xl shadow-sm border border-violet-500/30 bg-gradient-to-br from-violet-400 to-purple-700 text-white">
               <div className="absolute inset-0 bg-black/40" />
-              <div className="relative">
-                <div className="flex justify-between items-center mb-1">
-                  <h3 className="text-white/70 text-sm font-medium">순이익</h3>
-                  <span className="text-white/60 text-xs">{craftCount.toLocaleString()}개 제작</span>
-                </div>
-                <div className="flex items-baseline gap-2">
-                  <span className={`inline-flex font-medium font-mono items-baseline gap-2 text-4xl md:text-5xl tracking-tight ${netProfit < 0 ? "text-rose-200" : ""}`}>
-                    {netProfit.toLocaleString()}
-                    <CoinIcon size={14} className="inline-block mb-0.5" />
-                  </span>
-                </div>
-                <div className="mt-4 pt-4 border-t border-white/20 grid grid-cols-2 gap-2 text-center">
-                  <div>
-                    <div className="text-[10px] text-white/60 mb-1">총 매출</div>
-                    <div className="font-mono text-sm">{revenue.toLocaleString()}</div>
+              <div className="relative space-y-4">
+                <div>
+                  <p className="text-[11px] text-white/50 uppercase tracking-widest font-semibold mb-2">
+                    예상 순이익 · {craftCount.toLocaleString()}개 제작
+                  </p>
+                  <div className="flex items-baseline gap-2 mb-3">
+                    <span className={`font-black font-mono text-4xl md:text-5xl tracking-tight ${netProfit < 0 ? "text-rose-200" : ""}`}>
+                      {netProfit.toLocaleString()}
+                    </span>
+                    <CoinIcon size={15} />
                   </div>
-                  <div>
-                    <div className="text-[10px] text-white/60 mb-1">구매 비용</div>
-                    <div className="font-mono text-sm text-rose-200">-{totalCost.toLocaleString()}</div>
+                  <div className="flex flex-wrap items-center gap-2 text-xs">
+                    <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/10 backdrop-blur-sm">
+                      <span className="text-white/60">총 매출</span>
+                      <span className="font-mono font-bold">{revenue.toLocaleString()}</span>
+                      <span className="text-white/50">G</span>
+                    </span>
+                    {craftBonusRevenue > 0 && (
+                      <>
+                        <span className="text-white/30 text-base">+</span>
+                        <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/20 backdrop-blur-sm">
+                          <span className="text-white/60">공예 스킬</span>
+                          <span className="font-mono font-bold text-orange-300">+{craftBonusRevenue.toLocaleString()}</span>
+                          <span className="text-white/50">G</span>
+                        </span>
+                      </>
+                    )}
+                    <span className="text-white/30 text-base">−</span>
+                    <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-red-500/20 backdrop-blur-sm">
+                      <span className="text-white/60">구매 비용</span>
+                      <span className="font-mono font-bold text-red-300">{totalCost.toLocaleString()}</span>
+                      <span className="text-white/50">G</span>
+                    </span>
                   </div>
                 </div>
               </div>
             </section>
 
             <section className="bg-card p-6 rounded-2xl border border-border shadow-sm">
-              <h3 className="text-base font-semibold mb-4 flex items-center gap-2">
-                <Image src={ITEM_IMAGES[recipe.name]} alt={recipe.name} width={28} height={28} unoptimized className="[image-rendering:pixelated]" />
-                {recipe.name} 판매가
-              </h3>
-              <div className="flex items-center gap-2">
-                <Input
-                  type="number"
-                  placeholder="개당 판매가"
-                  value={salePrice || ""}
-                  onChange={(e) => updatePrice(recipe.name, parseInt(e.target.value) || 0)}
-                  className="h-10 text-right font-mono"
-                />
-                <CoinIcon size={16} />
+              <div className="flex justify-between items-center mb-4">
+                <h3 className="text-base font-semibold flex items-center gap-2">
+                  <Image src={ITEM_IMAGES[recipe.name]} alt={recipe.name} width={28} height={28} unoptimized className="[image-rendering:pixelated]" />
+                  {recipe.name} 판매가
+                </h3>
+                <div className="flex bg-muted/50 p-1 rounded-lg border border-border">
+                  <button
+                    type="button"
+                    onClick={() => setPriceMode("today")}
+                    className={`text-[11px] font-medium px-3 py-1 rounded-md transition-colors ${priceMode === "today"
+                      ? "bg-background shadow-sm text-foreground"
+                      : "text-muted-foreground hover:text-foreground hover:bg-muted"
+                      }`}
+                  >
+                    최신 시세
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPriceMode("max30d")}
+                    className={`text-[11px] font-medium px-3 py-1 rounded-md transition-colors ${priceMode === "max30d"
+                      ? "bg-background shadow-sm text-foreground"
+                      : "text-muted-foreground hover:text-foreground hover:bg-muted"
+                      }`}
+                  >
+                    30일 최고가
+                  </button>
+                </div>
               </div>
+
+              <div className="rounded-xl border border-border bg-gradient-to-br from-muted/50 to-muted/20 p-4">
+                <div className="flex items-center justify-between gap-4 flex-wrap">
+                  <div className="flex flex-col gap-1">
+                    <span className="text-xs text-muted-foreground font-medium flex items-center gap-1.5">
+                      {isLoadingMarket && <Loader2 className="w-3 h-3 animate-spin" />}
+                      {priceMode === "max30d" ? "최근 30일 최고가" : "최신 시세"}
+                    </span>
+                    {marketUpdatedAt && (
+                      <span className="text-[10px] text-muted-foreground/60">
+                        업데이트: {new Date(marketUpdatedAt).toLocaleDateString("ko-KR")}
+                      </span>
+                    )}
+                  </div>
+                  <div className="text-right ml-auto">
+                    {marketSalePrice > 0 ? (
+                      <span className="font-mono font-bold text-lg tracking-tight text-foreground flex items-center gap-1.5 justify-end">
+                        {marketSalePrice.toLocaleString()}
+                        <CoinIcon size={13} />
+                      </span>
+                    ) : (
+                      <span className="text-muted-foreground text-sm font-medium">
+                        {isLoadingMarket ? "불러오는 중…" : "데이터 없음"}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              <Link
+                href="/fisher/craft/price"
+                className="mt-3 w-full inline-flex items-center justify-center gap-1.5 text-xs font-medium px-3 py-2 rounded-lg border border-violet-500/30 bg-violet-500/5 text-violet-600 dark:text-violet-300 hover:bg-violet-500/10 transition-colors"
+              >
+                <TrendingUp className="w-3.5 h-3.5" /> 시세 입력하러 가기
+              </Link>
             </section>
 
             <section className="bg-card p-6 rounded-2xl border border-border shadow-sm">
@@ -327,13 +271,9 @@ function MaterialInput({ name, value, onChange, subtitle }: { name: string; valu
         <div className="text-xs font-semibold truncate">{name}</div>
         {subtitle && <div className="text-[9px] text-muted-foreground">{subtitle}</div>}
       </div>
-      <Input
-        type="number"
-        value={value || ""}
-        placeholder="0"
-        onChange={(e) => onChange(parseInt(e.target.value) || 0)}
-        className="h-8 w-24 text-right font-mono text-xs shrink-0"
-      />
+      <div className="w-24 shrink-0">
+        <StackInput value={value} onChange={onChange} />
+      </div>
     </div>
   );
 }

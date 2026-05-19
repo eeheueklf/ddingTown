@@ -59,6 +59,70 @@ export const CRAFTED_ITEMS = [
   "조개껍데기 브로치", "푸른 향수병", "자개 손거울", "분홍 헤어핀", "자개 부채", "흑진주 시계",
 ];
 
-export const RECYCLED_ITEMS = [
-  "금속 재활용품", "합금 재활용품", "합성수지 재활용품", "플라스틱 재활용품", "섬유 재활용품"
-];
+export const TRASH_TO_RECYCLE: Record<string, string> = {
+  "캔": "금속 재활용품",
+  "통조림": "합금 재활용품",
+  "비닐봉지": "합성수지 재활용품",
+  "페트병": "플라스틱 재활용품",
+  "신발": "섬유 재활용품",
+};
+
+export const RECYCLE_TO_TRASH: Record<string, string> = Object.fromEntries(
+  Object.entries(TRASH_TO_RECYCLE).map(([t, r]) => [r, t]),
+);
+
+export const RECYCLED_ITEMS = Object.values(TRASH_TO_RECYCLE);
+
+export const BASE_PRICES: Record<string, number> = {
+  "조개껍데기 브로치": 50000,
+  "푸른 향수병": 150000,
+  "자개 손거울": 300000,
+  "분홍 헤어핀": 500000,
+  "자개 부채": 700000,
+  "흑진주 시계": 1000000,
+};
+
+export const CRAFT_RECIPES = [
+  {
+    name: "조개껍데기 브로치",
+    pearl: "노란빛 진주",
+    shell: 1,
+    recycles: { "금속 재활용품": 1 },
+    subs: { "거미줄": 4 },
+  },
+  {
+    name: "푸른 향수병",
+    pearl: "푸른빛 진주",
+    shell: 2,
+    recycles: { "합성수지 재활용품": 1, "플라스틱 재활용품": 1 },
+    subs: { "양동이": 8 },
+  },
+  {
+    name: "자개 손거울",
+    pearl: "청록빛 진주",
+    shell: 3,
+    recycles: { "합금 재활용품": 2, "플라스틱 재활용품": 2 },
+    subs: { "유리판": 16 },
+  },
+  {
+    name: "분홍 헤어핀",
+    pearl: "분홍빛 진주",
+    shell: 4,
+    recycles: { "합성수지 재활용품": 3, "섬유 재활용품": 3 },
+    subs: { "대나무": 64, "분홍 꽃잎": 16 },
+  },
+  {
+    name: "자개 부채",
+    pearl: "보라빛 진주",
+    shell: 5,
+    recycles: { "합금 재활용품": 5, "합성수지 재활용품": 5 },
+    subs: { "막대기": 64, "자수정 조각": 16 },
+  },
+  {
+    name: "흑진주 시계",
+    pearl: "흑진주",
+    shell: 7,
+    recycles: { "금속 재활용품": 7, "합금 재활용품": 7, "섬유 재활용품": 7 },
+    subs: { "흑요석": 16, "시계": 8 },
+  },
+] as const;

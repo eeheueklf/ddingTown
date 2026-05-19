@@ -9,6 +9,17 @@ export interface Notice {
 
 export const NOTICES: Notice[] = [
   {
+    id: 'u-2026-05-19-v1',
+    type: 'update',
+    title: 'v.0.9.0 공예품 계산기 출시',
+    date: '2026-05-19',
+    content: `
+1. 공예품 계산기 출시
+- 공예품 제작에 필요한 재료와 예상 비용을 계산할 수 있습니다.
+- 보유 재료와 가격을 입력하면 제작 가능 수량과 순이익을 확인할 수 있습니다.
+`
+  },
+  {
     id: 'u-2026-05-18-v2',
     type: 'update',
     title: 'v.0.8.1 어패류 매입가 추가',

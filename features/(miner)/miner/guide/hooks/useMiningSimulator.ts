@@ -2,7 +2,7 @@
 
 import { useState, useMemo, useCallback } from 'react';
 import { ORE_TYPES, OreType } from '@/lib/data/miner';
-import { useLocalStorage } from '../../enchant/hooks/useLocalStorage';
+import { useLocalStorage } from '@/shared/hooks/use-local-storage';
 import { calculateMiningSimulation } from '../service/mining-simulator-service';
 
 // 1. 설정값들을 하나로 묶을 인터페이스 정의

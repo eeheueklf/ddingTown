@@ -3,20 +3,12 @@
 import { useState, useMemo } from "react"
 import { TrendingUp, Activity, Pencil } from "lucide-react"
 import { CoinIcon } from "@/shared/components/coin-icon"
-import { CRAFTED_ITEMS, ITEM_IMAGES } from "@/lib/data/fisher_crafts"
+import { CRAFTED_ITEMS, ITEM_IMAGES, BASE_PRICES } from "@/lib/data/fisher_crafts"
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/shared/ui/dialog"
 import { Button } from "@/shared/ui/button"
 import { useCraftPrices } from "../hooks/use-craft-price" // 경로 주의
 import { MinecraftProfile } from "@/shared/components/minecraft-preview"
 
-const BASE_PRICES: Record<string, number> = {
-  "조개껍데기 브로치": 50000,
-  "푸른 향수병": 150000,
-  "자개 손거울": 300000,
-  "분홍 헤어핀": 500000,
-  "자개 부채": 700000,
-  "흑진주 시계": 1000000,
-};
 
 function formatRelativeTime(isoString: string): string {
   const diff = Date.now() - new Date(isoString).getTime();

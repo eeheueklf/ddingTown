@@ -1,6 +1,6 @@
 "use client";
 
-import { useLocalStorage } from '@/features/(miner)/miner/enchant/hooks/useLocalStorage';
+import { useLocalStorage } from '@/shared/hooks/use-local-storage';
 import { useState, useMemo, useCallback } from 'react';
 import { calculateFisherSimulation } from '../service/fisher-simulator-service';
 export interface FisherConfig {

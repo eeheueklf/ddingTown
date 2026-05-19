@@ -1,6 +1,6 @@
 import { useMemo } from "react"
 import { calculateCrafting } from "../service/crafting-calculator-service"
-import { useLocalStorage } from "./useLocalStorage"
+import { useLocalStorage } from "@/shared/hooks/use-local-storage"
 import { EnchantBook, EnchantBookTemplate } from "@/lib/types/enchant"
 import { ENCHANT_CONFIG } from "@/lib/data/enchant"
 

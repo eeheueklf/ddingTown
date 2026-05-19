@@ -89,11 +89,11 @@ export function ToolCard({ tool, pinned, isFallback, onVisit, onTogglePin, onRem
                   className="object-contain [image-rendering:pixelated] drop-shadow-sm relative transition-transform duration-300 group-hover:scale-110"
                 />
               </div>
-            ) : (
+            ) : Icon ? (
               <div className={cn("flex size-10 items-center justify-center rounded-lg transition-transform duration-300 group-hover:scale-110", tool.jobColor.active)}>
                 <Icon className="size-6" />
               </div>
-            )}
+            ) : null}
           </div>
         </div>
       </TooltipTrigger>

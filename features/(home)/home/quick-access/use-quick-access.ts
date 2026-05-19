@@ -3,32 +3,27 @@
 import { useCallback, useMemo } from "react"
 import { useLocalStorage } from "@/shared/hooks/use-local-storage"
 import { jobCategories, secondaryMenus, type JobCategory } from "@/lib/config/menu"
-import { FlaskConical, Coins, Calculator, LayoutGrid, type LucideIcon } from "lucide-react"
+import { type LucideIcon } from "lucide-react"
 import { useUser } from "@/features/_layouts/hooks/useUser"
+import {
+  IMAGE_OVERRIDES,
+  EXTRA_TOOLS,
+  FALLBACK_IDS,
+  FALLBACK_IDS_MINER,
+  FALLBACK_IDS_FISHER,
+  BLOCKED_IDS,
+  NEW_IDS,
+} from "@/lib/config/quick-access"
 
 export interface ToolEntry {
   id: string
   label: string
   href: string
-  icon: LucideIcon
+  icon?: LucideIcon
   jobId: JobCategory
   jobColor: typeof jobCategories[number]['color']
   image?: string
   isNew?: boolean
-}
-
-const IMAGE_OVERRIDES: Record<string, string> = {
-  hof: '/img/quick-access/hof.png',
-  calculator: '/img/quick-access/sage.png',
-  'm-guide': '/img/quick-access/miner-guide.png',
-  'm-enchant': '/img/quick-access/enchant.png',
-  'f-calc': '/img/quick-access/fisher-calc.png',
-  'f-calc-lite': '/img/quick-access/fisher-calc-lite.png',
-  'f-craft': '/img/quick-access/fisher-craft.png',
-  'f-stamina': '/img/quick-access/stamina_drink.png',
-  'calc-hub': '/img/quick-access/prefix_scroll.png',
-  'm-calc': '/img/quick-access/random_badge18.png',
-  'seafood-purchase': '/img/quick-access/random_badge9.png',
 }
 
 interface RecentEntry {
@@ -40,86 +35,6 @@ const RECENT_KEY = "ddingTown_recent_tools"
 const FAVORITE_KEY = "ddingTown_favorite_tools"
 const MAX_RECENT = 10
 const MAX_DISPLAY = 9
-
-// secondaryMenus에 없는 QuickAccess 전용 추가 도구 (헤더 드롭다운엔 안 나옴)
-const EXTRA_TOOLS: Array<Omit<ToolEntry, 'jobColor'>> = [
-  {
-    id: 'calc-hub',
-    label: '계산기 모음',
-    href: '/home/calculator',
-    icon: LayoutGrid,
-    jobId: 'home',
-  },
-  {
-    id: 'calculator',
-    label: '강화 계산기',
-    href: '/home/calculator',
-    icon: Calculator,
-    jobId: 'home',
-  },
-  {
-    id: 'f-calc-lite',
-    label: '연금품 계산기 T1',
-    href: '/fisher/calculator/lite',
-    icon: FlaskConical,
-    jobId: 'fisher',
-  },
-  {
-    id: 'm-calc',
-    label: '수수료 계산기',
-    href: '/home/calculator/fee',
-    icon: Coins,
-    jobId: 'miner',
-  },
-]
-
-const FALLBACK_IDS = [
-  "hof",
-  "f-stamina",
-  "f-calc",
-  "f-calc-lite",
-  "f-craft",
-  "seafood-purchase",
-  "calc-hub",
-  "calculator",
-  "m-guide",
-  "m-enchant",
-  "m-calc",
-]
-
-const FALLBACK_IDS_MINER = [
-  "m-guide",
-  "m-enchant",
-  "m-calc",
-  "f-stamina",
-  "f-calc-lite",
-  "f-calc",
-  "f-craft",
-  "seafood-purchase",
-  "calc-hub",
-  "hof",
-  "calculator",
-]
-
-const FALLBACK_IDS_FISHER = [
-  "f-stamina",
-  "f-craft",
-  "f-calc",
-  "f-calc-lite",
-  "seafood-purchase",
-  "calc-hub",
-  "hof",
-  "calculator",
-  "m-guide",
-  "m-enchant",
-  "m-calc",
-]
-
-// QuickAccess에서 노출 차단 (recent/favorites에 있어도 무시)
-const BLOCKED_IDS = new Set<string>([
-  "m-market",
-  "dashboard",
-])
 
 export function useToolRegistry(): Record<string, ToolEntry> {
   return useMemo(() => {
@@ -136,14 +51,14 @@ export function useToolRegistry(): Record<string, ToolEntry> {
           jobId: job.id as JobCategory,
           jobColor: job.color,
           image: IMAGE_OVERRIDES[sub.id],
-          isNew: sub.isNew,
+          isNew: NEW_IDS.has(sub.id),
         }
       }
     }
     for (const extra of EXTRA_TOOLS) {
       const cat = jobCategories.find(c => c.id === extra.jobId)
       if (!cat) continue
-      registry[extra.id] = { ...extra, jobColor: cat.color, image: IMAGE_OVERRIDES[extra.id] }
+      registry[extra.id] = { ...extra, jobColor: cat.color, image: IMAGE_OVERRIDES[extra.id], isNew: NEW_IDS.has(extra.id) }
     }
     return registry
   }, [])
