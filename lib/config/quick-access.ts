@@ -27,6 +27,7 @@ export const IMAGE_OVERRIDES: Record<string, string> = {
   'calc-hub': '/img/quick-access/prefix_scroll.png',
   'm-calc': '/img/quick-access/random_badge18.png',
   'seafood-purchase': '/img/quick-access/random_badge9.png',
+  'm-market': '/img/Enchanted_Netherite_Pickaxe.gif',
 }
 
 export const EXTRA_TOOLS: ExtraTool[] = [
@@ -49,12 +50,14 @@ export const FALLBACK_IDS: string[] = [
   "m-guide",
   "m-enchant",
   "m-calc",
+  "m-market",
 ]
 
 export const FALLBACK_IDS_MINER: string[] = [
   "m-guide",
   "m-enchant",
   "m-calc",
+  "m-market",
   "f-stamina",
   "f-calc-lite",
   "f-calc",
@@ -80,7 +83,6 @@ export const FALLBACK_IDS_FISHER: string[] = [
 ]
 
 export const BLOCKED_IDS = new Set<string>([
-  "m-market",
   "dashboard",
   "f-setting",
   "notice",

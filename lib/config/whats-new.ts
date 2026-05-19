@@ -1,6 +1,13 @@
 
 export const NEWFEATURES = [
   {
+    version: "v0.9.2",
+    date: "2026.05.19",
+    title: "스태미나 계산기 각인 반영",
+    description: `해양 스태미나 계산기에 각인(조개탐색, 어패행운, 정령고래, 어부룰렛) 효과가 반영됩니다! (제안: @팜캣님)`,
+    img: "/img/whats-new/v0.9.2.png",
+  },
+  {
     version: "v0.9.0",
     date: "2026.05.19",
     title: "공예품 계산기 출시",
