@@ -43,7 +43,7 @@ export function Header() {
             </div>
             <div className="flex items-center gap-2">
                 <Link
-                    href="/fisher/craft/"
+                    href="/fisher/craft/price"
                     className="flex items-center gap-1.5 text-[11px] font-bold text-muted-foreground border border-border px-2.5 py-1.5 rounded-full hover:border-violet-400 hover:text-violet-600 dark:hover:text-violet-400 transition-colors"
                 >
                     <Shell className="w-3 h-3" />
