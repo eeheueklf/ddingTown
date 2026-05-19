@@ -93,7 +93,7 @@ export function simulateStamina(input: StaminaSimInput): StaminaSimResult {
 
   // 드롭 계산
   const extraDropRate = deepSeaEff / 100;
-  const baseDropsPerCatch = tool.shellDrop * (1 + extraDropRate);
+  const baseDropsPerCatch = tool.shellDrop + extraDropRate;
 
   // 어패 행운: 매 채집마다 (effect%) 확률로 +1 → 기대값 effect/100
   const seafoodLuckBonus = seafoodLuckEff / 100;
