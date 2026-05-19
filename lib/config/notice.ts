@@ -9,6 +9,17 @@ export interface Notice {
 
 export const NOTICES: Notice[] = [
   {
+    id: 'u-2026-05-19-v3',
+    type: 'update',
+    title: 'v.0.9.2 스태미나 계산기 각인 반영',
+    date: '2026-05-19',
+    content: `
+1. 스태미나 계산기 각인 반영
+- 조개 탐색, 어패류 행운, 영고래의 가호, 어부의 룰렛 각인 단계를 설정할 수 있습니다.
+- 각인 효과가 어패류 획득량 계산에 반영됩니다.
+`
+  },
+  {
     id: 'u-2026-05-19-v1',
     type: 'update',
     title: 'v.0.9.0 공예품 계산기 출시',
