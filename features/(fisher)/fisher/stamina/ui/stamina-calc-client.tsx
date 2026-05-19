@@ -599,7 +599,7 @@ export function StaminaCalcClient() {
                 <div className="flex items-baseline gap-2 flex-wrap">
                   <h3 className="text-base font-semibold text-foreground">추천 전문가</h3>
                   <span className="text-[10px] text-muted-foreground">
-                    * 물 흐르듯 술술, 조개 무한리필은 제외되었습니다!
+                    * 물 흐르듯 술술은 제외되었습니다!
                   </span>
                 </div>
               </div>

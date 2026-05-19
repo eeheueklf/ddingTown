@@ -3,6 +3,7 @@ import { ENHANCE_STONES, STONE_PRICE_ABILITY } from "@/lib/data/skillInfo";
 import { FISHER_SKILL_DATA } from "@/lib/data/fisher_info";
 import { SEAFOOD_TYPES } from "@/lib/data/fisher";
 import { calculateSeafoodProfit } from "@/features/(fisher)/fisher/calculator/lib/calculate-seafood-profit";
+import { CLAM_DROP_RATES, CRAFT_RECIPES, BASE_PRICES } from "@/lib/data/fisher_crafts";
 import { simulateStamina } from "./stamina-simulator";
 
 export interface FisherConfig {
@@ -31,7 +32,7 @@ function computeNetProfit(
   prices: Record<string, number>,
 ): number {
   if (config.rodStage <= 0) return 0;
-  
+
   const perTypeSim = simulateStamina({
     stamina: stamina / 5,
     rodStage: config.rodStage,
@@ -39,9 +40,9 @@ function computeNetProfit(
     starStar: config.starStar,
     clamRefill: config.clamRefill,
   });
-  
+
   if (perTypeSim.totalFish <= 0) return 0;
-  
+
   const inventory: Record<string, number> = {};
   SEAFOOD_TYPES.forEach(type => {
     inventory[`${type}1`] = Math.floor(perTypeSim.star1);
@@ -50,10 +51,23 @@ function computeNetProfit(
   });
   const alchemyBonus = config.alchemyPrice > 0
     ? FISHER_SKILL_DATA.ALCHEMY_PRICE[config.alchemyPrice - 1].effect / 100 : 0;
-  return calculateSeafoodProfit({
+  const seafoodProfit = calculateSeafoodProfit({
     inventory, prices, extractMode: "all",
     intermediateInventory: {}, alchemyBonus,
   }).netProfit;
+
+  // 공예 수익: perTypeSim.clams × 5 = 전체 스태미나 기준 조개 수
+  const totalClams = perTypeSim.clams * 5;
+  const craftPriceBonus = config.craftPrice > 0
+    ? (FISHER_SKILL_DATA.CRAFT_PRICE[config.craftPrice - 1]?.effect ?? 0) / 100 : 0;
+  let craftRevenue = 0;
+  for (const recipe of CRAFT_RECIPES) {
+    const dropRate = CLAM_DROP_RATES[recipe.pearl] ?? 0;
+    const salePrice = BASE_PRICES[recipe.name] ?? 0;
+    craftRevenue += totalClams * dropRate * salePrice * (1 + craftPriceBonus);
+  }
+
+  return seafoodProfit + craftRevenue;
 }
 
 function skillCostBetween(
