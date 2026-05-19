@@ -16,7 +16,7 @@ import { CoinIcon } from "@/shared/components/coin-icon";
 import { STAMINA_PER_CATCH, simulateStamina } from "../lib/stamina-simulator";
 import { recommendExperts } from "../lib/recommend-experts";
 import { CLAM_DROP_RATES, CRAFT_RECIPES, BASE_PRICES } from "@/lib/data/fisher_crafts";
-import { FISHER_ENGRAVING, WHALE_DROPS, WHALE_EXPECTED_VALUE } from "@/lib/data/fisher_engraving";
+import { FISHER_ENGRAVING, WHALE_DROPS, WHALE_EXPECTED_VALUE, ROULETTE_EXPECTED_FISH } from "@/lib/data/fisher_engraving";
 
 interface FisherConfig {
   deepSea: number;
@@ -103,6 +103,7 @@ export function StaminaCalcClient() {
   const [isStaminaExpanded, setIsStaminaExpanded] = useState(true);
   const [isStatExpanded, setIsStatExpanded] = useState(true);
   const [isEngravingExpanded, setIsEngravingExpanded] = useState(true);
+  const [alchemyOnly, setAlchemyOnly] = useState(false);
 
   const updateConfig = <K extends keyof FisherConfig>(key: K, value: FisherConfig[K]) => {
     setConfig(prev => ({ ...prev, [key]: value }));
@@ -174,8 +175,8 @@ export function StaminaCalcClient() {
   }, [forward.clams, config.craftPrice]);
 
   const recommendation = useMemo(
-    () => recommendExperts(config, stamina, seafoodPrices),
-    [config, stamina, seafoodPrices],
+    () => recommendExperts(config, stamina, seafoodPrices, alchemyOnly),
+    [config, stamina, seafoodPrices, alchemyOnly],
   );
 
   const rodUnequipped = config.rodStage === 0;
@@ -328,7 +329,7 @@ export function StaminaCalcClient() {
                 </Accordion>
 
                 <Accordion
-                  title={'각인 - 테스트중입니다 (공예 수익도 반영 예정)'}
+                  title={'각인'}
                   isExpanded={isEngravingExpanded}
                   onToggle={() => setIsEngravingExpanded(!isEngravingExpanded)}
                   headerClassName="bg-muted/50"
@@ -394,24 +395,38 @@ export function StaminaCalcClient() {
               <div className="relative">
                 <div className="flex justify-between items-center mb-1">
                   <h3 className="text-white/70 text-sm font-medium">총 매출</h3>
-                  <div className="flex items-center gap-1.5">
-                    <Fish className="w-4 h-4 text-white/80" />
-                    <span className="text-white/60 text-xs">{forward.catches.toLocaleString()}회 채집</span>
+                  <div className="flex items-center gap-2">
+                    <div className="flex text-[10px] font-semibold rounded-full overflow-hidden border border-white/20">
+                      <button
+                        onClick={() => setAlchemyOnly(false)}
+                        className={`px-2.5 py-1 transition-colors ${!alchemyOnly ? "bg-white/20 text-white" : "text-white/50 hover:text-white/80"}`}
+                      >전체</button>
+                      <button
+                        onClick={() => setAlchemyOnly(true)}
+                        className={`px-2.5 py-1 transition-colors ${alchemyOnly ? "bg-white/20 text-white" : "text-white/50 hover:text-white/80"}`}
+                      >연금만</button>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <Fish className="w-4 h-4 text-white/80" />
+                      <span className="text-white/60 text-xs">{forward.catches.toLocaleString()}회 채집</span>
+                    </div>
                   </div>
                 </div>
                 <div className="flex items-baseline gap-2">
                   <span className="inline-flex font-medium font-mono items-baseline gap-2 text-4xl md:text-5xl tracking-tight">
-                    {formatNum((profit?.totalRevenue ?? 0) + forward.whaleRevenue + craftRevenue)}
+                    {alchemyOnly
+                      ? formatNum(profit?.totalRevenue ?? 0)
+                      : formatNum((profit?.totalRevenue ?? 0) + forward.whaleRevenue + craftRevenue)}
                     <CoinIcon size={14} className="inline-block mb-0.5" />
                   </span>
                 </div>
                 <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] text-white/70">
-                  <span className="text-white/50">어패류 {formatNum(profit?.totalRevenue ?? 0)}G</span>
-                  {forward.whaleRevenue > 0 && (
+                  <span className="text-white/50">연금품 {formatNum(profit?.totalRevenue ?? 0)}G</span>
+                  {!alchemyOnly && forward.whaleRevenue > 0 && (
                     <span className="text-cyan-200">+ 정령 고래 {formatNum(forward.whaleRevenue)}G</span>
                   )}
-                  {craftRevenue > 0 && (
-                    <span className="text-violet-200">+ 공예 {formatNum(craftRevenue)}G</span>
+                  {!alchemyOnly && craftRevenue > 0 && (
+                    <span className="text-violet-200">+ 공예품 {formatNum(craftRevenue)}G</span>
                   )}
                 </div>
                 {totalCraftSec > 0 && (
@@ -430,7 +445,7 @@ export function StaminaCalcClient() {
                     </span>
                   </div>
                 )}
-                <div className="mt-4 pt-4 border-t border-white/20 grid grid-cols-3 gap-2 text-center">
+                <div className="mt-4 pt-4 border-t border-white/20 grid grid-cols-4 gap-2 text-center">
                   <div>
                     <div className="text-[10px] text-white/60 mb-1">심해 채집꾼</div>
                     <div className="font-mono text-sm">+{forward.effects.deepSea}%</div>
@@ -449,7 +464,7 @@ export function StaminaCalcClient() {
                   </div>
                 </div>
                 <p className="text-[10px] text-white/50 mt-2">
-                  * 연금품 가공(희석액 포함)시, 부재료 비용 차감 전 금액입니다.
+                  * 연금품 가공(희석액 포함)시, 부재료 비용 차감 전 금액입니다. * 공예품 재활용품 비용도 포함되지 않습니다.
                 </p>
               </div>
             </section>
@@ -594,12 +609,60 @@ export function StaminaCalcClient() {
               </section>
             )}
 
+            {engraving.fishermanRoulette > 0 && (
+              <section className="bg-card p-6 rounded-2xl border border-violet-500/40 shadow-sm">
+                <div className="flex items-center justify-between mb-4">
+                  <div className="flex items-center gap-2">
+                    <span className="text-base">🎲</span>
+                    <h3 className="text-base font-semibold text-foreground">어부 룰렛</h3>
+                    <span className="text-xs text-violet-600 dark:text-violet-400 font-medium bg-violet-500/10 px-2 py-0.5 rounded-full">
+                      {forward.effects.fishermanRoulette}% 확률
+                    </span>
+                  </div>
+                  {!forward.engravingActive.fishermanRoulette && (
+                    <span className="text-[10px] text-muted-foreground">
+                      낚싯대 {FISHER_ENGRAVING.FISHERMAN_ROULETTE[engraving.fishermanRoulette - 1].minRod}강 이상 필요
+                    </span>
+                  )}
+                </div>
+
+                <div className="grid grid-cols-2 gap-3 mb-4">
+                  <div className="bg-violet-500/10 border border-violet-500/20 rounded-xl p-3 text-center">
+                    <div className="text-[10px] text-violet-700 dark:text-violet-400 mb-1">예상 등장</div>
+                    <div className="font-bold font-mono text-lg text-violet-700 dark:text-violet-300">
+                      {(forward.catches * forward.effects.fishermanRoulette / 100).toFixed(1)}회
+                    </div>
+                  </div>
+                  <div className="bg-violet-500/10 border border-violet-500/20 rounded-xl p-3 text-center">
+                    <div className="text-[10px] text-violet-700 dark:text-violet-400 mb-1">기대 추가 어패류</div>
+                    <div className="font-bold font-mono text-lg text-violet-700 dark:text-violet-300">
+                      {formatNum(forward.catches * forward.effects.fishermanRoulette / 100 * ROULETTE_EXPECTED_FISH)}개
+                    </div>
+                  </div>
+                </div>
+
+                <div className="text-[10px] text-muted-foreground space-y-0.5">
+                  <div>주사위 눈 1~6 (평균 3.5)</div>
+                  <div>90% ×5 | 10% ×10</div>
+                </div>
+              </section>
+            )}
+
+            <div className="bg-amber-500/10 border border-amber-500/30 rounded-xl p-3 text-xs text-amber-700 dark:text-amber-300 space-y-1">
+              <div className="font-semibold">안내</div>
+              <ul className="space-y-0.5 text-amber-700/80 dark:text-amber-300/80 list-disc list-inside">
+                <li>공예품 수익은 최고가 기준이며, 실제 거래가와 차이가 있을 수 있습니다.</li>
+                <li>공예품은 판매까지 시간이 걸릴 수 있으므로(공예 시세 변동), 안정적인 연금 수익과 비교해 판단해주세요.</li>
+                <li>추가로 공예품 제작시 필요한 부재료 비용의 차감 전 금액임을 알려드립니다.</li>
+              </ul>
+            </div>
+
             <section className="bg-card p-6 rounded-2xl border border-border shadow-sm">
               <div className="flex justify-between items-end mb-4 gap-3 flex-wrap">
                 <div className="flex items-baseline gap-2 flex-wrap">
                   <h3 className="text-base font-semibold text-foreground">추천 전문가</h3>
                   <span className="text-[10px] text-muted-foreground">
-                    * 물 흐르듯 술술, 조개 무한리필은 제외되었습니다!
+                    * 물 흐르듯 술술과 각인은 제외되었습니다! (편의성 / 각인비용시세)
                   </span>
                 </div>
               </div>
