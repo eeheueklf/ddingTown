@@ -113,14 +113,19 @@ export function StaminaCalcClient() {
     setEngraving(prev => ({ ...prev, [key]: value }));
   };
 
+  const craftPriceBonus = config.craftPrice > 0
+    ? (FISHER_SKILL_DATA.CRAFT_PRICE[config.craftPrice - 1]?.effect ?? 0) / 100
+    : 0;
+
   const forward = useMemo(() => simulateStamina({
     stamina,
     rodStage: config.rodStage,
     deepSea: config.deepSea,
     starStar: config.starStar,
     clamRefill: config.clamRefill,
+    craftPriceBonus,
     ...engraving,
-  }), [stamina, config, engraving]);
+  }), [stamina, config, engraving, craftPriceBonus]);
 
   const perTypeSim = useMemo(() => simulateStamina({
     stamina: stamina / 5,
@@ -128,8 +133,9 @@ export function StaminaCalcClient() {
     deepSea: config.deepSea,
     starStar: config.starStar,
     clamRefill: config.clamRefill,
+    craftPriceBonus,
     ...engraving,
-  }), [stamina, config, engraving]);
+  }), [stamina, config, engraving, craftPriceBonus]);
 
   const profit = useMemo(() => {
     if (perTypeSim.totalFish <= 0) return null;
@@ -162,9 +168,6 @@ export function StaminaCalcClient() {
   const craftRevenue = useMemo(() => {
     const { clams } = forward;
     if (clams <= 0) return 0;
-    const craftPriceBonus = config.craftPrice > 0
-      ? (FISHER_SKILL_DATA.CRAFT_PRICE[config.craftPrice - 1]?.effect ?? 0) / 100
-      : 0;
     let revenue = 0;
     for (const recipe of CRAFT_RECIPES) {
       const dropRate = CLAM_DROP_RATES[recipe.pearl] ?? 0;
@@ -172,7 +175,7 @@ export function StaminaCalcClient() {
       revenue += clams * dropRate * salePrice * (1 + craftPriceBonus);
     }
     return Math.floor(revenue);
-  }, [forward.clams, config.craftPrice]);
+  }, [forward.clams, craftPriceBonus]);
 
   const recommendation = useMemo(
     () => recommendExperts(config, stamina, seafoodPrices, alchemyOnly),

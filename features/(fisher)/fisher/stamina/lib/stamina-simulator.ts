@@ -2,7 +2,7 @@ import { FISHER_SKILL_DATA } from "@/lib/data/fisher_info";
 import { ALL_DATA } from "@/lib/data/sageInfo";
 import {
   FISHER_ENGRAVING,
-  WHALE_EXPECTED_VALUE,
+  calcWhaleExpectedValue,
   ROULETTE_EXPECTED_FISH,
 } from "@/lib/data/fisher_engraving";
 
@@ -14,6 +14,7 @@ export interface StaminaSimInput {
   deepSea: number;    // 0~5
   starStar: number;   // 0~6
   clamRefill: number; // 0~10
+  craftPriceBonus?: number;   // 조개 좀 사조개 보너스 (0~0.5)
   // 각인
   clamSearch?: number;        // 0~3
   seafoodLuck?: number;       // 0~4
@@ -109,7 +110,7 @@ export function simulateStamina(input: StaminaSimInput): StaminaSimResult {
   const star2 = catches * dropsPerCatch * 0.30;
   const star3 = catches * dropsPerCatch * p3;
 
-  const whaleRevenue = catches * (spiritWhaleEff / 100) * WHALE_EXPECTED_VALUE;
+  const whaleRevenue = catches * (spiritWhaleEff / 100) * calcWhaleExpectedValue(input.craftPriceBonus ?? 0);
 
   return {
     catches,

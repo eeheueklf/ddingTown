@@ -49,11 +49,15 @@ export const WHALE_DROPS = [
   { name: "흑진주 시계",       qty: 1, chance: 0.01, price: 1_000_000 },
 ] as const;
 
-// 정령 고래 1회 등장 시 기대 가치
-export const WHALE_EXPECTED_VALUE = WHALE_DROPS.reduce(
-  (sum, d) => sum + d.chance * d.qty * d.price,
-  0,
-);
+// 정령 고래 1회 등장 시 기대 가치 (조개 좀 사조개 보너스 반영 가능)
+export function calcWhaleExpectedValue(craftPriceBonus = 0): number {
+  return WHALE_DROPS.reduce(
+    (sum, d) => sum + d.chance * d.qty * d.price * (1 + craftPriceBonus),
+    0,
+  );
+}
+
+export const WHALE_EXPECTED_VALUE = calcWhaleExpectedValue(0);
 
 // 어부 룰렛 1회 등장 시 기대 어패류 수
 // 주사위 눈 1~6 (평균 3.5), 90%는 ×5, 10% 골드는 ×10
