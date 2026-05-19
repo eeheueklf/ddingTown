@@ -31,6 +31,12 @@ export interface StaminaSimResult {
   clamRate: number;
   // 정령 고래 기대 골드 수익 (어패류 매출과 별도)
   whaleRevenue: number;
+  engravingActive: {
+    clamSearch: boolean;
+    seafoodLuck: boolean;
+    spiritWhale: boolean;
+    fishermanRoulette: boolean;
+  };
   perCatch: {
     baseDrops: number;
     extraDropRate: number;
@@ -55,6 +61,11 @@ function effect<T extends { effect: number }>(table: readonly T[], lv: number): 
   return table[Math.min(lv, table.length) - 1].effect;
 }
 
+function isRodMet<T extends { minRod: number }>(table: readonly T[], lv: number, rodStage: number): boolean {
+  if (lv <= 0) return false;
+  return rodStage >= table[Math.min(lv, table.length) - 1].minRod;
+}
+
 export function simulateStamina(input: StaminaSimInput): StaminaSimResult {
   const catches = Math.floor(Math.max(0, input.stamina) / STAMINA_PER_CATCH);
 
@@ -67,11 +78,18 @@ export function simulateStamina(input: StaminaSimInput): StaminaSimResult {
   const starStarEff = effect(FISHER_SKILL_DATA.STAR_STAR, input.starStar);
   const clamRefillEff = effect(FISHER_SKILL_DATA.CLAM_REFILL, input.clamRefill);
 
-  // 각인 효과
+  // 각인 효과 (계산은 항상 적용, active는 UI 경고용)
   const clamSearchEff = effect(FISHER_ENGRAVING.CLAM_SEARCH, input.clamSearch ?? 0);
   const seafoodLuckEff = effect(FISHER_ENGRAVING.SEAFOOD_LUCK, input.seafoodLuck ?? 0);
   const spiritWhaleEff = effect(FISHER_ENGRAVING.SPIRIT_WHALE, input.spiritWhale ?? 0);
   const rouletteEff = effect(FISHER_ENGRAVING.FISHERMAN_ROULETTE, input.fishermanRoulette ?? 0);
+
+  const engravingActive = {
+    clamSearch: isRodMet(FISHER_ENGRAVING.CLAM_SEARCH, input.clamSearch ?? 0, input.rodStage),
+    seafoodLuck: isRodMet(FISHER_ENGRAVING.SEAFOOD_LUCK, input.seafoodLuck ?? 0, input.rodStage),
+    spiritWhale: isRodMet(FISHER_ENGRAVING.SPIRIT_WHALE, input.spiritWhale ?? 0, input.rodStage),
+    fishermanRoulette: isRodMet(FISHER_ENGRAVING.FISHERMAN_ROULETTE, input.fishermanRoulette ?? 0, input.rodStage),
+  };
 
   // 드롭 계산
   const extraDropRate = deepSeaEff / 100;
@@ -91,7 +109,6 @@ export function simulateStamina(input: StaminaSimInput): StaminaSimResult {
   const star2 = catches * dropsPerCatch * 0.30;
   const star3 = catches * dropsPerCatch * p3;
 
-  // 정령 고래 기대 수익
   const whaleRevenue = catches * (spiritWhaleEff / 100) * WHALE_EXPECTED_VALUE;
 
   return {
@@ -100,9 +117,10 @@ export function simulateStamina(input: StaminaSimInput): StaminaSimResult {
     star2,
     star3,
     totalFish: star1 + star2 + star3,
-    clams: catches * clamRate,
+    clams: catches * clamRate * 0.5,
     clamRate,
     whaleRevenue,
+    engravingActive,
     perCatch: {
       baseDrops: tool.shellDrop,
       extraDropRate,
@@ -115,10 +133,10 @@ export function simulateStamina(input: StaminaSimInput): StaminaSimResult {
       deepSea: deepSeaEff,
       starStar: starStarEff,
       clamRefill: clamRefillEff,
-      clamSearch: clamSearchEff,
-      seafoodLuck: seafoodLuckEff,
-      spiritWhale: spiritWhaleEff,
-      fishermanRoulette: rouletteEff,
+      clamSearch: clamSearch.value,
+      seafoodLuck: seafoodLuck.value,
+      spiritWhale: spiritWhale.value,
+      fishermanRoulette: roulette.value,
     },
   };
 }

@@ -73,6 +73,17 @@ export const RECYCLE_TO_TRASH: Record<string, string> = Object.fromEntries(
 
 export const RECYCLED_ITEMS = Object.values(TRASH_TO_RECYCLE);
 
+// 조개 드롭 시 아이템별 확률 (clams는 simulator에서 이미 50% 반영)
+export const CLAM_DROP_RATES: Record<string, number> = {
+  "흑진주":          0.01,
+  "보라빛 진주":     0.02,
+  "분홍빛 진주":     0.03,
+  "청록빛 진주":     0.05,
+  "푸른빛 진주":     0.07,
+  "노란빛 진주":     0.12,
+  "깨진 조개껍데기": 0.70,
+};
+
 export const BASE_PRICES: Record<string, number> = {
   "조개껍데기 브로치": 50000,
   "푸른 향수병": 150000,
