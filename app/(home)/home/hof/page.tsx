@@ -9,14 +9,7 @@ export const metadata: Metadata = {
 
 export default function HofPage() {
   return (
-    <div className="space-y-6 max-w-4xl mx-auto w-full">   
-      <EventBanner 
-        title="진정한 강화의 고수를 찾습니다"
-        description="띵타이쿤 세이지 장비를 명예의 전당에 기록해보세요."
-        buttonText="이벤트 결과 발표"
-        href="/event"
-        endDate="2026-05-14"
-      />
+    <div className="space-y-6 max-w-4xl mx-auto w-full">
       <RankBoard />
     </div>
   )

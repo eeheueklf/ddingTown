@@ -8,11 +8,19 @@ import VerificationDialog from './verificationDialog';
 import { useRankBoard } from '../hooks/useRankBoard';
 import Image from 'next/image';
 
+
 const ITEM_TYPE_ICON: Record<string, React.ReactNode> = {
   pickaxe: <Pickaxe className="w-3.5 h-3.5" />,
   hoe: <Wheat className="w-3.5 h-3.5" />,
   stick: <Fish className="w-3.5 h-3.5" />,
   sword: <Sword className="w-3.5 h-3.5" />,
+};
+
+const ITEM_TYPE_THEME: Record<string, string> = {
+  pickaxe: 'bg-[#F8F4F1] text-[#795548]',
+  stick: 'bg-blue-100 text-blue-600 border-blue-200',
+  sword: 'bg-red-100 text-red-600 border-red-200',
+  hoe: 'bg-emerald-100 text-emerald-600 border-emerald-200',
 };
 
 const FILTER_TABS = [
@@ -25,12 +33,6 @@ const FILTER_TABS = [
 
 type FilterKey = (typeof FILTER_TABS)[number]['key'];
 
-const ITEM_TYPE_THEME: Record<string, string> = {
-  pickaxe: 'bg-[#F8F4F1] text-[#795548]',
-  stick: 'bg-blue-100 text-blue-600 border-blue-200',
-  sword: 'bg-red-100 text-red-600 border-red-200',
-  hoe: 'bg-emerald-100 text-emerald-600 border-emerald-200',
-};
 
 function getTier(level: number) {
   if (level >= 15) return {
@@ -98,11 +100,10 @@ export default function RankBoard() {
           <button
             key={tab.key}
             onClick={() => setSelectedType(tab.key)}
-            className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold border transition-all ${
-              selectedType === tab.key
-                ? 'bg-foreground text-background border-foreground'
-                : 'bg-card text-muted-foreground border-border/50 hover:border-border hover:text-foreground'
-            }`}
+            className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold border transition-all ${selectedType === tab.key
+              ? 'bg-foreground text-background border-foreground'
+              : 'bg-card text-muted-foreground border-border/50 hover:border-border hover:text-foreground'
+              }`}
           >
             {tab.icon}
             {tab.label}
@@ -158,17 +159,25 @@ export default function RankBoard() {
                           </span>
                         )}
                       </div>
-                      <span className="text-[11px] font-medium text-muted-foreground group-hover:text-foreground transition-colors truncate max-w-[68px] text-center">
-                        {owner.nickname || owner.minecraftUsername}
-                      </span>
+                      <div className="flex items-center gap-1">
+                        <span className="text-[11px] font-medium text-muted-foreground group-hover:text-foreground transition-colors truncate max-w-[56px] text-center">
+                          {owner.nickname || owner.minecraftUsername}
+                        </span>
+                        {owner.isNew && owner.isFirstTimer && (
+                          <span className="text-[8px] font-black text-emerald-500 leading-none">NEW</span>
+                        )}
+                        {owner.isNew && !owner.isFirstTimer && (
+                          <span className="text-[8px] font-black text-amber-500 leading-none">UP</span>
+                        )}
+                      </div>
                     </button>
                   ))
-                  ) : (
-                    <div className="flex items-center gap-1.5 text-muted-foreground/30 select-none mx-auto sm:mx-0">
-                      <Lock className="w-3.5 h-3.5" />
-                      <span className="text-[11px] italic">새로운 달성자를 기다리고 있습니다</span>
-                    </div>                
-                  )}
+                ) : (
+                  <div className="flex items-center gap-1.5 text-muted-foreground/30 select-none mx-auto sm:mx-0">
+                    <Lock className="w-3.5 h-3.5" />
+                    <span className="text-[11px] italic">새로운 달성자를 기다리고 있습니다</span>
+                  </div>
+                )}
               </div>
 
               {/* 달성자 수 */}

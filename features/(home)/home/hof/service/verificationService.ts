@@ -25,6 +25,8 @@ export interface RankBoardEntry {
   itemType:string;
   comment: string;
   date: string;
+  isNew: boolean;
+  isFirstTimer: boolean;
   comments: CommentEntry[];
 }
 
@@ -58,10 +60,13 @@ export async function getRankBoardData(): Promise<RankBoardEntry[]> {
 
   if (error) throw error;
 
-  return (data ?? []).map((item: any) => ({
+  const now = Date.now();
+  const NEW_THRESHOLD = 7 * 24 * 60 * 60 * 1000;
+
+  const raw = (data ?? []).map((item: any) => ({
     id: item.id,
     minecraftUsername: item.profiles?.minecraft_id ?? 'unknown',
-    nickname:item.profiles?.nickname,
+    nickname: item.profiles?.nickname,
     name: item.profiles?.name ?? '익명',
     level: item.level,
     imageUrl: item.image_url ?? '',
@@ -72,14 +77,16 @@ export async function getRankBoardData(): Promise<RankBoardEntry[]> {
       month: '2-digit',
       day: '2-digit',
     }),
+    isNew: (now - new Date(item.created_at).getTime()) < NEW_THRESHOLD,
+    isFirstTimer: false,
     comments: (item.item_verification_comments ?? [])
-      .sort((a: any, b: any) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime()) // 작성순 정렬
+      .sort((a: any, b: any) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime())
       .map((c: any) => ({
         id: c.id,
         content: c.content,
         userId: c.profiles.id,
         minecraftUsername: c.profiles?.minecraft_id ?? 'unknown',
-        nickname:c.profiles?.nickname,
+        nickname: c.profiles?.nickname,
         date: new Date(c.created_at).toLocaleDateString('ko-KR', {
           month: '2-digit',
           day: '2-digit',
@@ -88,6 +95,11 @@ export async function getRankBoardData(): Promise<RankBoardEntry[]> {
         })
       }))
   }));
+
+  const counts: Record<string, number> = {};
+  for (const e of raw) counts[e.minecraftUsername] = (counts[e.minecraftUsername] ?? 0) + 1;
+
+  return raw.map(e => ({ ...e, isFirstTimer: counts[e.minecraftUsername] === 1 }));
 }
 
 export interface VerificationPayload {
@@ -121,22 +133,28 @@ export async function submitVerification(payload: VerificationPayload): Promise<
       .from('item-certifications')
       .getPublicUrl(filePath);
 
-    const { data: profile } = await supabase
-      .from('profiles')
-      .select('name, minecraft_id')
-      .eq('id', user.id)
-      .single();
+    const [{ data: profile }, { data: prevVerifications }] = await Promise.all([
+      supabase.from('profiles').select('name, minecraft_id').eq('id', user.id).single(),
+      supabase.from('item_verifications').select('status').eq('profile_id', user.id)
+    ]);
+
+    const prevApproved = (prevVerifications ?? []).filter(v => v.status === 'approved').length;
+    const prevPending = (prevVerifications ?? []).filter(v => v.status === 'pending').length;
+    const isReturning = (prevVerifications ?? []).length > 0;
+    const userTag = isReturning
+      ? `기존 유저 (승인 ${prevApproved}개, 대기 ${prevPending}개)`
+      : `🆕 신규 유저`;
 
     // 3. item_verifications 테이블에 데이터 Insert
     const { error: insertError } = await supabase
       .from('item_verifications')
       .insert({
-        profile_id: user.id, // profiles 테이블과 auth.users의 ID가 같으므로 그대로 사용
+        profile_id: user.id,
         item_type: payload.itemType,
-        level: parseInt(payload.level, 10), // string을 integer로 변환
+        level: parseInt(payload.level, 10),
         image_url: publicUrl,
         comment: payload.comment,
-        status: 'pending' // 기본값은 pending이지만 명시적으로 작성
+        status: 'pending'
       });
 
     if (insertError) throw insertError;
@@ -145,7 +163,7 @@ export async function submitVerification(payload: VerificationPayload): Promise<
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        content: `🔔 **새로운 인증 신청 도착!\n**유저**: ${profile?.name || '알 수 없음'} (${profile?.minecraft_id || 'ID 없음'})\n**레벨**: +${payload.itemType}\n**레벨**: +${payload.level}\n**코멘트**: ${payload.comment || '없음'}\n[이미지 확인하기](${publicUrl})`
+        content: `🔔 **새로운 인증 신청 도착!**\n**유저**: ${profile?.name || '알 수 없음'} (${profile?.minecraft_id || 'ID 없음'}) — ${userTag}\n**아이템**: ${payload.itemType}\n**강화 수치**: +${payload.level}\n**코멘트**: ${payload.comment || '없음'}\n[이미지 확인하기](${publicUrl})`
       })
     });
 
