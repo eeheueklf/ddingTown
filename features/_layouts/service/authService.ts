@@ -74,6 +74,19 @@ export const updateProfileNickname = async (userId: string, nickname: string) =>
 }
 
 /**
+ * 마을 이름을 업데이트합니다.
+ */
+export const updateProfileVillageName = async (userId: string, villageName: string) => {
+  const { error } = await supabase
+    .from('profiles')
+    .update({ village_name: villageName || null })
+    .eq('id', userId)
+
+  if (error) throw error
+  return true
+}
+
+/**
  * 프로필 공개 여부를 업데이트합니다.
  */
 export const updateProfilePublic = async (userId: string, isPublic: boolean) => {

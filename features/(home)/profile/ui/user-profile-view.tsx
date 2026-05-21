@@ -1,7 +1,7 @@
 "use client"
 
 import { MinecraftProfile } from "@/shared/components/minecraft-preview"
-import { BadgeCheck, Pickaxe, Fish, Sword, Wheat, Trophy, User, Lock, Heart } from "lucide-react"
+import { BadgeCheck, Pickaxe, Fish, Sword, Wheat, Trophy, User, Lock, Heart, Home } from "lucide-react"
 import { useUserProfile } from "../hooks/useUserSearch"
 import { CONTRIBUTOR_MAP } from "@/lib/config/contributors"
 import { VerificationTimeline } from "./verification-timeline"
@@ -110,6 +110,14 @@ export function UserProfileView({ userId }: { userId: string }) {
           </div>
 
           <div className="w-full space-y-2.5 pt-2 border-t border-border/40">
+            {profile.village_name && (
+              <InfoRow label="마을 이름">
+                <span className="flex items-center gap-1 text-sm text-foreground">
+                  <Home className="w-3.5 h-3.5 text-muted-foreground" />
+                  {profile.village_name}
+                </span>
+              </InfoRow>
+            )}
             <InfoRow label="마인크래프트 ID">
               <span className="text-sm font-mono text-foreground">
                 {profile.minecraft_id || <span className="text-muted-foreground/60 italic">미설정</span>}

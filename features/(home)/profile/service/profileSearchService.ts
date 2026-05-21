@@ -12,6 +12,7 @@ export interface UserSearchResult {
   nickname: string | null
   avatar_url: string | null
   primary_job: string | null
+  village_name: string | null
 }
 
 export interface UserProfileDetail extends UserSearchResult {
@@ -72,7 +73,7 @@ export async function getUserProfileDetail(userId: string): Promise<UserProfileD
   const [profileRes, verifyRes] = await Promise.all([
     supabase
       .from('profiles')
-      .select('id, name, minecraft_id, nickname, avatar_url, primary_job, is_profile_public')
+      .select('id, name, minecraft_id, nickname, avatar_url, primary_job, village_name, is_profile_public')
       .eq('id', userId)
       .single(),
     supabase

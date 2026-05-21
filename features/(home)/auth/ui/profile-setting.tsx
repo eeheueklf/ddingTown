@@ -2,7 +2,7 @@
 
 import { useEffect } from "react"
 import { useForm } from "react-hook-form"
-import { Settings, Info, Gamepad2, User, Briefcase } from "lucide-react"
+import { Settings, Info, Gamepad2, User, Briefcase, Home } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card"
 import { useUser } from "@/features/_layouts/hooks/useUser"
 import { cn } from "@/lib/utils/format"
@@ -12,16 +12,17 @@ import type { PrimaryJob } from "@/lib/types/user"
 type FormValues = {
   minecraftId: string
   nickname: string
+  villageName: string
   primaryJob: PrimaryJob | ""
 }
 
 const SELECTABLE_JOBS = jobCategories.filter(j => j.id !== 'home') as Array<typeof jobCategories[number] & { id: PrimaryJob }>
 
 export function ProfileSetting() {
-  const { user, isLoading, isLoggedIn, updateMinecraftId, updateNickname, updatePrimaryJob, isUpdating } = useUser()
+  const { user, isLoading, isLoggedIn, updateMinecraftId, updateNickname, updateVillageName, updatePrimaryJob, isUpdating } = useUser()
 
   const { register, handleSubmit, reset, watch, setValue, formState: { isDirty } } = useForm<FormValues>({
-    defaultValues: { minecraftId: "", nickname: "", primaryJob: "" }
+    defaultValues: { minecraftId: "", nickname: "", villageName: "", primaryJob: "" }
   })
 
   const selectedJob = watch("primaryJob")
@@ -31,11 +32,11 @@ export function ProfileSetting() {
       reset({
         minecraftId: user.minecraft_id || "",
         nickname: user.nickname || "",
+        villageName: user.village_name || "",
         primaryJob: user.primary_job ?? "",
       })
     }
-    // 객체 내부의 원시 값(string)들을 각각 감시합니다.
-  }, [user?.minecraft_id, user?.nickname, user?.primary_job, reset])
+  }, [user?.minecraft_id, user?.nickname, user?.village_name, user?.primary_job, reset])
 
   const onSubmit = async (values: FormValues) => {
     const mId = values.minecraftId.trim()
@@ -44,8 +45,10 @@ export function ProfileSetting() {
 
     if (!isLoggedIn) return
 
+    const village = values.villageName.trim()
     if (mId !== user?.minecraft_id) await updateMinecraftId(mId)
     if (nick !== user?.nickname) await updateNickname(nick)
+    if (village !== (user?.village_name ?? '')) await updateVillageName(village)
     if (job !== (user?.primary_job ?? null)) await updatePrimaryJob(job)
   }
   if (isLoading) return <div className="animate-pulse p-4 text-sm text-muted-foreground">설정 불러오는 중...</div>
@@ -92,6 +95,26 @@ export function ProfileSetting() {
                 className={cn(
                   "h-8 px-0 border-none bg-transparent text-sm", // 기존 스타일
                   "outline-none focus:ring-0 focus-visible:ring-0 focus-visible:ring-offset-0", // 클릭 효과 제거
+                )}
+                disabled={!isLoggedIn || isUpdating}
+                autoComplete="off"
+              />
+            </div>
+          </div>
+
+
+          <div className="space-y-1.5">
+            <label className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+              <Home className="size-3.5" />
+              마을 이름
+            </label>
+            <div className="flex items-center gap-2 h-9 px-3 rounded-lg bg-background/50 border border-border/40 focus-within:border-primary/50 transition-colors">
+              <input
+                {...register("villageName")}
+                placeholder="마을 이름을 입력하세요"
+                className={cn(
+                  "h-8 px-0 border-none bg-transparent text-sm",
+                  "outline-none focus:ring-0 focus-visible:ring-0 focus-visible:ring-offset-0",
                 )}
                 disabled={!isLoggedIn || isUpdating}
                 autoComplete="off"

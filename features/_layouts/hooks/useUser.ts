@@ -50,6 +50,21 @@ export function useUser() {
     }
   })
 
+  const updateVillageNameMutation = useMutation({
+    mutationFn: async (villageName: string) => {
+      const user = query.data
+      if (!user) throw new Error("로그인이 필요합니다.")
+      return authService.updateProfileVillageName(user.id, villageName)
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['authUser'] })
+      toast.success("마을 이름이 저장되었습니다!")
+    },
+    onError: (error: any) => {
+      toast.error("저장 실패: " + error.message)
+    }
+  })
+
   const updateProfilePublicMutation = useMutation({
     mutationFn: async (isPublic: boolean) => {
       const user = query.data
@@ -99,8 +114,9 @@ export function useUser() {
     updateMinecraftId: updateMinecraftIdMutation.mutate,
     updateNickname: updateNickname.mutate,
     updatePrimaryJob: updatePrimaryJobMutation.mutate,
+    updateVillageName: updateVillageNameMutation.mutate,
     updateProfilePublic: updateProfilePublicMutation.mutate,
-    isUpdating: updateMinecraftIdMutation.isPending || updatePrimaryJobMutation.isPending || updateProfilePublicMutation.isPending,
+    isUpdating: updateMinecraftIdMutation.isPending || updatePrimaryJobMutation.isPending || updateVillageNameMutation.isPending || updateProfilePublicMutation.isPending,
     logout
   }
 }
