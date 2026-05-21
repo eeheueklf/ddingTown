@@ -17,6 +17,7 @@ export interface CommentEntry {
 
 export interface RankBoardEntry {
   id: string;
+  profileId: string;
   name:string;
   minecraftUsername: string;
   nickname:string;
@@ -27,7 +28,14 @@ export interface RankBoardEntry {
   date: string;
   isNew: boolean;
   isFirstTimer: boolean;
+  totalAttempts: number;
   comments: CommentEntry[];
+}
+
+export interface AttemptLog {
+  id: string;
+  attemptCount: number;
+  date: string;
 }
 
 export async function getRankBoardData(): Promise<RankBoardEntry[]> {
@@ -35,6 +43,7 @@ export async function getRankBoardData(): Promise<RankBoardEntry[]> {
     .from('item_verifications')
     .select(`
       id,
+      profile_id,
       level,
       image_url,
       comment,
@@ -53,6 +62,8 @@ export async function getRankBoardData(): Promise<RankBoardEntry[]> {
           minecraft_id,
           nickname
         )
+      ),item_verification_attempts (
+        attempt_count
       )
     `)
     .eq('status', 'approved')
@@ -65,6 +76,7 @@ export async function getRankBoardData(): Promise<RankBoardEntry[]> {
 
   const raw = (data ?? []).map((item: any) => ({
     id: item.id,
+    profileId: item.profile_id,
     minecraftUsername: item.profiles?.minecraft_id ?? 'unknown',
     nickname: item.profiles?.nickname,
     name: item.profiles?.name ?? '익명',
@@ -79,6 +91,7 @@ export async function getRankBoardData(): Promise<RankBoardEntry[]> {
     }),
     isNew: (now - new Date(item.created_at).getTime()) < NEW_THRESHOLD,
     isFirstTimer: false,
+    totalAttempts: (item.item_verification_attempts ?? []).reduce((sum: number, a: any) => sum + a.attempt_count, 0),
     comments: (item.item_verification_comments ?? [])
       .sort((a: any, b: any) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime())
       .map((c: any) => ({
@@ -107,6 +120,40 @@ export interface VerificationPayload {
   level: string;
   comment: string;
   imageFile: File;
+}
+
+export async function getAttemptLogs(verificationId: string): Promise<AttemptLog[]> {
+  const { data, error } = await supabase
+    .from('item_verification_attempts')
+    .select('id, attempt_count, created_at')
+    .eq('verification_id', verificationId)
+    .order('created_at', { ascending: true });
+  if (error) throw error;
+  return (data ?? []).map((r: any) => ({
+    id: r.id,
+    attemptCount: r.attempt_count,
+    date: new Date(r.created_at).toLocaleDateString('ko-KR', {
+      month: '2-digit',
+      day: '2-digit',
+    }),
+  }));
+}
+
+export async function addAttemptLog(verificationId: string, count: number): Promise<void> {
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) throw new Error('로그인이 필요합니다.');
+  const { error } = await supabase
+    .from('item_verification_attempts')
+    .insert({ verification_id: verificationId, profile_id: user.id, attempt_count: count });
+  if (error) throw error;
+}
+
+export async function deleteAttemptLog(logId: string): Promise<void> {
+  const { error } = await supabase
+    .from('item_verification_attempts')
+    .delete()
+    .eq('id', logId);
+  if (error) throw error;
 }
 
 export async function submitVerification(payload: VerificationPayload): Promise<void> {
@@ -154,7 +201,7 @@ export async function submitVerification(payload: VerificationPayload): Promise<
         level: parseInt(payload.level, 10),
         image_url: publicUrl,
         comment: payload.comment,
-        status: 'pending'
+        status: 'pending',
       });
 
     if (insertError) throw insertError;

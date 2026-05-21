@@ -10,8 +10,8 @@ export interface ExtraTool {
 
 export const NEW_IDS = new Set<string>([
   "f-craft",
-  "f-craft-price",
-  "m-craft"
+  "m-craft",
+  "hof"
 ])
 
 export const IMAGE_OVERRIDES: Record<string, string> = {
