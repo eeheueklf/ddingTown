@@ -5,7 +5,7 @@ import Image from "next/image";
 import { Sparkles, Fish, Shell } from "lucide-react";
 import { Accordion } from "@/shared/components/accordion";
 import { Label } from "@/shared/ui/label";
-import { SliderInput } from "@/features/(miner)/miner/guide/ui/SliderInput";
+import { SliderInput } from "@/shared/components/slider-input";
 import { useLocalStorage } from "@/shared/hooks/use-local-storage";
 import { ALL_DATA } from "@/lib/data/sageInfo";
 import { SEAFOOD_TYPES } from "@/lib/data/fisher";

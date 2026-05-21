@@ -1,5 +1,5 @@
 import { ENHANCE_DATA } from '@/lib/data/enhance';
-import { INGOT_PRICE, MINING_TOOL_DATA, ORE_TYPES, OreType, SKILL_DATA } from '@/lib/data/miner';
+import { MINING_TOOL_DATA, NAV_CARGO_EV, ORE_TYPES, OreType, SKILL_DATA } from '@/lib/data/miner';
 import { ENHANCE_STONES, STONE_PRICE_ABILITY } from '@/lib/data/skillInfo';
 
 // 1. 입력 파라미터 타입 정의
@@ -15,6 +15,8 @@ export interface MiningSimulationParams {
   stamina: number;
   ownedGold: number;
   ownedStones: number;
+  ingotPrice: number;
+  navPointPrice: number;
   excludeStoneValue?: boolean;
 }
 
@@ -54,6 +56,7 @@ export function calculateMiningSimulation(params: MiningSimulationParams) {
     targetOre, isTorchSelfMade, torchStackPrice,
     sparkle, dazzle, lucky, fiery, pickaxeStage,
     stamina, ownedGold, ownedStones,
+    ingotPrice, navPointPrice,
     excludeStoneValue = false,
   } = params;
 
@@ -93,12 +96,20 @@ export function calculateMiningSimulation(params: MiningSimulationParams) {
 
   const expectedProcessedIngots = expectedDailyOres / 16;
   const expectedDailyTorches = expectedProcessedIngots * currentOre.torches;
-  const evOreTotal = expectedProcessedIngots * INGOT_PRICE - expectedDailyTorches * currentTorchPrice;
+  const evOreTotal = expectedProcessedIngots * ingotPrice - expectedDailyTorches * currentTorchPrice;
 
   const expectedDailyFieryIngots = totalDestroys * (currentFiery / 100);
-  const evFieryTotal = expectedDailyFieryIngots * INGOT_PRICE;
+  const evFieryTotal = expectedDailyFieryIngots * ingotPrice;
 
-  const dailyExpectedGold = Math.floor(evGemTotal + evOreTotal + evFieryTotal);
+  const navDropRate = currentTool.artifact / 100;
+  const expectedDailyNavPoints = totalDestroys * navDropRate * NAV_CARGO_EV;
+  const evNavTotal = expectedDailyNavPoints * (navPointPrice / 100);
+
+  const kobiSpawnRate = currentTool.kobi / 100;
+  const expectedDailyKobis = totalDestroys * kobiSpawnRate;
+  const expectedDailySkillPulses = expectedDailyKobis * 0.5;
+
+  const dailyExpectedGold = Math.floor(evGemTotal + evOreTotal + evFieryTotal + evNavTotal);
   const totalExpectedIngots = expectedProcessedIngots + expectedDailyFieryIngots;
 
   // 가상 수익 계산 (미래 스펙업 후보군 용도)
@@ -113,8 +124,8 @@ export function calculateMiningSimulation(params: MiningSimulationParams) {
 
     const hEvGem = totalDestroys * (hS_Eff / 100) * hS_Amt * (currentOre.gemPrice * (1 + hD_Eff / 100));
     const hIngots = (totalDestroys * (hTool.drop + (hL_Eff / 100) * hL_Amt)) / 16;
-    const hEvOre = hIngots * INGOT_PRICE - (hIngots * currentOre.torches) * currentTorchPrice;
-    const hEvFiery = totalDestroys * (hF_Eff / 100) * INGOT_PRICE;
+    const hEvOre = hIngots * ingotPrice - (hIngots * currentOre.torches) * currentTorchPrice;
+    const hEvFiery = totalDestroys * (hF_Eff / 100) * ingotPrice;
 
     return Math.floor(hEvGem + hEvOre + hEvFiery);
   };
@@ -168,6 +179,8 @@ export function calculateMiningSimulation(params: MiningSimulationParams) {
     expectedDailyGems, expectedDailyOres, bonusDailyOres,
     expectedProcessedIngots, expectedDailyTorches, expectedDailyFieryIngots, totalExpectedIngots,
     evGemTotal, evOreTotal, evFieryTotal, dailyExpectedGold,
+    expectedDailyNavPoints, evNavTotal, navDropRate,
+    expectedDailyKobis, expectedDailySkillPulses, kobiSpawnRate,
     totalInvestedGold, totalInvestedStone, futureCandidates, totalDestroys, totalOwnedAssetsValue,
   };
 }

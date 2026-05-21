@@ -28,6 +28,20 @@ export const MINING_TOOL_DATA = [
   { lv: 15, power: 180, speed: 0.5, drop: 12, artifact: 10, kobi: 15, exp: 102 },
 ];
 
+export const NAVIGATION_CARGO_ITEMS = [
+  { name: '탈리세르의 나뭇잎', points: 100, rate: 0.40 },
+  { name: '데르무스의 가죽',   points: 200, rate: 0.25 },
+  { name: '카이로스카의 조각', points: 300, rate: 0.20 },
+  { name: '실파드라의 술병',   points: 500, rate: 0.10 },
+  { name: '아스트라곤의 뼈',   points: 1000, rate: 0.05 },
+] as const;
+
+export const NAV_CARGO_EV = NAVIGATION_CARGO_ITEMS.reduce(
+  (sum, item) => sum + item.points * item.rate, 0
+); // 250 포인트/드롭
+
+export const NAV_POINT_GOLD_RATE = 60; // 100포인트 = 6,000G → 1포인트 = 60G
+
 export const SKILL_DATA = {
   SPARKLE: [
     { lv: 1, gold: 5000, stone: 2, effect: 3, amt: 1 },

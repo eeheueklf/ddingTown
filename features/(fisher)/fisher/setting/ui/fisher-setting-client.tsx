@@ -3,7 +3,7 @@
 import { DropletIcon, HammerIcon, TrendingUp, ChevronDown, ChevronUp } from 'lucide-react';
 import { CoinIcon } from '@/shared/components/coin-icon';
 import { Label } from '@/shared/ui/label';
-import { SliderInput } from '@/features/(miner)/miner/guide/ui/SliderInput';
+import { SliderInput } from '@/shared/components/slider-input';
 import { FISHER_SKILL_DATA } from '@/lib/data/fisher_info';
 import { ALL_DATA } from '@/lib/data/sageInfo';
 import { useFisherSimulator } from '../hooks/useFisherSimulator';

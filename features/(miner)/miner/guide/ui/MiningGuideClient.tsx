@@ -3,7 +3,7 @@
 import { Sparkles, TrendingUp, PickaxeIcon } from 'lucide-react';
 import { Accordion } from '@/shared/components/accordion';
 import { Label } from '@/shared/ui/label';
-import { SliderInput } from './SliderInput';
+import { SliderInput } from '@/shared/components/slider-input';
 import { useMiningSimulator } from '../hooks/useMiningSimulator';
 import { CoinIcon } from '@/shared/components/coin-icon';
 import { MINING_TOOL_DATA, ORE_TYPES, OreType } from '@/lib/data/miner';
@@ -12,12 +12,13 @@ import Image from 'next/image';
 
 export function MiningGuideClient() {
   const {
-    targetOre, isTorchSelfMade, 
-    torchStackPrice, 
+    targetOre, isTorchSelfMade,
+    torchStackPrice,
     sparkle, dazzle, lucky,
     fiery, pickaxeStage,
     stamina,
-    ownedGold,ownedStones,
+    ownedGold, ownedStones,
+    ingotPrice, navPointPrice,
     updateConfig,
     isSimulated, setIsSimulated,
     excludeStoneValue, setExcludeStoneValue,
@@ -38,9 +39,9 @@ export function MiningGuideClient() {
   };
 
   const ORE_COLORS: Record<OreType, { selected: string; unselected: string; hex: string; img: string; oreImg: string; gemImg: string }> = {
-    corum:    { selected: 'bg-[#DE9C4F] text-white border-[#DE9C4F] shadow-md', unselected: 'hover:border-[#DE9C4F]', hex: '#DE9C4F', img: '/img/miner/corum_ingot.png',    oreImg: '/img/miner/corum.png',    gemImg: '/img/miner/gramit.png' },
+    corum: { selected: 'bg-[#DE9C4F] text-white border-[#DE9C4F] shadow-md', unselected: 'hover:border-[#DE9C4F]', hex: '#DE9C4F', img: '/img/miner/corum_ingot.png', oreImg: '/img/miner/corum.png', gemImg: '/img/miner/gramit.png' },
     leaftone: { selected: 'bg-[#58CE69] text-white border-[#58CE69] shadow-md', unselected: 'hover:border-[#58CE69]', hex: '#58CE69', img: '/img/miner/leaftone_ingot.png', oreImg: '/img/miner/leaftone.png', gemImg: '/img/miner/emerio.png' },
-    serent:   { selected: 'bg-[#DF7B5F] text-white border-[#DF7B5F] shadow-md', unselected: 'hover:border-[#DF7B5F]', hex: '#DF7B5F', img: '/img/miner/serent_ingot.png',   oreImg: '/img/miner/serent.png',   gemImg: '/img/miner/shineflare.png' },
+    serent: { selected: 'bg-[#DF7B5F] text-white border-[#DF7B5F] shadow-md', unselected: 'hover:border-[#DF7B5F]', hex: '#DF7B5F', img: '/img/miner/serent_ingot.png', oreImg: '/img/miner/serent.png', gemImg: '/img/miner/shineflare.png' },
   };
 
   return (
@@ -160,6 +161,30 @@ export function MiningGuideClient() {
                       </div>
                     </div>
                   </div>
+
+                  <div className="pt-4 border-t border-border">
+                    <label className="block text-sm font-bold text-foreground mb-2">시세</label>
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-[10px] text-muted-foreground mb-1">주괴 1개 가격</label>
+                        <input
+                          type="number"
+                          value={ingotPrice}
+                          onChange={(e) => updateConfig('ingotPrice', Number(e.target.value))}
+                          className="w-full p-2 border border-border rounded-lg text-sm font-mono text-right focus:outline-none focus:border-ring bg-card text-foreground"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[10px] text-muted-foreground mb-1">항해 포인트 100pt 가격</label>
+                        <input
+                          type="number"
+                          value={navPointPrice}
+                          onChange={(e) => updateConfig('navPointPrice', Number(e.target.value))}
+                          className="w-full p-2 border border-border rounded-lg text-sm font-mono text-right focus:outline-none focus:border-ring bg-card text-foreground"
+                        />
+                      </div>
+                    </div>
+                  </div>
                 </Accordion>
 
                 <Accordion
@@ -275,13 +300,13 @@ export function MiningGuideClient() {
                     <div className="flex justify-between items-center mb-1">
                       <h3 className="text-white/70 text-sm font-medium">하루 예상 총수익</h3>
                       <div className="flex items-center gap-1.5">
-                        <Image 
-                          src={ORE_COLORS[targetOre].img} 
-                          alt="ore icon" 
-                          width={20} 
-                          height={20} 
-                          unoptimized 
-                          className="object-contain opacity-80 [image-rendering:pixelated]" 
+                        <Image
+                          src={ORE_COLORS[targetOre].img}
+                          alt="ore icon"
+                          width={20}
+                          height={20}
+                          unoptimized
+                          className="object-contain opacity-80 [image-rendering:pixelated]"
                         />
                         <span className="text-white/60 text-xs">{ORE_TYPES[targetOre].name} 기준</span>
                       </div>
@@ -292,7 +317,7 @@ export function MiningGuideClient() {
                         <CoinIcon size={12} className="inline-block mb-0.5" />
                       </span>
                     </div>
-                    <div className="mt-4 pt-4 border-t border-white/20 grid grid-cols-3 gap-2 text-center">
+                    <div className="mt-4 pt-4 border-t border-white/20 grid grid-cols-4 gap-2 text-center">
                       <div>
                         <div className="text-[10px] text-white/60 mb-1">가공 주괴 수익</div>
                         <div className="font-mono text-sm">{simulationResult.evOreTotal.toLocaleString(undefined, { maximumFractionDigits: 0 })}</div>
@@ -304,6 +329,10 @@ export function MiningGuideClient() {
                       <div>
                         <div className="text-[10px] text-white/60 mb-1">추가 주괴</div>
                         <div className="font-mono text-sm">{simulationResult.evFieryTotal.toLocaleString(undefined, { maximumFractionDigits: 0 })}</div>
+                      </div>
+                      <div>
+                        <div className="text-[10px] text-white/60 mb-1">항해 포인트</div>
+                        <div className="font-mono text-sm">{simulationResult.evNavTotal.toLocaleString(undefined, { maximumFractionDigits: 0 })}</div>
                       </div>
                     </div>
                     <p className="text-[10px] text-white/50 mt-2">
@@ -325,13 +354,13 @@ export function MiningGuideClient() {
 
                   <div className="grid grid-cols-2 gap-3">
                     <div className="bg-muted p-3 rounded-xl border border-border flex items-center justify-between">
-                      <Image 
-                        src={ORE_COLORS[targetOre].oreImg} 
-                        alt={simulationResult.currentOre.name} 
-                        width={28} 
-                        height={28} 
-                        unoptimized 
-                        className="object-contain [image-rendering:pixelated]" 
+                      <Image
+                        src={ORE_COLORS[targetOre].oreImg}
+                        alt={simulationResult.currentOre.name}
+                        width={28}
+                        height={28}
+                        unoptimized
+                        className="object-contain [image-rendering:pixelated]"
                       />
                       <div className="text-right">
                         <div className="text-[10px] text-muted-foreground">{simulationResult.currentOre.name} 광석</div>
@@ -347,18 +376,18 @@ export function MiningGuideClient() {
                     </div>
 
                     <div className="p-3 rounded-xl border flex items-center justify-between" style={{ backgroundColor: `${ORE_COLORS[targetOre].hex}18`, borderColor: `${ORE_COLORS[targetOre].hex}40` }}>
-                      <Image 
-                        src={ORE_COLORS[targetOre].img} 
-                        alt={simulationResult.currentOre.name} 
-                        width={28} 
-                        height={28} 
-                        unoptimized 
-                        className="object-contain [image-rendering:pixelated]" 
+                      <Image
+                        src={ORE_COLORS[targetOre].img}
+                        alt={simulationResult.currentOre.name}
+                        width={28}
+                        height={28}
+                        unoptimized
+                        className="object-contain [image-rendering:pixelated]"
                       />
                       <div className="text-right">
                         <div className="text-[10px] font-normal" style={{ color: ORE_COLORS[targetOre].hex }}>{simulationResult.currentOre.name} 주괴</div>
                         <div className="font-bold font-mono text-sm leading-tight" style={{ color: ORE_COLORS[targetOre].hex }}>
-                          {simulationResult.expectedDailyFieryIngots.toLocaleString(undefined, { maximumFractionDigits: 1 })}개
+                          {simulationResult.totalExpectedIngots.toLocaleString(undefined, { maximumFractionDigits: 1 })}개
                         </div>
                         {simulationResult.expectedDailyFieryIngots > 0 && (
                           <div className="text-[9px] mt-0.5 whitespace-nowrap" style={{ color: `${ORE_COLORS[targetOre].hex}99` }}>
@@ -369,13 +398,13 @@ export function MiningGuideClient() {
                     </div>
 
                     <div className="bg-muted p-3 rounded-xl border border-border flex items-center justify-between">
-                      <Image 
-                        src={ORE_COLORS[targetOre].gemImg} 
-                        alt={simulationResult.currentOre.gemName} 
-                        width={28} 
-                        height={28} 
-                        unoptimized 
-                        className="object-contain [image-rendering:pixelated]" 
+                      <Image
+                        src={ORE_COLORS[targetOre].gemImg}
+                        alt={simulationResult.currentOre.gemName}
+                        width={28}
+                        height={28}
+                        unoptimized
+                        className="object-contain [image-rendering:pixelated]"
                       />
                       <div className="text-right">
                         <div className="text-[10px] text-muted-foreground">{simulationResult.currentOre.gemName}</div>
@@ -386,13 +415,13 @@ export function MiningGuideClient() {
                     </div>
 
                     <div className="bg-muted p-3 rounded-xl border border-border flex items-center justify-between">
-                      <Image 
-                        src='/img/miner/reinforced_torch.png' 
-                        alt="torch" 
-                        width={28} 
-                        height={28} 
-                        unoptimized 
-                        className="object-contain [image-rendering:pixelated]" 
+                      <Image
+                        src='/img/miner/reinforced_torch.png'
+                        alt="torch"
+                        width={28}
+                        height={28}
+                        unoptimized
+                        className="object-contain [image-rendering:pixelated]"
                       />
                       <div className="text-right">
                         <div className="text-[10px] text-muted-foreground">필요 횃불</div>
@@ -401,6 +430,50 @@ export function MiningGuideClient() {
                         </div>
                       </div>
                     </div>
+
+                    {simulationResult.navDropRate > 0 && (
+                      <div className="bg-muted p-3 rounded-xl border border-border flex items-center justify-between">
+                        <Image
+                          src="/img/miner/mining_relic/mining_relic3.png"
+                          alt="nav relic"
+                          width={28}
+                          height={28}
+                          unoptimized
+                          className="object-contain [image-rendering:pixelated]"
+                        />
+                        <div className="text-right">
+                          <div className="text-[10px] text-muted-foreground">항해 수하물 포인트</div>
+                          <div className="font-bold text-foreground font-mono text-sm leading-tight">
+                            {Math.floor(simulationResult.expectedDailyNavPoints).toLocaleString()} pt
+                          </div>
+                          <div className="text-[9px] text-muted-foreground mt-0.5 whitespace-nowrap">
+                            (드롭 확률 {(simulationResult.navDropRate * 100).toFixed(0)}%)
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {simulationResult.kobiSpawnRate > 0 && (
+                      <div className="bg-muted p-3 rounded-xl border border-border flex items-center justify-between">
+                        <Image
+                          src="/img/miner/mining_relic/skill_pulse.png"
+                          alt="skill pulse"
+                          width={28}
+                          height={28}
+                          unoptimized
+                          className="object-contain [image-rendering:pixelated]"
+                        />
+                        <div className="text-right">
+                          <div className="text-[10px] text-muted-foreground">스킬 펄스</div>
+                          <div className="font-bold text-foreground font-mono text-sm leading-tight">
+                            {simulationResult.expectedDailySkillPulses.toLocaleString(undefined, { maximumFractionDigits: 1 })}개
+                          </div>
+                          <div className="text-[9px] text-muted-foreground mt-0.5 whitespace-nowrap">
+                            (코비 소환 확률 {(simulationResult.kobiSpawnRate * 100).toFixed(0)}%)
+                          </div>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 </section>
 
@@ -438,13 +511,13 @@ export function MiningGuideClient() {
                                 {index + 1}
                               </span>
                               {getSkillImg(item.name) && (
-                                <Image 
-                                  src={getSkillImg(item.name)!} 
-                                  alt={item.name} 
-                                  width={20} 
-                                  height={20} 
-                                  unoptimized 
-                                  className="object-contain [image-rendering:pixelated]" 
+                                <Image
+                                  src={getSkillImg(item.name)!}
+                                  alt={item.name}
+                                  width={20}
+                                  height={20}
+                                  unoptimized
+                                  className="object-contain [image-rendering:pixelated]"
                                 />
                               )}
                               <span className="font-medium text-sm text-foreground">{item.name}</span>

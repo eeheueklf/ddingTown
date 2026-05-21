@@ -8,16 +8,16 @@ interface SliderInputProps {
   icon: React.ReactNode;
 }
 
-export function SliderInput({ label, value, setter, max, icon}: SliderInputProps) {
+export function SliderInput({ label, value, setter, max, icon }: SliderInputProps) {
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between">
-        <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+        <div className="flex items-center gap-1.5 text-xs text-foreground">
           {icon}
           <span>{label}</span>
         </div>
         <span className="text-xs font-bold bg-muted text-foreground px-2 py-0.5 rounded-md font-mono">
-            Lv. {value}
+          Lv. {value}
         </span>
       </div>
       <input

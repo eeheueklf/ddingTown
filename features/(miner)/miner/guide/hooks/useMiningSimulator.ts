@@ -18,6 +18,8 @@ export interface MiningConfig {
   stamina: number;
   ownedGold: number;
   ownedStones: number;
+  ingotPrice: number;
+  navPointPrice: number;
 }
 
 // 2. 기본값(Default) 객체 정의 (초기화할 때 유용함)
@@ -33,6 +35,8 @@ const DEFAULT_CONFIG: MiningConfig = {
   stamina: 3000,
   ownedGold: 0,
   ownedStones: 0,
+  ingotPrice: 6000,
+  navPointPrice: 6000,
 };
 
 export function useMiningSimulator() {
@@ -79,6 +83,8 @@ export function useMiningSimulator() {
     stamina: config.stamina,
     ownedGold: config.ownedGold,
     ownedStones: config.ownedStones,
+    ingotPrice: config.ingotPrice ?? 6000,
+    navPointPrice: config.navPointPrice ?? 6000,
 
     // 설정 업데이트 함수
     updateConfig,
