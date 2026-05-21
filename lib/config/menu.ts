@@ -1,6 +1,6 @@
 import {
   Pickaxe, Wheat, Fish, Sword, Home, Calculator, Bell, LayoutDashboard,
-  Store, Trophy, Compass, BookPlus, Shell, Sparkles,
+  Store, Trophy, Compass, BookPlus, Shell, Sparkles, Gem,
   type LucideIcon,
   Settings,
   FlowerIcon,
@@ -24,15 +24,17 @@ export const secondaryMenus: Record<JobCategory, { id: string; label: string; hr
     { id: 'notice', label: '공지사항', href: '/home/notice', icon: Bell },
   ],
   miner: [
-    { id: 'm-guide', label: '전문가 가이드', href: '/miner/guide', icon: Compass },
+    { id: 'm-setting', label: '전문가 세팅', href: '/miner/setting', icon: Settings },
+    { id: 'm-guide', label: '일일 수익 계산', href: '/miner/guide', icon: Compass },
     { id: 'm-enchant', label: '바닐라 인챈트', href: '/miner/enchant', icon: BookPlus },
+    { id: 'm-craft', label: '세공 계산기', href: '/miner/craft', icon: Gem },
     { id: 'm-market', label: '곡괭이 거래소', href: '/miner/dashboard', icon: Store },
   ],
   farmer: [
   ],
   fisher: [
     { id: 'f-setting', label: '전문가 세팅', href: '/fisher/setting', icon: Settings },
-    { id: 'f-stamina', label: '스태미나 계산', href: '/fisher/stamina', icon: Calculator },
+    { id: 'f-stamina', label: '일일 수익 계산', href: '/fisher/stamina', icon: Calculator },
     { id: 'f-calc', label: '연금품 계산기', href: '/fisher/calculator', icon: FlaskRound },
     { id: 'f-craft', label: '공예품 계산기', href: '/fisher/craft', icon: FlowerIcon },
   ],

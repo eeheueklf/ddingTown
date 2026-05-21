@@ -126,7 +126,7 @@ export function CraftsCalculator() {
                       <>
                         <span className="text-white/30 text-base">+</span>
                         <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/20 backdrop-blur-sm">
-                          <span className="text-white/60">공예 스킬</span>
+                          <span className="text-white/60">조개 좀 사조개</span>
                           <span className="font-mono font-bold text-orange-300">+{craftBonusRevenue.toLocaleString()}</span>
                           <span className="text-white/50">G</span>
                         </span>

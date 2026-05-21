@@ -1,6 +1,13 @@
 
 export const NEWFEATURES = [
   {
+    version: "v0.10.0",
+    date: "2026.05.21",
+    title: "귀중품 계산기 출시",
+    description: `미감정 귀중품 제작 시 재료 비용과 기대 순이익을 계산할 수 있습니다!`,
+    img: "/img/whats-new/v0.10.0.png",
+  },
+  {
     version: "v0.9.2",
     date: "2026.05.19",
     title: "스태미나 계산기 각인 반영",

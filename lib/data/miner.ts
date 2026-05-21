@@ -80,5 +80,14 @@ export const SKILL_DATA = {
     { lv: 9, gold: 5000000, stone: 240, effect: 9 },
     { lv: 10, gold: 7000000, stone: 300, effect: 15 },
   ],
+  // [아일랜드] 귀하신 몸값 (귀중품 판매가 증가)
+  PRECIOUS_PRICE: [
+    { lv: 1, point: 1,  gold: 5000,    stone: 2,   effect: 5  },
+    { lv: 2, point: 3,  gold: 15000,   stone: 6,   effect: 7  },
+    { lv: 3, point: 5,  gold: 200000,  stone: 10,  effect: 10 },
+    { lv: 4, point: 35, gold: 1500000, stone: 70,  effect: 15 },
+    { lv: 5, point: 50, gold: 3000000, stone: 100, effect: 20 },
+    { lv: 6, point: 80, gold: 7500000, stone: 160, effect: 30 },
+  ],
 };
 

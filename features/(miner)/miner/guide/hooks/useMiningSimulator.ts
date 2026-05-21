@@ -14,6 +14,7 @@ export interface MiningConfig {
   dazzle: number;
   lucky: number;
   fiery: number;
+  preciousPrice: number;
   pickaxeStage: number;
   stamina: number;
   ownedGold: number;
@@ -31,6 +32,7 @@ const DEFAULT_CONFIG: MiningConfig = {
   dazzle: 0,
   lucky: 0,
   fiery: 0,
+  preciousPrice: 0,
   pickaxeStage: 0,
   stamina: 3000,
   ownedGold: 0,
@@ -79,6 +81,7 @@ export function useMiningSimulator() {
     dazzle: config.dazzle,
     lucky: config.lucky,
     fiery: config.fiery,
+    preciousPrice: config.preciousPrice ?? 0,
     pickaxeStage: config.pickaxeStage,
     stamina: config.stamina,
     ownedGold: config.ownedGold,
