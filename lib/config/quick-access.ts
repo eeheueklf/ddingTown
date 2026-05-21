@@ -9,9 +9,9 @@ export interface ExtraTool {
 }
 
 export const NEW_IDS = new Set<string>([
-  "f-stamina",
   "f-craft",
   "f-craft-price",
+  "m-craft"
 ])
 
 export const IMAGE_OVERRIDES: Record<string, string> = {
@@ -28,6 +28,7 @@ export const IMAGE_OVERRIDES: Record<string, string> = {
   'm-calc': '/img/quick-access/random_badge18.png',
   'seafood-purchase': '/img/quick-access/random_badge9.png',
   'm-market': '/img/Enchanted_Netherite_Pickaxe.gif',
+  'm-craft': '/img/quick-access/platinum_crown_3.png',
 }
 
 export const EXTRA_TOOLS: ExtraTool[] = [
@@ -58,6 +59,7 @@ export const FALLBACK_IDS_MINER: string[] = [
   "m-enchant",
   "m-calc",
   "m-market",
+  "m-craft",
   "f-stamina",
   "f-calc-lite",
   "f-calc",
@@ -86,4 +88,5 @@ export const BLOCKED_IDS = new Set<string>([
   "dashboard",
   "f-setting",
   "notice",
+  "m-setting",
 ])

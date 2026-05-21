@@ -97,7 +97,7 @@ export function MinerCraftClient() {
             <div>
               <span className="text-[10px] font-semibold tracking-widest text-muted-foreground uppercase">Crafts Calculator</span>
               <h1 className="text-xl md:text-2xl font-black tracking-tight leading-tight text-foreground">
-                세공 순이익 계산
+                귀중품 순이익 계산
               </h1>
               <p className="text-muted-foreground text-xs mt-0.5">미감정 귀중품 제작 시 재료 비용과 기대 순이익을 계산합니다</p>
             </div>
@@ -127,7 +127,7 @@ export function MinerCraftClient() {
 
             {/* 세공품 선택 */}
             <section className="bg-card p-6 rounded-2xl border border-border shadow-sm">
-              <h2 className="text-lg font-bold mb-5">세공품 선택</h2>
+              <h2 className="text-lg font-bold mb-5">귀중품 선택</h2>
               <div className="grid grid-cols-3 gap-2">
                 {MINER_CRAFT_RECIPES.map(r => {
                   const color = ORE_COLORS[r.ore];
