@@ -3,6 +3,7 @@
 import { cn } from "@/lib/utils/format"
 import { AuthStatus } from "@/features/_layouts/ui/auth-status"
 import { ThemeToggle } from "./theme-toggle"
+import { UserSearchModal } from "./user-search-modal"
 import { AlertCircle, Sparkles } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
@@ -51,7 +52,7 @@ export function HeaderNavigation({ activeJob, onJobChange, className }: HeaderNa
               <div className="flex items-center gap-2">
                 <span className="font-a2z text-sm font-bold tracking-tight">띵타운</span>
                 <span className="text-[10px] font-mono bg-primary/10 text-primary px-1.5 py-0.5 rounded-md font-semibold">
-                  v0.10.0
+                  v1.0.0
                 </span>
               </div>
               {/* 💡 긴 텍스트를 간결한 뱃지로 축소하여 공간 확보 */}
@@ -87,8 +88,9 @@ export function HeaderNavigation({ activeJob, onJobChange, className }: HeaderNa
             ))}
           </nav>
 
-          {/* 오른쪽: 신기능 + 테마 + 로그인 */}
+          {/* 오른쪽: 검색 + 테마 + 로그인 */}
           <div className="flex items-center gap-3 shrink-0">
+            <UserSearchModal />
             <ThemeToggle />
             <div className="h-4 w-px bg-border/50 hidden sm:block" />
             <AuthStatus />

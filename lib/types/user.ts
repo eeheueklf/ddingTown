@@ -10,4 +10,5 @@ export interface User {
   avatar_url?: string;
   created_at?: string;
   primary_job?: PrimaryJob | null;
+  is_profile_public?: boolean;
 }

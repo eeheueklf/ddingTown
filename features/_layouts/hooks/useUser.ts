@@ -50,6 +50,21 @@ export function useUser() {
     }
   })
 
+  const updateProfilePublicMutation = useMutation({
+    mutationFn: async (isPublic: boolean) => {
+      const user = query.data
+      if (!user) throw new Error("로그인이 필요합니다.")
+      return authService.updateProfilePublic(user.id, isPublic)
+    },
+    onSuccess: (_data, isPublic) => {
+      queryClient.invalidateQueries({ queryKey: ['authUser'] })
+      toast.success(isPublic ? "프로필이 공개로 설정됐어요." : "프로필이 비공개로 설정됐어요.")
+    },
+    onError: (error: any) => {
+      toast.error("저장 실패: " + error.message)
+    }
+  })
+
   const updatePrimaryJobMutation = useMutation({
     mutationFn: async (job: 'miner' | 'farmer' | 'fisher' | 'hunter' | null) => {
       const user = query.data
@@ -84,7 +99,8 @@ export function useUser() {
     updateMinecraftId: updateMinecraftIdMutation.mutate,
     updateNickname: updateNickname.mutate,
     updatePrimaryJob: updatePrimaryJobMutation.mutate,
-    isUpdating: updateMinecraftIdMutation.isPending || updatePrimaryJobMutation.isPending,
+    updateProfilePublic: updateProfilePublicMutation.mutate,
+    isUpdating: updateMinecraftIdMutation.isPending || updatePrimaryJobMutation.isPending || updateProfilePublicMutation.isPending,
     logout
   }
 }

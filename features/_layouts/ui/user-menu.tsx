@@ -1,3 +1,5 @@
+"use client"
+
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -7,8 +9,14 @@ import {
   DropdownMenuTrigger,
 } from "@/shared/ui/dropdown-menu"
 import { UserAvatar } from "./user-avatar"
+import { Globe, Lock, UserRound } from "lucide-react"
+import Link from "next/link"
+import { useUser } from "@/features/_layouts/hooks/useUser"
 
 export function UserMenu({ user, onLogout }: { user: any; onLogout: () => void }) {
+  const { updateProfilePublic } = useUser()
+  const isPublic = !!user.is_profile_public
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -33,6 +41,28 @@ export function UserMenu({ user, onLogout }: { user: any; onLogout: () => void }
           <p className="text-xs font-semibold">{user.name}</p>
           <p className="text-xs text-muted-foreground">{user.email}</p>
         </div>
+        <DropdownMenuItem asChild>
+          <Link href={`/profile/${user.id}`} className="flex items-center gap-2">
+            <UserRound className="w-3.5 h-3.5" />
+            내 프로필
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem
+          onClick={() => updateProfilePublic(!isPublic)}
+          className="flex items-center justify-between"
+        >
+          <span className="flex items-center gap-2">
+            {isPublic
+              ? <Globe className="w-3.5 h-3.5 text-blue-500" />
+              : <Lock className="w-3.5 h-3.5 text-muted-foreground" />
+            }
+            프로필 공개
+          </span>
+          <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${isPublic ? 'bg-blue-500/15 text-blue-500' : 'bg-secondary text-muted-foreground'}`}>
+            {isPublic ? '공개' : '비공개'}
+          </span>
+        </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={onLogout} className="text-destructive focus:text-destructive">
           로그아웃

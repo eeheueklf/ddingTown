@@ -1,0 +1,21 @@
+export interface Contributor {
+  name: string
+  role: string
+  type: string
+  mcId?: string
+}
+
+export const CONTRIBUTORS: Contributor[] = [
+  { name: "Louui3E", role: "부이장", type: "vice", mcId: "Louui3E" },
+  { name: "팜캣", role: "해양 베타테스터", type: "ocean", mcId: "Farmcat_" },
+  { name: "세링", role: "해양 베타테스터", type: "ocean", mcId: "Ring_o_o" },
+  { name: "보노보노 (쿠아)", role: "해양 베타테스터", type: "ocean", mcId: "devil_qua" },
+  { name: "파이", role: "해양 베타테스터", type: "ocean", mcId: "kenzo_carry" },
+  { name: "reuminem", role: "해양 베타테스터", type: "ocean", mcId: "reuminem" },
+  { name: "부시", role: "해양 피드백", type: "ocean-feedback", mcId: "busi0727" },
+  { name: "해드림율", role: "해양 피드백", type: "ocean-feedback", mcId: "Sleepy_yul" },
+]
+
+export const CONTRIBUTOR_MAP = new Map(
+  CONTRIBUTORS.filter(c => c.mcId).map(c => [c.mcId!.toLowerCase(), c])
+)

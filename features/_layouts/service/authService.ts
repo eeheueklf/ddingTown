@@ -74,6 +74,19 @@ export const updateProfileNickname = async (userId: string, nickname: string) =>
 }
 
 /**
+ * 프로필 공개 여부를 업데이트합니다.
+ */
+export const updateProfilePublic = async (userId: string, isPublic: boolean) => {
+  const { error } = await supabase
+    .from('profiles')
+    .update({ is_profile_public: isPublic })
+    .eq('id', userId)
+
+  if (error) throw error
+  return true
+}
+
+/**
  * 로그아웃을 수행합니다.
  */
 export const signOut = async () => {

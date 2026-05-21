@@ -1,0 +1,73 @@
+"use client"
+
+import { useState, useEffect } from "react"
+import { searchUsers, getUserProfileDetail, getUserVerificationHistory, type UserSearchResult, type UserProfileDetail, type VerificationHistoryEntry } from "../service/profileSearchService"
+
+export function useUserSearch() {
+  const [query, setQuery] = useState("")
+  const [results, setResults] = useState<UserSearchResult[]>([])
+  const [isLoading, setIsLoading] = useState(false)
+
+  useEffect(() => {
+    if (!query.trim()) {
+      setResults([])
+      return
+    }
+
+    const timer = setTimeout(async () => {
+      setIsLoading(true)
+      try {
+        const data = await searchUsers(query)
+        setResults(data)
+      } catch {
+        setResults([])
+      } finally {
+        setIsLoading(false)
+      }
+    }, 250)
+
+    return () => clearTimeout(timer)
+  }, [query])
+
+  return { query, setQuery, results, isLoading }
+}
+
+export function useUserProfile(userId: string | null) {
+  const [profile, setProfile] = useState<UserProfileDetail | null>(null)
+  const [isLoading, setIsLoading] = useState(!!userId)
+  const [notFound, setNotFound] = useState(false)
+  const [isPrivate, setIsPrivate] = useState(false)
+
+  useEffect(() => {
+    if (!userId) return
+    setIsLoading(true)
+    setNotFound(false)
+    setIsPrivate(false)
+    getUserProfileDetail(userId)
+      .then((data) => {
+        if (data === 'private') setIsPrivate(true)
+        else if (!data) setNotFound(true)
+        else setProfile(data)
+      })
+      .catch(() => setNotFound(true))
+      .finally(() => setIsLoading(false))
+  }, [userId])
+
+  return { profile, isLoading, notFound, isPrivate }
+}
+
+export function useVerificationHistory(userId: string | null) {
+  const [history, setHistory] = useState<VerificationHistoryEntry[]>([])
+  const [isLoading, setIsLoading] = useState(!!userId)
+
+  useEffect(() => {
+    if (!userId) return
+    setIsLoading(true)
+    getUserVerificationHistory(userId)
+      .then(setHistory)
+      .catch(() => setHistory([]))
+      .finally(() => setIsLoading(false))
+  }, [userId])
+
+  return { history, isLoading }
+}
