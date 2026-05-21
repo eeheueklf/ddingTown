@@ -139,7 +139,7 @@ export function MinerSettingClient() {
                     <option value={0}>장착 안함 / 0강 (기본 스탯)</option>
                     {MINING_TOOL_DATA.map(tool => (
                       <option key={tool.lv} value={tool.lv}>
-                        {tool.lv}강 (기본 드롭 {tool.drop}개 · 속도 {tool.speed}초)
+                        {tool.lv}강 (기본 드롭 {tool.drop}개 · 공속 {tool.speed}초)
                       </option>
                     ))}
                   </select>

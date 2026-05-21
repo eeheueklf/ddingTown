@@ -26,8 +26,8 @@ export const secondaryMenus: Record<JobCategory, { id: string; label: string; hr
   miner: [
     { id: 'm-setting', label: '전문가 세팅', href: '/miner/setting', icon: Settings },
     { id: 'm-guide', label: '일일 수익 계산', href: '/miner/guide', icon: Compass },
+    { id: 'm-craft', label: '귀중품 계산기', href: '/miner/craft', icon: Gem },
     { id: 'm-enchant', label: '바닐라 인챈트', href: '/miner/enchant', icon: BookPlus },
-    { id: 'm-craft', label: '세공 계산기', href: '/miner/craft', icon: Gem },
     { id: 'm-market', label: '곡괭이 거래소', href: '/miner/dashboard', icon: Store },
   ],
   farmer: [
