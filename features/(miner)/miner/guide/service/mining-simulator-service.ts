@@ -127,7 +127,7 @@ export function calculateMiningSimulation(params: MiningSimulationParams) {
     const hEvOre = hIngots * ingotPrice - (hIngots * currentOre.torches) * currentTorchPrice;
     const hEvFiery = totalDestroys * (hF_Eff / 100) * ingotPrice;
 
-    return Math.floor(hEvGem + hEvOre + hEvFiery);
+    return Math.floor(hEvGem + hEvOre + hEvFiery + evNavTotal);
   };
 
   // 미래 스펙업 후보군 생성

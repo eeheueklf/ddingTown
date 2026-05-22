@@ -120,15 +120,26 @@ export function MiningGuideClient() {
                       </button>
                     </div>
                     {!isTorchSelfMade && (
-                      <div className="flex items-center gap-2">
-                        <span className="text-[11px] text-muted-foreground">1세트(64개) 가격:</span>
-                        <input
-                          type="number"
-                          value={torchStackPrice}
-                          onChange={(e) => updateConfig('torchStackPrice', Number(e.target.value))}
-                          className="flex-1 p-2 border border-border rounded-lg text-sm font-mono text-right focus:outline-none focus:border-ring bg-card text-foreground"
-                        />
-                      </div>
+                      <>
+                        <div className="flex items-center gap-2">
+                          <span className="text-[11px] text-muted-foreground">1세트(64개) 가격:</span>
+                          <input
+                            type="number"
+                            value={torchStackPrice}
+                            onChange={(e) => updateConfig('torchStackPrice', Number(e.target.value))}
+                            className="flex-1 p-2 border border-border rounded-lg text-sm font-mono text-right focus:outline-none focus:border-ring bg-card text-foreground"
+                          />
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <span className="text-[11px] text-muted-foreground">한상자 가격:</span>
+                          <input
+                            type="number"
+                            value={torchStackPrice * 54}
+                            onChange={(e) => updateConfig('torchStackPrice', Number(e.target.value) / 54)}
+                            className="flex-1 p-2 border border-border rounded-lg text-sm font-mono text-right focus:outline-none focus:border-ring bg-card text-foreground"
+                          />
+                        </div>
+                      </>
                     )}
                   </div>
 
@@ -387,7 +398,7 @@ export function MiningGuideClient() {
                       <div className="text-right">
                         <div className="text-[10px] font-normal" style={{ color: ORE_COLORS[targetOre].hex }}>{simulationResult.currentOre.name} 주괴</div>
                         <div className="font-bold font-mono text-sm leading-tight" style={{ color: ORE_COLORS[targetOre].hex }}>
-                          {simulationResult.totalExpectedIngots.toLocaleString(undefined, { maximumFractionDigits: 1 })}개
+                          {simulationResult.expectedDailyFieryIngots.toLocaleString(undefined, { maximumFractionDigits: 1 })}개
                         </div>
                         {simulationResult.expectedDailyFieryIngots > 0 && (
                           <div className="text-[9px] mt-0.5 whitespace-nowrap" style={{ color: `${ORE_COLORS[targetOre].hex}99` }}>
