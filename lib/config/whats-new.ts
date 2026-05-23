@@ -4,7 +4,7 @@ export const NEWFEATURES = [
     version: "v1.0.0",
     date: "2026.05.21",
     title: "유저 프로필 페이지 출시",
-    description: `다른 유저의 프로필을 확인할 수 있습니다! 유저 검색으로 빠르게 찾을 수 있습니다. (기본설정은 비공개입니다)`,
+    description: `다른 유저의 프로필을 확인할 수 있습니다! 유저 검색으로 빠르게 찾을 수 있습니다.`,
     img: "/img/whats-new/v1.0.0.png",
   },
   {

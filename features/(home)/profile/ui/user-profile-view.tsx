@@ -57,7 +57,7 @@ export function UserProfileView({ userId }: { userId: string }) {
   }
 
   const JOB_GRADIENT: Record<string, string> = {
-    miner:  'from-amber-400 to-amber-600',
+    miner: 'from-amber-400 to-amber-600',
     farmer: 'from-green-400 to-green-600',
     fisher: 'from-blue-400 to-blue-600',
     hunter: 'from-rose-400 to-rose-600',

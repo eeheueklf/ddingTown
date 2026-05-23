@@ -9,6 +9,7 @@ import { useRankBoard } from '../hooks/useRankBoard';
 import { getAttemptLogs, addAttemptLog, deleteAttemptLog, AttemptLog } from '../service/verificationService';
 import { toast } from 'sonner';
 import Image from 'next/image';
+import Link from 'next/link';
 
 
 const ITEM_TYPE_ICON: Record<string, React.ReactNode> = {
@@ -428,7 +429,9 @@ export default function RankBoard() {
 
               {/* 헤더 */}
               <div className="p-5 pb-4 flex items-center gap-3.5 border-b border-border/50 shrink-0">
-                <MinecraftProfile avatarId={selectedUser.minecraftUsername} />
+                <Link href={`/profile/${selectedUser.profileId}`} onClick={() => setSelectedUser(null)}>
+                  <MinecraftProfile avatarId={selectedUser.minecraftUsername} className="hover:opacity-80 transition-opacity" />
+                </Link>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-1.5 mb-0.5">
                     <h3 className="text-base font-bold text-foreground truncate">{selectedUser.name}</h3>
@@ -640,10 +643,12 @@ export default function RankBoard() {
                     {selectedUser.comments.length > 0 && (
                       selectedUser.comments.map((comment) => (
                         <div key={comment.id} className="relative flex gap-3 p-3 rounded-xl hover:bg-secondary/30 transition-colors border border-transparent hover:border-border/30">
-                          <MinecraftProfile
-                            avatarId={comment.minecraftUsername}
-                            className="w-10 h-10 shrink-0"
-                          />
+                          <Link href={`/profile/${comment.userId}`} onClick={() => setSelectedUser(null)}>
+                            <MinecraftProfile
+                              avatarId={comment.minecraftUsername}
+                              className="w-10 h-10 shrink-0 hover:opacity-80 transition-opacity"
+                            />
+                          </Link>
                           <div className="flex-1 space-y-1">
                             <div className="flex items-center justify-between">
                               <span className="text-xs font-bold">{comment.nickname || comment.minecraftUsername}</span>
@@ -698,12 +703,21 @@ export default function RankBoard() {
                   <Calendar className="w-3.5 h-3.5" />
                   <span className="text-[11px]">{selectedUser.date} 인증됨</span>
                 </div>
-                <button
-                  onClick={() => setSelectedUser(null)}
-                  className="w-full py-2.5 bg-foreground text-background rounded-xl text-sm font-bold hover:opacity-90 active:scale-[0.98] transition-all"
-                >
-                  닫기
-                </button>
+                <div className="flex gap-2">
+                  <Link
+                    href={`/profile/${selectedUser.profileId}`}
+                    onClick={() => setSelectedUser(null)}
+                    className="flex-1 py-2.5 bg-secondary text-foreground rounded-xl text-sm font-bold hover:opacity-80 active:scale-[0.98] transition-all text-center"
+                  >
+                    프로필 보기
+                  </Link>
+                  <button
+                    onClick={() => setSelectedUser(null)}
+                    className="flex-1 py-2.5 bg-foreground text-background rounded-xl text-sm font-bold hover:opacity-90 active:scale-[0.98] transition-all"
+                  >
+                    닫기
+                  </button>
+                </div>
               </div>
             </motion.div>
           </div>

@@ -42,6 +42,7 @@ export default function Home() {
 import { MinecraftProfile } from "@/shared/components/minecraft-preview";
 import { CONTRIBUTORS } from "@/lib/config/contributors";
 import { Sparkles, Fish, Pickaxe, Paintbrush, Heart, Plus, MessageCircle, type LucideIcon } from 'lucide-react';
+import { createBrowserClient } from "@supabase/ssr";
 
 const ROLE_CONFIG: Record<string, { icon: LucideIcon; color: string; border: string }> = {
   vice: {
@@ -77,7 +78,24 @@ const ROLE_CONFIG: Record<string, { icon: LucideIcon; color: string; border: str
 };
 
 
-export function Contributors() {
+async function fetchContributorProfileIds(mcIds: string[]): Promise<Map<string, string>> {
+  const supabase = createBrowserClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+  )
+  const { data } = await supabase
+    .from('profiles')
+    .select('id, minecraft_id')
+    .in('minecraft_id', mcIds)
+  const map = new Map<string, string>()
+  data?.forEach((p) => { if (p.minecraft_id) map.set(p.minecraft_id.toLowerCase(), p.id) })
+  return map
+}
+
+export async function Contributors() {
+  const mcIds = CONTRIBUTORS.filter(c => c.mcId).map(c => c.mcId!)
+  const profileIdMap = await fetchContributorProfileIds(mcIds)
+
   return (
     <section className="mt-10 p-6 rounded-2xl bg-card border border-slate-100 dark:border-slate-800">
       <div className="flex items-center gap-2 mb-6">
@@ -93,29 +111,33 @@ export function Contributors() {
         {CONTRIBUTORS.map((c) => {
           const config = ROLE_CONFIG[c.type] || ROLE_CONFIG.default;
           const Icon = config.icon;
-
-          return (
-            <div key={c.name} className="relative pt-2 group hover:z-50 cursor-pointer w-13">
+          const profileId = c.mcId ? profileIdMap.get(c.mcId.toLowerCase()) : undefined
+          const inner = (
+            <>
               <Icon
                 className={`absolute -top-3 left-1/2 -translate-x-1/2 size-6 ${config.color} drop-shadow transition-transform group-hover:scale-110`}
               />
-
               <MinecraftProfile avatarId={c.mcId} className={config.border} />
-
               <p className="mt-1 text-xs font-medium text-muted-foreground text-center line-clamp-2 leading-tight">
                 {c.name.split(' ').map((word, i) => (
-                  <span key={i} className="block break-keep">
-                    {word}
-                  </span>
+                  <span key={i} className="block break-keep">{word}</span>
                 ))}
               </p>
-
-              {/* 툴팁 */}
               <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 px-2 py-1 bg-zinc-800 text-white text-[10px] rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none z-10">
                 {c.role}
               </div>
+            </>
+          )
+
+          return profileId ? (
+            <Link key={c.name} href={`/profile/${profileId}`} className="relative pt-2 group hover:z-50 cursor-pointer w-13">
+              {inner}
+            </Link>
+          ) : (
+            <div key={c.name} className="relative pt-2 group hover:z-50 cursor-pointer w-13">
+              {inner}
             </div>
-          );
+          )
         })}
 
         {/* ✅ 다음 기여자 대기 슬롯 추가 */}
