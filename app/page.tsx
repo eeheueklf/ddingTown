@@ -24,7 +24,7 @@ export default function Home() {
           <Image src="/img/banner/WEBBANNER47.png" alt="명예의 전당 배너" width={900} height={300} className="w-full h-auto rounded-lg" />
         </Link>
         <Link href="/home/hof" className="block">
-          <Image src="/img/banner/banner-add.png" alt="명예의 전당 배너" width={200} height={100} className="h-auto" />
+          <Image src="/img/banner/banner-add-1.png" alt="명예의 전당 배너" width={200} height={100} className="h-auto" />
         </Link>
         <QuickAccessPanel />
         <Contributors />
