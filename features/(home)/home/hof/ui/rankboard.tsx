@@ -434,7 +434,9 @@ export default function RankBoard() {
                 </Link>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-1.5 mb-0.5">
-                    <h3 className="text-base font-bold text-foreground truncate">{selectedUser.name}</h3>
+                    <h3 className="text-base font-bold text-foreground truncate">
+                      {selectedUser.nickname || selectedUser.name}
+                    </h3>
                     <BadgeCheck className="w-4 h-4 text-success shrink-0" />
                   </div>
                   <p className="text-xs text-muted-foreground">@{selectedUser.minecraftUsername}</p>
