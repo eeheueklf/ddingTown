@@ -1,12 +1,15 @@
 import { cn } from "@/lib/utils/format"
 import { MINECRAFT_AVATAR_API } from "../../features/(home)/auth/constants/profile-constants"
 import Image from "next/image";
+import Link from "next/link";
 
 interface MinecraftPreviewProps {
   avatarId?: string;
   nickname?: string;
   className?: string;
   size?: "sm" | "md";
+  href?: string;
+  id?: string;
 }
 
 export function MinecraftPreview({ avatarId, nickname }: MinecraftPreviewProps) {
@@ -35,10 +38,11 @@ export function MinecraftPreview({ avatarId, nickname }: MinecraftPreviewProps) 
   )
 }
 
-export function MinecraftProfile({ avatarId, className }: MinecraftPreviewProps) {
+export function MinecraftProfile({ avatarId, className, href, id }: MinecraftPreviewProps) {
   const avatarUrl = MINECRAFT_AVATAR_API(avatarId || "Steve");
+  const resolvedHref = href ?? (id ? `/profile/${id}` : undefined);
 
-  return (
+  const inner = (
     <div className={cn(
       "w-13 h-13 rounded-lg overflow-hidden border-2 border-primary/20 bg-muted flex items-center justify-center group-hover:border-success group-hover:ring-2 group-hover:ring-success/20 transition-all active:scale-95",
       className
@@ -52,5 +56,8 @@ export function MinecraftProfile({ avatarId, className }: MinecraftPreviewProps)
         className="object-cover"
       />
     </div>
-  )
+  );
+
+  if (resolvedHref) return <Link href={resolvedHref}>{inner}</Link>;
+  return inner;
 }

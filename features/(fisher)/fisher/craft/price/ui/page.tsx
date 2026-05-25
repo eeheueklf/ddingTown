@@ -157,7 +157,7 @@ export function CraftsPrice() {
                 {reporters.map((r) => (
                   <div key={r.name || r.minecraft_id || r.nickname} className="flex flex-col items-center gap-2 group">
                     <div className="relative">
-                      <MinecraftProfile avatarId={r.minecraft_id ?? undefined} />
+                      <MinecraftProfile avatarId={r.minecraft_id ?? undefined} id={r.id ?? undefined} />
                       <span className="absolute -top-2 -right-2 z-10 min-w-[20px] h-[20px] text-[11px] font-black bg-violet-500 text-white rounded-full flex items-center justify-center leading-none shadow-sm border-2 border-card">
                         {r.count || 1}
                       </span>

@@ -429,9 +429,7 @@ export default function RankBoard() {
 
               {/* 헤더 */}
               <div className="p-5 pb-4 flex items-center gap-3.5 border-b border-border/50 shrink-0">
-                <Link href={`/profile/${selectedUser.profileId}`} onClick={() => setSelectedUser(null)}>
-                  <MinecraftProfile avatarId={selectedUser.minecraftUsername} className="hover:opacity-80 transition-opacity" />
-                </Link>
+                <MinecraftProfile avatarId={selectedUser.minecraftUsername} id={selectedUser.profileId} className="hover:opacity-80 transition-opacity" />
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-1.5 mb-0.5">
                     <h3 className="text-base font-bold text-foreground truncate">
@@ -645,12 +643,11 @@ export default function RankBoard() {
                     {selectedUser.comments.length > 0 && (
                       selectedUser.comments.map((comment) => (
                         <div key={comment.id} className="relative flex gap-3 p-3 rounded-xl hover:bg-secondary/30 transition-colors border border-transparent hover:border-border/30">
-                          <Link href={`/profile/${comment.userId}`} onClick={() => setSelectedUser(null)}>
-                            <MinecraftProfile
-                              avatarId={comment.minecraftUsername}
-                              className="w-10 h-10 shrink-0 hover:opacity-80 transition-opacity"
-                            />
-                          </Link>
+                          <MinecraftProfile
+                            avatarId={comment.minecraftUsername}
+                            id={comment.userId}
+                            className="w-10 h-10 shrink-0 hover:opacity-80 transition-opacity"
+                          />
                           <div className="flex-1 space-y-1">
                             <div className="flex items-center justify-between">
                               <span className="text-xs font-bold">{comment.nickname || comment.minecraftUsername}</span>

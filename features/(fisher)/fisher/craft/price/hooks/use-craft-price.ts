@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 
-type Reporter = { nickname: string | null; name: string | null; minecraft_id: string | null; updated_at: string };
+type Reporter = { id: string; nickname: string | null; name: string | null; minecraft_id: string | null; updated_at: string };
 export type ReporterWithCount = Reporter & { count: number };
 
 function deduplicateReporters(reporters: Reporter[]): ReporterWithCount[] {

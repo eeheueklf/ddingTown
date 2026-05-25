@@ -112,12 +112,12 @@ export async function Contributors() {
           const config = ROLE_CONFIG[c.type] || ROLE_CONFIG.default;
           const Icon = config.icon;
           const profileId = c.mcId ? profileIdMap.get(c.mcId.toLowerCase()) : undefined
-          const inner = (
-            <>
+          return (
+            <div key={c.name} className="relative pt-2 group hover:z-50 w-13">
               <Icon
                 className={`absolute -top-3 left-1/2 -translate-x-1/2 size-6 ${config.color} drop-shadow transition-transform group-hover:scale-110`}
               />
-              <MinecraftProfile avatarId={c.mcId} className={config.border} />
+              <MinecraftProfile avatarId={c.mcId} className={config.border} id={profileId} />
               <p className="mt-1 text-xs font-medium text-muted-foreground text-center line-clamp-2 leading-tight">
                 {c.name.split(' ').map((word, i) => (
                   <span key={i} className="block break-keep">{word}</span>
@@ -126,16 +126,6 @@ export async function Contributors() {
               <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 px-2 py-1 bg-zinc-800 text-white text-[10px] rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none z-10">
                 {c.role}
               </div>
-            </>
-          )
-
-          return profileId ? (
-            <Link key={c.name} href={`/profile/${profileId}`} className="relative pt-2 group hover:z-50 cursor-pointer w-13">
-              {inner}
-            </Link>
-          ) : (
-            <div key={c.name} className="relative pt-2 group hover:z-50 cursor-pointer w-13">
-              {inner}
             </div>
           )
         })}

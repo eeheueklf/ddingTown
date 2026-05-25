@@ -63,7 +63,7 @@ export const craftPriceService = {
       .select(`
         prices,
         updated_at,
-        profiles ( nickname, name, minecraft_id )
+        profiles ( id, nickname, name, minecraft_id )
       `)
       .order("updated_at", { ascending: false })
       .limit(20);
@@ -83,7 +83,7 @@ export const craftPriceService = {
     const reporters = data
       .filter(row => row.profiles)
       .map(row => ({
-        ...(row.profiles as unknown as { nickname: string | null; name: string | null; minecraft_id: string | null }),
+        ...(row.profiles as unknown as { id: string; nickname: string | null; name: string | null; minecraft_id: string | null }),
         updated_at: row.updated_at as string,
       }));
 
