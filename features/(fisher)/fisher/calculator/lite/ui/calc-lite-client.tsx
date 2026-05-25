@@ -5,7 +5,7 @@ import { useState } from "react"
 import { useLocalStorage } from "@/shared/hooks/use-local-storage"
 import Image from "next/image"
 
-import { ITEM_METADATA } from "@/lib/data/fisher"
+import { ITEM_METADATA, RECIPES } from "@/lib/data/fisher"
 
 import { StackInput } from "@/shared/components/stack-input"
 import { Accordion } from "@/shared/components/accordion"
@@ -14,6 +14,7 @@ import { Header } from "./header"
 
 import { calculateBestSeafoodMix } from "../hooks/use-calc-lite"
 import { Summary } from "./summary"
+import { Outline } from "../../ui/outline"
 import { toast } from "sonner"
 
 const INTERMEDIATE_GROUPS = [
@@ -36,7 +37,7 @@ export function CalcLiteClient() {
   const [isSliderExpanded, setIsSliderExpanded] = useState(true);
   const [useStack, setUseStack] = useLocalStorage("fisher-use-stack", true);
   const [useSlot, setUseSlot] = useLocalStorage("fisher-use-slot", false);
-  
+
   const [extractMode, setExtractMode] = useLocalStorage<"all" | "exclude" | "only">("fisher-extract-mode", "all");
   const [intermediateInventory, setIntermediateInventory] = useLocalStorage<Record<string, number>>("fisher-intermediate-inventory", {});
   const [isCalculating, setIsCalculating] = useState(false);
@@ -56,7 +57,7 @@ export function CalcLiteClient() {
   // 💡 추가된 부분: 비동기 계산 실행 핸들러
   const runCalculation = () => {
     setIsCalculating(true);
-    
+
     // 계산 로직이 메인 스레드를 블로킹하기 전에 로딩 UI를 렌더링하기 위해 setTimeout 사용
     setTimeout(() => {
       try {
@@ -90,11 +91,10 @@ export function CalcLiteClient() {
                     <span className="flex h-2 w-2 rounded-full bg-indigo-600" />
                     탐색 조건
                     {extractMode !== "all" && (
-                      <span className={`ml-1 text-[11px] font-bold px-1.5 py-0.5 rounded ${
-                        extractMode === "exclude"
+                      <span className={`ml-1 text-[11px] font-bold px-1.5 py-0.5 rounded ${extractMode === "exclude"
                           ? "text-red-600 dark:text-red-400 bg-red-600/10"
                           : "text-violet-600 dark:text-violet-400 bg-violet-600/10"
-                      }`}>
+                        }`}>
                         희석액 {extractMode === "exclude" ? "제외" : "만"}
                       </span>
                     )}
@@ -105,19 +105,18 @@ export function CalcLiteClient() {
                 >
                   <div className="grid grid-cols-3 gap-2">
                     {([
-                      { label: "희석액 포함", value: "all",     badge: "✓", badgeColor: "bg-emerald-500" },
-                      { label: "희석액 제외",  value: "exclude", badge: "✕", badgeColor: "bg-red-500" },
-                      { label: "희석액만",    value: "only",    badge: null, badgeColor: "" },
+                      { label: "희석액 포함", value: "all", badge: "✓", badgeColor: "bg-emerald-500" },
+                      { label: "희석액 제외", value: "exclude", badge: "✕", badgeColor: "bg-red-500" },
+                      { label: "희석액만", value: "only", badge: null, badgeColor: "" },
                     ] as const).map(({ label, value, badge, badgeColor }) => (
                       <button
                         key={value}
                         type="button"
                         onClick={() => setExtractMode(value)}
-                        className={`py-2 px-1 rounded-lg text-sm font-bold transition-all border flex flex-col items-center ${
-                          extractMode === value
+                        className={`py-2 px-1 rounded-lg text-sm font-bold transition-all border flex flex-col items-center ${extractMode === value
                             ? "bg-blue-800/75 text-white border-blue-400 shadow-md"
                             : "bg-card text-muted-foreground border-border hover:border-indigo-500"
-                        }`}
+                          }`}
                       >
                         <div className="relative mb-1">
                           <Image
@@ -158,55 +157,56 @@ export function CalcLiteClient() {
                   {INTERMEDIATE_GROUPS.map((group) => {
                     const isOpen = openGroups[group.title] ?? true;
                     return (
-                    <div key={group.title} className="space-y-4">
-                      <button
-                        type="button"
-                        onClick={() => setOpenGroups(prev => ({ ...prev, [group.title]: !isOpen }))}
-                        className="w-full flex items-center justify-between border-b border-border pb-1 cursor-pointer"
-                      >
-                        <h4 className="text-sm font-bold text-foreground/80">{group.title}</h4>
-                        <ChevronDown className={`w-4 h-4 text-muted-foreground transition-transform ${isOpen ? "" : "-rotate-90"}`} />
-                      </button>
-                      {isOpen && group.items.map(({ label, list }) => (
-                        <div key={label} className="space-y-2">
-                          <div className="grid grid-cols-5 gap-2">
-                            {list.map(name => {
-                              const meta = ITEM_METADATA[name as keyof typeof ITEM_METADATA];
-                              return (
-                                <div key={name} className="flex flex-col gap-1 items-center">
-                                  <button
-                                    type="button"
-                                    tabIndex={-1}
-                                    onClick={() => updateIntermediateInventory(name, (intermediateInventory[name] || 0) + 64)}
-                                    onContextMenu={(e) => { e.preventDefault(); updateIntermediateInventory(name, Math.max(0, (intermediateInventory[name] || 0) - 64)); }}
-                                    title="좌클릭: +1셋 추가 / 우클릭: -1셋 감소"
-                                    className="hover:scale-110 active:scale-95 transition-transform cursor-pointer p-1.5 rounded-lg border border-transparent hover:border-border"
-                                  >
-                                    {meta?.id && (
-                                      <img
-                                        src={`/img/fisher/intermeditate/${meta.id}.png`}
-                                        alt={name}
-                                        className="[image-rendering:pixelated] w-8 h-8 object-contain"
-                                      />
-                                    )}
-                                  </button>
-                                  <span className="text-[10px] text-muted-foreground font-medium text-center leading-tight h-6 flex items-center break-keep">
-                                    {name.replace(" ", "\n")}
-                                  </span>
-                                  <StackInput
-                                    value={intermediateInventory[name] || 0}
-                                    onChange={(val) => updateIntermediateInventory(name, val)}
-                                  />
-                                </div>
-                              );
-                            })}
+                      <div key={group.title} className="space-y-4">
+                        <button
+                          type="button"
+                          onClick={() => setOpenGroups(prev => ({ ...prev, [group.title]: !isOpen }))}
+                          className="w-full flex items-center justify-between border-b border-border pb-1 cursor-pointer"
+                        >
+                          <h4 className="text-sm font-bold text-foreground/80">{group.title}</h4>
+                          <ChevronDown className={`w-4 h-4 text-muted-foreground transition-transform ${isOpen ? "" : "-rotate-90"}`} />
+                        </button>
+                        {isOpen && group.items.map(({ label, list }) => (
+                          <div key={label} className="space-y-2">
+                            <div className="grid grid-cols-5 gap-2">
+                              {list.map(name => {
+                                const meta = ITEM_METADATA[name as keyof typeof ITEM_METADATA];
+                                return (
+                                  <div key={name} className="flex flex-col gap-1 items-center">
+                                    <button
+                                      type="button"
+                                      tabIndex={-1}
+                                      onClick={() => updateIntermediateInventory(name, (intermediateInventory[name] || 0) + 64)}
+                                      onContextMenu={(e) => { e.preventDefault(); updateIntermediateInventory(name, Math.max(0, (intermediateInventory[name] || 0) - 64)); }}
+                                      title="좌클릭: +1셋 추가 / 우클릭: -1셋 감소"
+                                      className="hover:scale-110 active:scale-95 transition-transform cursor-pointer p-1.5 rounded-lg border border-transparent hover:border-border"
+                                    >
+                                      {meta?.id && (
+                                        <img
+                                          src={`/img/fisher/intermeditate/${meta.id}.png`}
+                                          alt={name}
+                                          className="[image-rendering:pixelated] w-8 h-8 object-contain"
+                                        />
+                                      )}
+                                    </button>
+                                    <span className="text-[10px] text-muted-foreground font-medium text-center leading-tight h-6 flex items-center break-keep">
+                                      {name.replace(" ", "\n")}
+                                    </span>
+                                    <StackInput
+                                      value={intermediateInventory[name] || 0}
+                                      onChange={(val) => updateIntermediateInventory(name, val)}
+                                    />
+                                  </div>
+                                );
+                              })}
+                            </div>
                           </div>
-                        </div>
-                      ))}
-                    </div>
-                  );})}
+                        ))}
+                      </div>
+                    );
+                  })}
                 </Accordion>
-                
+
               </div>
 
               <div className="mt-4">
@@ -244,7 +244,7 @@ export function CalcLiteClient() {
                         <span className="font-black font-mono text-4xl md:text-5xl tracking-tight">
                           {Math.floor(result.netProfit).toLocaleString('ko-KR')}
                         </span>
-                        <CoinIcon size={15}/>
+                        <CoinIcon size={15} />
                       </div>
                       <div className="flex flex-wrap items-center gap-2 text-xs">
                         <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/10 backdrop-blur-sm">
@@ -280,7 +280,21 @@ export function CalcLiteClient() {
                     </div>
                   </div>
                 </section>
-                
+
+                <Outline
+                  result={{
+                    craftResults: Object.fromEntries(
+                      Object.entries(result.combination).flatMap(([name, qty]) => {
+                        const recipe = RECIPES.find(r => r.name === name);
+                        return recipe && qty > 0 ? [[recipe.id, qty]] : [];
+                      })
+                    )
+                  }}
+                  useStack={useStack}
+                  onToggleStack={() => setUseStack(v => !v)}
+                  useSlot={useSlot}
+                  onToggleSlot={() => setUseSlot(v => !v)}
+                />
                 <Summary
                   result={result}
                   useStack={useStack}

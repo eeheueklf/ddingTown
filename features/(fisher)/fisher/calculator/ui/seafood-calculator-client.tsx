@@ -13,6 +13,7 @@ import { Summary } from "./summary"
 import { CoinIcon } from "@/shared/components/coin-icon"
 import Image from "next/image"
 import Link from "next/link"
+import { Outline } from "./outline"
 
 const INTERMEDIATE_GROUPS = [
   {
@@ -90,7 +91,7 @@ export function SeafoodCraftingClient() {
       return next;
     });
   };
-  
+
   return (
     <div className="min-h-screen text-foreground p-4 md:p-8 font-sans bg-background">
       <div className="max-w-7xl mx-auto space-y-6">
@@ -110,11 +111,10 @@ export function SeafoodCraftingClient() {
                     <span className="flex h-2 w-2 rounded-full bg-indigo-600" />
                     탐색 조건
                     {extractMode !== "all" && (
-                      <span className={`ml-1 text-[11px] font-bold px-1.5 py-0.5 rounded ${
-                        extractMode === "exclude"
-                          ? "text-red-600 dark:text-red-400 bg-red-600/10"
-                          : "text-violet-600 dark:text-violet-400 bg-violet-600/10"
-                      }`}>
+                      <span className={`ml-1 text-[11px] font-bold px-1.5 py-0.5 rounded ${extractMode === "exclude"
+                        ? "text-red-600 dark:text-red-400 bg-red-600/10"
+                        : "text-violet-600 dark:text-violet-400 bg-violet-600/10"
+                        }`}>
                         희석액 {extractMode === "exclude" ? "제외" : "만"}
                       </span>
                     )}
@@ -125,19 +125,18 @@ export function SeafoodCraftingClient() {
                 >
                   <div className="grid grid-cols-3 gap-2">
                     {([
-                      { label: "희석액 포함", value: "all",     badge: "✓", badgeColor: "bg-emerald-500" },
-                      { label: "희석액 제외",  value: "exclude", badge: "✕", badgeColor: "bg-red-500" },
-                      { label: "희석액만",    value: "only",    badge: null, badgeColor: "" },
+                      { label: "희석액 포함", value: "all", badge: "✓", badgeColor: "bg-emerald-500" },
+                      { label: "희석액 제외", value: "exclude", badge: "✕", badgeColor: "bg-red-500" },
+                      { label: "희석액만", value: "only", badge: null, badgeColor: "" },
                     ] as const).map(({ label, value, badge, badgeColor }) => (
                       <button
                         key={value}
                         type="button"
                         onClick={() => setExtractMode(value)}
-                        className={`py-2 px-1 rounded-lg text-sm font-bold transition-all border flex flex-col items-center ${
-                          extractMode === value
-                            ? "bg-blue-800/75 text-white border-blue-400 shadow-md"
-                            : "bg-card text-muted-foreground border-border hover:border-indigo-500"
-                        }`}
+                        className={`py-2 px-1 rounded-lg text-sm font-bold transition-all border flex flex-col items-center ${extractMode === value
+                          ? "bg-blue-800/75 text-white border-blue-400 shadow-md"
+                          : "bg-card text-muted-foreground border-border hover:border-indigo-500"
+                          }`}
                       >
                         <div className="relative mb-1">
                           <Image
@@ -181,7 +180,7 @@ export function SeafoodCraftingClient() {
 
                   {([
                     { star: 1, color: "text-slate-400", stars: "★" },
-                    { star: 2, color: "text-blue-500",  stars: "★★" },
+                    { star: 2, color: "text-blue-500", stars: "★★" },
                     { star: 3, color: "text-amber-400", stars: "★★★" },
                   ] as const).map(({ star, color, stars }) => (
                     <div key={`star-${star}`} className="space-y-2">
@@ -339,7 +338,7 @@ export function SeafoodCraftingClient() {
                     );
                   })}
                 </Accordion>
-                
+
                 <Accordion
                   title={<><span className="flex h-2 w-2 rounded-full bg-amber-500" />주요 부재료 시세 (개당)</>}
                   isExpanded={isPricesExpanded}
@@ -353,11 +352,10 @@ export function SeafoodCraftingClient() {
                         key={sub}
                         type="button"
                         onClick={() => toggleSub(sub as SubMaterial)}
-                        className={`flex flex-col items-center gap-1 p-1.5 rounded-lg border transition-all ${
-                          selectedSubs.has(sub as SubMaterial)
-                            ? "border-amber-400 bg-amber-50 dark:bg-amber-950/30"
-                            : "border-border bg-muted/30 hover:border-slate-400"
-                        }`}
+                        className={`flex flex-col items-center gap-1 p-1.5 rounded-lg border transition-all ${selectedSubs.has(sub as SubMaterial)
+                          ? "border-amber-400 bg-amber-50 dark:bg-amber-950/30"
+                          : "border-border bg-muted/30 hover:border-slate-400"
+                          }`}
                       >
                         <img src={`/img/fisher/sub/${SUB_MATERIAL_SLUG[sub]}.png`} alt={sub} className="w-6 h-6 [image-rendering:pixelated]" />
                         <span className="text-[9px] text-center leading-tight text-muted-foreground">{sub}</span>
@@ -470,7 +468,7 @@ export function SeafoodCraftingClient() {
                         <span className="font-black font-mono text-4xl md:text-5xl tracking-tight">
                           {Math.floor(result.netProfit - seafoodBuyCost).toLocaleString('ko-KR')}
                         </span>
-                        <CoinIcon size={15}/>
+                        <CoinIcon size={15} />
                       </div>
                       <div className="flex flex-wrap items-center gap-2 text-xs">
                         <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/10 backdrop-blur-sm">
@@ -522,6 +520,13 @@ export function SeafoodCraftingClient() {
                     </div>
                   </div>
                 </section>
+                <Outline
+                  result={result}
+                  useStack={useStack}
+                  onToggleStack={() => setUseStack(v => !v)}
+                  useSlot={useSlot}
+                  onToggleSlot={() => setUseSlot(v => !v)}
+                />
                 <Summary
                   result={result}
                   useStack={useStack}
