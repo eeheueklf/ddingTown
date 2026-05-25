@@ -104,10 +104,21 @@ export function simulateStamina(input: StaminaSimInput): StaminaSimResult {
   const dropsPerCatch = baseDropsPerCatch + seafoodLuckBonus + rouletteBonus;
 
   const clamRate = (tool.clam + clamRefillEff + clamSearchEff) / 100;
-  const p3 = 0.10 + starStarEff / 100;
+    // [수정 후] 변경된 코드: 비율을 100%로 환산
+  const baseP1 = 0.60;
+  const baseP2 = 0.30;
+  const baseP3 = 0.10 + starStarEff / 100;
 
-  const star1 = catches * dropsPerCatch * 0.60;
-  const star2 = catches * dropsPerCatch * 0.30;
+  // 전체 비율의 합 (1.0을 초과하게 되는 값)
+  const totalP = baseP1 + baseP2 + baseP3; 
+
+  // 각 확률을 총합으로 나누어 총합이 1(100%)이 되도록 재조정
+  const p1 = baseP1 / totalP;
+  const p2 = baseP2 / totalP;
+  const p3 = baseP3 / totalP;
+
+  const star1 = catches * dropsPerCatch * p1;
+  const star2 = catches * dropsPerCatch * p2;
   const star3 = catches * dropsPerCatch * p3;
 
   const whaleRevenue = catches * (spiritWhaleEff / 100) * calcWhaleExpectedValue(input.craftPriceBonus ?? 0);
@@ -122,12 +133,13 @@ export function simulateStamina(input: StaminaSimInput): StaminaSimResult {
     clamRate,
     whaleRevenue,
     engravingActive,
+    // return 객체 내부의 perCatch 수정
     perCatch: {
       baseDrops: tool.shellDrop,
       extraDropRate,
       totalDrops: dropsPerCatch,
-      p1: 0.60,
-      p2: 0.30,
+      p1, // 기존 0.60에서 변경
+      p2, // 기존 0.30에서 변경
       p3,
     },
     effects: {
