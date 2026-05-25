@@ -53,7 +53,7 @@ export function UserSearchModal() {
         aria-label="유저 검색"
       >
         <Search className="w-3.5 h-3.5" />
-        <span className="hidden sm:inline">유저 검색</span>
+        <span className="hidden lg:inline">유저 검색</span>
       </button>
 
       {open && typeof document !== 'undefined' && createPortal(

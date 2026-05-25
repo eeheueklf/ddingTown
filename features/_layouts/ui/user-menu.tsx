@@ -25,9 +25,9 @@ export function UserMenu({ user, onLogout }: { user: any; onLogout: () => void }
           className="cursor-pointer flex h-8.5 items-center gap-1.5 rounded-lg px-3
             text-xs font-semibold text-primary-foreground shadow-sm transition-colors
             hover:bg-primary/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-          <UserAvatar user={user}/>
-          <div className="hidden sm:block text-left mr-1">
+        >
+          <UserAvatar user={user} />
+          <div className="hidden lg:block text-left mr-1">
             <p className="text-xs font-bold leading-none text-foreground">{user.name}</p>
             <p className="text-xs leading-tight text-muted-foreground mt-0.5">{user.discord_id}</p>
           </div>

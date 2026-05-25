@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Image from "next/image";
-import { Sparkles, Fish, Shell } from "lucide-react";
+import { Sparkles, Fish, FlaskConical, ChevronDown, ChevronUp } from "lucide-react";
 import { Accordion } from "@/shared/components/accordion";
 import { Label } from "@/shared/ui/label";
 import { SliderInput } from "@/shared/components/slider-input";
@@ -13,6 +13,7 @@ import { FISHER_SKILL_DATA } from "@/lib/data/fisher_info";
 import { calculateSeafoodProfit } from "@/features/(fisher)/fisher/calculator/lib/calculate-seafood-profit";
 import { calculateCraftTime, formatCraftTime } from "@/features/(fisher)/fisher/calculator/lib/calculate-craft-time";
 import { CoinIcon } from "@/shared/components/coin-icon";
+import { cn } from "@/lib/utils/format";
 import { STAMINA_PER_CATCH, simulateStamina } from "../lib/stamina-simulator";
 import { recommendExperts } from "../lib/recommend-experts";
 import { CLAM_DROP_RATES, CRAFT_RECIPES, BASE_PRICES } from "@/lib/data/fisher_crafts";
@@ -46,6 +47,14 @@ const DEFAULT_ENGRAVING: EngravingConfig = {
 };
 
 const MAX_STAMINA = 12000;
+
+const STAMINA_POTIONS = [
+  { id: 1, label: "스태미나 드링크 I", stamina: 100 },
+  { id: 2, label: "스태미나 드링크 II", stamina: 300 },
+  { id: 3, label: "스태미나 드링크 III", stamina: 500 },
+  { id: 4, label: "스태미나 드링크 IV", stamina: 700 },
+  { id: 5, label: "스태미나 드링크 V", stamina: 1000 },
+] as const;
 
 const EXPERT_IMG = {
   deepSea: "/img/fisher/expert/clam_refill.png",
@@ -99,6 +108,14 @@ export function StaminaCalcClient() {
   const [engraving, setEngraving] = useLocalStorage<EngravingConfig>("fisher-engraving-config", DEFAULT_ENGRAVING);
   const [stamina, setStamina] = useLocalStorage<number>("fisher-stamina-input", 3000);
   const [seafoodPrices] = useLocalStorage<Record<string, number>>("seafood_prices", {});
+
+  const [potionPrices, setPotionPrices] = useLocalStorage<number[]>(
+    "stamina-potion-prices",
+    [28332, 170902, 406470, 887818, 2085500],
+  );
+
+  const [potionX5, setPotionX5] = useState(false);
+  const [isPotionExpanded, setIsPotionExpanded] = useState(true);
 
   const [isStaminaExpanded, setIsStaminaExpanded] = useState(true);
   const [isStatExpanded, setIsStatExpanded] = useState(true);
@@ -176,6 +193,12 @@ export function StaminaCalcClient() {
     }
     return Math.floor(revenue);
   }, [forward.clams, craftPriceBonus]);
+
+  const totalRevenue = alchemyOnly
+    ? (profit?.totalRevenue ?? 0)
+    : (profit?.totalRevenue ?? 0) + forward.whaleRevenue + craftRevenue;
+
+  const revenuePerStamina = stamina > 0 ? totalRevenue / stamina : 0;
 
   const recommendation = useMemo(
     () => recommendExperts(config, stamina, seafoodPrices, alchemyOnly),
@@ -657,7 +680,7 @@ export function StaminaCalcClient() {
                 <li>공예품 수익은 최고가 기준이며, 실제 거래가와 차이가 있을 수 있습니다.</li>
                 <li>공예품은 판매까지 시간이 걸릴 수 있으므로(공예 시세 변동), 안정적인 연금 수익과 비교해 판단해주세요.</li>
                 <li>추가로 공예품 제작시 필요한 부재료 비용의 차감 전 금액임을 알려드립니다.</li>
-                <li>본 계산기의 결과는 실제 인게임 수치와 오차가 발생할 수 있으니, 대략적인 효율을 가늠하는 참고용으로만 활용해 주세요</li>
+                <li>본 계산기의 결과는 실제 인게임 수치와 오차가 발생할 수 있으니, 참고용으로 활용해 주세요</li>
               </ul>
             </div>
 
@@ -672,46 +695,101 @@ export function StaminaCalcClient() {
               </div>
 
               {recommendation.candidates.length > 0 ? (
-                <div className="space-y-2">
-                  {recommendation.candidates.slice(0, 5).map((item, index) => (
-                    <div
-                      key={`${item.category}-${item.skillKey}-${item.targetLevel}`}
-                      className="flex flex-col p-4 rounded-xl border transition-colors bg-muted/50 border-border"
-                    >
-                      <div className="flex items-center justify-between mb-2">
-                        <div className="flex items-center gap-2.5">
-                          <span className="text-xs font-bold px-2 py-1 rounded-md bg-muted text-muted-foreground">
+                <div className="space-y-3">
+                  {recommendation.candidates.slice(0, 5).map((item, index) => {
+                    const isRod = item.category === "rod";
+                    const displayName = item.name.replace(/\s\d+(레벨|강)$/, "");
+                    const levelText = isRod ? `${item.targetLevel}강` : `Lv.${item.targetLevel}`;
+
+                    const days = Math.ceil(item.daysToRecover);
+
+                    const isFirst = index === 0;
+
+                    return (
+                      <div
+                        key={`${item.category}-${item.skillKey}-${item.targetLevel}`}
+                        className={cn(
+                          "relative flex flex-col md:flex-row md:items-center justify-between p-4 rounded-2xl border transition-all duration-300 gap-4",
+                          isFirst
+                            ? "bg-amber-500/[0.03] dark:bg-amber-500/[0.015] border-amber-500/30 hover:border-amber-500/50 shadow-sm hover:shadow shadow-amber-500/5 hover:-translate-y-0.5"
+                            : "bg-muted/30 dark:bg-muted/10 border-border hover:border-border-hover hover:bg-muted/50 hover:-translate-y-0.5"
+                        )}
+                      >
+                        {/* 왼쪽 영역: 순위 + 아이콘 + 명칭/레벨 */}
+                        <div className="flex items-center ">
+                          {/* 순위 배지 */}
+                          <span className={cn(
+                            "flex items-center justify-center w-6 h-6 rounded-lg text-xs font-bold shrink-0",
+                            isFirst
+                              ? "bg-amber-500 text-white"
+                              : "bg-secondary text-muted-foreground border border-border/50"
+                          )}>
                             {index + 1}
                           </span>
-                          {item.category === "skill" && item.skillKey && EXPERT_IMG[item.skillKey as keyof typeof EXPERT_IMG] && (
-                            <Image
-                              src={EXPERT_IMG[item.skillKey as keyof typeof EXPERT_IMG]}
-                              alt={item.name}
-                              width={20}
-                              height={20}
-                              unoptimized
-                              className="object-contain [image-rendering:pixelated]"
-                            />
-                          )}
-                          {item.category === "rod" && (
-                            <Fish className="w-5 h-5 text-blue-500" />
-                          )}
-                          <span className="font-medium text-sm text-foreground">{item.name}</span>
-                        </div>
-                        <div className="text-xs font-medium text-muted-foreground">
-                          +{Math.round(item.profitIncr).toLocaleString()} G/일
-                        </div>
-                      </div>
 
-                      <div className="flex justify-between items-center">
-                        <div className="text-xs text-muted-foreground">
-                          비용 {Math.floor(item.cost / 10000).toLocaleString()}만 G
-                          <span className="mx-2 opacity-30">|</span>
-                          본전 <span className="font-medium text-foreground">{Math.ceil(item.daysToRecover)}일</span>
+                          {/* 아이콘 */}
+                          <div className="p-1.5 flex items-center justify-center w-9 h-9">
+                            {item.category === "skill" && item.skillKey && EXPERT_IMG[item.skillKey as keyof typeof EXPERT_IMG] ? (
+                              <Image
+                                src={EXPERT_IMG[item.skillKey as keyof typeof EXPERT_IMG]}
+                                alt={item.name}
+                                width={22}
+                                height={22}
+                                unoptimized
+                                className="object-contain [image-rendering:pixelated]"
+                              />
+                            ) : (
+                              <Fish className="w-5 h-5 text-blue-500" />
+                            )}
+                          </div>
+
+                          {/* 명칭 및 레벨 */}
+                          <div className="flex flex-col gap-0.5">
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              <span className="font-bold text-sm text-foreground">{displayName}</span>
+                              <span className={cn(
+                                "text-[10px] font-extrabold px-1.5 py-0.5 rounded-md",
+                                isFirst
+                                  ? "bg-amber-500/10 text-amber-600 dark:text-amber-400"
+                                  : "bg-primary/10 text-primary"
+                              )}>
+                                {levelText}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* 오른쪽 영역: 투자 수치 분석 Grid */}
+                        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 justify-between md:justify-end border-t md:border-t-0 pt-3 md:pt-0 border-border/50">
+                          {/* 투자 비용 */}
+                          <div className="flex flex-col md:items-end gap-0.5">
+                            <span className="text-[10px] text-muted-foreground font-medium">투자 비용</span>
+                            <span className="text-xs font-bold text-foreground font-mono flex items-center gap-0.5">
+                              {Math.floor(item.cost / 10000).toLocaleString()}만
+                              <CoinIcon size={12} className="inline-block" />
+                            </span>
+                          </div>
+
+                          {/* 원금 회수 기간 */}
+                          <div className="flex flex-col md:items-end gap-0.5 min-w-[70px]">
+                            <span className="text-[10px] text-muted-foreground font-medium">본전 회수</span>
+                            <span className="text-xs font-black text-rose-500 dark:text-rose-400 font-mono">
+                              {days}일
+                            </span>
+                          </div>
+
+                          {/* 일일 추가 수익 */}
+                          <div className="flex flex-col md:items-end gap-0.5 min-w-[100px]">
+                            <span className="text-[10px] text-muted-foreground font-medium">일일 추가 수익</span>
+                            <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 font-mono flex items-center gap-0.5">
+                              +{Math.round(item.profitIncr).toLocaleString()}
+                              <CoinIcon size={12} className="inline-block" />
+                            </span>
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               ) : (
                 <div className="py-8 text-center text-sm text-muted-foreground bg-muted rounded-xl border border-border">
@@ -720,6 +798,97 @@ export function StaminaCalcClient() {
                     : "모든 핵심 전문가와 종결 낚싯대를 달성했습니다."}
                 </div>
               )}
+            </section>
+
+            <section id="potion-section" className="bg-card p-6 rounded-2xl border border-border shadow-sm">
+              <div className="flex items-center gap-2 mb-4">
+                <FlaskConical className="w-4 h-4 text-emerald-500" />
+                <h3 className="text-base font-semibold text-foreground">스태미나 드링크 수익</h3>
+                <div className="ml-auto flex text-[10px] font-bold rounded-full overflow-hidden border border-border">
+                  <button
+                    onClick={() => setPotionX5(false)}
+                    className={`px-2.5 py-1 transition-colors ${!potionX5 ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground"}`}
+                  >×1</button>
+                  <button
+                    onClick={() => setPotionX5(true)}
+                    className={`px-2.5 py-1 transition-colors ${potionX5 ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground"}`}
+                  >×5</button>
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                {STAMINA_POTIONS.map((potion, i) => {
+                  const price = potionPrices[i] ?? 0;
+                  const mult = potionX5 ? 5 : 1;
+                  const revenue = Math.round(potion.stamina * revenuePerStamina) * mult;
+                  const totalPrice = price * mult;
+                  const net = revenue - totalPrice;
+                  return (
+                    <div key={potion.id} className="grid grid-cols-[110px_1.4fr_1fr_1fr] items-center gap-2.5 px-3 py-2 rounded-xl bg-muted border border-border">
+                      <div className="flex items-center gap-2.5 w-[110px] shrink-0">
+                        <Image
+                          src={`/img/stamina/stamina_drink_${potion.id}.png`}
+                          alt={potion.label}
+                          width={24}
+                          height={24}
+                          unoptimized
+                          className="object-contain [image-rendering:pixelated] shrink-0"
+                        />
+                        <div className="text-xs font-semibold">
+                          <span className="text-foreground block whitespace-nowrap">{potion.label}</span>
+                          <div className="text-[10px] text-muted-foreground font-mono whitespace-nowrap">{potion.stamina.toLocaleString()} ST</div>
+                        </div>
+                      </div>
+                      <div className="flex flex-col items-center w-full">
+                        <span className="text-[10px] text-muted-foreground mb-0.5">가격{potionX5 ? " ×5" : ""}</span>
+                        <div className="flex items-center gap-1 w-full max-w-[130px]">
+                          <input
+                            type="number"
+                            min={0}
+                            value={price === 0 ? "" : price}
+                            placeholder="0"
+                            onChange={e => {
+                              const next = [...potionPrices];
+                              next[i] = Number(e.target.value) || 0;
+                              setPotionPrices(next);
+                            }}
+                            className="w-full h-7 px-2 rounded-md text-xs font-mono bg-card border border-border text-foreground focus:outline-none focus:ring-1 focus:ring-ring text-right"
+                          />
+                          <span className="text-[10px] text-muted-foreground shrink-0">G</span>
+                        </div>
+                        {potionX5 && price > 0 && (
+                          <span className="text-[10px] text-muted-foreground font-mono mt-0.5 whitespace-nowrap">= {totalPrice.toLocaleString()}G</span>
+                        )}
+                      </div>
+                      <div className="flex flex-col items-center">
+                        <span className="text-[10px] text-muted-foreground mb-0.5">예상 매출</span>
+                        <span className="font-mono text-xs text-foreground font-semibold">
+                          {revenuePerStamina > 0 ? revenue.toLocaleString() : "-"}
+                        </span>
+                      </div>
+                      <div className="flex flex-col items-center">
+                        <span className="text-[10px] text-muted-foreground mb-0.5">순이익</span>
+                        {price === 0 ? (
+                          <span className="text-[10px] text-muted-foreground">가격 입력</span>
+                        ) : (
+                          <span className={`font-mono text-xs font-bold ${net >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400"}`}>
+                            {net >= 0 ? "+" : ""}{net.toLocaleString()}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {revenuePerStamina === 0 && (
+                <p className="text-[11px] text-muted-foreground text-center py-2">
+                  낚싯대와 어패류 가격을 설정하면 수익이 표시됩니다.
+                </p>
+              )}
+              <p className="text-[10px] text-muted-foreground/70 mt-3">
+                * 현재 스탯/가격 설정 기준이며, 연금 + 공예 + 고래 수익을 포함합니다.
+              </p>
             </section>
 
           </div>
@@ -768,12 +937,14 @@ function StaminaHeader() {
           <p className="text-muted-foreground text-xs mt-0.5">현재 스펙으로 채집 가능한 어패류와 예상 수익을 계산합니다</p>
         </div>
       </div>
-      <div className="hidden md:flex items-center gap-1.5 text-[11px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2.5 py-1.5 rounded-full border border-emerald-200 dark:border-emerald-800">
-        <span className="relative flex h-2 w-2">
-          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-          <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-        </span>
-        자동 저장 중
+      <div className="flex flex-col items-end gap-2">
+        <div className="hidden md:flex items-center gap-1.5 text-[11px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2.5 py-1.5 rounded-full border border-emerald-200 dark:border-emerald-800">
+          <span className="relative flex h-2 w-2">
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+            <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+          </span>
+          자동 저장 중
+        </div>
       </div>
     </header>
   );
