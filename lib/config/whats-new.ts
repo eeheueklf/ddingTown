@@ -1,10 +1,17 @@
 
 export const NEWFEATURES = [
   {
+    version: "v1.2.0",
+    date: "2026.05.25",
+    title: "완성품 요약 추가",
+    description: `연금 계산기 결과 상단에 완성품 요약 칸이 추가되었습니다. (제안: @팜캣님)`,
+    img: "/img/whats-new/v1.2.0.png",
+  },
+  {
     version: "v1.1.0",
     date: "2026.05.25",
     title: "스태미나 드링크 계산 추가",
-    description: `해양 계산기에서 스태미나 드링크 가격을 입력하여 순수익을 계산할 수 있습니다. (제안:@파이님)`,
+    description: `해양 계산기에서 스태미나 드링크 가격을 입력하여 순수익을 계산할 수 있습니다. (제안: @파이님)`,
     img: "/img/whats-new/v1.1.0.png",
   },
   {

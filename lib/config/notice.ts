@@ -9,6 +9,16 @@ export interface Notice {
 
 export const NOTICES: Notice[] = [
   {
+    id: 'u-2026-05-25-v1.2.0',
+    type: 'update',
+    title: 'v1.2.0 완성품 요약 추가',
+    date: '2026-05-25',
+    content: `연금 계산기 결과 상단에 완성품 요약 칸이 추가되었습니다.
+- 성별(0성~3성)로 구분된 완성품과 수량을 한눈에 확인할 수 있습니다.
+- 이름 표시 /세트 / 칸변환 토글이 가능합니다.
+`,
+  },
+  {
     id: 'u-2026-05-25-v1.1.0',
     type: 'update',
     title: 'v1.1.0 스태미나 물약 수익 계산기 추가',
