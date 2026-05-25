@@ -1,6 +1,13 @@
 
 export const NEWFEATURES = [
   {
+    version: "v1.1.0",
+    date: "2026.05.25",
+    title: "스태미나 드링크 계산 추가",
+    description: `해양 계산기에서 스태미나 드링크 가격을 입력하여 순수익을 계산할 수 있습니다. (제안:@파이님)`,
+    img: "/img/whats-new/v1.1.0.png",
+  },
+  {
     version: "v1.0.0",
     date: "2026.05.21",
     title: "유저 프로필 페이지 출시",

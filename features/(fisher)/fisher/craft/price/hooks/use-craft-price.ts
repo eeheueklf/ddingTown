@@ -72,9 +72,9 @@ export function useCraftPrices() {
       setReporters(deduplicateReporters(result.reporters));
       setMaxPrices30d(maxResult);
 
-      toast.success("시세가 성공적으로 반영되었습니다.");
+      toast.success("시세가 성공적으로 반영되었습니다. 새로고침 해주세요");
       return true;
-      
+
     } catch (error: any) {
       if (error.message === "UNAUTHORIZED") {
         toast.error("로그인이 필요한 기능입니다.");

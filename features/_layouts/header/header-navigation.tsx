@@ -61,7 +61,7 @@ export function HeaderNavigation({ activeJob, onJobChange, className }: HeaderNa
                 비공식 팬사이트
               </div>
             </div>
-            <Link href="/home/whats-new">
+            <Link href="/home/whats-new" className="hidden lg:block shrink-0">
               <div className={cn(
                 "relative flex items-center gap-1.5 px-3 h-8 rounded-full text-xs font-semibold transition-all",
                 pathname === '/home/whats-new'
@@ -69,7 +69,7 @@ export function HeaderNavigation({ activeJob, onJobChange, className }: HeaderNa
                   : "bg-violet-500/10 text-violet-500 hover:bg-violet-500/20"
               )}>
                 <Sparkles className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">신기능</span>
+                <span className="hidden xl:inline">신기능</span>
                 <span className="absolute -top-1 -right-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-violet-500 text-[8px] font-bold text-white leading-none">N</span>
               </div>
             </Link>
@@ -116,7 +116,7 @@ function PrimaryNavItem({ item, isActive, pathname, onClick }: {
 
   if (isDisabled) {
     return (
-      <div className="flex items-center gap-2 px-4 h-9 rounded-full text-sm font-medium opacity-40 cursor-not-allowed grayscale shrink-0">
+      <div className="flex items-center gap-2 px-4 h-9 rounded-full text-sm font-medium opacity-40 cursor-not-allowed grayscale shrink-0 whitespace-nowrap">
         <Icon className="h-4 w-4" />
         <span>{label}</span>
       </div>
@@ -124,10 +124,10 @@ function PrimaryNavItem({ item, isActive, pathname, onClick }: {
   }
 
   return (
-    <div className="relative group">
-      <Link href={href} onClick={onClick}>
+    <div className="relative group shrink-0">
+      <Link href={href} onClick={onClick} className="shrink-0">
         <div className={cn(
-          "flex items-center gap-2 px-4 h-9 rounded-full text-sm font-medium transition-all shrink-0",
+          "flex items-center gap-2 px-4 h-9 rounded-full text-sm font-medium transition-all shrink-0 whitespace-nowrap",
           isActive
             ? "bg-secondary text-foreground shadow-sm"
             : "text-muted-foreground hover:text-foreground hover:bg-secondary/50"
