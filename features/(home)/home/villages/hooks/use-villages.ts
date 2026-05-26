@@ -18,6 +18,7 @@ import {
   addVillageMember,
   updateVillageMemberRole,
   removeVillageMember,
+  transferVillageLeadership,
   type VillageRole,
 } from "../service/village-service"
 
@@ -161,4 +162,18 @@ export function useVillageActions(villageId: string) {
   })
 
   return { add, updateRole, remove }
+}
+
+export function useTransferLeadership(villageId: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({
+      currentLeader,
+      newLeader,
+    }: {
+      currentLeader: { id: string; user_id: string }
+      newLeader: { id: string; user_id: string }
+    }) => transferVillageLeadership(villageId, currentLeader, newLeader),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['villages'] }),
+  })
 }

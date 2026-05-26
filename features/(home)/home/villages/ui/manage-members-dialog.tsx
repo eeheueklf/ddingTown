@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useRef } from "react"
+import { useRouter } from "next/navigation"
 import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogTrigger } from "@/shared/ui/dialog"
 import { Button } from "@/shared/ui/button"
 import { Input } from "@/shared/ui/input"
@@ -8,7 +9,7 @@ import { Label } from "@/shared/ui/label"
 import { Textarea } from "@/shared/ui/textarea"
 import { Switch } from "@/shared/ui/switch"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/ui/select"
-import { Settings, Loader2, Trash2, UserPlus, Search, Users, ImageIcon, X } from "lucide-react"
+import { Settings, Loader2, Trash2, UserPlus, Search, Users, ImageIcon, X, Crown } from "lucide-react"
 import { MinecraftProfile } from "@/shared/components/minecraft-preview"
 import { cn } from "@/lib/utils/format"
 import {
@@ -21,6 +22,8 @@ import {
   useUpdateVillageDiscordUrl,
   useUpdateVillageCoverImage,
   useUploadVillageCoverImage,
+  useTransferLeadership,
+  useCurrentUserId,
 } from "../hooks/use-villages"
 import { searchUsers } from "@/features/(home)/profile/service/profileSearchService"
 import { type VillageMemberData, type VillageRole, deleteStorageFile } from "../service/village-service"
@@ -53,7 +56,9 @@ export function ManageMembersDialog({
   members,
   trigger,
 }: Props) {
+  const router = useRouter()
   const [open, setOpen] = useState(false)
+  const [confirmTransferId, setConfirmTransferId] = useState<string | null>(null)
   const [searchQuery, setSearchQuery] = useState("")
   const [searchResults, setSearchResults] = useState<{ id: string; minecraft_id: string | null; nickname: string | null }[]>([])
   const [isSearching, setIsSearching] = useState(false)
@@ -69,7 +74,9 @@ export function ManageMembersDialog({
   const [previewCoverUrl, setPreviewCoverUrl] = useState<string | null>(cover_image_url)
   const coverFileRef = useRef<HTMLInputElement>(null)
 
+  const currentUserId = useCurrentUserId()
   const { add, updateRole, remove } = useVillageActions(villageId)
+  const transferLeadership = useTransferLeadership(villageId)
   const updateInfo = useUpdateVillageInfo(villageId)
   const updateName = useUpdateVillageName(villageId)
   const updateOneLiner = useUpdateVillageOneLiner(villageId)
@@ -99,6 +106,7 @@ export function ManageMembersDialog({
       toast.success("멤버가 추가되었습니다.")
       setSearchQuery("")
       setSearchResults([])
+      router.refresh()
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "멤버 추가에 실패했습니다.")
     }
@@ -107,6 +115,7 @@ export function ManageMembersDialog({
   async function handleRoleChange(memberId: string, role: VillageRole) {
     try {
       await updateRole.mutateAsync({ memberId, role })
+      router.refresh()
     } catch {
       toast.error("역할 변경에 실패했습니다.")
     }
@@ -116,8 +125,29 @@ export function ManageMembersDialog({
     try {
       await remove.mutateAsync(memberId)
       toast.success("멤버가 제거되었습니다.")
+      router.refresh()
     } catch {
       toast.error("멤버 제거에 실패했습니다.")
+    }
+  }
+
+  async function handleTransfer(newLeaderMemberId: string) {
+    const currentLeader = members.find((m) => m.user_id === currentUserId && m.role === '이장')
+    const newLeader = members.find((m) => m.id === newLeaderMemberId)
+    if (!currentLeader) { toast.error("이장 정보를 찾을 수 없습니다."); return }
+    if (!newLeader) { toast.error("대상 멤버 정보를 찾을 수 없습니다."); return }
+    try {
+      await transferLeadership.mutateAsync({
+        currentLeader: { id: currentLeader.id, user_id: currentLeader.user_id },
+        newLeader: { id: newLeader.id, user_id: newLeader.user_id },
+      })
+      toast.success("이장이 양도되었습니다.")
+      setOpen(false)
+      router.refresh()
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "이장 양도에 실패했습니다.")
+    } finally {
+      setConfirmTransferId(null)
     }
   }
 
@@ -140,6 +170,7 @@ export function ManageMembersDialog({
       await uploadCover.mutateAsync({ file: coverFile, oldImageUrl: cover_image_url })
       toast.success("커버 이미지가 저장되었습니다.")
       setCoverFile(null)
+      router.refresh()
     } catch {
       toast.error("이미지 업로드에 실패했습니다.")
     }
@@ -152,6 +183,7 @@ export function ManageMembersDialog({
       setPreviewCoverUrl(null)
       setCoverFile(null)
       toast.success("커버 이미지가 제거되었습니다.")
+      router.refresh()
     } catch {
       toast.error("이미지 제거에 실패했습니다.")
     }
@@ -165,6 +197,7 @@ export function ManageMembersDialog({
     try {
       await mutate(val)
       toast.success(`${label}이(가) 저장되었습니다.`)
+      router.refresh()
     } catch {
       toast.error("저장에 실패했습니다.")
     }
@@ -327,25 +360,59 @@ export function ManageMembersDialog({
               <span className="ml-auto text-xs text-muted-foreground font-normal">{members.length}명</span>
             </Label>
             {members.map((m) => (
-              <div key={m.id} className="flex items-center gap-2.5">
-                <MinecraftProfile avatarId={m.minecraft_id ?? undefined} className="w-8 h-8 shrink-0" />
-                <p className="text-sm font-medium flex-1 min-w-0 truncate">
-                  {m.nickname || m.minecraft_id || "알 수 없음"}
-                </p>
-                <Select value={m.role} onValueChange={(v) => handleRoleChange(m.id, v as VillageRole)}>
-                  <SelectTrigger className="h-7 text-xs w-[90px] bg-secondary/50 shrink-0">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {ROLES.map((r) => <SelectItem key={r} value={r} className="text-xs">{r}</SelectItem>)}
-                  </SelectContent>
-                </Select>
-                <button
-                  onClick={() => handleRemove(m.id)}
-                  className="text-muted-foreground hover:text-destructive transition-colors shrink-0"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                </button>
+              <div key={m.id} className="space-y-1.5">
+                <div className="flex items-center gap-2.5">
+                  <MinecraftProfile avatarId={m.minecraft_id ?? undefined} className="w-8 h-8 shrink-0" />
+                  <p className="text-sm font-medium flex-1 min-w-0 truncate">
+                    {m.nickname || m.minecraft_id || "알 수 없음"}
+                  </p>
+                  <Select disabled={m.role === '이장'} value={m.role} onValueChange={(v) => handleRoleChange(m.id, v as VillageRole)}>
+                    <SelectTrigger className="h-7 text-xs w-[90px] bg-secondary/50 shrink-0">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {ROLES.map((r) => <SelectItem key={r} value={r} className="text-xs">{r}</SelectItem>)}
+                    </SelectContent>
+                  </Select>
+                  {m.role !== '이장' && (
+                    <>
+                      <button
+                        onClick={() => setConfirmTransferId(confirmTransferId === m.id ? null : m.id)}
+                        className="text-muted-foreground hover:text-amber-500 transition-colors shrink-0"
+                        title="이장 양도"
+                      >
+                        <Crown className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        onClick={() => handleRemove(m.id)}
+                        className="text-muted-foreground hover:text-destructive transition-colors shrink-0"
+                        title="멤버 강퇴"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </>
+                  )}
+                </div>
+                {confirmTransferId === m.id && (
+                  <div className="ml-10 flex items-center gap-2 p-2 rounded-lg bg-amber-500/10 border border-amber-500/20">
+                    <p className="text-xs text-amber-600 dark:text-amber-400 flex-1">
+                      <span className="font-bold">{m.nickname || m.minecraft_id}</span>에게 이장을 양도합니다. 되돌릴 수 없습니다.
+                    </p>
+                    <button
+                      onClick={() => setConfirmTransferId(null)}
+                      className="text-xs text-muted-foreground hover:text-foreground shrink-0 px-2 py-0.5 rounded"
+                    >
+                      취소
+                    </button>
+                    <button
+                      onClick={() => handleTransfer(m.id)}
+                      disabled={transferLeadership.isPending}
+                      className="text-xs font-bold text-amber-600 dark:text-amber-400 hover:text-amber-500 shrink-0 px-2 py-0.5 rounded bg-amber-500/10 hover:bg-amber-500/20 transition-colors"
+                    >
+                      {transferLeadership.isPending ? <Loader2 className="w-3 h-3 animate-spin" /> : "양도"}
+                    </button>
+                  </div>
+                )}
               </div>
             ))}
           </div>

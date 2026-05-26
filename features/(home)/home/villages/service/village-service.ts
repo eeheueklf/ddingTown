@@ -247,3 +247,27 @@ export async function removeVillageMember(memberId: string): Promise<void> {
     .eq('id', memberId)
   if (error) throw error
 }
+
+export async function transferVillageLeadership(
+  villageId: string,
+  currentLeader: { id: string; user_id: string },
+  newLeader: { id: string; user_id: string },
+): Promise<void> {
+  const { error } = await supabase
+    .from('village_members')
+    .upsert([
+      {
+        id: currentLeader.id,
+        village_id: villageId,
+        user_id: currentLeader.user_id,
+        role: '거주민',
+      },
+      {
+        id: newLeader.id,
+        village_id: villageId,
+        user_id: newLeader.user_id,
+        role: '이장',
+      },
+    ])
+  if (error) throw error
+}
