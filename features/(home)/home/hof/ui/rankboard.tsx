@@ -2,11 +2,10 @@
 
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Lock, Send, X, Calendar, MessageSquare, BadgeCheck, Camera, Pickaxe, Wheat, Fish, Sword, Trash2, Crown, Trophy, Hash } from 'lucide-react';
+import { Lock, Send, X, Calendar, MessageSquare, BadgeCheck, Camera, Pickaxe, Wheat, Fish, Sword, Trash2, Crown, Trophy } from 'lucide-react';
 import { MinecraftProfile } from '@/shared/components/minecraft-preview';
 import VerificationDialog from './verificationDialog';
 import { useRankBoard } from '../hooks/useRankBoard';
-import { getAttemptLogs, addAttemptLog, deleteAttemptLog, AttemptLog } from '../service/verificationService';
 import { toast } from 'sonner';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -89,40 +88,6 @@ export default function RankBoard() {
   } = useRankBoard();
   const [isZoomed, setIsZoomed] = React.useState(false);
   const [selectedType, setSelectedType] = React.useState<FilterKey>('all');
-  const [attemptLogs, setAttemptLogs] = React.useState<AttemptLog[]>([]);
-  const [attemptInput, setAttemptInput] = React.useState('');
-  const [isAddingAttempt, setIsAddingAttempt] = React.useState(false);
-
-  React.useEffect(() => {
-    if (!selectedUser) { setAttemptLogs([]); return; }
-    getAttemptLogs(selectedUser.id).then(setAttemptLogs).catch(() => { });
-  }, [selectedUser?.id]);
-
-  const handleDeleteAttempt = async (logId: string) => {
-    try {
-      await deleteAttemptLog(logId);
-      setAttemptLogs(prev => prev.filter(l => l.id !== logId));
-    } catch {
-      toast.error('삭제에 실패했습니다.');
-    }
-  };
-
-  const handleAddAttempt = async () => {
-    if (!selectedUser) return;
-    const count = parseInt(attemptInput, 10);
-    if (isNaN(count) || count < 1) { toast.error('올바른 횟수를 입력해주세요.'); return; }
-    setIsAddingAttempt(true);
-    try {
-      await addAttemptLog(selectedUser.id, count);
-      const updated = await getAttemptLogs(selectedUser.id);
-      setAttemptLogs(updated);
-      setAttemptInput('');
-    } catch {
-      toast.error('기록에 실패했습니다.');
-    } finally {
-      setIsAddingAttempt(false);
-    }
-  };
 
   // 고대 대장간 아카이브 실시간 통계 계산
   const allOwners = React.useMemo(() => {
@@ -338,11 +303,7 @@ export default function RankBoard() {
                             {ITEM_TYPE_ICON[owner.itemType]}
                           </span>
                         )}
-                        {owner.totalAttempts > 0 && (
-                          <span className="absolute -bottom-1 -right-1 z-10 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-amber-500 px-1 text-[9px] font-bold text-white border border-background">
-                            {owner.totalAttempts}
-                          </span>
-                        )}
+
                       </div>
                       <div className="flex items-center gap-1">
                         <span className="text-[11px] font-medium text-muted-foreground group-hover:text-foreground transition-colors truncate max-w-[56px] text-center">
@@ -489,67 +450,6 @@ export default function RankBoard() {
                       <span className="text-[10px] font-bold uppercase tracking-widest">소감</span>
                     </div>
                     <p className="text-sm text-foreground leading-relaxed italic">"{selectedUser.comment}"</p>
-                  </div>
-                )}
-
-                {/* 강화 시도 기록 */}
-                {(currentUserId === selectedUser.profileId || attemptLogs.length > 0) && (
-                  <div className="bg-secondary/40 rounded-xl p-4 border border-border/40 space-y-3">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-1.5 text-muted-foreground">
-                        <Hash className="w-3.5 h-3.5" />
-                        <span className="text-[10px] font-bold uppercase tracking-widest">강화 시도 기록</span>
-                      </div>
-                      {attemptLogs.length > 0 && (
-                        <span className="text-[10px] text-muted-foreground">
-                          총 <span className="font-bold text-foreground">{attemptLogs.reduce((s, l) => s + l.attemptCount, 0)}트</span>
-                        </span>
-                      )}
-                    </div>
-
-                    {/* 로그 목록 */}
-                    {attemptLogs.length > 0 && (
-                      <div className="space-y-1.5 max-h-[140px] overflow-y-auto custom-scrollbar">
-                        {attemptLogs.map((log) => (
-                          <div key={log.id} className="flex items-center justify-between px-3 py-1.5 rounded-lg bg-background/60 border border-border/30 text-xs group">
-                            <span className="text-muted-foreground">{log.date}</span>
-                            <div className="flex items-center gap-2">
-                              <span className="font-bold text-foreground">{log.attemptCount}트 시도</span>
-                              {currentUserId === selectedUser.profileId && (
-                                <button
-                                  onClick={() => handleDeleteAttempt(log.id)}
-                                  className="opacity-0 group-hover:opacity-100 text-muted-foreground/50 hover:text-destructive transition-all"
-                                >
-                                  <X className="w-3 h-3" />
-                                </button>
-                              )}
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-
-                    {/* 입력 (본인만) */}
-                    {currentUserId === selectedUser.profileId && (
-                      <div className="flex gap-2 pt-1">
-                        <input
-                          type="number"
-                          min={1}
-                          value={attemptInput}
-                          onChange={(e) => setAttemptInput(e.target.value)}
-                          onKeyDown={(e) => e.key === 'Enter' && handleAddAttempt()}
-                          placeholder="오늘 시도 횟수"
-                          className="flex-1 h-8 px-3 rounded-lg border border-input bg-background text-xs focus:outline-none focus:ring-1 focus:ring-ring"
-                        />
-                        <button
-                          onClick={handleAddAttempt}
-                          disabled={isAddingAttempt || attemptInput === ''}
-                          className="px-3 h-8 rounded-lg bg-foreground text-background text-xs font-bold hover:opacity-90 disabled:opacity-40 transition-opacity shrink-0"
-                        >
-                          {isAddingAttempt ? '...' : '기록'}
-                        </button>
-                      </div>
-                    )}
                   </div>
                 )}
 

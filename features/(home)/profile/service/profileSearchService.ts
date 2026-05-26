@@ -42,16 +42,12 @@ export interface VerificationHistoryEntry {
   imageUrl: string
   comment: string
   date: string
-  totalAttempts: number
 }
 
 export async function getUserVerificationHistory(userId: string): Promise<VerificationHistoryEntry[]> {
   const { data, error } = await supabase
     .from('item_verifications')
-    .select(`
-      id, item_type, level, image_url, comment, created_at,
-      item_verification_attempts ( attempt_count )
-    `)
+    .select('id, item_type, level, image_url, comment, created_at')
     .eq('profile_id', userId)
     .eq('status', 'approved')
     .order('created_at', { ascending: true })
@@ -65,7 +61,6 @@ export async function getUserVerificationHistory(userId: string): Promise<Verifi
     imageUrl: v.image_url ?? '',
     comment: v.comment ?? '',
     date: new Date(v.created_at).toLocaleDateString('ko-KR', { year: 'numeric', month: '2-digit', day: '2-digit' }),
-    totalAttempts: (v.item_verification_attempts ?? []).reduce((s: number, a: any) => s + a.attempt_count, 0),
   }))
 }
 
