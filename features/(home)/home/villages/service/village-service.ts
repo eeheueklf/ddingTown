@@ -1,4 +1,5 @@
 import { createBrowserClient } from "@supabase/ssr"
+import { toWebP } from "@/lib/utils/image"
 
 const supabase = createBrowserClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -23,6 +24,7 @@ export interface VillageData {
   cover_image_url: string | null
   discord_url: string | null
   is_recruiting: boolean
+  posts_members_only: boolean
   created_at: string
   updated_at: string
   members: VillageMemberData[]
@@ -30,7 +32,7 @@ export interface VillageData {
 
 export const VILLAGE_SELECT = `
   id, name, description, one_liner, cover_image_url, discord_url,
-  is_recruiting, created_at, updated_at,
+  is_recruiting, posts_members_only, created_at, updated_at,
   village_members (
     id, user_id, role,
     profiles ( id, minecraft_id, nickname )
@@ -46,6 +48,7 @@ export function mapVillageRow(v: any): VillageData {
     cover_image_url: v.cover_image_url ?? null,
     discord_url: v.discord_url ?? null,
     is_recruiting: v.is_recruiting ?? true,
+    posts_members_only: v.posts_members_only ?? false,
     created_at: v.created_at,
     updated_at: v.updated_at ?? v.created_at,
     members: (v.village_members ?? []).map((m: any) => ({
@@ -56,6 +59,19 @@ export function mapVillageRow(v: any): VillageData {
       nickname: m.profiles?.nickname ?? null,
     })),
   }
+}
+
+export async function getUserVillage(userId: string): Promise<{ id: string; name: string; role: VillageRole } | null> {
+  const { data, error } = await supabase
+    .from('village_members')
+    .select('role, villages ( id, name )')
+    .eq('user_id', userId)
+    .maybeSingle()
+
+  if (error || !data) return null
+  const village = (data as any).villages
+  if (!village) return null
+  return { id: village.id, name: village.name, role: data.role as VillageRole }
 }
 
 export async function getVillages(): Promise<VillageData[]> {
@@ -137,6 +153,14 @@ export async function updateVillageOneLiner(villageId: string, one_liner: string
   if (error) throw error
 }
 
+export async function updateVillagePostsMembersOnly(villageId: string, posts_members_only: boolean): Promise<void> {
+  const { error } = await supabase
+    .from('villages')
+    .update({ posts_members_only })
+    .eq('id', villageId)
+  if (error) throw error
+}
+
 export async function updateVillageRecruiting(villageId: string, is_recruiting: boolean): Promise<void> {
   const { error } = await supabase
     .from('villages')
@@ -161,13 +185,26 @@ export async function updateVillageCoverImage(villageId: string, cover_image_url
   if (error) throw error
 }
 
-export async function uploadVillageCoverImage(villageId: string, file: File): Promise<string> {
-  const fileExt = file.name.split('.').pop()
-  const filePath = `${villageId}/cover_${Date.now()}.${fileExt}`
+export function extractStoragePath(imageUrl: string): string | null {
+  const marker = '/village-covers/'
+  const idx = imageUrl.indexOf(marker)
+  return idx !== -1 ? imageUrl.slice(idx + marker.length) : null
+}
+
+export async function deleteStorageFile(imageUrl: string): Promise<void> {
+  const path = extractStoragePath(imageUrl)
+  if (path) await supabase.storage.from('village-covers').remove([path])
+}
+
+export async function uploadVillageCoverImage(villageId: string, file: File, oldImageUrl?: string | null): Promise<string> {
+  if (oldImageUrl) await deleteStorageFile(oldImageUrl)
+
+  const blob = await toWebP(file)
+  const filePath = `${villageId}/cover_${Date.now()}.webp`
 
   const { error: uploadError } = await supabase.storage
     .from('village-covers')
-    .upload(filePath, file, { upsert: true })
+    .upload(filePath, blob, { upsert: true, contentType: 'image/webp' })
 
   if (uploadError) throw uploadError
 

@@ -4,12 +4,14 @@ import { useEffect, useState } from "react"
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import { createBrowserClient } from "@supabase/ssr"
 import {
+  getUserVillage,
   getVillages,
   createVillage,
   updateVillageInfo,
   updateVillageName,
   updateVillageOneLiner,
   updateVillageRecruiting,
+  updateVillagePostsMembersOnly,
   updateVillageDiscordUrl,
   updateVillageCoverImage,
   uploadVillageCoverImage,
@@ -30,6 +32,15 @@ export function useCurrentUserId() {
     supabase.auth.getUser().then(({ data }) => setUserId(data.user?.id ?? null))
   }, [])
   return userId
+}
+
+export function useUserVillage(userId: string | null | undefined) {
+  return useQuery({
+    queryKey: ['userVillage', userId],
+    queryFn: () => getUserVillage(userId!),
+    enabled: !!userId,
+    staleTime: 1000 * 60 * 5,
+  })
 }
 
 export function useVillages() {
@@ -95,6 +106,14 @@ export function useUpdateVillageRecruiting(villageId: string) {
   })
 }
 
+export function useUpdateVillagePostsMembersOnly(villageId: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (posts_members_only: boolean) => updateVillagePostsMembersOnly(villageId, posts_members_only),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["villages"] }),
+  })
+}
+
 export function useUpdateVillageDiscordUrl(villageId: string) {
   const queryClient = useQueryClient()
   return useMutation({
@@ -114,7 +133,8 @@ export function useUpdateVillageCoverImage(villageId: string) {
 export function useUploadVillageCoverImage(villageId: string) {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (file: File) => uploadVillageCoverImage(villageId, file),
+    mutationFn: ({ file, oldImageUrl }: { file: File; oldImageUrl?: string | null }) =>
+      uploadVillageCoverImage(villageId, file, oldImageUrl),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["villages"] }),
   })
 }

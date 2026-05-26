@@ -61,3 +61,24 @@ export function MinecraftProfile({ avatarId, className, href, id }: MinecraftPre
   if (resolvedHref) return <Link href={resolvedHref}>{inner}</Link>;
   return inner;
 }
+
+
+export function MinecraftProfileMini({ avatarId, className }: MinecraftPreviewProps) {
+  const avatarUrl = MINECRAFT_AVATAR_API(avatarId || "Steve");
+
+  return (
+    <div className={cn(
+      "overflow-hidden border-2 border-primary/20 flex items-center justify-center",
+      className
+    )}>
+      <Image
+        src={avatarUrl}
+        alt={`${avatarId} minecraft avatar`}
+        width={64}
+        height={64}
+        unoptimized
+        className="object-cover"
+      />
+    </div>
+  );
+}

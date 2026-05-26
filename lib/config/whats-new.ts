@@ -1,6 +1,13 @@
 
 export const NEWFEATURES = [
   {
+    version: "v1.3.0",
+    date: "2026.05.26",
+    title: "마을 시스템 출시",
+    description: `띵타이쿤 마을을 등록하고 탐색할 수 있습니다.`,
+    img: "/img/whats-new/v1.3.0.png",
+  },
+  {
     version: "v1.2.0",
     date: "2026.05.25",
     title: "완성품 요약 추가",

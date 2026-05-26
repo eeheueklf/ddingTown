@@ -17,12 +17,13 @@ import {
   useUpdateVillageName,
   useUpdateVillageOneLiner,
   useUpdateVillageRecruiting,
+  useUpdateVillagePostsMembersOnly,
   useUpdateVillageDiscordUrl,
   useUpdateVillageCoverImage,
   useUploadVillageCoverImage,
 } from "../hooks/use-villages"
 import { searchUsers } from "@/features/(home)/profile/service/profileSearchService"
-import { type VillageMemberData, type VillageRole } from "../service/village-service"
+import { type VillageMemberData, type VillageRole, deleteStorageFile } from "../service/village-service"
 import { toast } from "sonner"
 
 const ROLES: VillageRole[] = ['이장', '부이장', '주민대표', '거주민', '입주민']
@@ -35,7 +36,9 @@ interface Props {
   is_recruiting: boolean
   discord_url: string | null
   cover_image_url: string | null
+  posts_members_only: boolean
   members: VillageMemberData[]
+  trigger?: React.ReactNode
 }
 
 export function ManageMembersDialog({
@@ -46,7 +49,9 @@ export function ManageMembersDialog({
   is_recruiting,
   discord_url,
   cover_image_url,
+  posts_members_only,
   members,
+  trigger,
 }: Props) {
   const [open, setOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState("")
@@ -58,6 +63,7 @@ export function ManageMembersDialog({
   const [oneLinerInput, setOneLinerInput] = useState(one_liner ?? "")
   const [descInput, setDescInput] = useState(description ?? "")
   const [recruitingInput, setRecruitingInput] = useState(is_recruiting)
+  const [postsMembersOnlyInput, setPostsMembersOnlyInput] = useState(posts_members_only)
   const [discordInput, setDiscordInput] = useState(discord_url ?? "")
   const [coverFile, setCoverFile] = useState<File | null>(null)
   const [previewCoverUrl, setPreviewCoverUrl] = useState<string | null>(cover_image_url)
@@ -68,6 +74,7 @@ export function ManageMembersDialog({
   const updateName = useUpdateVillageName(villageId)
   const updateOneLiner = useUpdateVillageOneLiner(villageId)
   const updateRecruiting = useUpdateVillageRecruiting(villageId)
+  const updatePostsMembersOnly = useUpdateVillagePostsMembersOnly(villageId)
   const updateDiscord = useUpdateVillageDiscordUrl(villageId)
   const updateCover = useUpdateVillageCoverImage(villageId)
   const uploadCover = useUploadVillageCoverImage(villageId)
@@ -130,7 +137,7 @@ export function ManageMembersDialog({
   async function handleCoverUpload() {
     if (!coverFile) return
     try {
-      await uploadCover.mutateAsync(coverFile)
+      await uploadCover.mutateAsync({ file: coverFile, oldImageUrl: cover_image_url })
       toast.success("커버 이미지가 저장되었습니다.")
       setCoverFile(null)
     } catch {
@@ -140,6 +147,7 @@ export function ManageMembersDialog({
 
   async function handleCoverRemove() {
     try {
+      if (previewCoverUrl) await deleteStorageFile(previewCoverUrl)
       await updateCover.mutateAsync("")
       setPreviewCoverUrl(null)
       setCoverFile(null)
@@ -165,10 +173,12 @@ export function ManageMembersDialog({
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button size="sm" variant="ghost" className="gap-1.5 h-7 px-2 text-xs text-muted-foreground">
-          <Settings className="w-3 h-3" />
-          관리
-        </Button>
+        {trigger ?? (
+          <Button size="sm" variant="ghost" className="gap-1.5 h-7 px-2 text-xs text-muted-foreground">
+            <Settings className="w-3 h-3" />
+            관리
+          </Button>
+        )}
       </DialogTrigger>
       <DialogContent className="sm:max-w-[440px] max-h-[80vh] flex flex-col overflow-hidden">
         <DialogTitle className="text-base font-bold">마을 관리</DialogTitle>
@@ -222,6 +232,23 @@ export function ManageMembersDialog({
                 }}
               />
             </div>
+          </div>
+
+          {/* 연혁 공개 범위 */}
+          <div className="flex items-center justify-between">
+            <div>
+              <Label>연혁 공개 범위</Label>
+              <p className="text-xs text-muted-foreground mt-0.5">
+                {postsMembersOnlyInput ? '🌐 전체 공개' : '🔒 마을원만 볼 수 있음'}
+              </p>
+            </div>
+            <Switch
+              checked={postsMembersOnlyInput}
+              onCheckedChange={(v) => {
+                setPostsMembersOnlyInput(v)
+                save(updatePostsMembersOnly.mutateAsync, v, '연혁 공개 범위')
+              }}
+            />
           </div>
 
           {/* 디스코드 초대 링크 */}
@@ -290,7 +317,7 @@ export function ManageMembersDialog({
             <p className="text-[10px] text-muted-foreground/60 px-1">최대 5MB · 권장 비율 16:9</p>
           </div>
 
-          <p className="text-[11px] text-muted-foreground/60">마을 정보, 멤버 설정은 이장만 수정할 수 있습니다. 역할 변경에 주의하세요!!</p>
+          <p className="text-[11px] text-muted-foreground/60">마을 정보, 멤버 초대는 이장만 가능합니다. 역할 변경에 주의하세요!!</p>
 
           {/* 현재 멤버 */}
           <div className="space-y-3 p-3 border rounded-lg">
