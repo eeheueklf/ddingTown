@@ -28,7 +28,7 @@ export async function searchUsers(query: string): Promise<UserSearchResult[]> {
     .from('profiles')
     .select('id, name, minecraft_id, nickname, avatar_url, primary_job')
     .eq('is_profile_public', true)
-    .or(`minecraft_id.ilike.%${query}%,nickname.ilike.%${query}%,name.ilike.%${query}%`)
+    .or(`minecraft_id.ilike.%${query}%,nickname.ilike.%${query}%`)
     .limit(10)
 
   if (error) throw error
