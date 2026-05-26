@@ -272,7 +272,7 @@ export function ManageMembersDialog({
             <div>
               <Label>연혁 공개 범위</Label>
               <p className="text-xs text-muted-foreground mt-0.5">
-                {postsMembersOnlyInput ? '🌐 전체 공개' : '🔒 마을원만 볼 수 있음'}
+                {postsMembersOnlyInput ? '🔒 마을원만 볼 수 있음' : '🌐 전체 공개'}
               </p>
             </div>
             <Switch
