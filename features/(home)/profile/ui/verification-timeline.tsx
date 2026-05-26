@@ -78,11 +78,6 @@ export function VerificationTimeline({ userId }: { userId: string }) {
                     </div>
                     <div className="flex items-center gap-2 mt-0.5 flex-wrap">
                       <span className="text-[11px] text-muted-foreground">{entry.date}</span>
-                      {entry.totalAttempts > 0 && (
-                        <span className="text-[10px] bg-secondary px-1.5 py-0.5 rounded-full text-muted-foreground font-medium">
-                          {entry.totalAttempts}회 시도
-                        </span>
-                      )}
                     </div>
                     {entry.comment && (
                       <p className="mt-1 text-xs text-muted-foreground/80 italic line-clamp-2">
