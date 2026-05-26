@@ -14,6 +14,7 @@ export const CONTRIBUTORS: Contributor[] = [
   { name: "reuminem", role: "해양 베타테스터", type: "ocean", mcId: "reuminem" },
   { name: "부시", role: "해양 피드백", type: "ocean-feedback", mcId: "busi0727" },
   { name: "해드림율", role: "해양 피드백", type: "ocean-feedback", mcId: "Sleepy_yul" },
+  { name: "외계인", role: "해양 피드백", type: "ocean-feedback", mcId: "songsong3_3" },
 ]
 
 export const CONTRIBUTOR_MAP = new Map(

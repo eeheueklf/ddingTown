@@ -9,6 +9,13 @@ export interface Notice {
 
 export const NOTICES: Notice[] = [
   {
+    id: 'u-2026-05-26-v1.3.1',
+    type: 'update',
+    title: 'v1.3.1 입력값 저장-불러오기 추가',
+    date: '2026-05-26',
+    content: `연금 계산기(기본,T1)에서 입력값을 저장하고 불러올 수 있습니다.`,
+  },
+  {
     id: 'u-2026-05-26-v1.3.0',
     type: 'update',
     title: 'v1.3.0 마을 시스템 출시',

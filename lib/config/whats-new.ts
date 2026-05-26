@@ -1,6 +1,13 @@
 
 export const NEWFEATURES = [
   {
+    version: "v1.3.1",
+    date: "2026.05.26",
+    title: "입력값 저장-불러오기 추가",
+    description: `연금 계산기에서 입력값을 저장하고 불러올 수 있습니다.(제안: @외계인님)`,
+    img: "/img/whats-new/v1.3.1.png",
+  },
+  {
     version: "v1.3.0",
     date: "2026.05.26",
     title: "마을 시스템 출시",
