@@ -34,16 +34,25 @@ export function useSeafoodCalculator() {
     setPrices(prev => ({ ...prev, [sub]: Math.max(0, val) }));
   };
 
-  const applyPreset = () => {
-    const newInv: Record<string, number> = {};
-    SEAFOOD_TYPES.forEach(type => {
-      newInv[`${type}1`] = 128;
-      newInv[`${type}2`] = 64;
-      newInv[`${type}3`] = 32;
-    });
-    setInventory(newInv);
+  const [savedInventory, setSavedInventory] = useLocalStorage<Record<string, number> | null>("seafood_inventory_saved", null);
+  const [savedIntermediate, setSavedIntermediate] = useLocalStorage<Record<string, number> | null>("seafood_intermediate_inventory_saved", null);
+
+  const saveBackup = () => {
+    setSavedInventory(inventory);
+    setSavedIntermediate(intermediateInventory);
+  };
+
+  const loadBackup = () => {
+    if (savedInventory) {
+      setInventory(savedInventory);
+    }
+    if (savedIntermediate) {
+      setIntermediateInventory(savedIntermediate);
+    }
     setResult(null);
   };
+
+  const hasBackup = !!savedInventory && Object.keys(savedInventory).length > 0;
 
   const resetInventory = () => {
     setInventory({});
@@ -93,6 +102,6 @@ export function useSeafoodCalculator() {
     intermediateInventory, updateIntermediateInventory, resetIntermediateInventory,
     result, runCalculation,
     isCalculating,
-    applyPreset, resetInventory,
+    saveBackup, loadBackup, hasBackup, resetInventory,
   };
 }

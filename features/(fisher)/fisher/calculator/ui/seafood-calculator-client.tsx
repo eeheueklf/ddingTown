@@ -1,6 +1,6 @@
 "use client"
 
-import { Shell, Calculator, Loader2, RotateCcw, Sparkles, ChevronDown, ChevronUp } from "lucide-react"
+import { Shell, Calculator, Loader2, RotateCcw, ChevronDown, ChevronUp, Save, FolderDown } from "lucide-react"
 import { useState, useEffect, useRef } from "react"
 import { useLocalStorage } from "@/shared/hooks/use-local-storage"
 import { SEAFOOD_TYPES, SEAFOOD_SLUG, SUB_MATERIALS, SUB_MATERIAL_SLUG, ITEM_METADATA } from "@/lib/data/fisher"
@@ -14,6 +14,7 @@ import { CoinIcon } from "@/shared/components/coin-icon"
 import Image from "next/image"
 import Link from "next/link"
 import { Outline } from "./outline"
+import { toast } from "sonner"
 
 const INTERMEDIATE_GROUPS = [
   {
@@ -42,8 +43,22 @@ export function SeafoodCraftingClient() {
     intermediateInventory, updateIntermediateInventory, resetIntermediateInventory,
     result, runCalculation,
     isCalculating,
-    applyPreset, resetInventory,
+    saveBackup, loadBackup, hasBackup, resetInventory,
   } = useSeafoodCalculator();
+
+  const handleSave = () => {
+    saveBackup();
+    toast.success("현재 입력값을 브라우저에 저장했습니다.");
+  };
+
+  const handleLoad = () => {
+    if (!hasBackup) {
+      toast.error("저장된 이전 입력값이 없습니다.");
+      return;
+    }
+    loadBackup();
+    toast.success("이전 저장 값을 성공적으로 불러왔습니다!");
+  };
 
   const [isInventoryExpanded, setIsInventoryExpanded] = useState(true);
   const [isIntermediateExpanded, setIsIntermediateExpanded] = useState(false);
@@ -168,12 +183,20 @@ export function SeafoodCraftingClient() {
                 >
                   <div className="flex items-center justify-between">
                     <p className="text-[11px] text-muted-foreground">이미지 클릭 <span className="font-semibold">+1셋</span> · 우클릭 <span className="font-semibold">-1셋</span></p>
-                    <div className="flex items-center gap-2">
-                      <button onClick={resetInventory} className="cursor-pointer text-[11px] text-muted-foreground flex items-center gap-1 hover:text-foreground transition-colors">
+                    <div className="flex items-center gap-3">
+                      <button onClick={resetInventory} className="cursor-pointer text-[11px] text-muted-foreground flex items-center gap-1 hover:text-foreground transition-colors" title="입력 수량 전체 초기화">
                         <RotateCcw className="w-3 h-3" /> 초기화
                       </button>
-                      <button onClick={applyPreset} className="cursor-pointer text-[11px] text-amber-600 dark:text-amber-400 flex items-center gap-1 hover:text-amber-500 transition-colors">
-                        <Sparkles className="w-3 h-3" /> 평균치 채우기
+                      <button onClick={handleSave} className="cursor-pointer text-[11px] text-blue-600 dark:text-blue-400 flex items-center gap-1 hover:text-blue-500 transition-colors" title="현재 입력값을 브라우저에 임시 저장">
+                        <Save className="w-3 h-3" /> 저장
+                      </button>
+                      <button
+                        onClick={handleLoad}
+                        disabled={!hasBackup}
+                        className="cursor-pointer text-[11px] text-amber-600 dark:text-amber-400 disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1 hover:text-amber-500 transition-colors"
+                        title="이전에 임시 저장한 입력값 불러오기"
+                      >
+                        <FolderDown className="w-3 h-3" /> 불러오기
                       </button>
                     </div>
                   </div>

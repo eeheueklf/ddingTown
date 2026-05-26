@@ -1,6 +1,6 @@
 "use client"
 
-import { Shell, Calculator, Loader2, RotateCcw, ChevronDown } from "lucide-react"
+import { Shell, Calculator, Loader2, RotateCcw, ChevronDown, Save, FolderDown } from "lucide-react"
 import { useState } from "react"
 import { useLocalStorage } from "@/shared/hooks/use-local-storage"
 import Image from "next/image"
@@ -42,6 +42,25 @@ export function CalcLiteClient() {
   const [intermediateInventory, setIntermediateInventory] = useLocalStorage<Record<string, number>>("fisher-intermediate-inventory", {});
   const [isCalculating, setIsCalculating] = useState(false);
   const [result, setResult] = useState<ReturnType<typeof calculateBestSeafoodMix> | null>(null);
+
+  const [savedIntermediate, setSavedIntermediate] = useLocalStorage<Record<string, number> | null>("fisher-intermediate-inventory-saved", null);
+
+  const handleSave = () => {
+    setSavedIntermediate(intermediateInventory);
+    toast.success("현재 입력값을 브라우저에 저장했습니다.");
+  };
+
+  const handleLoad = () => {
+    if (!savedIntermediate || Object.keys(savedIntermediate).length === 0) {
+      toast.error("저장된 이전 입력값이 없습니다.");
+      return;
+    }
+    setIntermediateInventory(savedIntermediate);
+    setResult(null);
+    toast.success("이전 저장 값을 성공적으로 불러왔습니다!");
+  };
+
+  const hasBackup = !!savedIntermediate && Object.keys(savedIntermediate).length > 0;
 
   // 💡 추가된 부분: 인벤토리 업데이트 및 초기화 핸들러
   const updateIntermediateInventory = (name: string, amount: number) => {
@@ -92,8 +111,8 @@ export function CalcLiteClient() {
                     탐색 조건
                     {extractMode !== "all" && (
                       <span className={`ml-1 text-[11px] font-bold px-1.5 py-0.5 rounded ${extractMode === "exclude"
-                          ? "text-red-600 dark:text-red-400 bg-red-600/10"
-                          : "text-violet-600 dark:text-violet-400 bg-violet-600/10"
+                        ? "text-red-600 dark:text-red-400 bg-red-600/10"
+                        : "text-violet-600 dark:text-violet-400 bg-violet-600/10"
                         }`}>
                         희석액 {extractMode === "exclude" ? "제외" : "만"}
                       </span>
@@ -114,8 +133,8 @@ export function CalcLiteClient() {
                         type="button"
                         onClick={() => setExtractMode(value)}
                         className={`py-2 px-1 rounded-lg text-sm font-bold transition-all border flex flex-col items-center ${extractMode === value
-                            ? "bg-blue-800/75 text-white border-blue-400 shadow-md"
-                            : "bg-card text-muted-foreground border-border hover:border-indigo-500"
+                          ? "bg-blue-800/75 text-white border-blue-400 shadow-md"
+                          : "bg-card text-muted-foreground border-border hover:border-indigo-500"
                           }`}
                       >
                         <div className="relative mb-1">
@@ -147,11 +166,26 @@ export function CalcLiteClient() {
                   contentClassName="py-4 px-6 border-t border-border space-y-5"
                 >
                   <div className="flex items-center justify-between">
-                    <p className="text-[11px] text-muted-foreground">입력 후 계산하기를 눌러주세요</p>
-                    <p className="text-[11px] text-muted-foreground">이미지 클릭 <span className="font-semibold">+1셋</span> · 우클릭 <span className="font-semibold">-1셋</span></p>
-                    <button onClick={resetIntermediateInventory} className="text-[11px] text-muted-foreground flex items-center gap-1 hover:text-foreground transition-colors">
-                      <RotateCcw className="w-3 h-3" /> 초기화
-                    </button>
+                    <div className="flex flex-col gap-0.5">
+                      <p className="text-[10px] text-muted-foreground/80">입력 후 계산하기를 눌러주세요</p>
+                      <p className="text-[10px] text-muted-foreground">이미지 클릭 <span className="font-semibold">+1셋</span> · 우클릭 <span className="font-semibold">-1셋</span></p>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <button onClick={resetIntermediateInventory} className="cursor-pointer text-[11px] text-muted-foreground flex items-center gap-1 hover:text-foreground transition-colors" title="입력 수량 전체 초기화">
+                        <RotateCcw className="w-3 h-3" /> 초기화
+                      </button>
+                      <button onClick={handleSave} className="cursor-pointer text-[11px] text-blue-600 dark:text-blue-400 flex items-center gap-1 hover:text-blue-500 transition-colors" title="현재 입력값을 브라우저에 임시 저장">
+                        <Save className="w-3 h-3" /> 저장
+                      </button>
+                      <button
+                        onClick={handleLoad}
+                        disabled={!hasBackup}
+                        className="cursor-pointer text-[11px] text-amber-600 dark:text-amber-400 disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1 hover:text-amber-500 transition-colors"
+                        title="이전에 임시 저장한 입력값 불러오기"
+                      >
+                        <FolderDown className="w-3 h-3" /> 불러오기
+                      </button>
+                    </div>
                   </div>
 
                   {INTERMEDIATE_GROUPS.map((group) => {
