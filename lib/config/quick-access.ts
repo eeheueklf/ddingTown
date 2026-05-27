@@ -40,6 +40,7 @@ export const EXTRA_TOOLS: ExtraTool[] = [
 
 export const FALLBACK_IDS: string[] = [
   "hof",
+  "villages",
   "f-stamina",
   "f-calc",
   "f-calc-lite",
@@ -54,6 +55,7 @@ export const FALLBACK_IDS: string[] = [
 ]
 
 export const FALLBACK_IDS_MINER: string[] = [
+  "villages",
   "m-guide",
   "m-enchant",
   "m-calc",
@@ -70,6 +72,7 @@ export const FALLBACK_IDS_MINER: string[] = [
 ]
 
 export const FALLBACK_IDS_FISHER: string[] = [
+  "villages",
   "f-stamina",
   "f-craft",
   "f-calc",
