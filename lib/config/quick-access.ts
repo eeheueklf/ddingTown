@@ -15,6 +15,7 @@ export const NEW_IDS = new Set<string>([
 export const IMAGE_OVERRIDES: Record<string, string> = {
   hof: '/img/quick-access/hof.png',
   calculator: '/img/quick-access/sage.png',
+  'villages': '/img/quick-access/role_owner.png',
   'm-guide': '/img/quick-access/miner-guide.png',
   'm-enchant': '/img/quick-access/enchant.png',
   'f-calc': '/img/quick-access/fisher-calc.png',
@@ -27,7 +28,6 @@ export const IMAGE_OVERRIDES: Record<string, string> = {
   'seafood-purchase': '/img/quick-access/random_badge9.png',
   'm-market': '/img/Enchanted_Netherite_Pickaxe.gif',
   'm-craft': '/img/quick-access/platinum_crown_3.png',
-  'villages': '/img/quick-access/role_owner.png',
 }
 
 export const EXTRA_TOOLS: ExtraTool[] = [
