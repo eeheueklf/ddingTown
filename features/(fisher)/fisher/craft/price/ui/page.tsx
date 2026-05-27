@@ -155,15 +155,15 @@ export function CraftsPrice() {
               {/* 수정된 부분: grid 사용 및 예쁜 프로필 카드 레이아웃 */}
               <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-3 gap-y-5 gap-x-2">
                 {reporters.map((r) => (
-                  <div key={r.name || r.minecraft_id || r.nickname} className="flex flex-col items-center gap-2 group">
+                  <div key={r.reporter_id} className="flex flex-col items-center gap-2 group">
                     <div className="relative">
-                      <MinecraftProfile avatarId={r.minecraft_id ?? undefined} id={r.id ?? undefined} />
+                      <MinecraftProfile avatarId={r.minecraft_id ?? undefined} id={r.reporter_id} />
                       <span className="absolute -top-2 -right-2 z-10 min-w-[20px] h-[20px] text-[11px] font-black bg-violet-500 text-white rounded-full flex items-center justify-center leading-none shadow-sm border-2 border-card">
                         {r.count || 1}
                       </span>
                     </div>
                     <p className="text-[11px] font-semibold text-muted-foreground text-center truncate w-full px-1">
-                      {r.nickname || r.minecraft_id || r.name || "익명"}
+                      {r.nickname || r.minecraft_id || "익명"}
                     </p>
                   </div>
                 ))}
