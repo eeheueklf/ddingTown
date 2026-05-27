@@ -52,7 +52,7 @@ export function HeaderNavigation({ activeJob, onJobChange, className }: HeaderNa
               <div className="flex items-center gap-2">
                 <span className="font-a2z text-sm font-bold tracking-tight">띵타운</span>
                 <span className="text-[10px] font-mono bg-primary/10 text-primary px-1.5 py-0.5 rounded-md font-semibold">
-                  v1.3.1
+                  v1.4.0
                 </span>
               </div>
               {/* 💡 긴 텍스트를 간결한 뱃지로 축소하여 공간 확보 */}
@@ -76,7 +76,7 @@ export function HeaderNavigation({ activeJob, onJobChange, className }: HeaderNa
           </div>
 
           {/* 가운데: 직업 선택 nav */}
-          <nav className="flex-1 flex items-center justify-center gap-2">
+          <nav className="hidden xs:flex flex-1 items-center justify-center gap-2">
             {jobCategories.map((item) => (
               <PrimaryNavItem
                 key={item.id}

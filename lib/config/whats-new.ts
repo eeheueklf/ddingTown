@@ -1,6 +1,13 @@
 
 export const NEWFEATURES = [
   {
+    version: "v1.4.0",
+    date: "2026.05.27",
+    title: "모바일 지원",
+    description: `모바일 기기에서 하단 탭 네비게이션으로 더 편리하게 이용할 수 있습니다.`,
+    img: "/img/whats-new/v1.4.0.png",
+  },
+  {
     version: "v1.3.1",
     date: "2026.05.26",
     title: "입력값 저장-불러오기 추가",

@@ -9,6 +9,17 @@ export interface Notice {
 
 export const NOTICES: Notice[] = [
   {
+    id: 'u-2026-05-27-v1.4.0',
+    type: 'update',
+    title: 'v1.4.0 모바일 지원',
+    date: '2026-05-27',
+    content: `모바일 기기에서의 사용성을 개선했습니다.
+- 모바일 기기에서는 메뉴 선택이 하단으로 이동합니다.
+- 탭을 누르면 서브메뉴가 펼쳐집니다.
+- 몇몇 페이지가 모바일에 최적화되도록 수정했습니다.
+`,
+  },
+  {
     id: 'u-2026-05-26-v1.3.1',
     type: 'update',
     title: 'v1.3.1 입력값 저장-불러오기 추가',

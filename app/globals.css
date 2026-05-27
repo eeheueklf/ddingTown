@@ -101,6 +101,7 @@
 }
 
 @theme inline {
+  --breakpoint-xs: 480px;
   --font-sans: 'Pretendard', 'Geist', 'Geist Fallback', sans-serif;
   --font-a2z: 'A2zR', sans-serif;
   --font-a2z-bold: 'A2z', sans-serif;

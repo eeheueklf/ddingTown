@@ -824,8 +824,8 @@ export function StaminaCalcClient() {
                   const totalPrice = price * mult;
                   const net = revenue - totalPrice;
                   return (
-                    <div key={potion.id} className="grid grid-cols-[110px_1.4fr_1fr_1fr] items-center gap-2.5 px-3 py-2 rounded-xl bg-muted border border-border">
-                      <div className="flex items-center gap-2.5 w-[110px] shrink-0">
+                    <div key={potion.id} className="grid grid-cols-[80px_1fr_1fr_1fr] sm:grid-cols-[110px_1.4fr_1fr_1fr] items-center gap-2 sm:gap-2.5 px-3 py-2 rounded-xl bg-muted border border-border">
+                      <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
                         <Image
                           src={`/img/stamina/stamina_drink_${potion.id}.png`}
                           alt={potion.label}

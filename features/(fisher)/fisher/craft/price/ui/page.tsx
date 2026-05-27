@@ -153,7 +153,7 @@ export function CraftsPrice() {
                 💜 최근 시세 입력
               </h2>
               {/* 수정된 부분: grid 사용 및 예쁜 프로필 카드 레이아웃 */}
-              <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-3 gap-y-5 gap-x-2">
+              <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-3 gap-y-5 gap-x-2">
                 {reporters.map((r) => (
                   <div key={r.reporter_id} className="flex flex-col items-center gap-2 group">
                     <div className="relative">

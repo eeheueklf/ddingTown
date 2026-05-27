@@ -202,7 +202,7 @@ export function CalcLiteClient() {
                         </button>
                         {isOpen && group.items.map(({ label, list }) => (
                           <div key={label} className="space-y-2">
-                            <div className="grid grid-cols-5 gap-2">
+                            <div className="grid grid-cols-4 sm:grid-cols-5 gap-1 sm:gap-2">
                               {list.map(name => {
                                 const meta = ITEM_METADATA[name as keyof typeof ITEM_METADATA];
                                 return (
