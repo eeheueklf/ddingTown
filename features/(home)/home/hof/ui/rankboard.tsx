@@ -174,9 +174,8 @@ export default function RankBoard() {
   return (
     <div className="space-y-4">
       {/* 고대 대장간 아카이브 (Ancient Forge Archives) */}
-      <div className="bg-card border border-border rounded-2xl shadow-sm p-6 text-foreground">
+      {/* <div className="bg-card border border-border rounded-2xl shadow-sm p-6 text-foreground">
         <div className="flex flex-col gap-6">
-          {/* 헤더 타이틀 */}
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-border/60 pb-5">
             <div className="flex items-center gap-3">
               <Crown className="w-5 h-5 text-amber-400 shrink-0" />
@@ -199,8 +198,6 @@ export default function RankBoard() {
               </div>
             </div>
           </div>
-
-          {/* 도구별 통계 */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
             {([
               { key: 'pickaxe', label: '곡괭이', icon: <Pickaxe className="w-3.5 h-3.5" />, color: 'text-[#795548]' },
@@ -220,8 +217,6 @@ export default function RankBoard() {
               </div>
             ))}
           </div>
-
-          {/* 하단 요약 */}
           {mostCommonLevel.count > 0 && (
             <p className="flex items-center gap-1.5 text-xs text-muted-foreground px-0.5">
               <Trophy className="w-3.5 h-3.5 text-amber-500 shrink-0" />
@@ -231,7 +226,7 @@ export default function RankBoard() {
             </p>
           )}
         </div>
-      </div>
+      </div> */}
 
       {/* 도구 필터 탭 */}
       <div className="flex items-center justify-between gap-2 flex-wrap">

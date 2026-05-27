@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import RankBoard from '@/features/(home)/home/hof/ui/rankboard';
-import { EventBanner } from '@/features/(home)/home/notice/event-banner';
+import { AnimatedWebBanner } from '@/features/(home)/home/animated-banner';
 
 export const metadata: Metadata = {
   title: '명예의 전당',
@@ -10,6 +10,7 @@ export const metadata: Metadata = {
 export default function HofPage() {
   return (
     <div className="space-y-6 max-w-4xl mx-auto w-full">
+      <AnimatedWebBanner />
       <RankBoard />
     </div>
   )

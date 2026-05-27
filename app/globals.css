@@ -215,3 +215,28 @@
   scroll-behavior: smooth;
   -webkit-overflow-scrolling: touch;
 }
+
+@keyframes float-spark {
+  0%   { transform: translateY(0)     scale(1);   opacity: 0; }
+  15%  { opacity: 1; }
+  85%  { opacity: 0.6; }
+  100% { transform: translateY(-65px) scale(0.2); opacity: 0; }
+}
+
+@keyframes float-spark-drift {
+  0%   { transform: translateY(0)     translateX(0)   scale(1);    opacity: 0; }
+  12%  { opacity: 1; }
+  50%  { transform: translateY(-30px) translateX(7px) scale(1.15); }
+  88%  { opacity: 0.5; }
+  100% { transform: translateY(-68px) translateX(-4px) scale(0.15); opacity: 0; }
+}
+
+@keyframes twinkle-star {
+  0%, 100% { transform: scale(0) rotate(0deg);   opacity: 0; }
+  40%, 60% { transform: scale(1) rotate(180deg); opacity: 1; }
+}
+
+@keyframes banner-shine {
+  0%   { transform: translateX(-120%) skewX(-15deg); }
+  100% { transform: translateX(240%)  skewX(-15deg); }
+}
