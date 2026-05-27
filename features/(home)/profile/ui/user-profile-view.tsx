@@ -5,6 +5,8 @@ import { BadgeCheck, Pickaxe, Fish, Sword, Wheat, Trophy, User, Lock, Heart, Hom
 import { useUserProfile } from "../hooks/useUserSearch"
 import { CONTRIBUTOR_MAP } from "@/lib/config/contributors"
 import { VerificationTimeline } from "./verification-timeline"
+import { useUserVillage } from "@/features/(home)/home/villages/hooks/use-villages"
+import Link from "next/link"
 
 const JOB_INFO: Record<string, { label: string; color: string }> = {
   miner: { label: '채광', color: 'text-amber-500 bg-amber-500/10' },
@@ -29,6 +31,7 @@ const ITEM_TYPE_ICON: Record<string, React.ReactNode> = {
 
 export function UserProfileView({ userId }: { userId: string }) {
   const { profile, isLoading, notFound, isPrivate } = useUserProfile(userId)
+  const { data: userVillage } = useUserVillage(userId)
 
   if (isLoading) {
     return (
@@ -110,12 +113,25 @@ export function UserProfileView({ userId }: { userId: string }) {
           </div>
 
           <div className="w-full space-y-2.5 pt-2 border-t border-border/40">
-            {profile.village_name && (
+            {(userVillage || profile.village_name) && (
               <InfoRow label="마을 이름">
-                <span className="flex items-center gap-1 text-sm text-foreground">
-                  <Home className="w-3.5 h-3.5 text-muted-foreground" />
-                  {profile.village_name}
-                </span>
+                {userVillage ? (
+                  <Link
+                    href={`/home/villages/${userVillage.id}`}
+                    className="flex items-center gap-1 text-sm text-foreground hover:text-primary transition-colors"
+                  >
+                    <Home className="w-3.5 h-3.5 text-muted-foreground" />
+                    {userVillage.name}
+                  </Link>
+                ) : (
+                  <Link
+                    href={`/home/villages`}
+                    className="flex items-center gap-1 text-sm text-foreground hover:text-primary transition-colors"
+                  >
+                    <Home className="w-3.5 h-3.5 text-muted-foreground" />
+                    {profile.village_name}
+                  </Link>
+                )}
               </InfoRow>
             )}
             <InfoRow label="마인크래프트 ID">
