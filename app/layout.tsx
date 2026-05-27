@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { Geist, Geist_Mono } from 'next/font/google'
 import { ThemeProvider } from '@/features/theme-provider'
 import { Toaster } from '@/shared/ui/sonner'
+import { Analytics } from '@vercel/analytics/react'
 
 import './globals.css'
 import { MainLayout } from '@/app/_layouts/main-layout'
@@ -44,9 +45,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     "@context": "https://schema.org",
     "@type": "WebSite",
     "name": "띵타운",
-    "alternateName": ["DdingTown"], 
+    "alternateName": ["DdingTown"],
     "url": "https://ddingtown.vercel.app",
-  }; 
+  };
 
   return (
     <html lang="ko" suppressHydrationWarning>
@@ -61,6 +62,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               {children}
             </MainLayout>
             <Toaster />
+            <Analytics />
           </ThemeProvider>
         </QueryProvider>
       </body>
