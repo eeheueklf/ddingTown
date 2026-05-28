@@ -75,6 +75,7 @@ export const craftPriceService = {
   async getReporters(): Promise<ReporterRow[]> {
     const { data, error } = await supabase.rpc("get_craft_price_reporters");
     if (error) throw error;
-    return (data ?? []) as ReporterRow[];
+    const rows = (data ?? []) as ReporterRow[];
+    return rows.sort((a, b) => new Date(b.last_at).getTime() - new Date(a.last_at).getTime());
   },
 };
