@@ -1,5 +1,5 @@
 import { ENHANCE_DATA } from "@/lib/data/enhance";
-import { ENHANCE_STONES, STONE_PRICE_ABILITY } from "@/lib/data/skillInfo";
+import type { GamePrices } from "@/shared/hooks/use-game-prices";
 import { FISHER_SKILL_DATA } from "@/lib/data/fisher_info";
 import { SEAFOOD_TYPES } from "@/lib/data/fisher";
 import { calculateSeafoodProfit } from "@/features/(fisher)/fisher/calculator/lib/calculate-seafood-profit";
@@ -22,8 +22,10 @@ export interface ExpertCandidate {
   skillKey?: keyof FisherConfig;
   targetLevel: number;
   cost: number;
+  goldCost: number;
+  stoneCost: number;
+  pointCost: number;
   profitIncr: number;
-  daysToRecover: number;
 }
 
 function computeNetProfit(
@@ -74,27 +76,34 @@ function computeNetProfit(
 }
 
 function skillCostBetween(
-  table: readonly { gold: number; stone: number }[],
+  table: readonly { gold: number; stone: number; point?: number }[],
   current: number,
   target: number,
-): number {
-  let cost = 0;
+  gamePrices: GamePrices,
+  excludeStoneValue: boolean,
+  excludeSpValue: boolean,
+): { gold: number; stone: number; point: number; cost: number } {
+  let gold = 0, stone = 0, point = 0;
   for (let i = current; i < target; i++) {
-    cost += table[i].gold + table[i].stone * STONE_PRICE_ABILITY;
+    gold += table[i].gold;
+    stone += table[i].stone;
+    point += table[i].point ?? 0;
   }
-  return cost;
+  const stoneCost = excludeStoneValue ? 0 : stone * gamePrices.abilityStonePrice;
+  const spCost = excludeSpValue ? 0 : point * gamePrices.skillPointPrice;
+  return { gold, stone, point, cost: gold + stoneCost + spCost };
 }
 
-function rodCostBetween(current: number, target: number): number {
+function rodCostBetween(current: number, target: number, gamePrices: GamePrices): number {
   let cost = 0;
   for (let i = current; i < target; i++) {
     const t = ENHANCE_DATA[i];
     if (!t) continue;
     const perAttempt =
       t.gold +
-      t.low * ENHANCE_STONES.low +
-      t.mid * ENHANCE_STONES.mid +
-      t.high * ENHANCE_STONES.high;
+      t.low * gamePrices.lifestoneLow +
+      t.mid * gamePrices.lifestoneMid +
+      t.high * gamePrices.lifestoneHigh;
     cost += perAttempt * (100 / t.chance);
   }
   return cost;
@@ -109,11 +118,22 @@ const SKILLS = [
   { key: "timeReduction" as const, label: "물 흐르듯 술술", table: FISHER_SKILL_DATA.TIME_REDUCTION, max: 5 },
 ];
 
+const DEFAULT_GAME_PRICES: GamePrices = {
+  skillPointPrice: 0,
+  abilityStonePrice: 18000,
+  lifestoneLow: 12000,
+  lifestoneMid: 36000,
+  lifestoneHigh: 70000,
+};
+
 export function recommendExperts(
   config: FisherConfig,
   stamina: number,
   prices: Record<string, number>,
   alchemyOnly = false,
+  gamePrices: GamePrices = DEFAULT_GAME_PRICES,
+  excludeStoneValue = false,
+  excludeSpValue = false,
 ): { candidates: ExpertCandidate[]; currentProfit: number } {
   const currentProfit = computeNetProfit(config, stamina, prices, alchemyOnly);
 
@@ -123,14 +143,17 @@ export function recommendExperts(
     category: "skill" | "rod",
     skillKey: keyof FisherConfig | undefined,
     targetLevel: number,
+    goldCost: number,
+    stoneCost: number,
+    pointCost: number,
     cost: number,
     profitIncr: number,
   ) => {
     if (cost <= 0 || profitIncr <= 0) return;
     candidates.push({
       name, category, skillKey, targetLevel,
-      cost, profitIncr,
-      daysToRecover: cost / profitIncr,
+      cost, goldCost, stoneCost, pointCost,
+      profitIncr,
     });
   };
 
@@ -138,19 +161,19 @@ export function recommendExperts(
     const curLv = config[skill.key];
     for (let lv = curLv + 1; lv <= skill.max; lv++) {
       const hypothetical: FisherConfig = { ...config, [skill.key]: lv };
-      const cost = skillCostBetween(skill.table, curLv, lv);
+      const c = skillCostBetween(skill.table, curLv, lv, gamePrices, excludeStoneValue, excludeSpValue);
       const profit = computeNetProfit(hypothetical, stamina, prices, alchemyOnly);
-      push(`${skill.label} ${lv}레벨`, "skill", skill.key, lv, cost, profit - currentProfit);
+      push(`${skill.label} ${lv}레벨`, "skill", skill.key, lv, c.gold, c.stone, c.point, c.cost, profit - currentProfit);
     }
   }
 
   for (let p = config.rodStage + 1; p <= ENHANCE_DATA.length; p++) {
-    const cost = rodCostBetween(config.rodStage, p);
+    const cost = rodCostBetween(config.rodStage, p, gamePrices);
     const hypothetical: FisherConfig = { ...config, rodStage: p };
     const profit = computeNetProfit(hypothetical, stamina, prices, alchemyOnly);
-    push(`세이지 낚싯대 ${p}강`, "rod", "rodStage", p, cost, profit - currentProfit);
+    push(`세이지 낚싯대 ${p}강`, "rod", "rodStage", p, cost, 0, 0, cost, profit - currentProfit);
   }
 
-  candidates.sort((a, b) => a.daysToRecover - b.daysToRecover);
+  candidates.sort((a, b) => (a.cost / a.profitIncr) - (b.cost / b.profitIncr));
   return { candidates, currentProfit };
 }

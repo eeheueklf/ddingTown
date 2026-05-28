@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Image from "next/image";
-import { Sparkles, Fish, FlaskConical, ChevronDown, ChevronUp } from "lucide-react";
+import { Sparkles, Fish, FlaskConical, ChevronDown, ChevronUp, SlidersHorizontal } from "lucide-react";
 import { Accordion } from "@/shared/components/accordion";
 import { Label } from "@/shared/ui/label";
 import { SliderInput } from "@/shared/components/slider-input";
@@ -17,8 +17,10 @@ import { CoinIcon } from "@/shared/components/coin-icon";
 import { cn } from "@/lib/utils/format";
 import { STAMINA_PER_CATCH, simulateStamina } from "../lib/stamina-simulator";
 import { recommendExperts } from "../lib/recommend-experts";
+import { useGamePrices } from "@/shared/hooks/use-game-prices";
 import { CLAM_DROP_RATES, CRAFT_RECIPES, BASE_PRICES } from "@/lib/data/fisher_crafts";
 import { FISHER_ENGRAVING, WHALE_DROPS, WHALE_EXPECTED_VALUE, ROULETTE_EXPECTED_FISH } from "@/lib/data/fisher_engraving";
+import Link from "next/link";
 
 interface FisherConfig {
   deepSea: number;
@@ -115,6 +117,10 @@ export function StaminaCalcClient() {
     [28332, 170902, 406470, 887818, 2085500],
   );
 
+  const gamePrices = useGamePrices();
+  const [excludeStoneValue, setExcludeStoneValue] = useLocalStorage<boolean>(STORAGE_KEYS.FISHER_EXCLUDE_STONE_VALUE, false);
+  const [excludeSpValue, setExcludeSpValue] = useLocalStorage<boolean>(STORAGE_KEYS.FISHER_EXCLUDE_SP_VALUE, false);
+
   const [potionX5, setPotionX5] = useState(false);
   const [isPotionExpanded, setIsPotionExpanded] = useState(true);
 
@@ -202,8 +208,11 @@ export function StaminaCalcClient() {
   const revenuePerStamina = stamina > 0 ? totalRevenue / stamina : 0;
 
   const recommendation = useMemo(
-    () => recommendExperts(config, stamina, seafoodPrices, alchemyOnly),
-    [config, stamina, seafoodPrices, alchemyOnly],
+    () => recommendExperts(config, stamina, seafoodPrices, alchemyOnly, gamePrices, excludeStoneValue, excludeSpValue),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [config, stamina, seafoodPrices, alchemyOnly, excludeStoneValue, excludeSpValue,
+      gamePrices.skillPointPrice, gamePrices.abilityStonePrice,
+      gamePrices.lifestoneLow, gamePrices.lifestoneMid, gamePrices.lifestoneHigh],
   );
 
   const rodUnequipped = config.rodStage === 0;
@@ -686,12 +695,40 @@ export function StaminaCalcClient() {
             </div>
 
             <section className="bg-card p-6 rounded-2xl border border-border shadow-sm">
-              <div className="flex justify-between items-end mb-4 gap-3 flex-wrap">
+              <div className="flex justify-between items-center mb-4 gap-3 flex-wrap">
                 <div className="flex items-baseline gap-2 flex-wrap">
                   <h3 className="text-base font-semibold text-foreground">추천 전문가</h3>
                   <span className="text-[10px] text-muted-foreground">
                     * 물 흐르듯 술술과 각인은 제외되었습니다! (편의성 / 각인비용시세)
                   </span>
+                </div>
+                <div className="flex items-center gap-2 ml-auto">
+                  <button
+                    type="button"
+                    onClick={() => setExcludeStoneValue(!excludeStoneValue)}
+                    className={cn(
+                      "inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1 rounded-full border transition-colors",
+                      excludeStoneValue
+                        ? "bg-blue-50 dark:bg-blue-950/40 border-blue-300 dark:border-blue-700 text-blue-700 dark:text-blue-300"
+                        : "bg-muted border-border text-muted-foreground hover:border-muted-foreground"
+                    )}
+                  >
+                    <span className={cn("w-2 h-2 rounded-full", excludeStoneValue ? "bg-blue-500" : "bg-muted-foreground/40")} />
+                    어빌 값 제외
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setExcludeSpValue(!excludeSpValue)}
+                    className={cn(
+                      "inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1 rounded-full border transition-colors",
+                      excludeSpValue
+                        ? "bg-blue-50 dark:bg-blue-950/40 border-blue-300 dark:border-blue-700 text-blue-700 dark:text-blue-300"
+                        : "bg-muted border-border text-muted-foreground hover:border-muted-foreground"
+                    )}
+                  >
+                    <span className={cn("w-2 h-2 rounded-full", excludeSpValue ? "bg-blue-500" : "bg-muted-foreground/40")} />
+                    스킬포인트 값 제외
+                  </button>
                 </div>
               </div>
 
@@ -701,9 +738,6 @@ export function StaminaCalcClient() {
                     const isRod = item.category === "rod";
                     const displayName = item.name.replace(/\s\d+(레벨|강)$/, "");
                     const levelText = isRod ? `${item.targetLevel}강` : `Lv.${item.targetLevel}`;
-
-                    const days = Math.ceil(item.daysToRecover);
-
                     const isFirst = index === 0;
 
                     return (
@@ -764,19 +798,25 @@ export function StaminaCalcClient() {
                         <div className="flex flex-wrap items-center gap-x-6 gap-y-2 justify-between md:justify-end border-t md:border-t-0 pt-3 md:pt-0 border-border/50">
                           {/* 투자 비용 */}
                           <div className="flex flex-col md:items-end gap-0.5">
-                            <span className="text-[10px] text-muted-foreground font-medium">투자 비용</span>
-                            <span className="text-xs font-bold text-foreground font-mono flex items-center gap-0.5">
-                              {Math.floor(item.cost / 10000).toLocaleString()}만
-                              <CoinIcon size={12} className="inline-block" />
-                            </span>
-                          </div>
-
-                          {/* 원금 회수 기간 */}
-                          <div className="flex flex-col md:items-end gap-0.5 min-w-[70px]">
-                            <span className="text-[10px] text-muted-foreground font-medium">본전 회수</span>
-                            <span className="text-xs font-black text-rose-500 dark:text-rose-400 font-mono">
-                              {days}일
-                            </span>
+                            <span className="text-[10px] text-muted-foreground">투자 비용</span>
+                            <div className="flex items-center gap-2 text-[11px] font-mono text-foreground font-bold">
+                              <span className="flex items-center gap-0.5">
+                                {Math.floor(item.goldCost / 10000).toLocaleString()}만
+                                <CoinIcon size={11} className="shrink-0" />
+                              </span>
+                              {item.stoneCost > 0 && (
+                                <span className="flex items-center gap-0.5">
+                                  {item.stoneCost.toLocaleString()}
+                                  <img src="/img/shared/ability_stone.png" alt="" className="w-3 h-3 object-contain [image-rendering:pixelated]" />
+                                </span>
+                              )}
+                              {item.pointCost > 0 && (
+                                <span className="flex items-center gap-0.5">
+                                  {item.pointCost.toLocaleString()}
+                                  <img src="/img/shared/skill_arc.png" alt="" className="w-3 h-3 object-contain [image-rendering:pixelated]" />
+                                </span>
+                              )}
+                            </div>
                           </div>
 
                           {/* 일일 추가 수익 */}
@@ -785,6 +825,14 @@ export function StaminaCalcClient() {
                             <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 font-mono flex items-center gap-0.5">
                               +{Math.round(item.profitIncr).toLocaleString()}
                               <CoinIcon size={12} className="inline-block" />
+                            </span>
+                          </div>
+
+                          {/* 본전 회수 */}
+                          <div className="flex flex-col md:items-end gap-0.5">
+                            <span className="text-[10px] text-muted-foreground font-medium">본전 회수</span>
+                            <span className="text-xs font-bold text-foreground font-mono">
+                              {Math.ceil(item.cost / item.profitIncr)}일
                             </span>
                           </div>
                         </div>
@@ -938,7 +986,14 @@ function StaminaHeader() {
           <p className="text-muted-foreground text-xs mt-0.5">현재 스펙으로 채집 가능한 어패류와 예상 수익을 계산합니다</p>
         </div>
       </div>
-      <div className="flex flex-col items-end gap-2">
+      <div className="flex items-end gap-2">
+        <Link
+          href="/settings"
+          className="hidden md:inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1.5 rounded-full border border-border text-muted-foreground hover:border-muted-foreground hover:text-foreground transition-colors"
+        >
+          <SlidersHorizontal className="w-3 h-3" />
+          공통 시세설정
+        </Link>
         <div className="hidden md:flex items-center gap-1.5 text-[11px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2.5 py-1.5 rounded-full border border-emerald-200 dark:border-emerald-800">
           <span className="relative flex h-2 w-2">
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>

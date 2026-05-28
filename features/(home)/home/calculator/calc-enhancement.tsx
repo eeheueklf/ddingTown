@@ -8,16 +8,12 @@ import { Label } from "@/shared/ui/label"
 import { CostScenarios } from "@/features/(miner)/miner/enchant/ui/cost-scenarios"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/ui/select"
 import { ENHANCE_DATA } from "@/lib/data/enhance"
-import { ENHANCE_STONES } from "@/lib/data/skillInfo"
+import { useGamePrices } from "@/shared/hooks/use-game-prices"
 
 export function EnhancementCalculator() {
   const [currentLv, setCurrentLv] = useState(0)
   const [targetLv, setTargetLv] = useState(15)
-  const [stonePrices, setStonePrices] = useState({
-    low: String(ENHANCE_STONES.low),
-    mid: String(ENHANCE_STONES.mid),
-    high: String(ENHANCE_STONES.high)
-  });
+  const { lifestoneLow, setLifestoneLow, lifestoneMid, setLifestoneMid, lifestoneHigh, setLifestoneHigh } = useGamePrices();
 
   const calculation = useMemo(() => {
     const getAttemptsByPercentile = (rate: number, percentile: number) => {
@@ -27,11 +23,7 @@ export function EnhancementCalculator() {
       return Math.max(1, Math.ceil(attempts));
     };
 
-    const p = {
-      low: parseFloat(stonePrices.low) || 0,
-      mid: parseFloat(stonePrices.mid) || 0,
-      high: parseFloat(stonePrices.high) || 0
-    };
+    const p = { low: lifestoneLow, mid: lifestoneMid, high: lifestoneHigh };
 
     const stats = {
       avg: { gold: 0, ruby: 0, low: 0, mid: 0, high: 0, total: 0, tries: 0 },
@@ -74,7 +66,7 @@ export function EnhancementCalculator() {
       avgTries: Math.ceil(stats.avg.tries),
       unluckyTries: Math.ceil(stats.unlucky.tries),
     };
-  }, [currentLv, targetLv, stonePrices]);
+  }, [currentLv, targetLv, lifestoneLow, lifestoneMid, lifestoneHigh]);
 
   return (
     <Card className="border-border/50 bg-card/80 shadow-xl">
@@ -138,17 +130,22 @@ export function EnhancementCalculator() {
         <div className="space-y-2 pt-2 border-t border-border/50">
           <Label className="text-[11px] font-bold text-muted-foreground uppercase">재료 시세 (G)</Label>
           <div className="grid grid-cols-3 gap-2">
-            {(['low', 'mid', 'high'] as const).map((tier) => (
+            {([
+              { label: "하급", value: lifestoneLow, setter: setLifestoneLow },
+              { label: "중급", value: lifestoneMid, setter: setLifestoneMid },
+              { label: "상급", value: lifestoneHigh, setter: setLifestoneHigh },
+            ] as const).map(({ label, value, setter }) => (
               <Input
-                key={tier}
+                key={label}
                 type="number"
-                value={stonePrices[tier]}
-                onChange={(e) => setStonePrices({ ...stonePrices, [tier]: e.target.value })}
+                value={value === 0 ? "" : value}
+                onChange={(e) => setter(Number(e.target.value) || 0)}
                 className="h-8 bg-background/50 border-none ring-1 ring-border/50 text-xs"
-                placeholder={tier}
+                placeholder={label}
               />
             ))}
           </div>
+          <p className="text-[10px] text-muted-foreground/60">공통 시세 설정과 자동으로 공유됩니다.</p>
         </div>
         {/* 운빨 시나리오 (골드 기준) */}
         <CostScenarios calculation={calculation} />

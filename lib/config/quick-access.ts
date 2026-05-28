@@ -91,4 +91,5 @@ export const BLOCKED_IDS = new Set<string>([
   "f-setting",
   "notice",
   "m-setting",
+  "settings"
 ])

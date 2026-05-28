@@ -1,6 +1,7 @@
 "use client";
 
-import { Sparkles, PickaxeIcon } from 'lucide-react';
+import { Sparkles, PickaxeIcon, SlidersHorizontal } from 'lucide-react';
+import Link from 'next/link';
 import { cn } from '@/lib/utils/format';
 import { Accordion } from '@/shared/components/accordion';
 import { Label } from '@/shared/ui/label';
@@ -8,7 +9,6 @@ import { SliderInput } from '@/shared/components/slider-input';
 import { useMiningSimulator } from '../hooks/useMiningSimulator';
 import { CoinIcon } from '@/shared/components/coin-icon';
 import { MINING_TOOL_DATA, ORE_TYPES, OreType } from '@/lib/data/miner';
-import { STONE_PRICE_ABILITY } from '@/lib/data/skillInfo';
 import Image from 'next/image';
 
 // ============================================================================
@@ -181,11 +181,10 @@ function TorchConfig({ targetOre, isTorchSelfMade, torchStackPrice, updateConfig
 interface MarketPriceConfigProps {
   ingotPrice: number;
   navPointPrice: number;
-  skillPointPrice: number;
   updateConfig: any;
 }
 
-function MarketPriceConfig({ ingotPrice, navPointPrice, skillPointPrice, updateConfig }: MarketPriceConfigProps) {
+function MarketPriceConfig({ ingotPrice, navPointPrice, updateConfig }: MarketPriceConfigProps) {
   return (
     <div className="pt-4 border-t border-border">
       <label className="block text-sm font-bold text-foreground mb-2">시세</label>
@@ -205,16 +204,6 @@ function MarketPriceConfig({ ingotPrice, navPointPrice, skillPointPrice, updateC
             type="number"
             value={navPointPrice}
             onChange={(e) => updateConfig('navPointPrice', Number(e.target.value))}
-            className="w-full p-2 border border-border rounded-lg text-sm font-mono text-right focus:outline-none focus:border-ring bg-card text-foreground"
-          />
-        </div>
-        <div className="col-span-2">
-          <label className="block text-[10px] text-muted-foreground mb-1">스킬포인트 1개 가격</label>
-          <input
-            type="number"
-            value={skillPointPrice === 0 ? '' : skillPointPrice}
-            placeholder="가격 미설정 시 비용 미반영"
-            onChange={(e) => updateConfig('skillPointPrice', Number(e.target.value))}
             className="w-full p-2 border border-border rounded-lg text-sm font-mono text-right focus:outline-none focus:border-ring bg-card text-foreground"
           />
         </div>
@@ -471,54 +460,53 @@ function ExpectedItemsCard({ targetOre, isTorchSelfMade, simulationResult }: Exp
 
 // 7. Recommended Specialists
 interface RecommendedSpecialistsProps {
+  simulationResult: any;
   excludeStoneValue: boolean;
   setExcludeStoneValue: (v: boolean) => void;
   excludeSpValue: boolean;
   setExcludeSpValue: (v: boolean) => void;
+  abilityStonePrice: number;
   skillPointPrice: number;
-  simulationResult: any;
 }
 
 function RecommendedSpecialists({
-  excludeStoneValue,
-  setExcludeStoneValue,
-  excludeSpValue,
-  setExcludeSpValue,
-  skillPointPrice,
   simulationResult,
+  excludeStoneValue, setExcludeStoneValue,
+  excludeSpValue, setExcludeSpValue,
+  abilityStonePrice, skillPointPrice,
 }: RecommendedSpecialistsProps) {
   return (
     <section className="bg-card p-6 rounded-2xl border border-border shadow-sm">
-      <div className="flex justify-between items-center mb-4 gap-3 flex-wrap">
+      <div className="flex justify-between items-center mb-4">
         <h3 className="text-base font-semibold text-foreground">추천 전문가</h3>
-        <div className="flex items-center gap-3 ml-auto">
+        <div className="flex items-center gap-1.5">
           <button
             type="button"
             onClick={() => setExcludeStoneValue(!excludeStoneValue)}
+            title={`어빌리티 스톤 1개 = ${abilityStonePrice.toLocaleString()}G`}
             className={cn(
-              "inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1 rounded-full border transition-colors",
+              "flex items-center gap-1 text-[10px] font-medium px-2 py-1 rounded-full border transition-colors",
               excludeStoneValue
-                ? "bg-blue-50 dark:bg-blue-950/40 border-blue-300 dark:border-blue-700 text-blue-700 dark:text-blue-300"
-                : "bg-muted border-border text-muted-foreground hover:border-muted-foreground"
+                ? "bg-foreground text-background border-foreground"
+                : "bg-card text-muted-foreground border-border hover:border-muted-foreground"
             )}
-            title={`어빌리티 스톤 시세 ${STONE_PRICE_ABILITY.toLocaleString()}G 기준`}
           >
-            <span className={cn("w-2 h-2 rounded-full", excludeStoneValue ? "bg-blue-500" : "bg-muted-foreground/40")} />
-            어빌 값 제외
+            <img src="/img/shared/ability_stone.png" alt="" className="w-3 h-3 object-contain [image-rendering:pixelated]" />
+            어빌값 제외
           </button>
           <button
             type="button"
             onClick={() => setExcludeSpValue(!excludeSpValue)}
+            title={`스킬포인트 1개 = ${skillPointPrice.toLocaleString()}G`}
             className={cn(
-              "inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1 rounded-full border transition-colors",
+              "flex items-center gap-1 text-[10px] font-medium px-2 py-1 rounded-full border transition-colors",
               excludeSpValue
-                ? "bg-blue-50 dark:bg-blue-950/40 border-blue-300 dark:border-blue-700 text-blue-700 dark:text-blue-300"
-                : "bg-muted border-border text-muted-foreground hover:border-muted-foreground"
+                ? "bg-foreground text-background border-foreground"
+                : "bg-card text-muted-foreground border-border hover:border-muted-foreground"
             )}
-            title={`스킬 포인트 1SP = ${skillPointPrice.toLocaleString()}G 기준`}
           >
-            <span className={cn("w-2 h-2 rounded-full", excludeSpValue ? "bg-blue-500" : "bg-muted-foreground/40")} />
-            스킬포인트 값 제외
+            <img src="/img/shared/skill_arc.png" alt="" className="w-3 h-3 object-contain [image-rendering:pixelated]" />
+            스포값 제외
           </button>
         </div>
       </div>
@@ -578,24 +566,30 @@ function RecommendedSpecialists({
                 <div className="flex items-center gap-6 justify-between md:justify-end border-t md:border-t-0 pt-3 md:pt-0 border-border/50">
                   <div className="flex flex-col md:items-end gap-0.5">
                     <span className="text-[10px] text-muted-foreground">투자 비용</span>
-                    <div className="flex items-center gap-2 text-[11px] font-mono text-muted-foreground">
-                      <span className="flex items-center gap-1 text-foreground font-bold">
+                    <div className="flex items-center gap-2 text-[11px] font-mono text-foreground font-bold">
+                      <span className="flex items-center gap-0.5">
                         {Math.floor(item.goldCost / 10000).toLocaleString()}만
                         <CoinIcon size={11} className="shrink-0" />
-                        {item.stoneCost !== 0 &&
-                          <>
-                            {item.stoneCost.toLocaleString()}
-                            <img src="/img/shared/ability_stone.png" alt="" className="w-3 h-3 object-contain" />
-                          </>
-                        }
-                        {item.skillPointCost !== 0 &&
-                          <>
-                            {item.skillPointCost.toLocaleString()}
-                            <img src="/img/shared/skill_arc.png" alt="" className="w-3 h-3 object-contain" />
-                          </>
-                        }
                       </span>
+                      {item.stoneCost > 0 && (
+                        <span className="flex items-center gap-0.5">
+                          {item.stoneCost.toLocaleString()}
+                          <img src="/img/shared/ability_stone.png" alt="" className="w-3 h-3 object-contain [image-rendering:pixelated]" />
+                        </span>
+                      )}
+                      {item.skillPointCost > 0 && (
+                        <span className="flex items-center gap-0.5">
+                          {item.skillPointCost.toLocaleString()}
+                          <img src="/img/shared/skill_arc.png" alt="" className="w-3 h-3 object-contain [image-rendering:pixelated]" />
+                        </span>
+                      )}
                     </div>
+                  </div>
+                  <div className="flex flex-col md:items-end gap-0.5 min-w-[56px]">
+                    <span className="text-[10px] text-muted-foreground">본전 회수</span>
+                    <span className="text-xs font-bold text-foreground font-mono">
+                      {Math.ceil(item.daysToRecover)}일
+                    </span>
                   </div>
                   <div className="flex flex-col md:items-end gap-0.5">
                     <span className="text-[10px] text-muted-foreground">일일 추가 수익</span>
@@ -630,6 +624,7 @@ export function MiningGuideClient() {
     fiery, pickaxeStage,
     stamina,
     ingotPrice, navPointPrice, skillPointPrice,
+    gamePrices,
     updateConfig,
     excludeStoneValue, setExcludeStoneValue,
     excludeSpValue, setExcludeSpValue,
@@ -674,7 +669,6 @@ export function MiningGuideClient() {
                   <MarketPriceConfig
                     ingotPrice={ingotPrice}
                     navPointPrice={navPointPrice}
-                    skillPointPrice={skillPointPrice}
                     updateConfig={updateConfig}
                   />
                 </Accordion>
@@ -783,12 +777,13 @@ export function MiningGuideClient() {
 
             {/* 3. Recommended Upgrades Card */}
             <RecommendedSpecialists
+              simulationResult={simulationResult}
               excludeStoneValue={excludeStoneValue}
               setExcludeStoneValue={setExcludeStoneValue}
               excludeSpValue={excludeSpValue}
               setExcludeSpValue={setExcludeSpValue}
+              abilityStonePrice={gamePrices.abilityStonePrice}
               skillPointPrice={skillPointPrice}
-              simulationResult={simulationResult}
             />
 
           </div>
@@ -837,12 +832,21 @@ export function MiningGuideHeader() {
           <p className="text-muted-foreground text-xs mt-0.5">현재 자산과 스태미너를 바탕으로 계산한 최적의 강화 경로</p>
         </div>
       </div>
-      <div className="hidden md:flex items-center gap-1.5 text-[11px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2.5 py-1.5 rounded-full border border-emerald-200 dark:border-emerald-800">
-        <span className="relative flex h-2 w-2">
-          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-          <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-        </span>
-        자동 저장 중
+      <div className="flex items-center gap-2">
+        <Link
+          href="/settings"
+          className="hidden md:inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1.5 rounded-full border border-border text-muted-foreground hover:border-muted-foreground hover:text-foreground transition-colors"
+        >
+          <SlidersHorizontal className="w-3 h-3" />
+          공통 시세설정
+        </Link>
+        <div className="hidden md:flex items-center gap-1.5 text-[11px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2.5 py-1.5 rounded-full border border-emerald-200 dark:border-emerald-800">
+          <span className="relative flex h-2 w-2">
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+            <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+          </span>
+          자동 저장 중
+        </div>
       </div>
     </header>
   );

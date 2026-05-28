@@ -6,6 +6,7 @@ import {
   FlowerIcon,
   FlaskRound,
   MapPin,
+  Coins,
 } from "lucide-react"
 
 export type JobCategory = 'home' | 'miner' | 'farmer' | 'fisher' | 'hunter'
@@ -24,6 +25,7 @@ export const secondaryMenus: Record<JobCategory, { id: string; label: string; hr
     { id: 'hof', label: '명예의 전당', href: '/home/hof', icon: Trophy },
     { id: 'villages', label: '마을 목록', href: '/home/villages', icon: MapPin },
     { id: 'notice', label: '공지사항', href: '/home/notice', icon: Bell },
+    { id: 'settings', label: '공통 시세 설정', href: '/settings', icon: Coins },
   ],
   miner: [
     { id: 'm-setting', label: '전문가 세팅', href: '/miner/setting', icon: Settings },

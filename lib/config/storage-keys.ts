@@ -36,11 +36,22 @@ export const STORAGE_KEYS = {
   FISHER_CRAFT_PRICES: "fisher-craft-prices",
   FISHER_CRAFT_PRICE_MODE: "fisher-craft-price-mode",
 
+  // 해양 - 스태미나 추천 전문가
+  FISHER_EXCLUDE_STONE_VALUE: "fisher-exclude-stone-value",
+  FISHER_EXCLUDE_SP_VALUE: "fisher-exclude-sp-value",
+
   // 채광 - 수익 계산
   MINING_SIMULATOR_CONFIG: "mining-simulator-config",
   MINING_SIMULATED: "mining-simulator-simulated",
   MINING_EXCLUDE_STONE_VALUE: "mining-exclude-stone-value",
   MINING_EXCLUDE_SP_VALUE: "mining-exclude-sp-value",
+
+  // 게임 공통 시세
+  SHARED_SKILL_POINT_PRICE: "shared-skill-point-price",
+  SHARED_ABILITY_STONE_PRICE: "shared-ability-stone-price",
+  SHARED_LIFESTONE_LOW: "shared-lifestone-low",
+  SHARED_LIFESTONE_MID: "shared-lifestone-mid",
+  SHARED_LIFESTONE_HIGH: "shared-lifestone-high",
 
   // 채광 - 귀중품 계산기
   MINER_CRAFT_SELECTED: "miner-craft-selected",

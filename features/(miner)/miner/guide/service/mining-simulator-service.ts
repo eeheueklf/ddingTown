@@ -1,6 +1,6 @@
 import { ENHANCE_DATA } from '@/lib/data/enhance';
 import { MINING_TOOL_DATA, NAV_CARGO_EV, ORE_TYPES, OreType, SKILL_DATA } from '@/lib/data/miner';
-import { ENHANCE_STONES, STONE_PRICE_ABILITY } from '@/lib/data/skillInfo';
+import type { GamePrices } from '@/shared/hooks/use-game-prices';
 
 // 1. 입력 파라미터 타입 정의
 export interface MiningSimulationParams {
@@ -17,6 +17,7 @@ export interface MiningSimulationParams {
   ingotPrice: number;
   navPointPrice: number;
   skillPointPrice: number;
+  gamePrices?: GamePrices;
   excludeStoneValue?: boolean;
   excludeSpValue?: boolean;
 }
@@ -65,8 +66,15 @@ export function calculateMiningSimulation(params: MiningSimulationParams) {
     sparkle, dazzle, lucky, fiery, preciousPrice, pickaxeStage,
     stamina,
     ingotPrice, navPointPrice, skillPointPrice,
-    excludeStoneValue, excludeSpValue,
+    gamePrices,
+    excludeStoneValue = false,
+    excludeSpValue = false,
   } = params;
+
+  const abilityStonePrice = gamePrices?.abilityStonePrice ?? 18000;
+  const lifestoneLow = gamePrices?.lifestoneLow ?? 12000;
+  const lifestoneMid = gamePrices?.lifestoneMid ?? 36000;
+  const lifestoneHigh = gamePrices?.lifestoneHigh ?? 70000;
 
   const currentOre = ORE_TYPES[targetOre] ?? ORE_TYPES.corum;
   const currentTorchPrice = isTorchSelfMade ? 0 : torchStackPrice / 64;
@@ -143,7 +151,7 @@ export function calculateMiningSimulation(params: MiningSimulationParams) {
   const futureCandidates: FutureCandidate[] = [];
   const addCandidate = (name: string, goldCost: number, stoneCost: number, skillPointCost: number, profitIncr: number) => {
     const cost = goldCost
-      + (excludeStoneValue ? 0 : stoneCost * STONE_PRICE_ABILITY)
+      + (excludeStoneValue ? 0 : stoneCost * abilityStonePrice)
       + (excludeSpValue ? 0 : skillPointCost * skillPointPrice);
     if (cost <= 0 || profitIncr <= 0) return;
 
@@ -178,7 +186,7 @@ export function calculateMiningSimulation(params: MiningSimulationParams) {
     let costToTarget = 0;
     for (let i = pickaxeStage; i < p; i++) {
       const t = ENHANCE_DATA[i];
-      if (t) costToTarget += (t.gold + t.low * ENHANCE_STONES.low + t.mid * ENHANCE_STONES.mid + t.high * ENHANCE_STONES.high) * (100 / t.chance);
+      if (t) costToTarget += (t.gold + t.low * lifestoneLow + t.mid * lifestoneMid + t.high * lifestoneHigh) * (100 / t.chance);
     }
     addCandidate(`세이지 곡괭이 ${p}강`, costToTarget, 0, 0, calcHypotheticalProfit(lucky, fiery, p, sparkle, dazzle) - dailyExpectedGold);
   }
