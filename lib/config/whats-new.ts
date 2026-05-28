@@ -4,7 +4,7 @@ export const NEWFEATURES = [
     version: "v1.4.2",
     date: "2026.05.28",
     title: "채광 가이드 비용 표시 개선",
-    description: `추천 전문가 비용을 골드와 어빌리티 스톤 개수로 분리하여 표시합니다.`,
+    description: `추천 전문가 비용을 골드와 어빌리티 스톤 개수로 분리하여 표시합니다.(제안: @hm0501님)`,
     img: "/img/whats-new/v1.4.2.png",
   },
   {
