@@ -48,9 +48,14 @@ const ROLE_CONFIG: Record<string, { icon: LucideIcon; color: string; border: str
     border: "border-blue-400/20",
   },
   "ocean-feedback": {
-    icon: MessageCircle,
+    icon: Heart,
     color: "fill-blue-400 text-blue-400",
     border: "border-blue-400/20",
+  },
+  "miner-feedback": {
+    icon: Heart,
+    color: "fill-amber-400 text-amber-400",
+    border: "border-amber-400/20",
   },
   mining: {
     icon: Pickaxe,

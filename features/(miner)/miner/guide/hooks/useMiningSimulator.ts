@@ -18,10 +18,9 @@ export interface MiningConfig {
   preciousPrice: number;
   pickaxeStage: number;
   stamina: number;
-  ownedGold: number;
-  ownedStones: number;
   ingotPrice: number;
   navPointPrice: number;
+  skillPointPrice: number;
 }
 
 // 2. 기본값(Default) 객체 정의 (초기화할 때 유용함)
@@ -36,10 +35,9 @@ const DEFAULT_CONFIG: MiningConfig = {
   preciousPrice: 0,
   pickaxeStage: 0,
   stamina: 3000,
-  ownedGold: 0,
-  ownedStones: 0,
   ingotPrice: 6000,
   navPointPrice: 6000,
+  skillPointPrice: 0,
 };
 
 export function useMiningSimulator() {
@@ -59,6 +57,7 @@ export function useMiningSimulator() {
   }, [setConfig]);
 
   const [excludeStoneValue, setExcludeStoneValue] = useLocalStorage<boolean>(STORAGE_KEYS.MINING_EXCLUDE_STONE_VALUE, false);
+  const [excludeSpValue, setExcludeSpValue] = useLocalStorage<boolean>(STORAGE_KEYS.MINING_EXCLUDE_SP_VALUE, false);
   const [isEnvExpanded, setIsEnvExpanded] = useState(true);
   const [isStatExpanded, setIsStatExpanded] = useState(true);
 
@@ -66,10 +65,11 @@ export function useMiningSimulator() {
   const simulationResult = useMemo(() => {
     return calculateMiningSimulation({
       ...config,
-      targetOre: validTargetOre, // 검증된 값 주입
+      targetOre: validTargetOre,
       excludeStoneValue,
+      excludeSpValue,
     });
-  }, [config, validTargetOre, excludeStoneValue]);
+  }, [config, validTargetOre, excludeStoneValue, excludeSpValue]);
 
   // 5. 컴포넌트에서 쓰기 편하게 펼쳐서 반환
   return {
@@ -84,10 +84,9 @@ export function useMiningSimulator() {
     preciousPrice: config.preciousPrice ?? 0,
     pickaxeStage: config.pickaxeStage,
     stamina: config.stamina,
-    ownedGold: config.ownedGold,
-    ownedStones: config.ownedStones,
     ingotPrice: config.ingotPrice ?? 6000,
     navPointPrice: config.navPointPrice ?? 6000,
+    skillPointPrice: config.skillPointPrice ?? 0,
 
     // 설정 업데이트 함수
     updateConfig,
@@ -97,6 +96,7 @@ export function useMiningSimulator() {
     
     // UI State
     excludeStoneValue, setExcludeStoneValue,
+    excludeSpValue, setExcludeSpValue,
     isEnvExpanded, setIsEnvExpanded,
     isStatExpanded, setIsStatExpanded,
     

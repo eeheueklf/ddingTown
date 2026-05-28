@@ -9,6 +9,16 @@ export interface Notice {
 
 export const NOTICES: Notice[] = [
   {
+    id: 'u-2026-05-28-v1.4.2',
+    type: 'update',
+    title: 'v1.4.2 채광 가이드 비용 표시 개선',
+    date: '2026-05-28',
+    content: `채광 가이드 추천 전문가 섹션의 비용 표시 방식이 개선되었습니다.
+- 투자 비용을 골드와 어빌리티 스톤 개수로 분리하여 표시합니다.
+- '어빌리티 스톤 값 제외' 토글 옵션이 제거되었습니다.
+`,
+  },
+  {
     id: 'u-2026-05-27-v1.4.0',
     type: 'update',
     title: 'v1.4.0 모바일 지원',

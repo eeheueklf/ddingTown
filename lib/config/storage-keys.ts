@@ -40,6 +40,7 @@ export const STORAGE_KEYS = {
   MINING_SIMULATOR_CONFIG: "mining-simulator-config",
   MINING_SIMULATED: "mining-simulator-simulated",
   MINING_EXCLUDE_STONE_VALUE: "mining-exclude-stone-value",
+  MINING_EXCLUDE_SP_VALUE: "mining-exclude-sp-value",
 
   // 채광 - 귀중품 계산기
   MINER_CRAFT_SELECTED: "miner-craft-selected",
