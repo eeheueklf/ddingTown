@@ -23,7 +23,7 @@ export function FisherSettingClient() {
   const {
     deepSea, clamRefill, starStar, craftPrice, alchemyPrice, timeReduction, 
     rodStage, 
-    updateConfig, setIsSimulated, isStatExpanded, setIsStatExpanded, simulationResult
+    updateConfig, isStatExpanded, setIsStatExpanded, simulationResult
   } = useFisherSimulator();
 
   // 스킬 레벨에 쉽게 접근하기 위한 매핑 객체

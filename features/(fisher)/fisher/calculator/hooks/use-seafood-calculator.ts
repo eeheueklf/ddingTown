@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useLocalStorage } from "@/shared/hooks/use-local-storage";
+import { STORAGE_KEYS } from "@/lib/config/storage-keys";
 import { type SeafoodType, type SubMaterial } from "@/lib/data/fisher";
 import { FISHER_SKILL_DATA } from "@/lib/data/fisher_info";
 import {
@@ -19,10 +20,10 @@ function loadStorage<T>(key: string, fallback: T): T {
 }
 
 export function useSeafoodCalculator() {
-  const [inventory, setInventory] = useLocalStorage<Record<string, number>>("seafood_inventory", {});
-  const [prices, setPrices] = useLocalStorage<Record<string, number>>("seafood_prices", {});
-  const [extractMode, setExtractMode] = useLocalStorage<"all" | "exclude" | "only">("seafood_extract_mode", "all");
-  const [intermediateInventory, setIntermediateInventory] = useLocalStorage<Record<string, number>>("seafood_intermediate_inventory", {});
+  const [inventory, setInventory] = useLocalStorage<Record<string, number>>(STORAGE_KEYS.SEAFOOD_INVENTORY, {});
+  const [prices, setPrices] = useLocalStorage<Record<string, number>>(STORAGE_KEYS.SEAFOOD_PRICES, {});
+  const [extractMode, setExtractMode] = useLocalStorage<"all" | "exclude" | "only">(STORAGE_KEYS.SEAFOOD_EXTRACT_MODE, "all");
+  const [intermediateInventory, setIntermediateInventory] = useLocalStorage<Record<string, number>>(STORAGE_KEYS.SEAFOOD_INTERMEDIATE_INVENTORY, {});
   const [result, setResult] = useState<CalculationResult | null>(null);
   const [isCalculating, setIsCalculating] = useState(false);
 
@@ -34,8 +35,8 @@ export function useSeafoodCalculator() {
     setPrices(prev => ({ ...prev, [sub]: Math.max(0, val) }));
   };
 
-  const [savedInventory, setSavedInventory] = useLocalStorage<Record<string, number> | null>("seafood_inventory_saved", null);
-  const [savedIntermediate, setSavedIntermediate] = useLocalStorage<Record<string, number> | null>("seafood_intermediate_inventory_saved", null);
+  const [savedInventory, setSavedInventory] = useLocalStorage<Record<string, number> | null>(STORAGE_KEYS.SEAFOOD_INVENTORY_SAVED, null);
+  const [savedIntermediate, setSavedIntermediate] = useLocalStorage<Record<string, number> | null>(STORAGE_KEYS.SEAFOOD_INTERMEDIATE_INVENTORY_SAVED, null);
 
   const saveBackup = () => {
     setSavedInventory(inventory);

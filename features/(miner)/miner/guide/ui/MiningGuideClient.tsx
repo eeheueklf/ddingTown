@@ -1,6 +1,6 @@
 "use client";
 
-import { Sparkles, TrendingUp, PickaxeIcon } from 'lucide-react';
+import { Sparkles } from 'lucide-react';
 import { Accordion } from '@/shared/components/accordion';
 import { Label } from '@/shared/ui/label';
 import { SliderInput } from '@/shared/components/slider-input';
@@ -20,7 +20,6 @@ export function MiningGuideClient() {
     ownedGold, ownedStones,
     ingotPrice, navPointPrice,
     updateConfig,
-    isSimulated, setIsSimulated,
     excludeStoneValue, setExcludeStoneValue,
     isEnvExpanded, setIsEnvExpanded,
     isStatExpanded, setIsStatExpanded,
@@ -272,20 +271,10 @@ export function MiningGuideClient() {
                   </div>
                 </Accordion>
 
-                <button
-                  onClick={() => {
-                    setIsSimulated(true);
-                  }}
-                  className="w-full mt-4 bg-foreground hover:bg-foreground/90 text-background font-medium py-3.5 rounded-xl text-sm transition-colors flex items-center justify-center gap-2 shadow-sm"
-                >
-                  <TrendingUp className="h-4 w-4" />
-                  결과 확인하기
-                </button>
               </div>
             </section>
 
-            {isSimulated && (
-              <section className="bg-card p-5 rounded-2xl border border-border animate-fade-in">
+            <section className="bg-card p-5 rounded-2xl border border-border animate-fade-in">
                 <h4 className="text-xs font-semibold text-muted-foreground mb-3">현재 내실 투자 비용</h4>
                 <div className="space-y-2">
                   <div className="flex justify-between text-sm">
@@ -298,12 +287,10 @@ export function MiningGuideClient() {
                   </div>
                 </div>
               </section>
-            )}
           </div>
 
           <div className="lg:col-span-7">
-            {isSimulated ? (
-              <div className="space-y-4 animate-fade-in">
+            <div className="space-y-4 animate-fade-in">
 
                 <section className="relative overflow-hidden p-6 rounded-2xl shadow-sm border text-white" style={{ backgroundColor: ORE_COLORS[targetOre].hex, borderColor: ORE_COLORS[targetOre].hex }}>
                   <div className="absolute inset-0 bg-black/40" />
@@ -564,16 +551,7 @@ export function MiningGuideClient() {
                   )}
                 </section>
 
-              </div>
-            ) : (
-              <div className="h-full min-h-[400px] bg-card rounded-2xl border border-border flex flex-col items-center justify-center gap-3 text-muted-foreground">
-                <PickaxeIcon className="h-10 w-10 opacity-20" />
-                <div className="text-center">
-                  <p className="text-sm font-medium">분석 준비 완료</p>
-                  <p className="text-xs mt-1 opacity-70">좌측에서 정보를 설정하고 결과를 확인하세요.</p>
-                </div>
-              </div>
-            )}
+            </div>
           </div>
 
         </div>

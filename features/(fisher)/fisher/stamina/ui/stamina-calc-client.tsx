@@ -7,6 +7,7 @@ import { Accordion } from "@/shared/components/accordion";
 import { Label } from "@/shared/ui/label";
 import { SliderInput } from "@/shared/components/slider-input";
 import { useLocalStorage } from "@/shared/hooks/use-local-storage";
+import { STORAGE_KEYS } from "@/lib/config/storage-keys";
 import { ALL_DATA } from "@/lib/data/sageInfo";
 import { SEAFOOD_TYPES } from "@/lib/data/fisher";
 import { FISHER_SKILL_DATA } from "@/lib/data/fisher_info";
@@ -104,13 +105,13 @@ function formatSets(n: number) {
 }
 
 export function StaminaCalcClient() {
-  const [config, setConfig] = useLocalStorage<FisherConfig>("fisher-expert-config", DEFAULT_CONFIG);
-  const [engraving, setEngraving] = useLocalStorage<EngravingConfig>("fisher-engraving-config", DEFAULT_ENGRAVING);
-  const [stamina, setStamina] = useLocalStorage<number>("fisher-stamina-input", 3000);
-  const [seafoodPrices] = useLocalStorage<Record<string, number>>("seafood_prices", {});
+  const [config, setConfig] = useLocalStorage<FisherConfig>(STORAGE_KEYS.FISHER_EXPERT_CONFIG, DEFAULT_CONFIG);
+  const [engraving, setEngraving] = useLocalStorage<EngravingConfig>(STORAGE_KEYS.FISHER_ENGRAVING_CONFIG, DEFAULT_ENGRAVING);
+  const [stamina, setStamina] = useLocalStorage<number>(STORAGE_KEYS.FISHER_STAMINA_INPUT, 3000);
+  const [seafoodPrices] = useLocalStorage<Record<string, number>>(STORAGE_KEYS.SEAFOOD_PRICES, {});
 
   const [potionPrices, setPotionPrices] = useLocalStorage<number[]>(
-    "stamina-potion-prices",
+    STORAGE_KEYS.STAMINA_POTION_PRICES,
     [28332, 170902, 406470, 887818, 2085500],
   );
 

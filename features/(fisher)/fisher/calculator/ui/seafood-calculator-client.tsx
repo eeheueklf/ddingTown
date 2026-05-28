@@ -3,6 +3,7 @@
 import { Shell, Calculator, Loader2, RotateCcw, ChevronDown, ChevronUp, Save, FolderDown } from "lucide-react"
 import { useState, useEffect, useRef } from "react"
 import { useLocalStorage } from "@/shared/hooks/use-local-storage"
+import { STORAGE_KEYS } from "@/lib/config/storage-keys"
 import { SEAFOOD_TYPES, SEAFOOD_SLUG, SUB_MATERIALS, SUB_MATERIAL_SLUG, ITEM_METADATA } from "@/lib/data/fisher"
 import type { SubMaterial } from "@/lib/data/fisher"
 import { useSeafoodCalculator } from "../hooks/use-seafood-calculator"
@@ -66,11 +67,11 @@ export function SeafoodCraftingClient() {
   const [isPricesExpanded, setIsPricesExpanded] = useState(false);
   const [isBuyPriceExpanded, setIsBuyPriceExpanded] = useState(false);
   const [isSliderExpanded, setIsSliderExpanded] = useState(true);
-  const [useStack, setUseStack] = useLocalStorage("fisher-use-stack", true);
-  const [useSlot, setUseSlot] = useLocalStorage("fisher-use-slot", false);
+  const [useStack, setUseStack] = useLocalStorage(STORAGE_KEYS.FISHER_USE_STACK, true);
+  const [useSlot, setUseSlot] = useLocalStorage(STORAGE_KEYS.FISHER_USE_SLOT, false);
   const [selectedSubs, setSelectedSubs] = useState<Set<SubMaterial>>(new Set());
   const [seafoodBuyPrices, setSeafoodBuyPrices] = useLocalStorage<{ star1: number; star2: number; star3: number }>(
-    "fisher-seafood-buy-prices",
+    STORAGE_KEYS.FISHER_SEAFOOD_BUY_PRICES,
     { star1: 0, star2: 0, star3: 0 },
   );
 

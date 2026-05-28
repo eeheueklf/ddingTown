@@ -3,6 +3,7 @@
 import { Coins, ChevronDown, ChevronUp } from "lucide-react"
 import { useState, useEffect } from "react"
 import { RECIPES } from "@/lib/data/fisher"
+import { STORAGE_KEYS } from "@/lib/config/storage-keys"
 
 type OutlineProps = {
     result: { craftResults: Record<string, number> };
@@ -41,7 +42,7 @@ export function Outline({ result, useStack, onToggleStack, useSlot, onToggleSlot
 
     useEffect(() => {
         try {
-            const saved = localStorage.getItem("fisher-outline-showname");
+            const saved = localStorage.getItem(STORAGE_KEYS.FISHER_OUTLINE_SHOWNAME);
             if (saved !== null) setShowName(saved !== "false");
         } catch { /* ignore */ }
     }, []);
@@ -59,7 +60,7 @@ export function Outline({ result, useStack, onToggleStack, useSlot, onToggleSlot
                 <div className="flex items-center gap-1.5">
                     <div className="flex items-center gap-1" onClick={e => e.stopPropagation()}>
                         <button
-                            onClick={() => setShowName(v => { const next = !v; localStorage.setItem("fisher-outline-showname", String(next)); return next; })}
+                            onClick={() => setShowName(v => { const next = !v; localStorage.setItem(STORAGE_KEYS.FISHER_OUTLINE_SHOWNAME, String(next)); return next; })}
                             className={`text-[10px] font-bold px-2 py-0.5 rounded transition-all ${showName
                                 ? "bg-background border-blue-400 dark:border-blue-500 text-blue-700 dark:text-blue-300"
                                 : "bg-background text-muted-foreground border-border hover:border-indigo-600 hover:text-indigo-600"

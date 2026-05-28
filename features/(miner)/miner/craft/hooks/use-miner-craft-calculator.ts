@@ -1,26 +1,26 @@
 import { useMemo } from "react";
 import { useLocalStorage } from "@/shared/hooks/use-local-storage";
+import { STORAGE_KEYS } from "@/lib/config/storage-keys";
 import { MINER_CRAFT_RECIPES, APPRAISAL_RATES, type AppraisalTier } from "@/lib/data/miner_craft";
 import { SKILL_DATA } from "@/lib/data/miner";
 import type { MiningConfig } from "../../guide/hooks/useMiningSimulator";
 
 export function useMinerCraftCalculator() {
   const [selectedCraft, setSelectedCraft] = useLocalStorage<string>(
-    "miner-craft-selected",
+    STORAGE_KEYS.MINER_CRAFT_SELECTED,
     MINER_CRAFT_RECIPES[0].name
   );
-  const [craftCount, setCraftCount] = useLocalStorage<number>("miner-craft-count", 1);
+  const [craftCount, setCraftCount] = useLocalStorage<number>(STORAGE_KEYS.MINER_CRAFT_COUNT, 1);
   const [selfObtained, setSelfObtained] = useLocalStorage<Record<string, boolean>>(
-    "miner-craft-self-obtained",
+    STORAGE_KEYS.MINER_CRAFT_SELF_OBTAINED,
     {}
   );
   const [prices, setPrices] = useLocalStorage<Record<string, number>>(
-    "miner-craft-prices",
+    STORAGE_KEYS.MINER_CRAFT_PRICES,
     {}
   );
-  // 세팅 페이지와 config 공유
   const [miningConfig] = useLocalStorage<Pick<MiningConfig, "preciousPrice">>(
-    "mining-simulator-config",
+    STORAGE_KEYS.MINING_SIMULATOR_CONFIG,
     { preciousPrice: 0 }
   );
 
