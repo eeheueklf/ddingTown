@@ -2,6 +2,7 @@
 
 import { useMemo } from "react";
 import { useLocalStorage } from "@/shared/hooks/use-local-storage";
+import { STORAGE_KEYS } from "@/lib/config/storage-keys";
 import { CRAFT_RECIPES, TRASH_TO_RECYCLE } from "@/lib/data/fisher_crafts";
 import { FISHER_SKILL_DATA } from "@/lib/data/fisher_info";
 import { useCraftPrices } from "../price/hooks/use-craft-price";
@@ -25,10 +26,10 @@ export type MaterialRow = {
 };
 
 export function useCraftsCalculator() {
-  const [selectedCraft, setSelectedCraft] = useLocalStorage<string>("fisher-craft-selected", "조개껍데기 브로치");
-  const [inventory, setInventory] = useLocalStorage<Record<string, number>>("fisher-craft-inventory", {});
-  const [prices, setPrices] = useLocalStorage<Record<string, number>>("fisher-craft-prices", {});
-  const [priceMode, setPriceMode] = useLocalStorage<"max30d" | "today">("fisher-craft-price-mode", "max30d");
+  const [selectedCraft, setSelectedCraft] = useLocalStorage<string>(STORAGE_KEYS.FISHER_CRAFT_SELECTED, "조개껍데기 브로치");
+  const [inventory, setInventory] = useLocalStorage<Record<string, number>>(STORAGE_KEYS.FISHER_CRAFT_INVENTORY, {});
+  const [prices, setPrices] = useLocalStorage<Record<string, number>>(STORAGE_KEYS.FISHER_CRAFT_PRICES, {});
+  const [priceMode, setPriceMode] = useLocalStorage<"max30d" | "today">(STORAGE_KEYS.FISHER_CRAFT_PRICE_MODE, "max30d");
 
   const { prices: latestPrices, maxPrices30d, updatedAt: latestUpdatedAt, isLoading: isLoadingMarket } = useCraftPrices();
 

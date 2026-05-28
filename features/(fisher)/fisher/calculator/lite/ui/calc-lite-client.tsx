@@ -3,6 +3,7 @@
 import { Shell, Calculator, Loader2, RotateCcw, ChevronDown, Save, FolderDown } from "lucide-react"
 import { useState } from "react"
 import { useLocalStorage } from "@/shared/hooks/use-local-storage"
+import { STORAGE_KEYS } from "@/lib/config/storage-keys"
 import Image from "next/image"
 
 import { ITEM_METADATA, RECIPES } from "@/lib/data/fisher"
@@ -35,15 +36,15 @@ export function CalcLiteClient() {
     () => Object.fromEntries(INTERMEDIATE_GROUPS.map(g => [g.title, true]))
   );
   const [isSliderExpanded, setIsSliderExpanded] = useState(true);
-  const [useStack, setUseStack] = useLocalStorage("fisher-use-stack", true);
-  const [useSlot, setUseSlot] = useLocalStorage("fisher-use-slot", false);
+  const [useStack, setUseStack] = useLocalStorage(STORAGE_KEYS.FISHER_USE_STACK, true);
+  const [useSlot, setUseSlot] = useLocalStorage(STORAGE_KEYS.FISHER_USE_SLOT, false);
 
-  const [extractMode, setExtractMode] = useLocalStorage<"all" | "exclude" | "only">("fisher-extract-mode", "all");
-  const [intermediateInventory, setIntermediateInventory] = useLocalStorage<Record<string, number>>("fisher-intermediate-inventory", {});
+  const [extractMode, setExtractMode] = useLocalStorage<"all" | "exclude" | "only">(STORAGE_KEYS.FISHER_EXTRACT_MODE, "all");
+  const [intermediateInventory, setIntermediateInventory] = useLocalStorage<Record<string, number>>(STORAGE_KEYS.FISHER_INTERMEDIATE_INVENTORY, {});
   const [isCalculating, setIsCalculating] = useState(false);
   const [result, setResult] = useState<ReturnType<typeof calculateBestSeafoodMix> | null>(null);
 
-  const [savedIntermediate, setSavedIntermediate] = useLocalStorage<Record<string, number> | null>("fisher-intermediate-inventory-saved", null);
+  const [savedIntermediate, setSavedIntermediate] = useLocalStorage<Record<string, number> | null>(STORAGE_KEYS.FISHER_INTERMEDIATE_INVENTORY_SAVED, null);
 
   const handleSave = () => {
     setSavedIntermediate(intermediateInventory);

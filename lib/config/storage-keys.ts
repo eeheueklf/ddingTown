@@ -1,0 +1,55 @@
+export const STORAGE_KEYS = {
+  // 홈 - Quick Access
+  RECENT_TOOLS: "ddingTown_recent_tools",
+  FAVORITE_TOOLS: "ddingTown_favorite_tools",
+  HIDDEN_TOOLS: "ddingTown_hidden_tools",
+
+  // 해양 - 전문가 설정
+  FISHER_EXPERT_CONFIG: "fisher-expert-config",
+  FISHER_SIMULATED: "fisher-simulator-simulated",
+  FISHER_ENGRAVING_CONFIG: "fisher-engraving-config",
+
+  // 해양 - 스태미나
+  FISHER_STAMINA_INPUT: "fisher-stamina-input",
+  STAMINA_POTION_PRICES: "stamina-potion-prices",
+
+  // 해양 - 연금 계산기
+  SEAFOOD_INVENTORY: "seafood_inventory",
+  SEAFOOD_PRICES: "seafood_prices",
+  SEAFOOD_EXTRACT_MODE: "seafood_extract_mode",
+  SEAFOOD_INTERMEDIATE_INVENTORY: "seafood_intermediate_inventory",
+  SEAFOOD_INTERMEDIATE_INVENTORY_SAVED: "seafood_intermediate_inventory_saved",
+  FISHER_USE_STACK: "fisher-use-stack",
+  FISHER_USE_SLOT: "fisher-use-slot",
+  FISHER_SEAFOOD_BUY_PRICES: "fisher-seafood-buy-prices",
+  FISHER_OUTLINE_SHOWNAME: "fisher-outline-showname",
+  FISHER_SUMMARY_FULLNAME: "fisher-summary-fullname",
+
+  // 해양 - 연금 계산기 LITE
+  FISHER_EXTRACT_MODE: "fisher-extract-mode",
+  FISHER_INTERMEDIATE_INVENTORY: "fisher-intermediate-inventory",
+  FISHER_INTERMEDIATE_INVENTORY_SAVED: "fisher-intermediate-inventory-saved",
+
+  // 해양 - 공예 계산기
+  FISHER_CRAFT_SELECTED: "fisher-craft-selected",
+  FISHER_CRAFT_INVENTORY: "fisher-craft-inventory",
+  FISHER_CRAFT_PRICES: "fisher-craft-prices",
+  FISHER_CRAFT_PRICE_MODE: "fisher-craft-price-mode",
+
+  // 채광 - 수익 계산
+  MINING_SIMULATOR_CONFIG: "mining-simulator-config",
+  MINING_SIMULATED: "mining-simulator-simulated",
+  MINING_EXCLUDE_STONE_VALUE: "mining-exclude-stone-value",
+
+  // 채광 - 귀중품 계산기
+  MINER_CRAFT_SELECTED: "miner-craft-selected",
+  MINER_CRAFT_COUNT: "miner-craft-count",
+  MINER_CRAFT_SELF_OBTAINED: "miner-craft-self-obtained",
+  MINER_CRAFT_PRICES: "miner-craft-prices",
+
+  // 채광 - 인챈트
+  ENCHANT_BOOK_LIST: "enchant-book-list",
+  ENCHANT_IS_REMITTANCE: "enchant-is-remittance",
+  ENCHANT_CURRENT_VALUES: "enchant-current-values",
+  ENCHANT_PRESET_TAB: "enchant-preset-tab",
+} as const

@@ -1,5 +1,6 @@
 import { MASTER_DATA, CraftingItemName } from "@/lib/data/fisher";
 import { FISHER_SKILL_DATA } from "@/lib/data/fisher_info";
+import { STORAGE_KEYS } from "@/lib/config/storage-keys";
 
 // 1단계 기초 재료 15종 (방정식의 미지수로 사용될 축)
 const T1_LIST = [
@@ -223,7 +224,7 @@ export function calculateBestSeafoodMix(
   let alchemyBonus = 0;
   if (typeof window !== "undefined") {
     try {
-      const configStr = localStorage.getItem('fisher-expert-config');
+      const configStr = localStorage.getItem(STORAGE_KEYS.FISHER_EXPERT_CONFIG);
       if (configStr) {
         const config = JSON.parse(configStr);
         if (config.alchemyPrice > 0) {

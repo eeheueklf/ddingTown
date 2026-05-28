@@ -10,6 +10,7 @@ import {
 import { FISHER_SKILL_DATA } from "@/lib/data/fisher_info"
 import type { CalculationResult } from "../hooks/use-seafood-calculator"
 import { CoinIcon } from "@/shared/components/coin-icon"
+import { STORAGE_KEYS } from "@/lib/config/storage-keys"
 
 type SummaryProps = {
   result: CalculationResult;
@@ -162,8 +163,8 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
   const [fisherConfig, setFisherConfig] = useState<Record<string, number>>({});
   useEffect(() => {
     try {
-      setFisherConfig(JSON.parse(localStorage.getItem("fisher-expert-config") || "{}"));
-      const savedFullName = localStorage.getItem("fisher-summary-fullname");
+      setFisherConfig(JSON.parse(localStorage.getItem(STORAGE_KEYS.FISHER_EXPERT_CONFIG) || "{}"));
+      const savedFullName = localStorage.getItem(STORAGE_KEYS.FISHER_SUMMARY_FULLNAME);
       if (savedFullName !== null) setFullName(savedFullName === "true");
     } catch { /* ignore */ }
   }, []);
@@ -321,7 +322,7 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
         </div>
         <div className="flex items-center gap-2 self-start sm:self-auto">
           <button
-            onClick={() => setFullName(v => { const next = !v; localStorage.setItem("fisher-summary-fullname", String(next)); return next; })}
+            onClick={() => setFullName(v => { const next = !v; localStorage.setItem(STORAGE_KEYS.FISHER_SUMMARY_FULLNAME, String(next)); return next; })}
             className={`text-[11px] font-bold px-2.5 py-1 rounded-md border transition-all ${fullName
               ? "bg-background border-blue-400 dark:border-blue-500 text-blue-700 dark:text-blue-300"
               : "bg-background text-muted-foreground border-border hover:border-indigo-600 hover:text-blue-600"

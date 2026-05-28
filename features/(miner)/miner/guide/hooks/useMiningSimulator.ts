@@ -3,6 +3,7 @@
 import { useState, useMemo, useCallback } from 'react';
 import { ORE_TYPES, OreType } from '@/lib/data/miner';
 import { useLocalStorage } from '@/shared/hooks/use-local-storage';
+import { STORAGE_KEYS } from '@/lib/config/storage-keys';
 import { calculateMiningSimulation } from '../service/mining-simulator-service';
 
 // 1. 설정값들을 하나로 묶을 인터페이스 정의
@@ -43,7 +44,7 @@ const DEFAULT_CONFIG: MiningConfig = {
 
 export function useMiningSimulator() {
   // 3. 단 1개의 로컬 스토리지 키만 사용합니다.
-  const [config, setConfig] = useLocalStorage<MiningConfig>('mining-simulator-config', DEFAULT_CONFIG);
+  const [config, setConfig] = useLocalStorage<MiningConfig>(STORAGE_KEYS.MINING_SIMULATOR_CONFIG, DEFAULT_CONFIG);
 
   // 방어 로직: 혹시 로컬스토리지에 예전 문자열(A, B)이 남아있을 경우를 대비
   const validTargetOre: OreType = config.targetOre in ORE_TYPES ? config.targetOre : 'corum';
@@ -57,8 +58,7 @@ export function useMiningSimulator() {
     }));
   }, [setConfig]);
 
-  const [isSimulated, setIsSimulated] = useLocalStorage<boolean>('mining-simulator-simulated', false);
-  const [excludeStoneValue, setExcludeStoneValue] = useLocalStorage<boolean>('mining-exclude-stone-value', false);
+  const [excludeStoneValue, setExcludeStoneValue] = useLocalStorage<boolean>(STORAGE_KEYS.MINING_EXCLUDE_STONE_VALUE, false);
   const [isEnvExpanded, setIsEnvExpanded] = useState(true);
   const [isStatExpanded, setIsStatExpanded] = useState(true);
 
@@ -96,7 +96,6 @@ export function useMiningSimulator() {
     setConfig, 
     
     // UI State
-    isSimulated, setIsSimulated,
     excludeStoneValue, setExcludeStoneValue,
     isEnvExpanded, setIsEnvExpanded,
     isStatExpanded, setIsStatExpanded,

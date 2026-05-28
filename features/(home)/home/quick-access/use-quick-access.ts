@@ -3,6 +3,7 @@
 import { useCallback, useMemo } from "react"
 import { useLocalStorage } from "@/shared/hooks/use-local-storage"
 import { jobCategories, secondaryMenus, type JobCategory } from "@/lib/config/menu"
+import { STORAGE_KEYS } from "@/lib/config/storage-keys"
 import { type LucideIcon } from "lucide-react"
 import { useUser } from "@/features/_layouts/hooks/useUser"
 import {
@@ -31,8 +32,8 @@ interface RecentEntry {
   visitedAt: number
 }
 
-const RECENT_KEY = "ddingTown_recent_tools"
-const FAVORITE_KEY = "ddingTown_favorite_tools"
+const RECENT_KEY = STORAGE_KEYS.RECENT_TOOLS
+const FAVORITE_KEY = STORAGE_KEYS.FAVORITE_TOOLS
 const MAX_RECENT = 10
 const MAX_DISPLAY = 9
 
@@ -66,7 +67,7 @@ export function useToolRegistry(): Record<string, ToolEntry> {
 
 export function useRecordVisit() {
   const [, setRecent] = useLocalStorage<RecentEntry[]>(RECENT_KEY, [])
-  const [, setHidden] = useLocalStorage<string[]>("ddingTown_hidden_tools", [])
+  const [, setHidden] = useLocalStorage<string[]>(STORAGE_KEYS.HIDDEN_TOOLS, [])
   return useCallback((id: string) => {
     setHidden(prev => prev.filter(x => x !== id))
     setRecent(prev => {
@@ -81,7 +82,7 @@ export function useQuickAccess(isExpanded: boolean = false) {
   const { user } = useUser()
   const [recent, setRecent] = useLocalStorage<RecentEntry[]>(RECENT_KEY, [])
   const [favorites, setFavorites] = useLocalStorage<string[]>(FAVORITE_KEY, [])
-  const [hidden, setHidden] = useLocalStorage<string[]>("ddingTown_hidden_tools", [])
+  const [hidden, setHidden] = useLocalStorage<string[]>(STORAGE_KEYS.HIDDEN_TOOLS, [])
 
   const recordVisit = useCallback((id: string) => {
     setHidden(prev => prev.filter(x => x !== id))

@@ -1,6 +1,7 @@
 import { useMemo } from "react"
 import { calculateCrafting } from "../service/crafting-calculator-service"
 import { useLocalStorage } from "@/shared/hooks/use-local-storage"
+import { STORAGE_KEYS } from "@/lib/config/storage-keys"
 import { EnchantBook, EnchantBookTemplate } from "@/lib/types/enchant"
 import { ENCHANT_CONFIG } from "@/lib/data/enchant"
 
@@ -36,10 +37,10 @@ export function getEnchantBookImage(tier: string): string {
 }
 
 export function useCraftingCalculator() {
-  const [bookList, setBookList] = useLocalStorage<EnchantBook[]>('enchant-book-list', [])
-  const [isRemittance] = useLocalStorage<boolean>('enchant-is-remittance', false)
-  const [enchants, setEnchants] = useLocalStorage<EnchantValues>('enchant-current-values', DEFAULT_ENCHANTS)
-  const [activePresetTab, setActivePresetTab] = useLocalStorage<'stone' | 'deep'>('enchant-preset-tab', 'stone')
+  const [bookList, setBookList] = useLocalStorage<EnchantBook[]>(STORAGE_KEYS.ENCHANT_BOOK_LIST, [])
+  const [isRemittance] = useLocalStorage<boolean>(STORAGE_KEYS.ENCHANT_IS_REMITTANCE, false)
+  const [enchants, setEnchants] = useLocalStorage<EnchantValues>(STORAGE_KEYS.ENCHANT_CURRENT_VALUES, DEFAULT_ENCHANTS)
+  const [activePresetTab, setActivePresetTab] = useLocalStorage<'stone' | 'deep'>(STORAGE_KEYS.ENCHANT_PRESET_TAB, 'stone')
 
   const setEnchant = (key: keyof EnchantValues, value: number) => {
     setEnchants(prev => ({ ...prev, [key]: value }))
