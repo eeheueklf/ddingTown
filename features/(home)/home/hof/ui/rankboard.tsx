@@ -165,10 +165,18 @@ export default function RankBoard() {
       if ((bestLevel.get(key) ?? -1) < o.level) bestLevel.set(key, o.level);
     });
 
-    return typeFiltered.map((rank) => ({
-      ...rank,
-      owners: rank.owners.filter((o) => bestLevel.get(`${o.minecraftUsername}:${o.itemType}`) === rank.level),
-    }));
+    return typeFiltered.map((rank) => {
+      const seen = new Set<string>();
+      return {
+        ...rank,
+        owners: rank.owners.filter((o) => {
+          const key = `${o.minecraftUsername}:${o.itemType}`;
+          if (bestLevel.get(key) !== rank.level || seen.has(key)) return false;
+          seen.add(key);
+          return true;
+        }),
+      };
+    });
   }, [rankData, selectedType, allOwners, showAllHistory]);
 
   return (
