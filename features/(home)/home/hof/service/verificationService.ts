@@ -58,7 +58,8 @@ export async function getRankBoardData(): Promise<RankBoardEntry[]> {
       )
     `)
     .eq('status', 'approved')
-    .order('level', { ascending: false });
+    .order('level', { ascending: false })
+    .order('created_at', { ascending: false });
 
   if (error) throw error;
 
