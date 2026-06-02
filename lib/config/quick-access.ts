@@ -9,7 +9,6 @@ export interface ExtraTool {
 }
 
 export const NEW_IDS = new Set<string>([
-  "villages"
 ])
 
 export const IMAGE_OVERRIDES: Record<string, string> = {
