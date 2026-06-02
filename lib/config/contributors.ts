@@ -11,7 +11,7 @@ export const CONTRIBUTORS: Contributor[] = [
   { name: "세링", role: "해양 베타테스터", type: "ocean", mcId: "Ring_o_o" },
   { name: "보노보노 (쿠아)", role: "해양 베타테스터", type: "ocean", mcId: "devil_qua" },
   { name: "파이", role: "해양 베타테스터", type: "ocean", mcId: "kenzo_carry" },
-  { name: "reuminem", role: "해양 베타테스터", type: "ocean", mcId: "reuminem" },
+  { name: "르미애오", role: "해양 베타테스터", type: "ocean", mcId: "reuminem" },
   { name: "부시", role: "해양 피드백", type: "ocean-feedback", mcId: "busi0727" },
   { name: "해드림율", role: "해양 피드백", type: "ocean-feedback", mcId: "Sleepy_yul" },
   { name: "외계인", role: "해양 피드백", type: "ocean-feedback", mcId: "songsong3_3" },
