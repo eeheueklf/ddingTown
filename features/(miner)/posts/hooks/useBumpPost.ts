@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
-import { bumpSellPost, bumpBuyPost } from "../service/post-detail-service"
+import { bumpPickaxeSellPost as bumpSellPost, bumpPickaxeBuyPost as bumpBuyPost } from "../service/pickaxe-detail-service"
 
 export function useBumpPost(type: 'sell' | 'buy', id: string) {
   const queryClient = useQueryClient()

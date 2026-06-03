@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query"
-import { getSellPostById, getBuyPostById } from "../service/post-detail-service"
+import { getPickaxeSellPostById as getSellPostById, getPickaxeBuyPostById as getBuyPostById } from "../service/pickaxe-detail-service"
 
 export function useSellPostDetail(id: string) {
   return useQuery({

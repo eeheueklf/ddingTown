@@ -1,24 +1,21 @@
 import { useState } from "react"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
-import { SageSellPost, SageBuyPosts, ToolType, TradeType } from "@/types/sage"
+import { PickaxeSellPosts, PickaxeBuyPosts } from "@/lib/types/pickaxe"
 import {
-  updateSellPost,
-  updateBuyPost,
-  UpdateSellPostData,
-  UpdateBuyPostData,
-} from "../service/post-detail-service"
+  updatePickaxeSellPost as updateSellPost,
+  updatePickaxeBuyPost as updateBuyPost,
+  UpdatePickaxePostData,
+} from "../service/pickaxe-detail-service"
 
-export function useEditSellPost(post: SageSellPost, onSuccess: () => void) {
+export function useEditSellPost(post: PickaxeSellPosts, onSuccess: () => void) {
   const queryClient = useQueryClient()
   const [price, setPrice] = useState(String(post.price))
-  const [enhancementLevel, setEnhancementLevel] = useState(String(post.enhancement_level))
   const [canHaggle, setCanHaggle] = useState(post.can_haggle)
   const [userMessage, setUserMessage] = useState(post.user_message ?? '')
-  const [toolType, setToolType] = useState<ToolType>(post.tool_type)
 
   const mutation = useMutation({
-    mutationFn: (data: UpdateSellPostData) => updateSellPost(post.id, data),
+    mutationFn: (data: UpdatePickaxePostData) => updateSellPost(post.id, data),
     onMutate: async (newData) => {
       await queryClient.cancelQueries({ queryKey: ['sell-post', post.id] })
       const previous = queryClient.getQueryData(['sell-post', post.id])
@@ -44,8 +41,6 @@ export function useEditSellPost(post: SageSellPost, onSuccess: () => void) {
       return
     }
     mutation.mutate({
-      tool_type: toolType,
-      enhancement_level: parseInt(enhancementLevel),
       price: parsedPrice,
       can_haggle: canHaggle,
       user_message: userMessage,
@@ -54,27 +49,21 @@ export function useEditSellPost(post: SageSellPost, onSuccess: () => void) {
 
   return {
     price, setPrice,
-    enhancementLevel, setEnhancementLevel,
     canHaggle, setCanHaggle,
     userMessage, setUserMessage,
-    toolType, setToolType,
     handleSubmit,
     isSubmitting: mutation.isPending,
   }
 }
 
-export function useEditBuyPost(post: SageBuyPosts, onSuccess: () => void) {
+export function useEditBuyPost(post: PickaxeBuyPosts, onSuccess: () => void) {
   const queryClient = useQueryClient()
   const [price, setPrice] = useState(String(post.price))
-  const [enhancementLevel, setEnhancementLevel] = useState(String(post.enhancement_level))
   const [canHaggle, setCanHaggle] = useState(post.can_haggle)
   const [userMessage, setUserMessage] = useState(post.user_message ?? '')
-  const [toolType, setToolType] = useState<ToolType>(post.tool_type)
-  const [tradeType, setTradeType] = useState<TradeType>(post.trade_type ?? 'cash')
-  const [offerLevel, setOfferLevel] = useState(String(post.offer_level ?? 0))
 
   const mutation = useMutation({
-    mutationFn: (data: UpdateBuyPostData) => updateBuyPost(post.id, data),
+    mutationFn: (data: UpdatePickaxePostData) => updateBuyPost(post.id, data),
     onMutate: async (newData) => {
       await queryClient.cancelQueries({ queryKey: ['buy-post', post.id] })
       const previous = queryClient.getQueryData(['buy-post', post.id])
@@ -100,24 +89,16 @@ export function useEditBuyPost(post: SageBuyPosts, onSuccess: () => void) {
       return
     }
     mutation.mutate({
-      tool_type: toolType,
-      enhancement_level: parseInt(enhancementLevel),
       price: parsedPrice,
       can_haggle: canHaggle,
       user_message: userMessage,
-      trade_type: tradeType,
-      offer_level: parseInt(offerLevel),
     })
   }
 
   return {
     price, setPrice,
-    enhancementLevel, setEnhancementLevel,
     canHaggle, setCanHaggle,
     userMessage, setUserMessage,
-    toolType, setToolType,
-    tradeType, setTradeType,
-    offerLevel, setOfferLevel,
     handleSubmit,
     isSubmitting: mutation.isPending,
   }

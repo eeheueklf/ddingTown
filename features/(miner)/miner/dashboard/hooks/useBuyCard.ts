@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import type { BuyPosts } from "@/lib/types/pickaxe";
+import type { PickaxeBuyPosts as BuyPosts } from "@/lib/types/pickaxe";
 import { CardService } from '../service/card-service';
 import { calculatePrice } from '@/shared/service/price-service'
 
