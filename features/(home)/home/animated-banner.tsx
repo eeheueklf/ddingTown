@@ -30,8 +30,15 @@ export function AnimatedWebBanner() {
   return (
     <div className="relative overflow-hidden rounded-lg">
       <Link href="/home/hof" className="block">
-        <Image
+        {/* <Image
           src="/img/banner/banner-hof-2.png"
+          alt="명예의 전당 배너"
+          width={900}
+          height={300}
+          className="w-full h-auto rounded-lg"
+        /> */}
+        <Image
+          src="/img/banner/WEBBANNER.png"
           alt="명예의 전당 배너"
           width={900}
           height={300}
