@@ -34,10 +34,10 @@ export function Header() {
         </div>
         <div>
           <span className="text-[10px] font-black font-mono bg-primary/10 text-primary px-1.5 py-0.5 rounded shadow-sm">
-            OFFICIAL  
+            OFFICIAL
           </span>
           <h1 className="text-xl md:text-2xl font-black tracking-tight leading-tight text-foreground">
-          연금 계산기 LITE
+            연금 T1 계산기
           </h1>
           <p className="text-muted-foreground text-xs mt-0.5">정밀한 계산으로 최적의 결과를 도출합니다</p>
         </div>
