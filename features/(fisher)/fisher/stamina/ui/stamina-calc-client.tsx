@@ -204,11 +204,11 @@ export function StaminaCalcClient() {
     return Math.floor(revenue * 0.95);
   }, [forward.clams, craftPriceBonus]);
 
-  const seafoodSaleRevenue = useMemo(() => Math.floor(
-    forward.star1 * rawSalePrice.star1 +
-    forward.star2 * rawSalePrice.star2 +
-    forward.star3 * rawSalePrice.star3
-  ), [forward.star1, forward.star2, forward.star3, rawSalePrice]);
+  const seafoodSaleRevenue = useMemo(() =>
+    Math.floor(forward.star1) * rawSalePrice.star1 +
+    Math.floor(forward.star2) * rawSalePrice.star2 +
+    Math.floor(forward.star3) * rawSalePrice.star3
+  , [forward.star1, forward.star2, forward.star3, rawSalePrice]);
 
   const whaleRevenue95 = Math.floor(forward.whaleRevenue * 0.95);
 

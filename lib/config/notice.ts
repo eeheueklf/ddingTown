@@ -9,9 +9,9 @@ export interface Notice {
 
 export const NOTICES: Notice[] = [
   {
-    id: 'u-2026-06-04-v1.5.0',
+    id: 'u-2026-06-04-v1.4.4',
     type: 'update',
-    title: 'v1.5.0 일일수익 계산 보정 및 어패류 판매 모드 추가',
+    title: 'v1.4.4 일일수익 계산 보정 및 어패류 판매 모드 추가',
     date: '2026-06-04',
     content: `해양 스태미나 계산기 수익 계산이 개선되었습니다.
 - 공예품·정령 고래 수익에 95% 판매 보정이 적용됩니다.
