@@ -208,13 +208,13 @@ export function StaminaCalcClient() {
     Math.floor(forward.star1) * rawSalePrice.star1 +
     Math.floor(forward.star2) * rawSalePrice.star2 +
     Math.floor(forward.star3) * rawSalePrice.star3
-  , [forward.star1, forward.star2, forward.star3, rawSalePrice]);
+    , [forward.star1, forward.star2, forward.star3, rawSalePrice]);
 
   const whaleRevenue95 = Math.floor(forward.whaleRevenue * 0.95);
 
   const totalRevenue =
     revenueMode === "alchemy" ? (profit?.totalRevenue ?? 0) :
-      revenueMode === "seafood" ? seafoodSaleRevenue + whaleRevenue95 :
+      revenueMode === "seafood" ? seafoodSaleRevenue + whaleRevenue95 + craftRevenue :
         (profit?.totalRevenue ?? 0) + whaleRevenue95 + craftRevenue;
 
   const revenuePerStamina = stamina > 0 ? totalRevenue / stamina : 0;
@@ -456,7 +456,7 @@ export function StaminaCalcClient() {
                       <button
                         onClick={() => setRevenueMode("seafood")}
                         className={`px-2.5 py-1 transition-colors ${revenueMode === "seafood" ? "bg-white/20 text-white" : "text-white/50 hover:text-white/80"}`}
-                      >어패류판매만</button>
+                      >어패류판매</button>
                     </div>
                     <div className="flex items-center gap-1.5">
                       <Fish className="w-4 h-4 text-white/80" />
@@ -490,16 +490,20 @@ export function StaminaCalcClient() {
                 <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] text-white/70">
                   {revenueMode === "seafood" ? (
                     <>
-                      <span className="text-white/50">1성 {formatNum(Math.floor(forward.star1))}개 × {formatNum(rawSalePrice.star1)}G</span>
-                      <span className="text-white/50">2성 {formatNum(Math.floor(forward.star2))}개 × {formatNum(rawSalePrice.star2)}G</span>
-                      <span className="text-white/50">3성 {formatNum(Math.floor(forward.star3))}개 × {formatNum(rawSalePrice.star3)}G</span>
+                      <span className="text-emerald-200">어패류 판매 {formatNum(seafoodSaleRevenue)}G</span>
                       {whaleRevenue95 > 0 && (
                         <span className="text-cyan-200">+ 정령 고래 {formatNum(whaleRevenue95)}G<span className="text-cyan-300/60 text-[10px] ml-1">(×95%)</span></span>
+                      )}
+                      {craftRevenue > 0 && (
+                        <span className="text-violet-200">
+                          + 공예품 {formatNum(craftRevenue)}G
+                          <span className="text-violet-300/60 text-[10px] ml-1">(×95%)</span>
+                        </span>
                       )}
                     </>
                   ) : (
                     <>
-                      <span className="text-white/50">연금품 {formatNum(profit?.totalRevenue ?? 0)}G</span>
+                      <span className="text-emerald-200">연금품 {formatNum(profit?.totalRevenue ?? 0)}G</span>
                       {revenueMode === "all" && whaleRevenue95 > 0 && (
                         <span className="text-cyan-200">+ 정령 고래 {formatNum(whaleRevenue95)}G<span className="text-cyan-300/60 text-[10px] ml-1">(×95%)</span></span>
                       )}
@@ -547,7 +551,7 @@ export function StaminaCalcClient() {
                   </div>
                 </div>
                 <p className="text-[10px] text-white/50 mt-2">
-                  * 연금품 가공(희석액 포함)시, 부재료 비용 차감 전 금액입니다. * 공예품 재활용품 비용도 포함되지 않습니다.
+                  * 연금품 가공은 희석액 포함시, 부재료 비용 차감 전 금액입니다. * 공예품 재활용품 비용도 포함되지 않습니다.
                 </p>
               </div>
             </section>
