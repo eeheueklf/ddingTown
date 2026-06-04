@@ -24,25 +24,58 @@ export interface CalcInput {
   prices: Record<string, number>;
   extractMode: "all" | "exclude" | "only";
   intermediateInventory: Record<string, number>;
-  alchemyBonus: number;   // 0~1 (e.g. 0.15 = +15%)
+  alchemyBonus: number;
 }
+
+// ── Module-level constants ─────────────────────────────────────────────────
+
+// RES_INDEX: "굴1" → 0 … "성게3" → 14  (star 1: 0–4, star 2: 5–9, star 3: 10–14)
+const RES_INDEX: Record<string, number> = {};
+let _ri = 0;
+[1, 2, 3].forEach(star => SEAFOOD_TYPES.forEach(type => { RES_INDEX[`${type}${star}`] = _ri++; }));
+
+const INDEX_TO_KEY: string[] = Object.entries(RES_INDEX)
+  .reduce<string[]>((arr, [k, v]) => { arr[v] = k; return arr; }, new Array(15));
+
+// 1/2성 seafood is produced in pairs (produces: 2) so sub usage rounds up to even
+const SUB_MAP: Record<string, { name: string; ratio: number }[]> = {
+  "굴1":  [{ name: "점토",          ratio: 1 }],
+  "소라1": [{ name: "모래",          ratio: 2 }],
+  "문어1": [{ name: "흙",            ratio: 4 }],
+  "미역1": [{ name: "자갈",          ratio: 2 }],
+  "성게1": [{ name: "화강암",        ratio: 1 }],
+  "굴2":  [{ name: "해초", ratio: 3 }, { name: "참나무잎",     ratio: 3 }],
+  "소라2": [{ name: "해초", ratio: 3 }, { name: "가문비나무잎", ratio: 3 }],
+  "문어2": [{ name: "해초", ratio: 3 }, { name: "자작나무잎",   ratio: 3 }],
+  "미역2": [{ name: "해초", ratio: 3 }, { name: "벚나무잎",     ratio: 3 }],
+  "성게2": [{ name: "해초", ratio: 3 }, { name: "짙은참나무잎", ratio: 3 }],
+};
+
+// 1/2성 seafood must be consumed in multiples of 2 (pairs); 3성 exact
+const seaCost = (needed: number, idx: number) =>
+  idx >= 10 ? needed : Math.ceil(needed / 2) * 2;
+
+function getCombinations<T>(arr: T[], k: number): T[][] {
+  if (k === 0) return [[]];
+  if (arr.length < k) return [];
+  const [first, ...rest] = arr;
+  return [
+    ...getCombinations(rest, k - 1).map(c => [first, ...c]),
+    ...getCombinations(rest, k),
+  ];
+}
+
+// ── Main function ──────────────────────────────────────────────────────────
 
 export function calculateSeafoodProfit(input: CalcInput): CalculationResult {
   const { inventory, prices, extractMode, intermediateInventory, alchemyBonus } = input;
 
-  const RES_INDEX: Record<string, number> = {};
-  let idx = 0;
-  [1, 2, 3].forEach(star => {
-    SEAFOOD_TYPES.forEach(type => {
-      RES_INDEX[`${type}${star}`] = idx++;
-    });
-  });
-
+  // Available seafood pool (1/2성 floored to even — only pairs usable)
   const availablePool = new Array(15).fill(0);
   SEAFOOD_TYPES.forEach(type => {
     [1, 2, 3].forEach(star => {
-      const rawAmt = inventory[`${type}${star}`] || 0;
-      availablePool[RES_INDEX[`${type}${star}`]] = star === 3 ? rawAmt : Math.floor(rawAmt / 2) * 2;
+      const raw = inventory[`${type}${star}`] || 0;
+      availablePool[RES_INDEX[`${type}${star}`]] = star === 3 ? raw : Math.floor(raw / 2) * 2;
     });
   });
 
@@ -51,97 +84,78 @@ export function calculateSeafoodProfit(input: CalcInput): CalculationResult {
     extractMode === "only"    ? RECIPES.filter(r => r.tier === 0) :
     RECIPES;
 
-  const getAdjustedValue = (r: (typeof RECIPES)[number]) =>
-    Math.floor(r.baseValue * (1 + alchemyBonus));
+  const adjValue = (r: (typeof RECIPES)[number]) => Math.floor(r.baseValue * (1 + alchemyBonus));
 
+  // Filter to recipes with positive margin
   const validRecipes: typeof RECIPES = [];
   const reqMatrix: number[][] = [];
   const marginalProfits: number[] = [];
 
-  filteredRecipes.forEach((r) => {
-    let subCost = 0;
-    Object.entries(r.subs).forEach(([subName, qty]) => {
-      subCost += (prices[subName] || 0) * qty;
-    });
-    const netProfit = getAdjustedValue(r) - subCost;
-
-    const reqArr = new Array(15).fill(0);
-    r.req.forEach(({ seafood, star, amount }) => {
-      const k = `${seafood}${star}`;
-      reqArr[RES_INDEX[k]] = amount;
-    });
-
-    if (netProfit > 0) {
-      validRecipes.push(r);
-      reqMatrix.push(reqArr);
-      marginalProfits.push(netProfit);
-    }
-  });
+  for (const r of filteredRecipes) {
+    const subCost = Object.entries(r.subs).reduce((s, [n, q]) => s + (prices[n] || 0) * q, 0);
+    if (adjValue(r) - subCost <= 0) continue;
+    const req = new Array(15).fill(0);
+    r.req.forEach(({ seafood, star, amount }) => { req[RES_INDEX[`${seafood}${star}`]] = amount; });
+    validRecipes.push(r);
+    reqMatrix.push(req);
+    marginalProfits.push(adjValue(r) - subCost);
+  }
 
   const N = validRecipes.length;
   let bestState = new Array(N).fill(0);
   let bestScore = -1;
 
   if (N > 0) {
+    const recipeIdxMap = new Map(validRecipes.map((r, i) => [r.id, i]));
+
     const det2x2 = (m: number[][]) => m[0][0] * m[1][1] - m[0][1] * m[1][0];
     const det3x3 = (m: number[][]) =>
       m[0][0] * (m[1][1] * m[2][2] - m[1][2] * m[2][1]) -
       m[0][1] * (m[1][0] * m[2][2] - m[1][2] * m[2][0]) +
       m[0][2] * (m[1][0] * m[2][1] - m[1][1] * m[2][0]);
 
-    const replaceCol = (M: number[][], col: number, bVec: number[]) =>
-      M.map((row, i) => row.map((v, j) => (j === col ? bVec[i] : v)));
+    const replaceCol = (M: number[][], col: number, b: number[]) =>
+      M.map((row, i) => row.map((v, j) => j === col ? b[i] : v));
 
-    const getCombinations = <T>(arr: T[], k: number): T[][] => {
-      if (k === 0) return [[]];
-      if (arr.length < k) return [];
-      const [first, ...rest] = arr;
-      return [
-        ...getCombinations(rest, k - 1).map(c => [first, ...c]),
-        ...getCombinations(rest, k)
-      ];
-    };
-
-    const solveTierExact = (items: typeof validRecipes, currentPool: number[], star: number) => {
+    // Cramer's rule for up to 3 items within one star tier
+    const solveTierExact = (items: typeof validRecipes, pool: number[], star: number) => {
       const n = items.length;
       if (n === 0) return null;
 
-      const sfIndices = SEAFOOD_TYPES.map(type => RES_INDEX[`${type}${star}`]);
-      const stock = sfIndices.map(idx => currentPool[idx]);
-      const itemIndices = items.map(item => validRecipes.findIndex(r => r.id === item.id));
+      const sfIdx = SEAFOOD_TYPES.map(type => RES_INDEX[`${type}${star}`]);
+      const stock = sfIdx.map(i => pool[i]);
+      const rIdxArr = items.map(item => recipeIdxMap.get(item.id)!);
+      const A = rIdxArr.map(rIdx => sfIdx.map(si => Math.ceil(reqMatrix[rIdx][si])));
 
-      const A = itemIndices.map(rIdx => sfIndices.map(sfIdx => Math.ceil(reqMatrix[rIdx][sfIdx])));
-      const activeSF = sfIndices.map((_, si) => ({
-        si, stock: stock[si], total: A.reduce((sum, row) => sum + row[si], 0)
-      })).filter(x => x.total > 0 && x.stock > 0);
-
+      const activeSF = sfIdx
+        .map((_, si) => ({ si, stock: stock[si], total: A.reduce((s, row) => s + row[si], 0) }))
+        .filter(x => x.total > 0 && x.stock > 0);
       if (activeSF.length < n) return null;
 
       let bestSol: number[] | null = null;
       let bestRev = -1;
 
-      const combos = getCombinations(activeSF, n);
-      for (const chosen of combos) {
+      for (const chosen of getCombinations(activeSF, n)) {
         const Asq = chosen.map(({ si }) => A.map(row => row[si]));
         const bVec = chosen.map(({ stock }) => stock);
         const detFn = n === 1 ? (m: number[][]) => m[0][0] : n === 2 ? det2x2 : n === 3 ? det3x3 : null;
         if (!detFn) continue;
-
         const D = detFn(Asq);
         if (Math.abs(D) < 0.001) continue;
 
-        const sol = Array.from({ length: n }, (_, i) => Math.max(0, Math.floor(detFn(replaceCol(Asq, i, bVec)) / D)));
+        const sol = Array.from({ length: n }, (_, i) =>
+          Math.max(0, Math.floor(detFn(replaceCol(Asq, i, bVec)) / D))
+        );
 
+        // Reduce over-allocations caused by parity rounding
         for (let iter = 0; iter < 30; iter++) {
-          let maxOver = 0, worstSi = -1;
+          let worstSi = -1, maxOver = 0;
           for (let si = 0; si < 5; si++) {
-            const used = A.reduce((sum, row, i) => sum + row[si] * sol[i], 0);
-            const actualUsed = (star === 3) ? used : Math.ceil(used / 2) * 2;
-            const over = actualUsed - stock[si];
+            const used = A.reduce((s, row, i) => s + row[si] * sol[i], 0);
+            const over = (star === 3 ? used : Math.ceil(used / 2) * 2) - stock[si];
             if (over > maxOver) { maxOver = over; worstSi = si; }
           }
           if (worstSi < 0) break;
-
           let worstR = -1, maxA = 0;
           for (let i = 0; i < n; i++) {
             if (A[i][worstSi] > maxA && sol[i] > 0) { maxA = A[i][worstSi]; worstR = i; }
@@ -150,267 +164,220 @@ export function calculateSeafoodProfit(input: CalcInput): CalculationResult {
           sol[worstR] = Math.max(0, sol[worstR] - Math.ceil(maxOver / maxA));
         }
 
-        let feasible = true;
-        for (let si = 0; si < 5; si++) {
-          const used = A.reduce((sum, row, i) => sum + row[si] * sol[i], 0);
-          const actualUsed = (star === 3) ? used : Math.ceil(used / 2) * 2;
-          if (actualUsed > stock[si]) feasible = false;
-        }
+        const feasible = Array.from({ length: 5 }, (_, si) => {
+          const used = A.reduce((s, row, i) => s + row[si] * sol[i], 0);
+          return (star === 3 ? used : Math.ceil(used / 2) * 2) <= stock[si];
+        }).every(Boolean);
         if (!feasible) continue;
 
-        const rev = sol.reduce((sum, count, i) => sum + count * marginalProfits[itemIndices[i]], 0);
-        if (rev > bestRev) {
-          bestRev = rev;
-          bestSol = [...sol];
-        }
+        const rev = sol.reduce((s, c, i) => s + c * marginalProfits[rIdxArr[i]], 0);
+        if (rev > bestRev) { bestRev = rev; bestSol = [...sol]; }
       }
       return bestSol;
     };
 
-    const zeroRecipesIndices = validRecipes.map((r, i) => r.tier === 0 ? i : -1).filter(i => i !== -1);
+    // Tonic (tier 0) sweep: try every tonic count from 0 to max feasible
+    const tonicIdx = validRecipes.findIndex(r => r.tier === 0);
     const nonZeroRecipes = validRecipes.filter(r => r.tier !== 0);
 
-    let maxDiluted = 0;
-    if (zeroRecipesIndices.length > 0) {
-      const zIdx = zeroRecipesIndices[0];
-      const req = reqMatrix[zIdx];
-      let limit = 999999;
+    let maxTonic = 0;
+    if (tonicIdx >= 0) {
+      const req = reqMatrix[tonicIdx];
+      let limit = Infinity;
       for (let k = 0; k < 15; k++) {
         if (req[k] > 0) limit = Math.min(limit, Math.floor(availablePool[k] / req[k]));
       }
-      maxDiluted = limit === 999999 ? 0 : limit;
+      maxTonic = isFinite(limit) ? limit : 0;
     }
 
-    for (let d = 0; d <= maxDiluted; d++) {
-      const currentPool = [...availablePool];
-      const currentState = new Array(N).fill(0);
-      let possible = true;
+    const maxTonicFinal = extractMode === "exclude" ? 0 : maxTonic;
 
-      if (d > 0) {
-        const zIdx = zeroRecipesIndices[0];
-        currentState[zIdx] = d;
+    for (let tonicCount = 0; tonicCount <= maxTonicFinal; tonicCount++) {
+      const pool = [...availablePool];
+      const state = new Array(N).fill(0);
+      let feasible = true;
+
+      if (tonicCount > 0) {
+        state[tonicIdx] = tonicCount;
         for (let k = 0; k < 15; k++) {
-          const cost = d * reqMatrix[zIdx][k];
-          const actualCost = (k >= 10) ? cost : Math.ceil(cost / 2) * 2;
-          currentPool[k] -= actualCost;
-          if (currentPool[k] < 0) possible = false;
+          pool[k] -= seaCost(tonicCount * reqMatrix[tonicIdx][k], k);
+          if (pool[k] < 0) { feasible = false; break; }
         }
       }
-      if (!possible) continue;
+      if (!feasible) break;
 
-      [3, 2, 1].forEach(tier => {
-        const tierItems = nonZeroRecipes.filter(r => r.tier === tier)
-          .sort((a, b) => marginalProfits[validRecipes.indexOf(b)] - marginalProfits[validRecipes.indexOf(a)]);
+      if (extractMode !== "only") {
+        [3, 2, 1].forEach(tier => {
+          const tierItems = nonZeroRecipes
+            .filter(r => r.tier === tier)
+            .sort((a, b) =>
+              marginalProfits[recipeIdxMap.get(b.id)!] - marginalProfits[recipeIdxMap.get(a.id)!]
+            );
 
-        const sol = solveTierExact(tierItems, currentPool, tier);
-        if (sol) {
-          sol.forEach((count, i) => {
-            const rIdx = validRecipes.indexOf(tierItems[i]);
-            currentState[rIdx] = count;
-            for (let k = 0; k < 15; k++) {
-              const cost = count * reqMatrix[rIdx][k];
-              const actualCost = (k >= 10) ? cost : Math.ceil(cost / 2) * 2;
-              currentPool[k] -= actualCost;
+          // Cramer exact solution
+          const sol = solveTierExact(tierItems, pool, tier);
+          if (sol) {
+            sol.forEach((count, i) => {
+              const rIdx = recipeIdxMap.get(tierItems[i].id)!;
+              state[rIdx] = count;
+              for (let k = 0; k < 15; k++) pool[k] -= seaCost(count * reqMatrix[rIdx][k], k);
+            });
+          }
+
+          // Greedy fill on remaining pool
+          tierItems.forEach(item => {
+            const rIdx = recipeIdxMap.get(item.id)!;
+            const req = reqMatrix[rIdx];
+            let safeAdd = 0;
+            for (let step = 1; ; step++) {
+              let fits = true;
+              for (let k = 0; k < 15; k++) {
+                if (req[k] === 0) continue;
+                const delta = seaCost((state[rIdx] + step) * req[k], k)
+                            - seaCost(state[rIdx] * req[k], k);
+                if (delta > pool[k]) { fits = false; break; }
+              }
+              if (!fits) break;
+              safeAdd = step;
+            }
+            if (safeAdd > 0) {
+              for (let k = 0; k < 15; k++) {
+                if (req[k] === 0) continue;
+                const delta = seaCost((state[rIdx] + safeAdd) * req[k], k)
+                            - seaCost(state[rIdx] * req[k], k);
+                pool[k] -= delta;
+              }
+              state[rIdx] += safeAdd;
             }
           });
-        }
-
-        tierItems.forEach(item => {
-          const rIdx = validRecipes.indexOf(item);
-          const req = reqMatrix[rIdx];
-
-          let safeAdd = 0;
-          let step = 1;
-          while (true) {
-            let canMake = true;
-            for (let k = 0; k < 15; k++) {
-              if (req[k] === 0) continue;
-              const oldCost = (k >= 10) ? currentState[rIdx] * req[k] : Math.ceil((currentState[rIdx] * req[k]) / 2) * 2;
-              const newCost = (k >= 10) ? (currentState[rIdx] + step) * req[k] : Math.ceil(((currentState[rIdx] + step) * req[k]) / 2) * 2;
-              if (newCost - oldCost > currentPool[k]) {
-                canMake = false;
-                break;
-              }
-            }
-            if (canMake) {
-              safeAdd = step;
-              step++;
-            } else {
-              break;
-            }
-          }
-
-          if (safeAdd > 0) {
-            for (let k = 0; k < 15; k++) {
-              if (reqMatrix[rIdx][k] === 0) continue;
-              const oldCost = (k >= 10) ? currentState[rIdx] * reqMatrix[rIdx][k] : Math.ceil((currentState[rIdx] * reqMatrix[rIdx][k]) / 2) * 2;
-              const newCost = (k >= 10) ? (currentState[rIdx] + safeAdd) * reqMatrix[rIdx][k] : Math.ceil(((currentState[rIdx] + safeAdd) * reqMatrix[rIdx][k]) / 2) * 2;
-              currentPool[k] -= (newCost - oldCost);
-            }
-            currentState[rIdx] += safeAdd;
-          }
         });
-      });
-
-      const currentScore = currentState.reduce((sum, count, i) => sum + count * marginalProfits[i], 0);
-      if (currentScore > bestScore) {
-        bestScore = currentScore;
-        bestState = [...currentState];
       }
+
+      const score = state.reduce((s, c, i) => s + c * marginalProfits[i], 0);
+      if (score > bestScore) { bestScore = score; bestState = [...state]; }
     }
   }
 
-  const SUB_MAP: Record<string, { name: string, ratio: number }[]> = {
-    "굴1": [{ name: "점토", ratio: 1 }],
-    "소라1": [{ name: "모래", ratio: 2 }],
-    "문어1": [{ name: "흙", ratio: 4 }],
-    "미역1": [{ name: "자갈", ratio: 2 }],
-    "성게1": [{ name: "화강암", ratio: 1 }],
-    "굴2": [{ name: "해초", ratio: 3 }, { name: "참나무잎", ratio: 3 }],
-    "소라2": [{ name: "해초", ratio: 3 }, { name: "가문비나무잎", ratio: 3 }],
-    "문어2": [{ name: "해초", ratio: 3 }, { name: "자작나무잎", ratio: 3 }],
-    "미역2": [{ name: "해초", ratio: 3 }, { name: "벚나무잎", ratio: 3 }],
-    "성게2": [{ name: "해초", ratio: 3 }, { name: "짙은참나무잎", ratio: 3 }],
-  };
-
-  const INDEX_TO_KEY: string[] = new Array(15);
-  Object.entries(RES_INDEX).forEach(([key, val]) => {
-    INDEX_TO_KEY[val] = key;
-  });
+  // ── Result accounting ──────────────────────────────────────────────────
 
   const craftResults: Record<string, number> = {};
   const usedSubs: Record<string, number> = {};
   const tierRevenues: Record<number, number> = { 0: 0, 1: 0, 2: 0, 3: 0 };
-  let totalGross = 0;
-  let totalCost = 0;
-  let totalNet = 0;
-  let totalAlchemyBonus = 0;
+  let totalGross = 0, totalCost = 0, totalNet = 0, totalAlchemyBonus = 0;
   const finalPool = [...availablePool];
 
   for (let i = 0; i < N; i++) {
-    if (bestState[i] > 0) {
-      const r = validRecipes[i];
-      const count = bestState[i];
-      const adjustedValue = getAdjustedValue(r);
-      craftResults[r.id] = count;
-      tierRevenues[r.tier] = (tierRevenues[r.tier] || 0) + count * adjustedValue;
-      totalGross += count * adjustedValue;
-      totalAlchemyBonus += count * (adjustedValue - r.baseValue);
+    const count = bestState[i];
+    if (count <= 0) continue;
+    const r = validRecipes[i];
+    const adjV = adjValue(r);
 
-      let cCost = 0;
+    craftResults[r.id] = count;
+    tierRevenues[r.tier] = (tierRevenues[r.tier] || 0) + count * adjV;
+    totalGross += count * adjV;
+    totalAlchemyBonus += count * (adjV - r.baseValue);
 
-      Object.entries(r.subs).forEach(([sName, qty]) => {
-        usedSubs[sName] = (usedSubs[sName] || 0) + qty * count;
-        cCost += (prices[sName] || 0) * qty * count;
-      });
+    let cCost = 0;
+    Object.entries(r.subs).forEach(([sName, qty]) => {
+      usedSubs[sName] = (usedSubs[sName] || 0) + qty * count;
+      cCost += (prices[sName] || 0) * qty * count;
+    });
 
-      for (let k = 0; k < 15; k++) {
-        const cost = count * reqMatrix[i][k];
-        const actualCost = (k >= 10) ? cost : Math.ceil(cost / 2) * 2;
-        finalPool[k] -= actualCost;
+    for (let k = 0; k < 15; k++) {
+      const actual = seaCost(count * reqMatrix[i][k], k);
+      finalPool[k] -= actual;
 
-        if (k < 10 && actualCost > cost) {
-          const diff = actualCost - cost;
-          const subList = SUB_MAP[INDEX_TO_KEY[k]];
-          if (subList) {
-            subList.forEach(sub => {
-              const extraAmount = diff * sub.ratio;
-              usedSubs[sub.name] = (usedSubs[sub.name] || 0) + extraAmount;
-              cCost += (prices[sub.name] || 0) * extraAmount;
-            });
-          }
+      // 1/2성 parity rounding generates extra sub materials
+      if (k < 10) {
+        const extra = actual - count * reqMatrix[i][k];
+        if (extra > 0) {
+          SUB_MAP[INDEX_TO_KEY[k]]?.forEach(sub => {
+            const amt = extra * sub.ratio;
+            usedSubs[sub.name] = (usedSubs[sub.name] || 0) + amt;
+            cCost += (prices[sub.name] || 0) * amt;
+          });
         }
       }
-
-      totalCost += cCost;
-      totalNet += count * adjustedValue - cCost;
     }
+
+    totalCost += cCost;
+    totalNet += count * adjV - cCost;
   }
 
-  const globalLeftovers: Record<string, number> = {};
+  // Leftover seafood
+  const leftovers: Record<string, number> = {};
   let pIdx = 0;
   [1, 2, 3].forEach(star => {
     SEAFOOD_TYPES.forEach(type => {
-      const k = `${type}${star}`;
-      const rawAmt = inventory[k] || 0;
-      const remainder = star !== 3 ? rawAmt % 2 : 0;
-      const totalLeftover = finalPool[pIdx] + remainder;
-
-      if (totalLeftover > 0) {
-        globalLeftovers[k] = totalLeftover;
-      }
+      const raw = inventory[`${type}${star}`] || 0;
+      const remainder = star !== 3 ? raw % 2 : 0;
+      const total = finalPool[pIdx] + remainder;
+      if (total > 0) leftovers[`${type}${star}`] = total;
       pIdx++;
     });
   });
 
+  // Intermediate savings from owned stock
   const leftoverIntermediates: Record<string, number> = {};
   const intermediateNeeds: Record<string, number> = {};
 
-  const calculateNeeds = (itemName: string, count: number) => {
+  const calcNeeds = (itemName: string, count: number) => {
     const ingredients = ITEM_DIRECT_RECIPE[itemName as CraftingItemName];
     if (!ingredients) return;
-
     ingredients.forEach(ing => {
       if (ing.type === "item") {
-        intermediateNeeds[ing.name] = (intermediateNeeds[ing.name] || 0) + (ing.amount * count);
-        calculateNeeds(ing.name, ing.amount * count);
+        intermediateNeeds[ing.name] = (intermediateNeeds[ing.name] || 0) + ing.amount * count;
+        calcNeeds(ing.name, ing.amount * count);
       }
     });
   };
 
   Object.entries(craftResults).forEach(([id, count]) => {
     const recipe = validRecipes.find(r => r.id === id);
-    if (recipe && count > 0) {
-      calculateNeeds(recipe.name, count);
-    }
+    if (recipe && count > 0) calcNeeds(recipe.name, count);
   });
 
   const applyIntermediateSavings = (itemName: string, savedAmount: number) => {
     const def = INTERMEDIATE_ITEMS.find(i => i.name === itemName);
     if (!def) return;
-    const batchesSaved = savedAmount / def.produces;
+    const batches = savedAmount / def.produces;
     def.ingredients.forEach(ing => {
       if (ing.type === "sub") {
-        const savedAmt = ing.amount * batchesSaved;
-        const savedCost = (prices[ing.name] || 0) * savedAmt;
-        usedSubs[ing.name] = Math.max(0, (usedSubs[ing.name] || 0) - savedAmt);
-        totalCost -= savedCost;
-        totalNet += savedCost;
+        const amt = ing.amount * batches;
+        usedSubs[ing.name] = Math.max(0, (usedSubs[ing.name] || 0) - amt);
+        totalCost -= (prices[ing.name] || 0) * amt;
+        totalNet  += (prices[ing.name] || 0) * amt;
       } else if (ing.type === "item") {
-        const subItemSaved = ing.amount * batchesSaved;
-        intermediateNeeds[ing.name] = Math.max(0, (intermediateNeeds[ing.name] || 0) - subItemSaved);
-        applyIntermediateSavings(ing.name, subItemSaved);
+        const saved = ing.amount * batches;
+        intermediateNeeds[ing.name] = Math.max(0, (intermediateNeeds[ing.name] || 0) - saved);
+        applyIntermediateSavings(ing.name, saved);
       }
     });
   };
 
   Object.entries(intermediateInventory)
     .filter(([, have]) => have > 0)
-    .sort(([aName], [bName]) => {
-      const aTier = INTERMEDIATE_ITEMS.find(i => i.name === aName)?.tier ?? 0;
-      const bTier = INTERMEDIATE_ITEMS.find(i => i.name === bName)?.tier ?? 0;
-      return bTier - aTier;
+    .sort(([a], [b]) => {
+      const ta = INTERMEDIATE_ITEMS.find(i => i.name === a)?.tier ?? 0;
+      const tb = INTERMEDIATE_ITEMS.find(i => i.name === b)?.tier ?? 0;
+      return tb - ta;
     })
     .forEach(([name, have]) => {
       const needed = intermediateNeeds[name];
       if (!needed || needed <= 0) return;
-      const usedFromStock = Math.min(have, needed);
-      applyIntermediateSavings(name, usedFromStock);
+      applyIntermediateSavings(name, Math.min(have, needed));
     });
 
   Object.entries(intermediateNeeds).forEach(([name, needed]) => {
-    const intermediateDef = INTERMEDIATE_ITEMS.find(i => i.name === name);
-    if (!intermediateDef) return;
-
-    const alreadyHave = intermediateInventory[name] || 0;
-    const actualNeeded = Math.max(0, needed - alreadyHave);
-
-    if (intermediateDef.produces > 1) {
-      const batches = Math.ceil(actualNeeded / intermediateDef.produces);
-      const leftover = alreadyHave + batches * intermediateDef.produces - needed;
+    const def = INTERMEDIATE_ITEMS.find(i => i.name === name);
+    if (!def) return;
+    const have = intermediateInventory[name] || 0;
+    const actual = Math.max(0, needed - have);
+    if (def.produces > 1) {
+      const leftover = have + Math.ceil(actual / def.produces) * def.produces - needed;
       if (leftover > 0) leftoverIntermediates[name] = leftover;
-    } else if (alreadyHave > needed) {
-      leftoverIntermediates[name] = alreadyHave - needed;
+    } else if (have > needed) {
+      leftoverIntermediates[name] = have - needed;
     }
   });
 
@@ -420,7 +387,7 @@ export function calculateSeafoodProfit(input: CalcInput): CalculationResult {
     totalRevenue: totalGross,
     totalCost,
     netProfit: totalNet,
-    leftovers: globalLeftovers,
+    leftovers,
     leftoverIntermediates,
     shadowValue: 0,
     tierRevenues,

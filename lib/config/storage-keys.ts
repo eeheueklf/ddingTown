@@ -18,6 +18,7 @@ export const STORAGE_KEYS = {
   SEAFOOD_PRICES: "seafood_prices",
   SEAFOOD_EXTRACT_MODE: "seafood_extract_mode",
   SEAFOOD_INTERMEDIATE_INVENTORY: "seafood_intermediate_inventory",
+  SEAFOOD_INVENTORY_SAVED: "seafood_inventory_saved",
   SEAFOOD_INTERMEDIATE_INVENTORY_SAVED: "seafood_intermediate_inventory_saved",
   FISHER_USE_STACK: "fisher-use-stack",
   FISHER_USE_SLOT: "fisher-use-slot",
