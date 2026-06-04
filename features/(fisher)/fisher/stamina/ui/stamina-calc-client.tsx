@@ -127,7 +127,10 @@ export function StaminaCalcClient() {
   const [isStaminaExpanded, setIsStaminaExpanded] = useState(true);
   const [isStatExpanded, setIsStatExpanded] = useState(true);
   const [isEngravingExpanded, setIsEngravingExpanded] = useState(true);
-  const [alchemyOnly, setAlchemyOnly] = useState(false);
+  const [revenueMode, setRevenueMode] = useState<"all" | "alchemy" | "seafood">("all");
+  const [rawSalePrice, setRawSalePrice] = useLocalStorage<{ star1: number; star2: number; star3: number }>(
+    STORAGE_KEYS.FISHER_SEAFOOD_SALE_PRICES, { star1: 0, star2: 0, star3: 0 }
+  );
 
   const updateConfig = <K extends keyof FisherConfig>(key: K, value: FisherConfig[K]) => {
     setConfig(prev => ({ ...prev, [key]: value }));
@@ -198,19 +201,28 @@ export function StaminaCalcClient() {
       const salePrice = BASE_PRICES[recipe.name] ?? 0;
       revenue += clams * dropRate * salePrice * (1 + craftPriceBonus);
     }
-    return Math.floor(revenue);
+    return Math.floor(revenue * 0.95);
   }, [forward.clams, craftPriceBonus]);
 
-  const totalRevenue = alchemyOnly
-    ? (profit?.totalRevenue ?? 0)
-    : (profit?.totalRevenue ?? 0) + forward.whaleRevenue + craftRevenue;
+  const seafoodSaleRevenue = useMemo(() => Math.floor(
+    forward.star1 * rawSalePrice.star1 +
+    forward.star2 * rawSalePrice.star2 +
+    forward.star3 * rawSalePrice.star3
+  ), [forward.star1, forward.star2, forward.star3, rawSalePrice]);
+
+  const whaleRevenue95 = Math.floor(forward.whaleRevenue * 0.95);
+
+  const totalRevenue =
+    revenueMode === "alchemy" ? (profit?.totalRevenue ?? 0) :
+      revenueMode === "seafood" ? seafoodSaleRevenue + whaleRevenue95 :
+        (profit?.totalRevenue ?? 0) + whaleRevenue95 + craftRevenue;
 
   const revenuePerStamina = stamina > 0 ? totalRevenue / stamina : 0;
 
   const recommendation = useMemo(
-    () => recommendExperts(config, stamina, seafoodPrices, alchemyOnly, gamePrices, excludeStoneValue, excludeSpValue),
+    () => recommendExperts(config, stamina, seafoodPrices, revenueMode === "alchemy", gamePrices, excludeStoneValue, excludeSpValue),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [config, stamina, seafoodPrices, alchemyOnly, excludeStoneValue, excludeSpValue,
+    [config, stamina, seafoodPrices, revenueMode, excludeStoneValue, excludeSpValue,
       gamePrices.skillPointPrice, gamePrices.abilityStonePrice,
       gamePrices.lifestoneLow, gamePrices.lifestoneMid, gamePrices.lifestoneHigh],
   );
@@ -434,13 +446,17 @@ export function StaminaCalcClient() {
                   <div className="flex items-center gap-2">
                     <div className="flex text-[10px] font-semibold rounded-full overflow-hidden border border-white/20">
                       <button
-                        onClick={() => setAlchemyOnly(false)}
-                        className={`px-2.5 py-1 transition-colors ${!alchemyOnly ? "bg-white/20 text-white" : "text-white/50 hover:text-white/80"}`}
+                        onClick={() => setRevenueMode("all")}
+                        className={`px-2.5 py-1 transition-colors ${revenueMode === "all" ? "bg-white/20 text-white" : "text-white/50 hover:text-white/80"}`}
                       >전체</button>
                       <button
-                        onClick={() => setAlchemyOnly(true)}
-                        className={`px-2.5 py-1 transition-colors ${alchemyOnly ? "bg-white/20 text-white" : "text-white/50 hover:text-white/80"}`}
+                        onClick={() => setRevenueMode("alchemy")}
+                        className={`px-2.5 py-1 transition-colors ${revenueMode === "alchemy" ? "bg-white/20 text-white" : "text-white/50 hover:text-white/80"}`}
                       >연금만</button>
+                      <button
+                        onClick={() => setRevenueMode("seafood")}
+                        className={`px-2.5 py-1 transition-colors ${revenueMode === "seafood" ? "bg-white/20 text-white" : "text-white/50 hover:text-white/80"}`}
+                      >어패류판매만</button>
                     </div>
                     <div className="flex items-center gap-1.5">
                       <Fish className="w-4 h-4 text-white/80" />
@@ -448,24 +464,55 @@ export function StaminaCalcClient() {
                     </div>
                   </div>
                 </div>
-                <div className="flex items-baseline gap-2">
+                {revenueMode === "seafood" && (
+                  <div className="mt-2 flex gap-3 text-[11px]">
+                    {(["star1", "star2", "star3"] as const).map((k, i) => (
+                      <label key={k} className="flex flex-col gap-0.5">
+                        <span className="text-white/50">{i + 1}성 가격</span>
+                        <input
+                          type="number"
+                          min={0}
+                          value={rawSalePrice[k] || ""}
+                          placeholder="0"
+                          onChange={e => setRawSalePrice(prev => ({ ...prev, [k]: Math.max(0, Number(e.target.value)) }))}
+                          className="w-20 bg-white/10 border border-white/20 rounded px-2 py-0.5 font-mono text-white text-[11px] focus:outline-none focus:border-white/50"
+                        />
+                      </label>
+                    ))}
+                  </div>
+                )}
+                <div className="flex items-baseline gap-2 mt-2">
                   <span className="inline-flex font-medium font-mono items-baseline gap-2 text-4xl md:text-5xl tracking-tight">
-                    {alchemyOnly
-                      ? formatNum(profit?.totalRevenue ?? 0)
-                      : formatNum((profit?.totalRevenue ?? 0) + forward.whaleRevenue + craftRevenue)}
+                    {formatNum(totalRevenue)}
                     <CoinIcon size={14} className="inline-block mb-0.5" />
                   </span>
                 </div>
                 <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] text-white/70">
-                  <span className="text-white/50">연금품 {formatNum(profit?.totalRevenue ?? 0)}G</span>
-                  {!alchemyOnly && forward.whaleRevenue > 0 && (
-                    <span className="text-cyan-200">+ 정령 고래 {formatNum(forward.whaleRevenue)}G</span>
-                  )}
-                  {!alchemyOnly && craftRevenue > 0 && (
-                    <span className="text-violet-200">+ 공예품 {formatNum(craftRevenue)}G</span>
+                  {revenueMode === "seafood" ? (
+                    <>
+                      <span className="text-white/50">1성 {formatNum(Math.floor(forward.star1))}개 × {formatNum(rawSalePrice.star1)}G</span>
+                      <span className="text-white/50">2성 {formatNum(Math.floor(forward.star2))}개 × {formatNum(rawSalePrice.star2)}G</span>
+                      <span className="text-white/50">3성 {formatNum(Math.floor(forward.star3))}개 × {formatNum(rawSalePrice.star3)}G</span>
+                      {whaleRevenue95 > 0 && (
+                        <span className="text-cyan-200">+ 정령 고래 {formatNum(whaleRevenue95)}G<span className="text-cyan-300/60 text-[10px] ml-1">(×95%)</span></span>
+                      )}
+                    </>
+                  ) : (
+                    <>
+                      <span className="text-white/50">연금품 {formatNum(profit?.totalRevenue ?? 0)}G</span>
+                      {revenueMode === "all" && whaleRevenue95 > 0 && (
+                        <span className="text-cyan-200">+ 정령 고래 {formatNum(whaleRevenue95)}G<span className="text-cyan-300/60 text-[10px] ml-1">(×95%)</span></span>
+                      )}
+                      {revenueMode === "all" && craftRevenue > 0 && (
+                        <span className="text-violet-200">
+                          + 공예품 {formatNum(craftRevenue)}G
+                          <span className="text-violet-300/60 text-[10px] ml-1">(×95%)</span>
+                        </span>
+                      )}
+                    </>
                   )}
                 </div>
-                {totalCraftSec > 0 && (
+                {revenueMode !== "seafood" && totalCraftSec > 0 && (
                   <div className="mt-2 flex items-center gap-2 flex-wrap">
                     <div className="inline-flex items-center gap-1.5 text-[11px] text-white/80 bg-white/10 px-2.5 py-1 rounded-full border border-white/20">
                       <span className="text-white/60">총 연금 시간</span>
@@ -622,14 +669,14 @@ export function StaminaCalcClient() {
                   <div className="bg-cyan-500/10 border border-cyan-500/20 rounded-xl p-3 text-center">
                     <div className="text-[10px] text-cyan-700 dark:text-cyan-400 mb-1">기대 수익</div>
                     <div className="font-bold font-mono text-lg text-cyan-700 dark:text-cyan-300 flex items-center justify-center gap-1">
-                      {formatNum(forward.whaleRevenue)}
+                      {formatNum(whaleRevenue95)}
                       <CoinIcon size={12} />
                     </div>
                   </div>
                 </div>
 
                 <div className="space-y-1">
-                  <div className="text-[10px] text-muted-foreground mb-2">드롭 테이블 (1회당 기대값 {formatNum(WHALE_EXPECTED_VALUE)}G)</div>
+                  <div className="text-[10px] text-muted-foreground mb-2">드롭 테이블 (1회당 기대값 {formatNum(Math.floor(WHALE_EXPECTED_VALUE * 0.95))}G)</div>
                   {WHALE_DROPS.map((drop, i) => (
                     <div key={i} className="flex items-center justify-between text-xs py-1 border-b border-border/50 last:border-0">
                       <div className="flex items-center gap-2">
@@ -687,7 +734,7 @@ export function StaminaCalcClient() {
             <div className="bg-amber-500/10 border border-amber-500/30 rounded-xl p-3 text-xs text-amber-700 dark:text-amber-300 space-y-1">
               <div className="font-semibold">안내</div>
               <ul className="space-y-0.5 text-amber-700/80 dark:text-amber-300/80 list-disc list-inside">
-                <li>공예품 수익은 최고가 기준이며, 실제 거래가와 차이가 있을 수 있습니다.</li>
+                <li>공예품 수익은 최고가 기준에서 <strong>95% 보정</strong>된 값이며, 실제 거래가와 차이가 있을 수 있습니다.</li>
                 <li>공예품은 판매까지 시간이 걸릴 수 있으므로(공예 시세 변동), 안정적인 연금 수익과 비교해 판단해주세요.</li>
                 <li>추가로 공예품 제작시 필요한 부재료 비용의 차감 전 금액임을 알려드립니다.</li>
                 <li>본 계산기의 결과는 실제 인게임 수치와 오차가 발생할 수 있으니, 참고용으로 활용해 주세요</li>

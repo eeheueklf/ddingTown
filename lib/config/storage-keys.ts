@@ -40,6 +40,7 @@ export const STORAGE_KEYS = {
   // 해양 - 스태미나 추천 전문가
   FISHER_EXCLUDE_STONE_VALUE: "fisher-exclude-stone-value",
   FISHER_EXCLUDE_SP_VALUE: "fisher-exclude-sp-value",
+  FISHER_SEAFOOD_SALE_PRICES: "fisher-seafood-sale-prices",
 
   // 채광 - 수익 계산
   MINING_SIMULATOR_CONFIG: "mining-simulator-config",

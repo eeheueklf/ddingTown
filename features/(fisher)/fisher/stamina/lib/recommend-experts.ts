@@ -72,7 +72,7 @@ function computeNetProfit(
     craftRevenue += totalClams * dropRate * salePrice * (1 + craftPriceBonus);
   }
 
-  return seafoodProfit + craftRevenue;
+  return seafoodProfit + craftRevenue * 0.95;
 }
 
 function skillCostBetween(
