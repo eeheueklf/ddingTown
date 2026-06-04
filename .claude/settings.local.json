@@ -6,7 +6,8 @@
       "PowerShell(npx -y @anthropic-ai/claude-code plugin install lazyweb@lazyweb 2>&1)",
       "Bash(npx tsc *)",
       "Bash(git restore *)",
-      "Bash(npm run *)"
+      "Bash(npm run *)",
+      "Bash(git fetch *)"
     ]
   }
 }
