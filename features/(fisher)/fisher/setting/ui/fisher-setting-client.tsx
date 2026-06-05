@@ -50,14 +50,17 @@ const CATEGORY_NAMES: Record<string, string> = {
   all: '전체',
   common: '낚시',
   fish: '아일랜드 낚시',
+  island: '아일랜드',
   craft: '연금/공예',
   ship: '탐사',
 };
 
 const CATEGORY_STYLES: Record<string, string> = {
+  common: 'bg-green-500/10 text-green-400 border border-green-500/20',
   fish: 'bg-blue-500/10 text-blue-400 border border-blue-500/20',
   craft: 'bg-purple-500/10 text-purple-400 border border-purple-500/20',
   island: 'bg-amber-500/10 text-amber-400 border border-amber-500/20',
+  ship: 'bg-sky-500/10 text-sky-400 border border-sky-500/20',
 };
 
 const DEFAULT_CONFIG: FisherConfig = {
@@ -226,7 +229,7 @@ export function FisherSettingClient() {
               {/* Level progress bar */}
               <div className="space-y-1.5">
                 <div className="flex justify-between items-center text-xs font-bold text-muted-foreground px-0.5">
-                  <span>숙련 레벨</span>
+                  <span>레벨</span>
                   <span className={isMaxed ? 'text-amber-500' : 'text-primary'}>
                     Lv.{selectedLevel} / {selectedSkill.max}
                   </span>
@@ -347,7 +350,7 @@ export function FisherSettingClient() {
                   disabled={isMaxed}
                   className="py-2.5 bg-gradient-to-r from-amber-500 to-yellow-500 text-black rounded-xl text-xs font-black transition-all duration-200 hover:opacity-90 active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed shadow-md shadow-amber-500/10"
                 >
-                  맥스
+                  Max
                 </button>
               </div>
             </div>
