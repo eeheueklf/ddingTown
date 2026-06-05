@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils/format"
-import { MINECRAFT_AVATAR_API } from "../../features/(home)/auth/constants/profile-constants"
+import { MINECRAFT_AVATAR_API, MINECRAFT_BODY_API } from "../../features/(home)/auth/constants/profile-constants"
 import Image from "next/image";
 import Link from "next/link";
 
@@ -81,4 +81,28 @@ export function MinecraftProfileMini({ avatarId, className }: MinecraftPreviewPr
       />
     </div>
   );
+}
+
+export function MinecraftBody({ avatarId, className, href, id }: MinecraftPreviewProps) {
+  const avatarUrl = MINECRAFT_BODY_API(avatarId || "Steve");
+  const resolvedHref = href ?? (id ? `/profile/${id}` : undefined);
+
+  const inner = (
+    <div className={cn(
+      "w-13 h-26 flex items-center justify-center overflow-hidden",
+      className
+    )}>
+      <Image
+        src={avatarUrl}
+        alt={`${avatarId} minecraft avatar`}
+        width={40}
+        height={80}
+        unoptimized
+        className="w-full h-full object-cover object-top"
+      />
+    </div>
+  );
+
+  if (resolvedHref) return <Link href={resolvedHref}>{inner}</Link>;
+  return inner;
 }

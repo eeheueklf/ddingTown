@@ -1,4 +1,7 @@
-export const MINECRAFT_AVATAR_API = (id: string) => 
+export const MINECRAFT_AVATAR_API = (id: string) =>
   `https://minotar.net/avatar/${id || 'Steve'}`;
 
 export const DEFAULT_DISCORD_AVATAR = '/img/discord.png';
+
+export const MINECRAFT_BODY_API = (id: string) =>
+  `https://visage.surgeplay.com/full/256/${id || 'Steve'}`;

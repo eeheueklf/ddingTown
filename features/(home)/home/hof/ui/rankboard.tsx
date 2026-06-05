@@ -3,9 +3,10 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Lock, Send, X, Calendar, MessageSquare, BadgeCheck, Camera, Pickaxe, Wheat, Fish, Sword, Trash2, Crown, Trophy } from 'lucide-react';
-import { MinecraftProfile } from '@/shared/components/minecraft-preview';
+import { MinecraftBody, MinecraftProfile } from '@/shared/components/minecraft-preview';
 import VerificationDialog from './verificationDialog';
 import { useRankBoard } from '../hooks/useRankBoard';
+import { RankBoardEntry } from '../service/verificationService';
 import { toast } from 'sonner';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -25,6 +26,41 @@ const ITEM_TYPE_THEME: Record<string, string> = {
   hoe: 'bg-emerald-100 text-emerald-600 border-emerald-200',
 };
 
+const ITEM_TYPE_GRADIENT: Record<string, string> = {
+  pickaxe: 'from-amber-400/40 via-yellow-500/20 to-amber-900/30',
+  stick: 'from-blue-400/40 via-blue-300/20 to-blue-900/30',
+  sword: 'from-red-400/40 via-red-300/20 to-red-900/30',
+  hoe: 'from-emerald-400/40 via-emerald-300/20 to-emerald-900/30',
+};
+
+const ITEM_TYPE_SPOTLIGHT: Record<string, string> = {
+  pickaxe: 'rgba(245,158,11,0.15)',
+  stick: 'rgba(59,130,246,0.15)',
+  sword: 'rgba(239,68,68,0.15)',
+  hoe: 'rgba(16,185,129,0.15)',
+};
+
+const ITEM_TYPE_ICON_COLOR: Record<string, string> = {
+  pickaxe: 'text-amber-400',
+  stick: 'text-blue-400',
+  sword: 'text-red-400',
+  hoe: 'text-emerald-400',
+};
+
+const ITEM_TYPE_LABEL_COLOR: Record<string, string> = {
+  pickaxe: 'text-amber-400/60',
+  stick: 'text-blue-400/60',
+  sword: 'text-red-400/60',
+  hoe: 'text-emerald-400/60',
+};
+
+const ITEM_TYPE_NAME: Record<string, string> = {
+  pickaxe: '곡괭이',
+  hoe: '괭이',
+  stick: '낚싯대',
+  sword: '대검',
+};
+
 const FILTER_TABS = [
   { key: 'all', label: '전체', icon: null },
   { key: 'pickaxe', label: '곡괭이', icon: <Pickaxe className="w-3.5 h-3.5" /> },
@@ -35,6 +71,91 @@ const FILTER_TABS = [
 
 type FilterKey = (typeof FILTER_TABS)[number]['key'];
 
+
+function HoloOwnerCard({ owner, onSelect }: { owner: RankBoardEntry; onSelect: (o: RankBoardEntry) => void }) {
+  const cardRef = React.useRef<HTMLButtonElement>(null);
+  const [interacting, setInteracting] = React.useState(false);
+  const snapTimer = React.useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+
+  const [vars, setVars] = React.useState<React.CSSProperties>({
+    '--tilt-x': '0deg', '--tilt-y': '0deg',
+    '--px': '50%', '--py': '50%', '--gy': '50',
+  } as React.CSSProperties);
+
+  const handleMove = React.useCallback((e: React.PointerEvent<HTMLButtonElement>) => {
+    const el = cardRef.current;
+    if (!el) return;
+    clearTimeout(snapTimer.current);
+    const rect = el.getBoundingClientRect();
+    const mx = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
+    const my = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
+    setInteracting(true);
+    setVars({
+      '--tilt-x': `${(my - 50) / 5}deg`,
+      '--tilt-y': `${-(mx - 50) / 5}deg`,
+      '--px': `${mx}%`, '--py': `${my}%`, '--gy': `${my}`,
+    } as React.CSSProperties);
+  }, []);
+
+  const handleLeave = React.useCallback(() => {
+    snapTimer.current = setTimeout(() => setInteracting(false), 60);
+    setVars({
+      '--tilt-x': '0deg', '--tilt-y': '0deg',
+      '--px': '50%', '--py': '50%', '--gy': '50',
+    } as React.CSSProperties);
+  }, []);
+
+  const gradient = ITEM_TYPE_GRADIENT[owner.itemType] ?? 'from-amber-400/40 via-yellow-500/20 to-amber-900/30';
+  const spotlightColor = ITEM_TYPE_SPOTLIGHT[owner.itemType] ?? 'rgba(245,158,11,0.15)';
+  const iconColor = ITEM_TYPE_ICON_COLOR[owner.itemType] ?? 'text-amber-400';
+  const labelColor = ITEM_TYPE_LABEL_COLOR[owner.itemType] ?? 'text-white/40';
+
+  return (
+    <button
+      ref={cardRef}
+      onClick={() => onSelect(owner)}
+      onPointerMove={handleMove}
+      onPointerLeave={handleLeave}
+      style={vars}
+      className={`group relative holo-card ${interacting ? 'interacting' : 'is-snapping'} flex flex-col items-center w-[120px] h-[190px] rounded-2xl p-[1.5px] bg-gradient-to-b ${gradient} shadow-lg transition-all duration-300 active:scale-[0.98] select-none cursor-pointer overflow-hidden`}
+    >
+      {/* Inner container */}
+      <div className="relative w-full h-full rounded-[14px] overflow-hidden flex flex-col z-10">
+        {/* Holographic Overlays */}
+
+        {/* 아이템 타입별 스포트라이트 */}
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{ background: `radial-gradient(circle at 50% 40%, ${spotlightColor} 0%, transparent 70%)` }}
+        />
+
+        {/* 상단 배지 */}
+        <div className="absolute top-2 left-2 right-2 z-20 flex justify-between items-center pointer-events-none">
+          {ITEM_TYPE_ICON[owner.itemType] ? (
+            <span className={`flex w-5 h-5 items-center justify-center rounded-md border border-white/10 backdrop-blur-sm bg-black/50 ${iconColor}`}>
+              <span className="scale-[0.8]">{ITEM_TYPE_ICON[owner.itemType]}</span>
+            </span>
+          ) : <div />}
+
+          <span className="flex items-center gap-0.5 px-1.5 py-[3px] rounded-md bg-gradient-to-r from-amber-500 to-yellow-400 text-[9px] font-black text-black shadow-sm leading-none">
+            <Crown className="w-2.5 h-2.5 shrink-0" />
+            <span className="text-[11px] truncate max-w-full text-center leading-tight">
+              {owner.nickname || owner.minecraftUsername}
+            </span>
+          </span>
+        </div>
+
+        {/* 캐릭터 바디 */}
+        <div className="relative flex-1 w-full z-10 mt-4">
+          <MinecraftBody
+            avatarId={owner.minecraftUsername}
+            className="w-full h-full transition-transform duration-300 group-hover:scale-105 rounded-none border-0"
+          />
+        </div>
+      </div>
+    </button>
+  );
+}
 
 function getTier(level: number) {
   if (level >= 15) return {
@@ -179,6 +300,16 @@ export default function RankBoard() {
     });
   }, [rankData, selectedType, allOwners, showAllHistory]);
 
+  const heroOwners = React.useMemo(() => {
+    return filteredRankData
+      .filter((r) => r.level >= 15)
+      .flatMap((r) => r.owners);
+  }, [filteredRankData]);
+
+  const regularRankData = React.useMemo(() => {
+    return filteredRankData.filter((r) => r.level < 15);
+  }, [filteredRankData]);
+
   return (
     <div className="space-y-4">
       {/* 고대 대장간 아카이브 (Ancient Forge Archives) */}
@@ -264,9 +395,51 @@ export default function RankBoard() {
         </button>
       </div>
 
+      {/* 15강 왕좌 섹션 */}
+      {heroOwners.length > 0 && (
+        <div className="relative rounded-2xl overflow-hidden border border-border/60 bg-card shadow-sm">
+          {/* 상단 골드 강조선 */}
+          <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-amber-400/70 to-transparent" />
+          {/* 은은한 중앙 광원 */}
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_50%_35%_at_50%_0%,rgba(251,191,36,0.06),transparent)] pointer-events-none" />
+
+          {/* 헤더 */}
+          <div className="relative px-6 pt-5 pb-4 flex flex-col items-center gap-2">
+            <div className="relative">
+              <div className="absolute inset-0 bg-amber-400/20 blur-lg rounded-full scale-[2.5]" />
+              <Crown className="relative w-5 h-5 text-amber-500" />
+            </div>
+            <div className="flex items-center gap-3 mt-0.5">
+              <div className="h-px w-8 bg-gradient-to-r from-transparent to-border" />
+              <span className="text-[11px] font-black text-foreground uppercase tracking-[0.2em] shrink-0">
+                종결
+              </span>
+              <div className="h-px w-8 bg-gradient-to-l from-transparent to-border" />
+            </div>
+          </div>
+
+          {/* 달성자 카드 목록 — 포켓몬 카드 홀로 효과 */}
+          <div className="relative px-5 pb-5 flex flex-wrap gap-3 justify-center">
+            {heroOwners.map((owner) => (
+              <HoloOwnerCard key={owner.id} owner={owner} onSelect={setSelectedUser} />
+            ))}
+          </div>
+
+          {/* 달성자 수 */}
+          <div className="relative border-t border-border/40 py-2.5 px-6 flex items-center justify-center gap-1.5">
+            <Crown className="w-3 h-3 text-amber-500/60" />
+            <span className="text-[10px] font-semibold text-muted-foreground/50">
+              {heroOwners.length}명이 +15강을 달성했습니다
+            </span>
+          </div>
+        </div>
+      )}
+
+      {/* 구분선 */}
+
       {/* 랭킹 테이블 */}
       <div className="rounded-2xl overflow-hidden border border-border/40 shadow-sm bg-card">
-        {filteredRankData.map((rank, i) => {
+        {regularRankData.map((rank, i) => {
           const tier = getTier(rank.level);
           return (
             <motion.div
@@ -277,7 +450,7 @@ export default function RankBoard() {
               className={`
                 flex items-stretch border-l-[3px] ${tier.border} ${tier.rowBg}
                 transition-colors
-                ${i < filteredRankData.length - 1 ? 'border-b border-border/40' : ''}
+                ${i < regularRankData.length - 1 ? 'border-b border-border/40' : ''}
               `}
             >
               {/* 강화 수치 */}
@@ -306,7 +479,6 @@ export default function RankBoard() {
                             {ITEM_TYPE_ICON[owner.itemType]}
                           </span>
                         )}
-
                       </div>
                       <div className="flex items-center gap-1">
                         <span className="text-[11px] font-medium text-muted-foreground group-hover:text-foreground transition-colors truncate max-w-[56px] text-center">

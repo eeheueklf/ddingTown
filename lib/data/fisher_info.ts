@@ -63,5 +63,12 @@ export const FISHER_SKILL_DATA = {
     { lv: 3, point: 50, gold: 3000000, stone: 100, effect: 30 },
     { lv: 4, point: 70, gold: 5000000, stone: 140, effect: 50 },
     { lv: 5, point: 100, gold: 7000000, stone: 200, effect: 70 },
+  ],
+
+  // [아일랜드] 다다익 "선" (탐사선 수 증가)
+  SHIP_COUNT: [
+    { lv: 1, point: 56, gold: 3000000, stone: 112, effect: 1 },
+    { lv: 2, point: 96, gold: 5000000, stone: 192, effect: 2 },
+    { lv: 3, point: 136, gold: 10000000, stone: 272, effect: 3 },
   ]
 };
