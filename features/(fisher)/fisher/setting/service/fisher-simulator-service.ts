@@ -1,28 +1,63 @@
 import { FISHER_SKILL_DATA } from "@/lib/data/fisher_info";
 
-export interface FisherSimulationParams {
+export interface FisherConfig {
+  // 어획 스킬
+  oceanStudy: number;
+  doubleCatch: number;
   deepSea: number;
-  clamRefill: number;
+  nightLegend: number;
+  bait: number;
+  fishPrice: number;
+  tropicalFish: number;
   starStar: number;
+  keyFragment: number;
+  stormFisher: number;
+  clamRefill: number;
+  treasureHunter: number;
+  // 가공 스킬
   craftPrice: number;
   alchemyPrice: number;
   timeReduction: number;
+  craftSlot: number;
+  alchemySlot: number;
+  precisionAlchemySlot: number;
+  // 탐사 스킬
+  oceanOrder: number;
+  shipRepair: number;
+  shipGrade: number;
+  shipCount: number;
+  // 장비
+  rodStage: number;
 }
 
-export function calculateFisherSimulation(params: FisherSimulationParams) {
-  const { deepSea, clamRefill, starStar, craftPrice, alchemyPrice, timeReduction, } = params;
+export function calculateFisherSimulation(params: FisherConfig) {
+  const { timeReduction } = params;
 
-  // 스킬 효과 수치 가져오기
   const effTime = timeReduction > 0 ? FISHER_SKILL_DATA.TIME_REDUCTION[timeReduction - 1].effect : 0;
 
-  // 스킬 찍은 비용 계산 (0레벨은 0으로 처리)
-  const skillEntries: [number, typeof FISHER_SKILL_DATA.DEEP_SEA][] = [
-    [deepSea, FISHER_SKILL_DATA.DEEP_SEA],
-    [clamRefill, FISHER_SKILL_DATA.CLAM_REFILL],
-    [starStar, FISHER_SKILL_DATA.STAR_STAR],
-    [craftPrice, FISHER_SKILL_DATA.CRAFT_PRICE],
-    [alchemyPrice, FISHER_SKILL_DATA.ALCHEMY_PRICE],
-    [timeReduction, FISHER_SKILL_DATA.TIME_REDUCTION],
+  const skillEntries: [number, { lv: number; point: number; gold: number; stone: number; effect: number }[]][] = [
+    [params.oceanStudy, FISHER_SKILL_DATA.OCEAN_STUDY],
+    [params.doubleCatch, FISHER_SKILL_DATA.DOUBLE_CATCH],
+    [params.deepSea, FISHER_SKILL_DATA.DEEP_SEA],
+    [params.nightLegend, FISHER_SKILL_DATA.NIGHT_LEGEND],
+    [params.bait, FISHER_SKILL_DATA.BAIT],
+    [params.craftPrice, FISHER_SKILL_DATA.CRAFT_PRICE],
+    [params.alchemyPrice, FISHER_SKILL_DATA.ALCHEMY_PRICE],
+    [params.fishPrice, FISHER_SKILL_DATA.FISH_PRICE],
+    [params.tropicalFish, FISHER_SKILL_DATA.TROPICAL_FISH],
+    [params.timeReduction, FISHER_SKILL_DATA.TIME_REDUCTION],
+    [params.starStar, FISHER_SKILL_DATA.STAR_STAR],
+    [params.keyFragment, FISHER_SKILL_DATA.KEY_FRAGMENT],
+    [params.stormFisher, FISHER_SKILL_DATA.STORM_FISHER],
+    [params.clamRefill, FISHER_SKILL_DATA.CLAM_REFILL],
+    [params.craftSlot, FISHER_SKILL_DATA.CRAFT_SLOT],
+    [params.oceanOrder, FISHER_SKILL_DATA.OCEAN_ORDER],
+    [params.treasureHunter, FISHER_SKILL_DATA.TREASURE_HUNTER],
+    [params.alchemySlot, FISHER_SKILL_DATA.ALCHEMY_SLOT],
+    [params.precisionAlchemySlot, FISHER_SKILL_DATA.PRECISION_ALCHEMY_SLOT],
+    [params.shipRepair, FISHER_SKILL_DATA.SHIP_REPAIR],
+    [params.shipGrade, FISHER_SKILL_DATA.SHIP_GRADE],
+    [params.shipCount, FISHER_SKILL_DATA.SHIP_COUNT],
   ];
 
   let totalSkillGold = 0;

@@ -2,11 +2,10 @@
 
 import { MinecraftProfile } from "@/shared/components/minecraft-preview"
 import { BadgeCheck, Pickaxe, Fish, Sword, Wheat, Trophy, User, Lock, Heart, Home } from "lucide-react"
-import { useUserProfile } from "../hooks/useUserSearch"
+import { useUserProfile, usePublicFisherConfig } from "../hooks/useUserSearch"
 import { CONTRIBUTOR_MAP } from "@/lib/config/contributors"
 import { VerificationTimeline } from "./verification-timeline"
-import { useUserVillage } from "@/features/(home)/home/villages/hooks/use-villages"
-import Link from "next/link"
+import { FisherSkillTree } from "@/features/(fisher)/fisher/setting/ui/FisherSkillTree"
 
 const JOB_INFO: Record<string, { label: string; color: string }> = {
   miner: { label: '채광', color: 'text-amber-500 bg-amber-500/10' },
@@ -31,7 +30,7 @@ const ITEM_TYPE_ICON: Record<string, React.ReactNode> = {
 
 export function UserProfileView({ userId }: { userId: string }) {
   const { profile, isLoading, notFound, isPrivate } = useUserProfile(userId)
-  const { data: userVillage } = useUserVillage(userId)
+  const { config: fisherConfig } = usePublicFisherConfig(userId)
 
   if (isLoading) {
     return (
@@ -76,7 +75,7 @@ export function UserProfileView({ userId }: { userId: string }) {
     : undefined
 
   return (
-    <div className="max-w-md mx-auto w-full space-y-4">
+    <div className="max-w-xl mx-auto w-full space-y-4">
       {/* 프로필 카드 */}
       <div className="bg-card border border-border/50 rounded-2xl overflow-hidden shadow-sm">
         {accentGradient && (
@@ -113,25 +112,12 @@ export function UserProfileView({ userId }: { userId: string }) {
           </div>
 
           <div className="w-full space-y-2.5 pt-2 border-t border-border/40">
-            {(userVillage || profile.village_name) && (
+            {profile.village_name && (
               <InfoRow label="마을 이름">
-                {userVillage ? (
-                  <Link
-                    href={`/home/villages/${userVillage.id}`}
-                    className="flex items-center gap-1 text-sm text-foreground hover:text-primary transition-colors"
-                  >
-                    <Home className="w-3.5 h-3.5 text-muted-foreground" />
-                    {userVillage.name}
-                  </Link>
-                ) : (
-                  <Link
-                    href={`/home/villages`}
-                    className="flex items-center gap-1 text-sm text-foreground hover:text-primary transition-colors"
-                  >
-                    <Home className="w-3.5 h-3.5 text-muted-foreground" />
-                    {profile.village_name}
-                  </Link>
-                )}
+                <div className="flex items-center gap-1 text-sm text-foreground">
+                  <Home className="w-3.5 h-3.5 text-muted-foreground" />
+                  {profile.village_name}
+                </div>
               </InfoRow>
             )}
             <InfoRow label="마인크래프트 ID">
@@ -194,6 +180,16 @@ export function UserProfileView({ userId }: { userId: string }) {
               <span className="font-black text-foreground font-mono">+{profile.hofMaxLevel}</span>
             </p>
           )}
+        </div>
+      )}
+
+      {fisherConfig && Object.values(fisherConfig).some(v => v > 0) && (
+        <div className="bg-card border border-border/50 rounded-2xl p-5 shadow-sm space-y-3">
+          <div className="flex items-center gap-2 text-muted-foreground">
+            <Fish className="w-4 h-4 text-blue-400" />
+            <span className="text-xs font-bold uppercase tracking-widest">해양 전문가 스킬트리</span>
+          </div>
+          <FisherSkillTree levels={fisherConfig as unknown as Record<string, number>} />
         </div>
       )}
 

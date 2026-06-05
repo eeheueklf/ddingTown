@@ -2,6 +2,8 @@
 
 import { useState, useEffect } from "react"
 import { searchUsers, getUserProfileDetail, getUserVerificationHistory, type UserSearchResult, type UserProfileDetail, type VerificationHistoryEntry } from "../service/profileSearchService"
+import { getJobConfig } from "@/shared/service/job-config-service"
+import type { FisherConfig } from "@/features/(fisher)/fisher/setting/service/fisher-simulator-service"
 
 export function useUserSearch() {
   const [query, setQuery] = useState("")
@@ -54,6 +56,22 @@ export function useUserProfile(userId: string | null) {
   }, [userId])
 
   return { profile, isLoading, notFound, isPrivate }
+}
+
+export function usePublicFisherConfig(userId: string | null) {
+  const [config, setConfig] = useState<FisherConfig | null>(null)
+  const [isLoading, setIsLoading] = useState(!!userId)
+
+  useEffect(() => {
+    if (!userId) return
+    setIsLoading(true)
+    getJobConfig<FisherConfig>(userId, 'fisher')
+      .then(setConfig)
+      .catch(() => setConfig(null))
+      .finally(() => setIsLoading(false))
+  }, [userId])
+
+  return { config, isLoading }
 }
 
 export function useVerificationHistory(userId: string | null) {
