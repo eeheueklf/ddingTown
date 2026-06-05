@@ -60,41 +60,41 @@ export function WhatsNewTimeline() {
 
           <div className="space-y-6">
             {group.entries.map((update, idx) => {
-                return (
-                  <div
-                    key={idx}
-                    className={`flex flex-col md:flex-row gap-6 bg-card rounded-3xl p-6 border border-border shadow-lg hover:shadow-xl transition-shadow ${update.isLatest ? 'border-2 border-violet-500' : ''}`}
-                  >
-                    {/* 이미지 영역 */}
-                    <div className="w-full md:w-[280px] h-[180px] rounded-2xl shrink-0 overflow-hidden relative border">
-                        {update.isLatest && (
-                        <div className="absolute top-3 left-3 bg-violet-500 text-white text-xs font-bold px-3 py-1 rounded-full z-10 ">
-                            LATEST
-                        </div>
-                        )}
-                      <Image width={280} height={180} src={update.img} alt={update.title} className=" w-full h-full object-cover transition-transform duration-300 hover:scale-105"/>
-                    </div>
-
-                    {/* 콘텐츠 영역 */}
-                    <div className="flex flex-col gap-2 min-w-0 flex-1">
-                      <div className="flex items-center gap-3 flex-wrap">
-
-                        <time className="text-sm font-medium text-muted-foreground">
-                          {update.date}
-                        </time>
+              return (
+                <div
+                  key={idx}
+                  className={`flex flex-col md:flex-row gap-6 bg-card rounded-3xl p-6 border border-border shadow-lg hover:shadow-xl transition-shadow ${update.isLatest ? 'border-2 border-violet-500' : ''}`}
+                >
+                  {/* 이미지 영역 */}
+                  <div className="w-full md:w-[280px] h-[180px] rounded-2xl shrink-0 overflow-hidden relative border">
+                    {update.isLatest && (
+                      <div className="absolute top-3 left-3 bg-violet-500 text-white text-xs font-bold px-3 py-1 rounded-full z-10 ">
+                        LATEST
                       </div>
-                      
-                      <h4 className="text-2xl font-extrabold text-foreground leading-tight tracking-tight mt-1">
-                        {update.title}
-                      </h4>
-
-                      <p className="text-base text-foreground/70 leading-relaxed mt-1">
-                        {update.description}
-                      </p>
-                    </div>
+                    )}
+                    <Image width={280} height={180} src={update.img} alt={update.title} className=" w-full h-full object-cover transition-transform duration-300 hover:scale-105" />
                   </div>
-                );
-              }
+
+                  {/* 콘텐츠 영역 */}
+                  <div className="flex flex-col gap-2 min-w-0 flex-1">
+                    <div className="flex items-center gap-3 flex-wrap">
+
+                      <time className="text-sm font-medium text-muted-foreground">
+                        {update.date}
+                      </time>
+                    </div>
+
+                    <h4 className="text-2xl font-extrabold text-foreground leading-tight tracking-tight mt-1">
+                      {update.title}
+                    </h4>
+
+                    <p className="text-base text-foreground/70 leading-relaxed mt-1">
+                      {update.description}
+                    </p>
+                  </div>
+                </div>
+              );
+            }
             )}
           </div>
         </div>
@@ -105,10 +105,10 @@ export function WhatsNewTimeline() {
         <div className="mt-12 flex justify-center">
           <button
             onClick={() => setShowAllMonths(true)}
-            className="flex items-center gap-2 px-8 py-3.5 rounded-full bg-muted hover:bg-muted/80 text-foreground text-base font-semibold transition-colors shadow-sm"
+            className="flex items-center gap-2 px-8 py-1.5 rounded-full bg-muted hover:bg-muted/80 text-foreground text-base font-semibold transition-colors shadow-sm"
           >
             <ChevronDown className="w-5 h-5 text-muted-foreground" />
-            과거 업데이트 소식 더 보기
+            더 보기
           </button>
         </div>
       )}

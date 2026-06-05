@@ -9,6 +9,15 @@ export interface Notice {
 
 export const NOTICES: Notice[] = [
   {
+    id: 'u-2026-06-05-v1.5.0',
+    type: 'update',
+    title: 'v1.5.0 해양 전문가 세팅 개선',
+    date: '2026-06-05',
+    content: `해양 전문가 세팅 페이지 UI가 개선되었습니다.
+- 전체 스킬 트리를 확인할 수 있습니다.
+- 전문가 세팅에서 입력값을 저장하고 불러올 수 있습니다.`,
+  },
+  {
     id: 'u-2026-06-04-v1.4.4',
     type: 'update',
     title: 'v1.4.4 일일수익 계산 보정 및 어패류 판매 모드 추가',

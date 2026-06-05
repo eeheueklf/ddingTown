@@ -1,6 +1,13 @@
 
 export const NEWFEATURES = [
   {
+    version: "v1.5.0",
+    date: "2026.06.05",
+    title: "해양 전문가 세팅 UI 개선",
+    description: `기존 6개만 있던 전문가 선택지에서 전체 전문가 트리로 확장되었습니다!`,
+    img: "/img/whats-new/v1.5.0.png",
+  },
+  {
     version: "v1.4.2",
     date: "2026.05.28",
     title: "채광 가이드 비용 표시 개선",

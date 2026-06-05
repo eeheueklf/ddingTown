@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import { Sparkles, Fish, FlaskConical, ChevronDown, ChevronUp, SlidersHorizontal } from "lucide-react";
 import { Accordion } from "@/shared/components/accordion";
@@ -21,6 +21,9 @@ import { useGamePrices } from "@/shared/hooks/use-game-prices";
 import { CLAM_DROP_RATES, CRAFT_RECIPES, BASE_PRICES } from "@/lib/data/fisher_crafts";
 import { FISHER_ENGRAVING, WHALE_DROPS, WHALE_EXPECTED_VALUE, ROULETTE_EXPECTED_FISH } from "@/lib/data/fisher_engraving";
 import Link from "next/link";
+import { useUser } from "@/features/_layouts/hooks/useUser";
+import { getJobConfig } from "@/shared/service/job-config-service";
+import type { FisherConfig as FullFisherConfig } from "@/features/(fisher)/fisher/setting/service/fisher-simulator-service";
 
 interface FisherConfig {
   deepSea: number;
@@ -60,12 +63,12 @@ const STAMINA_POTIONS = [
 ] as const;
 
 const EXPERT_IMG = {
-  deepSea: "/img/fisher/expert/clam_refill.png",
-  starStar: "/img/fisher/expert/star_star.png",
-  clamRefill: "/img/fisher/expert/clam_refill.png",
-  alchemyPrice: "/img/fisher/expert/alchemy_price.png",
-  timeReduction: "/img/fisher/expert/time_reduction.png",
-  craftPrice: "/img/fisher/expert/craft_price.png",
+  deepSea: "/img/fisher/expert/skill_ocean_3.png",
+  starStar: "/img/fisher/expert/skill_ocean_11.png",
+  clamRefill: "/img/fisher/expert/skill_ocean_14.png",
+  alchemyPrice: "/img/fisher/expert/skill_ocean_7.png",
+  timeReduction: "/img/fisher/expert/skill_ocean_10.png",
+  craftPrice: "/img/fisher/expert/skill_ocean_6.png",
 } as const;
 
 function ExpertIcon({ src, alt }: { src: string; alt: string }) {
@@ -108,6 +111,26 @@ function formatSets(n: number) {
 
 export function StaminaCalcClient() {
   const [config, setConfig] = useLocalStorage<FisherConfig>(STORAGE_KEYS.FISHER_EXPERT_CONFIG, DEFAULT_CONFIG);
+  const { user, isLoading: isUserLoading } = useUser();
+  const dbLoadedRef = useRef(false);
+  useEffect(() => {
+    if (isUserLoading || dbLoadedRef.current) return;
+    if (!user) { dbLoadedRef.current = true; return; }
+    getJobConfig<FullFisherConfig>(user.id, 'fisher').then((dbConfig) => {
+      if (dbConfig) setConfig(prev => ({
+        ...prev,
+        deepSea: dbConfig.deepSea,
+        clamRefill: dbConfig.clamRefill,
+        starStar: dbConfig.starStar,
+        craftPrice: dbConfig.craftPrice,
+        alchemyPrice: dbConfig.alchemyPrice,
+        timeReduction: dbConfig.timeReduction,
+        rodStage: dbConfig.rodStage,
+      }));
+      dbLoadedRef.current = true;
+    }).catch(() => { dbLoadedRef.current = true; });
+  }, [user, isUserLoading, setConfig]);
+
   const [engraving, setEngraving] = useLocalStorage<EngravingConfig>(STORAGE_KEYS.FISHER_ENGRAVING_CONFIG, DEFAULT_ENGRAVING);
   const [stamina, setStamina] = useLocalStorage<number>(STORAGE_KEYS.FISHER_STAMINA_INPUT, 3000);
   const [seafoodPrices] = useLocalStorage<Record<string, number>>(STORAGE_KEYS.SEAFOOD_PRICES, {});
@@ -371,7 +394,7 @@ export function StaminaCalcClient() {
                       />
                     </div>
                     <p className="text-[10px] text-muted-foreground/70 mt-2">
-                      스펙은 전문가 세팅 페이지와 자동으로 공유됩니다.
+                      스펙은 전문가 세팅 페이지에 저장된 값을 사용합니다.
                     </p>
                   </div>
                 </Accordion>

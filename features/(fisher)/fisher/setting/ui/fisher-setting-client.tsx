@@ -63,6 +63,22 @@ const CATEGORY_STYLES: Record<string, string> = {
   ship: 'bg-sky-500/10 text-sky-400 border border-sky-500/20',
 };
 
+const CATEGORY_FILTER_ACTIVE: Record<string, string> = {
+  all: 'bg-card shadow-sm text-foreground border border-border/60',
+  common: 'bg-green-500/10 shadow-sm text-green-500 border border-green-500/25',
+  fish: 'bg-blue-500/10 shadow-sm text-blue-500 border border-blue-500/25',
+  craft: 'bg-purple-500/10 shadow-sm text-purple-500 border border-purple-500/25',
+  ship: 'bg-sky-500/10 shadow-sm text-sky-500 border border-sky-500/25',
+};
+
+const CATEGORY_DOT: Record<string, string> = {
+  all: 'bg-foreground',
+  common: 'bg-green-500',
+  fish: 'bg-blue-500',
+  craft: 'bg-purple-500',
+  ship: 'bg-sky-500',
+};
+
 const DEFAULT_CONFIG: FisherConfig = {
   oceanStudy: 0, doubleCatch: 0, deepSea: 0, nightLegend: 0, bait: 0,
   fishPrice: 0, tropicalFish: 0, starStar: 0, keyFragment: 0, stormFisher: 0,
@@ -116,48 +132,6 @@ export function FisherSettingClient() {
 
         <Header onReset={handleResetAll} userId={user?.id} />
 
-        {/* Top Total Cost Dashboard */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          {/* Gold spent */}
-          <div className="flex items-center justify-between p-4 rounded-2xl bg-amber-400/[0.03] border border-amber-400/20 hover:border-amber-400/35 transition-all duration-300 shadow-xs">
-            <div className="space-y-1">
-              <span className="text-[10px] font-black text-amber-500/60 uppercase tracking-wider block">총 소모 골드</span>
-              <span className="text-lg font-black text-amber-600 dark:text-amber-400 font-mono tracking-tight leading-none">
-                {simulationResult.totalSkillGold.toLocaleString()}
-              </span>
-            </div>
-            <div className="p-2.5 bg-amber-400/10 rounded-xl">
-              <CoinIcon size={20} />
-            </div>
-          </div>
-
-          {/* Stones spent */}
-          <div className="flex items-center justify-between p-4 rounded-2xl bg-purple-500/[0.03] border border-purple-500/20 hover:border-purple-500/35 transition-all duration-300 shadow-xs">
-            <div className="space-y-1">
-              <span className="text-[10px] font-black text-purple-500/60 uppercase tracking-wider block">어빌리티스톤 소모</span>
-              <span className="text-lg font-black text-purple-600 dark:text-purple-400 font-mono tracking-tight leading-none">
-                {simulationResult.totalSkillStone.toLocaleString()}
-              </span>
-            </div>
-            <div className="p-2.5 bg-purple-500/10 rounded-xl">
-              <img src="/img/shared/ability_stone.png" alt="스톤" className="w-5 h-5 object-contain [image-rendering:pixelated]" />
-            </div>
-          </div>
-
-          {/* Skill points spent */}
-          <div className="flex items-center justify-between p-4 rounded-2xl bg-blue-500/[0.03] border border-blue-500/20 hover:border-blue-500/35 transition-all duration-300 shadow-xs">
-            <div className="space-y-1">
-              <span className="text-[10px] font-black text-blue-500/60 uppercase tracking-wider block">소모 스킬포인트</span>
-              <span className="text-lg font-black text-blue-600 dark:text-blue-400 font-mono tracking-tight leading-none">
-                {simulationResult.totalSkillPoint.toLocaleString()}
-              </span>
-            </div>
-            <div className="p-2.5 bg-blue-500/10 rounded-xl">
-              <img src="/img/shared/skill_arc.png" alt="스킬아크" className="w-5 h-5 object-contain [image-rendering:pixelated]" />
-            </div>
-          </div>
-        </div>
-
         {/* Core Workspace Panel */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
 
@@ -165,16 +139,18 @@ export function FisherSettingClient() {
           <div className="lg:col-span-7 space-y-4">
 
             {/* Category Filters */}
-            <div className="flex gap-1.5 flex-wrap">
+            <div className="flex items-center gap-1 p-1 bg-muted/40 border border-border/30 rounded-2xl flex-wrap">
               {(['all', 'common', 'fish', 'craft', 'ship'] as const).map(cat => (
                 <button
                   key={cat}
                   onClick={() => setTreeCategory(cat)}
-                  className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-all ${treeCategory === cat
-                    ? 'bg-foreground text-background border-foreground shadow-xs'
-                    : 'bg-card border-border/50 text-muted-foreground hover:border-border hover:text-foreground'
-                    }`}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all duration-200 flex items-center gap-1.5 ${
+                    treeCategory === cat
+                      ? CATEGORY_FILTER_ACTIVE[cat]
+                      : 'text-muted-foreground hover:text-foreground hover:bg-background/40 border border-transparent'
+                  }`}
                 >
+                  <span className={`w-1.5 h-1.5 rounded-full shrink-0 transition-opacity ${CATEGORY_DOT[cat]} ${treeCategory === cat ? 'opacity-100' : 'opacity-25'}`} />
                   {CATEGORY_NAMES[cat] ?? cat}
                 </button>
               ))}
@@ -355,6 +331,44 @@ export function FisherSettingClient() {
               </div>
             </div>
 
+            {/* Total Cost Dashboard */}
+            <div className="grid grid-cols-3 gap-3">
+              <div className="flex items-center justify-between p-3.5 rounded-2xl bg-amber-400/[0.03] border border-amber-400/20 hover:border-amber-400/35 transition-all duration-300 shadow-xs">
+                <div className="space-y-1">
+                  <span className="text-[9px] font-black text-amber-500/60 uppercase tracking-wider block">총 소모 골드</span>
+                  <span className="text-sm font-black text-amber-600 dark:text-amber-400 font-mono tracking-tight leading-none">
+                    {simulationResult.totalSkillGold.toLocaleString()}
+                  </span>
+                </div>
+                <div className="p-2 bg-amber-400/10 rounded-xl">
+                  <CoinIcon size={16} />
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between p-3.5 rounded-2xl bg-purple-500/[0.03] border border-purple-500/20 hover:border-purple-500/35 transition-all duration-300 shadow-xs">
+                <div className="space-y-1">
+                  <span className="text-[9px] font-black text-purple-500/60 uppercase tracking-wider block">어빌리티스톤</span>
+                  <span className="text-sm font-black text-purple-600 dark:text-purple-400 font-mono tracking-tight leading-none">
+                    {simulationResult.totalSkillStone.toLocaleString()}
+                  </span>
+                </div>
+                <div className="p-2 bg-purple-500/10 rounded-xl">
+                  <img src="/img/shared/ability_stone.png" alt="스톤" className="w-4 h-4 object-contain [image-rendering:pixelated]" />
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between p-3.5 rounded-2xl bg-blue-500/[0.03] border border-blue-500/20 hover:border-blue-500/35 transition-all duration-300 shadow-xs">
+                <div className="space-y-1">
+                  <span className="text-[9px] font-black text-blue-500/60 uppercase tracking-wider block">스킬포인트</span>
+                  <span className="text-sm font-black text-blue-600 dark:text-blue-400 font-mono tracking-tight leading-none">
+                    {simulationResult.totalSkillPoint.toLocaleString()}
+                  </span>
+                </div>
+                <div className="p-2 bg-blue-500/10 rounded-xl">
+                  <img src="/img/shared/skill_arc.png" alt="스킬아크" className="w-4 h-4 object-contain [image-rendering:pixelated]" />
+                </div>
+              </div>
+            </div>
 
           </div>
 
