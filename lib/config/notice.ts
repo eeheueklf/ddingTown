@@ -9,6 +9,14 @@ export interface Notice {
 
 export const NOTICES: Notice[] = [
   {
+    id: 'u-2026-06-06-v1.6.0',
+    type: 'update',
+    title: 'v1.6.0 채광 전문가 스킬 트리 추가',
+    date: '2026-06-06',
+    content: `채광 전문가 세팅 페이지 UI가 개선되었습니다.
+- 전체 스킬 트리를 확인할 수 있습니다.`,
+  },
+  {
     id: 'u-2026-06-05-v1.5.0',
     type: 'update',
     title: 'v1.5.0 해양 전문가 세팅 개선',

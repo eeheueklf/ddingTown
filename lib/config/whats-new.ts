@@ -1,6 +1,13 @@
 
 export const NEWFEATURES = [
   {
+    version: "v1.6.0",
+    date: "2026.06.05",
+    title: "채광 전문가 스킬 트리 추가",
+    description: `채광 전문가 세팅 페이지에서 전체 스킬 트리를 확인할 수 있습니다!`,
+    img: "/img/whats-new/v1.6.0.png",
+  },
+  {
     version: "v1.5.0",
     date: "2026.06.05",
     title: "해양 전문가 세팅 UI 개선",

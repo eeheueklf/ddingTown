@@ -2,7 +2,7 @@
 
 import { useMemo, useState, useEffect, useRef } from "react";
 import Image from "next/image";
-import { Sparkles, Fish, FlaskConical, ChevronDown, ChevronUp, SlidersHorizontal } from "lucide-react";
+import { Sparkles, Fish, FlaskConical, ChevronDown, ChevronUp, SlidersHorizontal, ExternalLink } from "lucide-react";
 import { Accordion } from "@/shared/components/accordion";
 import { Label } from "@/shared/ui/label";
 import { SliderInput } from "@/shared/components/slider-input";
@@ -99,6 +99,12 @@ function EngravingIcon({ src, alt }: { src: string; alt: string }) {
 
 function formatNum(n: number) {
   return Math.round(n).toLocaleString();
+}
+
+function formatGold(g: number) {
+  if (g >= 10000) return `${Math.floor(g / 10000).toLocaleString()}만`;
+  if (g >= 1000) return `${Math.floor(g / 1000).toLocaleString()}천`;
+  return g.toLocaleString();
 }
 
 const PER_SET = 64;
@@ -350,7 +356,16 @@ export function StaminaCalcClient() {
                   </div>
 
                   <div>
-                    <label className="text-xs text-muted-foreground">현재 전문가 레벨</label>
+                    <div className="flex items-center justify-between">
+                      <label className="text-xs text-muted-foreground">현재 전문가 레벨</label>
+                      <Link
+                        href="/fisher/setting"
+                        className="flex items-center gap-1 text-[10px] text-primary hover:underline font-medium"
+                      >
+                        <ExternalLink className="w-2.5 h-2.5" />
+                        전문가 세팅에서 변경
+                      </Link>
+                    </div>
                     <div className="mt-3 space-y-4 p-3 rounded-lg bg-muted border border-border">
                       <SliderInput
                         label="심해 채집꾼"
@@ -884,7 +899,7 @@ export function StaminaCalcClient() {
                             <span className="text-[10px] text-muted-foreground">투자 비용</span>
                             <div className="flex items-center gap-2 text-[11px] font-mono text-foreground font-bold">
                               <span className="flex items-center gap-0.5">
-                                {Math.floor(item.goldCost / 10000).toLocaleString()}만
+                                {formatGold(item.goldCost)}
                                 <CoinIcon size={11} className="shrink-0" />
                               </span>
                               {item.stoneCost > 0 && (

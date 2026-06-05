@@ -4,6 +4,7 @@ import { useState, useEffect } from "react"
 import { searchUsers, getUserProfileDetail, getUserVerificationHistory, type UserSearchResult, type UserProfileDetail, type VerificationHistoryEntry } from "../service/profileSearchService"
 import { getJobConfig } from "@/shared/service/job-config-service"
 import type { FisherConfig } from "@/features/(fisher)/fisher/setting/service/fisher-simulator-service"
+import type { MinerExpertConfig } from "@/features/(miner)/miner/setting/hooks/useMinerSimulator"
 
 export function useUserSearch() {
   const [query, setQuery] = useState("")
@@ -66,6 +67,22 @@ export function usePublicFisherConfig(userId: string | null) {
     if (!userId) return
     setIsLoading(true)
     getJobConfig<FisherConfig>(userId, 'fisher')
+      .then(setConfig)
+      .catch(() => setConfig(null))
+      .finally(() => setIsLoading(false))
+  }, [userId])
+
+  return { config, isLoading }
+}
+
+export function usePublicMinerConfig(userId: string | null) {
+  const [config, setConfig] = useState<MinerExpertConfig | null>(null)
+  const [isLoading, setIsLoading] = useState(!!userId)
+
+  useEffect(() => {
+    if (!userId) return
+    setIsLoading(true)
+    getJobConfig<MinerExpertConfig>(userId, 'miner')
       .then(setConfig)
       .catch(() => setConfig(null))
       .finally(() => setIsLoading(false))

@@ -12,9 +12,9 @@ export function Header({ onReset, userId }: Props) {
     <header className="bg-card border border-border rounded-2xl shadow-sm px-6 py-5 flex items-center justify-between gap-4">
       <div className="flex items-center gap-4">
         <div className="flex -space-x-2">
-          <Image src="/img/fisher/expert/skill_ocean_5.png" alt="" width={36} height={36} unoptimized className="object-contain [image-rendering:pixelated]" />
-          <Image src="/img/fisher/expert/skill_ocean_6.png" alt="" width={36} height={36} unoptimized className="object-contain [image-rendering:pixelated]" />
-          <Image src="/img/fisher/expert/skill_ocean_1.png" alt="" width={36} height={36} unoptimized className="object-contain [image-rendering:pixelated]" />
+          <Image src="/img/fisher/expert/skill_ocean_4.png" alt="" width={36} height={36} unoptimized className="object-contain [image-rendering:pixelated]" />
+          <Image src="/img/fisher/expert/skill_ocean_10.png" alt="" width={36} height={36} unoptimized className="object-contain [image-rendering:pixelated]" />
+          <Image src="/img/fisher/expert/skill_ocean_22.png" alt="" width={36} height={36} unoptimized className="object-contain [image-rendering:pixelated]" />
         </div>
         <div>
           <span className="text-[10px] font-black font-mono bg-primary/10 text-primary px-1.5 py-0.5 rounded shadow-sm">

@@ -1,11 +1,15 @@
 "use client"
 
+import { useState } from "react"
 import { MinecraftProfile } from "@/shared/components/minecraft-preview"
 import { BadgeCheck, Pickaxe, Fish, Sword, Wheat, Trophy, User, Lock, Heart, Home } from "lucide-react"
-import { useUserProfile, usePublicFisherConfig } from "../hooks/useUserSearch"
+import { useUserProfile, usePublicFisherConfig, usePublicMinerConfig } from "../hooks/useUserSearch"
 import { CONTRIBUTOR_MAP } from "@/lib/config/contributors"
 import { VerificationTimeline } from "./verification-timeline"
 import { FisherSkillTree } from "@/features/(fisher)/fisher/setting/ui/FisherSkillTree"
+import type { FisherConfig } from "@/features/(fisher)/fisher/setting/service/fisher-simulator-service"
+import { MinerSkillTree } from "@/features/(miner)/miner/setting/ui/MinerSkillTree"
+import type { MinerExpertConfig } from "@/features/(miner)/miner/setting/hooks/useMinerSimulator"
 
 const JOB_INFO: Record<string, { label: string; color: string }> = {
   miner: { label: '채광', color: 'text-amber-500 bg-amber-500/10' },
@@ -31,6 +35,10 @@ const ITEM_TYPE_ICON: Record<string, React.ReactNode> = {
 export function UserProfileView({ userId }: { userId: string }) {
   const { profile, isLoading, notFound, isPrivate } = useUserProfile(userId)
   const { config: fisherConfig } = usePublicFisherConfig(userId)
+  const { config: minerConfig } = usePublicMinerConfig(userId)
+  const [skillTab, setSkillTab] = useState<'fisher' | 'miner'>(
+    profile?.primary_job === 'miner' ? 'miner' : 'fisher'
+  )
 
   if (isLoading) {
     return (
@@ -183,15 +191,13 @@ export function UserProfileView({ userId }: { userId: string }) {
         </div>
       )}
 
-      {fisherConfig && Object.values(fisherConfig).some(v => v > 0) && (
-        <div className="bg-card border border-border/50 rounded-2xl p-5 shadow-sm space-y-3">
-          <div className="flex items-center gap-2 text-muted-foreground">
-            <Fish className="w-4 h-4 text-blue-400" />
-            <span className="text-xs font-bold uppercase tracking-widest">해양 전문가 스킬트리</span>
-          </div>
-          <FisherSkillTree levels={fisherConfig as unknown as Record<string, number>} />
-        </div>
-      )}
+      <SkillTreeSection
+        fisherConfig={fisherConfig}
+        minerConfig={minerConfig}
+        primaryJob={profile.primary_job}
+        skillTab={skillTab}
+        setSkillTab={setSkillTab}
+      />
 
       <VerificationTimeline userId={userId} />
     </div>
@@ -203,6 +209,76 @@ function InfoRow({ label, children }: { label: string; children: React.ReactNode
     <div className="flex items-center justify-between px-1">
       <span className="text-xs text-muted-foreground/80 font-medium">{label}</span>
       {children}
+    </div>
+  )
+}
+
+function SkillTreeSection({
+  fisherConfig,
+  minerConfig,
+  primaryJob,
+  skillTab,
+  setSkillTab,
+}: {
+  fisherConfig: FisherConfig | null
+  minerConfig: MinerExpertConfig | null
+  primaryJob: string | null
+  skillTab: 'fisher' | 'miner'
+  setSkillTab: (tab: 'fisher' | 'miner') => void
+}) {
+  const hasFisher = fisherConfig && Object.values(fisherConfig).some(v => v > 0)
+  const hasMiner = minerConfig && Object.values(minerConfig).some(v => v > 0)
+  const hasBoth = hasFisher && hasMiner
+
+  if (!hasFisher && !hasMiner) return null
+
+  const activeTab = hasBoth ? skillTab : hasFisher ? 'fisher' : 'miner'
+
+  return (
+    <div className="bg-card border border-border/50 rounded-2xl p-5 shadow-sm space-y-3">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-2 text-muted-foreground">
+          {activeTab === 'fisher'
+            ? <Fish className="w-4 h-4 text-blue-400" />
+            : <Pickaxe className="w-4 h-4 text-amber-400" />
+          }
+          <span className="text-xs font-bold uppercase tracking-widest">
+            {activeTab === 'fisher' ? '해양 전문가 스킬트리' : '채광 전문가 스킬트리'}
+          </span>
+        </div>
+        {hasBoth && (
+          <div className="flex items-center gap-1 bg-muted/40 rounded-lg p-0.5">
+            <button
+              onClick={() => setSkillTab('fisher')}
+              className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold transition-all ${
+                skillTab === 'fisher'
+                  ? 'bg-blue-500/15 text-blue-400 shadow-sm'
+                  : 'text-muted-foreground hover:text-foreground'
+              }`}
+            >
+              <Fish className="w-3 h-3" />
+              해양
+            </button>
+            <button
+              onClick={() => setSkillTab('miner')}
+              className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold transition-all ${
+                skillTab === 'miner'
+                  ? 'bg-amber-500/15 text-amber-400 shadow-sm'
+                  : 'text-muted-foreground hover:text-foreground'
+              }`}
+            >
+              <Pickaxe className="w-3 h-3" />
+              채광
+            </button>
+          </div>
+        )}
+      </div>
+      {activeTab === 'fisher' && hasFisher && (
+        <FisherSkillTree levels={fisherConfig as unknown as Record<string, number>} />
+      )}
+      {activeTab === 'miner' && hasMiner && (
+        <MinerSkillTree levels={minerConfig as unknown as Record<string, number>} />
+      )}
     </div>
   )
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { Sparkles, PickaxeIcon, SlidersHorizontal } from 'lucide-react';
+import { Sparkles, PickaxeIcon, SlidersHorizontal, ExternalLink } from 'lucide-react';
 import Link from 'next/link';
 import { cn } from '@/lib/utils/format';
 import { Accordion } from '@/shared/components/accordion';
@@ -469,6 +469,12 @@ interface RecommendedSpecialistsProps {
   skillPointPrice: number;
 }
 
+function formatGold(g: number) {
+  if (g >= 10000) return `${Math.floor(g / 10000).toLocaleString()}만`;
+  if (g >= 1000) return `${Math.floor(g / 1000).toLocaleString()}천`;
+  return g.toLocaleString();
+}
+
 function RecommendedSpecialists({
   simulationResult,
   excludeStoneValue, setExcludeStoneValue,
@@ -568,7 +574,7 @@ function RecommendedSpecialists({
                     <span className="text-[10px] text-muted-foreground">투자 비용</span>
                     <div className="flex items-center gap-2 text-[11px] font-mono text-foreground font-bold">
                       <span className="flex items-center gap-0.5">
-                        {Math.floor(item.goldCost / 10000).toLocaleString()}만
+                        {formatGold(item.goldCost)}
                         <CoinIcon size={11} className="shrink-0" />
                       </span>
                       {item.stoneCost > 0 && (
@@ -625,7 +631,7 @@ export function MiningGuideClient() {
     stamina,
     ingotPrice, navPointPrice, skillPointPrice,
     gamePrices,
-    updateConfig,
+    updateConfig, updateExpertConfig,
     excludeStoneValue, setExcludeStoneValue,
     excludeSpValue, setExcludeSpValue,
     isEnvExpanded, setIsEnvExpanded,
@@ -681,37 +687,33 @@ export function MiningGuideClient() {
                   headerClassName="bg-muted/50"
                   contentClassName="py-4 px-6 space-y-5"
                 >
-                  <label className="text-xs text-muted-foreground">현재 전문가 레벨</label>
+                  <div className="flex items-center justify-between">
+                    <label className="text-xs text-muted-foreground">현재 전문가 레벨</label>
+                    <Link
+                      href="/miner/setting"
+                      className="flex items-center gap-1 text-[10px] text-primary hover:underline font-medium"
+                    >
+                      <ExternalLink className="w-2.5 h-2.5" />
+                      전문가 세팅에서 변경
+                    </Link>
+                  </div>
                   <div className="mt-3 space-y-4 p-3 rounded-lg bg-muted border border-border">
-                    <SliderInput
-                      label="반짝임의 시작"
-                      value={sparkle}
-                      setter={(v) => updateConfig('sparkle', v)}
-                      max={3}
+                    <SliderInput label="반짝임의 시작" value={sparkle} setter={(v) => updateExpertConfig('sparkle', v)} max={3}
                       icon={<Image src={SKILL_IMGS['반짝임의 시작']} alt="sparkle" width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />}
                     />
-                    <SliderInput
-                      label="반짝반짝 눈이부셔"
-                      value={dazzle}
-                      setter={(v) => updateConfig('dazzle', v)}
-                      max={6}
+                    <SliderInput label="반짝반짝 눈이부셔" value={dazzle} setter={(v) => updateExpertConfig('dazzle', v)} max={6}
                       icon={<Image src={SKILL_IMGS['반짝반짝 눈이부셔']} alt="dazzle" width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />}
                     />
-                    <SliderInput
-                      label="럭키히트"
-                      value={lucky}
-                      setter={(v) => updateConfig('lucky', v)}
-                      max={10}
+                    <SliderInput label="럭키히트" value={lucky} setter={(v) => updateExpertConfig('luckyHit', v)} max={10}
                       icon={<Image src={SKILL_IMGS['럭키히트']} alt="lucky" width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />}
                     />
-                    <SliderInput
-                      label="불붙은 곡괭이"
-                      value={fiery}
-                      setter={(v) => updateConfig('fiery', v)}
-                      max={10}
+                    <SliderInput label="불붙은 곡괭이" value={fiery} setter={(v) => updateExpertConfig('fiery', v)} max={10}
                       icon={<Image src={SKILL_IMGS['불붙은 곡괭이']} alt="fiery" width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />}
                     />
                   </div>
+                  <p className="text-[10px] text-muted-foreground/70 mt-2">
+                    스펙은 전문가 세팅 페이지에 저장된 값을 사용합니다.
+                  </p>
 
                   <div className="space-y-4 pt-1">
                     <div className="space-y-1.5">

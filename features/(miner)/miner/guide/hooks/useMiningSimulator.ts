@@ -1,44 +1,69 @@
 "use client";
 
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import { ORE_TYPES, OreType } from '@/lib/data/miner';
 import { useLocalStorage } from '@/shared/hooks/use-local-storage';
 import { STORAGE_KEYS } from '@/lib/config/storage-keys';
 import { useGamePrices } from '@/shared/hooks/use-game-prices';
 import { calculateMiningSimulation } from '../service/mining-simulator-service';
+import { useUser } from '@/features/_layouts/hooks/useUser';
+import { getJobConfig } from '@/shared/service/job-config-service';
+import type { MinerExpertConfig } from '../../setting/hooks/useMinerSimulator';
 
 export interface MiningConfig {
   targetOre: OreType;
   isTorchSelfMade: boolean;
   torchStackPrice: number;
-  sparkle: number;
-  dazzle: number;
-  lucky: number;
-  fiery: number;
-  preciousPrice: number;
   pickaxeStage: number;
   stamina: number;
   ingotPrice: number;
   navPointPrice: number;
 }
 
+interface ExpertFields {
+  sparkle: number;
+  dazzle: number;
+  luckyHit: number;
+  fiery: number;
+  preciousPrice: number;
+}
+
 const DEFAULT_CONFIG: MiningConfig = {
   targetOre: 'corum',
   isTorchSelfMade: false,
   torchStackPrice: 9344,
-  sparkle: 0,
-  dazzle: 0,
-  lucky: 0,
-  fiery: 0,
-  preciousPrice: 0,
   pickaxeStage: 0,
   stamina: 3000,
   ingotPrice: 6000,
   navPointPrice: 6000,
 };
 
+const DEFAULT_EXPERT: ExpertFields = {
+  sparkle: 0, dazzle: 0, luckyHit: 0, fiery: 0, preciousPrice: 0,
+};
+
 export function useMiningSimulator() {
   const [config, setConfig] = useLocalStorage<MiningConfig>(STORAGE_KEYS.MINING_SIMULATOR_CONFIG, DEFAULT_CONFIG);
+  const [expertConfig, setExpertConfig] = useLocalStorage<ExpertFields>(STORAGE_KEYS.MINER_EXPERT_CONFIG, DEFAULT_EXPERT);
+
+  const { user, isLoading: isUserLoading } = useUser();
+  const dbLoadedRef = useRef(false);
+  useEffect(() => {
+    if (isUserLoading || dbLoadedRef.current) return;
+    if (!user) { dbLoadedRef.current = true; return; }
+    getJobConfig<MinerExpertConfig>(user.id, 'miner').then((dbConfig) => {
+      if (dbConfig) setExpertConfig(prev => ({
+        ...prev,
+        sparkle: dbConfig.sparkle,
+        dazzle: dbConfig.dazzle,
+        luckyHit: dbConfig.luckyHit,
+        fiery: dbConfig.fiery,
+        preciousPrice: dbConfig.preciousPrice,
+      }));
+      dbLoadedRef.current = true;
+    }).catch(() => { dbLoadedRef.current = true; });
+  }, [user, isUserLoading, setExpertConfig]);
+
   const [excludeStoneValue, setExcludeStoneValue] = useLocalStorage<boolean>(STORAGE_KEYS.MINING_EXCLUDE_STONE_VALUE, false);
   const [excludeSpValue, setExcludeSpValue] = useLocalStorage<boolean>(STORAGE_KEYS.MINING_EXCLUDE_SP_VALUE, false);
   const { skillPointPrice, setSkillPointPrice, ...restGamePrices } = useGamePrices();
@@ -46,11 +71,12 @@ export function useMiningSimulator() {
   const validTargetOre: OreType = config.targetOre in ORE_TYPES ? config.targetOre : 'corum';
 
   const updateConfig = useCallback(<K extends keyof MiningConfig>(key: K, value: MiningConfig[K]) => {
-    setConfig((prev) => ({
-      ...prev,
-      [key]: value,
-    }));
+    setConfig((prev) => ({ ...prev, [key]: value }));
   }, [setConfig]);
+
+  const updateExpertConfig = useCallback(<K extends keyof ExpertFields>(key: K, value: ExpertFields[K]) => {
+    setExpertConfig((prev) => ({ ...prev, [key]: value }));
+  }, [setExpertConfig]);
 
   const [isEnvExpanded, setIsEnvExpanded] = useState(true);
   const [isStatExpanded, setIsStatExpanded] = useState(true);
@@ -60,6 +86,11 @@ export function useMiningSimulator() {
   const simulationResult = useMemo(() => {
     return calculateMiningSimulation({
       ...config,
+      sparkle: expertConfig.sparkle ?? 0,
+      dazzle: expertConfig.dazzle ?? 0,
+      lucky: expertConfig.luckyHit ?? 0,
+      fiery: expertConfig.fiery ?? 0,
+      preciousPrice: expertConfig.preciousPrice ?? 0,
       targetOre: validTargetOre,
       skillPointPrice,
       gamePrices,
@@ -67,18 +98,18 @@ export function useMiningSimulator() {
       excludeSpValue,
     });
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [config, validTargetOre, skillPointPrice, excludeStoneValue, excludeSpValue,
+  }, [config, expertConfig, validTargetOre, skillPointPrice, excludeStoneValue, excludeSpValue,
       restGamePrices.abilityStonePrice, restGamePrices.lifestoneLow, restGamePrices.lifestoneMid, restGamePrices.lifestoneHigh]);
 
   return {
     targetOre: validTargetOre,
     isTorchSelfMade: config.isTorchSelfMade,
     torchStackPrice: config.torchStackPrice,
-    sparkle: config.sparkle,
-    dazzle: config.dazzle,
-    lucky: config.lucky,
-    fiery: config.fiery,
-    preciousPrice: config.preciousPrice ?? 0,
+    sparkle: expertConfig.sparkle ?? 0,
+    dazzle: expertConfig.dazzle ?? 0,
+    lucky: expertConfig.luckyHit ?? 0,
+    fiery: expertConfig.fiery ?? 0,
+    preciousPrice: expertConfig.preciousPrice ?? 0,
     pickaxeStage: config.pickaxeStage,
     stamina: config.stamina,
     ingotPrice: config.ingotPrice ?? 6000,
@@ -88,6 +119,7 @@ export function useMiningSimulator() {
     gamePrices,
 
     updateConfig,
+    updateExpertConfig,
     setConfig,
 
     excludeStoneValue, setExcludeStoneValue,
