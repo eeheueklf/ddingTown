@@ -117,22 +117,19 @@ function SkillNode({ def, num, level, selected, dimmed, onClick }: SkillNodeProp
     >
       {/* Circle aura outer container */}
       <div
-        className={`
-          relative flex items-center justify-center rounded-full border-2 transition-all duration-300
-          ${selected
-            ? 'w-14 h-14 scale-105 border-rose-500 bg-rose-950/40 shadow-[0_0_15px_rgba(239,68,68,0.5),inset_0_1.5px_3px_rgba(0,0,0,0.6)] ring-2 ring-rose-500/20'
-            : active
-              ? maxed
-                ? 'w-13 h-13 border-amber-400 bg-amber-950/40 shadow-[0_0_12px_rgba(245,158,11,0.45),inset_0_1.5px_3px_rgba(0,0,0,0.6)]'
-                : 'w-13 h-13 border-blue-400 bg-blue-950/40 shadow-[0_0_10px_rgba(56,189,248,0.4),inset_0_1.5px_3px_rgba(0,0,0,0.6)]'
-              : 'w-13 h-13 border-slate-700/60 bg-slate-950/80 shadow-[inset_0_1.5px_3px_rgba(0,0,0,0.6)] hover:opacity-90 hover:border-slate-500 hover:bg-slate-900/90'
-          }
-        `}
+        className={`relative flex items-center justify-center transition-all duration-300}`}
       >
         <img
           src={skillImg(num)}
           alt={def.name}
-          className={`w-7 h-7 object-contain [image-rendering:pixelated] transition-transform duration-300 group-hover:scale-110 ${!active && !selected ? 'opacity-40 grayscale-[15%]' : ''}`}
+          className={`w-9 h-9 object-contain [image-rendering:pixelated] transition-transform duration-300 group-hover:scale-110 rounded-sm ring-2
+            ${selected
+              ? 'ring-rose-400/80 scale-105 border-rose-500 bg-rose-950/40 shadow-[0_0_15px_rgba(239,68,68,0.5),inset_0_1.5px_3px_rgba(0,0,0,0.6)] ring-2 ring-rose-500/20'
+              : active
+                ? 'ring-amber-400/90 shadow-[0_0_4px_rgba(251,191,36,0.5)]'
+                : 'ring-amber-400/20'
+            }
+            ${!active && !selected ? 'opacity-40 grayscale-[15%]' : ''}`}
         />
 
         {/* Level badge */}

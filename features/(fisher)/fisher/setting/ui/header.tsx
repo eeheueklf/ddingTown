@@ -23,7 +23,7 @@ export function Header({ onReset, userId }: Props) {
           <h1 className="text-xl md:text-2xl font-black tracking-tight leading-tight text-foreground">
             해양 전문가
           </h1>
-          <p className="text-muted-foreground text-xs mt-0.5">스킬 레벨과 제작 도구에 따른 최적화 스탯 시뮬레이션</p>
+          <p className="text-muted-foreground text-xs mt-0.5">로그인시 프로필에 업로드됩니다.</p>
         </div>
       </div>
 
