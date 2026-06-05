@@ -228,9 +228,11 @@ export function StaminaCalcClient() {
   }, [forward.clams, craftPriceBonus]);
 
   const seafoodSaleRevenue = useMemo(() =>
-    Math.floor(forward.star1) * rawSalePrice.star1 +
-    Math.floor(forward.star2) * rawSalePrice.star2 +
-    Math.floor(forward.star3) * rawSalePrice.star3
+    Math.floor((
+      Math.floor(forward.star1) * rawSalePrice.star1 +
+      Math.floor(forward.star2) * rawSalePrice.star2 +
+      Math.floor(forward.star3) * rawSalePrice.star3
+    ) * 0.95)
     , [forward.star1, forward.star2, forward.star3, rawSalePrice]);
 
   const whaleRevenue95 = Math.floor(forward.whaleRevenue * 0.95);
@@ -513,9 +515,9 @@ export function StaminaCalcClient() {
                 <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] text-white/70">
                   {revenueMode === "seafood" ? (
                     <>
-                      <span className="text-emerald-200">어패류 판매 {formatNum(seafoodSaleRevenue)}G</span>
+                      <span className="text-emerald-200">어패류 판매 {formatNum(seafoodSaleRevenue)}G<span className="text-emerald-300/60 text-[10px] ml-1">(수수료 5% 차감)</span></span>
                       {whaleRevenue95 > 0 && (
-                        <span className="text-cyan-200">+ 정령 고래 {formatNum(whaleRevenue95)}G<span className="text-cyan-300/60 text-[10px] ml-1">(×95%)</span></span>
+                        <span className="text-cyan-200">+ 정령 고래 {formatNum(whaleRevenue95)}G<span className="text-cyan-300/60 text-[10px] ml-1">(수수료 5% 차감)</span></span>
                       )}
                       {craftRevenue > 0 && (
                         <span className="text-violet-200">
@@ -578,7 +580,13 @@ export function StaminaCalcClient() {
                 </p>
               </div>
             </section>
-
+            <Link
+              href="/home/calculator/seafood-sales"
+              className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-xl border border-border bg-muted/50 py-2 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+            >
+              <Fish className="h-3.5 w-3.5" />
+              어패류 판매 계산기로 이동
+            </Link>
             <section className="bg-card p-6 rounded-2xl border border-border shadow-sm">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-base font-semibold text-foreground">예상 획득 아이템</h3>
@@ -665,6 +673,7 @@ export function StaminaCalcClient() {
                   </div>
                 </div>
               </div>
+
             </section>
 
             {engraving.spiritWhale > 0 && (

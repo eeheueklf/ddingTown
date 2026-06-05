@@ -6,9 +6,10 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/tabs"
 import { EnhancementCalculator } from "./calc-enhancement"
 import { SageInfo } from "./calc-sageinfo"
 import { FeeCalculator } from "@/features/(home)/home/calculator/fee-calculator"
-import { Sparkles, BookOpen, Coins, Lightbulb, type LucideIcon } from "lucide-react"
+import { SeafoodSalesCalculator } from "@/features/(home)/home/calculator/seafood-sales-calculator"
+import { Sparkles, BookOpen, Coins, Fish, type LucideIcon } from "lucide-react"
 
-const VALID_TABS = ["sageinfo", "enhancement", "fee", "lamp"] as const
+const VALID_TABS = ["sageinfo", "enhancement", "fee", "seafood"] as const
 type TabValue = typeof VALID_TABS[number]
 const DEFAULT_TAB: TabValue = "sageinfo"
 
@@ -45,11 +46,13 @@ export function CalculatorsView() {
           <Trigger value="sageinfo" name="도구 도감" Icon={BookOpen} />
           <Trigger value="enhancement" name="강화 계산" Icon={Sparkles} />
           <Trigger value="fee" name="수수료 5%" Icon={Coins} />
+          <Trigger value="seafood" name="어패류 판매" Icon={Fish} />
         </TabsList>
 
         <TabsContent value="sageinfo" className="mt-6"><SageInfo /></TabsContent>
         <TabsContent value="enhancement" className="mt-6"><EnhancementCalculator /></TabsContent>
         <TabsContent value="fee" className="mt-6"><FeeCalculator /></TabsContent>
+        <TabsContent value="seafood" className="mt-6"><SeafoodSalesCalculator /></TabsContent>
       </Tabs>
     </div>
   )
