@@ -298,3 +298,8 @@
   0%   { transform: translateX(-120%) skewX(-15deg); }
   100% { transform: translateX(240%)  skewX(-15deg); }
 }
+
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
