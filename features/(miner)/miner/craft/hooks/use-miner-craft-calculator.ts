@@ -3,7 +3,7 @@ import { useLocalStorage } from "@/shared/hooks/use-local-storage";
 import { STORAGE_KEYS } from "@/lib/config/storage-keys";
 import { MINER_CRAFT_RECIPES, APPRAISAL_RATES, type AppraisalTier } from "@/lib/data/miner_craft";
 import { SKILL_DATA } from "@/lib/data/miner";
-import type { MiningConfig } from "../../guide/hooks/useMiningSimulator";
+import type { MinerExpertConfig } from "../../setting/hooks/useMinerSimulator";
 
 export function useMinerCraftCalculator() {
   const [selectedCraft, setSelectedCraft] = useLocalStorage<string>(
@@ -19,7 +19,7 @@ export function useMinerCraftCalculator() {
     STORAGE_KEYS.MINER_CRAFT_PRICES,
     {}
   );
-  const [miningConfig] = useLocalStorage<Pick<MiningConfig, "preciousPrice">>(
+  const [miningConfig] = useLocalStorage<Pick<MinerExpertConfig, "preciousPrice">>(
     STORAGE_KEYS.MINING_SIMULATOR_CONFIG,
     { preciousPrice: 0 }
   );
