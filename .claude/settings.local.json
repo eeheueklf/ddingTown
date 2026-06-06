@@ -17,7 +17,8 @@
       "Bash(curl -sL \"https://raw.githubusercontent.com/simeydotme/pokemon-cards-css/main/src/lib/Card.svelte\")",
       "Bash(Get-ChildItem *)",
       "PowerShell(tree \"C:\\\\Users\\\\eeheu\\\\Documents\\\\GitHub\\\\ddingTown\\\\features\\\\\\(fisher\\)\\\\fisher\" -L 3)",
-      "Bash(dir C:\\\\Users\\\\eeheu\\\\Documents\\\\GitHub\\\\ddingTown\\\\lib\\\\types *)"
+      "Bash(dir C:\\\\Users\\\\eeheu\\\\Documents\\\\GitHub\\\\ddingTown\\\\lib\\\\types *)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:3000/farmer/setting)"
     ]
   }
 }

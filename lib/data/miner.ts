@@ -203,4 +203,3 @@ export const SKILL_DATA = {
     { lv: 6, point: 100, gold: 5500000, stone: 200, effect: 20 },
   ],
 };
-

@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { FISHER_SKILL_DATA } from '@/lib/data/fisher_info';
+import { SkillNode, FISHER_NODE_THEME } from '@/shared/components/skill-node';
 import type { FisherConfig } from '../hooks/useFisherSimulator';
 
 interface NodeDef {
@@ -10,7 +11,7 @@ interface NodeDef {
   data: { lv: number; point: number; gold: number; stone: number; effect: number }[];
   unit: string;
   max: number;
-  category: 'island' | 'banilla' | 'common' | 'fish' | 'craft' | 'ship';
+  category: 'island' | 'common' | 'fish' | 'craft' | 'ship';
 }
 
 function skillImg(num: number) {
@@ -33,7 +34,7 @@ export const SKILL: Record<number, NodeDef> = {
   13: { key: 'stormFisher', name: '폭풍의 낚시꾼', data: FISHER_SKILL_DATA.STORM_FISHER, unit: '%', max: 5, category: 'fish' },
   14: { key: 'clamRefill', name: '조개 무한리필', data: FISHER_SKILL_DATA.CLAM_REFILL, unit: '%', max: 10, category: 'craft' },
   15: { key: 'craftSlot', name: '바다처럼 넓은', data: FISHER_SKILL_DATA.CRAFT_SLOT, unit: '개', max: 5, category: 'craft' },
-  16: { key: 'oceanOrder', name: '오션오더 더 더!', data: FISHER_SKILL_DATA.OCEAN_ORDER, unit: '회', max: 5, category: 'banilla' },
+  16: { key: 'oceanOrder', name: '오션오더 더 더!', data: FISHER_SKILL_DATA.OCEAN_ORDER, unit: '회', max: 5, category: 'common' },
   17: { key: 'treasureHunter', name: '보물 사냥꾼', data: FISHER_SKILL_DATA.TREASURE_HUNTER, unit: '%', max: 8, category: 'fish' },
   18: { key: 'alchemySlot', name: '증류실 확장 공사', data: FISHER_SKILL_DATA.ALCHEMY_SLOT, unit: '개', max: 5, category: 'craft' },
   19: { key: 'precisionAlchemySlot', name: '연금은 계속된다', data: FISHER_SKILL_DATA.PRECISION_ALCHEMY_SLOT, unit: '개', max: 5, category: 'craft' },
@@ -93,79 +94,6 @@ function bezier(fx: number, fy: number, tx: number, ty: number) {
   const my = (fy + ty) / 2;
   return `M${fx},${fy} C${fx},${my} ${tx},${my} ${tx},${ty}`;
 }
-
-// ── Node ───────────────────────────────────────────────────────────────────
-interface SkillNodeProps {
-  def: NodeDef;
-  num: number;
-  level: number;
-  selected: boolean;
-  dimmed: boolean;
-  onClick?: () => void;
-}
-
-function SkillNode({ def, num, level, selected, dimmed, onClick }: SkillNodeProps) {
-  const active = level > 0;
-  const maxed = level >= def.max;
-
-  return (
-    <button
-      onClick={onClick}
-      disabled={!onClick}
-      className={`relative flex flex-col items-center justify-center transition-all duration-300 focus:outline-none select-none group ${dimmed && !selected ? 'opacity-25' : ''} ${!onClick ? 'cursor-default' : ''}`}
-      style={{ width: NW, height: NH }}
-    >
-      {/* Circle aura outer container */}
-      <div
-        className={`relative flex items-center justify-center transition-all duration-300}`}
-      >
-        <img
-          src={skillImg(num)}
-          alt={def.name}
-          className={`w-9 h-9 object-contain [image-rendering:pixelated] transition-transform duration-300 group-hover:scale-110 rounded-sm ring-2
-            ${selected
-              ? 'ring-rose-400/80 scale-105 border-rose-500 bg-rose-950/40 shadow-[0_0_15px_rgba(239,68,68,0.5),inset_0_1.5px_3px_rgba(0,0,0,0.6)] ring-2 ring-rose-500/20'
-              : active
-                ? 'ring-amber-400/90 shadow-[0_0_4px_rgba(251,191,36,0.5)]'
-                : 'ring-amber-400/20'
-            }
-            ${!active && !selected ? 'opacity-40 grayscale-[15%]' : ''}`}
-        />
-
-        {/* Level badge */}
-        <span
-          className={`
-            absolute -bottom-1 -right-1 px-1.5 py-0.5 rounded-full text-[8px] font-black border leading-none shadow-xs font-mono
-            ${maxed
-              ? 'bg-amber-400 border-amber-300 text-amber-950'
-              : active
-                ? 'bg-blue-600 border-blue-400 text-white'
-                : 'bg-zinc-800 border-zinc-700 text-zinc-400'
-            }
-          `}
-        >
-          {maxed ? 'MAX' : level}
-        </span>
-      </div>
-
-      {/* Label under circle - with drop shadows for readability on any background image */}
-      <span
-        className={`
-          text-[9px] mt-1 truncate max-w-full px-0.5 text-center transition-colors duration-200 leading-tight drop-shadow-[0_1.5px_1.5px_rgba(0,0,0,0.95)]
-          ${selected
-            ? 'text-rose-300 font-black'
-            : active
-              ? 'text-white font-extrabold'
-              : 'text-slate-200/80 font-bold'
-          }
-        `}
-      >
-        {def.name}
-      </span>
-    </button>
-  );
-}
-
 
 // ── Tree ───────────────────────────────────────────────────────────────────
 interface Props {
@@ -254,11 +182,15 @@ export function FisherSkillTree({ levels, selectedSkillKey, onSelectSkill, highl
                 style={{ left: cx - NW / 2, top: rowTop(row) }}
               >
                 <SkillNode
-                  def={def}
-                  num={num}
+                  name={def.name}
+                  imgSrc={skillImg(num)}
                   level={level}
+                  max={def.max}
                   selected={isSelected}
                   dimmed={isDimmed}
+                  theme={FISHER_NODE_THEME}
+                  width={NW}
+                  height={NH}
                   onClick={onSelectSkill ? () => onSelectSkill(def.key) : undefined}
                 />
               </div>

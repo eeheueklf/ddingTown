@@ -42,6 +42,9 @@ export const STORAGE_KEYS = {
   FISHER_EXCLUDE_SP_VALUE: "fisher-exclude-sp-value",
   FISHER_SEAFOOD_SALE_PRICES: "fisher-seafood-sale-prices",
 
+  // 재배 - 전문가 설정
+  FARMER_EXPERT_CONFIG: "farmer-expert-config",
+
   // 채광 - 전문가 설정
   MINER_EXPERT_CONFIG: "miner-expert-config",
 

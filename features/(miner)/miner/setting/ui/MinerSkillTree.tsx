@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { SKILL_DATA } from '@/lib/data/miner';
+import { SkillNode, MINER_NODE_THEME } from '@/shared/components/skill-node';
 import type { MinerExpertConfig } from '../hooks/useMinerSimulator';
 
 interface NodeDef {
@@ -96,71 +97,6 @@ function bezier(fx: number, fy: number, tx: number, ty: number) {
   return `M${fx},${fy} C${fx},${my} ${tx},${my} ${tx},${ty}`;
 }
 
-// ── Node ───────────────────────────────────────────────────────────────────
-interface SkillNodeProps {
-  def: NodeDef;
-  num: number;
-  level: number;
-  selected: boolean;
-  dimmed: boolean;
-  onClick?: () => void;
-}
-
-function SkillNode({ def, num, level, selected, dimmed, onClick }: SkillNodeProps) {
-  const active = level > 0;
-  const maxed = level >= def.max;
-
-  return (
-    <button
-      onClick={onClick}
-      disabled={!onClick}
-      className={`relative flex flex-col items-center justify-center transition-all duration-300 focus:outline-none select-none group ${dimmed && !selected ? 'opacity-25' : ''} ${!onClick ? 'cursor-default' : ''}`}
-      style={{ width: NW, height: NH }}
-    >
-      <div className="relative flex items-center justify-center transition-all duration-300">
-        <img
-          src={skillImg(num)}
-          alt={def.name}
-          className={`w-9 h-9 object-contain [image-rendering:pixelated] transition-transform duration-300 group-hover:scale-110 rounded-sm ring-2
-            ${selected
-              ? 'ring-rose-400/80 scale-105 border-rose-500 bg-rose-950/40 shadow-[0_0_15px_rgba(239,68,68,0.5),inset_0_1.5px_3px_rgba(0,0,0,0.6)] ring-2 ring-rose-500/20'
-              : active
-                ? 'ring-amber-400/90 shadow-[0_0_4px_rgba(251,191,36,0.5)]'
-                : 'ring-amber-400/20'
-            }
-            ${!active && !selected ? 'opacity-40 grayscale-[15%]' : ''}`}
-        />
-        <span
-          className={`
-            absolute -bottom-1 -right-1 px-1.5 py-0.5 rounded-full text-[8px] font-black border leading-none shadow-xs font-mono
-            ${maxed
-              ? 'bg-amber-400 border-amber-300 text-amber-950'
-              : active
-                ? 'bg-orange-600 border-orange-400 text-white'
-                : 'bg-zinc-800 border-zinc-700 text-zinc-400'
-            }
-          `}
-        >
-          {maxed ? 'MAX' : level}
-        </span>
-      </div>
-      <span
-        className={`
-          text-[9px] mt-1 truncate max-w-full px-0.5 text-center transition-colors duration-200 leading-tight drop-shadow-[0_1.5px_1.5px_rgba(0,0,0,0.95)]
-          ${selected
-            ? 'text-rose-300 font-black'
-            : active
-              ? 'text-white font-extrabold'
-              : 'text-slate-200/80 font-bold'
-          }
-        `}
-      >
-        {def.name}
-      </span>
-    </button>
-  );
-}
-
 // ── Tree ───────────────────────────────────────────────────────────────────
 interface Props {
   levels: Record<string, number>;
@@ -227,11 +163,15 @@ export function MinerSkillTree({ levels, selectedSkillKey, onSelectSkill, highli
             return (
               <div key={num} className="absolute transition-transform duration-300" style={{ left: cx - NW / 2, top: top }}>
                 <SkillNode
-                  def={def}
-                  num={num}
+                  name={def.name}
+                  imgSrc={skillImg(num)}
                   level={level}
+                  max={def.max}
                   selected={isSelected}
                   dimmed={isDimmed}
+                  theme={MINER_NODE_THEME}
+                  width={NW}
+                  height={NH}
                   onClick={onSelectSkill ? () => onSelectSkill(def.key) : undefined}
                 />
               </div>
