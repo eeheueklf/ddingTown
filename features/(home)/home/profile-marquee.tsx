@@ -22,8 +22,17 @@ async function fetchProfiles() {
   return (data ?? []) as { id: string; minecraft_id: string; primary_job: string | null }[]
 }
 
+function shuffle<T>(arr: T[]): T[] {
+  const a = [...arr]
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]]
+  }
+  return a
+}
+
 export async function ProfileMarquee() {
-  const profiles = await fetchProfiles()
+  const profiles = shuffle(await fetchProfiles())
   if (profiles.length < 5) return null
 
   const items = [...profiles, ...profiles]
