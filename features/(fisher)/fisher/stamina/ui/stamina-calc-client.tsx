@@ -33,12 +33,14 @@ interface FisherConfig {
   alchemyPrice: number;
   timeReduction: number;
   rodStage: number;
+  shipCount: number;
 }
 
 const DEFAULT_CONFIG: FisherConfig = {
   deepSea: 0, clamRefill: 0, starStar: 0,
   craftPrice: 0, alchemyPrice: 0, timeReduction: 0,
   rodStage: 0,
+  shipCount: 0,
 };
 
 interface EngravingConfig {
@@ -69,6 +71,7 @@ const EXPERT_IMG = {
   alchemyPrice: "/img/fisher/expert/skill_ocean_7.png",
   timeReduction: "/img/fisher/expert/skill_ocean_10.png",
   craftPrice: "/img/fisher/expert/skill_ocean_6.png",
+  shipCount: "/img/fisher/expert/skill_ocean_22.png",
 } as const;
 
 function ExpertIcon({ src, alt }: { src: string; alt: string }) {
@@ -132,6 +135,7 @@ export function StaminaCalcClient() {
         alchemyPrice: dbConfig.alchemyPrice,
         timeReduction: dbConfig.timeReduction,
         rodStage: dbConfig.rodStage,
+        shipCount: dbConfig.shipCount,
       }));
       dbLoadedRef.current = true;
     }).catch(() => { dbLoadedRef.current = true; });
@@ -409,6 +413,13 @@ export function StaminaCalcClient() {
                         max={5}
                         icon={<ExpertIcon src={EXPERT_IMG.timeReduction} alt="물 흐르듯 술술" />}
                       />
+                      <SliderInput
+                        label='다다익 "선"'
+                        value={config.shipCount ?? 0}
+                        setter={(v) => updateConfig("shipCount", v)}
+                        max={3}
+                        icon={<ExpertIcon src={EXPERT_IMG.shipCount} alt='다다익 "선"' />}
+                      />
                     </div>
                     <p className="text-[10px] text-muted-foreground/70 mt-2">
                       스펙은 전문가 세팅 페이지에 저장된 값을 사용합니다.
@@ -684,6 +695,56 @@ export function StaminaCalcClient() {
                     </div>
                     <div className="text-[9px] text-muted-foreground mt-0.5 whitespace-nowrap">
                       (1회당 {(forward.clamRate * 100).toFixed(0)}%)
+                    </div>
+                  </div>
+                </div>
+
+                <div className={cn(
+                  "p-3 rounded-xl border flex items-center justify-between col-span-2 transition-all",
+                  (config.shipCount ?? 0) > 0
+                    ? "bg-blue-500/5 border-blue-500/20"
+                    : "bg-muted/40 border-dashed border-border opacity-70"
+                )}>
+                  <div className="flex items-center gap-2.5">
+                    <div className="relative shrink-0">
+                      <Image
+                        src="/img/fisher/ancient_coin.png"
+                        alt="고대 주화"
+                        width={28}
+                        height={28}
+                        unoptimized
+                        className={cn(
+                          "object-contain [image-rendering:pixelated]",
+                          (config.shipCount ?? 0) === 0 && "grayscale opacity-40"
+                        )}
+                      />
+                      {(config.shipCount ?? 0) === 0 && (
+                        <span className="absolute -bottom-1 -right-1 text-[8px] bg-background border border-border rounded-full w-4 h-4 flex items-center justify-center">🔒</span>
+                      )}
+                    </div>
+                    <div className="text-left">
+                      <div className={cn(
+                        "text-xs font-bold",
+                        (config.shipCount ?? 0) > 0 ? "text-blue-600 dark:text-blue-400" : "text-muted-foreground"
+                      )}>고대 주화</div>
+                      <div className="text-[9px] text-muted-foreground leading-relaxed mt-0.5">
+                        탐사선 출항 재화<br />
+                        다다익 "선" 해금 이후 획득 가능
+                      </div>
+                    </div>
+                  </div>
+                  <div className="text-right shrink-0">
+                    <div className={cn(
+                      "font-bold font-mono text-base leading-tight",
+                      (config.shipCount ?? 0) > 0 ? "text-blue-600 dark:text-blue-400" : "text-muted-foreground"
+                    )}>
+                      {(config.shipCount ?? 0) > 0
+                        ? `${(forward.catches * 0.05).toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 1 })}개`
+                        : "0개"
+                      }
+                    </div>
+                    <div className="text-[9px] text-muted-foreground mt-0.5">
+                      (5%)
                     </div>
                   </div>
                 </div>

@@ -14,6 +14,7 @@ export interface FisherConfig {
   alchemyPrice: number;
   timeReduction: number;
   rodStage: number;
+  shipCount: number;
 }
 
 export interface ExpertCandidate {
