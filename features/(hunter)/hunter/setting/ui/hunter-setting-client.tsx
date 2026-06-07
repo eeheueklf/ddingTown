@@ -11,58 +11,58 @@ import { useUser } from '@/features/_layouts/hooks/useUser';
 
 const SKILL_META = [
   // hunt 사냥
-  { key: 'huntStudy',      category: 'hunt',    label: '사냥학개론',     name: '사냥학개론',     desc: '아일랜드에서 사냥 시 오르는 경험치 증가',                   image: skillImg(1),  data: HUNTER_SKILL_DATA.HUNT_STUDY,       unit: '%',    max: 7 },
-  { key: 'beastHeart',     category: 'hunt',    label: '야수의 심장',    name: '야수의 심장',    desc: '야생에서 몬스터 사냥 시 심장 추가 드롭 확률 증가',            image: skillImg(4),  data: HUNTER_SKILL_DATA.BEAST_HEART,      unit: '%',    max: 7 },
-  { key: 'predatorSpawn',  category: 'hunt',    label: '피 냄새가 나',   name: '피 냄새가 나',   desc: '아일랜드에서 초식 동물 사냥 시 육식 동물 등장 확률 증가',      image: skillImg(12), data: HUNTER_SKILL_DATA.PREDATOR_SPAWN,   unit: '%',    max: 3 },
-  { key: 'lootDrop',       category: 'hunt',    label: '추가 손질',      name: '추가 손질',      desc: '초식 동물 사냥 시 전리품 추가 드롭 확률 증가',               image: skillImg(7),  data: HUNTER_SKILL_DATA.LOOT_DROP,        unit: '%',    max: 7 },
+  { key: 'huntStudy', category: 'hunt', name: '사냥학개론', desc: '아일랜드에서 사냥 시 오르는 경험치 증가', image: skillImg(1), data: HUNTER_SKILL_DATA.HUNT_STUDY, unit: '%', max: 7 },
+  { key: 'beastHeart', category: 'hunt', name: '야수의 심장', desc: '야생에서 몬스터 사냥 시 심장 추가 드롭 확률 증가', image: skillImg(3), data: HUNTER_SKILL_DATA.BEAST_HEART, unit: '%', max: 7 },
+  { key: 'predatorSpawn', category: 'hunt', name: '피 냄새가 나', desc: '아일랜드에서 초식 동물 사냥 시 육식 동물 등장 확률 증가', image: skillImg(12), data: HUNTER_SKILL_DATA.PREDATOR_SPAWN, unit: '%', max: 3 },
+  { key: 'lootDrop', category: 'hunt', name: '추가 손질', desc: '초식 동물 사냥 시 전리품 추가 드롭 확률 증가', image: skillImg(7), data: HUNTER_SKILL_DATA.LOOT_DROP, unit: '%', max: 7 },
 
   // combo 콤보
-  { key: 'comboMax',       category: 'combo',   label: '끝까지 간다!',   name: '끝까지 간다!',   desc: '아일랜드에서 초식 동물 사냥 시 달성 가능한 최대 콤보 수 증가', image: skillImg(2),  data: HUNTER_SKILL_DATA.COMBO_MAX,        unit: '콤보',  max: 5 },
-  { key: 'comboTime',      category: 'combo',   label: '흐름 유지',      name: '흐름 유지',      desc: '콤보 유지 시간 증가',                                      image: skillImg(5),  data: HUNTER_SKILL_DATA.COMBO_TIME,       unit: '초',   max: 10 },
-  { key: 'comboLoot',      category: 'combo',   label: '남들과는 다르게', name: '남들과는 다르게', desc: '콤보 활성화 시 전리품 추가 드롭 확률 보너스 증가',            image: skillImg(9),  data: HUNTER_SKILL_DATA.COMBO_LOOT,       unit: '%',    max: 7 },
-  { key: 'speedBuff',      category: 'combo',   label: '누구보다 빠르게', name: '누구보다 빠르게', desc: '콤보 시 신속 효과 부여 시간 증가',                          image: skillImg(8),  data: HUNTER_SKILL_DATA.SPEED_BUFF,       unit: '초',   max: 7 },
+  { key: 'comboMax', category: 'combo', name: '끝까지 간다!', desc: '아일랜드에서 초식 동물 사냥 시 달성 가능한 최대 콤보 수 증가', image: skillImg(2), data: HUNTER_SKILL_DATA.COMBO_MAX, unit: '콤보', max: 5 },
+  { key: 'comboTime', category: 'combo', name: '흐름 유지', desc: '콤보 유지 시간 증가', image: skillImg(5), data: HUNTER_SKILL_DATA.COMBO_TIME, unit: '초', max: 10 },
+  { key: 'comboLoot', category: 'combo', name: '남들과는 다르게', desc: '콤보 활성화 시 전리품 추가 드롭 확률 보너스 증가', image: skillImg(9), data: HUNTER_SKILL_DATA.COMBO_LOOT, unit: '%', max: 7 },
+  { key: 'speedBuff', category: 'combo', name: '누구보다 빠르게', desc: '콤보 시 신속 효과 부여 시간 증가', image: skillImg(6), data: HUNTER_SKILL_DATA.SPEED_BUFF, unit: '초', max: 7 },
 
   // soul 영혼
-  { key: 'soulDrop',       category: 'soul',    label: '변종 개체',      name: '변종 개체',      desc: '사냥 시 동물에 맞는 영혼 추가 드롭 확률 증가',               image: skillImg(10), data: HUNTER_SKILL_DATA.SOUL_DROP,        unit: '%',    max: 10 },
-  { key: 'soulPrice',      category: 'soul',    label: '값어치 증명',    name: '값어치 증명',    desc: '영혼의 상점 및 무역 판매가 증가',                           image: skillImg(3),  data: HUNTER_SKILL_DATA.SOUL_PRICE,       unit: '%',    max: 6 },
-  { key: 'soulCraftTime',  category: 'soul',    label: '고속 영혼 가공기', name: '고속 영혼 가공기', desc: '영혼 가공 시설의 제작 시간 감소',                        image: skillImg(6),  data: HUNTER_SKILL_DATA.SOUL_CRAFT_TIME,  unit: '%',    max: 5 },
-  { key: 'soulCraftSlot',  category: 'soul',    label: '가공실 증설',    name: '가공실 증설',    desc: '영혼 가공 시설의 대기 슬롯 수 증가',                        image: skillImg(11), data: HUNTER_SKILL_DATA.SOUL_CRAFT_SLOT,  unit: '개',   max: 5 },
+  { key: 'soulDrop', category: 'soul', name: '변종 개체', desc: '사냥 시 동물에 맞는 영혼 추가 드롭 확률 증가', image: skillImg(10), data: HUNTER_SKILL_DATA.SOUL_DROP, unit: '%', max: 10 },
+  { key: 'soulPrice', category: 'soul', name: '값어치 증명', desc: '영혼의 상점 및 무역 판매가 증가', image: skillImg(4), data: HUNTER_SKILL_DATA.SOUL_PRICE, unit: '%', max: 6 },
+  { key: 'soulCraftTime', category: 'soul', name: '고속 영혼 가공기', desc: '영혼 가공 시설의 제작 시간 감소', image: skillImg(8), data: HUNTER_SKILL_DATA.SOUL_CRAFT_TIME, unit: '%', max: 5 },
+  { key: 'soulCraftSlot', category: 'soul', name: '가공실 증설', desc: '영혼 가공 시설의 대기 슬롯 수 증가', image: skillImg(11), data: HUNTER_SKILL_DATA.SOUL_CRAFT_SLOT, unit: '개', max: 5 },
 
   // capture 포획
-  { key: 'engraveSuccess', category: 'capture', label: '검증된 방식',    name: '검증된 방식',    desc: '수상한 각인석 조사 성공 확률 증가',                          image: skillImg(13), data: HUNTER_SKILL_DATA.ENGRAVE_SUCCESS,  unit: '%',    max: 4 },
-  { key: 'capturePrice',   category: 'capture', label: '상태 좋네!',     name: '상태 좋네!',     desc: '포획물의 상점 판매가 증가',                                 image: skillImg(14), data: HUNTER_SKILL_DATA.CAPTURE_PRICE,    unit: '%',    max: 6 },
-  { key: 'trapSuccess',    category: 'capture', label: '넌 이제 내 거야!', name: '넌 이제 내 거야!', desc: '덫으로 육식 동물 포획 시 성공 확률 증가',                 image: skillImg(15), data: HUNTER_SKILL_DATA.TRAP_SUCCESS,     unit: '%',    max: 6 },
-  { key: 'paymentTime',    category: 'capture', label: '언제까지 기다려?', name: '언제까지 기다려?', desc: '수렵꾼에게 포획물 납품 후 대금 지급 시간 감소',            image: skillImg(16), data: HUNTER_SKILL_DATA.PAYMENT_TIME,     unit: '%',    max: 5 },
+  { key: 'engraveSuccess', category: 'capture', name: '검증된 방식', desc: '수상한 각인석 조사 성공 확률 증가', image: skillImg(13), data: HUNTER_SKILL_DATA.ENGRAVE_SUCCESS, unit: '%', max: 4 },
+  { key: 'capturePrice', category: 'capture', name: '상태 좋네!', desc: '포획물의 상점 판매가 증가', image: skillImg(14), data: HUNTER_SKILL_DATA.CAPTURE_PRICE, unit: '%', max: 6 },
+  { key: 'trapSuccess', category: 'capture', name: '넌 이제 내 거야!', desc: '덫으로 육식 동물 포획 시 성공 확률 증가', image: skillImg(15), data: HUNTER_SKILL_DATA.TRAP_SUCCESS, unit: '%', max: 6 },
+  { key: 'paymentTime', category: 'capture', name: '언제까지 기다려?', desc: '수렵꾼에게 포획물 납품 후 대금 지급 시간 감소', image: skillImg(16), data: HUNTER_SKILL_DATA.PAYMENT_TIME, unit: '%', max: 5 },
 ] as const;
 
 const CATEGORY_NAMES: Record<string, string> = {
-  all:     '전체',
-  hunt:    '사냥',
-  combo:   '콤보',
-  soul:    '영혼',
+  all: '전체',
+  hunt: '사냥',
+  combo: '콤보',
+  soul: '영혼',
   capture: '포획',
 };
 
 const CATEGORY_STYLES: Record<string, string> = {
-  hunt:    'bg-rose-500/10 text-rose-400 border border-rose-500/20',
-  combo:   'bg-orange-500/10 text-orange-400 border border-orange-500/20',
-  soul:    'bg-purple-500/10 text-purple-400 border border-purple-500/20',
+  hunt: 'bg-rose-500/10 text-rose-400 border border-rose-500/20',
+  combo: 'bg-orange-500/10 text-orange-400 border border-orange-500/20',
+  soul: 'bg-purple-500/10 text-purple-400 border border-purple-500/20',
   capture: 'bg-sky-500/10 text-sky-400 border border-sky-500/20',
 };
 
 const CATEGORY_FILTER_ACTIVE: Record<string, string> = {
-  all:     'bg-card shadow-sm text-foreground border border-border/60',
-  hunt:    'bg-rose-500/10 shadow-sm text-rose-500 border border-rose-500/25',
-  combo:   'bg-orange-500/10 shadow-sm text-orange-500 border border-orange-500/25',
-  soul:    'bg-purple-500/10 shadow-sm text-purple-500 border border-purple-500/25',
+  all: 'bg-card shadow-sm text-foreground border border-border/60',
+  hunt: 'bg-rose-500/10 shadow-sm text-rose-500 border border-rose-500/25',
+  combo: 'bg-orange-500/10 shadow-sm text-orange-500 border border-orange-500/25',
+  soul: 'bg-purple-500/10 shadow-sm text-purple-500 border border-purple-500/25',
   capture: 'bg-sky-500/10 shadow-sm text-sky-500 border border-sky-500/25',
 };
 
 const CATEGORY_DOT: Record<string, string> = {
-  all:     'bg-foreground',
-  hunt:    'bg-rose-500',
-  combo:   'bg-orange-500',
-  soul:    'bg-purple-500',
+  all: 'bg-foreground',
+  hunt: 'bg-rose-500',
+  combo: 'bg-orange-500',
+  soul: 'bg-purple-500',
   capture: 'bg-sky-500',
 };
 
@@ -142,11 +142,10 @@ export function HunterSettingClient() {
 
             {/* Skill Inspector */}
             <div className="bg-card border border-border rounded-2xl p-5 shadow-sm space-y-6 relative overflow-hidden">
-              <div className={`absolute top-0 right-0 w-32 h-32 blur-3xl rounded-full opacity-[0.04] pointer-events-none ${
-                selectedSkill.category === 'hunt'    ? 'bg-rose-500' :
-                selectedSkill.category === 'combo'   ? 'bg-orange-500' :
-                selectedSkill.category === 'soul'    ? 'bg-purple-500' : 'bg-sky-500'
-              }`} />
+              <div className={`absolute top-0 right-0 w-32 h-32 blur-3xl rounded-full opacity-[0.04] pointer-events-none ${selectedSkill.category === 'hunt' ? 'bg-rose-500' :
+                selectedSkill.category === 'combo' ? 'bg-orange-500' :
+                  selectedSkill.category === 'soul' ? 'bg-purple-500' : 'bg-sky-500'
+                }`} />
 
               {/* Inspector Header */}
               <div className="flex items-start gap-4">

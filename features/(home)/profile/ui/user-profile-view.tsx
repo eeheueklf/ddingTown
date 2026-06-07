@@ -206,7 +206,6 @@ export function UserProfileView({ userId }: { userId: string }) {
         minerConfig={minerConfig}
         farmerConfig={farmerConfig}
         hunterConfig={hunterConfig}
-        primaryJob={profile.primary_job}
         skillTab={skillTab}
         setSkillTab={setSkillTab}
       />
@@ -237,7 +236,6 @@ function SkillTreeSection({
   minerConfig,
   farmerConfig,
   hunterConfig,
-  primaryJob,
   skillTab,
   setSkillTab,
 }: {
@@ -245,7 +243,6 @@ function SkillTreeSection({
   minerConfig: MinerExpertConfig | null
   farmerConfig: FarmerConfig | null
   hunterConfig: HunterConfig | null
-  primaryJob: string | null
   skillTab: 'fisher' | 'miner' | 'farmer' | 'hunter'
   setSkillTab: (tab: 'fisher' | 'miner' | 'farmer' | 'hunter') => void
 }) {
