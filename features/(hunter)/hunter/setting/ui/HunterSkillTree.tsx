@@ -14,19 +14,19 @@ interface NodeDef {
   category: 'hunt' | 'combo' | 'soul' | 'capture';
 }
 
-function skillImg(num: number) {
-  return `/img/hunter/expert/skill_hunt_${num}.png`;
+export function skillImg(num: number) {
+  return `/img/hunter/expert/skill_hunting_${num}.png`;
 }
 
 export const SKILL: Record<number, NodeDef> = {
   1: { key: 'huntStudy', name: '사냥학개론', data: HUNTER_SKILL_DATA.HUNT_STUDY, unit: '%', max: 7, category: 'hunt' },
   2: { key: 'comboMax', name: '끝까지 간다!', data: HUNTER_SKILL_DATA.COMBO_MAX, unit: '콤보', max: 5, category: 'combo' },
-  3: { key: 'soulPrice', name: '값어치 증명', data: HUNTER_SKILL_DATA.SOUL_PRICE, unit: '%', max: 6, category: 'soul' },
-  4: { key: 'beastHeart', name: '야수의 심장', data: HUNTER_SKILL_DATA.BEAST_HEART, unit: '%', max: 7, category: 'hunt' },
+  3: { key: 'beastHeart', name: '야수의 심장', data: HUNTER_SKILL_DATA.BEAST_HEART, unit: '%', max: 7, category: 'hunt' },
+  4: { key: 'soulPrice', name: '값어치 증명', data: HUNTER_SKILL_DATA.SOUL_PRICE, unit: '%', max: 6, category: 'soul' },
   5: { key: 'comboTime', name: '흐름 유지', data: HUNTER_SKILL_DATA.COMBO_TIME, unit: '초', max: 10, category: 'combo' },
-  6: { key: 'soulCraftTime', name: '고속 영혼 가공기', data: HUNTER_SKILL_DATA.SOUL_CRAFT_TIME, unit: '%', max: 5, category: 'soul' },
+  6: { key: 'speedBuff', name: '누구보다 빠르게', data: HUNTER_SKILL_DATA.SPEED_BUFF, unit: '초', max: 7, category: 'combo' },
   7: { key: 'lootDrop', name: '추가 손질', data: HUNTER_SKILL_DATA.LOOT_DROP, unit: '%', max: 7, category: 'hunt' },
-  8: { key: 'speedBuff', name: '누구보다 빠르게', data: HUNTER_SKILL_DATA.SPEED_BUFF, unit: '초', max: 7, category: 'combo' },
+  8: { key: 'soulCraftTime', name: '고속 영혼 가공기', data: HUNTER_SKILL_DATA.SOUL_CRAFT_TIME, unit: '%', max: 5, category: 'soul' },
   9: { key: 'comboLoot', name: '남들과는 다르게', data: HUNTER_SKILL_DATA.COMBO_LOOT, unit: '%', max: 7, category: 'combo' },
   10: { key: 'soulDrop', name: '변종 개체', data: HUNTER_SKILL_DATA.SOUL_DROP, unit: '%', max: 10, category: 'soul' },
   11: { key: 'soulCraftSlot', name: '가공실 증설', data: HUNTER_SKILL_DATA.SOUL_CRAFT_SLOT, unit: '개', max: 5, category: 'soul' },
