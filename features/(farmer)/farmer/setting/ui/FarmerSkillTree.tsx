@@ -14,7 +14,7 @@ interface NodeDef {
   category: 'harvest' | 'kitchen' | 'coffee';
 }
 
-function skillImg(num: number) {
+export function skillImg(num: number) {
   return `/img/farmer/expert/skill_cultivation_${num}.png`;
 }
 
@@ -78,7 +78,7 @@ const LAYOUT: Record<number, { row: number; cx: number }> = {
   20: { row: 10, cx: C4[2] },
   22: { row: 11, cx: C4[3] },
   21: { row: 11, cx: C4[1] },
-  23: { row: 12, cx: C4[2] },
+  23: { row: 12, cx: C4[1] },
 };
 
 const EDGES: [number, number][] = [

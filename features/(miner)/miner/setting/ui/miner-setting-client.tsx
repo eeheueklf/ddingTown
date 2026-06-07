@@ -3,39 +3,12 @@
 import React, { useState, useMemo } from 'react';
 import { Award } from 'lucide-react';
 import { CoinIcon } from '@/shared/components/coin-icon';
-import { SKILL_DATA } from '@/lib/data/miner';
 import { useMinerSimulator, MinerExpertConfig } from '../hooks/useMinerSimulator';
 import { MinerSkillTree, MINER_SKILL } from './MinerSkillTree';
+import { SKILL_META } from './skill-meta';
 import { Header } from './header';
 import { useUser } from '@/features/_layouts/hooks/useUser';
 
-// 이미지 인덱스: 게임 내 순서와 동일 (MINER_SKILL 노드 번호 기준)
-const SKILL_META = [
-  // 아일랜드
-  { key: 'miningStudy',   category: 'island', label: '채광학개론',        desc: '아일랜드 채광 시 획득 경험치 증가',                         image: '/img/miner/expert/skill_mining_1.png',  data: SKILL_DATA.MINING_STUDY,   unit: '%',  color: 'text-green-500 border-green-500/30 bg-green-500/10',    max: 7  },
-  { key: 'kobiTime',      category: 'island', label: '코비 타임',          desc: '아일랜드 채광 시 코비 등장 확률 증가',                      image: '/img/miner/expert/skill_mining_3.png',  data: SKILL_DATA.KOBI_TIME,      unit: '%',  color: 'text-cyan-500 border-cyan-500/30 bg-cyan-500/10',       max: 7  },
-  { key: 'ingotPrice',    category: 'island', label: '주괴 좀 사주괴',     desc: '주괴 상점/무역 판매가 증가',                                image: '/img/miner/expert/skill_mining_4.png',  data: SKILL_DATA.INGOT_PRICE,    unit: '%',  color: 'text-orange-500 border-orange-500/30 bg-orange-500/10', max: 6  },
-  { key: 'sparkle',       category: 'island', label: '반짝임의 시작',      desc: '아일랜드 채광 시 보석 추가 드롭 확률 및 개수 증가',         image: '/img/miner/expert/skill_mining_5.png',  data: SKILL_DATA.SPARKLE,        unit: '%',  color: 'text-yellow-500 border-yellow-500/30 bg-yellow-500/10', max: 3  },
-  { key: 'sweepMine',     category: 'island', label: '쓸어담는 광질',      desc: '아일랜드 광석 한번에 캐기 지속 시간 증가 (쉬프트 우클릭)', image: '/img/miner/expert/skill_mining_7.png',  data: SKILL_DATA.SWEEP_MINE,     unit: '초', color: 'text-amber-500 border-amber-500/30 bg-amber-500/10',    max: 5  },
-  { key: 'luckyHit',      category: 'island', label: '럭키 히트',          desc: '아일랜드 채광 시 광석 추가 드롭 확률 및 개수 증가',         image: '/img/miner/expert/skill_mining_8.png',  data: SKILL_DATA.LUCKY_HIT,      unit: '%',  color: 'text-emerald-500 border-emerald-500/30 bg-emerald-500/10', max: 10 },
-  { key: 'dazzle',        category: 'island', label: '반짝반짝 눈이부셔',  desc: '보석 상점/무역 판매가 증가',                                image: '/img/miner/expert/skill_mining_9.png',  data: SKILL_DATA.DAZZLE,         unit: '%',  color: 'text-yellow-500 border-yellow-500/30 bg-yellow-500/10', max: 6  },
-  { key: 'fiery',         category: 'island', label: '불붙은 곡괭이',      desc: '채광 시 주괴 추가 드롭 확률 증가',                          image: '/img/miner/expert/skill_mining_11.png', data: SKILL_DATA.FIERY,          unit: '%',  color: 'text-red-500 border-red-500/30 bg-red-500/10',          max: 10 },
-  { key: 'preciousPrice', category: 'island', label: '귀하신 몸값',        desc: '귀중품 상점 판매가 증가',                                   image: '/img/miner/expert/skill_mining_13.png', data: SKILL_DATA.PRECIOUS_PRICE, unit: '%',  color: 'text-violet-500 border-violet-500/30 bg-violet-500/10', max: 6  },
-
-  // 야생
-  { key: 'dancingOre',    category: 'wild',   label: '춤추는 광석',        desc: '야생 채광 시 광석 골렘 등장 확률 증가',                     image: '/img/miner/expert/skill_mining_2.png',  data: SKILL_DATA.DANCING_ORE,    unit: '%',  color: 'text-stone-500 border-stone-500/30 bg-stone-500/10',    max: 7  },
-  { key: 'pickaxeWide',   category: 'wild',   label: '곡괭이 나가신다!',   desc: '야생 3x3 범위 채광 지속 시간 증가 (쉬프트 우클릭)',        image: '/img/miner/expert/skill_mining_12.png', data: SKILL_DATA.PICKAXE_WIDE,   unit: '초', color: 'text-stone-500 border-stone-500/30 bg-stone-500/10',    max: 10 },
-  { key: 'drillWild',     category: 'wild',   label: '광물을 "드릴"게요',  desc: '야생 특수 광석 채광 시 광물 추가 드롭 확률 증가',           image: '/img/miner/expert/skill_mining_17.png', data: SKILL_DATA.DRILL_WILD,     unit: '%',  color: 'text-slate-500 border-slate-500/30 bg-slate-500/10',    max: 6  },
-
-  // 슬롯/가공
-  { key: 'furnaceSpeed',  category: 'slot',   label: '초고속 용광로',      desc: '채광물 가공/강화 제작 시설 제작 시간 감소',                 image: '/img/miner/expert/skill_mining_6.png',  data: SKILL_DATA.FURNACE_SPEED,  unit: '%',  color: 'text-orange-500 border-orange-500/30 bg-orange-500/10', max: 5  },
-  { key: 'furnaceSlot',   category: 'slot',   label: '용광로 풀가동!',     desc: '채광물 가공 시설 대기 슬롯 증가',                           image: '/img/miner/expert/skill_mining_15.png', data: SKILL_DATA.FURNACE_SLOT,   unit: '개', color: 'text-red-500 border-red-500/30 bg-red-500/10',          max: 5  },
-  { key: 'craftSlot',     category: 'slot',   label: '장인의 손놀림',      desc: '강화 제작 시설 대기 슬롯 증가',                             image: '/img/miner/expert/skill_mining_16.png', data: SKILL_DATA.CRAFT_SLOT,     unit: '개', color: 'text-amber-500 border-amber-500/30 bg-amber-500/10',    max: 5  },
-
-  // 항해
-  { key: 'lightShip',     category: 'ship',   label: '가벼운 항해선',      desc: '항해 포인트 증가 (항해도에 반영)',                           image: '/img/miner/expert/skill_mining_10.png', data: SKILL_DATA.LIGHT_SHIP,     unit: '%',  color: 'text-sky-500 border-sky-500/30 bg-sky-500/10',          max: 5  },
-  { key: 'fastReturn',    category: 'ship',   label: '스피드 복귀 항로',   desc: '항해선 복귀 시간 감소 (항해도에 반영)',                      image: '/img/miner/expert/skill_mining_14.png', data: SKILL_DATA.FAST_RETURN,    unit: '%',  color: 'text-blue-500 border-blue-500/30 bg-blue-500/10',       max: 5  },
-] as const;
 
 const CATEGORY_NAMES: Record<string, string> = {
   all: '전체',
@@ -46,26 +19,26 @@ const CATEGORY_NAMES: Record<string, string> = {
 };
 
 const CATEGORY_FILTER_ACTIVE: Record<string, string> = {
-  all:    'bg-card shadow-sm text-foreground border border-border/60',
+  all: 'bg-card shadow-sm text-foreground border border-border/60',
   island: 'bg-amber-500/10 shadow-sm text-amber-500 border border-amber-500/25',
-  wild:   'bg-stone-500/10 shadow-sm text-stone-500 border border-stone-500/25',
-  slot:   'bg-orange-500/10 shadow-sm text-orange-500 border border-orange-500/25',
-  ship:   'bg-sky-500/10 shadow-sm text-sky-500 border border-sky-500/25',
+  wild: 'bg-stone-500/10 shadow-sm text-stone-500 border border-stone-500/25',
+  slot: 'bg-orange-500/10 shadow-sm text-orange-500 border border-orange-500/25',
+  ship: 'bg-sky-500/10 shadow-sm text-sky-500 border border-sky-500/25',
 };
 
 const CATEGORY_DOT: Record<string, string> = {
-  all:    'bg-foreground',
+  all: 'bg-foreground',
   island: 'bg-amber-500',
-  wild:   'bg-stone-500',
-  slot:   'bg-orange-500',
-  ship:   'bg-sky-500',
+  wild: 'bg-stone-500',
+  slot: 'bg-orange-500',
+  ship: 'bg-sky-500',
 };
 
 const CATEGORY_STYLES: Record<string, string> = {
   island: 'bg-amber-500/10 text-amber-400 border border-amber-500/20',
-  wild:   'bg-stone-500/10 text-stone-400 border border-stone-500/20',
-  slot:   'bg-orange-500/10 text-orange-400 border border-orange-500/20',
-  ship:   'bg-sky-500/10 text-sky-400 border border-sky-500/20',
+  wild: 'bg-stone-500/10 text-stone-400 border border-stone-500/20',
+  slot: 'bg-orange-500/10 text-orange-400 border border-orange-500/20',
+  ship: 'bg-sky-500/10 text-sky-400 border border-sky-500/20',
 };
 
 const DEFAULT_CONFIG: MinerExpertConfig = {
@@ -140,11 +113,10 @@ export function MinerSettingClient() {
                 <button
                   key={cat}
                   onClick={() => setTreeCategory(cat)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all duration-200 flex items-center gap-1.5 ${
-                    treeCategory === cat
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all duration-200 flex items-center gap-1.5 ${treeCategory === cat
                       ? CATEGORY_FILTER_ACTIVE[cat]
                       : 'text-muted-foreground hover:text-foreground hover:bg-background/40 border border-transparent'
-                  }`}
+                    }`}
                 >
                   <span className={`w-1.5 h-1.5 rounded-full shrink-0 transition-opacity ${CATEGORY_DOT[cat]} ${treeCategory === cat ? 'opacity-100' : 'opacity-25'}`} />
                   {CATEGORY_NAMES[cat]}
@@ -164,16 +136,15 @@ export function MinerSettingClient() {
           <div className="lg:col-span-5 space-y-6">
 
             <div className="bg-card border border-border rounded-2xl p-5 shadow-sm space-y-6 relative overflow-hidden">
-              <div className={`absolute top-0 right-0 w-32 h-32 blur-3xl rounded-full opacity-[0.04] pointer-events-none ${
-                selectedSkill.category === 'wild' ? 'bg-stone-500' :
-                selectedSkill.category === 'slot' ? 'bg-orange-500' :
-                selectedSkill.category === 'ship' ? 'bg-sky-500' : 'bg-amber-500'
-              }`} />
+              <div className={`absolute top-0 right-0 w-32 h-32 blur-3xl rounded-full opacity-[0.04] pointer-events-none ${selectedSkill.category === 'wild' ? 'bg-stone-500' :
+                  selectedSkill.category === 'slot' ? 'bg-orange-500' :
+                    selectedSkill.category === 'ship' ? 'bg-sky-500' : 'bg-amber-500'
+                }`} />
 
               {/* 헤더 */}
               <div className="flex items-start gap-4">
                 <div className="p-2.5 rounded-xl border shrink-0 bg-secondary/50 border-border shadow-xs">
-                  <img src={selectedSkill.image} alt={selectedSkill.label} className="w-8 h-8 object-contain [image-rendering:pixelated]" />
+                  <img src={selectedSkill.image} alt={selectedSkill.name} className="w-8 h-8 object-contain [image-rendering:pixelated]" />
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-1.5 flex-wrap mb-1">
@@ -185,7 +156,7 @@ export function MinerSettingClient() {
                     </span>
                   </div>
                   <h3 className="text-base font-black text-foreground truncate leading-tight">
-                    {selectedSkill.label}
+                    {selectedSkill.name}
                   </h3>
                 </div>
               </div>
@@ -212,7 +183,7 @@ export function MinerSettingClient() {
                           ? 'bg-amber-400 shadow-[0_0_8px_rgba(245,158,11,0.5)]'
                           : 'bg-primary'
                         : 'bg-zinc-800'
-                      }`}
+                        }`}
                     />
                   ))}
                 </div>

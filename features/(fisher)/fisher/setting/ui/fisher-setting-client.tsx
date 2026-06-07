@@ -4,47 +4,14 @@ import React, { useState, useMemo } from 'react';
 import { TrendingUp, Award } from 'lucide-react';
 import { CoinIcon } from '@/shared/components/coin-icon';
 import { Label } from '@/shared/ui/label';
-import { FISHER_SKILL_DATA } from '@/lib/data/fisher_info';
 import { ALL_DATA } from '@/lib/data/sageInfo';
 import { useFisherSimulator, FisherConfig } from '../hooks/useFisherSimulator';
 import { FisherSkillTree } from './FisherSkillTree';
+import { SKILL_META } from './skill-meta';
 import { Header } from './header';
 import { useUser } from '@/features/_layouts/hooks/useUser';
 import Image from 'next/image';
 
-const SKILL_META = [
-  // 아일랜드 island
-  { key: 'oceanStudy', category: 'island', label: '해양학개론', name: '해양학개론', desc: '낚시 및 수중 컨텐츠 획득 경험치 증가', image: '/img/fisher/expert/skill_ocean_1.png', data: FISHER_SKILL_DATA.OCEAN_STUDY, unit: '%', color: 'text-green-500 border-green-500/30 bg-green-500/10', max: 7 },
-
-  // 낚시 common
-  { key: 'oceanOrder', category: 'common', label: '오션오더 더 더!', name: '오션오더 더 더!', desc: '오션오더 게시판 일일 퀘스트 수령 제한 횟수 증가', image: '/img/fisher/expert/skill_ocean_16.png', data: FISHER_SKILL_DATA.OCEAN_ORDER, unit: '회', color: 'text-blue-500 border-blue-500/30 bg-blue-500/10', max: 5 },
-  { key: 'bait', category: 'common', label: '떡밥을 뿌려라!', name: '떡밥을 뿌려라!', desc: '찌를 던진 후 물고기의 입질 대기 시간 감소', image: '/img/fisher/expert/skill_ocean_5.png', data: FISHER_SKILL_DATA.BAIT, unit: '%', color: 'text-teal-500 border-teal-500/30 bg-teal-500/10', max: 10 },
-  { key: 'tropicalFish', category: 'common', label: '열대어를 찾아서', name: '열대어를 찾아서', desc: '해양 탐사 구역 낚시 시 열대어 낚시 확률 증가', image: '/img/fisher/expert/skill_ocean_9.png', data: FISHER_SKILL_DATA.TROPICAL_FISH, unit: '%', color: 'text-orange-500 border-orange-500/30 bg-orange-500/10', max: 3 },
-
-  // 아일랜드 낚시 fish
-  { key: 'doubleCatch', category: 'fish', label: '일타쌍피', name: '일타쌍피', desc: '물고기 낚시 시 두 마리가 동시에 잡힐 확률 증가', image: '/img/fisher/expert/skill_ocean_2.png', data: FISHER_SKILL_DATA.DOUBLE_CATCH, unit: '%', color: 'text-blue-500 border-blue-500/30 bg-blue-500/10', max: 3 },
-  { key: 'nightLegend', category: 'fish', label: '달밤의 대어', name: '달밤의 대어', desc: '오후 8시 ~ 오전 6시 사이 전설 물고기 낚시 확률 증가', image: '/img/fisher/expert/skill_ocean_4.png', data: FISHER_SKILL_DATA.NIGHT_LEGEND, unit: '%', color: 'text-yellow-500 border-yellow-500/30 bg-yellow-500/10', max: 3 },
-  { key: 'fishPrice', category: 'fish', label: '치솟는 생선값', name: '치솟는 생선값', desc: '물고기 상점 판매 시 기본 판매가 증가', image: '/img/fisher/expert/skill_ocean_8.png', data: FISHER_SKILL_DATA.FISH_PRICE, unit: '%', color: 'text-emerald-500 border-emerald-500/30 bg-emerald-500/10', max: 5 },
-  { key: 'keyFragment', category: 'fish', label: '낚싯줄에 걸린 비밀', name: '낚싯줄에 걸린 비밀', desc: '낚시 성공 시 황동 / 강철 열쇠 조각 낚시 확률 증가', image: '/img/fisher/expert/skill_ocean_12.png', data: FISHER_SKILL_DATA.KEY_FRAGMENT, unit: '%', color: 'text-rose-500 border-rose-500/30 bg-rose-500/10', max: 8 },
-  { key: 'stormFisher', category: 'fish', label: '폭풍의 낚시꾼', name: '폭풍의 낚시꾼', desc: '날씨가 비 / 뇌우 일 때 신화 등급 물고기 낚시 확률 증가', image: '/img/fisher/expert/skill_ocean_13.png', data: FISHER_SKILL_DATA.STORM_FISHER, unit: '%', color: 'text-indigo-500 border-indigo-500/30 bg-indigo-500/10', max: 5 },
-  { key: 'treasureHunter', category: 'fish', label: '보물 사냥꾼', name: '보물 사냥꾼', desc: '낚시 성공 시 녹슨 상자 낚시 확률 증가', image: '/img/fisher/expert/skill_ocean_17.png', data: FISHER_SKILL_DATA.TREASURE_HUNTER, unit: '%', color: 'text-amber-500 border-amber-500/30 bg-amber-500/10', max: 8 },
-  { key: 'shipRepair', category: 'fish', label: '수리수리 마수리!', name: '수리수리 마수리!', desc: '낚시 어선 일일 수리 제한 횟수 증가', image: '/img/fisher/expert/skill_ocean_20.png', data: FISHER_SKILL_DATA.SHIP_REPAIR, unit: '회', color: 'text-red-500 border-red-500/30 bg-red-500/10', max: 5 },
-
-  // 연금/공예 craft
-  { key: 'deepSea', category: 'craft', label: '심해 채집꾼', name: '심해 채집꾼', desc: '어패류 채집 시 어패류 추가 드롭 확률 증가', image: '/img/fisher/expert/skill_ocean_3.png', data: FISHER_SKILL_DATA.DEEP_SEA, unit: '%', color: 'text-blue-500 border-blue-500/30 bg-blue-500/10', max: 5 },
-  { key: 'starStar', category: 'craft', label: '별별별!', name: '별별별!', desc: '어패류 채집 시 3성 어패류 등장 확률 증가', image: '/img/fisher/expert/skill_ocean_11.png', data: FISHER_SKILL_DATA.STAR_STAR, unit: '%', color: 'text-yellow-500 border-yellow-500/30 bg-yellow-500/10', max: 6 },
-  { key: 'clamRefill', category: 'craft', label: '조개 무한리필', name: '조개 무한리필', desc: '수중 탐사 구역 채집 시 조개 등장 확률 증가', image: '/img/fisher/expert/skill_ocean_14.png', data: FISHER_SKILL_DATA.CLAM_REFILL, unit: '%', color: 'text-cyan-500 border-cyan-500/30 bg-cyan-500/10', max: 10 },
-  { key: 'craftPrice', category: 'craft', label: '조개 좀 사조개 (공예)', name: '조개 좀 사조개', desc: '해양 제작 시설 공예품 제작 시 상점 판매가 증가', image: '/img/fisher/expert/skill_ocean_6.png', data: FISHER_SKILL_DATA.CRAFT_PRICE, unit: '%', color: 'text-orange-500 border-orange-500/30 bg-orange-500/10', max: 8 },
-  { key: 'craftSlot', category: 'craft', label: '바다처럼 넓은 (공예)', name: '바다처럼 넓은', desc: '해양 제작 시설 공예 작업대 대기 슬롯 개수 증가', image: '/img/fisher/expert/skill_ocean_15.png', data: FISHER_SKILL_DATA.CRAFT_SLOT, unit: '개', color: 'text-sky-500 border-sky-500/30 bg-sky-500/10', max: 5 },
-  { key: 'alchemyPrice', category: 'craft', label: '프리미엄 한정가 (연금)', name: '프리미엄 한정가', desc: '해양 제작 시설 연금품 제작 시 상점 판매가 증가', image: '/img/fisher/expert/skill_ocean_7.png', data: FISHER_SKILL_DATA.ALCHEMY_PRICE, unit: '%', color: 'text-purple-500 border-purple-500/30 bg-purple-500/10', max: 8 },
-  { key: 'timeReduction', category: 'craft', label: '물 흐르듯 술술 (시간)', name: '물 흐르듯 술술', desc: '해양 제작 시설 제작 시간 단축', image: '/img/fisher/expert/skill_ocean_10.png', data: FISHER_SKILL_DATA.TIME_REDUCTION, unit: '%', color: 'text-emerald-500 border-emerald-500/30 bg-emerald-500/10', max: 5 },
-  { key: 'alchemySlot', category: 'craft', label: '증류실 확장 공사 (연금)', name: '증류실 확장 공사', desc: '해양 제작 시설 연금 증류기 대기 슬롯 개수 증가', image: '/img/fisher/expert/skill_ocean_18.png', data: FISHER_SKILL_DATA.ALCHEMY_SLOT, unit: '개', color: 'text-violet-500 border-violet-500/30 bg-violet-500/10', max: 5 },
-  { key: 'precisionAlchemySlot', category: 'craft', label: '연금은 계속된다 (정밀)', name: '연금은 계속된다', desc: '해양 제작 시설 정밀 연금 증류기 대기 슬롯 개수 증가', image: '/img/fisher/expert/skill_ocean_19.png', data: FISHER_SKILL_DATA.PRECISION_ALCHEMY_SLOT, unit: '개', color: 'text-fuchsia-500 border-fuchsia-500/30 bg-fuchsia-500/10', max: 5 },
-
-  // 탐사 스킬
-  { key: 'shipGrade', category: 'ship', label: '탐나는 탐사선', name: '탐나는 탐사선', desc: '탐사선 출항 관리 시 높은 등급의 탐사선 등장 확률 증가', image: '/img/fisher/expert/skill_ocean_21.png', data: FISHER_SKILL_DATA.SHIP_GRADE, unit: '%', color: 'text-amber-500 border-amber-500/30 bg-amber-500/10', max: 2 },
-  { key: 'shipCount', category: 'ship', label: '다다익 "선"', name: '다다익 "선"', desc: '해양 영지에서 보유 가능한 탐사선 최대 개수 증가', image: '/img/fisher/expert/skill_ocean_22.png', data: FISHER_SKILL_DATA.SHIP_COUNT, unit: '개', color: 'text-amber-500 border-amber-500/30 bg-amber-500/10', max: 3 },
-] as const;
 
 const CATEGORY_NAMES: Record<string, string> = {
   all: '전체',
@@ -144,11 +111,10 @@ export function FisherSettingClient() {
                 <button
                   key={cat}
                   onClick={() => setTreeCategory(cat)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all duration-200 flex items-center gap-1.5 ${
-                    treeCategory === cat
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all duration-200 flex items-center gap-1.5 ${treeCategory === cat
                       ? CATEGORY_FILTER_ACTIVE[cat]
                       : 'text-muted-foreground hover:text-foreground hover:bg-background/40 border border-transparent'
-                  }`}
+                    }`}
                 >
                   <span className={`w-1.5 h-1.5 rounded-full shrink-0 transition-opacity ${CATEGORY_DOT[cat]} ${treeCategory === cat ? 'opacity-100' : 'opacity-25'}`} />
                   {CATEGORY_NAMES[cat] ?? cat}

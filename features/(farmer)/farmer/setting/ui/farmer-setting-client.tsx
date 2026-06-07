@@ -3,42 +3,12 @@
 import React, { useState, useMemo } from 'react';
 import { Award } from 'lucide-react';
 import { CoinIcon } from '@/shared/components/coin-icon';
-import { FARMER_SKILL_DATA } from '@/lib/data/farmer_info';
 import { useFarmerSimulator, FarmerConfig } from '../hooks/useFarmerSimulator';
 import { FarmerSkillTree } from './FarmerSkillTree';
+import { SKILL_META } from './skill-meta';
 import { Header } from './header';
 import { useUser } from '@/features/_layouts/hooks/useUser';
 
-const SKILL_META = [
-  // harvest 수확
-  { key: 'farmStudy', category: 'harvest', label: '재배학개론', name: '재배학개론', desc: '아일랜드에서 채집 시 오르는 경험치 증가', image: '/img/farmer/expert/skill_cultivation_1.png', data: FARMER_SKILL_DATA.FARM_STUDY, unit: '%', max: 7 },
-  { key: 'harvestBonus', category: 'harvest', label: '오늘도 풍년이다!', name: '오늘도 풍년이다!', desc: '마을에서 수확 시 아일랜드 농작물 추가 드롭 확률 증가', image: '/img/farmer/expert/skill_cultivation_2.png', data: FARMER_SKILL_DATA.HARVEST_BONUS, unit: '%', max: 7 },
-  { key: 'natureGift', category: 'harvest', label: '자연이 주는 선물', name: '자연이 주는 선물', desc: '아일랜드에서 채집 시 씨앗 추가 드롭 확률 증가', image: '/img/farmer/expert/skill_cultivation_4.png', data: FARMER_SKILL_DATA.NATURE_GIFT, unit: '%', max: 10 },
-  { key: 'seedBonus', category: 'harvest', label: '씨앗은 덤이야', name: '씨앗은 덤이야', desc: '마을에서 수확 시 아일랜드 씨앗 드롭 확률 증가', image: '/img/farmer/expert/skill_cultivation_5.png', data: FARMER_SKILL_DATA.SEED_BONUS, unit: '%', max: 10 },
-  { key: 'woodcutting', category: 'harvest', label: '난 아직 베고파', name: '난 아직 베고파', desc: '원목 및 자루 벌목 시 해당 아이템 추가 드롭 확률 증가', image: '/img/farmer/expert/skill_cultivation_8.png', data: FARMER_SKILL_DATA.WOODCUTTING, unit: '%', max: 4 },
-  { key: 'fruitParty', category: 'harvest', label: '후르츠 파티', name: '후르츠 파티', desc: '아일랜드에서 과일 채집 시 추가 드롭 확률 증가', image: '/img/farmer/expert/skill_cultivation_9.png', data: FARMER_SKILL_DATA.FRUIT_PARTY, unit: '%', max: 5 },
-  { key: 'sweep', category: 'harvest', label: '쓸어담는 맛', name: '쓸어담는 맛', desc: '일정 시간 동안 과일을 한 번에 채집 (손으로 쉬프트 우클릭)', image: '/img/farmer/expert/skill_cultivation_12.png', data: FARMER_SKILL_DATA.SWEEP, unit: '초', max: 5 },
-  { key: 'kingCrop', category: 'harvest', label: '왕 크니까 왕 좋아', name: '왕 크니까 왕 좋아', desc: '마을에서 수확 시 대왕 작물 등장 확률 증가', image: '/img/farmer/expert/skill_cultivation_13.png', data: FARMER_SKILL_DATA.KING_CROP, unit: '%', max: 4 },
-  { key: 'baseDrop', category: 'harvest', label: '불붙은 괭이', name: '불붙은 괭이', desc: '채집 시 작물에 맞는 베이스 추가 드롭 확률 증가', image: '/img/farmer/expert/skill_cultivation_16.png', data: FARMER_SKILL_DATA.BASE_DROP, unit: '%', max: 10 },
-  { key: 'harvestRange', category: 'harvest', label: '수확은 한방에!', name: '수확은 한방에!', desc: '범위 경작지에 자란 아일랜드 농작물을 한 번에 수확', image: '/img/farmer/expert/skill_cultivation_17.png', data: FARMER_SKILL_DATA.HARVEST_RANGE, unit: '칸', max: 2 },
-  { key: 'seedPlant', category: 'harvest', label: '씨앗 장전 완료!', name: '씨앗 장전 완료!', desc: '범위 경작지에 아일랜드 씨앗을 한 번에 심기', image: '/img/farmer/expert/skill_cultivation_20.png', data: FARMER_SKILL_DATA.SEED_PLANT, unit: '칸', max: 2 },
-
-  // kitchen 가공/요리
-  { key: 'foodPrice', category: 'kitchen', label: '돈 좀 벌어볼까?', name: '돈 좀 벌어볼까?', desc: '요리의 상점 및 무역 판매가 증가', image: '/img/farmer/expert/skill_cultivation_3.png', data: FARMER_SKILL_DATA.FOOD_PRICE, unit: '%', max: 10 },
-  { key: 'bulkCook', category: 'kitchen', label: '한 솥 가득', name: '한 솥 가득', desc: '요리를 한 번에 3세트 이상 판매 시 보너스 수익 증가', image: '/img/farmer/expert/skill_cultivation_6.png', data: FARMER_SKILL_DATA.BULK_COOK, unit: '%', max: 5 },
-  { key: 'fireUp', category: 'kitchen', label: '불 더 올려!', name: '불 더 올려!', desc: '농작물 가공과 요리 제작 시설의 제작 시간 감소', image: '/img/farmer/expert/skill_cultivation_10.png', data: FARMER_SKILL_DATA.FIRE_UP, unit: '%', max: 5 },
-  { key: 'kitchenSlot', category: 'kitchen', label: '5성급 주방', name: '5성급 주방', desc: '요리 제작 시설의 대기 슬롯 개수 증가', image: '/img/farmer/expert/skill_cultivation_14.png', data: FARMER_SKILL_DATA.KITCHEN_SLOT, unit: '개', max: 5 },
-  { key: 'processSlot', category: 'kitchen', label: '가공의 신', name: '가공의 신', desc: '농작물 가공 시설의 대기 슬롯 개수 증가', image: '/img/farmer/expert/skill_cultivation_18.png', data: FARMER_SKILL_DATA.PROCESS_SLOT, unit: '개', max: 5 },
-  { key: 'freshKeep', category: 'kitchen', label: '신선함 유지 기술', name: '신선함 유지 기술', desc: '농작물, 베이스, 요리의 유통기한 증가', image: '/img/farmer/expert/skill_cultivation_21.png', data: FARMER_SKILL_DATA.FRESH_KEEP, unit: '일', max: 3 },
-
-  // coffee 커피
-  { key: 'coffeePrice', category: 'coffee', label: '커피값이 밥값', name: '커피값이 밥값', desc: '커피의 상점 판매가 증가', image: '/img/farmer/expert/skill_cultivation_7.png', data: FARMER_SKILL_DATA.COFFEE_PRICE, unit: '%', max: 10 },
-  { key: 'coffeeTray', category: 'coffee', label: '오늘 좀 한가하네?', name: '오늘 좀 한가하네?', desc: '손님에게 판매할 수 있는 커피 트레이 슬롯 증가', image: '/img/farmer/expert/skill_cultivation_11.png', data: FARMER_SKILL_DATA.COFFEE_TRAY, unit: '개', max: 5 },
-  { key: 'coffeeClick', category: 'coffee', label: '식은 커피 먹기지', name: '식은 커피 먹기지', desc: '커피 그라인더와 믹서기 미니게임의 클릭 횟수 감소', image: '/img/farmer/expert/skill_cultivation_15.png', data: FARMER_SKILL_DATA.COFFEE_CLICK, unit: '%', max: 3 },
-  { key: 'coffeeKeep', category: 'coffee', label: '풍미 유지 기술', name: '풍미 유지 기술', desc: '원두, 커피 가루, 커피의 유통기한 증가', image: '/img/farmer/expert/skill_cultivation_19.png', data: FARMER_SKILL_DATA.COFFEE_KEEP, unit: '일', max: 3 },
-  { key: 'milkSlot', category: 'coffee', label: '몽글몽글', name: '몽글몽글', desc: '우유 스티머 모듈의 대기 슬롯 개수 증가', image: '/img/farmer/expert/skill_cultivation_22.png', data: FARMER_SKILL_DATA.MILK_SLOT, unit: '개', max: 4 },
-  { key: 'barista', category: 'coffee', label: '프로 바리스타', name: '프로 바리스타', desc: 'NPC에게 커피를 판매하고 고급 레시피북을 획득할 수 있음', image: '/img/farmer/expert/skill_cultivation_23.png', data: FARMER_SKILL_DATA.BARISTA, unit: 'Lv', max: 3 },
-] as const;
 
 const CATEGORY_NAMES: Record<string, string> = {
   all: '전체',

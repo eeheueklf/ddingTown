@@ -14,7 +14,7 @@ interface NodeDef {
   category: 'island' | 'common' | 'fish' | 'craft' | 'ship';
 }
 
-function skillImg(num: number) {
+export function skillImg(num: number) {
   return `/img/fisher/expert/skill_ocean_${num}.png`;
 }
 

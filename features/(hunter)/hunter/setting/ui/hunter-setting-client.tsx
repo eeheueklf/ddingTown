@@ -3,37 +3,12 @@
 import React, { useState, useMemo } from 'react';
 import { Award } from 'lucide-react';
 import { CoinIcon } from '@/shared/components/coin-icon';
-import { HUNTER_SKILL_DATA } from '@/lib/data/hunter_info';
 import { useHunterSimulator, HunterConfig } from '../hooks/useHunterSimulator';
-import { HunterSkillTree, skillImg } from './HunterSkillTree';
+import { HunterSkillTree } from './HunterSkillTree';
+import { SKILL_META } from './skill-meta';
 import { Header } from './header';
 import { useUser } from '@/features/_layouts/hooks/useUser';
 
-const SKILL_META = [
-  // hunt 사냥
-  { key: 'huntStudy', category: 'hunt', name: '사냥학개론', desc: '아일랜드에서 사냥 시 오르는 경험치 증가', image: skillImg(1), data: HUNTER_SKILL_DATA.HUNT_STUDY, unit: '%', max: 7 },
-  { key: 'beastHeart', category: 'hunt', name: '야수의 심장', desc: '야생에서 몬스터 사냥 시 심장 추가 드롭 확률 증가', image: skillImg(3), data: HUNTER_SKILL_DATA.BEAST_HEART, unit: '%', max: 7 },
-  { key: 'predatorSpawn', category: 'hunt', name: '피 냄새가 나', desc: '아일랜드에서 초식 동물 사냥 시 육식 동물 등장 확률 증가', image: skillImg(12), data: HUNTER_SKILL_DATA.PREDATOR_SPAWN, unit: '%', max: 3 },
-  { key: 'lootDrop', category: 'hunt', name: '추가 손질', desc: '초식 동물 사냥 시 전리품 추가 드롭 확률 증가', image: skillImg(7), data: HUNTER_SKILL_DATA.LOOT_DROP, unit: '%', max: 7 },
-
-  // combo 콤보
-  { key: 'comboMax', category: 'combo', name: '끝까지 간다!', desc: '아일랜드에서 초식 동물 사냥 시 달성 가능한 최대 콤보 수 증가', image: skillImg(2), data: HUNTER_SKILL_DATA.COMBO_MAX, unit: '콤보', max: 5 },
-  { key: 'comboTime', category: 'combo', name: '흐름 유지', desc: '콤보 유지 시간 증가', image: skillImg(5), data: HUNTER_SKILL_DATA.COMBO_TIME, unit: '초', max: 10 },
-  { key: 'comboLoot', category: 'combo', name: '남들과는 다르게', desc: '콤보 활성화 시 전리품 추가 드롭 확률 보너스 증가', image: skillImg(9), data: HUNTER_SKILL_DATA.COMBO_LOOT, unit: '%', max: 7 },
-  { key: 'speedBuff', category: 'combo', name: '누구보다 빠르게', desc: '콤보 시 신속 효과 부여 시간 증가', image: skillImg(6), data: HUNTER_SKILL_DATA.SPEED_BUFF, unit: '초', max: 7 },
-
-  // soul 영혼
-  { key: 'soulDrop', category: 'soul', name: '변종 개체', desc: '사냥 시 동물에 맞는 영혼 추가 드롭 확률 증가', image: skillImg(10), data: HUNTER_SKILL_DATA.SOUL_DROP, unit: '%', max: 10 },
-  { key: 'soulPrice', category: 'soul', name: '값어치 증명', desc: '영혼의 상점 및 무역 판매가 증가', image: skillImg(4), data: HUNTER_SKILL_DATA.SOUL_PRICE, unit: '%', max: 6 },
-  { key: 'soulCraftTime', category: 'soul', name: '고속 영혼 가공기', desc: '영혼 가공 시설의 제작 시간 감소', image: skillImg(8), data: HUNTER_SKILL_DATA.SOUL_CRAFT_TIME, unit: '%', max: 5 },
-  { key: 'soulCraftSlot', category: 'soul', name: '가공실 증설', desc: '영혼 가공 시설의 대기 슬롯 수 증가', image: skillImg(11), data: HUNTER_SKILL_DATA.SOUL_CRAFT_SLOT, unit: '개', max: 5 },
-
-  // capture 포획
-  { key: 'engraveSuccess', category: 'capture', name: '검증된 방식', desc: '수상한 각인석 조사 성공 확률 증가', image: skillImg(13), data: HUNTER_SKILL_DATA.ENGRAVE_SUCCESS, unit: '%', max: 4 },
-  { key: 'capturePrice', category: 'capture', name: '상태 좋네!', desc: '포획물의 상점 판매가 증가', image: skillImg(14), data: HUNTER_SKILL_DATA.CAPTURE_PRICE, unit: '%', max: 6 },
-  { key: 'trapSuccess', category: 'capture', name: '넌 이제 내 거야!', desc: '덫으로 육식 동물 포획 시 성공 확률 증가', image: skillImg(15), data: HUNTER_SKILL_DATA.TRAP_SUCCESS, unit: '%', max: 6 },
-  { key: 'paymentTime', category: 'capture', name: '언제까지 기다려?', desc: '수렵꾼에게 포획물 납품 후 대금 지급 시간 감소', image: skillImg(16), data: HUNTER_SKILL_DATA.PAYMENT_TIME, unit: '%', max: 5 },
-] as const;
 
 const CATEGORY_NAMES: Record<string, string> = {
   all: '전체',

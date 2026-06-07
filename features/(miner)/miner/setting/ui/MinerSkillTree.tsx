@@ -14,7 +14,7 @@ interface NodeDef {
   category: 'island' | 'wild' | 'ship' | 'slot';
 }
 
-function skillImg(num: number) {
+export function skillImg(num: number) {
   return `/img/miner/expert/skill_mining_${num}.png`;
 }
 export const MINER_SKILL: Record<number, NodeDef> = {
