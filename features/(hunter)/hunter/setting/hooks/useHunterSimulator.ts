@@ -1,0 +1,63 @@
+"use client";
+
+import { useLocalStorage } from '@/shared/hooks/use-local-storage';
+import { useState, useMemo, useCallback, useEffect, useRef } from 'react';
+import { STORAGE_KEYS } from '@/lib/config/storage-keys';
+import { calculateHunterSimulation, HunterConfig } from '../service/hunter-simulator-service';
+import { useUser } from '@/features/_layouts/hooks/useUser';
+import { getJobConfig, saveJobConfig } from '@/shared/service/job-config-service';
+
+export type { HunterConfig };
+
+const DEFAULT_CONFIG: HunterConfig = {
+  huntStudy: 0, comboMax: 0, soulPrice: 0, beastHeart: 0,
+  comboTime: 0, soulCraftTime: 0, lootDrop: 0, speedBuff: 0,
+  comboLoot: 0, soulDrop: 0, soulCraftSlot: 0, predatorSpawn: 0,
+  engraveSuccess: 0, capturePrice: 0, trapSuccess: 0, paymentTime: 0,
+};
+
+const DEBOUNCE_MS = 1500;
+
+export function useHunterSimulator() {
+  const [config, setConfig] = useLocalStorage<HunterConfig>(STORAGE_KEYS.HUNTER_EXPERT_CONFIG, DEFAULT_CONFIG);
+  const { user, isLoading: isUserLoading } = useUser();
+
+  const dbLoadedRef = useRef(false);
+  useEffect(() => {
+    if (isUserLoading || dbLoadedRef.current) return;
+    if (!user) { dbLoadedRef.current = true; return; }
+
+    getJobConfig<HunterConfig>(user.id, 'hunter').then((dbConfig) => {
+      if (dbConfig) setConfig(dbConfig);
+      dbLoadedRef.current = true;
+    }).catch(() => { dbLoadedRef.current = true; });
+  }, [user, isUserLoading, setConfig]);
+
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const isFirstRender = useRef(true);
+  useEffect(() => {
+    if (isFirstRender.current) { isFirstRender.current = false; return; }
+    if (!user || !dbLoadedRef.current) return;
+
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    debounceRef.current = setTimeout(() => {
+      saveJobConfig(user.id, 'hunter', config).catch(() => {});
+    }, DEBOUNCE_MS);
+
+    return () => { if (debounceRef.current) clearTimeout(debounceRef.current); };
+  }, [config, user]);
+
+  const updateConfig = useCallback(<K extends keyof HunterConfig>(key: K, value: HunterConfig[K]) => {
+    setConfig((prev) => ({ ...prev, [key]: value }));
+  }, [setConfig]);
+
+  const [isStatExpanded, setIsStatExpanded] = useState(true);
+  const simulationResult = useMemo(() => calculateHunterSimulation(config), [config]);
+
+  return {
+    ...config,
+    updateConfig, setConfig,
+    isStatExpanded, setIsStatExpanded,
+    simulationResult,
+  };
+}

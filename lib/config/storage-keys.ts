@@ -48,6 +48,9 @@ export const STORAGE_KEYS = {
   // 채광 - 전문가 설정
   MINER_EXPERT_CONFIG: "miner-expert-config",
 
+  // 사냥 - 전문가 설정
+  HUNTER_EXPERT_CONFIG: "hunter-expert-config",
+
   // 채광 - 수익 계산
   MINING_SIMULATOR_CONFIG: "mining-simulator-config",
   MINING_SIMULATED: "mining-simulator-simulated",

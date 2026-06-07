@@ -44,10 +44,10 @@ export function Header({ onReset, userId }: Props) {
           <RefreshCw className="w-3 h-3" />
           전체 초기화
         </button>
-        <div className="hidden md:flex items-center gap-1.5 text-[11px] font-bold text-blue-700 dark:text-blue-300 border border-blue-300 dark:border-blue-600 px-2.5 py-1.5 rounded-full">
+        <div className="hidden md:flex items-center gap-1.5 text-[11px] font-bold text-amber-700 dark:text-amber-300 border border-amber-300 dark:border-amber-600 px-2.5 py-1.5 rounded-full">
           <span className="relative flex h-2 w-2">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-500 dark:bg-blue-400 opacity-75"></span>
-            <span className="relative inline-flex rounded-full h-2 w-2 bg-blue-500 dark:bg-blue-400"></span>
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-500 dark:bg-amber-400 opacity-75"></span>
+            <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-500 dark:bg-amber-400"></span>
           </span>
           자동 저장 중
         </div>

@@ -24,6 +24,12 @@ export const MINER_NODE_THEME: SkillNodeTheme = {
   activeBadge: 'bg-orange-600 border-orange-400 text-white',
 };
 
+export const HUNTER_NODE_THEME: SkillNodeTheme = {
+  activeRing: 'ring-rose-400/90 shadow-[0_0_4px_rgba(251,113,133,0.5)]',
+  inactiveRing: 'ring-rose-400/20',
+  activeBadge: 'bg-rose-600 border-rose-400 text-white',
+};
+
 interface SkillNodeProps {
   name: string;
   imgSrc: string;
