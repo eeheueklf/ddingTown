@@ -27,6 +27,7 @@ export const secondaryMenus: Record<JobCategory, { id: string; label: string; hr
   ],
   miner: [
     { id: 'm-setting', label: '전문가 세팅', href: '/miner/setting', icon: Settings },
+    { id: 'm-inscription', label: '각인 세팅', href: '/miner/inscription', icon: Sparkles },
     { id: 'm-guide', label: '일일 수익 계산', href: '/miner/guide', icon: Compass },
     { id: 'm-craft', label: '귀중품 계산기', href: '/miner/craft', icon: Gem },
     { id: 'm-enchant', label: '바닐라 인챈트', href: '/miner/enchant', icon: BookPlus },
@@ -34,15 +35,18 @@ export const secondaryMenus: Record<JobCategory, { id: string; label: string; hr
   ],
   farmer: [
     { id: 'fa-setting', label: '전문가 세팅', href: '/farmer/setting', icon: Settings },
+    { id: 'fa-inscription', label: '각인 세팅', href: '/farmer/inscription', icon: Sparkles },
   ],
   fisher: [
     { id: 'f-setting', label: '전문가 세팅', href: '/fisher/setting', icon: Settings },
+    { id: 'f-inscription', label: '각인 세팅', href: '/fisher/inscription', icon: Sparkles },
     { id: 'f-stamina', label: '일일 수익 계산', href: '/fisher/stamina', icon: Calculator },
     { id: 'f-calc', label: '연금품 계산기', href: '/fisher/calculator', icon: FlaskRound },
     { id: 'f-craft', label: '공예품 계산기', href: '/fisher/craft', icon: FlowerIcon },
   ],
   hunter: [
     { id: 'hu-setting', label: '전문가 세팅', href: '/hunter/setting', icon: Settings },
+    { id: 'hu-inscription', label: '각인 세팅', href: '/hunter/inscription', icon: Sparkles },
   ],
 }
 

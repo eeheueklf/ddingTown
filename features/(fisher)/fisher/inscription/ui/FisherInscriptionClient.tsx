@@ -1,0 +1,22 @@
+"use client";
+
+import { InscriptionSettingLayout } from '@/shared/components/inscription-setting-layout';
+import { FISHER_INSCRIPTION_ENGRAVING, FISHER_INSCRIPTION_META, SOUL_CONTRACT } from '@/lib/data/inscription';
+
+export function FisherInscriptionClient() {
+  return (
+    <InscriptionSettingLayout
+      storageKey="ddingTown_fisher_inscription"
+      soulContract={SOUL_CONTRACT.fisher}
+      engraving={FISHER_INSCRIPTION_ENGRAVING}
+      meta={FISHER_INSCRIPTION_META}
+      title="해양 각인"
+      themeColor="blue"
+      headerImages={[
+        "/img/fisher/expert/skill_ocean_4.png",
+        "/img/fisher/expert/skill_ocean_10.png",
+        "/img/fisher/expert/skill_ocean_22.png",
+      ]}
+    />
+  );
+}
