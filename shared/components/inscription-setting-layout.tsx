@@ -146,6 +146,21 @@ export function InscriptionSettingLayout({ storageKey, soulContract, engraving, 
     if (entries[0]?.[0]) setSelectedKey(entries[0][0]);
   };
 
+  const getStoneImage = (grade: 'rough' | 'neat' | 'precise') => {
+    const colorSuffix = {
+      green: 'green',
+      blue: 'blue',
+      rose: 'red',
+      amber: 'yellow',
+    }[themeColor] || 'green';
+    const gradePrefix = {
+      rough: 'low',
+      neat: 'medium',
+      precise: 'high',
+    }[grade] || 'low';
+    return `/img/engraving_stone/${gradePrefix}_${colorSuffix}_engraving_stone.png`;
+  };
+
   return (
     <div className="min-h-screen text-foreground p-4 md:p-8 font-sans">
       <div className="max-w-6xl mx-auto space-y-8">
@@ -454,7 +469,16 @@ export function InscriptionSettingLayout({ storageKey, soulContract, engraving, 
                       <tbody className="divide-y divide-border/20 font-mono">
                         {Object.entries(STONE_STATS).map(([key, stat]) => (
                           <tr key={key} className="hover:bg-muted/20">
-                            <td className="px-3 py-1.5 font-bold font-sans">{stat.label} 각인석</td>
+                            <td className="px-3 py-1.5 font-bold font-sans">
+                              <div className="flex items-center gap-1.5">
+                                <img
+                                  src={getStoneImage(key as 'rough' | 'neat' | 'precise')}
+                                  alt={stat.label}
+                                  className="w-4 h-4 object-contain"
+                                />
+                                <span>{stat.label} 각인석</span>
+                              </div>
+                            </td>
                             <td className="px-3 py-1.5 text-center text-emerald-600 dark:text-emerald-400 font-bold">{(stat.successRate * 100).toFixed(0)}%</td>
                             <td className="px-3 py-1.5 text-right text-rose-500 font-bold">{stat.ruby}개</td>
                           </tr>
@@ -472,9 +496,36 @@ export function InscriptionSettingLayout({ storageKey, soulContract, engraving, 
                       <thead className="bg-muted/40 font-black border-b border-border/40">
                         <tr>
                           <th className="px-2.5 py-1.5">도구 등급</th>
-                          <th className="px-2.5 py-1.5 text-right">투박한</th>
-                          <th className="px-2.5 py-1.5 text-right">단정한</th>
-                          <th className="px-2.5 py-1.5 text-right">정교한</th>
+                          <th className="px-2.5 py-1.5">
+                            <div className="flex items-center justify-end gap-1">
+                              <img
+                                src={getStoneImage('rough')}
+                                alt="투박한"
+                                className="w-3.5 h-3.5 object-contain"
+                              />
+                              <span>투박한</span>
+                            </div>
+                          </th>
+                          <th className="px-2.5 py-1.5">
+                            <div className="flex items-center justify-end gap-1">
+                              <img
+                                src={getStoneImage('neat')}
+                                alt="단정한"
+                                className="w-3.5 h-3.5 object-contain"
+                              />
+                              <span>단정한</span>
+                            </div>
+                          </th>
+                          <th className="px-2.5 py-1.5">
+                            <div className="flex items-center justify-end gap-1">
+                              <img
+                                src={getStoneImage('precise')}
+                                alt="정교한"
+                                className="w-3.5 h-3.5 object-contain"
+                              />
+                              <span>정교한</span>
+                            </div>
+                          </th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-border/20 font-mono font-bold">
