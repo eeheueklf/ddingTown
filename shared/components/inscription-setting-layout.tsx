@@ -82,6 +82,17 @@ export function InscriptionSettingLayout({ storageKey, soulContract, engraving, 
   const { user } = useUser();
   const [config, setConfig, resetConfig] = useLocalStorage<Record<string, number>>(storageKey, {});
   const [gradeFilter, setGradeFilter] = useState<InscriptionGrade | 'all'>('all');
+  const [stonePrices, setStonePrices] = useLocalStorage<Record<string, Record<'rough' | 'neat' | 'precise', number>>>(
+    `${storageKey}_stone_prices_by_inscription_v2`,
+    {
+      RELIC_SEARCH: { rough: 33, neat: 62, precise: 198 },
+      MINING_BOOST: { rough: 30, neat: 42, precise: 93 }
+    }
+  );
+  const [contractPrice, setContractPrice] = useLocalStorage<number>(
+    `${storageKey}_contract_price`,
+    0
+  );
 
   const entries = useMemo(() => Object.entries(engraving) as [string, readonly LevelEntry[]][], [engraving]);
 
@@ -129,6 +140,8 @@ export function InscriptionSettingLayout({ storageKey, soulContract, engraving, 
   const selectedLevel = config[activeSelectedKey] ?? 0;
   const isSelectedMaxed = selectedMeta ? selectedLevel >= selectedLevels.length : false;
 
+  const activePrices = stonePrices[activeSelectedKey] || { rough: 0, neat: 0, precise: 0 };
+
   const getEffectLabel = (lv: number) => {
     if (lv === 0) return '없음';
     const effectVal = selectedLevels[lv - 1]?.effect;
@@ -159,6 +172,14 @@ export function InscriptionSettingLayout({ storageKey, soulContract, engraving, 
       precise: 'high',
     }[grade] || 'low';
     return `/img/engraving_stone/${gradePrefix}_${colorSuffix}_engraving_stone.png`;
+  };
+
+  const getExpectedCost = (stoneGrade: 'rough' | 'neat' | 'precise') => {
+    if (!selectedMeta) return null;
+    const stonePrice = (activePrices[stoneGrade] || 0) * 10000;
+    const inscriptionGold = INSCRIPTION_GOLD[selectedMeta.grade][stoneGrade];
+    const successRate = STONE_STATS[stoneGrade].successRate;
+    return Math.round((stonePrice + inscriptionGold) / successRate);
   };
 
   return (
@@ -349,6 +370,37 @@ export function InscriptionSettingLayout({ storageKey, soulContract, engraving, 
                   </div>
                 </div>
 
+                {/* Mining Boost Threshold Info */}
+                {activeSelectedKey === 'MINING_BOOST' && (
+                  <div className="p-3.5 bg-amber-500/[0.03] dark:bg-amber-500/[0.015] border border-amber-500/25 rounded-xl space-y-2.5">
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-[10px] font-black text-amber-600 dark:text-amber-400 tracking-wider uppercase">💡 타수 단축 구간 가이드</span>
+                    </div>
+                    <div className="text-[10px] space-y-2 text-muted-foreground leading-relaxed">
+                      <div className="space-y-1">
+                        <div className="font-bold text-foreground text-[10.5px]">코룸</div>
+                        <ul className="list-disc list-inside pl-1 space-y-0.5 font-mono">
+                          <li>작은 코룸: 9강+각2 / 10강+각1 (3➔2타)</li>
+                          <li>큰 코룸: 9강+각2 / 10강+각1 (5➔4타) / 13강+각2 (4➔3타)</li>
+                        </ul>
+                      </div><div className="space-y-1 border-t border-border/30 pt-1.5">
+                        <div className="font-bold text-foreground text-[10.5px]">리프톤</div>
+                        <ul className="list-disc list-inside pl-1 space-y-0.5 font-mono">
+                          <li>작은 리프톤: 9강+각1 (4➔3타) / 13강+각2 (3➔2타)</li>
+                          <li>큰 리프톤: 9강+각3 (7➔5타) / 13강+각2 (5➔4타)</li>
+                        </ul>
+                      </div>
+                      <div className="space-y-1 border-t border-border/30 pt-1.5">
+                        <div className="font-bold text-foreground text-[10.5px]">세렌트</div>
+                        <ul className="list-disc list-inside pl-1 space-y-0.5 font-mono">
+                          <li>작은 세렌트: 9강+각3 (5➔3타) / 12강+각1 (4➔3타) / 15강+각3 (3➔2타)</li>
+                          <li>큰 세렌트: 9강+각3 (9➔6타) / 12강+각3 (7➔5타)</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
                 {/* Upgrade Cost */}
                 <div className="space-y-2.5 pt-1">
                   <div className="text-[10px] font-black text-muted-foreground/60 tracking-wider uppercase px-0.5">다음 레벨 각인 비용</div>
@@ -361,6 +413,11 @@ export function InscriptionSettingLayout({ storageKey, soulContract, engraving, 
                       <span className="text-sm font-black font-mono text-purple-600 dark:text-purple-400 leading-none">
                         {CONTRACT_REQUIRED[selectedLevel + 1]}개
                       </span>
+                      {contractPrice > 0 && (
+                        <span className="text-[10px] text-purple-500/80 font-mono">
+                          (약 {(CONTRACT_REQUIRED[selectedLevel + 1] * contractPrice).toLocaleString()}만 G)
+                        </span>
+                      )}
                       <span className="text-[9px] text-muted-foreground/80 mt-0.5 font-medium leading-none">
                         {soulContract}
                       </span>
@@ -421,6 +478,11 @@ export function InscriptionSettingLayout({ storageKey, soulContract, engraving, 
                   <span className="text-sm font-black text-purple-600 dark:text-purple-400 font-mono tracking-tight leading-none">
                     {totalContracts}개
                   </span>
+                  {contractPrice > 0 && (
+                    <span className="text-[9px] text-purple-500/80 block font-mono font-bold">
+                      (약 {(totalContracts * contractPrice).toLocaleString()}만 G)
+                    </span>
+                  )}
                   <span className="text-[8px] text-muted-foreground block truncate font-medium max-w-[120px]" title={soulContract}>
                     {soulContract}
                   </span>
@@ -450,10 +512,74 @@ export function InscriptionSettingLayout({ storageKey, soulContract, engraving, 
             <div className="bg-card border border-border rounded-2xl p-5 shadow-sm space-y-4">
               <h4 className="text-xs font-black text-foreground flex items-center gap-1.5">
                 <AlertCircle className="w-3.5 h-3.5 text-muted-foreground" />
-                각인 비용 & 성공률 정보 (인게임 참고용)
+                각인 비용 & 성공률 정보
               </h4>
 
-              <div className="space-y-3 pt-1">
+              <div className="space-y-3.5 pt-1">
+                {/* Engraving Stone Prices Input */}
+                <div className="bg-secondary/30 border border-border/40 rounded-xl p-3.5 space-y-2.5">
+                  <span className="text-[9px] font-bold text-muted-foreground block uppercase tracking-wider">
+                    {selectedMeta?.name ?? '선택된 각인'} 시세 설정 (만 골드)
+                  </span>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                    {([
+                      { key: 'rough', label: '투박한' },
+                      { key: 'neat', label: '단정한' },
+                      { key: 'precise', label: '정교한' },
+                    ] as const).map(({ key, label }) => (
+                      <div key={key} className="space-y-1">
+                        <label className="text-[9px] text-muted-foreground font-bold flex items-center gap-1.5">
+                          <img
+                            src={getStoneImage(key)}
+                            alt={label}
+                            className="w-3.5 h-3.5 object-contain"
+                          />
+                          <span>{label}</span>
+                        </label>
+                        <div className="flex items-center bg-card border border-border rounded-lg focus-within:ring-1 focus-within:ring-ring overflow-hidden">
+                          <input
+                            type="number"
+                            value={activePrices[key] || ''}
+                            onChange={(e) => {
+                              const val = Math.max(0, Number(e.target.value) || 0);
+                              setStonePrices(prev => ({
+                                ...prev,
+                                [activeSelectedKey]: {
+                                  ...(prev[activeSelectedKey] || { rough: 0, neat: 0, precise: 0 }),
+                                  [key]: val
+                                }
+                              }));
+                            }}
+                            className="w-full pl-2 pr-1 py-1 text-xs font-mono text-right bg-transparent text-foreground focus:outline-none"
+                            placeholder="0"
+                          />
+                          <span className="pr-2 pl-0.5 text-[10px] text-muted-foreground/60 select-none font-bold shrink-0">만</span>
+                        </div>
+                      </div>
+                    ))}
+                    {/* Contract Price Input */}
+                    <div className="space-y-1">
+                      <label className="text-[9px] text-muted-foreground font-bold flex items-center gap-1.5">
+                        <Sparkles className="w-3.5 h-3.5 text-purple-400" />
+                        <span>영혼 계약서</span>
+                      </label>
+                      <div className="flex items-center bg-card border border-border rounded-lg focus-within:ring-1 focus-within:ring-ring overflow-hidden">
+                        <input
+                          type="number"
+                          value={contractPrice || ''}
+                          onChange={(e) => {
+                            const val = Math.max(0, Number(e.target.value) || 0);
+                            setContractPrice(val);
+                          }}
+                          className="w-full pl-2 pr-1 py-1 text-xs font-mono text-right bg-transparent text-foreground focus:outline-none"
+                          placeholder="0"
+                        />
+                        <span className="pr-2 pl-0.5 text-[10px] text-muted-foreground/60 select-none font-bold shrink-0">만</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
                 {/* Stone stats table */}
                 <div>
                   <span className="text-[9px] font-bold text-muted-foreground block mb-1.5 uppercase tracking-wider">각인석 등급별 성공률</span>
@@ -464,25 +590,32 @@ export function InscriptionSettingLayout({ storageKey, soulContract, engraving, 
                           <th className="px-3 py-1.5">각인석 등급</th>
                           <th className="px-3 py-1.5 text-center">성공 확률</th>
                           <th className="px-3 py-1.5 text-right">소모 루비</th>
+                          <th className="px-3 py-1.5 text-right text-amber-500">성공 기대 비용 ({selectedMeta?.name ?? '선택된 각인'} 기준)</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-border/20 font-mono">
-                        {Object.entries(STONE_STATS).map(([key, stat]) => (
-                          <tr key={key} className="hover:bg-muted/20">
-                            <td className="px-3 py-1.5 font-bold font-sans">
-                              <div className="flex items-center gap-1.5">
-                                <img
-                                  src={getStoneImage(key as 'rough' | 'neat' | 'precise')}
-                                  alt={stat.label}
-                                  className="w-4 h-4 object-contain"
-                                />
-                                <span>{stat.label} 각인석</span>
-                              </div>
-                            </td>
-                            <td className="px-3 py-1.5 text-center text-emerald-600 dark:text-emerald-400 font-bold">{(stat.successRate * 100).toFixed(0)}%</td>
-                            <td className="px-3 py-1.5 text-right text-rose-500 font-bold">{stat.ruby}개</td>
-                          </tr>
-                        ))}
+                        {Object.entries(STONE_STATS).map(([key, stat]) => {
+                          const expected = getExpectedCost(key as 'rough' | 'neat' | 'precise');
+                          return (
+                            <tr key={key} className="hover:bg-muted/20">
+                              <td className="px-3 py-1.5 font-bold font-sans">
+                                <div className="flex items-center gap-1.5">
+                                  <img
+                                    src={getStoneImage(key as 'rough' | 'neat' | 'precise')}
+                                    alt={stat.label}
+                                    className="w-4 h-4 object-contain"
+                                  />
+                                  <span>{stat.label} 각인석</span>
+                                </div>
+                              </td>
+                              <td className="px-3 py-1.5 text-center text-emerald-600 dark:text-emerald-400 font-bold">{(stat.successRate * 100).toFixed(0)}%</td>
+                              <td className="px-3 py-1.5 text-right text-rose-500 font-bold">{stat.ruby}개</td>
+                              <td className="px-3 py-1.5 text-right text-amber-600 dark:text-amber-400 font-bold">
+                                {expected ? (expected >= 10000 ? `${(expected / 10000).toLocaleString(undefined, { maximumFractionDigits: 0 })}만 G` : `${expected.toLocaleString()} G`) : '-'}
+                              </td>
+                            </tr>
+                          );
+                        })}
                       </tbody>
                     </table>
                   </div>

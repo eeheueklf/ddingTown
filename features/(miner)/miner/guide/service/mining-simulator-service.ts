@@ -1,5 +1,7 @@
 import { ENHANCE_DATA } from '@/lib/data/enhance';
 import { MINING_TOOL_DATA, NAV_CARGO_EV, ORE_TYPES, OreType, SKILL_DATA } from '@/lib/data/miner';
+import { MINER_ENGRAVING_DATA } from '@/lib/data/miner_engraving';
+import type { MinerEngravingConfig } from '../hooks/useMiningSimulator';
 import type { GamePrices } from '@/shared/hooks/use-game-prices';
 
 // 1. 입력 파라미터 타입 정의
@@ -20,6 +22,7 @@ export interface MiningSimulationParams {
   gamePrices?: GamePrices;
   excludeStoneValue?: boolean;
   excludeSpValue?: boolean;
+  engraving?: MinerEngravingConfig;
 }
 
 // 2. 미래 스펙업 후보군 타입
@@ -69,7 +72,32 @@ export function calculateMiningSimulation(params: MiningSimulationParams) {
     gamePrices,
     excludeStoneValue = false,
     excludeSpValue = false,
+    engraving,
   } = params;
+
+  const mineralLuck = engraving?.mineralLuck ?? 0;
+  const relicSearch = engraving?.relicSearch ?? 0;
+  const kobiSearch = engraving?.kobiSearch ?? 0;
+  const gemKobi = engraving?.gemKobi ?? 0;
+  const mineCart = engraving?.mineCart ?? 0;
+  const minerRoulette = engraving?.minerRoulette ?? 0;
+
+  // 각인 활성 조건: pickaxeStage >= minEnhance (0강은 비활성)
+  const engravingActive = {
+    mineralLuck: pickaxeStage > 0 && mineralLuck > 0 && pickaxeStage >= MINER_ENGRAVING_DATA.MINERAL_LUCK[mineralLuck - 1].minEnhance,
+    relicSearch: pickaxeStage > 0 && relicSearch > 0 && pickaxeStage >= MINER_ENGRAVING_DATA.RELIC_SEARCH[relicSearch - 1].minEnhance,
+    kobiSearch: pickaxeStage > 0 && kobiSearch > 0 && pickaxeStage >= MINER_ENGRAVING_DATA.KOBI_SEARCH[kobiSearch - 1].minEnhance,
+    gemKobi: pickaxeStage > 0 && gemKobi > 0 && pickaxeStage >= MINER_ENGRAVING_DATA.GEM_KOBI[gemKobi - 1].minEnhance,
+    mineCart: pickaxeStage > 0 && mineCart > 0 && pickaxeStage >= MINER_ENGRAVING_DATA.MINE_CART[mineCart - 1].minEnhance,
+    minerRoulette: pickaxeStage > 0 && minerRoulette > 0 && pickaxeStage >= MINER_ENGRAVING_DATA.MINER_ROULETTE[minerRoulette - 1].minEnhance,
+  };
+
+  const mineralLuckEffect = engravingActive.mineralLuck ? MINER_ENGRAVING_DATA.MINERAL_LUCK[mineralLuck - 1].effect : 0;
+  const relicSearchEffect = engravingActive.relicSearch ? MINER_ENGRAVING_DATA.RELIC_SEARCH[relicSearch - 1].effect : 0;
+  const kobiSearchEffect = engravingActive.kobiSearch ? MINER_ENGRAVING_DATA.KOBI_SEARCH[kobiSearch - 1].effect : 0;
+  const gemKobiEffect = engravingActive.gemKobi ? MINER_ENGRAVING_DATA.GEM_KOBI[gemKobi - 1].effect : 0;
+  const mineCartEffect = engravingActive.mineCart ? MINER_ENGRAVING_DATA.MINE_CART[mineCart - 1].effect : 0;
+  const minerRouletteEffect = engravingActive.minerRoulette ? MINER_ENGRAVING_DATA.MINER_ROULETTE[minerRoulette - 1].effect : 0;
 
   const abilityStonePrice = gamePrices?.abilityStonePrice ?? 18000;
   const lifestoneLow = gamePrices?.lifestoneLow ?? 12000;
@@ -108,7 +136,8 @@ export function calculateMiningSimulation(params: MiningSimulationParams) {
 
   const baseDailyOres = totalDestroys * currentTool.drop;
   const bonusDailyOres = totalDestroys * ((currentLuckyEffect / 100) * currentLuckyAmt);
-  const expectedDailyOres = baseDailyOres + bonusDailyOres;
+  const mineralLuckBonusOres = totalDestroys * (mineralLuckEffect / 100);
+  const expectedDailyOres = baseDailyOres + bonusDailyOres + mineralLuckBonusOres;
 
   const expectedProcessedIngots = expectedDailyOres / 16;
   const expectedDailyTorches = expectedProcessedIngots * currentOre.torches;
@@ -117,13 +146,27 @@ export function calculateMiningSimulation(params: MiningSimulationParams) {
   const expectedDailyFieryIngots = totalDestroys * (currentFiery / 100);
   const evFieryTotal = expectedDailyFieryIngots * ingotPrice;
 
-  const navDropRate = currentTool.artifact / 100;
+  // 유물 탐색: 곡괭이 artifact% + 각인 effect% → navDropRate
+  const navDropRate = (currentTool.artifact + relicSearchEffect) / 100;
   const expectedDailyNavPoints = totalDestroys * navDropRate * NAV_CARGO_EV;
   const evNavTotal = expectedDailyNavPoints * (navPointPrice / 100);
 
-  const kobiSpawnRate = currentTool.kobi / 100;
+  // 코비 탐색: 곡괭이 kobi% + 각인 effect% → kobiSpawnRate
+  const kobiSpawnRate = (currentTool.kobi + kobiSearchEffect) / 100;
   const expectedDailyKobis = totalDestroys * kobiSpawnRate;
   const expectedDailySkillPulses = expectedDailyKobis * 0.5;
+
+  // 보석 코비: 코비 등장 시 effect% 확률로 보석 코비 변신
+  const gemKobiRate = gemKobiEffect / 100;
+  const expectedDailyGemKobis = expectedDailyKobis * gemKobiRate;
+
+  // 광산 수레: (effect÷10)% 확률로 등장
+  const mineCartRate = mineCartEffect / 10 / 100;
+  const expectedDailyMineCarts = totalDestroys * mineCartRate;
+
+  // 광부 룰렛: effect% 확률로 주사위 등장
+  const minerRouletteRate = minerRouletteEffect / 100;
+  const expectedDailyRoulettes = totalDestroys * minerRouletteRate;
 
   const dailyExpectedGold = Math.floor(evGemTotal + evOreTotal + evFieryTotal + evNavTotal);
   const totalExpectedIngots = expectedProcessedIngots + expectedDailyFieryIngots;
@@ -196,11 +239,15 @@ export function calculateMiningSimulation(params: MiningSimulationParams) {
   // 최종 결과 객체 반환
   return {
     currentOre, currentTorchPrice,
-    expectedDailyGems, expectedDailyOres, bonusDailyOres,
+    expectedDailyGems, expectedDailyOres, bonusDailyOres, mineralLuckBonusOres,
     expectedProcessedIngots, expectedDailyTorches, expectedDailyFieryIngots, totalExpectedIngots,
     evGemTotal, evOreTotal, evFieryTotal, dailyExpectedGold,
     expectedDailyNavPoints, evNavTotal, navDropRate,
     expectedDailyKobis, expectedDailySkillPulses, kobiSpawnRate,
+    expectedDailyGemKobis, gemKobiRate,
+    expectedDailyMineCarts, mineCartRate,
+    expectedDailyRoulettes, minerRouletteRate,
+    engravingActive,
     totalInvestedGold, totalInvestedStone, totalInvestedPoints, futureCandidates, totalDestroys,
   };
 }

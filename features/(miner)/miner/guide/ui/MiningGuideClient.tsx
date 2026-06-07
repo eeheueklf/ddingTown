@@ -1,12 +1,14 @@
 "use client";
 
-import { Sparkles, PickaxeIcon, SlidersHorizontal, ExternalLink } from 'lucide-react';
+import { useState } from 'react';
+import { Sparkles, PickaxeIcon, SlidersHorizontal, ExternalLink, Gem } from 'lucide-react';
 import Link from 'next/link';
 import { cn } from '@/lib/utils/format';
 import { Accordion } from '@/shared/components/accordion';
 import { Label } from '@/shared/ui/label';
 import { SliderInput } from '@/shared/components/slider-input';
 import { useMiningSimulator } from '../hooks/useMiningSimulator';
+import { MINER_ENGRAVING_DATA } from '@/lib/data/miner_engraving';
 import { CoinIcon } from '@/shared/components/coin-icon';
 import { MINING_TOOL_DATA, ORE_TYPES, OreType } from '@/lib/data/miner';
 import Image from 'next/image';
@@ -448,8 +450,56 @@ function ExpectedItemsCard({ targetOre, isTorchSelfMade, simulationResult }: Exp
                 {simulationResult.expectedDailySkillPulses.toLocaleString(undefined, { maximumFractionDigits: 1 })}개
               </div>
               <div className="text-[9px] text-muted-foreground mt-0.5 whitespace-nowrap">
-                (코비 소환 확률 {(simulationResult.kobiSpawnRate * 100).toFixed(0)}%)
+                (코비 소환 확률 {(simulationResult.kobiSpawnRate * 100).toFixed(1)}%)
               </div>
+            </div>
+          </div>
+        )}
+
+        {/* 7. Gem Kobi (각인) */}
+        {simulationResult.gemKobiRate > 0 && simulationResult.kobiSpawnRate > 0 && (
+          <div className="bg-amber-500/10 p-3 rounded-xl border border-amber-500/30 flex items-center justify-between">
+            <div className="flex flex-col gap-0.5">
+              <div className="text-[10px] text-amber-700 dark:text-amber-300 font-medium">보석 코비</div>
+              <div className="text-[9px] text-amber-600/70 dark:text-amber-400/70">코비 등장 시 {(simulationResult.gemKobiRate * 100).toFixed(0)}%</div>
+            </div>
+            <div className="text-right">
+              <div className="font-bold text-amber-700 dark:text-amber-300 font-mono text-sm leading-tight">
+                {simulationResult.expectedDailyGemKobis.toLocaleString(undefined, { maximumFractionDigits: 1 })}회
+              </div>
+              <div className="text-[9px] text-amber-600/70 dark:text-amber-400/70 mt-0.5">수익 반영 예정</div>
+            </div>
+          </div>
+        )}
+
+        {/* 8. Mine Cart (각인) */}
+        {simulationResult.mineCartRate > 0 && (
+          <div className="bg-orange-500/10 p-3 rounded-xl border border-orange-500/30 flex items-center justify-between">
+            <div className="flex flex-col gap-0.5">
+              <div className="text-[10px] text-orange-700 dark:text-orange-300 font-medium">광산 수레</div>
+              <div className="text-[9px] text-orange-600/70 dark:text-orange-400/70">{(simulationResult.mineCartRate * 100).toFixed(1)}% 확률</div>
+            </div>
+            <div className="text-right">
+              <div className="font-bold text-orange-700 dark:text-orange-300 font-mono text-sm leading-tight">
+                {simulationResult.expectedDailyMineCarts.toLocaleString(undefined, { maximumFractionDigits: 1 })}회
+              </div>
+              <div className="text-[9px] text-orange-600/70 dark:text-orange-400/70 mt-0.5">수익 반영 예정</div>
+            </div>
+          </div>
+        )}
+
+        {/* 9. Miner Roulette (각인) */}
+        {simulationResult.minerRouletteRate > 0 && (
+          <div className="bg-violet-500/10 p-3 rounded-xl border border-violet-500/30 flex items-center justify-between">
+            <div className="flex flex-col gap-0.5">
+              <div className="text-[10px] text-violet-700 dark:text-violet-300 font-medium">광부 룰렛</div>
+              <div className="text-[9px] text-violet-600/70 dark:text-violet-400/70">{(simulationResult.minerRouletteRate * 100).toFixed(0)}% 확률</div>
+            </div>
+            <div className="text-right">
+              <div className="font-bold text-violet-700 dark:text-violet-300 font-mono text-sm leading-tight">
+                {simulationResult.expectedDailyRoulettes.toLocaleString(undefined, { maximumFractionDigits: 1 })}회
+              </div>
+              <div className="text-[9px] text-violet-600/70 dark:text-violet-400/70 mt-0.5">수익 반영 예정</div>
             </div>
           </div>
         )}
@@ -631,13 +681,32 @@ export function MiningGuideClient() {
     stamina,
     ingotPrice, navPointPrice, skillPointPrice,
     gamePrices,
-    updateConfig, updateExpertConfig,
+    engraving, updateConfig, updateExpertConfig, updateEngraving,
     excludeStoneValue, setExcludeStoneValue,
     excludeSpValue, setExcludeSpValue,
     isEnvExpanded, setIsEnvExpanded,
     isStatExpanded, setIsStatExpanded,
     simulationResult,
   } = useMiningSimulator();
+
+  const [isEngravingExpanded, setIsEngravingExpanded] = useState(true);
+
+  const inactiveEngravings = (() => {
+    const items: { label: string; minEnhance: number }[] = [];
+    if (engraving.mineralLuck > 0 && !simulationResult.engravingActive.mineralLuck)
+      items.push({ label: '광물 행운', minEnhance: MINER_ENGRAVING_DATA.MINERAL_LUCK[engraving.mineralLuck - 1].minEnhance });
+    if (engraving.relicSearch > 0 && !simulationResult.engravingActive.relicSearch)
+      items.push({ label: '유물 탐색', minEnhance: MINER_ENGRAVING_DATA.RELIC_SEARCH[engraving.relicSearch - 1].minEnhance });
+    if (engraving.kobiSearch > 0 && !simulationResult.engravingActive.kobiSearch)
+      items.push({ label: '코비 탐색', minEnhance: MINER_ENGRAVING_DATA.KOBI_SEARCH[engraving.kobiSearch - 1].minEnhance });
+    if (engraving.gemKobi > 0 && !simulationResult.engravingActive.gemKobi)
+      items.push({ label: '보석 코비', minEnhance: MINER_ENGRAVING_DATA.GEM_KOBI[engraving.gemKobi - 1].minEnhance });
+    if (engraving.mineCart > 0 && !simulationResult.engravingActive.mineCart)
+      items.push({ label: '광산 수레', minEnhance: MINER_ENGRAVING_DATA.MINE_CART[engraving.mineCart - 1].minEnhance });
+    if (engraving.minerRoulette > 0 && !simulationResult.engravingActive.minerRoulette)
+      items.push({ label: '광부 룰렛', minEnhance: MINER_ENGRAVING_DATA.MINER_ROULETTE[engraving.minerRoulette - 1].minEnhance });
+    return items;
+  })();
 
   return (
     <div className="min-h-screen text-foreground p-4 md:p-8 font-sans">
@@ -679,7 +748,7 @@ export function MiningGuideClient() {
                   />
                 </Accordion>
 
-                {/* 2. Stats & Equipment Accordion */}
+                {/* 3. Stats & Equipment Accordion */}
                 <Accordion
                   title={<><Sparkles className="h-4 w-4 text-muted-foreground" />내 스탯 & 장비 세팅</>}
                   isExpanded={isStatExpanded}
@@ -750,7 +819,80 @@ export function MiningGuideClient() {
                   </div>
                 </Accordion>
               </div>
+              {/* 2. Engraving Accordion */}
+              <Accordion
+                title={<><Gem className="h-4 w-4 text-muted-foreground" />각인</>}
+                isExpanded={isEngravingExpanded}
+                onToggle={() => setIsEngravingExpanded(!isEngravingExpanded)}
+                headerClassName="bg-muted/50"
+                contentClassName="py-4 px-6 space-y-5"
+              >
+                <div className="flex items-center justify-between">
+                  <label className="text-xs text-muted-foreground">현재 각인 레벨</label>
+                  <Link href="/miner/inscription" className="flex items-center gap-1 text-[10px] text-primary hover:underline font-medium">
+                    <ExternalLink className="w-2.5 h-2.5" />
+                    각인 페이지
+                  </Link>
+                </div>
+                <div className="space-y-4 p-3 rounded-lg bg-muted border border-border">
+                  <SliderInput
+                    label="광물 행운"
+                    value={engraving.mineralLuck}
+                    setter={(v) => updateEngraving('MINERAL_LUCK', v)}
+                    max={4}
+                    icon={<Image src="/img/enchant_icon/engraving/lucky_miner.png" alt="광물 행운" width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />}
+                  />
+                  <SliderInput
+                    label="광산 수레"
+                    value={engraving.mineCart}
+                    setter={(v) => updateEngraving('MINE_CART', v)}
+                    max={5}
+                    icon={<Image src="/img/enchant_icon/engraving/tunnel.png" alt="광산 수레" width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />}
+                  />
+                  <SliderInput
+                    label="광부 룰렛"
+                    value={engraving.minerRoulette}
+                    setter={(v) => updateEngraving('MINER_ROULETTE', v)}
+                    max={5}
+                    icon={<Image src="/img/enchant_icon/engraving/surprise.png" alt="광부 룰렛" width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />}
+                  />
+                  <SliderInput
+                    label="보석 코비"
+                    value={engraving.gemKobi}
+                    setter={(v) => updateEngraving('GEM_KOBI', v)}
+                    max={5}
+                    icon={<Image src="/img/enchant_icon/engraving/flare.png" alt="보석 코비" width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />}
+                  />
+                  <SliderInput
+                    label="코비 탐색"
+                    value={engraving.kobiSearch}
+                    setter={(v) => updateEngraving('KOBI_SEARCH', v)}
+                    max={3}
+                    icon={<Image src="/img/enchant_icon/engraving/scavenger.png" alt="코비 탐색" width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />}
+                  />
+                  <SliderInput
+                    label="유물 탐색"
+                    value={engraving.relicSearch}
+                    setter={(v) => updateEngraving('RELIC_SEARCH', v)}
+                    max={3}
+                    icon={<Image src="/img/enchant_icon/engraving/treasure_hunter.png" alt="유물 탐색" width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />}
+                  />
+                </div>
+                <p className="text-[10px] text-muted-foreground/70">
+                  광물 행운 / 유물 탐색 / 코비 탐색 효과는 수익에 반영됩니다. 광산 수레 · 광부 룰렛 · 보석 코비는 등장 횟수만 표시됩니다.
+                </p>
+              </Accordion>
+
+              {inactiveEngravings.length > 0 && (
+                <div className="bg-cyan-500/10 border border-cyan-500/30 text-cyan-700 dark:text-cyan-300 rounded-xl p-3 text-xs font-medium space-y-0.5">
+                  {inactiveEngravings.map(({ label, minEnhance }) => (
+                    <div key={label}>{label}: 곡괭이 {minEnhance}강 이상 필요 (현재 미적용)</div>
+                  ))}
+                </div>
+              )}
+
             </section>
+
 
             {/* 3. Invested Cost Summary Card */}
             <InvestmentSummary

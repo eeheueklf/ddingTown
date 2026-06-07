@@ -16,7 +16,7 @@ import { calculateCraftTime, formatCraftTime } from "@/features/(fisher)/fisher/
 import { CoinIcon } from "@/shared/components/coin-icon";
 import { cn } from "@/lib/utils/format";
 import { STAMINA_PER_CATCH, simulateStamina } from "../lib/stamina-simulator";
-import { recommendExperts } from "../lib/recommend-experts";
+import { recommendExperts, type EngravingConfig } from "../lib/recommend-experts";
 import { useGamePrices } from "@/shared/hooks/use-game-prices";
 import { CLAM_DROP_RATES, CRAFT_RECIPES, BASE_PRICES } from "@/lib/data/fisher_crafts";
 import { FISHER_ENGRAVING, WHALE_DROPS, WHALE_EXPECTED_VALUE, ROULETTE_EXPECTED_FISH } from "@/lib/data/fisher_engraving";
@@ -43,17 +43,6 @@ const DEFAULT_CONFIG: FisherConfig = {
   shipCount: 0,
 };
 
-interface EngravingConfig {
-  clamSearch: number;
-  seafoodLuck: number;
-  spiritWhale: number;
-  fishermanRoulette: number;
-}
-
-const DEFAULT_ENGRAVING: EngravingConfig = {
-  clamSearch: 0, seafoodLuck: 0, spiritWhale: 0, fishermanRoulette: 0,
-};
-
 const MAX_STAMINA = 12000;
 
 const STAMINA_POTIONS = [
@@ -74,20 +63,14 @@ const EXPERT_IMG = {
   shipCount: "/img/fisher/expert/skill_ocean_22.png",
 } as const;
 
-function ExpertIcon({ src, alt }: { src: string; alt: string }) {
-  return (
-    <Image
-      src={src}
-      alt={alt}
-      width={16}
-      height={16}
-      unoptimized
-      className="object-contain [image-rendering:pixelated]"
-    />
-  );
-}
+const ENGRAVING_IMG: Record<string, string> = {
+  CLAM_SEARCH: "/img/enchant_icon/engraving/river_master.png",
+  SEAFOOD_LUCK: "/img/enchant_icon/engraving/double_catch.png",
+  SPIRIT_WHALE: "/img/enchant_icon/engraving/aquaman.png",
+  FISHERMAN_ROULETTE: "/img/enchant_icon/engraving/surprise.png",
+};
 
-function EngravingIcon({ src, alt }: { src: string; alt: string }) {
+function ExpertIcon({ src, alt }: { src: string; alt: string }) {
   return (
     <Image
       src={src}
@@ -141,7 +124,14 @@ export function StaminaCalcClient() {
     }).catch(() => { dbLoadedRef.current = true; });
   }, [user, isUserLoading, setConfig]);
 
-  const [engraving, setEngraving] = useLocalStorage<EngravingConfig>(STORAGE_KEYS.FISHER_ENGRAVING_CONFIG, DEFAULT_ENGRAVING);
+  const [fisherInscription, setFisherInscription] = useLocalStorage<Record<string, number>>("ddingTown_fisher_inscription", {});
+  const [contractPrice] = useLocalStorage<number>("ddingTown_fisher_inscription_contract_price", 0);
+  const engraving: EngravingConfig = {
+    clamSearch: fisherInscription.CLAM_SEARCH ?? 0,
+    seafoodLuck: fisherInscription.SEAFOOD_LUCK ?? 0,
+    spiritWhale: fisherInscription.SPIRIT_WHALE ?? 0,
+    fishermanRoulette: fisherInscription.FISHERMAN_ROULETTE ?? 0,
+  };
   const [stamina, setStamina] = useLocalStorage<number>(STORAGE_KEYS.FISHER_STAMINA_INPUT, 3000);
   const [seafoodPrices] = useLocalStorage<Record<string, number>>(STORAGE_KEYS.SEAFOOD_PRICES, {});
 
@@ -169,8 +159,8 @@ export function StaminaCalcClient() {
     setConfig(prev => ({ ...prev, [key]: value }));
   };
 
-  const updateEngraving = <K extends keyof EngravingConfig>(key: K, value: EngravingConfig[K]) => {
-    setEngraving(prev => ({ ...prev, [key]: value }));
+  const updateEngraving = (key: string, value: number) => {
+    setFisherInscription(prev => ({ ...prev, [key]: value }));
   };
 
   const craftPriceBonus = config.craftPrice > 0
@@ -255,11 +245,13 @@ export function StaminaCalcClient() {
   const revenuePerStamina = stamina > 0 ? totalRevenue / stamina : 0;
 
   const recommendation = useMemo(
-    () => recommendExperts(config, stamina, seafoodPrices, revenueMode === "alchemy", gamePrices, excludeStoneValue, excludeSpValue),
+    () => recommendExperts(config, stamina, seafoodPrices, revenueMode === "alchemy", gamePrices, excludeStoneValue, excludeSpValue, engraving, contractPrice),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [config, stamina, seafoodPrices, revenueMode, excludeStoneValue, excludeSpValue,
       gamePrices.skillPointPrice, gamePrices.abilityStonePrice,
-      gamePrices.lifestoneLow, gamePrices.lifestoneMid, gamePrices.lifestoneHigh],
+      gamePrices.lifestoneLow, gamePrices.lifestoneMid, gamePrices.lifestoneHigh,
+      engraving.clamSearch, engraving.seafoodLuck, engraving.spiritWhale, engraving.fishermanRoulette,
+      contractPrice],
   );
 
   const rodUnequipped = config.rodStage === 0;
@@ -434,34 +426,41 @@ export function StaminaCalcClient() {
                   headerClassName="bg-muted/50"
                   contentClassName="py-4 px-6 space-y-5"
                 >
+                  <div className="flex items-center justify-between">
+                    <label className="text-xs text-muted-foreground">현재 각인 레벨</label>
+                    <Link href="/fisher/inscription" className="flex items-center gap-1 text-[10px] text-primary hover:underline font-medium">
+                      <ExternalLink className="w-2.5 h-2.5" />
+                      각인 페이지
+                    </Link>
+                  </div>
                   <div className="space-y-4 p-3 rounded-lg bg-muted border border-border">
                     <SliderInput
                       label="조개 탐색"
                       value={engraving.clamSearch}
-                      setter={(v) => updateEngraving("clamSearch", v)}
+                      setter={(v) => updateEngraving("CLAM_SEARCH", v)}
                       max={3}
-                      icon={<EngravingIcon src="/img/enchant_icon/stick/respiration.png" alt="조개 탐색" />}
+                      icon={<Image src="/img/enchant_icon/engraving/river_master.png" alt="조개 탐색" width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />}
                     />
                     <SliderInput
                       label="어패 행운"
                       value={engraving.seafoodLuck}
-                      setter={(v) => updateEngraving("seafoodLuck", v)}
+                      setter={(v) => updateEngraving("SEAFOOD_LUCK", v)}
                       max={4}
-                      icon={<EngravingIcon src="/img/enchant_icon/stick/luck_of_the_sea.png" alt="어패 행운" />}
+                      icon={<Image src="/img/enchant_icon/engraving/double_catch.png" alt="어패 행운" width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />}
                     />
                     <SliderInput
                       label="정령 고래"
                       value={engraving.spiritWhale}
-                      setter={(v) => updateEngraving("spiritWhale", v)}
+                      setter={(v) => updateEngraving("SPIRIT_WHALE", v)}
                       max={5}
-                      icon={<EngravingIcon src="/img/enchant_icon/stick/treasure_hunter.png" alt="정령 고래" />}
+                      icon={<Image src="/img/enchant_icon/engraving/aquaman.png" alt="정령 고래" width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />}
                     />
                     <SliderInput
                       label="어부 룰렛"
                       value={engraving.fishermanRoulette}
-                      setter={(v) => updateEngraving("fishermanRoulette", v)}
+                      setter={(v) => updateEngraving("FISHERMAN_ROULETTE", v)}
                       max={5}
-                      icon={<EngravingIcon src="/img/enchant_icon/stick/wind_burst.png" alt="어부 룰렛" />}
+                      icon={<Image src="/img/enchant_icon/engraving/surprise.png" alt="어부 룰렛" width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />}
                     />
                   </div>
                   <p className="text-[10px] text-muted-foreground/70 mt-2">

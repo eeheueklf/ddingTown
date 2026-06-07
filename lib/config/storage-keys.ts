@@ -7,8 +7,6 @@ export const STORAGE_KEYS = {
   // 해양 - 전문가 설정
   FISHER_EXPERT_CONFIG: "fisher-expert-config",
   FISHER_SIMULATED: "fisher-simulator-simulated",
-  FISHER_ENGRAVING_CONFIG: "fisher-engraving-config",
-
   // 해양 - 스태미나
   FISHER_STAMINA_INPUT: "fisher-stamina-input",
   STAMINA_POTION_PRICES: "stamina-potion-prices",
@@ -41,6 +39,9 @@ export const STORAGE_KEYS = {
   FISHER_EXCLUDE_STONE_VALUE: "fisher-exclude-stone-value",
   FISHER_EXCLUDE_SP_VALUE: "fisher-exclude-sp-value",
   FISHER_SEAFOOD_SALE_PRICES: "fisher-seafood-sale-prices",
+
+  // 재배 - 일일 수익 계산
+  FARMER_GUIDE_CONFIG: "farmer-guide-config",
 
   // 재배 - 전문가 설정
   FARMER_EXPERT_CONFIG: "farmer-expert-config",

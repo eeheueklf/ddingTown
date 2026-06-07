@@ -36,6 +36,7 @@ export const secondaryMenus: Record<JobCategory, { id: string; label: string; hr
   farmer: [
     { id: 'fa-setting', label: '전문가 세팅', href: '/farmer/setting', icon: Settings },
     { id: 'fa-inscription', label: '각인 세팅', href: '/farmer/inscription', icon: Sparkles },
+    { id: 'fa-guide', label: '일일 수익 계산', href: '/farmer/guide', icon: Calculator },
   ],
   fisher: [
     { id: 'f-setting', label: '전문가 세팅', href: '/fisher/setting', icon: Settings },
