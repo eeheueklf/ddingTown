@@ -108,75 +108,77 @@ interface Props {
 export function MinerSkillTree({ levels, selectedSkillKey, onSelectSkill, highlightCategory = 'all' }: Props) {
   return (
     <div className="flex flex-col">
-      <div
-        className="overflow-x-auto select-none rounded-xl border border-amber-500/40 p-4 flex justify-center custom-scrollbar relative"
-        style={{ backgroundImage: 'url(/img/background/expert.jpeg)', backgroundSize: 'cover', backgroundPosition: 'center' }}
-      >
-        <div className="absolute inset-0 bg-gradient-to-b from-stone-950/65 via-amber-950/30 to-stone-950/75 pointer-events-none rounded-xl" />
+      <div className="overflow-x-auto select-none rounded-xl border border-amber-500/40 custom-scrollbar">
+        <div
+          className="w-full min-w-max p-4 flex justify-center relative"
+          style={{ backgroundImage: 'url(/img/background/expert.jpeg)', backgroundSize: 'cover', backgroundPosition: 'center' }}
+        >
+          <div className="absolute inset-0 bg-gradient-to-b from-stone-950/65 via-amber-950/30 to-stone-950/75 pointer-events-none" />
 
-        <div className="relative z-10" style={{ width: CONTAINER_W, height: CONTAINER_H }}>
-          <svg className="absolute inset-0 pointer-events-none overflow-visible" width={CONTAINER_W} height={CONTAINER_H}>
-            <defs>
-              <filter id="miner-glow" x="-20%" y="-20%" width="140%" height="140%">
-                <feGaussianBlur stdDeviation="3" result="blur" />
-                <feComposite in="SourceGraphic" in2="blur" operator="over" />
-              </filter>
-            </defs>
+          <div className="relative z-10" style={{ width: CONTAINER_W, height: CONTAINER_H }}>
+            <svg className="absolute inset-0 pointer-events-none overflow-visible" width={CONTAINER_W} height={CONTAINER_H}>
+              <defs>
+                <filter id="miner-glow" x="-20%" y="-20%" width="140%" height="140%">
+                  <feGaussianBlur stdDeviation="3" result="blur" />
+                  <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                </filter>
+              </defs>
 
-            {EDGES.map(([pn, cn], i) => {
-              const p = LAYOUT[pn];
-              const c = LAYOUT[cn];
-              const pLv = levels[MINER_SKILL[pn].key] ?? 0;
-              const cLv = levels[MINER_SKILL[cn].key] ?? 0;
-              const style = edgeStyle(pLv, cLv);
-              const pY = p.top + 54;
-              const cY = c.top + 4;
-              const pathD = bezier(p.cx, pY, c.cx, cY);
+              {EDGES.map(([pn, cn], i) => {
+                const p = LAYOUT[pn];
+                const c = LAYOUT[cn];
+                const pLv = levels[MINER_SKILL[pn].key] ?? 0;
+                const cLv = levels[MINER_SKILL[cn].key] ?? 0;
+                const style = edgeStyle(pLv, cLv);
+                const pY = p.top + 54;
+                const cY = c.top + 4;
+                const pathD = bezier(p.cx, pY, c.cx, cY);
+
+                return (
+                  <React.Fragment key={i}>
+                    {style.glow && (
+                      <path d={pathD} stroke="#f59e0b" strokeOpacity={0.25} strokeWidth={4.5} fill="none" strokeLinecap="round" filter="url(#miner-glow)" />
+                    )}
+                    <path
+                      d={pathD}
+                      stroke={style.stroke}
+                      strokeOpacity={style.strokeOpacity}
+                      strokeWidth={style.glow ? 2.2 : 1.5}
+                      strokeDasharray={style.strokeDasharray}
+                      fill="none"
+                      strokeLinecap="round"
+                      className="transition-all duration-300"
+                    />
+                  </React.Fragment>
+                );
+              })}
+            </svg>
+
+            {Object.entries(LAYOUT).map(([numStr, { top, cx }]) => {
+              const num = Number(numStr);
+              const def = MINER_SKILL[num];
+              const level = levels[def.key] ?? 0;
+              const isSelected = selectedSkillKey === def.key;
+              const isDimmed = highlightCategory !== 'all' && def.category !== highlightCategory;
 
               return (
-                <React.Fragment key={i}>
-                  {style.glow && (
-                    <path d={pathD} stroke="#f59e0b" strokeOpacity={0.25} strokeWidth={4.5} fill="none" strokeLinecap="round" filter="url(#miner-glow)" />
-                  )}
-                  <path
-                    d={pathD}
-                    stroke={style.stroke}
-                    strokeOpacity={style.strokeOpacity}
-                    strokeWidth={style.glow ? 2.2 : 1.5}
-                    strokeDasharray={style.strokeDasharray}
-                    fill="none"
-                    strokeLinecap="round"
-                    className="transition-all duration-300"
+                <div key={num} className="absolute transition-transform duration-300" style={{ left: cx - NW / 2, top: top }}>
+                  <SkillNode
+                    name={def.name}
+                    imgSrc={skillImg(num)}
+                    level={level}
+                    max={def.max}
+                    selected={isSelected}
+                    dimmed={isDimmed}
+                    theme={MINER_NODE_THEME}
+                    width={NW}
+                    height={NH}
+                    onClick={onSelectSkill ? () => onSelectSkill(def.key) : undefined}
                   />
-                </React.Fragment>
+                </div>
               );
             })}
-          </svg>
-
-          {Object.entries(LAYOUT).map(([numStr, { top, cx }]) => {
-            const num = Number(numStr);
-            const def = MINER_SKILL[num];
-            const level = levels[def.key] ?? 0;
-            const isSelected = selectedSkillKey === def.key;
-            const isDimmed = highlightCategory !== 'all' && def.category !== highlightCategory;
-
-            return (
-              <div key={num} className="absolute transition-transform duration-300" style={{ left: cx - NW / 2, top: top }}>
-                <SkillNode
-                  name={def.name}
-                  imgSrc={skillImg(num)}
-                  level={level}
-                  max={def.max}
-                  selected={isSelected}
-                  dimmed={isDimmed}
-                  theme={MINER_NODE_THEME}
-                  width={NW}
-                  height={NH}
-                  onClick={onSelectSkill ? () => onSelectSkill(def.key) : undefined}
-                />
-              </div>
-            );
-          })}
+          </div>
         </div>
       </div>
     </div>

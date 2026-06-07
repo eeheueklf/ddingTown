@@ -86,7 +86,6 @@ function bezier(fx: number, fy: number, tx: number, ty: number) {
   return `M${fx},${fy} C${fx},${my} ${tx},${my} ${tx},${ty}`;
 }
 
-// ── Tree ───────────────────────────────────────────────────────────────────
 interface Props {
   levels: Record<string, number>;
   selectedSkillKey?: keyof HunterConfig;
@@ -97,12 +96,12 @@ interface Props {
 
 export function HunterSkillTree({ levels, selectedSkillKey, onSelectSkill, onUpdate, highlightCategory = 'all' }: Props) {
   return (
-    <div className="flex flex-col">
+    <div className="overflow-x-auto select-none rounded-xl border border-rose-500/40 custom-scrollbar">
       <div
-        className="overflow-x-auto select-none rounded-xl border border-rose-500/40 p-4 flex justify-center custom-scrollbar relative"
+        className="w-full min-w-max p-4 flex justify-center relative"
         style={{ backgroundImage: 'url(/img/background/expert.jpeg)', backgroundSize: 'cover', backgroundPosition: 'center' }}
       >
-        <div className="absolute inset-0 bg-gradient-to-b from-stone-950/65 via-rose-950/30 to-stone-950/75 pointer-events-none rounded-xl" />
+        <div className="absolute inset-0 bg-gradient-to-b from-stone-950/65 via-rose-950/30 to-stone-950/75 pointer-events-none" />
 
         <div className="relative z-10" style={{ width: CONTAINER_W, height: CONTAINER_H }}>
           <svg className="absolute inset-0 pointer-events-none overflow-visible" width={CONTAINER_W} height={CONTAINER_H}>
@@ -119,6 +118,7 @@ export function HunterSkillTree({ levels, selectedSkillKey, onSelectSkill, onUpd
               const pLv = levels[SKILL[pn].key] ?? 0;
               const cLv = levels[SKILL[cn].key] ?? 0;
               const style = edgeStyle(pLv, cLv);
+
               const pY = p.top + 54;
               const cY = c.top + 4;
               const pathD = bezier(p.cx, pY, c.cx, cY);
@@ -126,7 +126,15 @@ export function HunterSkillTree({ levels, selectedSkillKey, onSelectSkill, onUpd
               return (
                 <React.Fragment key={i}>
                   {style.glow && (
-                    <path d={pathD} stroke="#f43f5e" strokeOpacity={0.25} strokeWidth={4.5} fill="none" strokeLinecap="round" filter="url(#hunter-glow)" />
+                    <path
+                      d={pathD}
+                      stroke="#f43f5e"
+                      strokeOpacity={0.25}
+                      strokeWidth={4.5}
+                      fill="none"
+                      strokeLinecap="round"
+                      filter="url(#hunter-glow)"
+                    />
                   )}
                   <path
                     d={pathD}
@@ -151,7 +159,11 @@ export function HunterSkillTree({ levels, selectedSkillKey, onSelectSkill, onUpd
             const isDimmed = highlightCategory !== 'all' && def.category !== highlightCategory;
 
             return (
-              <div key={num} className="absolute transition-transform duration-300" style={{ left: cx - NW / 2, top }}>
+              <div
+                key={num}
+                className="absolute transition-transform duration-300"
+                style={{ left: cx - NW / 2, top }}
+              >
                 <SkillNode
                   name={def.name}
                   imgSrc={skillImg(num)}

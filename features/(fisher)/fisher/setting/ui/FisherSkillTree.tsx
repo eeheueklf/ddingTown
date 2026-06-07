@@ -107,95 +107,97 @@ interface Props {
 export function FisherSkillTree({ levels, selectedSkillKey, onSelectSkill, highlightCategory = 'all' }: Props) {
   return (
     <div className="flex flex-col">
-      <div
-        className="overflow-x-auto select-none rounded-xl border border-blue-500/40 p-4 flex justify-center custom-scrollbar relative"
-        style={{ backgroundImage: 'url(/img/background/expert.jpeg)', backgroundSize: 'cover', backgroundPosition: 'center' }}
-      >
-        {/* Dark oceanic overlay layer to ensure maximum node/text contrast on the background image */}
-        <div className="absolute inset-0 bg-gradient-to-b from-slate-950/50 via-blue-950/25 to-slate-950/60 pointer-events-none rounded-xl" />
+      <div className="overflow-x-auto select-none rounded-xl border border-blue-500/40 custom-scrollbar">
+        <div
+          className="w-full min-w-max p-4 flex justify-center relative"
+          style={{ backgroundImage: 'url(/img/background/expert.jpeg)', backgroundSize: 'cover', backgroundPosition: 'center' }}
+        >
+          {/* Dark oceanic overlay layer to ensure maximum node/text contrast on the background image */}
+          <div className="absolute inset-0 bg-gradient-to-b from-slate-950/50 via-blue-950/25 to-slate-950/60 pointer-events-none" />
 
-        <div className="relative z-10" style={{ width: CONTAINER_W, height: CONTAINER_H }}>
-          {/* Connector Paths */}
-          <svg
-            className="absolute inset-0 pointer-events-none overflow-visible"
-            width={CONTAINER_W} height={CONTAINER_H}
-          >
-            <defs>
-              <filter id="active-glow" x="-20%" y="-20%" width="140%" height="140%">
-                <feGaussianBlur stdDeviation="3" result="blur" />
-                <feComposite in="SourceGraphic" in2="blur" operator="over" />
-              </filter>
-            </defs>
+          <div className="relative z-10" style={{ width: CONTAINER_W, height: CONTAINER_H }}>
+            {/* Connector Paths */}
+            <svg
+              className="absolute inset-0 pointer-events-none overflow-visible"
+              width={CONTAINER_W} height={CONTAINER_H}
+            >
+              <defs>
+                <filter id="active-glow" x="-20%" y="-20%" width="140%" height="140%">
+                  <feGaussianBlur stdDeviation="3" result="blur" />
+                  <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                </filter>
+              </defs>
 
-            {EDGES.map(([pn, cn], i) => {
-              const p = LAYOUT[pn];
-              const c = LAYOUT[cn];
-              const pLv = levels[SKILL[pn].key] ?? 0;
-              const cLv = levels[SKILL[cn].key] ?? 0;
-              const style = edgeStyle(pLv, cLv);
+              {EDGES.map(([pn, cn], i) => {
+                const p = LAYOUT[pn];
+                const c = LAYOUT[cn];
+                const pLv = levels[SKILL[pn].key] ?? 0;
+                const cLv = levels[SKILL[cn].key] ?? 0;
+                const style = edgeStyle(pLv, cLv);
 
-              // Connect from bottom-center of parent circle to top-center of child circle
-              const pY = rowTop(p.row) + 54;
-              const cY = rowTop(c.row) + 4;
-              const pathD = bezier(p.cx, pY, c.cx, cY);
+                // Connect from bottom-center of parent circle to top-center of child circle
+                const pY = rowTop(p.row) + 54;
+                const cY = rowTop(c.row) + 4;
+                const pathD = bezier(p.cx, pY, c.cx, cY);
 
-              return (
-                <React.Fragment key={i}>
-                  {style.glow && (
+                return (
+                  <React.Fragment key={i}>
+                    {style.glow && (
+                      <path
+                        d={pathD}
+                        stroke="#3b82f6"
+                        strokeOpacity={0.25}
+                        strokeWidth={4.5}
+                        fill="none"
+                        strokeLinecap="round"
+                        filter="url(#active-glow)"
+                      />
+                    )}
                     <path
                       d={pathD}
-                      stroke="#3b82f6"
-                      strokeOpacity={0.25}
-                      strokeWidth={4.5}
+                      stroke={style.stroke}
+                      strokeOpacity={style.strokeOpacity}
+                      strokeWidth={style.glow ? 2.2 : 1.5}
+                      strokeDasharray={style.strokeDasharray}
                       fill="none"
                       strokeLinecap="round"
-                      filter="url(#active-glow)"
+                      className="transition-all duration-300"
                     />
-                  )}
-                  <path
-                    d={pathD}
-                    stroke={style.stroke}
-                    strokeOpacity={style.strokeOpacity}
-                    strokeWidth={style.glow ? 2.2 : 1.5}
-                    strokeDasharray={style.strokeDasharray}
-                    fill="none"
-                    strokeLinecap="round"
-                    className="transition-all duration-300"
+                  </React.Fragment>
+                );
+              })}
+            </svg>
+
+            {/* Node Components */}
+            {Object.entries(LAYOUT).map(([numStr, { row, cx }]) => {
+              const num = Number(numStr);
+              const def = SKILL[num];
+              const level = levels[def.key] ?? 0;
+              const isSelected = selectedSkillKey === def.key;
+              const isDimmed = highlightCategory !== 'all' && def.category !== highlightCategory;
+
+              return (
+                <div
+                  key={num}
+                  className="absolute transition-transform duration-300"
+                  style={{ left: cx - NW / 2, top: rowTop(row) }}
+                >
+                  <SkillNode
+                    name={def.name}
+                    imgSrc={skillImg(num)}
+                    level={level}
+                    max={def.max}
+                    selected={isSelected}
+                    dimmed={isDimmed}
+                    theme={FISHER_NODE_THEME}
+                    width={NW}
+                    height={NH}
+                    onClick={onSelectSkill ? () => onSelectSkill(def.key) : undefined}
                   />
-                </React.Fragment>
+                </div>
               );
             })}
-          </svg>
-
-          {/* Node Components */}
-          {Object.entries(LAYOUT).map(([numStr, { row, cx }]) => {
-            const num = Number(numStr);
-            const def = SKILL[num];
-            const level = levels[def.key] ?? 0;
-            const isSelected = selectedSkillKey === def.key;
-            const isDimmed = highlightCategory !== 'all' && def.category !== highlightCategory;
-
-            return (
-              <div
-                key={num}
-                className="absolute transition-transform duration-300"
-                style={{ left: cx - NW / 2, top: rowTop(row) }}
-              >
-                <SkillNode
-                  name={def.name}
-                  imgSrc={skillImg(num)}
-                  level={level}
-                  max={def.max}
-                  selected={isSelected}
-                  dimmed={isDimmed}
-                  theme={FISHER_NODE_THEME}
-                  width={NW}
-                  height={NH}
-                  onClick={onSelectSkill ? () => onSelectSkill(def.key) : undefined}
-                />
-              </div>
-            );
-          })}
+          </div>
         </div>
       </div>
     </div>
