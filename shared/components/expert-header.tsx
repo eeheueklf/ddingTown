@@ -1,0 +1,90 @@
+import React from 'react';
+import Image from "next/image";
+import Link from "next/link";
+import { RefreshCw, User } from "lucide-react";
+
+interface Props {
+  title: string;
+  images: string[];
+  themeColor: 'green' | 'rose' | 'amber' | 'blue';
+  userId?: string;
+  onReset: () => void;
+}
+
+const COLOR_MAP = {
+  green: {
+    badge: "bg-green-500/10 text-green-600 dark:text-green-400",
+    hoverLink: "hover:border-green-400 hover:text-green-600 dark:hover:text-green-400",
+    pill: "text-green-700 dark:text-green-300 border border-green-300 dark:border-green-600",
+    ping: "bg-green-500 dark:bg-green-400",
+  },
+  rose: {
+    badge: "bg-rose-500/10 text-rose-500",
+    hoverLink: "hover:border-rose-400 hover:text-rose-600 dark:hover:text-rose-400",
+    pill: "text-rose-700 dark:text-rose-300 border border-rose-300 dark:border-rose-600",
+    ping: "bg-rose-500 dark:bg-rose-400",
+  },
+  amber: {
+    badge: "bg-amber-500/10 text-amber-600 dark:text-amber-400",
+    hoverLink: "hover:border-blue-400 hover:text-blue-600 dark:hover:text-blue-400",
+    pill: "text-amber-700 dark:text-amber-300 border border-amber-300 dark:border-amber-600",
+    ping: "bg-amber-500 dark:bg-amber-400",
+  },
+  blue: {
+    badge: "bg-blue-500/10 text-blue-600 dark:text-blue-400",
+    hoverLink: "hover:border-blue-400 hover:text-blue-600 dark:hover:text-blue-400",
+    pill: "text-blue-700 dark:text-blue-300 border border-blue-300 dark:border-blue-600",
+    ping: "bg-blue-500 dark:bg-blue-400",
+  },
+};
+
+export function ExpertHeader({ title, images, themeColor, userId, onReset }: Props) {
+  const colors = COLOR_MAP[themeColor];
+
+  return (
+    <header className="bg-card border border-border rounded-2xl shadow-sm px-6 py-5 flex items-center justify-between gap-4">
+      <div className="flex items-center gap-4">
+        <div className="flex -space-x-2">
+          {images.map((img, i) => (
+            <Image key={i} src={img} alt="" width={36} height={36} unoptimized className="object-contain [image-rendering:pixelated]" />
+          ))}
+        </div>
+        <div>
+          <span className={`text-[10px] font-black font-mono px-1.5 py-0.5 rounded shadow-sm ${colors.badge}`}>
+            EXPERT
+          </span>
+          <h1 className="text-xl md:text-2xl font-black tracking-tight leading-tight text-foreground">
+            {title}
+          </h1>
+          <p className="text-muted-foreground text-xs mt-0.5">로그인시 프로필에 업로드됩니다.</p>
+        </div>
+      </div>
+
+      <div className="flex items-center gap-2">
+        {userId && (
+          <Link
+            href={`/profile/${userId}`}
+            className={`flex items-center gap-1.5 text-[11px] font-bold text-muted-foreground border border-border px-2.5 py-1.5 rounded-full transition-colors ${colors.hoverLink}`}
+          >
+            <User className="w-3 h-3" />
+            내 프로필
+          </Link>
+        )}
+        <button
+          onClick={onReset}
+          className="flex items-center gap-1.5 text-[11px] font-bold text-muted-foreground border border-border px-2.5 py-1.5 rounded-full hover:border-rose-400 hover:text-rose-500 transition-colors"
+        >
+          <RefreshCw className="w-3 h-3" />
+          전체 초기화
+        </button>
+        <div className={`hidden md:flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1.5 rounded-full ${colors.pill}`}>
+          <span className="relative flex h-2 w-2">
+            <span className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${colors.ping}`}></span>
+            <span className={`relative inline-flex rounded-full h-2 w-2 ${colors.ping}`}></span>
+          </span>
+          자동 저장 중
+        </div>
+      </div>
+    </header>
+  );
+}

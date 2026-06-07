@@ -84,10 +84,10 @@ const CONTAINER_H = rowTop(ROWS - 1) + NH + 10;
 
 // ── Helpers ────────────────────────────────────────────────────────────────
 function edgeStyle(parentLv: number, childLv: number) {
-  // Inactive lines are cyan-blue, active lines are yellow/gold
-  if (parentLv === 0) return { stroke: '#0284c7', strokeOpacity: 0.35, strokeDasharray: '4 4', glow: false };
-  if (childLv === 0) return { stroke: '#fbbf24', strokeOpacity: 0.55, strokeDasharray: undefined, glow: false };
-  return { stroke: '#f59e0b', strokeOpacity: 0.95, strokeDasharray: undefined, glow: true };
+  // Inactive lines are dark blue, active lines are blue
+  if (parentLv === 0) return { stroke: '#172554', strokeOpacity: 0.4, strokeDasharray: '4 4', glow: false };
+  if (childLv === 0) return { stroke: '#3b82f6', strokeOpacity: 0.55, strokeDasharray: undefined, glow: false };
+  return { stroke: '#3b82f6', strokeOpacity: 0.95, strokeDasharray: undefined, glow: true };
 }
 
 function bezier(fx: number, fy: number, tx: number, ty: number) {
@@ -108,7 +108,7 @@ export function FisherSkillTree({ levels, selectedSkillKey, onSelectSkill, highl
   return (
     <div className="flex flex-col">
       <div
-        className="overflow-x-auto select-none rounded-xl border border-border/40 p-4 flex justify-center custom-scrollbar relative"
+        className="overflow-x-auto select-none rounded-xl border border-blue-500/40 p-4 flex justify-center custom-scrollbar relative"
         style={{ backgroundImage: 'url(/img/background/expert.jpeg)', backgroundSize: 'cover', backgroundPosition: 'center' }}
       >
         {/* Dark oceanic overlay layer to ensure maximum node/text contrast on the background image */}
@@ -144,7 +144,7 @@ export function FisherSkillTree({ levels, selectedSkillKey, onSelectSkill, highl
                   {style.glow && (
                     <path
                       d={pathD}
-                      stroke="#fbbf24"
+                      stroke="#3b82f6"
                       strokeOpacity={0.25}
                       strokeWidth={4.5}
                       fill="none"

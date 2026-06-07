@@ -4,30 +4,35 @@ export interface SkillNodeTheme {
   activeRing: string;
   inactiveRing: string;
   activeBadge: string;
+  selectedRing: string;
 }
 
 export const FARMER_NODE_THEME: SkillNodeTheme = {
   activeRing: 'ring-green-400/90 shadow-[0_0_4px_rgba(74,222,128,0.5)]',
   inactiveRing: 'ring-green-400/20',
   activeBadge: 'bg-green-600 border-green-400 text-white',
+  selectedRing: 'ring-green-400/80 scale-105 border-green-500 bg-green-950/40 shadow-[0_0_15px_rgba(34,197,94,0.5),inset_0_1.5px_3px_rgba(0,0,0,0.6)] ring-2 ring-green-500/20',
 };
 
 export const FISHER_NODE_THEME: SkillNodeTheme = {
-  activeRing: 'ring-amber-400/90 shadow-[0_0_4px_rgba(251,191,36,0.5)]',
-  inactiveRing: 'ring-amber-400/20',
+  activeRing: 'ring-blue-400/90 shadow-[0_0_4px_rgba(59,130,246,0.5)]',
+  inactiveRing: 'ring-blue-400/20',
   activeBadge: 'bg-blue-600 border-blue-400 text-white',
+  selectedRing: 'ring-blue-400/80 scale-105 border-blue-500 bg-blue-950/40 shadow-[0_0_15px_rgba(59,130,246,0.5),inset_0_1.5px_3px_rgba(0,0,0,0.6)] ring-2 ring-blue-500/20',
 };
 
 export const MINER_NODE_THEME: SkillNodeTheme = {
   activeRing: 'ring-amber-400/90 shadow-[0_0_4px_rgba(251,191,36,0.5)]',
   inactiveRing: 'ring-amber-400/20',
   activeBadge: 'bg-orange-600 border-orange-400 text-white',
+  selectedRing: 'ring-amber-400/80 scale-105 border-amber-500 bg-amber-950/40 shadow-[0_0_15px_rgba(245,158,11,0.5),inset_0_1.5px_3px_rgba(0,0,0,0.6)] ring-2 ring-amber-500/20',
 };
 
 export const HUNTER_NODE_THEME: SkillNodeTheme = {
   activeRing: 'ring-rose-400/90 shadow-[0_0_4px_rgba(251,113,133,0.5)]',
   inactiveRing: 'ring-rose-400/20',
   activeBadge: 'bg-rose-600 border-rose-400 text-white',
+  selectedRing: 'ring-rose-400/80 scale-105 border-rose-500 bg-rose-950/40 shadow-[0_0_15px_rgba(244,63,94,0.5),inset_0_1.5px_3px_rgba(0,0,0,0.6)] ring-2 ring-rose-500/20',
 };
 
 interface SkillNodeProps {
@@ -60,7 +65,7 @@ export function SkillNode({ name, imgSrc, level, max, selected, dimmed, theme, w
           alt={name}
           className={`w-9 h-9 object-contain [image-rendering:pixelated] transition-transform duration-300 group-hover:scale-110 rounded-sm ring-2
             ${selected
-              ? 'ring-rose-400/80 scale-105 border-rose-500 bg-rose-950/40 shadow-[0_0_15px_rgba(239,68,68,0.5),inset_0_1.5px_3px_rgba(0,0,0,0.6)] ring-2 ring-rose-500/20'
+              ? theme.selectedRing
               : active
                 ? theme.activeRing
                 : theme.inactiveRing

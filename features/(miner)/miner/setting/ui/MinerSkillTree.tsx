@@ -109,7 +109,7 @@ export function MinerSkillTree({ levels, selectedSkillKey, onSelectSkill, highli
   return (
     <div className="flex flex-col">
       <div
-        className="overflow-x-auto select-none rounded-xl border border-border/40 p-4 flex justify-center custom-scrollbar relative"
+        className="overflow-x-auto select-none rounded-xl border border-amber-500/40 p-4 flex justify-center custom-scrollbar relative"
         style={{ backgroundImage: 'url(/img/background/expert.jpeg)', backgroundSize: 'cover', backgroundPosition: 'center' }}
       >
         <div className="absolute inset-0 bg-gradient-to-b from-stone-950/65 via-amber-950/30 to-stone-950/75 pointer-events-none rounded-xl" />

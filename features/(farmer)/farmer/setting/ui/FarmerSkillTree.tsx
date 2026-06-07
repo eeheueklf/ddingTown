@@ -50,7 +50,7 @@ const GAP_Y = 24;
 const ROWS = 13;
 
 const ROW_TOP: readonly number[] = (() => {
-  const tops = [0];
+  const tops = [8];
   for (let r = 1; r <= 13; r++) {
     const gap = (r >= 3 && r <= 8) ? 0 : GAP_Y;
     tops.push(tops[r - 1] + NH + gap);
@@ -99,9 +99,9 @@ const CONTAINER_H = rowTop(ROWS - 1) + NH + 10;
 
 // ── Helpers ────────────────────────────────────────────────────────────────
 function edgeStyle(parentLv: number, childLv: number) {
-  if (parentLv === 0) return { stroke: '#78350f', strokeOpacity: 0.4, strokeDasharray: '4 4', glow: false };
-  if (childLv === 0) return { stroke: '#f59e0b', strokeOpacity: 0.55, strokeDasharray: undefined, glow: false };
-  return { stroke: '#f59e0b', strokeOpacity: 0.95, strokeDasharray: undefined, glow: true };
+  if (parentLv === 0) return { stroke: '#14532d', strokeOpacity: 0.4, strokeDasharray: '4 4', glow: false };
+  if (childLv === 0) return { stroke: '#22c55e', strokeOpacity: 0.55, strokeDasharray: undefined, glow: false };
+  return { stroke: '#22c55e', strokeOpacity: 0.95, strokeDasharray: undefined, glow: true };
 }
 
 function bezier(fx: number, fy: number, tx: number, ty: number) {
@@ -122,7 +122,7 @@ export function FarmerSkillTree({ levels, selectedSkillKey, onSelectSkill, highl
   return (
     <div className="flex flex-col">
       <div
-        className="overflow-x-auto select-none rounded-xl border border-amber-400/40 p-4 flex justify-center custom-scrollbar relative"
+        className="overflow-x-auto select-none rounded-xl border border-green-500/40 p-4 flex justify-center custom-scrollbar relative"
         style={{ backgroundImage: 'url(/img/background/expert.jpeg)', backgroundSize: 'cover', backgroundPosition: 'center' }}
       >
         <div className="absolute inset-0 pointer-events-none rounded-xl" />
@@ -156,7 +156,7 @@ export function FarmerSkillTree({ levels, selectedSkillKey, onSelectSkill, highl
                   {style.glow && (
                     <path
                       d={pathD}
-                      stroke="#f59e0b"
+                      stroke="#22c55e"
                       strokeOpacity={0.25}
                       strokeWidth={4.5}
                       fill="none"
