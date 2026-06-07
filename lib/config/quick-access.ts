@@ -88,7 +88,9 @@ export const FALLBACK_IDS_FISHER: string[] = [
 export const BLOCKED_IDS = new Set<string>([
   "dashboard",
   "f-setting",
-  "notice",
+  "fa-setting",
+  "hu-setting",
   "m-setting",
+  "notice",
   "settings"
 ])
