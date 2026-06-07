@@ -8,6 +8,8 @@ const JOB_BORDER: Record<string, string> = {
   hunter: "border-rose-400/60",
 }
 
+export const revalidate = 60; // Revalidate cache and reshuffle every 60 seconds
+
 async function fetchProfiles() {
   const supabase = createBrowserClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -32,9 +34,11 @@ function shuffle<T>(arr: T[]): T[] {
 }
 
 export async function ProfileMarquee() {
-  const profiles = shuffle(await fetchProfiles())
-  if (profiles.length < 5) return null
+  const rawProfiles = await fetchProfiles()
+  if (rawProfiles.length < 5) return null
 
+  // Shuffle on the server side
+  const profiles = shuffle(rawProfiles)
   const items = [...profiles, ...profiles]
   const duration = `${Math.max(20, profiles.length * 3)}s`
 
