@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react"
 import { MinecraftProfile } from "@/shared/components/minecraft-preview"
 import { BadgeCheck, Pickaxe, Fish, Sword, Wheat, Trophy, User, Lock, Heart, Home } from "lucide-react"
-import { useUserProfile, usePublicFisherConfig, usePublicMinerConfig, usePublicFarmerConfig } from "../hooks/useUserSearch"
+import { useUserProfile, usePublicFisherConfig, usePublicMinerConfig, usePublicFarmerConfig, usePublicHunterConfig } from "../hooks/useUserSearch"
 import { CONTRIBUTOR_MAP } from "@/lib/config/contributors"
 import { VerificationTimeline } from "./verification-timeline"
 import { FisherSkillTree } from "@/features/(fisher)/fisher/setting/ui/FisherSkillTree"
@@ -12,6 +12,8 @@ import { MinerSkillTree } from "@/features/(miner)/miner/setting/ui/MinerSkillTr
 import type { MinerExpertConfig } from "@/features/(miner)/miner/setting/hooks/useMinerSimulator"
 import { FarmerSkillTree } from "@/features/(farmer)/farmer/setting/ui/FarmerSkillTree"
 import type { FarmerConfig } from "@/features/(farmer)/farmer/setting/hooks/useFarmerSimulator"
+import { HunterSkillTree } from "@/features/(hunter)/hunter/setting/ui/HunterSkillTree"
+import type { HunterConfig } from "@/features/(hunter)/hunter/setting/hooks/useHunterSimulator"
 
 const JOB_INFO: Record<string, { label: string; color: string }> = {
   miner: { label: '채광', color: 'text-amber-500 bg-amber-500/10' },
@@ -39,12 +41,13 @@ export function UserProfileView({ userId }: { userId: string }) {
   const { config: fisherConfig } = usePublicFisherConfig(userId)
   const { config: minerConfig } = usePublicMinerConfig(userId)
   const { config: farmerConfig } = usePublicFarmerConfig(userId)
-  const [skillTab, setSkillTab] = useState<'fisher' | 'miner' | 'farmer'>('fisher')
+  const { config: hunterConfig } = usePublicHunterConfig(userId)
+  const [skillTab, setSkillTab] = useState<'fisher' | 'miner' | 'farmer' | 'hunter'>('fisher')
 
   useEffect(() => {
     if (!profile?.primary_job) return
     const job = profile.primary_job
-    if (job === 'miner' || job === 'farmer' || job === 'fisher') setSkillTab(job)
+    if (job === 'miner' || job === 'farmer' || job === 'fisher' || job === 'hunter') setSkillTab(job)
   }, [profile?.primary_job])
 
   if (isLoading) {
@@ -202,6 +205,7 @@ export function UserProfileView({ userId }: { userId: string }) {
         fisherConfig={fisherConfig}
         minerConfig={minerConfig}
         farmerConfig={farmerConfig}
+        hunterConfig={hunterConfig}
         primaryJob={profile.primary_job}
         skillTab={skillTab}
         setSkillTab={setSkillTab}
@@ -225,12 +229,14 @@ const TAB_META = {
   fisher: { label: '해양', icon: Fish, color: 'text-blue-400', activeBg: 'bg-blue-500/15', title: '해양 전문가 스킬트리' },
   miner:  { label: '채광', icon: Pickaxe, color: 'text-amber-400', activeBg: 'bg-amber-500/15', title: '채광 전문가 스킬트리' },
   farmer: { label: '재배', icon: Wheat, color: 'text-green-400', activeBg: 'bg-green-500/15', title: '재배 전문가 스킬트리' },
+  hunter: { label: '사냥', icon: Sword, color: 'text-rose-400', activeBg: 'bg-rose-500/15', title: '사냥 전문가 스킬트리' },
 } as const
 
 function SkillTreeSection({
   fisherConfig,
   minerConfig,
   farmerConfig,
+  hunterConfig,
   primaryJob,
   skillTab,
   setSkillTab,
@@ -238,17 +244,19 @@ function SkillTreeSection({
   fisherConfig: FisherConfig | null
   minerConfig: MinerExpertConfig | null
   farmerConfig: FarmerConfig | null
+  hunterConfig: HunterConfig | null
   primaryJob: string | null
-  skillTab: 'fisher' | 'miner' | 'farmer'
-  setSkillTab: (tab: 'fisher' | 'miner' | 'farmer') => void
+  skillTab: 'fisher' | 'miner' | 'farmer' | 'hunter'
+  setSkillTab: (tab: 'fisher' | 'miner' | 'farmer' | 'hunter') => void
 }) {
   const hasFisher = fisherConfig && Object.values(fisherConfig).some(v => v > 0)
   const hasMiner = minerConfig && Object.values(minerConfig).some(v => v > 0)
   const hasFarmer = farmerConfig && Object.values(farmerConfig).some(v => v > 0)
+  const hasHunter = hunterConfig && Object.values(hunterConfig).some(v => v > 0)
 
   const availableTabs = (
-    [hasFisher && 'fisher', hasMiner && 'miner', hasFarmer && 'farmer'] as const
-  ).filter(Boolean) as ('fisher' | 'miner' | 'farmer')[]
+    [hasFisher && 'fisher', hasMiner && 'miner', hasFarmer && 'farmer', hasHunter && 'hunter'] as const
+  ).filter(Boolean) as ('fisher' | 'miner' | 'farmer' | 'hunter')[]
 
   if (availableTabs.length === 0) return null
 
@@ -294,6 +302,9 @@ function SkillTreeSection({
       )}
       {activeTab === 'farmer' && hasFarmer && (
         <FarmerSkillTree levels={farmerConfig as unknown as Record<string, number>} />
+      )}
+      {activeTab === 'hunter' && hasHunter && (
+        <HunterSkillTree levels={hunterConfig as unknown as Record<string, number>} />
       )}
     </div>
   )

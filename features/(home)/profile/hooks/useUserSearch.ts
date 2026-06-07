@@ -6,6 +6,7 @@ import { getJobConfig } from "@/shared/service/job-config-service"
 import type { FisherConfig } from "@/features/(fisher)/fisher/setting/service/fisher-simulator-service"
 import type { MinerExpertConfig } from "@/features/(miner)/miner/setting/hooks/useMinerSimulator"
 import type { FarmerConfig } from "@/features/(farmer)/farmer/setting/hooks/useFarmerSimulator"
+import type { HunterConfig } from "@/features/(hunter)/hunter/setting/hooks/useHunterSimulator"
 
 export function useUserSearch() {
   const [query, setQuery] = useState("")
@@ -100,6 +101,22 @@ export function usePublicFarmerConfig(userId: string | null) {
     if (!userId) return
     setIsLoading(true)
     getJobConfig<FarmerConfig>(userId, 'farmer')
+      .then(setConfig)
+      .catch(() => setConfig(null))
+      .finally(() => setIsLoading(false))
+  }, [userId])
+
+  return { config, isLoading }
+}
+
+export function usePublicHunterConfig(userId: string | null) {
+  const [config, setConfig] = useState<HunterConfig | null>(null)
+  const [isLoading, setIsLoading] = useState(!!userId)
+
+  useEffect(() => {
+    if (!userId) return
+    setIsLoading(true)
+    getJobConfig<HunterConfig>(userId, 'hunter')
       .then(setConfig)
       .catch(() => setConfig(null))
       .finally(() => setIsLoading(false))
