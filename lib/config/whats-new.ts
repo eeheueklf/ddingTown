@@ -1,6 +1,13 @@
 
 export const NEWFEATURES = [
   {
+    version: "v1.8.0",
+    date: "2026.06.07",
+    title: "사냥 전문가 스킬 트리 추가",
+    description: `사냥 전문가 세팅 페이지에서 전체 스킬 트리를 확인할 수 있습니다!`,
+    img: "/img/whats-new/v1.8.0.png",
+  },
+  {
     version: "v1.7.0",
     date: "2026.06.06",
     title: "재배 전문가 스킬 트리 추가",

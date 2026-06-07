@@ -9,6 +9,13 @@ export interface Notice {
 
 export const NOTICES: Notice[] = [
   {
+    id: 'u-2026-06-07-v1.8.0',
+    type: 'update',
+    title: 'v1.8.0 사냥 전문가 스킬 트리 추가',
+    date: '2026-06-07',
+    content: `사냥 전문가도 전체 스킬트리를 확인할 수 있습니다.`,
+  },
+  {
     id: 'u-2026-06-07-v1.7.0',
     type: 'update',
     title: 'v1.7.0 재배 전문가 스킬 트리 추가',

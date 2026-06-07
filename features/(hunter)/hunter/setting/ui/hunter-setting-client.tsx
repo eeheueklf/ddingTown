@@ -79,9 +79,9 @@ export function HunterSettingClient() {
     <ExpertSettingLayout
       title="사냥 전문가"
       headerImages={[
-        "/img/hunter/expert/skill_hunt_1.png",
-        "/img/hunter/expert/skill_hunt_5.png",
-        "/img/hunter/expert/skill_hunt_10.png",
+        "/img/hunter/expert/skill_hunting_3.png",
+        "/img/hunter/expert/skill_hunting_12.png",
+        "/img/hunter/expert/skill_hunting_13.png",
       ]}
       themeColor="rose"
       userId={user?.id}
