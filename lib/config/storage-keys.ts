@@ -23,6 +23,7 @@ export const STORAGE_KEYS = {
   FISHER_SEAFOOD_BUY_PRICES: "fisher-seafood-buy-prices",
   FISHER_OUTLINE_SHOWNAME: "fisher-outline-showname",
   FISHER_SUMMARY_FULLNAME: "fisher-summary-fullname",
+  FISHER_SUMMARY_SHOW_TONIC: "fisher-summary-show-tonic",
 
   // 해양 - 연금 계산기 LITE
   FISHER_EXTRACT_MODE: "fisher-extract-mode",

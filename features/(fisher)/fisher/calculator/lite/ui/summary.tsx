@@ -45,11 +45,11 @@ const sortByOrder = <T extends [string, unknown]>(entries: T[]) =>
 
 const SUB_MATERIAL_ORDER: Record<string, number> = {
   "해초": -2, "켈프": -2, "불우렁쉥이": -2, "유리병": -2, "발광열매": -2,
-  "점토": 0,  "깐새우": 0,  "참나무잎": 0,     "청금석블록": 0,    "네더랙": 0,      "죽은관산호블록": 0,
+  "점토": 0, "깐새우": 0, "참나무잎": 0, "청금석블록": 0, "네더랙": 0, "죽은관산호블록": 0,
   "모래": 10, "도미회": 10, "가문비나무잎": 10, "레드스톤블록": 10, "마그마블록": 10, "죽은사방산호블록": 10,
-  "흙": 20,   "청어회": 20, "자작나무잎": 20,   "철주괴": 20,       "영혼흙": 20,     "죽은거품산호블록": 20,
-  "자갈": 30, "금붕어회": 30,"벚나무잎": 30,     "금주괴": 30,       "진홍빛자루": 30, "죽은불산호블록": 30,
-  "화강암": 40,"농어회": 40, "짙은참나무잎": 40, "다이아몬드": 40,   "뒤틀린자루": 40, "죽은뇌산호블록": 40,
+  "흙": 20, "청어회": 20, "자작나무잎": 20, "철주괴": 20, "영혼흙": 20, "죽은거품산호블록": 20,
+  "자갈": 30, "금붕어회": 30, "벚나무잎": 30, "금주괴": 30, "진홍빛자루": 30, "죽은불산호블록": 30,
+  "화강암": 40, "농어회": 40, "짙은참나무잎": 40, "다이아몬드": 40, "뒤틀린자루": 40, "죽은뇌산호블록": 40,
 };
 
 const sortBySub = <T extends [string, unknown]>(entries: T[]) =>
@@ -57,9 +57,9 @@ const sortBySub = <T extends [string, unknown]>(entries: T[]) =>
 
 const TIER_CONFIG = [
   { tier: 0, label: "0성 (희석액)", stars: "◆", color: "text-purple-500", bg: "bg-purple-50/50 dark:bg-purple-900/10", border: "border-purple-200 dark:border-purple-800/50", headerBg: "bg-purple-50/30 dark:bg-purple-900/10" },
-  { tier: 1, label: "1성",         stars: "★",   color: "text-slate-400",  bg: "bg-muted/30",                           border: "border-border",                               headerBg: "bg-muted/20" },
-  { tier: 2, label: "2성",         stars: "★★",  color: "text-indigo-600", bg: "bg-blue-50/50 dark:bg-blue-900/10",     border: "border-blue-200 dark:border-blue-800/50",     headerBg: "bg-blue-50/30 dark:bg-blue-900/10" },
-  { tier: 3, label: "3성",         stars: "★★★", color: "text-amber-500",  bg: "bg-amber-50/50 dark:bg-amber-900/10",   border: "border-amber-200 dark:border-amber-800/50",   headerBg: "bg-amber-50/30 dark:bg-amber-900/10" },
+  { tier: 1, label: "1성", stars: "★", color: "text-slate-400", bg: "bg-muted/30", border: "border-border", headerBg: "bg-muted/20" },
+  { tier: 2, label: "2성", stars: "★★", color: "text-indigo-600", bg: "bg-blue-50/50 dark:bg-blue-900/10", border: "border-blue-200 dark:border-blue-800/50", headerBg: "bg-blue-50/30 dark:bg-blue-900/10" },
+  { tier: 3, label: "3성", stars: "★★★", color: "text-amber-500", bg: "bg-amber-50/50 dark:bg-amber-900/10", border: "border-amber-200 dark:border-amber-800/50", headerBg: "bg-amber-50/30 dark:bg-amber-900/10" },
 ] as const;
 
 function formatTime(seconds: number) {
@@ -116,11 +116,10 @@ function ItemBadge({ item, qty, variant, useStack, useSlot = false, fullName, ti
   const meta = ITEM_METADATA[item];
   const ingredients = ITEM_DIRECT_RECIPE[item] || [];
   return (
-    <div title={item} className={`relative group text-xs px-2 py-1.5 rounded-md flex items-center gap-1.5 ${
-      variant === "l2"
-        ? "bg-violet-50/50 dark:bg-violet-900/10 border border-violet-200 dark:border-violet-800/50 text-violet-700 dark:text-violet-300"
-        : "bg-sky-50/50 dark:bg-sky-900/10 border border-sky-200 dark:border-sky-800/50 text-sky-700 dark:text-sky-300"
-    } cursor-help transition-colors hover:bg-opacity-80`}>
+    <div title={item} className={`relative group text-xs px-2 py-1.5 rounded-md flex items-center gap-1.5 ${variant === "l2"
+      ? "bg-violet-50/50 dark:bg-violet-900/10 border border-violet-200 dark:border-violet-800/50 text-violet-700 dark:text-violet-300"
+      : "bg-sky-50/50 dark:bg-sky-900/10 border border-sky-200 dark:border-sky-800/50 text-sky-700 dark:text-sky-300"
+      } cursor-help transition-colors hover:bg-opacity-80`}>
       {meta?.id && (
         <img src={`/img/fisher/intermeditate/${meta.id}.png`} alt={item} className="w-6 h-6 [image-rendering:pixelated] shrink-0" />
       )}
@@ -271,7 +270,7 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
       for (const [item, count] of Object.entries(steps.level2)) l2[item] = (l2[item] || 0) + count * qty;
     }
     const l1Inv: Record<string, number> = {};
-    
+
     // T1 인벤토리만 차감 반영
     for (const item of Object.keys(remainingInvForRender)) {
       const have = remainingInvForRender[item];
@@ -293,46 +292,32 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
             <Coins className="w-4 h-4 text-amber-500" />
             제작 상세 정보
           </h3>
-          {hasResults && totalTimeSec > 0 && (
-            <span className="text-[11px] font-bold px-2 py-1 rounded-md bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 flex items-center gap-1.5 border border-indigo-200 dark:border-indigo-800/50">
-              <Clock className="w-3.5 h-3.5" />
-              총 소요 시간: {formatTime(totalTimeSec)}
-              {timeSaved > 0 && (
-                <span className="text-emerald-600 dark:text-emerald-400 font-bold">
-                  (-{formatTime(timeSaved)})
-                </span>
-              )}
-            </span>
-          )}
         </div>
         <div className="flex items-center gap-2 self-start sm:self-auto">
           <button
             onClick={() => setFullName(v => { const next = !v; localStorage.setItem(STORAGE_KEYS.FISHER_SUMMARY_FULLNAME, String(next)); return next; })}
-            className={`text-[11px] font-bold px-2.5 py-1 rounded-md border transition-all ${
-              fullName
-                ? "bg-background border-blue-400 dark:border-blue-500 text-blue-700 dark:text-blue-300"
-                : "bg-background text-muted-foreground border-border hover:border-indigo-600 hover:text-blue-600"
-            }`}
+            className={`text-[11px] font-bold px-2.5 py-1 rounded-md border transition-all ${fullName
+              ? "bg-background border-blue-400 dark:border-blue-500 text-blue-700 dark:text-blue-300"
+              : "bg-background text-muted-foreground border-border hover:border-indigo-600 hover:text-blue-600"
+              }`}
           >
             풀네임
           </button>
           <button
             onClick={onToggleStack}
-            className={`text-[11px] font-bold px-2.5 py-1 rounded-md border transition-all ${
-              useStack
-                ? "bg-background border-blue-400 dark:border-blue-500 text-blue-700 dark:text-blue-300"
-                : "bg-background text-muted-foreground border-border hover:border-indigo-600 hover:text-indigo-600"
-            }`}
+            className={`text-[11px] font-bold px-2.5 py-1 rounded-md border transition-all ${useStack
+              ? "bg-background border-blue-400 dark:border-blue-500 text-blue-700 dark:text-blue-300"
+              : "bg-background text-muted-foreground border-border hover:border-indigo-600 hover:text-indigo-600"
+              }`}
           >
             세트
           </button>
           <button
             onClick={onToggleSlot}
-            className={`text-[11px] font-bold px-2.5 py-1 rounded-md border transition-all ${
-              useSlot
-                ? "bg-background border-blue-400 dark:border-blue-500 text-blue-700 dark:text-blue-300"
-                : "bg-background text-muted-foreground border-border hover:border-indigo-600 hover:text-indigo-600"
-            }`}
+            className={`text-[11px] font-bold px-2.5 py-1 rounded-md border transition-all ${useSlot
+              ? "bg-background border-blue-400 dark:border-blue-500 text-blue-700 dark:text-blue-300"
+              : "bg-background text-muted-foreground border-border hover:border-indigo-600 hover:text-indigo-600"
+              }`}
           >
             칸변환
           </button>
@@ -347,6 +332,17 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
         ) : (
           <div className="space-y-4">
             <div className="flex flex-wrap gap-1.5">
+              {hasResults && totalTimeSec > 0 && (
+                <span className="text-[11px] font-bold px-2 py-1 rounded-md bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 flex items-center gap-1.5 border border-indigo-200 dark:border-indigo-800/50">
+                  <Clock className="w-3.5 h-3.5" />
+                  총 소요 시간: {formatTime(totalTimeSec)}
+                  {timeSaved > 0 && (
+                    <span className="text-emerald-600 dark:text-emerald-400 font-bold">
+                      (-{formatTime(timeSaved)})
+                    </span>
+                  )}
+                </span>
+              )}
               {totalFinalTimeSec > 0 && (
                 <span className="text-[11px] font-semibold px-2 py-1 rounded-md bg-background flex items-center gap-1 border border-border/50 text-muted-foreground">
                   <Clock className="w-3 h-3" />

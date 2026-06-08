@@ -109,7 +109,7 @@ export async function Contributors() {
         </span>
       </div>
 
-      <div className="flex flex-wrap gap-x-4 gap-y-10 justify-start">
+      <div className="flex flex-wrap gap-x-4 gap-y-1 justify-start">
         {CONTRIBUTORS.map((c) => {
           const config = ROLE_CONFIG[c.type] || ROLE_CONFIG.default;
           const Icon = config.icon;
