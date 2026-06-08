@@ -125,6 +125,7 @@ export function ExpertSettingLayout<TCat extends string>({
           themeColor={themeColor}
           userId={userId}
           onReset={onReset}
+          showUploadHint
         />
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
