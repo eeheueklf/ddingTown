@@ -1,6 +1,7 @@
 import { ENHANCE_DATA } from '@/lib/data/enhance';
 import { MINING_TOOL_DATA, NAV_CARGO_EV, ORE_TYPES, OreType, SKILL_DATA } from '@/lib/data/miner';
 import { MINER_ENGRAVING_DATA } from '@/lib/data/miner_engraving';
+import { MINER_INSCRIPTION_META, INSCRIPTION_GOLD, STONE_STATS, CONTRACT_REQUIRED } from '@/lib/data/inscription';
 import type { MinerEngravingConfig } from '../hooks/useMiningSimulator';
 import type { GamePrices } from '@/shared/hooks/use-game-prices';
 
@@ -23,6 +24,10 @@ export interface MiningSimulationParams {
   excludeStoneValue?: boolean;
   excludeSpValue?: boolean;
   engraving?: MinerEngravingConfig;
+  engravingCost?: {
+    contractPrice: number;
+    stonePrices: Record<string, Record<'rough' | 'neat' | 'precise', number>>;
+  };
 }
 
 // 2. 미래 스펙업 후보군 타입
@@ -34,6 +39,7 @@ export interface FutureCandidate {
   skillPointCost: number;
   profitIncr: number;
   daysToRecover: number;
+  contractCount?: number;
 }
 
 // 3. 누적 투자 비용 계산 (헬퍼 함수)
@@ -62,6 +68,48 @@ function getCostsBetween(skillArray: { gold: number; stone: number; point?: numb
   return { gold, stone, point };
 }
 
+// 각인석 기대 비용 계산
+function calcEngravingCostBetween(
+  engravingKey: keyof typeof MINER_INSCRIPTION_META,
+  fromLv: number,
+  toLv: number,
+  engravingCost: {
+    contractPrice: number;
+    stonePrices: Record<string, Record<'rough' | 'neat' | 'precise', number>>;
+  },
+) {
+  const grade = MINER_INSCRIPTION_META[engravingKey].grade;
+  const stonesByKey = engravingCost.stonePrices[engravingKey];
+
+  // 각인석 등급 중 가장 저렴한 기대 비용 선택
+  let minStoneExpected = 0;
+  const pricedGrades = ['rough', 'neat', 'precise'].filter(sg => (stonesByKey?.[sg] ?? 0) > 0) as ('rough' | 'neat' | 'precise')[];
+
+  if (pricedGrades.length > 0) {
+    // 가격이 입력된 등급만 고려
+    for (const sg of pricedGrades) {
+      const stonePrice = stonesByKey?.[sg] ?? 0;
+      const expected = (stonePrice * 10000 + INSCRIPTION_GOLD[grade][sg]) / STONE_STATS[sg].successRate;
+      if (minStoneExpected === 0 || expected < minStoneExpected) minStoneExpected = expected;
+    }
+  } else {
+    // 모든 가격이 0이거나 미입력된 경우, 각인석 가격을 0으로 가정하고 기본 골드 비용 및 성공률로 기댓값 계산
+    for (const sg of ['rough', 'neat', 'precise'] as const) {
+      const expected = INSCRIPTION_GOLD[grade][sg] / STONE_STATS[sg].successRate;
+      if (minStoneExpected === 0 || expected < minStoneExpected) minStoneExpected = expected;
+    }
+  }
+
+  let totalCost = 0;
+  let totalContracts = 0;
+  for (let lv = fromLv + 1; lv <= toLv; lv++) {
+    const contracts = CONTRACT_REQUIRED[lv] ?? 0;
+    totalContracts += contracts;
+    totalCost += contracts * engravingCost.contractPrice * 10000 + minStoneExpected;
+  }
+  return { total: totalCost, contracts: totalContracts };
+}
+
 // 5. 메인 시뮬레이션 계산 함수
 export function calculateMiningSimulation(params: MiningSimulationParams) {
   const {
@@ -73,6 +121,7 @@ export function calculateMiningSimulation(params: MiningSimulationParams) {
     excludeStoneValue = false,
     excludeSpValue = false,
     engraving,
+    engravingCost,
   } = params;
 
   const mineralLuck = engraving?.mineralLuck ?? 0;
@@ -172,27 +221,51 @@ export function calculateMiningSimulation(params: MiningSimulationParams) {
   const totalExpectedIngots = expectedProcessedIngots + expectedDailyFieryIngots;
 
   // 가상 수익 계산 (미래 스펙업 후보군 용도)
-  const calcHypotheticalProfit = (hLucky: number, hFiery: number, hStage: number, hSparkle: number, hDazzle: number, hPrecious: number = preciousPrice) => {
-    const hL_Eff = hLucky > 0 ? SKILL_DATA.LUCKY_HIT[hLucky - 1].effect : 0;
-    const hL_Amt = hLucky > 0 ? SKILL_DATA.LUCKY_HIT[hLucky - 1].amt : 0;
-    const hF_Eff = hFiery > 0 ? SKILL_DATA.FIERY[hFiery - 1].effect : 0;
-    const hS_Eff = hSparkle > 0 ? SKILL_DATA.SPARKLE[hSparkle - 1].effect : 0;
-    const hS_Amt = hSparkle > 0 ? SKILL_DATA.SPARKLE[hSparkle - 1].amt : 1;
-    const hD_Eff = hDazzle > 0 ? SKILL_DATA.DAZZLE[hDazzle - 1].effect : 0;
-    const hP_Eff = hPrecious > 0 ? SKILL_DATA.PRECIOUS_PRICE[hPrecious - 1].effect : 0;
-    const hTool = hStage > 0 ? MINING_TOOL_DATA[hStage - 1] : MINING_TOOL_DATA[0];
+  const computeProfit = (
+    sSparkle: number,
+    sDazzle: number,
+    sLucky: number,
+    sFiery: number,
+    sPrecious: number,
+    sStage: number,
+    sMineralLuck: number,
+    sRelicSearch: number,
+    sKobiSearch: number
+  ) => {
+    const sTool = sStage > 0 ? MINING_TOOL_DATA[sStage - 1] : MINING_TOOL_DATA[0];
 
-    const hEvGem = totalDestroys * (hS_Eff / 100) * hS_Amt * (currentOre.gemPrice * (1 + (hD_Eff + hP_Eff) / 100));
-    const hIngots = (totalDestroys * (hTool.drop + (hL_Eff / 100) * hL_Amt)) / 16;
+    const sEngActive = {
+      mineralLuck: sStage > 0 && sMineralLuck > 0 && sStage >= MINER_ENGRAVING_DATA.MINERAL_LUCK[sMineralLuck - 1].minEnhance,
+      relicSearch: sStage > 0 && sRelicSearch > 0 && sStage >= MINER_ENGRAVING_DATA.RELIC_SEARCH[sRelicSearch - 1].minEnhance,
+      kobiSearch: sStage > 0 && sKobiSearch > 0 && sStage >= MINER_ENGRAVING_DATA.KOBI_SEARCH[sKobiSearch - 1].minEnhance,
+    };
+
+    const sMinLuckEff = sEngActive.mineralLuck ? MINER_ENGRAVING_DATA.MINERAL_LUCK[sMineralLuck - 1].effect : 0;
+    const sRelicSearchEff = sEngActive.relicSearch ? MINER_ENGRAVING_DATA.RELIC_SEARCH[sRelicSearch - 1].effect : 0;
+
+    const sSparkleEff = sSparkle > 0 ? SKILL_DATA.SPARKLE[sSparkle - 1].effect : 0;
+    const sSparkleAmt = sSparkle > 0 ? SKILL_DATA.SPARKLE[sSparkle - 1].amt : 1;
+    const sDazzleEff = sDazzle > 0 ? SKILL_DATA.DAZZLE[sDazzle - 1].effect : 0;
+    const sPreciousEff = sPrecious > 0 ? SKILL_DATA.PRECIOUS_PRICE[sPrecious - 1].effect : 0;
+    const sLuckyEff = sLucky > 0 ? SKILL_DATA.LUCKY_HIT[sLucky - 1].effect : 0;
+    const sLuckyAmt = sLucky > 0 ? SKILL_DATA.LUCKY_HIT[sLucky - 1].amt : 0;
+    const sFieryEff = sFiery > 0 ? SKILL_DATA.FIERY[sFiery - 1].effect : 0;
+
+    const hEvGem = totalDestroys * (sSparkleEff / 100) * sSparkleAmt * (currentOre.gemPrice * (1 + (sDazzleEff + sPreciousEff) / 100));
+    const hOres = totalDestroys * (sTool.drop + (sLuckyEff / 100) * sLuckyAmt + sMinLuckEff / 100);
+    const hIngots = hOres / 16;
     const hEvOre = hIngots * ingotPrice - (hIngots * currentOre.torches) * currentTorchPrice;
-    const hEvFiery = totalDestroys * (hF_Eff / 100) * ingotPrice;
+    const hEvFiery = totalDestroys * (sFieryEff / 100) * ingotPrice;
 
-    return Math.floor(hEvGem + hEvOre + hEvFiery + evNavTotal);
+    const hNavDropRate = (sTool.artifact + sRelicSearchEff) / 100;
+    const hEvNav = totalDestroys * hNavDropRate * NAV_CARGO_EV * (navPointPrice / 100);
+
+    return Math.floor(hEvGem + hEvOre + hEvFiery + hEvNav);
   };
 
   // 미래 스펙업 후보군 생성
   const futureCandidates: FutureCandidate[] = [];
-  const addCandidate = (name: string, goldCost: number, stoneCost: number, skillPointCost: number, profitIncr: number) => {
+  const addCandidate = (name: string, goldCost: number, stoneCost: number, skillPointCost: number, profitIncr: number, contractCount?: number) => {
     const cost = goldCost
       + (excludeStoneValue ? 0 : stoneCost * abilityStonePrice)
       + (excludeSpValue ? 0 : skillPointCost * skillPointPrice);
@@ -201,28 +274,29 @@ export function calculateMiningSimulation(params: MiningSimulationParams) {
     futureCandidates.push({
       name, cost, goldCost, stoneCost, skillPointCost, profitIncr,
       daysToRecover: cost / profitIncr,
+      contractCount,
     });
   };
 
   // 1. 반짝임 스킬업
   for (let s = sparkle + 1; s <= 3; s++) {
     const c = getCostsBetween(SKILL_DATA.SPARKLE, sparkle, s);
-    addCandidate(`반짝임의 시작 ${s}레벨`, c.gold, c.stone, c.point, calcHypotheticalProfit(lucky, fiery, pickaxeStage, s, dazzle) - dailyExpectedGold);
+    addCandidate(`반짝임의 시작 ${s}레벨`, c.gold, c.stone, c.point, computeProfit(s, dazzle, lucky, fiery, preciousPrice, pickaxeStage, mineralLuck, relicSearch, kobiSearch) - dailyExpectedGold);
   }
   // 2. 눈부셔 스킬업
   for (let d = dazzle + 1; d <= 6; d++) {
     const c = getCostsBetween(SKILL_DATA.DAZZLE, dazzle, d);
-    addCandidate(`반짝반짝 눈이부셔 ${d}레벨`, c.gold, c.stone, c.point, calcHypotheticalProfit(lucky, fiery, pickaxeStage, sparkle, d) - dailyExpectedGold);
+    addCandidate(`반짝반짝 눈이부셔 ${d}레벨`, c.gold, c.stone, c.point, computeProfit(sparkle, d, lucky, fiery, preciousPrice, pickaxeStage, mineralLuck, relicSearch, kobiSearch) - dailyExpectedGold);
   }
   // 3. 럭키히트 스킬업
   for (let l = lucky + 1; l <= 10; l++) {
     const c = getCostsBetween(SKILL_DATA.LUCKY_HIT, lucky, l);
-    addCandidate(`럭키히트 ${l}레벨`, c.gold, c.stone, c.point, calcHypotheticalProfit(l, fiery, pickaxeStage, sparkle, dazzle) - dailyExpectedGold);
+    addCandidate(`럭키히트 ${l}레벨`, c.gold, c.stone, c.point, computeProfit(sparkle, dazzle, l, fiery, preciousPrice, pickaxeStage, mineralLuck, relicSearch, kobiSearch) - dailyExpectedGold);
   }
   // 4. 불붙은 곡괭이 스킬업
   for (let f = fiery + 1; f <= 10; f++) {
     const c = getCostsBetween(SKILL_DATA.FIERY, fiery, f);
-    addCandidate(`불붙은 곡괭이 ${f}레벨`, c.gold, c.stone, c.point, calcHypotheticalProfit(lucky, f, pickaxeStage, sparkle, dazzle) - dailyExpectedGold);
+    addCandidate(`불붙은 곡괭이 ${f}레벨`, c.gold, c.stone, c.point, computeProfit(sparkle, dazzle, lucky, f, preciousPrice, pickaxeStage, mineralLuck, relicSearch, kobiSearch) - dailyExpectedGold);
   }
   // 5. 곡괭이 강화
   for (let p = pickaxeStage + 1; p <= 11; p++) {
@@ -231,7 +305,35 @@ export function calculateMiningSimulation(params: MiningSimulationParams) {
       const t = ENHANCE_DATA[i];
       if (t) costToTarget += (t.gold + t.low * lifestoneLow + t.mid * lifestoneMid + t.high * lifestoneHigh) * (100 / t.chance);
     }
-    addCandidate(`세이지 곡괭이 ${p}강`, costToTarget, 0, 0, calcHypotheticalProfit(lucky, fiery, p, sparkle, dazzle) - dailyExpectedGold);
+    addCandidate(`세이지 곡괭이 ${p}강`, costToTarget, 0, 0, computeProfit(sparkle, dazzle, lucky, fiery, preciousPrice, p, mineralLuck, relicSearch, kobiSearch) - dailyExpectedGold);
+  }
+
+  // 6. 각인 추천
+  if (engraving && engravingCost) {
+    const ENGRAVING_CANDIDATES = [
+      { key: "MINERAL_LUCK" as const, label: "광물 행운", simKey: "mineralLuck" as const },
+      { key: "RELIC_SEARCH" as const, label: "유물 탐색", simKey: "relicSearch" as const },
+      { key: "KOBI_SEARCH" as const, label: "코비 탐색", simKey: "kobiSearch" as const },
+    ];
+
+    for (const eng of ENGRAVING_CANDIDATES) {
+      const curLv = engraving[eng.simKey];
+      const maxLv = MINER_ENGRAVING_DATA[eng.key].length;
+      for (let lv = curLv + 1; lv <= maxLv; lv++) {
+        const { total, contracts } = calcEngravingCostBetween(eng.key, curLv, lv, engravingCost);
+        
+        const hMineralLuck = eng.simKey === 'mineralLuck' ? lv : mineralLuck;
+        const hRelicSearch = eng.simKey === 'relicSearch' ? lv : relicSearch;
+        const hKobiSearch = eng.simKey === 'kobiSearch' ? lv : kobiSearch;
+
+        const profit = computeProfit(
+          sparkle, dazzle, lucky, fiery, preciousPrice, pickaxeStage,
+          hMineralLuck, hRelicSearch, hKobiSearch
+        );
+
+        addCandidate(`${eng.label} ${lv}레벨`, total, 0, 0, profit - dailyExpectedGold, contracts);
+      }
+    }
   }
 
   futureCandidates.sort((a, b) => a.daysToRecover - b.daysToRecover);

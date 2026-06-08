@@ -11,7 +11,6 @@ import type { FarmerConfig } from '@/features/(farmer)/farmer/setting/hooks/useF
 interface FarmerGuideConfig {
   hoeStage: number;
   stamina: number;
-  cropPrice: number;
   seedPrice: number;
   beanPrice: number;
 }
@@ -24,7 +23,7 @@ interface ExpertFields {
 
 const DEFAULT_CONFIG: FarmerGuideConfig = {
   hoeStage: 0, stamina: 3000,
-  cropPrice: 3000, seedPrice: 5000, beanPrice: 2000,
+  seedPrice: 320000, beanPrice: 2000,
 };
 
 const DEFAULT_EXPERT: ExpertFields = {
@@ -75,7 +74,6 @@ export function useFarmerGuide() {
     natureGift:    expertConfig.natureGift   ?? 0,
     baseDrop:      expertConfig.baseDrop     ?? 0,
     seedLuck, beanLuck, cropBox, farmerRoulette, meteorFall,
-    cropPrice: config.cropPrice,
     seedPrice: config.seedPrice,
     beanPrice: config.beanPrice,
   }), [config, expertConfig, seedLuck, beanLuck, cropBox, farmerRoulette, meteorFall]);
@@ -83,7 +81,6 @@ export function useFarmerGuide() {
   return {
     hoeStage: config.hoeStage,
     stamina:  config.stamina,
-    cropPrice: config.cropPrice,
     seedPrice: config.seedPrice,
     beanPrice: config.beanPrice,
     harvestBonus: expertConfig.harvestBonus ?? 0,

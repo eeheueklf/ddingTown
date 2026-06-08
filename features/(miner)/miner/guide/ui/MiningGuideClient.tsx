@@ -9,6 +9,7 @@ import { Label } from '@/shared/ui/label';
 import { SliderInput } from '@/shared/components/slider-input';
 import { useMiningSimulator } from '../hooks/useMiningSimulator';
 import { MINER_ENGRAVING_DATA } from '@/lib/data/miner_engraving';
+import { MINER_INSCRIPTION_META } from '@/lib/data/inscription';
 import { CoinIcon } from '@/shared/components/coin-icon';
 import { MINING_TOOL_DATA, ORE_TYPES, OreType } from '@/lib/data/miner';
 import Image from 'next/image';
@@ -26,7 +27,12 @@ const SKILL_IMGS: Record<string, string> = {
 
 const getSkillImg = (name: string) => {
   const key = Object.keys(SKILL_IMGS).find((k) => name.startsWith(k));
-  return key ? SKILL_IMGS[key] : null;
+  if (key) return SKILL_IMGS[key];
+
+  const engMeta = Object.values(MINER_INSCRIPTION_META).find((meta) => name.startsWith(meta.name));
+  if (engMeta) return engMeta.image;
+
+  return null;
 };
 
 const ORE_COLORS: Record<
@@ -533,38 +539,43 @@ function RecommendedSpecialists({
 }: RecommendedSpecialistsProps) {
   return (
     <section className="bg-card p-6 rounded-2xl border border-border shadow-sm">
-      <div className="flex justify-between items-center mb-4">
-        <h3 className="text-base font-semibold text-foreground">추천 전문가</h3>
-        <div className="flex items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => setExcludeStoneValue(!excludeStoneValue)}
-            title={`어빌리티 스톤 1개 = ${abilityStonePrice.toLocaleString()}G`}
-            className={cn(
-              "flex items-center gap-1 text-[10px] font-medium px-2 py-1 rounded-full border transition-colors",
-              excludeStoneValue
-                ? "bg-foreground text-background border-foreground"
-                : "bg-card text-muted-foreground border-border hover:border-muted-foreground"
-            )}
-          >
-            <img src="/img/shared/ability_stone.png" alt="" className="w-3 h-3 object-contain [image-rendering:pixelated]" />
-            어빌값 제외
-          </button>
-          <button
-            type="button"
-            onClick={() => setExcludeSpValue(!excludeSpValue)}
-            title={`스킬포인트 1개 = ${skillPointPrice.toLocaleString()}G`}
-            className={cn(
-              "flex items-center gap-1 text-[10px] font-medium px-2 py-1 rounded-full border transition-colors",
-              excludeSpValue
-                ? "bg-foreground text-background border-foreground"
-                : "bg-card text-muted-foreground border-border hover:border-muted-foreground"
-            )}
-          >
-            <img src="/img/shared/skill_arc.png" alt="" className="w-3 h-3 object-contain [image-rendering:pixelated]" />
-            스포값 제외
-          </button>
+      <div className="flex flex-col mb-4 gap-2">
+        <div className="flex justify-between items-center">
+          <h3 className="text-base font-semibold text-foreground">추천 전문가</h3>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setExcludeStoneValue(!excludeStoneValue)}
+              title={`어빌리티 스톤 1개 = ${abilityStonePrice.toLocaleString()}G`}
+              className={cn(
+                "flex items-center gap-1 text-[10px] font-medium px-2 py-1 rounded-full border transition-colors",
+                excludeStoneValue
+                  ? "bg-foreground text-background border-foreground"
+                  : "bg-card text-muted-foreground border-border hover:border-muted-foreground"
+              )}
+            >
+              <img src="/img/shared/ability_stone.png" alt="" className="w-3 h-3 object-contain [image-rendering:pixelated]" />
+              어빌값 제외
+            </button>
+            <button
+              type="button"
+              onClick={() => setExcludeSpValue(!excludeSpValue)}
+              title={`스킬포인트 1개 = ${skillPointPrice.toLocaleString()}G`}
+              className={cn(
+                "flex items-center gap-1 text-[10px] font-medium px-2 py-1 rounded-full border transition-colors",
+                excludeSpValue
+                  ? "bg-foreground text-background border-foreground"
+                  : "bg-card text-muted-foreground border-border hover:border-muted-foreground"
+              )}
+            >
+              <img src="/img/shared/skill_arc.png" alt="" className="w-3 h-3 object-contain [image-rendering:pixelated]" />
+              스포값 제외
+            </button>
+          </div>
         </div>
+        <span className="text-[10px] text-muted-foreground">
+          * 각인은 각인 페이지에서 영혼 계약서 가격 입력 시 표시됩니다. 도구 최소 레벨은 고려되지 않습니다.
+        </span>
       </div>
 
       {simulationResult.futureCandidates.length > 0 ? (
@@ -608,8 +619,8 @@ function RecommendedSpecialists({
                       <span className="font-bold text-sm text-foreground">{displayName}</span>
                       {levelText && (
                         <span className={cn(
-                          "text-[10px] font-extrabold px-1.5 py-0.5 rounded-md",
-                          isFirst ? "bg-amber-500/10 text-amber-600 dark:text-amber-400" : "bg-primary/10 text-primary"
+                           "text-[10px] font-extrabold px-1.5 py-0.5 rounded-md",
+                           isFirst ? "bg-amber-500/10 text-amber-600 dark:text-amber-400" : "bg-primary/10 text-primary"
                         )}>
                           {levelText}
                         </span>
@@ -637,6 +648,11 @@ function RecommendedSpecialists({
                         <span className="flex items-center gap-0.5">
                           {item.skillPointCost.toLocaleString()}
                           <img src="/img/shared/skill_arc.png" alt="" className="w-3 h-3 object-contain [image-rendering:pixelated]" />
+                        </span>
+                      )}
+                      {item.contractCount != null && item.contractCount > 0 && (
+                        <span className="flex items-center gap-0.5 text-purple-600 dark:text-purple-400 font-sans font-medium text-[10px]">
+                          계약서 {item.contractCount}개
                         </span>
                       )}
                     </div>
@@ -818,79 +834,80 @@ export function MiningGuideClient() {
                     </div>
                   </div>
                 </Accordion>
+
+                {/* 2. Engraving Accordion */}
+                <Accordion
+                  title={<><Gem className="h-4 w-4 text-muted-foreground" />각인</>}
+                  isExpanded={isEngravingExpanded}
+                  onToggle={() => setIsEngravingExpanded(!isEngravingExpanded)}
+                  headerClassName="bg-muted/50"
+                  contentClassName="py-4 px-6 space-y-5"
+                >
+                  <div className="flex items-center justify-between">
+                    <label className="text-xs text-muted-foreground">현재 각인 레벨</label>
+                    <Link href="/miner/inscription" className="flex items-center gap-1 text-[10px] text-primary hover:underline font-medium">
+                      <ExternalLink className="w-2.5 h-2.5" />
+                      각인 페이지
+                    </Link>
+                  </div>
+                  <div className="space-y-4 p-3 rounded-lg bg-muted border border-border">
+                    <SliderInput
+                      label="광물 행운"
+                      value={engraving.mineralLuck}
+                      setter={(v) => updateEngraving('MINERAL_LUCK', v)}
+                      max={4}
+                      icon={<Image src="/img/enchant_icon/engraving/lucky_miner.png" alt="광물 행운" width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />}
+                    />
+                    <SliderInput
+                      label="광산 수레"
+                      value={engraving.mineCart}
+                      setter={(v) => updateEngraving('MINE_CART', v)}
+                      max={5}
+                      icon={<Image src="/img/enchant_icon/engraving/tunnel.png" alt="광산 수레" width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />}
+                    />
+                    <SliderInput
+                      label="광부 룰렛"
+                      value={engraving.minerRoulette}
+                      setter={(v) => updateEngraving('MINER_ROULETTE', v)}
+                      max={5}
+                      icon={<Image src="/img/enchant_icon/engraving/surprise.png" alt="광부 룰렛" width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />}
+                    />
+                    <SliderInput
+                      label="보석 코비"
+                      value={engraving.gemKobi}
+                      setter={(v) => updateEngraving('GEM_KOBI', v)}
+                      max={5}
+                      icon={<Image src="/img/enchant_icon/engraving/flare.png" alt="보석 코비" width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />}
+                    />
+                    <SliderInput
+                      label="코비 탐색"
+                      value={engraving.kobiSearch}
+                      setter={(v) => updateEngraving('KOBI_SEARCH', v)}
+                      max={3}
+                      icon={<Image src="/img/enchant_icon/engraving/scavenger.png" alt="코비 탐색" width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />}
+                    />
+                    <SliderInput
+                      label="유물 탐색"
+                      value={engraving.relicSearch}
+                      setter={(v) => updateEngraving('RELIC_SEARCH', v)}
+                      max={3}
+                      icon={<Image src="/img/enchant_icon/engraving/treasure_hunter.png" alt="유물 탐색" width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />}
+                    />
+                  </div>
+                  <p className="text-[10px] text-muted-foreground/70">
+                    광물 행운 / 유물 탐색 / 코비 탐색 효과는 수익에 반영됩니다. 광산 수레 · 광부 룰렛 · 보석 코비는 등장 횟수만 표시됩니다.
+                  </p>
+                </Accordion>
+
+                {inactiveEngravings.length > 0 && (
+                  <div className="bg-cyan-500/10 border border-cyan-500/30 text-cyan-700 dark:text-cyan-300 rounded-xl p-3 text-xs font-medium space-y-0.5">
+                    {inactiveEngravings.map(({ label, minEnhance }) => (
+                      <div key={label}>{label}: 곡괭이 {minEnhance}강 이상 필요 (현재 미적용)</div>
+                    ))}
+                  </div>
+                )}
+
               </div>
-              {/* 2. Engraving Accordion */}
-              <Accordion
-                title={<><Gem className="h-4 w-4 text-muted-foreground" />각인</>}
-                isExpanded={isEngravingExpanded}
-                onToggle={() => setIsEngravingExpanded(!isEngravingExpanded)}
-                headerClassName="bg-muted/50"
-                contentClassName="py-4 px-6 space-y-5"
-              >
-                <div className="flex items-center justify-between">
-                  <label className="text-xs text-muted-foreground">현재 각인 레벨</label>
-                  <Link href="/miner/inscription" className="flex items-center gap-1 text-[10px] text-primary hover:underline font-medium">
-                    <ExternalLink className="w-2.5 h-2.5" />
-                    각인 페이지
-                  </Link>
-                </div>
-                <div className="space-y-4 p-3 rounded-lg bg-muted border border-border">
-                  <SliderInput
-                    label="광물 행운"
-                    value={engraving.mineralLuck}
-                    setter={(v) => updateEngraving('MINERAL_LUCK', v)}
-                    max={4}
-                    icon={<Image src="/img/enchant_icon/engraving/lucky_miner.png" alt="광물 행운" width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />}
-                  />
-                  <SliderInput
-                    label="광산 수레"
-                    value={engraving.mineCart}
-                    setter={(v) => updateEngraving('MINE_CART', v)}
-                    max={5}
-                    icon={<Image src="/img/enchant_icon/engraving/tunnel.png" alt="광산 수레" width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />}
-                  />
-                  <SliderInput
-                    label="광부 룰렛"
-                    value={engraving.minerRoulette}
-                    setter={(v) => updateEngraving('MINER_ROULETTE', v)}
-                    max={5}
-                    icon={<Image src="/img/enchant_icon/engraving/surprise.png" alt="광부 룰렛" width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />}
-                  />
-                  <SliderInput
-                    label="보석 코비"
-                    value={engraving.gemKobi}
-                    setter={(v) => updateEngraving('GEM_KOBI', v)}
-                    max={5}
-                    icon={<Image src="/img/enchant_icon/engraving/flare.png" alt="보석 코비" width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />}
-                  />
-                  <SliderInput
-                    label="코비 탐색"
-                    value={engraving.kobiSearch}
-                    setter={(v) => updateEngraving('KOBI_SEARCH', v)}
-                    max={3}
-                    icon={<Image src="/img/enchant_icon/engraving/scavenger.png" alt="코비 탐색" width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />}
-                  />
-                  <SliderInput
-                    label="유물 탐색"
-                    value={engraving.relicSearch}
-                    setter={(v) => updateEngraving('RELIC_SEARCH', v)}
-                    max={3}
-                    icon={<Image src="/img/enchant_icon/engraving/treasure_hunter.png" alt="유물 탐색" width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />}
-                  />
-                </div>
-                <p className="text-[10px] text-muted-foreground/70">
-                  광물 행운 / 유물 탐색 / 코비 탐색 효과는 수익에 반영됩니다. 광산 수레 · 광부 룰렛 · 보석 코비는 등장 횟수만 표시됩니다.
-                </p>
-              </Accordion>
-
-              {inactiveEngravings.length > 0 && (
-                <div className="bg-cyan-500/10 border border-cyan-500/30 text-cyan-700 dark:text-cyan-300 rounded-xl p-3 text-xs font-medium space-y-0.5">
-                  {inactiveEngravings.map(({ label, minEnhance }) => (
-                    <div key={label}>{label}: 곡괭이 {minEnhance}강 이상 필요 (현재 미적용)</div>
-                  ))}
-                </div>
-              )}
-
             </section>
 
 

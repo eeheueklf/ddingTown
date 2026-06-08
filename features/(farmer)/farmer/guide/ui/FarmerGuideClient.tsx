@@ -15,12 +15,12 @@ const HOE_DATA = ALL_DATA.hoe;
 
 export function FarmerGuideClient() {
   const {
-    hoeStage, stamina, cropPrice, seedPrice, beanPrice,
+    hoeStage, stamina, seedPrice, beanPrice,
     harvestBonus, natureGift, baseDrop,
     seedLuck, beanLuck, cropBox, farmerRoulette, meteorFall,
     updateConfig, updateExpertConfig,
     isBasicExpanded, setIsBasicExpanded,
-    isStatExpanded,  setIsStatExpanded,
+    isStatExpanded, setIsStatExpanded,
     simulationResult,
   } = useFarmerGuide();
 
@@ -101,26 +101,19 @@ export function FarmerGuideClient() {
                     <label className="block text-sm font-bold text-foreground">시세</label>
                     <div className="grid grid-cols-2 gap-3">
                       <div>
-                        <label className="block text-[10px] text-muted-foreground mb-1">작물 1개 가격</label>
-                        <input type="number" value={cropPrice}
-                          onChange={e => updateConfig('cropPrice', Number(e.target.value))}
-                          className="w-full p-2 border border-border rounded-lg text-sm font-mono text-right focus:outline-none focus:border-ring bg-card text-foreground"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-[10px] text-muted-foreground mb-1">씨앗 1개 가격</label>
+                        <label className="block text-[10px] text-muted-foreground mb-1">씨앗 64개 가격</label>
                         <input type="number" value={seedPrice}
                           onChange={e => updateConfig('seedPrice', Number(e.target.value))}
                           className="w-full p-2 border border-border rounded-lg text-sm font-mono text-right focus:outline-none focus:border-ring bg-card text-foreground"
                         />
                       </div>
-                    </div>
-                    <div>
-                      <label className="block text-[10px] text-muted-foreground mb-1">원두 1개 가격 (두더지 드롭)</label>
-                      <input type="number" value={beanPrice}
-                        onChange={e => updateConfig('beanPrice', Number(e.target.value))}
-                        className="w-full p-2 border border-border rounded-lg text-sm font-mono text-right focus:outline-none focus:border-ring bg-card text-foreground"
-                      />
+                      <div>
+                        <label className="block text-[10px] text-muted-foreground mb-1">원두 1개 가격 (두더지 드롭)</label>
+                        <input type="number" value={beanPrice}
+                          onChange={e => updateConfig('beanPrice', Number(e.target.value))}
+                          className="w-full p-2 border border-border rounded-lg text-sm font-mono text-right focus:outline-none focus:border-ring bg-card text-foreground"
+                        />
+                      </div>
                     </div>
                   </div>
                 </Accordion>
@@ -210,11 +203,7 @@ export function FarmerGuideClient() {
                     <CoinIcon size={12} className="inline-block mb-0.5" />
                   </span>
                 </div>
-                <div className="mt-4 pt-4 border-t border-white/20 grid grid-cols-3 gap-2 text-center">
-                  <div>
-                    <div className="text-[10px] text-white/60 mb-1">작물 수익</div>
-                    <div className="font-mono text-sm">{Math.floor(simulationResult.cropRevenue).toLocaleString()}</div>
-                  </div>
+                <div className="mt-4 pt-4 border-t border-white/20 grid grid-cols-2 gap-2 text-center">
                   <div>
                     <div className="text-[10px] text-white/60 mb-1">씨앗 수익</div>
                     <div className="font-mono text-sm">{Math.floor(simulationResult.seedRevenue).toLocaleString()}</div>
@@ -225,7 +214,7 @@ export function FarmerGuideClient() {
                   </div>
                 </div>
                 <p className="text-[10px] text-white/50 mt-2">
-                  * 수확 1회 = 스태미너 10 소모 기준 · 두더지 처치 시 원두 1개 기본 드롭 가정
+                  * 두더지 처치 시 원두 1개 기본 드롭 가정
                 </p>
               </div>
             </section>
@@ -241,32 +230,19 @@ export function FarmerGuideClient() {
 
               <div className="grid grid-cols-2 gap-3">
 
-                {/* 작물 */}
-                <div className="bg-muted p-3 rounded-xl border border-border flex items-center justify-between">
-                  <div className="text-left flex flex-col gap-0.5">
-                    <div className="text-[10px] text-muted-foreground">작물</div>
-                    <div className="font-bold text-foreground font-mono text-sm leading-tight">
-                      {Math.floor(simulationResult.totalCrops).toLocaleString()}개
-                    </div>
-                    {simulationResult.bonusCrops > 0 && (
-                      <div className="text-[9px] text-muted-foreground">(풍년 +{Math.floor(simulationResult.bonusCrops).toLocaleString()})</div>
-                    )}
-                  </div>
-                  <div className="font-mono text-xs text-green-600 dark:text-green-400">
-                    {Math.floor(simulationResult.cropRevenue).toLocaleString()}G
-                  </div>
-                </div>
-
                 {/* 씨앗 */}
-                <div className="bg-green-500/10 p-3 rounded-xl border border-green-500/30 flex items-center justify-between">
+                <div className="col-span-2 bg-green-500/10 p-3 rounded-xl border border-green-500/30 flex items-center justify-between">
                   <div className="text-left flex flex-col gap-0.5">
                     <div className="text-[10px] text-green-700 dark:text-green-300">씨앗</div>
                     <div className="font-bold text-green-700 dark:text-green-300 font-mono text-sm leading-tight">
                       {simulationResult.totalSeeds.toLocaleString(undefined, { maximumFractionDigits: 1 })}개
                     </div>
-                    {simulationResult.seedLuckSeeds > 0 && (
-                      <div className="text-[9px] text-green-600/70 dark:text-green-400/70">(씨앗행운 +{simulationResult.seedLuckSeeds.toFixed(1)})</div>
-                    )}
+                    <div className="text-[9px] text-green-600/70 dark:text-green-400/70 space-y-0.5">
+                      {simulationResult.baseDailySeeds > 0 && <div>낫 기본 {simulationResult.baseDailySeeds.toLocaleString()}개</div>}
+                      {simulationResult.bonusSeeds > 0 && <div>풍년 +{Math.floor(simulationResult.bonusSeeds).toLocaleString()}개</div>}
+                      {simulationResult.natureGiftSeeds > 0 && <div>자연선물 +{simulationResult.natureGiftSeeds.toFixed(1)}개</div>}
+                      {simulationResult.seedLuckSeeds > 0 && <div>씨앗행운 +{simulationResult.seedLuckSeeds.toFixed(1)}개</div>}
+                    </div>
                   </div>
                   <div className="font-mono text-xs text-green-600 dark:text-green-400">
                     {Math.floor(simulationResult.seedRevenue).toLocaleString()}G
@@ -362,8 +338,7 @@ export function FarmerGuideClient() {
             <div className="bg-green-500/10 border border-green-500/30 rounded-xl p-3 text-xs text-green-700 dark:text-green-300 space-y-1">
               <div className="font-semibold">안내</div>
               <ul className="space-y-0.5 text-green-700/80 dark:text-green-300/80 list-disc list-inside">
-                <li>수확 1회 = 스태미너 10 소모로 가정합니다.</li>
-                <li>씨앗은 '자연이 주는 선물' 전문가 스킬 추가 드롭 기준입니다.</li>
+                <li>씨앗 수량 = 낫 기본 드롭 + 풍년이다! + 자연이 주는 선물 + 씨앗 행운 각인</li>
                 <li>두더지 처치 시 원두 1개 기본 드롭으로 가정합니다.</li>
                 <li>베이스·작물 상자·룰렛·유성 수익은 추후 반영 예정입니다.</li>
               </ul>
@@ -390,7 +365,7 @@ function FarmerGuideHeader() {
           <h1 className="text-xl md:text-2xl font-black tracking-tight leading-tight text-foreground">
             일일 수익 계산
           </h1>
-          <p className="text-muted-foreground text-xs mt-0.5">현재 스펙으로 수확 가능한 작물과 예상 수익을 계산합니다</p>
+          <p className="text-muted-foreground text-xs mt-0.5">현재 스펙으로 수확 가능한 씨앗과 예상 수익을 계산합니다</p>
         </div>
       </div>
       <div className="flex items-center gap-2">

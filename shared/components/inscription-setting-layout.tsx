@@ -380,21 +380,21 @@ export function InscriptionSettingLayout({ storageKey, soulContract, engraving, 
                       <div className="space-y-1">
                         <div className="font-bold text-foreground text-[10.5px]">코룸</div>
                         <ul className="list-disc list-inside pl-1 space-y-0.5 font-mono">
-                          <li>작은 코룸: 9강+각2 / 10강+각1 (3➔2타)</li>
-                          <li>큰 코룸: 9강+각2 / 10강+각1 (5➔4타) / 13강+각2 (4➔3타)</li>
+                          <li>작은 코룸: 9강+각인2 / 10강+각인1 (3➔2타)</li>
+                          <li>큰 코룸: 9강+각인2 / 10강+각인1 (5➔4타) / 13강+각인2 (4➔3타)</li>
                         </ul>
                       </div><div className="space-y-1 border-t border-border/30 pt-1.5">
                         <div className="font-bold text-foreground text-[10.5px]">리프톤</div>
                         <ul className="list-disc list-inside pl-1 space-y-0.5 font-mono">
-                          <li>작은 리프톤: 9강+각1 (4➔3타) / 13강+각2 (3➔2타)</li>
-                          <li>큰 리프톤: 9강+각3 (7➔5타) / 13강+각2 (5➔4타)</li>
+                          <li>작은 리프톤: 9강+각인1 (4➔3타) / 13강+각인2 (3➔2타)</li>
+                          <li>큰 리프톤: 9강+각인3 (7➔5타) / 13강+각인2 (5➔4타)</li>
                         </ul>
                       </div>
                       <div className="space-y-1 border-t border-border/30 pt-1.5">
                         <div className="font-bold text-foreground text-[10.5px]">세렌트</div>
                         <ul className="list-disc list-inside pl-1 space-y-0.5 font-mono">
-                          <li>작은 세렌트: 9강+각3 (5➔3타) / 12강+각1 (4➔3타) / 15강+각3 (3➔2타)</li>
-                          <li>큰 세렌트: 9강+각3 (9➔6타) / 12강+각3 (7➔5타)</li>
+                          <li>작은 세렌트: 9강+각인3 (5➔3타) / 12강+각인1 (4➔3타) / 15강+각인3 (3➔2타)</li>
+                          <li>큰 세렌트: 9강+각인3 (9➔6타) / 12강+각인3 (7➔5타)</li>
                         </ul>
                       </div>
                     </div>

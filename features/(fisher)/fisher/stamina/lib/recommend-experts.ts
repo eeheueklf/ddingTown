@@ -5,7 +5,7 @@ import { SEAFOOD_TYPES } from "@/lib/data/fisher";
 import { calculateSeafoodProfit } from "@/features/(fisher)/fisher/calculator/lib/calculate-seafood-profit";
 import { CLAM_DROP_RATES, CRAFT_RECIPES, BASE_PRICES } from "@/lib/data/fisher_crafts";
 import { simulateStamina } from "./stamina-simulator";
-import { FISHER_INSCRIPTION_ENGRAVING, CONTRACT_REQUIRED } from "@/lib/data/inscription";
+import { FISHER_INSCRIPTION_ENGRAVING, FISHER_INSCRIPTION_META, CONTRACT_REQUIRED, INSCRIPTION_GOLD, STONE_STATS } from "@/lib/data/inscription";
 
 export interface FisherConfig {
   deepSea: number;
@@ -23,6 +23,11 @@ export interface EngravingConfig {
   seafoodLuck: number;
   spiritWhale: number;
   fishermanRoulette: number;
+}
+
+export interface EngravingCostConfig {
+  contractPrice: number;  // 만G
+  stonePrices: Record<string, { rough: number; neat: number; precise: number }>;  // 만G
 }
 
 export interface ExpertCandidate {
@@ -154,6 +159,46 @@ const ENGRAVING_CANDIDATES = [
   { key: "FISHERMAN_ROULETTE" as const, label: "어부 룰렛", simKey: "fishermanRoulette" as const },
 ];
 
+// 각인석 기대 비용 계산 (각인 페이지의 getExpectedCost와 동일 로직)
+// 계약서(고정) + 각인석 성공 기대비용(확률 반영) 합산
+function calcEngravingCostBetween(
+  engravingKey: keyof typeof FISHER_INSCRIPTION_ENGRAVING,
+  fromLv: number,
+  toLv: number,
+  engravingCost: EngravingCostConfig,
+): { total: number; contracts: number } {
+  const grade = FISHER_INSCRIPTION_META[engravingKey].grade;
+  const stonesByKey = engravingCost.stonePrices[engravingKey];
+
+  // 각인석 등급 중 가장 저렴한 기대 비용 선택
+  let minStoneExpected = 0;
+  const pricedGrades = ['rough', 'neat', 'precise'].filter(sg => (stonesByKey?.[sg] ?? 0) > 0) as ('rough' | 'neat' | 'precise')[];
+
+  if (pricedGrades.length > 0) {
+    // 가격이 입력된 등급만 고려
+    for (const sg of pricedGrades) {
+      const stonePrice = stonesByKey?.[sg] ?? 0;
+      const expected = (stonePrice * 10000 + INSCRIPTION_GOLD[grade][sg]) / STONE_STATS[sg].successRate;
+      if (minStoneExpected === 0 || expected < minStoneExpected) minStoneExpected = expected;
+    }
+  } else {
+    // 모든 가격이 0이거나 미입력된 경우, 각인석 가격을 0으로 가정하고 기본 골드 비용 및 성공률로 기댓값 계산
+    for (const sg of ['rough', 'neat', 'precise'] as const) {
+      const expected = INSCRIPTION_GOLD[grade][sg] / STONE_STATS[sg].successRate;
+      if (minStoneExpected === 0 || expected < minStoneExpected) minStoneExpected = expected;
+    }
+  }
+
+  let totalCost = 0;
+  let totalContracts = 0;
+  for (let lv = fromLv + 1; lv <= toLv; lv++) {
+    const contracts = CONTRACT_REQUIRED[lv] ?? 0;
+    totalContracts += contracts;
+    totalCost += contracts * engravingCost.contractPrice * 10000 + minStoneExpected;
+  }
+  return { total: totalCost, contracts: totalContracts };
+}
+
 export function recommendExperts(
   config: FisherConfig,
   stamina: number,
@@ -163,7 +208,7 @@ export function recommendExperts(
   excludeStoneValue = false,
   excludeSpValue = false,
   engraving?: EngravingConfig,
-  contractPrice = 0,
+  engravingCost?: EngravingCostConfig,
 ): { candidates: ExpertCandidate[]; currentProfit: number } {
   const currentProfit = computeNetProfit(config, stamina, prices, alchemyOnly, engraving);
 
@@ -206,19 +251,15 @@ export function recommendExperts(
     push(`세이지 낚싯대 ${p}강`, "rod", "rodStage", p, cost, 0, 0, cost, profit - currentProfit);
   }
 
-  if (contractPrice > 0 && engraving) {
+  if (engraving && engravingCost) {
     for (const eng of ENGRAVING_CANDIDATES) {
       const curLv = engraving[eng.simKey];
       const maxLv = FISHER_INSCRIPTION_ENGRAVING[eng.key].length;
       for (let lv = curLv + 1; lv <= maxLv; lv++) {
-        let contracts = 0;
-        for (let i = curLv + 1; i <= lv; i++) {
-          contracts += CONTRACT_REQUIRED[i] ?? 0;
-        }
-        const goldCost = contracts * contractPrice * 10000;
+        const { total, contracts } = calcEngravingCostBetween(eng.key, curLv, lv, engravingCost);
         const hypotheticalEngraving: EngravingConfig = { ...engraving, [eng.simKey]: lv };
         const profit = computeNetProfit(config, stamina, prices, alchemyOnly, hypotheticalEngraving);
-        push(`${eng.label} ${lv}레벨`, "engraving", undefined, lv, goldCost, 0, 0, goldCost, profit - currentProfit, eng.key, contracts);
+        push(`${eng.label} ${lv}레벨`, "engraving", undefined, lv, total, 0, 0, total, profit - currentProfit, eng.key, contracts);
       }
     }
   }

@@ -16,7 +16,7 @@ import { calculateCraftTime, formatCraftTime } from "@/features/(fisher)/fisher/
 import { CoinIcon } from "@/shared/components/coin-icon";
 import { cn } from "@/lib/utils/format";
 import { STAMINA_PER_CATCH, simulateStamina } from "../lib/stamina-simulator";
-import { recommendExperts, type EngravingConfig } from "../lib/recommend-experts";
+import { recommendExperts, type EngravingConfig, type EngravingCostConfig } from "../lib/recommend-experts";
 import { useGamePrices } from "@/shared/hooks/use-game-prices";
 import { CLAM_DROP_RATES, CRAFT_RECIPES, BASE_PRICES } from "@/lib/data/fisher_crafts";
 import { FISHER_ENGRAVING, WHALE_DROPS, WHALE_EXPECTED_VALUE, ROULETTE_EXPECTED_FISH } from "@/lib/data/fisher_engraving";
@@ -126,6 +126,9 @@ export function StaminaCalcClient() {
 
   const [fisherInscription, setFisherInscription] = useLocalStorage<Record<string, number>>("ddingTown_fisher_inscription", {});
   const [contractPrice] = useLocalStorage<number>("ddingTown_fisher_inscription_contract_price", 0);
+  const [inscriptionStonePrices] = useLocalStorage<Record<string, { rough: number; neat: number; precise: number }>>(
+    "ddingTown_fisher_inscription_stone_prices_by_inscription_v2", {}
+  );
   const engraving: EngravingConfig = {
     clamSearch: fisherInscription.CLAM_SEARCH ?? 0,
     seafoodLuck: fisherInscription.SEAFOOD_LUCK ?? 0,
@@ -244,14 +247,16 @@ export function StaminaCalcClient() {
 
   const revenuePerStamina = stamina > 0 ? totalRevenue / stamina : 0;
 
+  const engravingCost: EngravingCostConfig = { contractPrice, stonePrices: inscriptionStonePrices };
+
   const recommendation = useMemo(
-    () => recommendExperts(config, stamina, seafoodPrices, revenueMode === "alchemy", gamePrices, excludeStoneValue, excludeSpValue, engraving, contractPrice),
+    () => recommendExperts(config, stamina, seafoodPrices, revenueMode === "alchemy", gamePrices, excludeStoneValue, excludeSpValue, engraving, engravingCost),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [config, stamina, seafoodPrices, revenueMode, excludeStoneValue, excludeSpValue,
       gamePrices.skillPointPrice, gamePrices.abilityStonePrice,
       gamePrices.lifestoneLow, gamePrices.lifestoneMid, gamePrices.lifestoneHigh,
       engraving.clamSearch, engraving.seafoodLuck, engraving.spiritWhale, engraving.fishermanRoulette,
-      contractPrice],
+      contractPrice, inscriptionStonePrices],
   );
 
   const rodUnequipped = config.rodStage === 0;
@@ -855,10 +860,7 @@ export function StaminaCalcClient() {
             <section className="bg-card p-6 rounded-2xl border border-border shadow-sm">
               <div className="flex justify-between items-center mb-4 gap-3 flex-wrap">
                 <div className="flex items-baseline gap-2 flex-wrap">
-                  <h3 className="text-base font-semibold text-foreground">추천 전문가</h3>
-                  <span className="text-[10px] text-muted-foreground">
-                    * 물 흐르듯 술술과 각인은 제외되었습니다! (편의성 / 각인비용시세)
-                  </span>
+                  <h3 className="text-base font-semibold text-foreground">추천 전문가 & 각인</h3>
                 </div>
                 <div className="flex items-center gap-2 ml-auto">
                   <button
@@ -888,6 +890,9 @@ export function StaminaCalcClient() {
                     스킬포인트 값 제외
                   </button>
                 </div>
+                <span className="text-[10px] text-muted-foreground">
+                  * 각인은 각인 페이지에서 영혼 계약서 가격 입력 시 표시됩니다. 도구 최소 레벨은 고려되지 않습니다.
+                </span>
               </div>
 
               {recommendation.candidates.length > 0 ? (
@@ -900,7 +905,7 @@ export function StaminaCalcClient() {
 
                     return (
                       <div
-                        key={`${item.category}-${item.skillKey}-${item.targetLevel}`}
+                        key={`${item.category}-${item.engravingKey ?? item.skillKey}-${item.targetLevel}`}
                         className={cn(
                           "relative flex flex-col md:flex-row md:items-center justify-between p-4 rounded-2xl border transition-all duration-300 gap-4",
                           isFirst
@@ -925,6 +930,15 @@ export function StaminaCalcClient() {
                             {item.category === "skill" && item.skillKey && EXPERT_IMG[item.skillKey as keyof typeof EXPERT_IMG] ? (
                               <Image
                                 src={EXPERT_IMG[item.skillKey as keyof typeof EXPERT_IMG]}
+                                alt={item.name}
+                                width={22}
+                                height={22}
+                                unoptimized
+                                className="object-contain [image-rendering:pixelated]"
+                              />
+                            ) : item.category === "engraving" && item.engravingKey && ENGRAVING_IMG[item.engravingKey] ? (
+                              <Image
+                                src={ENGRAVING_IMG[item.engravingKey]}
                                 alt={item.name}
                                 width={22}
                                 height={22}
@@ -972,6 +986,11 @@ export function StaminaCalcClient() {
                                 <span className="flex items-center gap-0.5">
                                   {item.pointCost.toLocaleString()}
                                   <img src="/img/shared/skill_arc.png" alt="" className="w-3 h-3 object-contain [image-rendering:pixelated]" />
+                                </span>
+                              )}
+                              {item.contractCount != null && item.contractCount > 0 && (
+                                <span className="flex items-center gap-0.5 text-purple-600 dark:text-purple-400">
+                                  계약서 {item.contractCount}개
                                 </span>
                               )}
                             </div>

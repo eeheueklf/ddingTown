@@ -20,7 +20,7 @@ export function useMinerCraftCalculator() {
     {}
   );
   const [miningConfig] = useLocalStorage<Pick<MinerExpertConfig, "preciousPrice">>(
-    STORAGE_KEYS.MINING_SIMULATOR_CONFIG,
+    STORAGE_KEYS.MINER_EXPERT_CONFIG,
     { preciousPrice: 0 }
   );
 
