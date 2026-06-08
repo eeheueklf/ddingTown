@@ -9,6 +9,7 @@ interface Props {
   themeColor: 'green' | 'rose' | 'amber' | 'blue';
   userId?: string;
   onReset: () => void;
+  showUploadHint?: boolean;
 }
 
 const COLOR_MAP = {
@@ -38,7 +39,7 @@ const COLOR_MAP = {
   },
 };
 
-export function ExpertHeader({ title, images, themeColor, userId, onReset }: Props) {
+export function ExpertHeader({ title, images, themeColor, userId, onReset, showUploadHint }: Props) {
   const colors = COLOR_MAP[themeColor];
 
   return (
@@ -56,7 +57,9 @@ export function ExpertHeader({ title, images, themeColor, userId, onReset }: Pro
           <h1 className="text-xl md:text-2xl font-black tracking-tight leading-tight text-foreground">
             {title}
           </h1>
-          <p className="text-muted-foreground text-xs mt-0.5">로그인시 프로필에 업로드됩니다.</p>
+          {showUploadHint && (
+            <p className="text-muted-foreground text-xs mt-0.5">로그인시 프로필에 업로드됩니다.</p>
+          )}
         </div>
       </div>
 
