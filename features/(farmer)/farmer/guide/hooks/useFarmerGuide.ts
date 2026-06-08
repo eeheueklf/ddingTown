@@ -12,7 +12,6 @@ interface FarmerGuideConfig {
   hoeStage: number;
   stamina: number;
   seedPrice: number;
-  beanPrice: number;
 }
 
 interface ExpertFields {
@@ -23,7 +22,7 @@ interface ExpertFields {
 
 const DEFAULT_CONFIG: FarmerGuideConfig = {
   hoeStage: 0, stamina: 3000,
-  seedPrice: 320000, beanPrice: 2000,
+  seedPrice: 16000,
 };
 
 const DEFAULT_EXPERT: ExpertFields = {
@@ -33,7 +32,7 @@ const DEFAULT_EXPERT: ExpertFields = {
 export function useFarmerGuide() {
   const [config, setConfig] = useLocalStorage<FarmerGuideConfig>(STORAGE_KEYS.FARMER_GUIDE_CONFIG, DEFAULT_CONFIG);
   const [expertConfig, setExpertConfig] = useLocalStorage<ExpertFields>(STORAGE_KEYS.FARMER_EXPERT_CONFIG, DEFAULT_EXPERT);
-  const [inscriptionRaw] = useLocalStorage<Record<string, number>>('ddingTown_farmer_inscription', {});
+  const [inscriptionRaw, setInscriptionRaw] = useLocalStorage<Record<string, number>>('ddingTown_farmer_inscription', {});
 
   const { user, isLoading: isUserLoading } = useUser();
   const dbLoadedRef = useRef(false);
@@ -43,8 +42,8 @@ export function useFarmerGuide() {
     getJobConfig<FarmerConfig>(user.id, 'farmer').then((dbConfig) => {
       if (dbConfig) setExpertConfig({
         harvestBonus: dbConfig.harvestBonus,
-        natureGift:   dbConfig.natureGift,
-        baseDrop:     dbConfig.baseDrop,
+        natureGift: dbConfig.natureGift,
+        baseDrop: dbConfig.baseDrop,
       });
       dbLoadedRef.current = true;
     }).catch(() => { dbLoadedRef.current = true; });
@@ -58,38 +57,39 @@ export function useFarmerGuide() {
     setExpertConfig(prev => ({ ...prev, [key]: value }));
   }, [setExpertConfig]);
 
+  const updateEngraving = useCallback((key: string, value: number) => {
+    setInscriptionRaw(prev => ({ ...prev, [key]: value }));
+  }, [setInscriptionRaw]);
+
   const [isBasicExpanded, setIsBasicExpanded] = useState(true);
   const [isStatExpanded, setIsStatExpanded] = useState(true);
 
-  const seedLuck       = inscriptionRaw.SEED_LUCK       ?? 0;
-  const beanLuck       = inscriptionRaw.BEAN_LUCK       ?? 0;
-  const cropBox        = inscriptionRaw.CROP_BOX        ?? 0;
+  const seedLuck = inscriptionRaw.SEED_LUCK ?? 0;
+  const beanLuck = inscriptionRaw.BEAN_LUCK ?? 0;
+  const cropBox = inscriptionRaw.CROP_BOX ?? 0;
   const farmerRoulette = inscriptionRaw.FARMER_ROULETTE ?? 0;
-  const meteorFall     = inscriptionRaw.METEOR_FALL     ?? 0;
 
   const simulationResult = useMemo(() => calculateFarmerGuide({
-    hoeStage:      config.hoeStage,
-    stamina:       config.stamina,
-    harvestBonus:  expertConfig.harvestBonus ?? 0,
-    natureGift:    expertConfig.natureGift   ?? 0,
-    baseDrop:      expertConfig.baseDrop     ?? 0,
-    seedLuck, beanLuck, cropBox, farmerRoulette, meteorFall,
+    hoeStage: config.hoeStage,
+    stamina: config.stamina,
+    harvestBonus: expertConfig.harvestBonus ?? 0,
+    natureGift: expertConfig.natureGift ?? 0,
+    baseDrop: expertConfig.baseDrop ?? 0,
+    seedLuck, beanLuck, cropBox, farmerRoulette,
     seedPrice: config.seedPrice,
-    beanPrice: config.beanPrice,
-  }), [config, expertConfig, seedLuck, beanLuck, cropBox, farmerRoulette, meteorFall]);
+  }), [config, expertConfig, seedLuck, beanLuck, cropBox, farmerRoulette]);
 
   return {
     hoeStage: config.hoeStage,
-    stamina:  config.stamina,
+    stamina: config.stamina,
     seedPrice: config.seedPrice,
-    beanPrice: config.beanPrice,
     harvestBonus: expertConfig.harvestBonus ?? 0,
-    natureGift:   expertConfig.natureGift   ?? 0,
-    baseDrop:     expertConfig.baseDrop     ?? 0,
-    seedLuck, beanLuck, cropBox, farmerRoulette, meteorFall,
-    updateConfig, updateExpertConfig,
+    natureGift: expertConfig.natureGift ?? 0,
+    baseDrop: expertConfig.baseDrop ?? 0,
+    seedLuck, beanLuck, cropBox, farmerRoulette,
+    updateConfig, updateExpertConfig, updateEngraving,
     isBasicExpanded, setIsBasicExpanded,
-    isStatExpanded,  setIsStatExpanded,
+    isStatExpanded, setIsStatExpanded,
     simulationResult,
   };
 }

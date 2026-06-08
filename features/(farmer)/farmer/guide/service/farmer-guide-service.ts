@@ -12,9 +12,7 @@ export interface FarmerGuideParams {
   beanLuck: number;
   cropBox: number;
   farmerRoulette: number;
-  meteorFall: number;
   seedPrice: number;
-  beanPrice: number;
 }
 
 const HOE_DATA = ALL_DATA.hoe;
@@ -32,8 +30,8 @@ export function calculateFarmerGuide(params: FarmerGuideParams) {
   const {
     hoeStage, stamina,
     harvestBonus, natureGift, baseDrop,
-    seedLuck, beanLuck, cropBox, farmerRoulette, meteorFall,
-    seedPrice, beanPrice,
+    seedLuck, beanLuck, cropBox, farmerRoulette,
+    seedPrice,
   } = params;
 
   const hoe = hoeStage > 0 ? (HOE_DATA[hoeStage - 1] ?? HOE_DATA[0]) : HOE_DATA[0];
@@ -53,7 +51,6 @@ export function calculateFarmerGuide(params: FarmerGuideParams) {
     beanLuck: isEngravingActive(hoeStage, beanLuck, FARMER_ENGRAVING.BEAN_LUCK),
     cropBox: isEngravingActive(hoeStage, cropBox, FARMER_ENGRAVING.CROP_BOX),
     farmerRoulette: isEngravingActive(hoeStage, farmerRoulette, FARMER_ENGRAVING.FARMER_ROULETTE),
-    meteorFall: isEngravingActive(hoeStage, meteorFall, FARMER_ENGRAVING.METEOR_FALL),
   };
 
   // Inscription effects
@@ -61,7 +58,6 @@ export function calculateFarmerGuide(params: FarmerGuideParams) {
   const beanLuckEffect = inscriptionActive.beanLuck ? FARMER_ENGRAVING.BEAN_LUCK[beanLuck - 1].effect / 100 : 0;
   const cropBoxEffect = inscriptionActive.cropBox ? FARMER_ENGRAVING.CROP_BOX[cropBox - 1].effect / 100 : 0;
   const farmerRouletteEffect = inscriptionActive.farmerRoulette ? FARMER_ENGRAVING.FARMER_ROULETTE[farmerRoulette - 1].effect / 100 : 0;
-  const meteorFallEffect = inscriptionActive.meteorFall ? FARMER_ENGRAVING.METEOR_FALL[meteorFall - 1].effect / 100 : 0;
 
   // Seeds (낫 기본 드롭 + 풍년이다! + 자연이 주는 선물 + 씨앗 행운 각인)
   const baseDailySeeds = hoeStage > 0 ? totalHarvests * hoe.drop : 0;
@@ -80,23 +76,36 @@ export function calculateFarmerGuide(params: FarmerGuideParams) {
   const beanLuckBeans = dailyMoles * beanLuckEffect * 2;
   const totalBeans = baseBeans + beanLuckBeans;
 
-  // Events (수익 미반영)
+  // Events
   const dailyCropBoxes = totalHarvests * cropBoxEffect;
   const dailyRoulettes = totalHarvests * farmerRouletteEffect;
-  const dailyMeteors = totalHarvests * meteorFallEffect;
+
+  // 작물 상자: 좌클릭 파괴 시 씨앗 1~50개 (기댓값 25.5개)
+  const CROP_BOX_EXPECTED_SEEDS = 25.5;
+  const cropBoxSeeds = dailyCropBoxes * CROP_BOX_EXPECTED_SEEDS;
+
+  // 농부 룰렛: 주사위 눈(1~6, 평균 3.5) × 6개, 10% 확률 골드 주사위는 × 12개
+  const FARMER_ROULETTE_EXPECTED_SEEDS = 0.9 * 3.5 * 6 + 0.1 * 3.5 * 12; // = 23.1
+  const rouletteSeeds = dailyRoulettes * FARMER_ROULETTE_EXPECTED_SEEDS;
 
   // Revenue
   const seedRevenue = totalSeeds * (seedPrice / 64);
-  const beanRevenue = totalBeans * beanPrice;
-  const totalDailyRevenue = Math.floor(seedRevenue + beanRevenue);
+  const cropBoxRevenue = cropBoxSeeds * (seedPrice / 64);
+  const rouletteRevenue = rouletteSeeds * (seedPrice / 64);
+  const totalDailyRevenue = Math.floor(seedRevenue + cropBoxRevenue + rouletteRevenue);
 
   return {
     hoe, totalHarvests,
     baseDailySeeds, bonusSeeds, natureGiftSeeds, seedLuckSeeds, totalSeeds,
     baseDailyBases,
     moleSpawnRate, dailyMoles, baseBeans, beanLuckBeans, totalBeans,
-    dailyCropBoxes, dailyRoulettes, dailyMeteors,
-    seedRevenue, beanRevenue, totalDailyRevenue,
+    dailyCropBoxes, cropBoxSeeds, cropBoxRevenue,
+    dailyRoulettes, rouletteSeeds, rouletteRevenue,
+    seedRevenue, totalDailyRevenue,
+    seedLuckEffect, beanLuckEffect,
+    natureGiftEffect, natureGiftAmt,
+    baseDropEffect, baseDropAmt,
+    cropBoxEffect, farmerRouletteEffect,
     inscriptionActive,
   };
 }

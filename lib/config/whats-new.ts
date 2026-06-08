@@ -1,6 +1,20 @@
 
 export const NEWFEATURES = [
   {
+    version: "v2.1.0",
+    date: "2026.06.08",
+    title: "직업 각인 추가",
+    description: `채광·해양·재배 가이드에 직업 각인 효과가 수익 계산에 반영됩니다! 계약서와 각인석 가격을 설정해주세요~`,
+    img: "/img/whats-new/v2.1.0.png",
+  },
+  {
+    version: "v2.0.0",
+    date: "2026.06.08",
+    title: "재배 전문가 일일 수익 계산기 추가",
+    description: `재배 전문가 가이드에서 일일 수익을 계산할 수 있습니다! 전문가 스킬과 직업 각인이 모두 반영됩니다.`,
+    img: "/img/whats-new/v2.0.0.png",
+  },
+  {
     version: "v1.8.0",
     date: "2026.06.07",
     title: "사냥 전문가 스킬 트리 추가",

@@ -14,7 +14,9 @@ import {
   FALLBACK_IDS_FISHER,
   BLOCKED_IDS,
   NEW_IDS,
+  DAILY_PROFIT_BY_JOB,
 } from "@/lib/config/quick-access"
+import { Calculator } from "lucide-react"
 
 export interface ToolEntry {
   id: string
@@ -84,6 +86,26 @@ export function useQuickAccess(isExpanded: boolean = false) {
   const [favorites, setFavorites] = useLocalStorage<string[]>(FAVORITE_KEY, [])
   const [hidden, setHidden] = useLocalStorage<string[]>(STORAGE_KEYS.HIDDEN_TOOLS, [])
 
+  const effectiveRegistry = useMemo(() => {
+    const primaryJob = user?.primary_job as JobCategory | undefined
+    const match = primaryJob ? DAILY_PROFIT_BY_JOB[primaryJob] : undefined
+    const resolvedJobId: JobCategory = match ? primaryJob! : 'fisher'
+    const href = match?.href ?? '/fisher/stamina'
+    const image = match?.image ?? '/img/quick-access/stamina_drink.png'
+    const cat = jobCategories.find(c => c.id === resolvedJobId)!
+    const dailyProfit: ToolEntry = {
+      id: 'daily-profit',
+      label: '일일 수익 계산',
+      href,
+      icon: Calculator,
+      jobId: resolvedJobId,
+      jobColor: cat.color,
+      image,
+      isNew: false,
+    }
+    return { ...registry, 'daily-profit': dailyProfit } as Record<string, ToolEntry>
+  }, [registry, user?.primary_job])
+
   const recordVisit = useCallback((id: string) => {
     setHidden(prev => prev.filter(x => x !== id))
     setRecent(prev => {
@@ -109,7 +131,7 @@ export function useQuickAccess(isExpanded: boolean = false) {
 
     for (const fid of effectiveFavorites) {
       if (BLOCKED_IDS.has(fid)) continue
-      const tool = registry[fid]
+      const tool = effectiveRegistry[fid]
       if (!tool || seen.has(fid)) continue
       seen.add(fid)
       result.push({ tool, pinned: true, isFallback: false })
@@ -118,7 +140,7 @@ export function useQuickAccess(isExpanded: boolean = false) {
 
     for (const entry of recent) {
       if (BLOCKED_IDS.has(entry.id) || (!isExpanded && hidden.includes(entry.id))) continue
-      const tool = registry[entry.id]
+      const tool = effectiveRegistry[entry.id]
       if (!tool || seen.has(entry.id)) continue
       seen.add(entry.id)
       result.push({ tool, pinned: false, isFallback: false })
@@ -134,7 +156,7 @@ export function useQuickAccess(isExpanded: boolean = false) {
 
     for (const fid of activeFallbacks) {
       if (BLOCKED_IDS.has(fid) || (!isExpanded && hidden.includes(fid))) continue
-      const tool = registry[fid]
+      const tool = effectiveRegistry[fid]
       if (!tool || seen.has(fid)) continue
       seen.add(fid)
       result.push({ tool, pinned: false, isFallback: true })
@@ -142,7 +164,7 @@ export function useQuickAccess(isExpanded: boolean = false) {
     }
 
     if (isExpanded) {
-      for (const tool of Object.values(registry)) {
+      for (const tool of Object.values(effectiveRegistry)) {
         if (BLOCKED_IDS.has(tool.id)) continue
         if (!seen.has(tool.id)) {
           seen.add(tool.id)
@@ -152,7 +174,7 @@ export function useQuickAccess(isExpanded: boolean = false) {
     }
 
     return result
-  }, [registry, recent, favorites, user?.primary_job, hidden, isExpanded])
+  }, [effectiveRegistry, recent, favorites, user?.primary_job, hidden, isExpanded])
 
   return {
     displayed,
