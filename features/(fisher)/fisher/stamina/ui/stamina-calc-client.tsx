@@ -16,10 +16,11 @@ import { calculateCraftTime, formatCraftTime } from "@/features/(fisher)/fisher/
 import { CoinIcon } from "@/shared/components/coin-icon";
 import { cn } from "@/lib/utils/format";
 import { STAMINA_PER_CATCH, simulateStamina } from "../lib/stamina-simulator";
-import { recommendExperts } from "../lib/recommend-experts";
+import { recommendExperts, type EngravingConfig, type EngravingCostConfig } from "../lib/recommend-experts";
 import { useGamePrices } from "@/shared/hooks/use-game-prices";
 import { CLAM_DROP_RATES, CRAFT_RECIPES, BASE_PRICES } from "@/lib/data/fisher_crafts";
-import { FISHER_ENGRAVING, WHALE_DROPS, WHALE_EXPECTED_VALUE, ROULETTE_EXPECTED_FISH } from "@/lib/data/fisher_engraving";
+import { WHALE_DROPS, WHALE_EXPECTED_VALUE, ROULETTE_EXPECTED_FISH } from "@/lib/data/fisher_engraving";
+import { FISHER_INSCRIPTION_ENGRAVING } from "@/lib/data/inscription";
 import Link from "next/link";
 import { useUser } from "@/features/_layouts/hooks/useUser";
 import { getJobConfig } from "@/shared/service/job-config-service";
@@ -43,17 +44,6 @@ const DEFAULT_CONFIG: FisherConfig = {
   shipCount: 0,
 };
 
-interface EngravingConfig {
-  clamSearch: number;
-  seafoodLuck: number;
-  spiritWhale: number;
-  fishermanRoulette: number;
-}
-
-const DEFAULT_ENGRAVING: EngravingConfig = {
-  clamSearch: 0, seafoodLuck: 0, spiritWhale: 0, fishermanRoulette: 0,
-};
-
 const MAX_STAMINA = 12000;
 
 const STAMINA_POTIONS = [
@@ -74,20 +64,14 @@ const EXPERT_IMG = {
   shipCount: "/img/fisher/expert/skill_ocean_22.png",
 } as const;
 
-function ExpertIcon({ src, alt }: { src: string; alt: string }) {
-  return (
-    <Image
-      src={src}
-      alt={alt}
-      width={16}
-      height={16}
-      unoptimized
-      className="object-contain [image-rendering:pixelated]"
-    />
-  );
-}
+const ENGRAVING_IMG: Record<string, string> = {
+  CLAM_SEARCH: "/img/enchant_icon/engraving/river_master.png",
+  SEAFOOD_LUCK: "/img/enchant_icon/engraving/double_catch.png",
+  SPIRIT_WHALE: "/img/enchant_icon/engraving/aquaman.png",
+  FISHERMAN_ROULETTE: "/img/enchant_icon/engraving/surprise.png",
+};
 
-function EngravingIcon({ src, alt }: { src: string; alt: string }) {
+function ExpertIcon({ src, alt }: { src: string; alt: string }) {
   return (
     <Image
       src={src}
@@ -141,7 +125,17 @@ export function StaminaCalcClient() {
     }).catch(() => { dbLoadedRef.current = true; });
   }, [user, isUserLoading, setConfig]);
 
-  const [engraving, setEngraving] = useLocalStorage<EngravingConfig>(STORAGE_KEYS.FISHER_ENGRAVING_CONFIG, DEFAULT_ENGRAVING);
+  const [fisherInscription, setFisherInscription] = useLocalStorage<Record<string, number>>("ddingTown_fisher_inscription", {});
+  const [contractPrice] = useLocalStorage<number>("ddingTown_fisher_inscription_contract_price", 0);
+  const [inscriptionStonePrices] = useLocalStorage<Record<string, { rough: number; neat: number; precise: number }>>(
+    "ddingTown_fisher_inscription_stone_prices_by_inscription_v2", {}
+  );
+  const engraving: EngravingConfig = {
+    clamSearch: fisherInscription.CLAM_SEARCH ?? 0,
+    seafoodLuck: fisherInscription.SEAFOOD_LUCK ?? 0,
+    spiritWhale: fisherInscription.SPIRIT_WHALE ?? 0,
+    fishermanRoulette: fisherInscription.FISHERMAN_ROULETTE ?? 0,
+  };
   const [stamina, setStamina] = useLocalStorage<number>(STORAGE_KEYS.FISHER_STAMINA_INPUT, 3000);
   const [seafoodPrices] = useLocalStorage<Record<string, number>>(STORAGE_KEYS.SEAFOOD_PRICES, {});
 
@@ -169,8 +163,8 @@ export function StaminaCalcClient() {
     setConfig(prev => ({ ...prev, [key]: value }));
   };
 
-  const updateEngraving = <K extends keyof EngravingConfig>(key: K, value: EngravingConfig[K]) => {
-    setEngraving(prev => ({ ...prev, [key]: value }));
+  const updateEngraving = (key: string, value: number) => {
+    setFisherInscription(prev => ({ ...prev, [key]: value }));
   };
 
   const craftPriceBonus = config.craftPrice > 0
@@ -254,26 +248,30 @@ export function StaminaCalcClient() {
 
   const revenuePerStamina = stamina > 0 ? totalRevenue / stamina : 0;
 
+  const engravingCost: EngravingCostConfig = { contractPrice, stonePrices: inscriptionStonePrices };
+
   const recommendation = useMemo(
-    () => recommendExperts(config, stamina, seafoodPrices, revenueMode === "alchemy", gamePrices, excludeStoneValue, excludeSpValue),
+    () => recommendExperts(config, stamina, seafoodPrices, revenueMode === "alchemy", gamePrices, excludeStoneValue, excludeSpValue, engraving, engravingCost),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [config, stamina, seafoodPrices, revenueMode, excludeStoneValue, excludeSpValue,
       gamePrices.skillPointPrice, gamePrices.abilityStonePrice,
-      gamePrices.lifestoneLow, gamePrices.lifestoneMid, gamePrices.lifestoneHigh],
+      gamePrices.lifestoneLow, gamePrices.lifestoneMid, gamePrices.lifestoneHigh,
+      engraving.clamSearch, engraving.seafoodLuck, engraving.spiritWhale, engraving.fishermanRoulette,
+      contractPrice, inscriptionStonePrices],
   );
 
   const rodUnequipped = config.rodStage === 0;
 
   const inactiveEngravings = useMemo(() => {
-    const items: { label: string; minRod: number }[] = [];
+    const items: { label: string; minEnhance: number }[] = [];
     if (engraving.clamSearch > 0 && !forward.engravingActive.clamSearch)
-      items.push({ label: "조개 탐색", minRod: FISHER_ENGRAVING.CLAM_SEARCH[engraving.clamSearch - 1].minRod });
+      items.push({ label: "조개 탐색", minEnhance: FISHER_INSCRIPTION_ENGRAVING.CLAM_SEARCH[engraving.clamSearch - 1].minEnhance });
     if (engraving.seafoodLuck > 0 && !forward.engravingActive.seafoodLuck)
-      items.push({ label: "어패 행운", minRod: FISHER_ENGRAVING.SEAFOOD_LUCK[engraving.seafoodLuck - 1].minRod });
+      items.push({ label: "어패 행운", minEnhance: FISHER_INSCRIPTION_ENGRAVING.SEAFOOD_LUCK[engraving.seafoodLuck - 1].minEnhance });
     if (engraving.spiritWhale > 0 && !forward.engravingActive.spiritWhale)
-      items.push({ label: "정령 고래", minRod: FISHER_ENGRAVING.SPIRIT_WHALE[engraving.spiritWhale - 1].minRod });
+      items.push({ label: "정령 고래", minEnhance: FISHER_INSCRIPTION_ENGRAVING.SPIRIT_WHALE[engraving.spiritWhale - 1].minEnhance });
     if (engraving.fishermanRoulette > 0 && !forward.engravingActive.fishermanRoulette)
-      items.push({ label: "어부 룰렛", minRod: FISHER_ENGRAVING.FISHERMAN_ROULETTE[engraving.fishermanRoulette - 1].minRod });
+      items.push({ label: "어부 룰렛", minEnhance: FISHER_INSCRIPTION_ENGRAVING.FISHERMAN_ROULETTE[engraving.fishermanRoulette - 1].minEnhance });
     return items;
   }, [engraving, forward.engravingActive]);
 
@@ -434,34 +432,41 @@ export function StaminaCalcClient() {
                   headerClassName="bg-muted/50"
                   contentClassName="py-4 px-6 space-y-5"
                 >
+                  <div className="flex items-center justify-between">
+                    <label className="text-xs text-muted-foreground">현재 각인 레벨</label>
+                    <Link href="/fisher/inscription" className="flex items-center gap-1 text-[10px] text-primary hover:underline font-medium">
+                      <ExternalLink className="w-2.5 h-2.5" />
+                      각인 페이지
+                    </Link>
+                  </div>
                   <div className="space-y-4 p-3 rounded-lg bg-muted border border-border">
                     <SliderInput
                       label="조개 탐색"
                       value={engraving.clamSearch}
-                      setter={(v) => updateEngraving("clamSearch", v)}
+                      setter={(v) => updateEngraving("CLAM_SEARCH", v)}
                       max={3}
-                      icon={<EngravingIcon src="/img/enchant_icon/stick/respiration.png" alt="조개 탐색" />}
+                      icon={<Image src="/img/enchant_icon/engraving/river_master.png" alt="조개 탐색" width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />}
                     />
                     <SliderInput
                       label="어패 행운"
                       value={engraving.seafoodLuck}
-                      setter={(v) => updateEngraving("seafoodLuck", v)}
+                      setter={(v) => updateEngraving("SEAFOOD_LUCK", v)}
                       max={4}
-                      icon={<EngravingIcon src="/img/enchant_icon/stick/luck_of_the_sea.png" alt="어패 행운" />}
+                      icon={<Image src="/img/enchant_icon/engraving/double_catch.png" alt="어패 행운" width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />}
                     />
                     <SliderInput
                       label="정령 고래"
                       value={engraving.spiritWhale}
-                      setter={(v) => updateEngraving("spiritWhale", v)}
+                      setter={(v) => updateEngraving("SPIRIT_WHALE", v)}
                       max={5}
-                      icon={<EngravingIcon src="/img/enchant_icon/stick/treasure_hunter.png" alt="정령 고래" />}
+                      icon={<Image src="/img/enchant_icon/engraving/respiration.png" alt="정령 고래" width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />}
                     />
                     <SliderInput
                       label="어부 룰렛"
                       value={engraving.fishermanRoulette}
-                      setter={(v) => updateEngraving("fishermanRoulette", v)}
+                      setter={(v) => updateEngraving("FISHERMAN_ROULETTE", v)}
                       max={5}
-                      icon={<EngravingIcon src="/img/enchant_icon/stick/wind_burst.png" alt="어부 룰렛" />}
+                      icon={<Image src="/img/enchant_icon/engraving/wind_burst.png" alt="어부 룰렛" width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />}
                     />
                   </div>
                   <p className="text-[10px] text-muted-foreground/70 mt-2">
@@ -476,15 +481,73 @@ export function StaminaCalcClient() {
                 )}
                 {inactiveEngravings.length > 0 && (
                   <div className="bg-cyan-500/10 border border-cyan-500/30 text-cyan-700 dark:text-cyan-300 rounded-xl p-3 text-xs font-medium space-y-0.5">
-                    {inactiveEngravings.map(({ label, minRod }) => (
+                    {inactiveEngravings.map(({ label, minEnhance }) => (
                       <div key={label}>
-                        {label}: 낚싯대 {minRod}강 이상 필요 (현재 미적용)
+                        {label}: 낚싯대 {minEnhance}강 이상 필요 (현재 미적용)
                       </div>
                     ))}
                   </div>
                 )}
               </div>
             </section>
+
+            {engraving.spiritWhale > 0 && (
+              <section className="bg-card p-6 rounded-2xl border border-cyan-500/40 shadow-sm">
+                <div className="flex items-center justify-between mb-4">
+                  <div className="flex items-center gap-2">
+                    <span className="text-base">🐋</span>
+                    <h3 className="text-base font-semibold text-foreground">정령 고래</h3>
+                    <span className="text-xs text-cyan-600 dark:text-cyan-400 font-medium bg-cyan-500/10 px-2 py-0.5 rounded-full">
+                      {forward.effects.spiritWhale}% 확률
+                    </span>
+                  </div>
+                  {!forward.engravingActive.spiritWhale && (
+                    <span className="text-[10px] text-muted-foreground">
+                      낚싯대 {FISHER_INSCRIPTION_ENGRAVING.SPIRIT_WHALE[engraving.spiritWhale - 1].minEnhance}강 이상 필요
+                    </span>
+                  )}
+                </div>
+
+                <div className="space-y-1">
+                  <div className="text-[10px] text-muted-foreground mb-2">드롭 테이블 (1회당 기대값 {formatNum(Math.floor(WHALE_EXPECTED_VALUE * 0.95))}G)</div>
+                  {WHALE_DROPS.map((drop, i) => (
+                    <div key={i} className="flex items-center justify-between text-xs py-1 border-b border-border/50 last:border-0">
+                      <div className="flex items-center gap-2">
+                        <span className="w-8 text-right font-mono text-muted-foreground">{(drop.chance * 100).toFixed(0)}%</span>
+                        <span className="text-foreground">{drop.name}{drop.qty > 1 ? ` ×${drop.qty}` : ""}</span>
+                      </div>
+                      <span className="font-mono text-muted-foreground">
+                        {drop.price > 0 ? `${(drop.price / 10000).toFixed(0)}만G` : "-"}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {engraving.fishermanRoulette > 0 && (
+              <section className="bg-card p-6 rounded-2xl border border-violet-500/40 shadow-sm">
+                <div className="flex items-center justify-between mb-4">
+                  <div className="flex items-center gap-2">
+                    <span className="text-base">🎲</span>
+                    <h3 className="text-base font-semibold text-foreground">어부 룰렛</h3>
+                    <span className="text-xs text-violet-600 dark:text-violet-400 font-medium bg-violet-500/10 px-2 py-0.5 rounded-full">
+                      {forward.effects.fishermanRoulette}% 확률
+                    </span>
+                  </div>
+                  {!forward.engravingActive.fishermanRoulette && (
+                    <span className="text-[10px] text-muted-foreground">
+                      낚싯대 {FISHER_INSCRIPTION_ENGRAVING.FISHERMAN_ROULETTE[engraving.fishermanRoulette - 1].minEnhance}강 이상 필요
+                    </span>
+                  )}
+                </div>
+
+                <div className="text-[10px] text-muted-foreground space-y-0.5">
+                  <div>주사위 눈 1~6 (평균 3.5)</div>
+                  <div>90% ×5 | 10% ×10</div>
+                </div>
+              </section>
+            )}
           </div>
 
           <div className="lg:col-span-7 space-y-4">
@@ -616,96 +679,125 @@ export function StaminaCalcClient() {
             <section className="bg-card p-6 rounded-2xl border border-border shadow-sm">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-base font-semibold text-foreground">예상 획득 아이템</h3>
+                <div className="text-right text-xs text-muted-foreground">
+                  총 채집: <span className="font-bold text-foreground">{forward.catches.toLocaleString()}회</span>
+                </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="bg-muted p-3 rounded-xl border border-border flex items-center justify-between">
-                  <Image
-                    src="/img/fisher/seafood/1star_oyster.png"
-                    alt="1성 어패류"
-                    width={28}
-                    height={28}
-                    unoptimized
-                    className="object-contain [image-rendering:pixelated]"
-                  />
-                  <div className="text-right">
-                    <div className="text-[10px] text-muted-foreground">1성 어패류</div>
-                    <div className="font-bold text-foreground font-mono text-sm leading-tight">
-                      {formatSets(forward.star1)}
-                    </div>
-                    <div className="text-[9px] text-muted-foreground mt-0.5">
-                      ({formatNum(forward.star1)}개)
+                  <div className="flex items-center gap-2">
+                    <Image src="/img/fisher/seafood/1star_oyster.png" alt="1성 어패류" width={28} height={28} unoptimized className="object-contain [image-rendering:pixelated] shrink-0" />
+                    <div className="text-left flex flex-col gap-0.5">
+                      <div className="text-[10px] text-muted-foreground">1성 어패류</div>
+                      <div className="font-bold text-foreground font-mono text-sm leading-tight">
+                        {formatSets(forward.star1)}
+                      </div>
+                      <div className="text-[9px] text-muted-foreground">
+                        ({formatNum(forward.star1)}개)
+                      </div>
                     </div>
                   </div>
                 </div>
 
                 <div className="bg-muted p-3 rounded-xl border border-border flex items-center justify-between">
-                  <Image
-                    src="/img/fisher/seafood/2star_oyster.png"
-                    alt="2성 어패류"
-                    width={28}
-                    height={28}
-                    unoptimized
-                    className="object-contain [image-rendering:pixelated]"
-                  />
-                  <div className="text-right">
-                    <div className="text-[10px] text-muted-foreground">2성 어패류</div>
-                    <div className="font-bold text-foreground font-mono text-sm leading-tight">
-                      {formatSets(forward.star2)}
-                    </div>
-                    <div className="text-[9px] text-muted-foreground mt-0.5">
-                      ({formatNum(forward.star2)}개)
+                  <div className="flex items-center gap-2">
+                    <Image src="/img/fisher/seafood/2star_oyster.png" alt="2성 어패류" width={28} height={28} unoptimized className="object-contain [image-rendering:pixelated] shrink-0" />
+                    <div className="text-left flex flex-col gap-0.5">
+                      <div className="text-[10px] text-muted-foreground">2성 어패류</div>
+                      <div className="font-bold text-foreground font-mono text-sm leading-tight">
+                        {formatSets(forward.star2)}
+                      </div>
+                      <div className="text-[9px] text-muted-foreground">
+                        ({formatNum(forward.star2)}개)
+                      </div>
                     </div>
                   </div>
                 </div>
 
                 <div className="p-3 rounded-xl border flex items-center justify-between bg-amber-500/10 border-amber-500/30">
-                  <Image
-                    src="/img/fisher/seafood/3star_oyster.png"
-                    alt="3성 어패류"
-                    width={28}
-                    height={28}
-                    unoptimized
-                    className="object-contain [image-rendering:pixelated]"
-                  />
-                  <div className="text-right">
-                    <div className="text-[10px] text-amber-700 dark:text-amber-300">3성 어패류</div>
-                    <div className="font-bold font-mono text-sm leading-tight text-amber-700 dark:text-amber-300">
-                      {formatSets(forward.star3)}
-                    </div>
-                    <div className="text-[9px] text-amber-600/80 dark:text-amber-400/80 mt-0.5 whitespace-nowrap">
-                      ({formatNum(forward.star3)}개{forward.effects.starStar > 0 ? ` · 별별별 +${forward.effects.starStar}%` : ""})
+                  <div className="flex items-center gap-2">
+                    <Image src="/img/fisher/seafood/3star_oyster.png" alt="3성 어패류" width={28} height={28} unoptimized className="object-contain [image-rendering:pixelated] shrink-0" />
+                    <div className="text-left flex flex-col gap-0.5">
+                      <div className="text-[10px] text-amber-700 dark:text-amber-300">3성 어패류</div>
+                      <div className="font-bold font-mono text-sm leading-tight text-amber-700 dark:text-amber-300">
+                        {formatSets(forward.star3)}
+                      </div>
+                      <div className="text-[9px] text-amber-600/80 dark:text-amber-400/80 whitespace-nowrap">
+                        ({formatNum(forward.star3)}개{forward.effects.starStar > 0 ? ` · 별별별 +${forward.effects.starStar}%` : ""})
+                      </div>
                     </div>
                   </div>
                 </div>
 
                 <div className="bg-muted p-3 rounded-xl border border-border flex items-center justify-between">
-                  <Image
-                    src="/img/fisher/crafts/mystery_shell.png"
-                    alt="조개"
-                    width={28}
-                    height={28}
-                    unoptimized
-                    className="object-contain [image-rendering:pixelated]"
-                  />
-                  <div className="text-right">
-                    <div className="text-[10px] text-muted-foreground">조개</div>
-                    <div className="font-bold text-foreground font-mono text-sm leading-tight">
-                      {formatNum(forward.clams)}개
-                    </div>
-                    <div className="text-[9px] text-muted-foreground mt-0.5 whitespace-nowrap">
-                      (1회당 {(forward.clamRate * 100).toFixed(0)}%)
+                  <div className="flex items-center gap-2">
+                    <Image src="/img/fisher/crafts/mystery_shell.png" alt="조개" width={28} height={28} unoptimized className="object-contain [image-rendering:pixelated] shrink-0" />
+                    <div className="text-left flex flex-col gap-0.5">
+                      <div className="text-[10px] text-muted-foreground">조개</div>
+                      <div className="font-bold text-foreground font-mono text-sm leading-tight">
+                        {formatNum(forward.clams)}개
+                      </div>
+                      <div className="text-[9px] text-muted-foreground whitespace-nowrap">
+                        (1회당 {(forward.clamRate * 100).toFixed(0)}%)
+                      </div>
                     </div>
                   </div>
                 </div>
 
+                {engraving.spiritWhale > 0 && (
+                  <div className="bg-cyan-500/10 p-3 rounded-xl border border-cyan-500/30 flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <Image src="/img/enchant_icon/engraving/aquaman.png" alt="정령 고래" width={28} height={28} unoptimized className="object-contain [image-rendering:pixelated] shrink-0" />
+                      <div className="text-left flex flex-col gap-0.5">
+                        <div className="text-[10px] text-cyan-700 dark:text-cyan-300">정령 고래</div>
+                        <div className="font-bold text-cyan-700 dark:text-cyan-300 font-mono text-sm leading-tight">
+                          {forward.engravingActive.spiritWhale
+                            ? (forward.catches * forward.effects.spiritWhale / 100).toFixed(1)
+                            : "0"}회
+                        </div>
+                        <div className="text-[9px] text-cyan-600/70 dark:text-cyan-400/70">
+                          {forward.effects.spiritWhale}% 확률
+                        </div>
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <div className="font-bold text-cyan-700 dark:text-cyan-300 font-mono text-sm">
+                        +{formatNum(whaleRevenue95)}
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {engraving.fishermanRoulette > 0 && (
+                  <div className="bg-violet-500/10 p-3 rounded-xl border border-violet-500/30 flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <Image src="/img/enchant_icon/engraving/surprise.png" alt="어부 룰렛" width={28} height={28} unoptimized className="object-contain [image-rendering:pixelated] shrink-0" />
+                      <div className="text-left flex flex-col gap-0.5">
+                        <div className="text-[10px] text-violet-700 dark:text-violet-300">어부 룰렛</div>
+                        <div className="font-bold text-violet-700 dark:text-violet-300 font-mono text-sm leading-tight">
+                          {(forward.catches * forward.effects.fishermanRoulette / 100).toFixed(1)}회
+                        </div>
+                        <div className="text-[9px] text-violet-600/70 dark:text-violet-400/70">
+                          어패류 {formatNum(forward.catches * forward.effects.fishermanRoulette / 100 * ROULETTE_EXPECTED_FISH)}개
+                        </div>
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <div className="font-bold text-violet-700 dark:text-violet-300 font-mono text-sm">
+                        {forward.effects.fishermanRoulette}%
+                      </div>
+                    </div>
+                  </div>
+                )}
+
                 <div className={cn(
-                  "p-3 rounded-xl border flex items-center justify-between col-span-2 transition-all",
+                  "p-3 rounded-xl border flex items-center justify-between transition-all",
                   (config.shipCount ?? 0) > 0
                     ? "bg-blue-500/5 border-blue-500/20"
                     : "bg-muted/40 border-dashed border-border opacity-70"
                 )}>
-                  <div className="flex items-center gap-2.5">
+                  <div className="flex items-center gap-2">
                     <div className="relative shrink-0">
                       <Image
                         src="/img/fisher/ancient_coin.png"
@@ -722,126 +814,27 @@ export function StaminaCalcClient() {
                         <span className="absolute -bottom-1 -right-1 text-[8px] bg-background border border-border rounded-full w-4 h-4 flex items-center justify-center">🔒</span>
                       )}
                     </div>
-                    <div className="text-left">
+                    <div className="text-left flex flex-col gap-0.5">
                       <div className={cn(
-                        "text-xs font-bold",
+                        "text-[10px] font-medium",
                         (config.shipCount ?? 0) > 0 ? "text-blue-600 dark:text-blue-400" : "text-muted-foreground"
                       )}>고대 주화</div>
-                      <div className="text-[9px] text-muted-foreground leading-relaxed mt-0.5">
-                        탐사선 출항 재화<br />
-                        다다익 "선" 해금 이후 획득 가능
+                      <div className={cn(
+                        "font-bold font-mono text-sm leading-tight",
+                        (config.shipCount ?? 0) > 0 ? "text-blue-600 dark:text-blue-400" : "text-muted-foreground"
+                      )}>
+                        {(config.shipCount ?? 0) > 0
+                          ? `${(forward.catches * 0.05).toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 1 })}개`
+                          : "0개"
+                        }
                       </div>
-                    </div>
-                  </div>
-                  <div className="text-right shrink-0">
-                    <div className={cn(
-                      "font-bold font-mono text-base leading-tight",
-                      (config.shipCount ?? 0) > 0 ? "text-blue-600 dark:text-blue-400" : "text-muted-foreground"
-                    )}>
-                      {(config.shipCount ?? 0) > 0
-                        ? `${(forward.catches * 0.05).toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 1 })}개`
-                        : "0개"
-                      }
-                    </div>
-                    <div className="text-[9px] text-muted-foreground mt-0.5">
-                      (5%)
+                      <div className="text-[9px] text-muted-foreground">(5%)</div>
                     </div>
                   </div>
                 </div>
               </div>
 
             </section>
-
-            {engraving.spiritWhale > 0 && (
-              <section className="bg-card p-6 rounded-2xl border border-cyan-500/40 shadow-sm">
-                <div className="flex items-center justify-between mb-4">
-                  <div className="flex items-center gap-2">
-                    <span className="text-base">🐋</span>
-                    <h3 className="text-base font-semibold text-foreground">정령 고래</h3>
-                    <span className="text-xs text-cyan-600 dark:text-cyan-400 font-medium bg-cyan-500/10 px-2 py-0.5 rounded-full">
-                      {forward.effects.spiritWhale}% 확률
-                    </span>
-                  </div>
-                  {!forward.engravingActive.spiritWhale && (
-                    <span className="text-[10px] text-muted-foreground">
-                      낚싯대 {FISHER_ENGRAVING.SPIRIT_WHALE[engraving.spiritWhale - 1].minRod}강 이상 필요
-                    </span>
-                  )}
-                </div>
-
-                <div className="grid grid-cols-2 gap-3 mb-4">
-                  <div className="bg-cyan-500/10 border border-cyan-500/20 rounded-xl p-3 text-center">
-                    <div className="text-[10px] text-cyan-700 dark:text-cyan-400 mb-1">예상 등장</div>
-                    <div className="font-bold font-mono text-lg text-cyan-700 dark:text-cyan-300">
-                      {forward.engravingActive.spiritWhale
-                        ? (forward.catches * forward.effects.spiritWhale / 100).toFixed(1)
-                        : "0"}회
-                    </div>
-                  </div>
-                  <div className="bg-cyan-500/10 border border-cyan-500/20 rounded-xl p-3 text-center">
-                    <div className="text-[10px] text-cyan-700 dark:text-cyan-400 mb-1">기대 수익</div>
-                    <div className="font-bold font-mono text-lg text-cyan-700 dark:text-cyan-300 flex items-center justify-center gap-1">
-                      {formatNum(whaleRevenue95)}
-                      <CoinIcon size={12} />
-                    </div>
-                  </div>
-                </div>
-
-                <div className="space-y-1">
-                  <div className="text-[10px] text-muted-foreground mb-2">드롭 테이블 (1회당 기대값 {formatNum(Math.floor(WHALE_EXPECTED_VALUE * 0.95))}G)</div>
-                  {WHALE_DROPS.map((drop, i) => (
-                    <div key={i} className="flex items-center justify-between text-xs py-1 border-b border-border/50 last:border-0">
-                      <div className="flex items-center gap-2">
-                        <span className="w-8 text-right font-mono text-muted-foreground">{(drop.chance * 100).toFixed(0)}%</span>
-                        <span className="text-foreground">{drop.name}{drop.qty > 1 ? ` ×${drop.qty}` : ""}</span>
-                      </div>
-                      <span className="font-mono text-muted-foreground">
-                        {drop.price > 0 ? `${(drop.price / 10000).toFixed(0)}만G` : "-"}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </section>
-            )}
-
-            {engraving.fishermanRoulette > 0 && (
-              <section className="bg-card p-6 rounded-2xl border border-violet-500/40 shadow-sm">
-                <div className="flex items-center justify-between mb-4">
-                  <div className="flex items-center gap-2">
-                    <span className="text-base">🎲</span>
-                    <h3 className="text-base font-semibold text-foreground">어부 룰렛</h3>
-                    <span className="text-xs text-violet-600 dark:text-violet-400 font-medium bg-violet-500/10 px-2 py-0.5 rounded-full">
-                      {forward.effects.fishermanRoulette}% 확률
-                    </span>
-                  </div>
-                  {!forward.engravingActive.fishermanRoulette && (
-                    <span className="text-[10px] text-muted-foreground">
-                      낚싯대 {FISHER_ENGRAVING.FISHERMAN_ROULETTE[engraving.fishermanRoulette - 1].minRod}강 이상 필요
-                    </span>
-                  )}
-                </div>
-
-                <div className="grid grid-cols-2 gap-3 mb-4">
-                  <div className="bg-violet-500/10 border border-violet-500/20 rounded-xl p-3 text-center">
-                    <div className="text-[10px] text-violet-700 dark:text-violet-400 mb-1">예상 등장</div>
-                    <div className="font-bold font-mono text-lg text-violet-700 dark:text-violet-300">
-                      {(forward.catches * forward.effects.fishermanRoulette / 100).toFixed(1)}회
-                    </div>
-                  </div>
-                  <div className="bg-violet-500/10 border border-violet-500/20 rounded-xl p-3 text-center">
-                    <div className="text-[10px] text-violet-700 dark:text-violet-400 mb-1">기대 추가 어패류</div>
-                    <div className="font-bold font-mono text-lg text-violet-700 dark:text-violet-300">
-                      {formatNum(forward.catches * forward.effects.fishermanRoulette / 100 * ROULETTE_EXPECTED_FISH)}개
-                    </div>
-                  </div>
-                </div>
-
-                <div className="text-[10px] text-muted-foreground space-y-0.5">
-                  <div>주사위 눈 1~6 (평균 3.5)</div>
-                  <div>90% ×5 | 10% ×10</div>
-                </div>
-              </section>
-            )}
 
             <div className="bg-amber-500/10 border border-amber-500/30 rounded-xl p-3 text-xs text-amber-700 dark:text-amber-300 space-y-1">
               <div className="font-semibold">안내</div>
@@ -856,10 +849,7 @@ export function StaminaCalcClient() {
             <section className="bg-card p-6 rounded-2xl border border-border shadow-sm">
               <div className="flex justify-between items-center mb-4 gap-3 flex-wrap">
                 <div className="flex items-baseline gap-2 flex-wrap">
-                  <h3 className="text-base font-semibold text-foreground">추천 전문가</h3>
-                  <span className="text-[10px] text-muted-foreground">
-                    * 물 흐르듯 술술과 각인은 제외되었습니다! (편의성 / 각인비용시세)
-                  </span>
+                  <h3 className="text-base font-semibold text-foreground">추천 전문가 & 각인</h3>
                 </div>
                 <div className="flex items-center gap-2 ml-auto">
                   <button
@@ -889,6 +879,9 @@ export function StaminaCalcClient() {
                     스킬포인트 값 제외
                   </button>
                 </div>
+                <span className="text-[10px] text-muted-foreground">
+                  * 각인은 각인 페이지에서 영혼 계약서 가격 입력 시 표시됩니다. 도구 최소 레벨은 고려되지 않습니다.
+                </span>
               </div>
 
               {recommendation.candidates.length > 0 ? (
@@ -901,7 +894,7 @@ export function StaminaCalcClient() {
 
                     return (
                       <div
-                        key={`${item.category}-${item.skillKey}-${item.targetLevel}`}
+                        key={`${item.category}-${item.engravingKey ?? item.skillKey}-${item.targetLevel}`}
                         className={cn(
                           "relative flex flex-col md:flex-row md:items-center justify-between p-4 rounded-2xl border transition-all duration-300 gap-4",
                           isFirst
@@ -926,6 +919,15 @@ export function StaminaCalcClient() {
                             {item.category === "skill" && item.skillKey && EXPERT_IMG[item.skillKey as keyof typeof EXPERT_IMG] ? (
                               <Image
                                 src={EXPERT_IMG[item.skillKey as keyof typeof EXPERT_IMG]}
+                                alt={item.name}
+                                width={22}
+                                height={22}
+                                unoptimized
+                                className="object-contain [image-rendering:pixelated]"
+                              />
+                            ) : item.category === "engraving" && item.engravingKey && ENGRAVING_IMG[item.engravingKey] ? (
+                              <Image
+                                src={ENGRAVING_IMG[item.engravingKey]}
                                 alt={item.name}
                                 width={22}
                                 height={22}
@@ -973,6 +975,11 @@ export function StaminaCalcClient() {
                                 <span className="flex items-center gap-0.5">
                                   {item.pointCost.toLocaleString()}
                                   <img src="/img/shared/skill_arc.png" alt="" className="w-3 h-3 object-contain [image-rendering:pixelated]" />
+                                </span>
+                              )}
+                              {item.contractCount != null && item.contractCount > 0 && (
+                                <span className="flex items-center gap-0.5 text-purple-600 dark:text-purple-400">
+                                  계약서 {item.contractCount}개
                                 </span>
                               )}
                             </div>

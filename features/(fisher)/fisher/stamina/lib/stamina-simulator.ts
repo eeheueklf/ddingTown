@@ -1,10 +1,7 @@
 import { FISHER_SKILL_DATA } from "@/lib/data/fisher_info";
 import { ALL_DATA } from "@/lib/data/sageInfo";
-import {
-  FISHER_ENGRAVING,
-  calcWhaleExpectedValue,
-  ROULETTE_EXPECTED_FISH,
-} from "@/lib/data/fisher_engraving";
+import { FISHER_INSCRIPTION_ENGRAVING } from "@/lib/data/inscription";
+import { calcWhaleExpectedValue, ROULETTE_EXPECTED_FISH } from "@/lib/data/fisher_engraving";
 
 export const STAMINA_PER_CATCH = 15;
 
@@ -62,9 +59,9 @@ function effect<T extends { effect: number }>(table: readonly T[], lv: number): 
   return table[Math.min(lv, table.length) - 1].effect;
 }
 
-function isRodMet<T extends { minRod: number }>(table: readonly T[], lv: number, rodStage: number): boolean {
+function isRodMet<T extends { minEnhance: number }>(table: readonly T[], lv: number, rodStage: number): boolean {
   if (lv <= 0) return false;
-  return rodStage >= table[Math.min(lv, table.length) - 1].minRod;
+  return rodStage >= table[Math.min(lv, table.length) - 1].minEnhance;
 }
 
 export function simulateStamina(input: StaminaSimInput): StaminaSimResult {
@@ -80,16 +77,16 @@ export function simulateStamina(input: StaminaSimInput): StaminaSimResult {
   const clamRefillEff = effect(FISHER_SKILL_DATA.CLAM_REFILL, input.clamRefill);
 
   // 각인 효과 (계산은 항상 적용, active는 UI 경고용)
-  const clamSearchEff = effect(FISHER_ENGRAVING.CLAM_SEARCH, input.clamSearch ?? 0);
-  const seafoodLuckEff = effect(FISHER_ENGRAVING.SEAFOOD_LUCK, input.seafoodLuck ?? 0);
-  const spiritWhaleEff = effect(FISHER_ENGRAVING.SPIRIT_WHALE, input.spiritWhale ?? 0);
-  const rouletteEff = effect(FISHER_ENGRAVING.FISHERMAN_ROULETTE, input.fishermanRoulette ?? 0);
+  const clamSearchEff = effect(FISHER_INSCRIPTION_ENGRAVING.CLAM_SEARCH, input.clamSearch ?? 0);
+  const seafoodLuckEff = effect(FISHER_INSCRIPTION_ENGRAVING.SEAFOOD_LUCK, input.seafoodLuck ?? 0);
+  const spiritWhaleEff = effect(FISHER_INSCRIPTION_ENGRAVING.SPIRIT_WHALE, input.spiritWhale ?? 0);
+  const rouletteEff = effect(FISHER_INSCRIPTION_ENGRAVING.FISHERMAN_ROULETTE, input.fishermanRoulette ?? 0);
 
   const engravingActive = {
-    clamSearch: isRodMet(FISHER_ENGRAVING.CLAM_SEARCH, input.clamSearch ?? 0, input.rodStage),
-    seafoodLuck: isRodMet(FISHER_ENGRAVING.SEAFOOD_LUCK, input.seafoodLuck ?? 0, input.rodStage),
-    spiritWhale: isRodMet(FISHER_ENGRAVING.SPIRIT_WHALE, input.spiritWhale ?? 0, input.rodStage),
-    fishermanRoulette: isRodMet(FISHER_ENGRAVING.FISHERMAN_ROULETTE, input.fishermanRoulette ?? 0, input.rodStage),
+    clamSearch: isRodMet(FISHER_INSCRIPTION_ENGRAVING.CLAM_SEARCH, input.clamSearch ?? 0, input.rodStage),
+    seafoodLuck: isRodMet(FISHER_INSCRIPTION_ENGRAVING.SEAFOOD_LUCK, input.seafoodLuck ?? 0, input.rodStage),
+    spiritWhale: isRodMet(FISHER_INSCRIPTION_ENGRAVING.SPIRIT_WHALE, input.spiritWhale ?? 0, input.rodStage),
+    fishermanRoulette: isRodMet(FISHER_INSCRIPTION_ENGRAVING.FISHERMAN_ROULETTE, input.fishermanRoulette ?? 0, input.rodStage),
   };
 
   // 드롭 계산

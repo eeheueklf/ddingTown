@@ -19,7 +19,10 @@
       "PowerShell(tree \"C:\\\\Users\\\\eeheu\\\\Documents\\\\GitHub\\\\ddingTown\\\\features\\\\\\(fisher\\)\\\\fisher\" -L 3)",
       "Bash(dir C:\\\\Users\\\\eeheu\\\\Documents\\\\GitHub\\\\ddingTown\\\\lib\\\\types *)",
       "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:3000/farmer/setting)",
-      "Bash(Select-Object FullName)"
+      "Bash(Select-Object FullName)",
+      "Bash(xargs grep -l \"extended\\\\|Extend\")",
+      "PowerShell(Get-ChildItem -Path \"C:\\\\Users\\\\eeheu\\\\Documents\\\\GitHub\\\\ddingTown\\\\features\\\\\\(fisher\\)\\\\fisher\\\\calculator\" -Recurse -File | Where-Object {$_.Name -match \"extend\"})",
+      "PowerShell(Get-ChildItem -Path \"C:\\\\Users\\\\eeheu\\\\Documents\\\\GitHub\\\\ddingTown\\\\features\\\\\\(fisher\\)\" -Recurse -File | Where-Object {$_.Name -match \"extend\" -or $_.Directory -match \"extend\"})"
     ]
   }
 }

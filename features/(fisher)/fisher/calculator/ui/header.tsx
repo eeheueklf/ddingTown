@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Book, Settings, Zap, Layers } from "lucide-react";
+import { Book, Settings, Zap } from "lucide-react";
 
 export function Header() {
   return (
@@ -50,14 +50,7 @@ export function Header() {
           <Zap className="w-3 h-3" />
           T1 계산기
         </Link>
-        <Link
-          href="/fisher/calculator/extended"
-          className="flex items-center gap-1.5 text-[11px] font-bold text-muted-foreground border border-border px-2.5 py-1.5 rounded-full hover:border-purple-400 hover:text-purple-600 dark:hover:text-purple-400 transition-colors"
-        >
-          <Layers className="w-3 h-3" />
-          Extended
-        </Link>
-        <Link
+<Link
           href="/fisher/calculator/info"
           className="flex items-center gap-1.5 text-[11px] font-bold text-muted-foreground border border-border px-2.5 py-1.5 rounded-full hover:border-blue-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
         >

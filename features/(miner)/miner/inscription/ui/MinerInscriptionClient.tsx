@@ -1,0 +1,22 @@
+"use client";
+
+import { InscriptionSettingLayout } from '@/shared/components/inscription-setting-layout';
+import { MINER_ENGRAVING, MINER_INSCRIPTION_META, SOUL_CONTRACT } from '@/lib/data/inscription';
+
+export function MinerInscriptionClient() {
+  return (
+    <InscriptionSettingLayout
+      storageKey="ddingTown_miner_inscription"
+      soulContract={SOUL_CONTRACT.miner}
+      engraving={MINER_ENGRAVING}
+      meta={MINER_INSCRIPTION_META}
+      title="채광 각인"
+      themeColor="amber"
+      headerImages={[
+        "/img/miner/expert/skill_mining_3.png",
+        "/img/miner/expert/skill_mining_8.png",
+        "/img/miner/expert/skill_mining_11.png",
+      ]}
+    />
+  );
+}

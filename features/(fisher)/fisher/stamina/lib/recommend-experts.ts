@@ -5,6 +5,7 @@ import { SEAFOOD_TYPES } from "@/lib/data/fisher";
 import { calculateSeafoodProfit } from "@/features/(fisher)/fisher/calculator/lib/calculate-seafood-profit";
 import { CLAM_DROP_RATES, CRAFT_RECIPES, BASE_PRICES } from "@/lib/data/fisher_crafts";
 import { simulateStamina } from "./stamina-simulator";
+import { FISHER_INSCRIPTION_ENGRAVING, FISHER_INSCRIPTION_META, CONTRACT_REQUIRED, INSCRIPTION_GOLD, STONE_STATS } from "@/lib/data/inscription";
 
 export interface FisherConfig {
   deepSea: number;
@@ -17,10 +18,24 @@ export interface FisherConfig {
   shipCount: number;
 }
 
+export interface EngravingConfig {
+  clamSearch: number;
+  seafoodLuck: number;
+  spiritWhale: number;
+  fishermanRoulette: number;
+}
+
+export interface EngravingCostConfig {
+  contractPrice: number;  // 만G
+  stonePrices: Record<string, { rough: number; neat: number; precise: number }>;  // 만G
+}
+
 export interface ExpertCandidate {
   name: string;
-  category: "skill" | "rod";
+  category: "skill" | "rod" | "engraving";
   skillKey?: keyof FisherConfig;
+  engravingKey?: string;
+  contractCount?: number;
   targetLevel: number;
   cost: number;
   goldCost: number;
@@ -34,8 +49,12 @@ function computeNetProfit(
   stamina: number,
   prices: Record<string, number>,
   alchemyOnly: boolean,
+  engraving?: EngravingConfig,
 ): number {
   if (config.rodStage <= 0) return 0;
+
+  const craftPriceBonus = config.craftPrice > 0
+    ? (FISHER_SKILL_DATA.CRAFT_PRICE[config.craftPrice - 1]?.effect ?? 0) / 100 : 0;
 
   const perTypeSim = simulateStamina({
     stamina: stamina / 5,
@@ -43,6 +62,11 @@ function computeNetProfit(
     deepSea: config.deepSea,
     starStar: config.starStar,
     clamRefill: config.clamRefill,
+    craftPriceBonus,
+    clamSearch: engraving?.clamSearch ?? 0,
+    seafoodLuck: engraving?.seafoodLuck ?? 0,
+    spiritWhale: engraving?.spiritWhale ?? 0,
+    fishermanRoulette: engraving?.fishermanRoulette ?? 0,
   });
 
   if (perTypeSim.totalFish <= 0) return 0;
@@ -64,8 +88,6 @@ function computeNetProfit(
 
   // 공예 수익: perTypeSim.clams × 5 = 전체 스태미나 기준 조개 수
   const totalClams = perTypeSim.clams * 5;
-  const craftPriceBonus = config.craftPrice > 0
-    ? (FISHER_SKILL_DATA.CRAFT_PRICE[config.craftPrice - 1]?.effect ?? 0) / 100 : 0;
   let craftRevenue = 0;
   for (const recipe of CRAFT_RECIPES) {
     const dropRate = CLAM_DROP_RATES[recipe.pearl] ?? 0;
@@ -73,7 +95,10 @@ function computeNetProfit(
     craftRevenue += totalClams * dropRate * salePrice * (1 + craftPriceBonus);
   }
 
-  return seafoodProfit + craftRevenue * 0.95;
+  // 정령 고래 수익: perTypeSim 기준 × 5 × 0.95
+  const whaleRevenue = perTypeSim.whaleRevenue * 5 * 0.95;
+
+  return seafoodProfit + craftRevenue * 0.95 + whaleRevenue;
 }
 
 function skillCostBetween(
@@ -127,6 +152,53 @@ const DEFAULT_GAME_PRICES: GamePrices = {
   lifestoneHigh: 70000,
 };
 
+const ENGRAVING_CANDIDATES = [
+  { key: "CLAM_SEARCH" as const, label: "조개 탐색", simKey: "clamSearch" as const },
+  { key: "SEAFOOD_LUCK" as const, label: "어패 행운", simKey: "seafoodLuck" as const },
+  { key: "SPIRIT_WHALE" as const, label: "정령 고래", simKey: "spiritWhale" as const },
+  { key: "FISHERMAN_ROULETTE" as const, label: "어부 룰렛", simKey: "fishermanRoulette" as const },
+];
+
+// 각인석 기대 비용 계산 (각인 페이지의 getExpectedCost와 동일 로직)
+// 계약서(고정) + 각인석 성공 기대비용(확률 반영) 합산
+function calcEngravingCostBetween(
+  engravingKey: keyof typeof FISHER_INSCRIPTION_ENGRAVING,
+  fromLv: number,
+  toLv: number,
+  engravingCost: EngravingCostConfig,
+): { total: number; contracts: number } {
+  const grade = FISHER_INSCRIPTION_META[engravingKey].grade;
+  const stonesByKey = engravingCost.stonePrices[engravingKey];
+
+  // 각인석 등급 중 가장 저렴한 기대 비용 선택
+  let minStoneExpected = 0;
+  const pricedGrades = ['rough', 'neat', 'precise'].filter(sg => (stonesByKey?.[sg] ?? 0) > 0) as ('rough' | 'neat' | 'precise')[];
+
+  if (pricedGrades.length > 0) {
+    // 가격이 입력된 등급만 고려
+    for (const sg of pricedGrades) {
+      const stonePrice = stonesByKey?.[sg] ?? 0;
+      const expected = (stonePrice * 10000 + INSCRIPTION_GOLD[grade][sg]) / STONE_STATS[sg].successRate;
+      if (minStoneExpected === 0 || expected < minStoneExpected) minStoneExpected = expected;
+    }
+  } else {
+    // 모든 가격이 0이거나 미입력된 경우, 각인석 가격을 0으로 가정하고 기본 골드 비용 및 성공률로 기댓값 계산
+    for (const sg of ['rough', 'neat', 'precise'] as const) {
+      const expected = INSCRIPTION_GOLD[grade][sg] / STONE_STATS[sg].successRate;
+      if (minStoneExpected === 0 || expected < minStoneExpected) minStoneExpected = expected;
+    }
+  }
+
+  let totalCost = 0;
+  let totalContracts = 0;
+  for (let lv = fromLv + 1; lv <= toLv; lv++) {
+    const contracts = CONTRACT_REQUIRED[lv] ?? 0;
+    totalContracts += contracts;
+    totalCost += contracts * engravingCost.contractPrice * 10000 + minStoneExpected;
+  }
+  return { total: totalCost, contracts: totalContracts };
+}
+
 export function recommendExperts(
   config: FisherConfig,
   stamina: number,
@@ -135,13 +207,15 @@ export function recommendExperts(
   gamePrices: GamePrices = DEFAULT_GAME_PRICES,
   excludeStoneValue = false,
   excludeSpValue = false,
+  engraving?: EngravingConfig,
+  engravingCost?: EngravingCostConfig,
 ): { candidates: ExpertCandidate[]; currentProfit: number } {
-  const currentProfit = computeNetProfit(config, stamina, prices, alchemyOnly);
+  const currentProfit = computeNetProfit(config, stamina, prices, alchemyOnly, engraving);
 
   const candidates: ExpertCandidate[] = [];
   const push = (
     name: string,
-    category: "skill" | "rod",
+    category: "skill" | "rod" | "engraving",
     skillKey: keyof FisherConfig | undefined,
     targetLevel: number,
     goldCost: number,
@@ -149,12 +223,14 @@ export function recommendExperts(
     pointCost: number,
     cost: number,
     profitIncr: number,
+    engravingKey?: string,
+    contractCount?: number,
   ) => {
     if (cost <= 0 || profitIncr <= 0) return;
     candidates.push({
       name, category, skillKey, targetLevel,
       cost, goldCost, stoneCost, pointCost,
-      profitIncr,
+      profitIncr, engravingKey, contractCount,
     });
   };
 
@@ -163,7 +239,7 @@ export function recommendExperts(
     for (let lv = curLv + 1; lv <= skill.max; lv++) {
       const hypothetical: FisherConfig = { ...config, [skill.key]: lv };
       const c = skillCostBetween(skill.table, curLv, lv, gamePrices, excludeStoneValue, excludeSpValue);
-      const profit = computeNetProfit(hypothetical, stamina, prices, alchemyOnly);
+      const profit = computeNetProfit(hypothetical, stamina, prices, alchemyOnly, engraving);
       push(`${skill.label} ${lv}레벨`, "skill", skill.key, lv, c.gold, c.stone, c.point, c.cost, profit - currentProfit);
     }
   }
@@ -171,8 +247,21 @@ export function recommendExperts(
   for (let p = config.rodStage + 1; p <= ENHANCE_DATA.length; p++) {
     const cost = rodCostBetween(config.rodStage, p, gamePrices);
     const hypothetical: FisherConfig = { ...config, rodStage: p };
-    const profit = computeNetProfit(hypothetical, stamina, prices, alchemyOnly);
+    const profit = computeNetProfit(hypothetical, stamina, prices, alchemyOnly, engraving);
     push(`세이지 낚싯대 ${p}강`, "rod", "rodStage", p, cost, 0, 0, cost, profit - currentProfit);
+  }
+
+  if (engraving && engravingCost) {
+    for (const eng of ENGRAVING_CANDIDATES) {
+      const curLv = engraving[eng.simKey];
+      const maxLv = FISHER_INSCRIPTION_ENGRAVING[eng.key].length;
+      for (let lv = curLv + 1; lv <= maxLv; lv++) {
+        const { total, contracts } = calcEngravingCostBetween(eng.key, curLv, lv, engravingCost);
+        const hypotheticalEngraving: EngravingConfig = { ...engraving, [eng.simKey]: lv };
+        const profit = computeNetProfit(config, stamina, prices, alchemyOnly, hypotheticalEngraving);
+        push(`${eng.label} ${lv}레벨`, "engraving", undefined, lv, total, 0, 0, total, profit - currentProfit, eng.key, contracts);
+      }
+    }
   }
 
   candidates.sort((a, b) => (a.cost / a.profitIncr) - (b.cost / b.profitIncr));

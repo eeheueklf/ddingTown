@@ -28,6 +28,15 @@ interface ExpertFields {
   preciousPrice: number;
 }
 
+export interface MinerEngravingConfig {
+  mineralLuck: number;
+  relicSearch: number;
+  kobiSearch: number;
+  gemKobi: number;
+  mineCart: number;
+  minerRoulette: number;
+}
+
 const DEFAULT_CONFIG: MiningConfig = {
   targetOre: 'corum',
   isTorchSelfMade: false,
@@ -45,6 +54,20 @@ const DEFAULT_EXPERT: ExpertFields = {
 export function useMiningSimulator() {
   const [config, setConfig] = useLocalStorage<MiningConfig>(STORAGE_KEYS.MINING_SIMULATOR_CONFIG, DEFAULT_CONFIG);
   const [expertConfig, setExpertConfig] = useLocalStorage<ExpertFields>(STORAGE_KEYS.MINER_EXPERT_CONFIG, DEFAULT_EXPERT);
+  const [inscriptionRaw, setInscriptionRaw] = useLocalStorage<Record<string, number>>("ddingTown_miner_inscription", {});
+  const [contractPrice] = useLocalStorage<number>("ddingTown_miner_inscription_contract_price", 0);
+  const [stonePrices] = useLocalStorage<Record<string, Record<'rough' | 'neat' | 'precise', number>>>(
+    "ddingTown_miner_inscription_stone_prices_by_inscription_v2",
+    {}
+  );
+  const engraving: MinerEngravingConfig = {
+    mineralLuck: inscriptionRaw.MINERAL_LUCK ?? 0,
+    relicSearch: inscriptionRaw.RELIC_SEARCH ?? 0,
+    kobiSearch: inscriptionRaw.KOBI_SEARCH ?? 0,
+    gemKobi: inscriptionRaw.GEM_KOBI ?? 0,
+    mineCart: inscriptionRaw.MINE_CART ?? 0,
+    minerRoulette: inscriptionRaw.MINER_ROULETTE ?? 0,
+  };
 
   const { user, isLoading: isUserLoading } = useUser();
   const dbLoadedRef = useRef(false);
@@ -78,6 +101,10 @@ export function useMiningSimulator() {
     setExpertConfig((prev) => ({ ...prev, [key]: value }));
   }, [setExpertConfig]);
 
+  const updateEngraving = useCallback((key: string, value: number) => {
+    setInscriptionRaw((prev) => ({ ...prev, [key]: value }));
+  }, [setInscriptionRaw]);
+
   const [isEnvExpanded, setIsEnvExpanded] = useState(true);
   const [isStatExpanded, setIsStatExpanded] = useState(true);
 
@@ -96,10 +123,16 @@ export function useMiningSimulator() {
       gamePrices,
       excludeStoneValue,
       excludeSpValue,
+      engraving,
+      engravingCost: {
+        contractPrice,
+        stonePrices,
+      },
     });
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [config, expertConfig, validTargetOre, skillPointPrice, excludeStoneValue, excludeSpValue,
-      restGamePrices.abilityStonePrice, restGamePrices.lifestoneLow, restGamePrices.lifestoneMid, restGamePrices.lifestoneHigh]);
+  }, [config, expertConfig, engraving, validTargetOre, skillPointPrice, excludeStoneValue, excludeSpValue,
+      restGamePrices.abilityStonePrice, restGamePrices.lifestoneLow, restGamePrices.lifestoneMid, restGamePrices.lifestoneHigh,
+      contractPrice, stonePrices]);
 
   return {
     targetOre: validTargetOre,
@@ -118,8 +151,10 @@ export function useMiningSimulator() {
     setSkillPointPrice,
     gamePrices,
 
+    engraving,
     updateConfig,
     updateExpertConfig,
+    updateEngraving,
     setConfig,
 
     excludeStoneValue, setExcludeStoneValue,

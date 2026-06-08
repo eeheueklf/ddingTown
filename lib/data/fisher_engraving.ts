@@ -1,39 +1,3 @@
-// 해양 도구 각인 (각 레벨별 효과)
-export const FISHER_ENGRAVING = {
-  // 🐚 조개 탐색 — 조개 등장 확률 +%
-  CLAM_SEARCH: [
-    { lv: 1, effect: 1, minRod: 3 },
-    { lv: 2, effect: 3, minRod: 5 },
-    { lv: 3, effect: 5, minRod: 7 },
-  ],
-
-  // 🦪 어패 행운 — 수중 어획 시 % 확률로 어패류 1개 추가 드롭
-  SEAFOOD_LUCK: [
-    { lv: 1, effect: 25, minRod: 5 },
-    { lv: 2, effect: 50, minRod: 7 },
-    { lv: 3, effect: 75, minRod: 9 },
-    { lv: 4, effect: 100, minRod: 11 },
-  ],
-
-  // 🐋 정령 고래 — 수중 어획 시 % 확률로 등장 (드롭은 WHALE_DROPS 참조)
-  SPIRIT_WHALE: [
-    { lv: 1, effect: 1, minRod: 7 },
-    { lv: 2, effect: 2, minRod: 7 },
-    { lv: 3, effect: 3, minRod: 9 },
-    { lv: 4, effect: 4, minRod: 9 },
-    { lv: 5, effect: 5, minRod: 11 },
-  ],
-
-  // 🎲 어부 룰렛 — 수중 어획 시 % 확률로 주사위 등장
-  FISHERMAN_ROULETTE: [
-    { lv: 1, effect: 1, minRod: 5 },
-    { lv: 2, effect: 2, minRod: 5 },
-    { lv: 3, effect: 3, minRod: 7 },
-    { lv: 4, effect: 4, minRod: 7 },
-    { lv: 5, effect: 5, minRod: 9 },
-  ],
-} as const;
-
 // 정령 고래 드롭표 (확률 합 = 100%)
 // 공예품 가격은 BASE_PRICES(fisher_crafts.ts) 기준. 깨진 조개껍데기는 0원 처리.
 export const WHALE_DROPS = [

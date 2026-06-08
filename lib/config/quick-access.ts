@@ -1,6 +1,12 @@
 import { FlaskConical, Coins, Calculator, LayoutGrid, type LucideIcon } from "lucide-react"
 import type { JobCategory } from "./menu"
 
+export const DAILY_PROFIT_BY_JOB: Partial<Record<JobCategory, { href: string; image?: string }>> = {
+  miner:  { href: '/miner/guide',    image: '/img/quick-access/miner-guide.png' },
+  farmer: { href: '/farmer/guide',   image: '/img/farmer/island/tomato_base.png' },
+  fisher: { href: '/fisher/stamina', image: '/img/quick-access/stamina_drink.png' },
+}
+
 export interface ExtraTool {
   id: string
   label: string
@@ -40,14 +46,13 @@ export const EXTRA_TOOLS: ExtraTool[] = [
 export const FALLBACK_IDS: string[] = [
   "hof",
   "villages",
-  "f-stamina",
+  "daily-profit",
   "f-calc",
   "f-calc-lite",
   "f-craft",
   "seafood-purchase",
   "calc-hub",
   "calculator",
-  "m-guide",
   "m-enchant",
   "m-calc",
   "m-market",
@@ -55,12 +60,11 @@ export const FALLBACK_IDS: string[] = [
 
 export const FALLBACK_IDS_MINER: string[] = [
   "villages",
-  "m-guide",
+  "daily-profit",
   "m-enchant",
   "m-calc",
   "m-market",
   "m-craft",
-  "f-stamina",
   "f-calc-lite",
   "f-calc",
   "f-craft",
@@ -72,7 +76,7 @@ export const FALLBACK_IDS_MINER: string[] = [
 
 export const FALLBACK_IDS_FISHER: string[] = [
   "villages",
-  "f-stamina",
+  "daily-profit",
   "f-craft",
   "f-calc",
   "f-calc-lite",
@@ -80,7 +84,6 @@ export const FALLBACK_IDS_FISHER: string[] = [
   "calc-hub",
   "hof",
   "calculator",
-  "m-guide",
   "m-enchant",
   "m-calc",
 ]
@@ -92,5 +95,12 @@ export const BLOCKED_IDS = new Set<string>([
   "hu-setting",
   "m-setting",
   "notice",
-  "settings"
+  "settings",
+  "f-inscription",
+  "fa-inscription",
+  "hu-inscription",
+  "m-inscription",
+  "m-guide",
+  "fa-guide",
+  "f-stamina",
 ])

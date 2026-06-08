@@ -1,12 +1,14 @@
 "use client";
 
-import { Sparkles, PickaxeIcon, SlidersHorizontal, ExternalLink } from 'lucide-react';
+import { useState } from 'react';
+import { Sparkles, PickaxeIcon, SlidersHorizontal, ExternalLink, Gem } from 'lucide-react';
 import Link from 'next/link';
 import { cn } from '@/lib/utils/format';
 import { Accordion } from '@/shared/components/accordion';
 import { Label } from '@/shared/ui/label';
 import { SliderInput } from '@/shared/components/slider-input';
 import { useMiningSimulator } from '../hooks/useMiningSimulator';
+import { MINER_ENGRAVING, MINER_INSCRIPTION_META } from '@/lib/data/inscription';
 import { CoinIcon } from '@/shared/components/coin-icon';
 import { MINING_TOOL_DATA, ORE_TYPES, OreType } from '@/lib/data/miner';
 import Image from 'next/image';
@@ -24,7 +26,12 @@ const SKILL_IMGS: Record<string, string> = {
 
 const getSkillImg = (name: string) => {
   const key = Object.keys(SKILL_IMGS).find((k) => name.startsWith(k));
-  return key ? SKILL_IMGS[key] : null;
+  if (key) return SKILL_IMGS[key];
+
+  const engMeta = Object.values(MINER_INSCRIPTION_META).find((meta) => name.startsWith(meta.name));
+  if (engMeta) return engMeta.image;
+
+  return null;
 };
 
 const ORE_COLORS: Record<
@@ -212,36 +219,7 @@ function MarketPriceConfig({ ingotPrice, navPointPrice, updateConfig }: MarketPr
   );
 }
 
-// 4. Inner Investment Summary Card
-interface InvestmentSummaryProps {
-  totalInvestedGold: number;
-  totalInvestedStone: number;
-  totalInvestedPoints: number;
-}
-
-function InvestmentSummary({ totalInvestedGold, totalInvestedStone, totalInvestedPoints }: InvestmentSummaryProps) {
-  return (
-    <section className="bg-card p-5 rounded-2xl border border-border shadow-sm">
-      <h4 className="text-xs font-semibold text-muted-foreground mb-3">현재 내실 투자 비용</h4>
-      <div className="space-y-2">
-        <div className="flex justify-between text-sm">
-          <span className="text-muted-foreground">골드</span>
-          <span className="font-mono font-medium text-foreground">{totalInvestedGold.toLocaleString()} G</span>
-        </div>
-        <div className="flex justify-between text-sm">
-          <span className="text-muted-foreground">어빌리티 스톤</span>
-          <span className="font-mono font-medium text-foreground">{totalInvestedStone.toLocaleString()} 개</span>
-        </div>
-        <div className="flex justify-between text-sm">
-          <span className="text-muted-foreground">스킬포인트</span>
-          <span className="font-mono font-medium text-foreground">{totalInvestedPoints.toLocaleString()} 포인트</span>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-// 5. Daily Profit Banner
+// 4. Daily Profit Banner
 interface DailyProfitBannerProps {
   targetOre: OreType;
   isTorchSelfMade: boolean;
@@ -325,24 +303,29 @@ function ExpectedItemsCard({ targetOre, isTorchSelfMade, simulationResult }: Exp
       <div className="grid grid-cols-2 gap-3">
         {/* 1. Ores */}
         <div className="bg-muted p-3 rounded-xl border border-border flex items-center justify-between">
-          <Image
-            src={ORE_COLORS[targetOre].oreImg}
-            alt={simulationResult.currentOre.name}
-            width={28}
-            height={28}
-            unoptimized
-            className="object-contain [image-rendering:pixelated]"
-          />
-          <div className="text-right">
-            <div className="text-[10px] text-muted-foreground">{simulationResult.currentOre.name} 광석</div>
-            <div className="font-bold text-foreground font-mono text-sm leading-tight">
-              {simulationResult.expectedDailyOres.toLocaleString(undefined, { maximumFractionDigits: 0 })}개
-            </div>
-            {simulationResult.bonusDailyOres > 0 && (
-              <div className="text-[9px] text-muted-foreground mt-0.5 whitespace-nowrap">
-                (럭키히트 +{simulationResult.bonusDailyOres.toLocaleString(undefined, { maximumFractionDigits: 0 })})
+          <div className="flex items-center gap-2">
+            <Image src={ORE_COLORS[targetOre].oreImg} alt={simulationResult.currentOre.name} width={28} height={28} unoptimized className="object-contain [image-rendering:pixelated] shrink-0" />
+            <div className="text-left flex flex-col gap-0.5">
+              <div className="text-[10px] text-muted-foreground">{simulationResult.currentOre.name} 광석</div>
+              <div className="font-bold text-foreground font-mono text-sm leading-tight">
+                {simulationResult.expectedDailyOres.toLocaleString(undefined, { maximumFractionDigits: 0 })}개
               </div>
-            )}
+              {simulationResult.bonusDailyOres > 0 && (
+                <div className="text-[9px] text-muted-foreground whitespace-nowrap">
+                  (럭키히트 +{simulationResult.bonusDailyOres.toLocaleString(undefined, { maximumFractionDigits: 0 })})
+                </div>
+              )}
+              {simulationResult.mineralLuckBonusOres > 0 && (
+                <div className="text-[9px] text-muted-foreground whitespace-nowrap">
+                  (광물 행운 +{simulationResult.mineralLuckBonusOres.toLocaleString(undefined, { maximumFractionDigits: 0 })}개)
+                </div>
+              )}
+              {simulationResult.rouletteMinerals > 0 && (
+                <div className="text-[9px] text-violet-600 dark:text-violet-400 whitespace-nowrap">
+                  (광부 룰렛 +{simulationResult.rouletteMinerals.toLocaleString(undefined, { maximumFractionDigits: 0 })}개)
+                </div>
+              )}
+            </div>
           </div>
         </div>
 
@@ -351,81 +334,73 @@ function ExpectedItemsCard({ targetOre, isTorchSelfMade, simulationResult }: Exp
           className="p-3 rounded-xl border flex items-center justify-between transition-colors"
           style={{ backgroundColor: `${ORE_COLORS[targetOre].hex}18`, borderColor: `${ORE_COLORS[targetOre].hex}40` }}
         >
-          <Image
-            src={ORE_COLORS[targetOre].img}
-            alt={simulationResult.currentOre.name}
-            width={28}
-            height={28}
-            unoptimized
-            className="object-contain [image-rendering:pixelated]"
-          />
-          <div className="text-right">
-            <div className="text-[10px] font-normal" style={{ color: ORE_COLORS[targetOre].hex }}>{simulationResult.currentOre.name} 주괴</div>
-            <div className="font-bold font-mono text-sm leading-tight" style={{ color: ORE_COLORS[targetOre].hex }}>
-              {simulationResult.expectedDailyFieryIngots.toLocaleString(undefined, { maximumFractionDigits: 1 })}개
-            </div>
-            {simulationResult.expectedDailyFieryIngots > 0 && (
-              <div className="text-[9px] mt-0.5 whitespace-nowrap" style={{ color: `${ORE_COLORS[targetOre].hex}99` }}>
-                (불곡 +{simulationResult.expectedDailyFieryIngots.toLocaleString(undefined, { maximumFractionDigits: 1 })})
+          <div className="flex items-center gap-2">
+            <Image src={ORE_COLORS[targetOre].img} alt={simulationResult.currentOre.name} width={28} height={28} unoptimized className="object-contain [image-rendering:pixelated] shrink-0" />
+            <div className="text-left flex flex-col gap-0.5">
+              <div className="text-[10px]" style={{ color: ORE_COLORS[targetOre].hex }}>{simulationResult.currentOre.name} 주괴</div>
+              <div className="font-bold font-mono text-sm leading-tight" style={{ color: ORE_COLORS[targetOre].hex }}>
+                {simulationResult.expectedDailyFieryIngots.toLocaleString(undefined, { maximumFractionDigits: 1 })}개
               </div>
-            )}
+              {simulationResult.expectedDailyFieryIngots > 0 && (
+                <div className="text-[9px] whitespace-nowrap" style={{ color: `${ORE_COLORS[targetOre].hex}99` }}>
+                  (불곡 +{simulationResult.expectedDailyFieryIngots.toLocaleString(undefined, { maximumFractionDigits: 1 })})
+                </div>
+              )}
+            </div>
           </div>
         </div>
 
         {/* 3. Gems */}
         <div className="bg-muted p-3 rounded-xl border border-border flex items-center justify-between">
-          <Image
-            src={ORE_COLORS[targetOre].gemImg}
-            alt={simulationResult.currentOre.gemName}
-            width={28}
-            height={28}
-            unoptimized
-            className="object-contain [image-rendering:pixelated]"
-          />
-          <div className="text-right">
-            <div className="text-[10px] text-muted-foreground">{simulationResult.currentOre.gemName}</div>
-            <div className="font-bold text-foreground font-mono text-sm leading-tight">
-              {simulationResult.expectedDailyGems.toLocaleString(undefined, { maximumFractionDigits: 1 })}개
+          <div className="flex items-center gap-2">
+            <Image src={ORE_COLORS[targetOre].gemImg} alt={simulationResult.currentOre.gemName} width={28} height={28} unoptimized className="object-contain [image-rendering:pixelated] shrink-0" />
+            <div className="text-left flex flex-col gap-0.5">
+              <div className="text-[10px] text-muted-foreground">{simulationResult.currentOre.gemName}</div>
+              <div className="font-bold text-foreground font-mono text-sm leading-tight">
+                {(simulationResult.expectedDailyGems + simulationResult.expectedDailyGemKobis).toLocaleString(undefined, { maximumFractionDigits: 1 })}개
+              </div>
+              {simulationResult.expectedDailyGemKobis > 0 && (
+                <div className="text-[9px] text-amber-600 dark:text-amber-400 whitespace-nowrap">
+                  (보석 코비 +{simulationResult.expectedDailyGemKobis.toLocaleString(undefined, { maximumFractionDigits: 1 })}개)
+                </div>
+              )}
             </div>
           </div>
         </div>
 
         {/* 4. Torches */}
         <div className="bg-muted p-3 rounded-xl border border-border flex items-center justify-between">
-          <Image
-            src='/img/miner/reinforced_torch.png'
-            alt="torch"
-            width={28}
-            height={28}
-            unoptimized
-            className="object-contain [image-rendering:pixelated]"
-          />
-          <div className="text-right">
-            <div className="text-[10px] text-muted-foreground">필요 횃불</div>
-            <div className={`${isTorchSelfMade ? 'text-muted-foreground line-through' : 'text-destructive'} font-bold font-mono text-sm leading-tight`}>
-              {Math.ceil(simulationResult.expectedDailyTorches).toLocaleString()}개
+          <div className="flex items-center gap-2">
+            <Image src='/img/miner/reinforced_torch.png' alt="torch" width={28} height={28} unoptimized className="object-contain [image-rendering:pixelated] shrink-0" />
+            <div className="text-left flex flex-col gap-0.5">
+              <div className="text-[10px] text-muted-foreground">필요 횃불</div>
+              <div className={`${isTorchSelfMade ? 'text-muted-foreground line-through' : 'text-destructive'} font-bold font-mono text-sm leading-tight`}>
+                {Math.ceil(simulationResult.expectedDailyTorches).toLocaleString()}개
+              </div>
             </div>
           </div>
         </div>
 
         {/* 5. Nav Points */}
-        {simulationResult.navDropRate > 0 && (
+        {(simulationResult.navDropRate > 0 || simulationResult.mineCartRate > 0) && (
           <div className="bg-muted p-3 rounded-xl border border-border flex items-center justify-between">
-            <Image
-              src="/img/miner/mining_relic/mining_relic3.png"
-              alt="nav relic"
-              width={28}
-              height={28}
-              unoptimized
-              className="object-contain [image-rendering:pixelated]"
-            />
-            <div className="text-right">
-              <div className="text-[10px] text-muted-foreground">항해 수하물 포인트</div>
-              <div className="font-bold text-foreground font-mono text-sm leading-tight">
-                {Math.floor(simulationResult.expectedDailyNavPoints).toLocaleString()} pt
-              </div>
-              <div className="text-[9px] text-muted-foreground mt-0.5 whitespace-nowrap">
-                (드롭 확률 {(simulationResult.navDropRate * 100).toFixed(0)}%)
+            <div className="flex items-center gap-2">
+              <Image src="/img/miner/mining_relic/mining_relic3.png" alt="nav relic" width={28} height={28} unoptimized className="object-contain [image-rendering:pixelated] shrink-0" />
+              <div className="text-left flex flex-col gap-0.5">
+                <div className="text-[10px] text-muted-foreground">항해 수하물 포인트</div>
+                <div className="font-bold text-foreground font-mono text-sm leading-tight">
+                  {Math.floor(simulationResult.expectedDailyNavPoints + simulationResult.mineCartNavPoints).toLocaleString()} pt
+                </div>
+                {simulationResult.navDropRate > 0 && (
+                  <div className="text-[9px] text-muted-foreground whitespace-nowrap">
+                    (드롭 확률 {(simulationResult.navDropRate * 100).toFixed(0)}%)
+                  </div>
+                )}
+                {simulationResult.mineCartNavPoints > 0 && (
+                  <div className="text-[9px] text-orange-600 dark:text-orange-400 whitespace-nowrap">
+                    (광산 수레 +{Math.floor(simulationResult.mineCartNavPoints).toLocaleString()} pt)
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -434,25 +409,21 @@ function ExpectedItemsCard({ targetOre, isTorchSelfMade, simulationResult }: Exp
         {/* 6. Skill Pulse (Kobi) */}
         {simulationResult.kobiSpawnRate > 0 && (
           <div className="bg-muted p-3 rounded-xl border border-border flex items-center justify-between">
-            <Image
-              src="/img/miner/mining_relic/skill_pulse.png"
-              alt="skill pulse"
-              width={28}
-              height={28}
-              unoptimized
-              className="object-contain [image-rendering:pixelated]"
-            />
-            <div className="text-right">
-              <div className="text-[10px] text-muted-foreground">스킬 펄스</div>
-              <div className="font-bold text-foreground font-mono text-sm leading-tight">
-                {simulationResult.expectedDailySkillPulses.toLocaleString(undefined, { maximumFractionDigits: 1 })}개
-              </div>
-              <div className="text-[9px] text-muted-foreground mt-0.5 whitespace-nowrap">
-                (코비 소환 확률 {(simulationResult.kobiSpawnRate * 100).toFixed(0)}%)
+            <div className="flex items-center gap-2">
+              <Image src="/img/miner/mining_relic/skill_pulse.png" alt="skill pulse" width={28} height={28} unoptimized className="object-contain [image-rendering:pixelated] shrink-0" />
+              <div className="text-left flex flex-col gap-0.5">
+                <div className="text-[10px] text-muted-foreground">스킬 펄스</div>
+                <div className="font-bold text-foreground font-mono text-sm leading-tight">
+                  {simulationResult.expectedDailySkillPulses.toLocaleString(undefined, { maximumFractionDigits: 1 })}개
+                </div>
+                <div className="text-[9px] text-muted-foreground whitespace-nowrap">
+                  (코비 소환 확률 {(simulationResult.kobiSpawnRate * 100).toFixed(1)}%)
+                </div>
               </div>
             </div>
           </div>
         )}
+
       </div>
     </section>
   );
@@ -483,38 +454,43 @@ function RecommendedSpecialists({
 }: RecommendedSpecialistsProps) {
   return (
     <section className="bg-card p-6 rounded-2xl border border-border shadow-sm">
-      <div className="flex justify-between items-center mb-4">
-        <h3 className="text-base font-semibold text-foreground">추천 전문가</h3>
-        <div className="flex items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => setExcludeStoneValue(!excludeStoneValue)}
-            title={`어빌리티 스톤 1개 = ${abilityStonePrice.toLocaleString()}G`}
-            className={cn(
-              "flex items-center gap-1 text-[10px] font-medium px-2 py-1 rounded-full border transition-colors",
-              excludeStoneValue
-                ? "bg-foreground text-background border-foreground"
-                : "bg-card text-muted-foreground border-border hover:border-muted-foreground"
-            )}
-          >
-            <img src="/img/shared/ability_stone.png" alt="" className="w-3 h-3 object-contain [image-rendering:pixelated]" />
-            어빌값 제외
-          </button>
-          <button
-            type="button"
-            onClick={() => setExcludeSpValue(!excludeSpValue)}
-            title={`스킬포인트 1개 = ${skillPointPrice.toLocaleString()}G`}
-            className={cn(
-              "flex items-center gap-1 text-[10px] font-medium px-2 py-1 rounded-full border transition-colors",
-              excludeSpValue
-                ? "bg-foreground text-background border-foreground"
-                : "bg-card text-muted-foreground border-border hover:border-muted-foreground"
-            )}
-          >
-            <img src="/img/shared/skill_arc.png" alt="" className="w-3 h-3 object-contain [image-rendering:pixelated]" />
-            스포값 제외
-          </button>
+      <div className="flex flex-col mb-4 gap-2">
+        <div className="flex justify-between items-center">
+          <h3 className="text-base font-semibold text-foreground">추천 전문가 & 각인</h3>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setExcludeStoneValue(!excludeStoneValue)}
+              title={`어빌리티 스톤 1개 = ${abilityStonePrice.toLocaleString()}G`}
+              className={cn(
+                "flex items-center gap-1 text-[10px] font-medium px-2 py-1 rounded-full border transition-colors",
+                excludeStoneValue
+                  ? "bg-foreground text-background border-foreground"
+                  : "bg-card text-muted-foreground border-border hover:border-muted-foreground"
+              )}
+            >
+              <img src="/img/shared/ability_stone.png" alt="" className="w-3 h-3 object-contain [image-rendering:pixelated]" />
+              어빌값 제외
+            </button>
+            <button
+              type="button"
+              onClick={() => setExcludeSpValue(!excludeSpValue)}
+              title={`스킬포인트 1개 = ${skillPointPrice.toLocaleString()}G`}
+              className={cn(
+                "flex items-center gap-1 text-[10px] font-medium px-2 py-1 rounded-full border transition-colors",
+                excludeSpValue
+                  ? "bg-foreground text-background border-foreground"
+                  : "bg-card text-muted-foreground border-border hover:border-muted-foreground"
+              )}
+            >
+              <img src="/img/shared/skill_arc.png" alt="" className="w-3 h-3 object-contain [image-rendering:pixelated]" />
+              스포값 제외
+            </button>
+          </div>
         </div>
+        <span className="text-[10px] text-muted-foreground">
+          * 각인은 각인 페이지에서 영혼 계약서 가격 입력 시 표시됩니다. 도구 최소 레벨은 고려되지 않습니다.
+        </span>
       </div>
 
       {simulationResult.futureCandidates.length > 0 ? (
@@ -589,6 +565,11 @@ function RecommendedSpecialists({
                           <img src="/img/shared/skill_arc.png" alt="" className="w-3 h-3 object-contain [image-rendering:pixelated]" />
                         </span>
                       )}
+                      {item.contractCount != null && item.contractCount > 0 && (
+                        <span className="flex items-center gap-0.5 text-purple-600 dark:text-purple-400">
+                          계약서 {item.contractCount}개
+                        </span>
+                      )}
                     </div>
                   </div>
                   <div className="flex flex-col md:items-end gap-0.5 min-w-[56px]">
@@ -631,13 +612,32 @@ export function MiningGuideClient() {
     stamina,
     ingotPrice, navPointPrice, skillPointPrice,
     gamePrices,
-    updateConfig, updateExpertConfig,
+    engraving, updateConfig, updateExpertConfig, updateEngraving,
     excludeStoneValue, setExcludeStoneValue,
     excludeSpValue, setExcludeSpValue,
     isEnvExpanded, setIsEnvExpanded,
     isStatExpanded, setIsStatExpanded,
     simulationResult,
   } = useMiningSimulator();
+
+  const [isEngravingExpanded, setIsEngravingExpanded] = useState(true);
+
+  const inactiveEngravings = (() => {
+    const items: { label: string; minEnhance: number }[] = [];
+    if (engraving.mineralLuck > 0 && !simulationResult.engravingActive.mineralLuck)
+      items.push({ label: '광물 행운', minEnhance: MINER_ENGRAVING.MINERAL_LUCK[engraving.mineralLuck - 1].minEnhance });
+    if (engraving.relicSearch > 0 && !simulationResult.engravingActive.relicSearch)
+      items.push({ label: '유물 탐색', minEnhance: MINER_ENGRAVING.RELIC_SEARCH[engraving.relicSearch - 1].minEnhance });
+    if (engraving.kobiSearch > 0 && !simulationResult.engravingActive.kobiSearch)
+      items.push({ label: '코비 탐색', minEnhance: MINER_ENGRAVING.KOBI_SEARCH[engraving.kobiSearch - 1].minEnhance });
+    if (engraving.gemKobi > 0 && !simulationResult.engravingActive.gemKobi)
+      items.push({ label: '보석 코비', minEnhance: MINER_ENGRAVING.GEM_KOBI[engraving.gemKobi - 1].minEnhance });
+    if (engraving.mineCart > 0 && !simulationResult.engravingActive.mineCart)
+      items.push({ label: '광산 수레', minEnhance: MINER_ENGRAVING.MINE_CART[engraving.mineCart - 1].minEnhance });
+    if (engraving.minerRoulette > 0 && !simulationResult.engravingActive.minerRoulette)
+      items.push({ label: '광부 룰렛', minEnhance: MINER_ENGRAVING.MINER_ROULETTE[engraving.minerRoulette - 1].minEnhance });
+    return items;
+  })();
 
   return (
     <div className="min-h-screen text-foreground p-4 md:p-8 font-sans">
@@ -679,7 +679,7 @@ export function MiningGuideClient() {
                   />
                 </Accordion>
 
-                {/* 2. Stats & Equipment Accordion */}
+                {/* 3. Stats & Equipment Accordion */}
                 <Accordion
                   title={<><Sparkles className="h-4 w-4 text-muted-foreground" />내 스탯 & 장비 세팅</>}
                   isExpanded={isStatExpanded}
@@ -749,15 +749,83 @@ export function MiningGuideClient() {
                     </div>
                   </div>
                 </Accordion>
+
+                {/* 2. Engraving Accordion */}
+                <Accordion
+                  title={<><Gem className="h-4 w-4 text-muted-foreground" />각인</>}
+                  isExpanded={isEngravingExpanded}
+                  onToggle={() => setIsEngravingExpanded(!isEngravingExpanded)}
+                  headerClassName="bg-muted/50"
+                  contentClassName="py-4 px-6 space-y-5"
+                >
+                  <div className="flex items-center justify-between">
+                    <label className="text-xs text-muted-foreground">현재 각인 레벨</label>
+                    <Link href="/miner/inscription" className="flex items-center gap-1 text-[10px] text-primary hover:underline font-medium">
+                      <ExternalLink className="w-2.5 h-2.5" />
+                      각인 페이지
+                    </Link>
+                  </div>
+                  <div className="space-y-4 p-3 rounded-lg bg-muted border border-border">
+                    <SliderInput
+                      label="광물 행운"
+                      value={engraving.mineralLuck}
+                      setter={(v) => updateEngraving('MINERAL_LUCK', v)}
+                      max={4}
+                      icon={<Image src="/img/enchant_icon/engraving/lucky_miner.png" alt="광물 행운" width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />}
+                    />
+                    <SliderInput
+                      label="광산 수레"
+                      value={engraving.mineCart}
+                      setter={(v) => updateEngraving('MINE_CART', v)}
+                      max={5}
+                      icon={<Image src="/img/enchant_icon/engraving/tunnel.png" alt="광산 수레" width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />}
+                    />
+                    <SliderInput
+                      label="광부 룰렛"
+                      value={engraving.minerRoulette}
+                      setter={(v) => updateEngraving('MINER_ROULETTE', v)}
+                      max={5}
+                      icon={<Image src="/img/enchant_icon/engraving/surprise.png" alt="광부 룰렛" width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />}
+                    />
+                    <SliderInput
+                      label="보석 코비"
+                      value={engraving.gemKobi}
+                      setter={(v) => updateEngraving('GEM_KOBI', v)}
+                      max={5}
+                      icon={<Image src="/img/enchant_icon/engraving/flare.png" alt="보석 코비" width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />}
+                    />
+                    <SliderInput
+                      label="코비 탐색"
+                      value={engraving.kobiSearch}
+                      setter={(v) => updateEngraving('KOBI_SEARCH', v)}
+                      max={3}
+                      icon={<Image src="/img/enchant_icon/engraving/scavenger.png" alt="코비 탐색" width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />}
+                    />
+                    <SliderInput
+                      label="유물 탐색"
+                      value={engraving.relicSearch}
+                      setter={(v) => updateEngraving('RELIC_SEARCH', v)}
+                      max={3}
+                      icon={<Image src="/img/enchant_icon/engraving/treasure_hunter.png" alt="유물 탐색" width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />}
+                    />
+                  </div>
+                  <p className="text-[10px] text-muted-foreground/70">
+                    모든 각인 효과가 수익에 반영됩니다.
+                  </p>
+                </Accordion>
+
+                {inactiveEngravings.length > 0 && (
+                  <div className="bg-cyan-500/10 border border-cyan-500/30 text-cyan-700 dark:text-cyan-300 rounded-xl p-3 text-xs font-medium space-y-0.5">
+                    {inactiveEngravings.map(({ label, minEnhance }) => (
+                      <div key={label}>{label}: 곡괭이 {minEnhance}강 이상 필요 (현재 미적용)</div>
+                    ))}
+                  </div>
+                )}
+
               </div>
             </section>
 
-            {/* 3. Invested Cost Summary Card */}
-            <InvestmentSummary
-              totalInvestedGold={simulationResult.totalInvestedGold}
-              totalInvestedStone={simulationResult.totalInvestedStone}
-              totalInvestedPoints={simulationResult.totalInvestedPoints}
-            />
+
           </div>
 
           {/* Right Column: Output Banner & Details */}
