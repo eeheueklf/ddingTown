@@ -154,7 +154,6 @@ function ItemBadge({ item, qty, variant, useStack, useSlot = false, fullName, ti
 }
 
 export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot, intermediateInventory = {} }: SummaryProps) {
-  // 👈 leftoverIntermediates를 구조분해 할당에 추가 (기존 캐시 호환을 위해 기본값 {} 설정)
   const { craftResults, totalRevenue, totalCost, netProfit, leftovers, leftoverIntermediates = {} } = result;
   const hasResults = Object.keys(craftResults).length > 0;
   const router = useRouter();
@@ -425,6 +424,7 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
               for (const [item, extra] of Object.entries(tonicContrib.l1Add)) l1[item] = (l1[item] || 0) + extra;
               for (const [item, extra] of Object.entries(tonicContrib.l2Add)) l2[item] = (l2[item] || 0) + extra;
               const l1TonicExtras = tonicContrib.l1Add;
+              const l2TonicExtras = tonicContrib.l2Add;
 
               const requiredSeafood: Record<string, number> = {};
               const l1Subs: Record<string, number> = {};
@@ -587,7 +587,7 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
                             <p className="text-[11px] text-muted-foreground pl-0.5">▸ 2단계</p>
                             <div className="flex flex-wrap gap-1.5">
                               {l2Entries.map(([item, qty]) => (
-                                <ItemBadge key={item} item={item} qty={qty} variant="l2" useStack={useStack} useSlot={useSlot} fullName={fullName} timeSec={Math.floor(getItemTimeSec(item, qty, false, tier) * (1 - timeReductionRate))} fromInventory={l2Inv[item] || 0} />
+                                <ItemBadge key={item} item={item} qty={qty} variant="l2" useStack={useStack} useSlot={useSlot} fullName={fullName} timeSec={Math.floor(getItemTimeSec(item, qty, false, tier) * (1 - timeReductionRate))} fromInventory={l2Inv[item] || 0} tonicExtra={l2TonicExtras[item] || 0} />
                               ))}
                             </div>
                           </div>
