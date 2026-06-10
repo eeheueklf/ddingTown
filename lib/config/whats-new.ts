@@ -1,6 +1,20 @@
 
 export const NEWFEATURES = [
   {
+    version: "v2.4.0",
+    date: "2026.06.10",
+    title: "연금 계산기 제작과정 탭 추가",
+    description: `연금품 계산기에 제작 과정 탭을 추가하였습니다`,
+    img: "/img/whats-new/v2.4.0.png",
+  },
+  {
+    version: "v2.3.0",
+    date: "2026.06.10",
+    title: "연금 계산기 부재료 개선",
+    description: `부재료 관련 기능을 개선하였습니다 (세트당, 자동 채우기, 시세 공유) (제안: @율파님)`,
+    img: "/img/whats-new/v2.3.0.png",
+  },
+  {
     version: "v2.2.0",
     date: "2026.06.08",
     title: "희석액 재료 1-3성 편입",

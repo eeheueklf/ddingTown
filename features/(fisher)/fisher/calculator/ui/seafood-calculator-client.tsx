@@ -111,6 +111,7 @@ export function SeafoodCraftingClient() {
   const {
     inventory, setInventory, updateInventory,
     prices, setPrices, updatePrice,
+    selectedSubs: selectedSubsRaw, setSelectedSubs: setSelectedSubsRaw,
     extractMode, setExtractMode,
     intermediateInventory, setIntermediateInventory, updateIntermediateInventory, resetIntermediateInventory,
     result, runCalculation,
@@ -144,7 +145,6 @@ export function SeafoodCraftingClient() {
   const [isSliderExpanded, setIsSliderExpanded] = useState(true);
   const [useStack, setUseStack] = useLocalStorage(STORAGE_KEYS.FISHER_USE_STACK, true);
   const [useSlot, setUseSlot] = useLocalStorage(STORAGE_KEYS.FISHER_USE_SLOT, false);
-  const [selectedSubsRaw, setSelectedSubsRaw] = useLocalStorage<SubMaterial[]>(STORAGE_KEYS.SEAFOOD_SELECTED_SUBS, []);
   const selectedSubs = new Set<SubMaterial>(selectedSubsRaw);
   const setSelectedSubs = (updater: Set<SubMaterial> | ((prev: Set<SubMaterial>) => Set<SubMaterial>)) => {
     setSelectedSubsRaw(prevRaw => {

@@ -22,6 +22,7 @@ function loadStorage<T>(key: string, fallback: T): T {
 export function useSeafoodCalculator() {
   const [inventory, setInventory] = useLocalStorage<Record<string, number>>(STORAGE_KEYS.SEAFOOD_INVENTORY, {});
   const [prices, setPrices] = useLocalStorage<Record<string, number>>(STORAGE_KEYS.SEAFOOD_PRICES, {});
+  const [selectedSubs, setSelectedSubs] = useLocalStorage<SubMaterial[]>(STORAGE_KEYS.SEAFOOD_SELECTED_SUBS, []);
   const [extractMode, setExtractMode] = useLocalStorage<"all" | "exclude" | "only">(STORAGE_KEYS.SEAFOOD_EXTRACT_MODE, "all");
   const [intermediateInventory, setIntermediateInventory] = useLocalStorage<Record<string, number>>(STORAGE_KEYS.SEAFOOD_INTERMEDIATE_INVENTORY, {});
   const [result, setResult] = useState<CalculationResult | null>(null);
@@ -83,9 +84,18 @@ export function useSeafoodCalculator() {
       const alchemyBonus = fisherConfig.alchemyPrice > 0
         ? FISHER_SKILL_DATA.ALCHEMY_PRICE[fisherConfig.alchemyPrice - 1].effect / 100 : 0;
 
+      // Filter prices: set unselected sub-ingredients' prices to 0
+      const selectedSet = new Set(selectedSubs);
+      const filteredPrices = Object.fromEntries(
+        Object.entries(prices).map(([sub, price]) => [
+          sub,
+          selectedSet.has(sub as SubMaterial) ? price : 0
+        ])
+      );
+
       const res = calculateSeafoodProfit({
         inventory,
-        prices,
+        prices: filteredPrices,
         extractMode,
         intermediateInventory,
         alchemyBonus,
@@ -99,6 +109,7 @@ export function useSeafoodCalculator() {
   return {
     inventory, setInventory, updateInventory,
     prices, setPrices, updatePrice,
+    selectedSubs, setSelectedSubs,
     extractMode, setExtractMode: updateExtractMode,
     intermediateInventory, setIntermediateInventory, updateIntermediateInventory, resetIntermediateInventory,
     result, runCalculation,
