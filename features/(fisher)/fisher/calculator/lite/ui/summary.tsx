@@ -1,6 +1,6 @@
 "use client"
 
-import { Coins, Clock, ChevronDown } from "lucide-react"
+import { Coins, Clock, ChevronDown, FlaskConical, LayoutGrid, Boxes, Type } from "lucide-react"
 import { useState, useEffect } from "react"
 import {
   RECIPES, ITEM_METADATA, RECIPE_STEPS, SUB_MATERIAL_SLUG,
@@ -109,9 +109,9 @@ function fmtQty(qty: number, useStack: boolean, useSlot: boolean = false, slotSi
   return rem > 0 ? `${sets}셋 ${rem}개` : `${sets}셋`;
 }
 
-function ItemBadge({ item, qty, variant, useStack, useSlot = false, fullName, timeSec, fromInventory = 0 }: {
+function ItemBadge({ item, qty, variant, useStack, useSlot = false, fullName, timeSec, fromInventory = 0, tonicExtra = 0 }: {
   item: string; qty: number; variant: "l1" | "l2"; useStack: boolean; useSlot?: boolean;
-  fullName: boolean; timeSec: number; fromInventory?: number;
+  fullName: boolean; timeSec: number; fromInventory?: number; tonicExtra?: number;
 }) {
   const meta = ITEM_METADATA[item];
   const ingredients = ITEM_DIRECT_RECIPE[item] || [];
@@ -127,6 +127,9 @@ function ItemBadge({ item, qty, variant, useStack, useSlot = false, fullName, ti
       <span className="font-bold">{fmtQty(qty, useStack, useSlot, getSlotSize(item))}</span>
       {fromInventory > 0 && (
         <span className="text-[10px] font-medium opacity-60">(+보유{fmtQty(fromInventory, useStack)})</span>
+      )}
+      {tonicExtra > 0 && (
+        <span className="text-[10px] font-medium text-purple-500 dark:text-purple-400">({tonicExtra})</span>
       )}
       {(ingredients as Component[]).length > 0 && (
         <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-3 py-2 bg-zinc-800 dark:bg-zinc-100 border border-zinc-700 dark:border-zinc-300 rounded-lg shadow-xl opacity-0 group-hover:opacity-100 transition-all duration-200 pointer-events-none z-50 flex flex-col gap-2 w-max scale-95 group-hover:scale-100 origin-bottom">
@@ -175,6 +178,7 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
   const [fullName, setFullName] = useState(false);
   const [openTiers, setOpenTiers] = useState<Record<number, boolean>>({ 0: true, 1: true, 2: true, 3: true });
   const toggleTier = (tier: number) => setOpenTiers(prev => ({ ...prev, [tier]: !prev[tier] }));
+  const [showTonicMaterials, setShowTonicMaterials] = useState(false);
 
   const [fisherConfig, setFisherConfig] = useState<Record<string, number>>({});
   useEffect(() => {
@@ -182,6 +186,8 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
       setFisherConfig(JSON.parse(localStorage.getItem(STORAGE_KEYS.FISHER_EXPERT_CONFIG) || "{}"));
       const savedFullName = localStorage.getItem(STORAGE_KEYS.FISHER_SUMMARY_FULLNAME);
       if (savedFullName !== null) setFullName(savedFullName === "true");
+      const savedTonic = localStorage.getItem(STORAGE_KEYS.FISHER_SUMMARY_SHOW_TONIC);
+      if (savedTonic !== null) setShowTonicMaterials(savedTonic === "true");
     } catch { /* ignore */ }
   }, []);
 
@@ -284,6 +290,25 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
     tierInventoryData[tier] = { l1, l2, l1Inv };
   }
 
+  const tonicCount = craftResultsById["t3_0star_tonic"] || 0;
+
+  type TonicContrib = { l1Add: Record<string, number>; l2Add: Record<string, number> };
+  const tonicContribByTier: Record<number, TonicContrib> = {
+    1: { l1Add: {}, l2Add: {} },
+    2: { l1Add: {}, l2Add: {} },
+    3: { l1Add: {}, l2Add: {} },
+  };
+  if (showTonicMaterials && tonicCount > 0) {
+    const tonicSteps = RECIPE_STEPS["t3_0star_tonic"];
+    if (tonicSteps) {
+      for (const [item, count] of Object.entries(tonicSteps.level2)) {
+        const t = ITEM_METADATA[item]?.tier;
+        if (t !== undefined && t >= 1 && t <= 3)
+          tonicContribByTier[t].l2Add[item] = (tonicContribByTier[t].l2Add[item] || 0) + count * tonicCount;
+      }
+    }
+  }
+
   return (
     <div className="bg-card border border-border rounded-2xl shadow-sm overflow-hidden flex flex-col gap-0 animate-in fade-in zoom-in-95 duration-200">
       <div className="p-5 border-b border-border bg-muted/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -293,34 +318,49 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
             제작 상세 정보
           </h3>
         </div>
-        <div className="flex items-center gap-2 self-start sm:self-auto">
+        <div className="flex items-center gap-2 self-start sm:self-auto flex-wrap">
           <button
             onClick={() => setFullName(v => { const next = !v; localStorage.setItem(STORAGE_KEYS.FISHER_SUMMARY_FULLNAME, String(next)); return next; })}
-            className={`text-[11px] font-bold px-2.5 py-1 rounded-md border transition-all ${fullName
+            className={`text-[11px] font-bold px-2.5 py-1 rounded-md border transition-all cursor-pointer flex items-center gap-1 ${fullName
               ? "bg-background border-blue-400 dark:border-blue-500 text-blue-700 dark:text-blue-300"
               : "bg-background text-muted-foreground border-border hover:border-indigo-600 hover:text-blue-600"
               }`}
           >
+            <Type className="w-3.5 h-3.5 shrink-0" />
             풀네임
           </button>
           <button
             onClick={onToggleStack}
-            className={`text-[11px] font-bold px-2.5 py-1 rounded-md border transition-all ${useStack
+            className={`text-[11px] font-bold px-2.5 py-1 rounded-md border transition-all cursor-pointer flex items-center gap-1 ${useStack
               ? "bg-background border-blue-400 dark:border-blue-500 text-blue-700 dark:text-blue-300"
-              : "bg-background text-muted-foreground border-border hover:border-indigo-600 hover:text-indigo-600"
+              : "bg-background text-muted-foreground border-border hover:border-indigo-600 hover:text-blue-600"
               }`}
           >
+            <Boxes className="w-3.5 h-3.5 shrink-0" />
             세트
           </button>
           <button
             onClick={onToggleSlot}
-            className={`text-[11px] font-bold px-2.5 py-1 rounded-md border transition-all ${useSlot
+            className={`text-[11px] font-bold px-2.5 py-1 rounded-md border transition-all cursor-pointer flex items-center gap-1 ${useSlot
               ? "bg-background border-blue-400 dark:border-blue-500 text-blue-700 dark:text-blue-300"
-              : "bg-background text-muted-foreground border-border hover:border-indigo-600 hover:text-indigo-600"
+              : "bg-background text-muted-foreground border-border hover:border-indigo-600 hover:text-blue-600"
               }`}
           >
+            <LayoutGrid className="w-3.5 h-3.5 shrink-0" />
             칸변환
           </button>
+          {tonicCount > 0 && (
+            <button
+              onClick={() => setShowTonicMaterials(v => { const next = !v; localStorage.setItem(STORAGE_KEYS.FISHER_SUMMARY_SHOW_TONIC, String(next)); return next; })}
+              className={`text-[11px] font-bold px-2.5 py-1 rounded-md border transition-all cursor-pointer flex items-center gap-1 ${showTonicMaterials
+                ? "bg-purple-600 border-purple-600 text-white shadow-purple-500/10"
+                : "bg-background text-muted-foreground border-border hover:border-purple-600 hover:text-purple-600"
+                }`}
+            >
+              <FlaskConical className="w-3.5 h-3.5 shrink-0" />
+              희석액
+            </button>
+          )}
         </div>
       </div>
 
@@ -364,7 +404,17 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
               );
               if (tierCrafts.length === 0) return null;
 
-              const { l1, l2, l1Inv } = tierInventoryData[tier];
+              const { l1: l1Base, l2: l2Base, l1Inv } = tierInventoryData[tier];
+
+              const tonicContrib = (showTonicMaterials && tier >= 1 && tier <= 3)
+                ? tonicContribByTier[tier] : { l1Add: {}, l2Add: {} };
+              const l1: Record<string, number> = { ...l1Base };
+              const l2: Record<string, number> = { ...l2Base };
+              for (const [item, extra] of Object.entries(tonicContrib.l1Add)) l1[item] = (l1[item] || 0) + extra;
+              for (const [item, extra] of Object.entries(tonicContrib.l2Add)) l2[item] = (l2[item] || 0) + extra;
+              const l1TonicExtras = tonicContrib.l1Add;
+              const l2TonicExtras = tonicContrib.l2Add;
+              const hideSubSections = tier === 0 && showTonicMaterials && tonicCount > 0;
 
               const requiredSeafood: Record<string, number> = {};
               const l2Subs: Record<string, number> = {};
@@ -502,7 +552,7 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
                         </div>
                       </div>
 
-                      {hasIntermediates && (
+                      {hasIntermediates && !hideSubSections && (
                         <div className="p-3 space-y-2">
                           <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wide">제작할 중간 재료</p>
                           {l1Entries.length > 0 && (
@@ -510,7 +560,7 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
                               <p className="text-[11px] text-muted-foreground pl-0.5">▸ 1단계</p>
                               <div className="flex flex-wrap gap-1.5">
                                 {l1Entries.map(([item, qty]) => (
-                                  <ItemBadge key={item} item={item} qty={qty} variant="l1" useStack={useStack} fullName={fullName} timeSec={Math.floor(getItemTimeSec(item, qty, false, tier) * (1 - timeReductionRate))} fromInventory={l1Inv[item] || 0} />
+                                  <ItemBadge key={item} item={item} qty={qty} variant="l1" useStack={useStack} fullName={fullName} timeSec={Math.floor(getItemTimeSec(item, qty, false, tier) * (1 - timeReductionRate))} fromInventory={l1Inv[item] || 0} tonicExtra={l1TonicExtras[item] || 0} />
                                 ))}
                               </div>
                             </div>
@@ -520,7 +570,7 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
                               <p className="text-[11px] text-muted-foreground pl-0.5">▸ 2단계</p>
                               <div className="flex flex-wrap gap-1.5">
                                 {l2Entries.map(([item, qty]) => (
-                                  <ItemBadge key={item} item={item} qty={qty} variant="l2" useStack={useStack} useSlot={useSlot} fullName={fullName} timeSec={Math.floor(getItemTimeSec(item, qty, false, tier) * (1 - timeReductionRate))} />
+                                  <ItemBadge key={item} item={item} qty={qty} variant="l2" useStack={useStack} useSlot={useSlot} fullName={fullName} timeSec={Math.floor(getItemTimeSec(item, qty, false, tier) * (1 - timeReductionRate))} tonicExtra={l2TonicExtras[item] || 0} />
                                 ))}
                               </div>
                             </div>
@@ -528,7 +578,7 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
                         </div>
                       )}
 
-                      {hasSeafood && (
+                      {hasSeafood && !hideSubSections && (
                         <div className="p-3 space-y-2">
                           <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wide">필요 어패류</p>
                           <div className="flex flex-wrap gap-1.5">
@@ -547,7 +597,7 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
                         </div>
                       )}
 
-                      {hasSubs && (
+                      {hasSubs && !hideSubSections && (
                         <div className="p-3 space-y-2">
                           <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wide">필요 부재료</p>
                           {l2SubEntries.length > 0 && (

@@ -1,6 +1,6 @@
 "use client"
 
-import { Coins, Save, ArrowRightLeft, Maximize2, Clock, ChevronDown } from "lucide-react"
+import { Coins, Save, ArrowRightLeft, Maximize2, Clock, ChevronDown, FlaskConical, Type, Boxes, LayoutGrid } from "lucide-react"
 import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import {
@@ -450,38 +450,42 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
         <div className="flex items-center gap-2 self-start sm:self-auto">
           <button
             onClick={() => setFullName(v => { const next = !v; localStorage.setItem(STORAGE_KEYS.FISHER_SUMMARY_FULLNAME, String(next)); return next; })}
-            className={`text-[11px] font-bold px-2.5 py-1 rounded-md border transition-all ${fullName
+            className={`text-[11px] font-bold px-2.5 py-1 rounded-md border transition-all cursor-pointer flex items-center gap-1 ${fullName
               ? "bg-background border-blue-400 dark:border-blue-500 text-blue-700 dark:text-blue-300"
               : "bg-background text-muted-foreground border-border hover:border-indigo-600 hover:text-blue-600"
               }`}
           >
+            <Type className="w-3.5 h-3.5 shrink-0" />
             풀네임
           </button>
           <button
             onClick={onToggleStack}
-            className={`text-[11px] font-bold px-2.5 py-1 rounded-md border transition-all ${useStack
+            className={`text-[11px] font-bold px-2.5 py-1 rounded-md border transition-all cursor-pointer flex items-center gap-1 ${useStack
               ? "bg-background border-blue-400 dark:border-blue-500 text-blue-700 dark:text-blue-300"
               : "bg-background text-muted-foreground border-border hover:border-indigo-600 hover:text-indigo-600"
               }`}
           >
+            <Boxes className="w-3.5 h-3.5 shrink-0" />
             세트
           </button>
           <button
             onClick={onToggleSlot}
-            className={`text-[11px] font-bold px-2.5 py-1 rounded-md border transition-all ${useSlot
+            className={`text-[11px] font-bold px-2.5 py-1 rounded-md border transition-all cursor-pointer flex items-center gap-1 ${useSlot
               ? "bg-background border-blue-400 dark:border-blue-500 text-blue-700 dark:text-blue-300"
               : "bg-background text-muted-foreground border-border hover:border-indigo-600 hover:text-indigo-600"
               }`}
           >
+            <LayoutGrid className="w-3.5 h-3.5 shrink-0" />
             칸변환
           </button>
           <button
             onClick={() => setShowTonicMaterials(v => { const next = !v; localStorage.setItem(STORAGE_KEYS.FISHER_SUMMARY_SHOW_TONIC, String(next)); return next; })}
-            className={`text-[11px] font-bold px-2.5 py-1 rounded-md border transition-all ${showTonicMaterials
+            className={`text-[11px] font-bold px-2.5 py-1 rounded-md border transition-all cursor-pointer flex items-center gap-1 ${showTonicMaterials
               ? "bg-background border-purple-400 dark:border-purple-500 text-purple-700 dark:text-purple-300"
               : "bg-background text-muted-foreground border-border hover:border-purple-600 hover:text-purple-600"
               }`}
           >
+            <FlaskConical className="w-3.5 h-3.5 shrink-0" />
             희석액
           </button>
         </div>

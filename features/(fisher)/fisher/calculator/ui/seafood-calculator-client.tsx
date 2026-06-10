@@ -1,7 +1,7 @@
 "use client"
 
 import { Shell, Calculator, Loader2, RotateCcw, ChevronDown, ChevronUp, Save, FolderDown, Wand2, Send, Share2 } from "lucide-react"
-import { useState, useEffect, useRef } from "react"
+import { useState, useEffect } from "react"
 import { useLocalStorage } from "@/shared/hooks/use-local-storage"
 import { STORAGE_KEYS } from "@/lib/config/storage-keys"
 import { SEAFOOD_TYPES, SEAFOOD_SLUG, SUB_MATERIALS, SUB_MATERIAL_SLUG, ITEM_METADATA, DEFAULT_SUB_PRICES } from "@/lib/data/fisher"
@@ -97,7 +97,15 @@ export function SeafoodCraftingClient() {
   const [isSliderExpanded, setIsSliderExpanded] = useState(true);
   const [useStack, setUseStack] = useLocalStorage(STORAGE_KEYS.FISHER_USE_STACK, true);
   const [useSlot, setUseSlot] = useLocalStorage(STORAGE_KEYS.FISHER_USE_SLOT, false);
-  const [selectedSubs, setSelectedSubs] = useState<Set<SubMaterial>>(new Set());
+  const [selectedSubsRaw, setSelectedSubsRaw] = useLocalStorage<SubMaterial[]>(STORAGE_KEYS.SEAFOOD_SELECTED_SUBS, []);
+  const selectedSubs = new Set<SubMaterial>(selectedSubsRaw);
+  const setSelectedSubs = (updater: Set<SubMaterial> | ((prev: Set<SubMaterial>) => Set<SubMaterial>)) => {
+    setSelectedSubsRaw(prevRaw => {
+      const prev = new Set<SubMaterial>(prevRaw);
+      const next = typeof updater === "function" ? updater(prev) : updater;
+      return Array.from(next);
+    });
+  };
   const [savedSubPrices, setSavedSubPrices] = useLocalStorage<Record<string, number>>(STORAGE_KEYS.SEAFOOD_SUB_PRICES_SAVED, {});
   const [seafoodBuyPrices, setSeafoodBuyPrices] = useLocalStorage<{ star1: number; star2: number; star3: number }>(
     STORAGE_KEYS.FISHER_SEAFOOD_BUY_PRICES,
@@ -114,15 +122,6 @@ export function SeafoodCraftingClient() {
       + (inventory[`${type}2`] || 0) * seafoodBuyPrices.star2
       + (inventory[`${type}3`] || 0) * seafoodBuyPrices.star3;
   }, 0);
-
-  const subsInitialized = useRef(false);
-
-  useEffect(() => {
-    if (!subsInitialized.current && Object.keys(prices).length > 0) {
-      setSelectedSubs(new Set(SUB_MATERIALS.filter(s => (prices[s] ?? 0) > 0)));
-      subsInitialized.current = true;
-    }
-  }, [prices]);
 
   const toggleSub = (sub: SubMaterial) => {
     setSelectedSubs(prev => {
@@ -151,6 +150,11 @@ export function SeafoodCraftingClient() {
       return;
     }
     filled.forEach(([name, setPrice]) => updatePrice(name, setPrice / 64));
+    setSelectedSubs(prev => {
+      const next = new Set(prev);
+      filled.forEach(([name]) => next.add(name));
+      return next;
+    });
     toast.success(`${filled.length}개 부재료 시세를 채웠습니다.`);
     setIsPricesExpanded(true);
   };
@@ -184,7 +188,6 @@ export function SeafoodCraftingClient() {
       if (data.pri) setPrices(data.pri);
       if (data.sub) {
         setSelectedSubs(new Set(data.sub as SubMaterial[]));
-        subsInitialized.current = true;
       }
       toast.success("공유받은 부재료 시세를 성공적으로 불러왔습니다!");
 
@@ -257,7 +260,7 @@ export function SeafoodCraftingClient() {
     if (selectedCount === 0) return null;
     return (
       <span className="text-[11px] text-amber-600 dark:text-amber-400 font-semibold bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20">
-        {selectedCount}개 선택 ({pricedCount}개 입력)
+        {pricedCount}개 선택
       </span>
     );
   };
@@ -339,7 +342,7 @@ export function SeafoodCraftingClient() {
                   contentClassName="py-4 px-6 border-t border-border space-y-4"
                 >
                   <div className="flex items-center justify-between">
-                    <p className="text-[11px] text-muted-foreground">이미지 클릭 <span className="font-semibold">+1셋</span> · 우클릭 <span className="font-semibold">-1셋</span></p>
+                    <p className="text-[10px] text-muted-foreground/80">입력 후 계산하기를 눌러주세요</p>
                     <div className="flex items-center gap-3">
                       <button onClick={resetInventory} className="cursor-pointer text-[11px] text-muted-foreground flex items-center gap-1 hover:text-foreground transition-colors" title="입력 수량 전체 초기화">
                         <RotateCcw className="w-3 h-3" /> 초기화
@@ -371,20 +374,11 @@ export function SeafoodCraftingClient() {
                       <div className="grid grid-cols-5 gap-2">
                         {SEAFOOD_TYPES.map(type => (
                           <div key={`${type}${star}`} className="flex flex-col gap-1 items-center">
-                            <button
-                              type="button"
-                              tabIndex={-1}
-                              onClick={() => updateInventory(type, star, (inventory[`${type}${star}`] || 0) + 64)}
-                              onContextMenu={(e) => { e.preventDefault(); updateInventory(type, star, Math.max(0, (inventory[`${type}${star}`] || 0) - 64)); }}
-                              title="좌클릭: +1셋 추가 / 우클릭: -1셋 감소"
-                              className="hover:scale-110 active:scale-95 transition-transform cursor-pointer"
-                            >
-                              <img
-                                src={`/img/fisher/seafood/${star}star_${SEAFOOD_SLUG[type]}.png`}
-                                alt={type}
-                                className="[image-rendering:pixelated] w-8 h-8 object-contain"
-                              />
-                            </button>
+                            <img
+                              src={`/img/fisher/seafood/${star}star_${SEAFOOD_SLUG[type]}.png`}
+                              alt={type}
+                              className="[image-rendering:pixelated] w-8 h-8 object-contain"
+                            />
                             <span className="text-[10px] text-muted-foreground font-medium">{type}</span>
                             <StackInput
                               value={inventory[`${type}${star}`] || 0}
@@ -429,9 +423,6 @@ export function SeafoodCraftingClient() {
 
                   <div className="flex items-center justify-between">
                     <p className="text-[11px] text-muted-foreground">입력 후 계산하기를 눌러주세요</p>
-                    <p className="text-[11px] text-muted-foreground">
-                      이미지 클릭 <span className="font-semibold">+1개</span> · 우클릭 <span className="font-semibold">-1개</span>
-                    </p>
                     <button
                       onClick={resetIntermediateInventory}
                       className="cursor-pointer text-[11px] text-muted-foreground flex items-center gap-1 hover:text-foreground transition-colors"
@@ -484,22 +475,13 @@ export function SeafoodCraftingClient() {
                               return (
                                 <div key={name} className="flex flex-col gap-1 items-center">
                                   <div className="relative">
-                                    <button
-                                      type="button"
-                                      tabIndex={-1}
-                                      onClick={() => updateIntermediateInventory(name, count + 1)}
-                                      onContextMenu={(e) => { e.preventDefault(); updateIntermediateInventory(name, Math.max(0, count - 1)); }}
-                                      title="좌클릭: +1개 추가 / 우클릭: -1개 감소"
-                                      className={`hover:scale-110 active:scale-95 transition-transform cursor-pointer p-1.5 rounded-lg border ${isOverSet ? "border-amber-400 bg-amber-50 dark:bg-amber-950/30" : "border-transparent hover:border-border"}`}
-                                    >
-                                      {meta?.id && (
-                                        <img
-                                          src={`/img/fisher/intermeditate/${meta.id}.png`}
-                                          alt={name}
-                                          className="[image-rendering:pixelated] w-8 h-8 object-contain"
-                                        />
-                                      )}
-                                    </button>
+                                    {meta?.id && (
+                                      <img
+                                        src={`/img/fisher/intermeditate/${meta.id}.png`}
+                                        alt={name}
+                                        className="[image-rendering:pixelated] w-8 h-8 object-contain p-1.5"
+                                      />
+                                    )}
                                     {isOverSet && (
                                       <span className="absolute -top-1 -right-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-amber-500 text-[8px] text-white font-bold">!</span>
                                     )}
