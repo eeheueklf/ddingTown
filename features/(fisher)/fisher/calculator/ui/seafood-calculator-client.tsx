@@ -197,11 +197,6 @@ export function SeafoodCraftingClient() {
       return;
     }
     filled.forEach(([name, setPrice]) => updatePrice(name, setPrice / 64));
-    setSelectedSubs(prev => {
-      const next = new Set(prev);
-      filled.forEach(([name]) => next.add(name));
-      return next;
-    });
     toast.success(`${filled.length}개 부재료 시세를 채웠습니다.`);
     setIsPricesExpanded(true);
   };

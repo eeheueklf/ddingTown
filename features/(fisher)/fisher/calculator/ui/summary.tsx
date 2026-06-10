@@ -349,7 +349,7 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
 
       const { l1: l1Base, l2: l2Base } = tierInventoryData[tier];
       // 제작과정(제작 공정)에서는 희석액 편입이 항상 OFF로 작동하도록 강제 (재료 중복 방지)
-      const tonicContrib = { l1Add: {}, l2Add: {} };
+      const tonicContrib: { l1Add: Record<string, number>; l2Add: Record<string, number> } = { l1Add: {}, l2Add: {} };
 
       const l1: Record<string, number> = { ...l1Base };
       const l2: Record<string, number> = { ...l2Base };
@@ -891,7 +891,7 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
                               return (
                                 <div key={item} className="text-xs px-2.5 py-1.5 rounded-md bg-violet-50/50 dark:bg-violet-900/10 border border-violet-200 dark:border-violet-800/50 text-violet-700 dark:text-violet-300 flex items-center gap-1.5">
                                   {meta?.id && <img src={`/img/fisher/intermeditate/${meta.id}.png`} alt={item} className="w-4.5 h-4.5 [image-rendering:pixelated] shrink-0" />}
-                                  <span>{item}</span>
+                                  <span>{fullName ? item : item.slice(0, 2)}</span>
                                   <span className="font-bold">{fmtQty(qty, useStack)}</span>
                                 </div>
                               );
@@ -934,7 +934,7 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
                               return (
                                 <div key={item} className="text-xs px-2.5 py-1.5 rounded-md bg-fuchsia-50/50 dark:bg-fuchsia-900/10 border border-fuchsia-200 dark:border-fuchsia-800/50 text-fuchsia-700 dark:text-fuchsia-300 flex items-center gap-1.5">
                                   {meta?.id && <img src={`/img/fisher/intermeditate/${meta.id}.png`} alt={item} className="w-4.5 h-4.5 [image-rendering:pixelated] shrink-0" />}
-                                  <span>{item}</span>
+                                  <span>{fullName ? item : item.slice(0, 2)}</span>
                                   <span className="font-bold">{fmtQty(qty, useStack, useSlot, getSlotSize(item))}</span>
                                 </div>
                               );
