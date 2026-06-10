@@ -315,7 +315,7 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
         <div className="flex flex-col sm:flex-row sm:items-center gap-3">
           <h3 className="text-base font-bold text-foreground flex items-center gap-2">
             <Coins className="w-4 h-4 text-amber-500" />
-            제작 상세 정보
+            결과
           </h3>
         </div>
         <div className="flex items-center gap-2 self-start sm:self-auto flex-wrap">

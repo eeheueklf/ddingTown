@@ -41,23 +41,66 @@ interface ShareData {
   sub?: string[];
 }
 
+// Wire format: index-based to keep URLs short
+interface CompactShare {
+  p?: Record<string, number>; // SUB_MATERIALS index -> price (non-zero only)
+  s?: number[];               // selected sub indices
+}
+
 const encodeShareData = (data: ShareData): string => {
-  const json = JSON.stringify(data);
+  const compact: CompactShare = {};
+
+  if (data.pri) {
+    const p: Record<string, number> = {};
+    for (const [name, price] of Object.entries(data.pri)) {
+      if (price > 0) {
+        const idx = (SUB_MATERIALS as readonly string[]).indexOf(name);
+        if (idx >= 0) p[String(idx)] = price;
+      }
+    }
+    if (Object.keys(p).length > 0) compact.p = p;
+  }
+
+  if (data.sub?.length) {
+    compact.s = data.sub
+      .map(name => (SUB_MATERIALS as readonly string[]).indexOf(name))
+      .filter(i => i >= 0);
+  }
+
+  const json = JSON.stringify(compact);
   const utf8Bytes = new TextEncoder().encode(json);
   let binary = "";
   utf8Bytes.forEach(b => binary += String.fromCharCode(b));
-  return btoa(binary);
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, "");
 };
 
 const decodeShareData = (base64: string): ShareData | null => {
   try {
-    const binary = atob(base64);
+    const padded = base64.replace(/-/g, "+").replace(/_/g, "/");
+    const binary = atob(padded + "=".repeat((4 - padded.length % 4) % 4));
     const bytes = new Uint8Array(binary.length);
     for (let i = 0; i < binary.length; i++) {
       bytes[i] = binary.charCodeAt(i);
     }
     const json = new TextDecoder().decode(bytes);
-    return JSON.parse(json) as ShareData;
+    const raw = JSON.parse(json);
+
+    // Compact format
+    if ("p" in raw || "s" in raw) {
+      const compact = raw as CompactShare;
+      const pri: Record<string, number> = {};
+      if (compact.p) {
+        for (const [idx, price] of Object.entries(compact.p)) {
+          const name = SUB_MATERIALS[Number(idx)];
+          if (name !== undefined) pri[name] = price as number;
+        }
+      }
+      const sub = compact.s?.map(i => SUB_MATERIALS[i]).filter(Boolean) as string[] | undefined;
+      return { pri: Object.keys(pri).length ? pri : undefined, sub };
+    }
+
+    // Legacy format (old shared links)
+    return raw as ShareData;
   } catch (e) {
     console.error("Failed to decode share data", e);
     return null;
@@ -76,6 +119,10 @@ export function SeafoodCraftingClient() {
   } = useSeafoodCalculator();
 
   const handleSave = () => {
+    if (Object.keys(inventory).length === 0) {
+      toast.error("저장할 입력값이 없습니다.");
+      return;
+    }
     saveBackup();
     toast.success("현재 입력값을 브라우저에 저장했습니다.");
   };
@@ -622,8 +669,7 @@ export function SeafoodCraftingClient() {
                 <button
                   onClick={runCalculation}
                   disabled={isCalculating}
-                  // ✨ 수정된 부분: 인디고 -> 블루 그라데이션 적용 및 hover 시 약간 더 진해지도록 변경
-                  className="w-full py-3 px-4 bg-blue-800/75 hover:bg-indigo-900 disabled:opacity-60 disabled:cursor-not-allowed text-white font-bold rounded-xl flex items-center justify-center gap-2 transition-all shadow-md shadow-blue-800/20"
+                  className="w-full py-3 px-4 bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 hover:from-blue-700 hover:via-indigo-700 hover:to-violet-700 disabled:from-blue-800/75 disabled:to-blue-800/75 disabled:opacity-60 disabled:cursor-not-allowed disabled:scale-100 disabled:shadow-none text-white font-bold rounded-xl flex items-center justify-center gap-2 transition-all duration-200 active:duration-75 shadow-lg shadow-indigo-500/20 hover:shadow-indigo-500/35 cursor-pointer"
                 >
                   {isCalculating ? (
                     <>

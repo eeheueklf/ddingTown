@@ -47,6 +47,10 @@ export function CalcLiteClient() {
   const [savedIntermediate, setSavedIntermediate] = useLocalStorage<Record<string, number> | null>(STORAGE_KEYS.FISHER_INTERMEDIATE_INVENTORY_SAVED, null);
 
   const handleSave = () => {
+    if (Object.keys(intermediateInventory).length === 0) {
+      toast.error("저장할 입력값이 없습니다.");
+      return;
+    }
     setSavedIntermediate(intermediateInventory);
     toast.success("현재 입력값을 브라우저에 저장했습니다.");
   };
@@ -160,7 +164,7 @@ export function CalcLiteClient() {
                 </Accordion>
 
                 <Accordion
-                  title="1단계 중간 재료 입력"
+                  title="보유 T1 입력"
                   isExpanded={isIntermediateExpanded}
                   onToggle={() => setIsIntermediateExpanded(v => !v)}
                   headerClassName="bg-muted/50"
@@ -169,7 +173,6 @@ export function CalcLiteClient() {
                   <div className="flex items-center justify-between">
                     <div className="flex flex-col gap-0.5">
                       <p className="text-[10px] text-muted-foreground/80">입력 후 계산하기를 눌러주세요</p>
-                      <p className="text-[10px] text-muted-foreground">이미지 클릭 <span className="font-semibold">+1셋</span> · 우클릭 <span className="font-semibold">-1셋</span></p>
                     </div>
                     <div className="flex items-center gap-3">
                       <button onClick={resetIntermediateInventory} className="cursor-pointer text-[11px] text-muted-foreground flex items-center gap-1 hover:text-foreground transition-colors" title="입력 수량 전체 초기화">
@@ -190,40 +193,22 @@ export function CalcLiteClient() {
                   </div>
 
                   {INTERMEDIATE_GROUPS.map((group) => {
-                    const isOpen = openGroups[group.title] ?? true;
                     return (
                       <div key={group.title} className="space-y-4">
-                        <button
-                          type="button"
-                          onClick={() => setOpenGroups(prev => ({ ...prev, [group.title]: !isOpen }))}
-                          className="w-full flex items-center justify-between border-b border-border pb-1 cursor-pointer"
-                        >
-                          <h4 className="text-sm font-bold text-foreground/80">{group.title}</h4>
-                          <ChevronDown className={`w-4 h-4 text-muted-foreground transition-transform ${isOpen ? "" : "-rotate-90"}`} />
-                        </button>
-                        {isOpen && group.items.map(({ label, list }) => (
+                        {group.items.map(({ label, list }) => (
                           <div key={label} className="space-y-2">
                             <div className="grid grid-cols-4 sm:grid-cols-5 gap-1 sm:gap-2">
                               {list.map(name => {
                                 const meta = ITEM_METADATA[name as keyof typeof ITEM_METADATA];
                                 return (
                                   <div key={name} className="flex flex-col gap-1 items-center">
-                                    <button
-                                      type="button"
-                                      tabIndex={-1}
-                                      onClick={() => updateIntermediateInventory(name, (intermediateInventory[name] || 0) + 64)}
-                                      onContextMenu={(e) => { e.preventDefault(); updateIntermediateInventory(name, Math.max(0, (intermediateInventory[name] || 0) - 64)); }}
-                                      title="좌클릭: +1셋 추가 / 우클릭: -1셋 감소"
-                                      className="hover:scale-110 active:scale-95 transition-transform cursor-pointer p-1.5 rounded-lg border border-transparent hover:border-border"
-                                    >
-                                      {meta?.id && (
-                                        <img
-                                          src={`/img/fisher/intermeditate/${meta.id}.png`}
-                                          alt={name}
-                                          className="[image-rendering:pixelated] w-8 h-8 object-contain"
-                                        />
-                                      )}
-                                    </button>
+                                    {meta?.id && (
+                                      <img
+                                        src={`/img/fisher/intermeditate/${meta.id}.png`}
+                                        alt={name}
+                                        className="[image-rendering:pixelated] w-8 h-8 object-contain"
+                                      />
+                                    )}
                                     <span className="text-[10px] text-muted-foreground font-medium text-center leading-tight h-6 flex items-center break-keep">
                                       {name.replace(" ", "\n")}
                                     </span>
@@ -248,7 +233,7 @@ export function CalcLiteClient() {
                 <button
                   onClick={runCalculation}
                   disabled={isCalculating}
-                  className="w-full py-3 px-4 bg-blue-800/75 hover:bg-indigo-900 disabled:opacity-60 disabled:cursor-not-allowed text-white font-bold rounded-xl flex items-center justify-center gap-2 transition-all shadow-md shadow-blue-800/20"
+                  className="w-full py-3 px-4 bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 hover:from-blue-700 hover:via-indigo-700 hover:to-violet-700 disabled:from-blue-800/75 disabled:to-blue-800/75 disabled:opacity-60 disabled:cursor-not-allowed disabled:scale-100 disabled:shadow-none text-white font-bold rounded-xl flex items-center justify-center gap-2 transition-all duration-200 active:duration-75 shadow-lg shadow-indigo-500/20 hover:shadow-indigo-500/35 cursor-pointer"
                 >
                   {isCalculating ? (
                     <>
