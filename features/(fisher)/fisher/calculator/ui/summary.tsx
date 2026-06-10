@@ -160,6 +160,7 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
   const [fullName, setFullName] = useState(false);
   const [openTiers, setOpenTiers] = useState<Record<number, boolean>>({ 0: true, 1: true, 2: true, 3: true });
   const [showTonicMaterials, setShowTonicMaterials] = useState(false);
+  const [activeTab, setActiveTab] = useState<"list" | "timeline">("list");
 
   const toggleTier = (tier: number) => setOpenTiers(prev => ({ ...prev, [tier]: !prev[tier] }));
 
@@ -305,6 +306,7 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
 
   // 희석액 중간재료/어패류/부재료를 1-3성 섹션에 편입 표시
   const tonicCount = craftResults["t3_0star_tonic"] || 0;
+
   type TonicContrib = { l1Add: Record<string, number>; l2Add: Record<string, number> };
   const tonicContribByTier: Record<number, TonicContrib> = {
     1: { l1Add: {}, l2Add: {} },
@@ -327,6 +329,97 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
     }
   }
 
+  // --- 타임라인용 전체 데이터 집계 ---
+  const timelineData = (() => {
+    if (!hasResults) return null;
+
+    const totalSeafood: Record<string, number> = {};
+    const totalSubs: Record<string, number> = {};
+    const totalL1: Record<string, number> = {};
+    const totalL2: Record<string, number> = {};
+    const totalFinals: Record<string, number> = {};
+
+    let totalL1Time = 0;
+    let totalL2Time = 0;
+    let totalFinalTime = 0;
+
+    for (const { tier } of TIER_CONFIG) {
+      const tierCrafts = Object.entries(craftResults).filter(([id]) => RECIPES.find(r => r.id === id)?.tier === tier) as [string, number][];
+      if (tierCrafts.length === 0) continue;
+
+      const { l1: l1Base, l2: l2Base } = tierInventoryData[tier];
+      const tonicContrib = (showTonicMaterials && tier >= 1 && tier <= 3)
+        ? tonicContribByTier[tier] : { l1Add: {}, l2Add: {} };
+
+      const l1: Record<string, number> = { ...l1Base };
+      const l2: Record<string, number> = { ...l2Base };
+      for (const [item, extra] of Object.entries(tonicContrib.l1Add)) l1[item] = (l1[item] || 0) + extra;
+      for (const [item, extra] of Object.entries(tonicContrib.l2Add)) l2[item] = (l2[item] || 0) + extra;
+
+      for (const [itemName, qty] of Object.entries(l1)) {
+        if (qty <= 0) continue;
+        const itemTier = ITEM_METADATA[itemName]?.tier;
+        const isPairCraft = itemTier === 1 || itemTier === 2;
+        const actualQty = isPairCraft ? Math.ceil(qty / 2) * 2 : qty;
+        totalL1[itemName] = (totalL1[itemName] || 0) + actualQty;
+        totalL1Time += getItemTimeSec(itemName, actualQty, false, tier);
+
+        const craftRuns = isPairCraft ? actualQty / 2 : actualQty;
+        for (const ing of (ITEM_DIRECT_RECIPE[itemName] || []) as Component[]) {
+          if (ing.type === "seafood") {
+            const key = `${ing.name}${ing.star}`;
+            totalSeafood[key] = (totalSeafood[key] || 0) + craftRuns * ing.amount;
+          } else if (ing.type === "sub") {
+            totalSubs[ing.name] = (totalSubs[ing.name] || 0) + craftRuns * ing.amount;
+          }
+        }
+      }
+
+      for (const [itemName, qty] of Object.entries(l2)) {
+        if (qty <= 0) continue;
+        totalL2[itemName] = (totalL2[itemName] || 0) + qty;
+        totalL2Time += getItemTimeSec(itemName, qty, false, tier);
+
+        for (const ing of (ITEM_DIRECT_RECIPE[itemName] || []) as Component[]) {
+          if (ing.type === "sub") {
+            totalSubs[ing.name] = (totalSubs[ing.name] || 0) + qty * ing.amount;
+          }
+        }
+      }
+
+      for (const [id, qty] of tierCrafts) {
+        if (qty <= 0) continue;
+        const recipe = RECIPES.find(r => r.id === id);
+        if (recipe) {
+          totalFinals[id] = (totalFinals[id] || 0) + qty;
+          totalFinalTime += getItemTimeSec(recipe.name, qty, true, tier);
+        }
+      }
+    }
+
+    if (timeReductionRate > 0) {
+      totalL1Time = Math.floor(totalL1Time * (1 - timeReductionRate));
+      totalL2Time = Math.floor(totalL2Time * (1 - timeReductionRate));
+      totalFinalTime = Math.floor(totalFinalTime * (1 - timeReductionRate));
+    }
+
+    return {
+      seafood: Object.entries(totalSeafood).filter(([, q]) => q > 0).sort(([a], [b]) => {
+        const starA = Number(a.slice(-1)), starB = Number(b.slice(-1));
+        if (starA !== starB) return starA - starB;
+        const ORDER = ["굴", "소라", "문어", "미역", "성게"];
+        return ORDER.indexOf(a.slice(0, -1)) - ORDER.indexOf(b.slice(0, -1));
+      }),
+      subs: sortBySub(Object.entries(totalSubs).filter(([, q]) => q > 0)),
+      l1: sortByOrder(Object.entries(totalL1)),
+      l2: sortByOrder(Object.entries(totalL2)),
+      finals: Object.entries(totalFinals),
+      l1Time: totalL1Time,
+      l2Time: totalL2Time,
+      finalTime: totalFinalTime,
+    };
+  })();
+
   return (
     <div className="bg-card border border-border rounded-2xl shadow-sm overflow-hidden flex flex-col gap-0 animate-in fade-in zoom-in-95 duration-200">
       <div className="p-5 border-b border-border bg-muted/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -335,6 +428,24 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
             <Coins className="w-4 h-4 text-amber-500" />
             최적 산출 결과
           </h3>
+          {hasResults && (
+            <div className="inline-flex rounded-lg p-0.5 bg-muted border border-border shrink-0">
+              <button
+                type="button"
+                onClick={() => setActiveTab("list")}
+                className={`text-xs px-2.5 py-1 rounded-md font-semibold transition-all cursor-pointer ${activeTab === "list" ? "bg-background shadow text-foreground" : "text-muted-foreground hover:text-foreground"}`}
+              >
+                상세 목록
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab("timeline")}
+                className={`text-xs px-2.5 py-1 rounded-md font-semibold transition-all cursor-pointer ${activeTab === "timeline" ? "bg-background shadow text-foreground" : "text-muted-foreground hover:text-foreground"}`}
+              >
+                제작 공정
+              </button>
+            </div>
+          )}
         </div>
         <div className="flex items-center gap-2 self-start sm:self-auto">
           <button
@@ -381,7 +492,7 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
           <div className="py-8 text-center text-xs text-muted-foreground bg-muted/30 rounded-xl border border-dashed border-border">
             현재 설정으로는 제작 시 오히려 손해를 보는 상태입니다.
           </div>
-        ) : (
+        ) : activeTab === "list" ? (
           <div className="space-y-4">
             <div className="flex flex-wrap gap-1.5">
               {hasResults && (
@@ -655,7 +766,157 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
               );
             })}
           </div>
-        )}
+        ) : timelineData ? (
+          <div className="p-1 space-y-8 relative before:absolute before:top-4 before:bottom-4 before:left-[11px] before:w-[2px] before:bg-indigo-500/20 dark:before:bg-indigo-500/30">
+            {/* Step 1: 원재료 준비 */}
+            <div className="relative pl-8">
+              <span className="absolute left-0 top-0.5 flex h-6 w-6 items-center justify-center rounded-full bg-indigo-50 dark:bg-indigo-900/30 border border-indigo-500 text-xs font-black text-indigo-600 dark:text-indigo-400">
+                1
+              </span>
+              <div className="space-y-2.5">
+                <div>
+                  <h4 className="text-sm font-bold text-foreground">1단계: 원재료 및 어패류 준비</h4>
+                  <p className="text-[11px] text-muted-foreground">가공에 필요한 재료들을 준비합니다. 시세나 보유 여부를 확인하세요.</p>
+                </div>
+                <div className="space-y-2.5">
+                  {timelineData.seafood.length > 0 && (
+                    <div className="space-y-1">
+                      <span className="text-[10px] font-bold text-muted-foreground uppercase">필요 어패류</span>
+                      <div className="flex flex-wrap gap-1.5">
+                        {timelineData.seafood.map(([key, qty]) => {
+                          const star = key.slice(-1);
+                          const name = key.slice(0, -1) as SeafoodType;
+                          return (
+                            <div key={key} className="text-xs px-2.5 py-1 rounded-md bg-muted/40 border border-border/60 text-foreground flex items-center gap-1.5">
+                              <img src={`/img/fisher/seafood/${star}star_${SEAFOOD_SLUG[name]}.png`} alt={key} className="w-4 h-4 [image-rendering:pixelated]" />
+                              <span>{name} ({star}성)</span>
+                              <span className="font-bold text-[10px] px-1.5 py-0.5 bg-foreground/10 rounded text-foreground">{fmtQty(qty, useStack)}</span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+                  {timelineData.subs.length > 0 && (
+                    <div className="space-y-1">
+                      <span className="text-[10px] font-bold text-muted-foreground uppercase">필요 부재료</span>
+                      <div className="flex flex-wrap gap-1.5">
+                        {timelineData.subs.map(([sub, qty]) => (
+                          <div key={sub} className="text-xs px-2.5 py-1 rounded-md bg-muted/40 border border-border/60 text-foreground flex items-center gap-1.5">
+                            <img src={`/img/fisher/sub/${SUB_MATERIAL_SLUG[sub as SubMaterial]}.png`} alt={sub} className="w-4 h-4 [image-rendering:pixelated]" />
+                            <span>{sub}</span>
+                            <span className="font-bold text-[10px] px-1.5 py-0.5 bg-foreground/10 rounded text-foreground">{fmtQty(qty, useStack)}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {/* Step 2: T1 중간재료 제작 */}
+            <div className="relative pl-8">
+              <span className="absolute left-0 top-0.5 flex h-6 w-6 items-center justify-center rounded-full bg-indigo-50 dark:bg-indigo-900/30 border border-indigo-500 text-xs font-black text-indigo-600 dark:text-indigo-400">
+                2
+              </span>
+              <div className="space-y-2">
+                <div className="flex flex-wrap items-baseline gap-2">
+                  <h4 className="text-sm font-bold text-foreground">2단계: 1성(정수)·2성(에센스)·3성(엘릭서) 가공</h4>
+                  {timelineData.l1Time > 0 && (
+                    <span className="text-[10px] font-semibold text-muted-foreground bg-muted px-1.5 py-0.5 rounded border border-border/50 flex items-center gap-1">
+                      <Clock className="w-3 h-3" /> {formatTime(timelineData.l1Time)}
+                    </span>
+                  )}
+                </div>
+                {timelineData.l1.length > 0 ? (
+                  <div className="flex flex-wrap gap-1.5">
+                    {timelineData.l1.map(([item, qty]) => {
+                      const meta = ITEM_METADATA[item];
+                      return (
+                        <div key={item} className="text-xs px-2.5 py-1.5 rounded-md bg-violet-50/50 dark:bg-violet-900/10 border border-violet-200 dark:border-violet-800/50 text-violet-700 dark:text-violet-300 flex items-center gap-1.5">
+                          {meta?.id && (
+                            <img src={`/img/fisher/intermeditate/${meta.id}.png`} alt={item} className="w-4.5 h-4.5 [image-rendering:pixelated] shrink-0" />
+                          )}
+                          <span>{item}</span>
+                          <span className="font-bold">{fmtQty(qty, useStack)}</span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <p className="text-[11px] text-muted-foreground/60 italic">가공할 1단계 중간재료가 없습니다. (보유량 제외됨)</p>
+                )}
+              </div>
+            </div>
+
+            {/* Step 3: T2 중간재료 제작 */}
+            <div className="relative pl-8">
+              <span className="absolute left-0 top-0.5 flex h-6 w-6 items-center justify-center rounded-full bg-indigo-50 dark:bg-indigo-900/30 border border-indigo-500 text-xs font-black text-indigo-600 dark:text-indigo-400">
+                3
+              </span>
+              <div className="space-y-2">
+                <div className="flex flex-wrap items-baseline gap-2">
+                  <h4 className="text-sm font-bold text-foreground">3단계: 1성(핵)·2성(결정)·3성(영약) 가공</h4>
+                  {timelineData.l2Time > 0 && (
+                    <span className="text-[10px] font-semibold text-muted-foreground bg-muted px-1.5 py-0.5 rounded border border-border/50 flex items-center gap-1">
+                      <Clock className="w-3 h-3" /> {formatTime(timelineData.l2Time)}
+                    </span>
+                  )}
+                </div>
+                {timelineData.l2.length > 0 ? (
+                  <div className="flex flex-wrap gap-1.5">
+                    {timelineData.l2.map(([item, qty]) => {
+                      const meta = ITEM_METADATA[item];
+                      return (
+                        <div key={item} className="text-xs px-2.5 py-1.5 rounded-md bg-fuchsia-50/50 dark:bg-fuchsia-900/10 border border-fuchsia-200 dark:border-fuchsia-800/50 text-fuchsia-700 dark:text-fuchsia-300 flex items-center gap-1.5">
+                          {meta?.id && (
+                            <img src={`/img/fisher/intermeditate/${meta.id}.png`} alt={item} className="w-4.5 h-4.5 [image-rendering:pixelated] shrink-0" />
+                          )}
+                          <span>{item}</span>
+                          <span className="font-bold">{fmtQty(qty, useStack, useSlot, getSlotSize(item))}</span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <p className="text-[11px] text-muted-foreground/60 italic">가공할 2단계 중간재료가 없습니다. (보유량 제외됨)</p>
+                )}
+              </div>
+            </div>
+
+            {/* Step 4: 최종 조립 */}
+            <div className="relative pl-8">
+              <span className="absolute left-0 top-0.5 flex h-6 w-6 items-center justify-center rounded-full bg-indigo-50 dark:bg-indigo-900/30 border border-indigo-500 text-xs font-black text-indigo-600 dark:text-indigo-400">
+                4
+              </span>
+              <div className="space-y-2">
+                <div className="flex flex-wrap items-baseline gap-2">
+                  <h4 className="text-sm font-bold text-foreground">4단계: 최종 완성품 조립</h4>
+                  {timelineData.finalTime > 0 && (
+                    <span className="text-[10px] font-semibold text-muted-foreground bg-muted px-1.5 py-0.5 rounded border border-border/50 flex items-center gap-1">
+                      <Clock className="w-3 h-3" /> {formatTime(timelineData.finalTime)}
+                    </span>
+                  )}
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  {timelineData.finals.map(([id, qty]) => {
+                    const recipe = RECIPES.find(r => r.id === id);
+                    return (
+                      <div key={id} className="text-xs p-2.5 rounded-lg border border-border bg-card flex items-center justify-between gap-3">
+                        <div className="flex items-center gap-2">
+                          <img src={`/img/fisher/t/${id}.png`} alt={recipe?.name} className="w-6 h-6 object-contain [image-rendering:pixelated]" />
+                          <span className="font-bold text-foreground">{recipe?.name}</span>
+                        </div>
+                        <span className="font-black text-[10px] px-1.5 py-0.5 bg-foreground/10 rounded text-foreground">{fmtQty(qty, useStack, useSlot, recipe?.tier === 0 ? 33 : 50)}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          </div>
+        ) : null}
 
         {/* 👈 남는 잉여 재고 리스트 UI */}
         {hasAnyLeftovers && (

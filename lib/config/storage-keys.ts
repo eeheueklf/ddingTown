@@ -20,6 +20,7 @@ export const STORAGE_KEYS = {
   SEAFOOD_INTERMEDIATE_INVENTORY_SAVED: "seafood_intermediate_inventory_saved",
   FISHER_USE_STACK: "fisher-use-stack",
   FISHER_USE_SLOT: "fisher-use-slot",
+  SEAFOOD_SUB_PRICES_SAVED: "seafood_sub_prices_saved",
   FISHER_SEAFOOD_BUY_PRICES: "fisher-seafood-buy-prices",
   FISHER_OUTLINE_SHOWNAME: "fisher-outline-showname",
   FISHER_SUMMARY_FULLNAME: "fisher-summary-fullname",

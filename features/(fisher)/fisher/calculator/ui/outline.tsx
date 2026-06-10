@@ -49,9 +49,10 @@ export function Outline({ result, useStack, onToggleStack, useSlot, onToggleSlot
 
     return (
         <div className="bg-card border border-border rounded-2xl shadow-sm overflow-hidden animate-in fade-in zoom-in-95 duration-200">
-            <button
+            <div
+                role="button"
                 onClick={() => setIsExpanded(v => !v)}
-                className="w-full px-4 py-2.5 bg-muted/20 flex items-center justify-between gap-3 hover:bg-muted/40 transition-colors"
+                className="w-full px-4 py-2.5 bg-muted/20 flex items-center justify-between gap-3 hover:bg-muted/40 transition-colors cursor-pointer"
             >
                 <h3 className="text-[13px] font-bold text-foreground flex items-center gap-1.5">
                     <Coins className="w-3.5 h-3.5 text-amber-500" />
@@ -68,30 +69,12 @@ export function Outline({ result, useStack, onToggleStack, useSlot, onToggleSlot
                         >
                             이름
                         </button>
-                        <button
-                            onClick={onToggleStack}
-                            className={`text-[10px] font-bold px-2 py-0.5 rounded transition-all ${useStack
-                                ? "bg-background border-blue-400 dark:border-blue-500 text-blue-700 dark:text-blue-300"
-                                : "bg-background text-muted-foreground border-border hover:border-indigo-600 hover:text-indigo-600"
-                                }`}
-                        >
-                            세트
-                        </button>
-                        <button
-                            onClick={onToggleSlot}
-                            className={`text-[10px] font-bold px-2 py-0.5 rounded transition-all ${useSlot
-                                ? "bg-background border-blue-400 dark:border-blue-500 text-blue-700 dark:text-blue-300"
-                                : "bg-background text-muted-foreground border-border hover:border-indigo-600 hover:text-indigo-600"
-                                }`}
-                        >
-                            칸변환
-                        </button>
                     </div>
                     <span className="text-muted-foreground">
                         {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
                     </span>
                 </div>
-            </button>
+            </div>
 
             {isExpanded && <div className="border-t border-border">
                 {!hasResults ? (

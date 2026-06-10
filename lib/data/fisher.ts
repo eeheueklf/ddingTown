@@ -12,7 +12,7 @@ export type RecipeTier = typeof TIERS[number];
 export const SUB_MATERIALS = [
   "점토", "모래", "흙", "자갈", "화강암",
   "깐새우", "도미회", "청어회", "금붕어회", "농어회",
-  "참나무잎", "가문비나무잎", "자작나무잎", "벚나무잎", "짙은참나무잎","해초", 
+  "참나무잎", "가문비나무잎", "자작나무잎", "벚나무잎", "짙은참나무잎", "해초",
   "켈프", "철주괴", "금주괴", "다이아몬드", "레드스톤블록", "청금석블록",
   "불우렁쉥이", "유리병", "네더랙", "마그마블록", "영혼흙", "진홍빛자루", "뒤틀린자루",
   "발광열매", "죽은관산호블록", "죽은사방산호블록", "죽은거품산호블록", "죽은불산호블록", "죽은뇌산호블록"
@@ -37,7 +37,7 @@ export const SUB_MATERIAL_SLUG: Record<SubMaterial, string> = {
   "켈프": "kelp", "철주괴": "iron_ingot", "금주괴": "gold_ingot", "다이아몬드": "diamond", "레드스톤블록": "redstone_block", "청금석블록": "lapis_block",
   "불우렁쉥이": "sea_pickles", "유리병": "glass_bottle", "네더랙": "netherrack", "마그마블록": "magma_block", "영혼흙": "soul_soil",
   "진홍빛자루": "crimson_nylium", "뒤틀린자루": "warped_wart", "발광열매": "glow_berries",
-  "죽은관산호블록": "dead_tube_coral_block", "죽은사방산호블록": "dead_horn_coral_block", "죽은거품산호블록": "dead_bubble_coral_block", "죽은불산호블록": "dead_fire_coral_block", "죽은뇌산호블록": "dead_brain_coral_block",
+  "죽은관산호블록": "tube_coral_block", "죽은사방산호블록": "horn_coral_block", "죽은거품산호블록": "bubble_coral_block", "죽은불산호블록": "fire_coral_block", "죽은뇌산호블록": "brain_coral_block",
 };
 
 export const SHADOW_CAP: Record<StarLevel, number> = { 1: 850, 2: 1850, 3: 3630 };
@@ -237,3 +237,42 @@ export const INTERMEDIATE_ITEMS: IntermediateItem[] = (Object.entries(MASTER_DAT
     produces: def.produces ?? 1,
     ingredients: def.ingredients,
   }));
+
+// 부재료 기본 시세
+export const DEFAULT_SUB_PRICES: Partial<Record<SubMaterial, number>> = {
+  "점토": 5312,
+  "모래": 5568,
+  "흙": 1280,
+  "자갈": 5888,
+  "화강암": 5504,
+  "깐새우": 13184,
+  "도미회": 15872,
+  "청어회": 12032,
+  "금붕어회": 15616,
+  "농어회": 8704,
+  "참나무잎": 4800,
+  "가문비나무잎": 4288,
+  "자작나무잎": 4864,
+  "벚나무잎": 5248,
+  "짙은참나무잎": 5888,
+  "해초": 8704,
+  "켈프": 7744,
+  "철주괴": 13312,
+  "금주괴": 6208,
+  "다이아몬드": 27456,
+  "레드스톤블록": 9920,
+  "청금석블록": 45312,
+  "불우렁쉥이": 8960,
+  "유리병": 9024,
+  "네더랙": 832,
+  "마그마블록": 9856,
+  "영혼흙": 5440,
+  "진홍빛자루": 8192,
+  "뒤틀린자루": 18112,
+  "발광열매": 1280,
+  "죽은관산호블록": 14208,
+  "죽은사방산호블록": 16320,
+  "죽은거품산호블록": 17920,
+  "죽은불산호블록": 13184,
+  "죽은뇌산호블록": 17728,
+};

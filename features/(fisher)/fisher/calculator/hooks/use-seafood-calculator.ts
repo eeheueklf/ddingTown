@@ -97,12 +97,13 @@ export function useSeafoodCalculator() {
   };
 
   return {
-    inventory, updateInventory,
-    prices, updatePrice,
+    inventory, setInventory, updateInventory,
+    prices, setPrices, updatePrice,
     extractMode, setExtractMode: updateExtractMode,
-    intermediateInventory, updateIntermediateInventory, resetIntermediateInventory,
+    intermediateInventory, setIntermediateInventory, updateIntermediateInventory, resetIntermediateInventory,
     result, runCalculation,
     isCalculating,
     saveBackup, loadBackup, hasBackup, resetInventory,
   };
 }
+

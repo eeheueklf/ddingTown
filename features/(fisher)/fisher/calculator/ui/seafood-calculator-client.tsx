@@ -1,10 +1,10 @@
 "use client"
 
-import { Shell, Calculator, Loader2, RotateCcw, ChevronDown, ChevronUp, Save, FolderDown } from "lucide-react"
+import { Shell, Calculator, Loader2, RotateCcw, ChevronDown, ChevronUp, Save, FolderDown, Wand2, Send, Share2 } from "lucide-react"
 import { useState, useEffect, useRef } from "react"
 import { useLocalStorage } from "@/shared/hooks/use-local-storage"
 import { STORAGE_KEYS } from "@/lib/config/storage-keys"
-import { SEAFOOD_TYPES, SEAFOOD_SLUG, SUB_MATERIALS, SUB_MATERIAL_SLUG, ITEM_METADATA } from "@/lib/data/fisher"
+import { SEAFOOD_TYPES, SEAFOOD_SLUG, SUB_MATERIALS, SUB_MATERIAL_SLUG, ITEM_METADATA, DEFAULT_SUB_PRICES } from "@/lib/data/fisher"
 import type { SubMaterial } from "@/lib/data/fisher"
 import { useSeafoodCalculator } from "../hooks/use-seafood-calculator"
 import { StackInput } from "@/shared/components/stack-input"
@@ -36,12 +36,40 @@ const INTERMEDIATE_GROUPS = [
   }
 ];
 
+interface ShareData {
+  pri?: Record<string, number>;
+  sub?: string[];
+}
+
+const encodeShareData = (data: ShareData): string => {
+  const json = JSON.stringify(data);
+  const utf8Bytes = new TextEncoder().encode(json);
+  let binary = "";
+  utf8Bytes.forEach(b => binary += String.fromCharCode(b));
+  return btoa(binary);
+};
+
+const decodeShareData = (base64: string): ShareData | null => {
+  try {
+    const binary = atob(base64);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) {
+      bytes[i] = binary.charCodeAt(i);
+    }
+    const json = new TextDecoder().decode(bytes);
+    return JSON.parse(json) as ShareData;
+  } catch (e) {
+    console.error("Failed to decode share data", e);
+    return null;
+  }
+};
+
 export function SeafoodCraftingClient() {
   const {
-    inventory, updateInventory,
-    prices, updatePrice,
+    inventory, setInventory, updateInventory,
+    prices, setPrices, updatePrice,
     extractMode, setExtractMode,
-    intermediateInventory, updateIntermediateInventory, resetIntermediateInventory,
+    intermediateInventory, setIntermediateInventory, updateIntermediateInventory, resetIntermediateInventory,
     result, runCalculation,
     isCalculating,
     saveBackup, loadBackup, hasBackup, resetInventory,
@@ -70,6 +98,7 @@ export function SeafoodCraftingClient() {
   const [useStack, setUseStack] = useLocalStorage(STORAGE_KEYS.FISHER_USE_STACK, true);
   const [useSlot, setUseSlot] = useLocalStorage(STORAGE_KEYS.FISHER_USE_SLOT, false);
   const [selectedSubs, setSelectedSubs] = useState<Set<SubMaterial>>(new Set());
+  const [savedSubPrices, setSavedSubPrices] = useLocalStorage<Record<string, number>>(STORAGE_KEYS.SEAFOOD_SUB_PRICES_SAVED, {});
   const [seafoodBuyPrices, setSeafoodBuyPrices] = useLocalStorage<{ star1: number; star2: number; star3: number }>(
     STORAGE_KEYS.FISHER_SEAFOOD_BUY_PRICES,
     { star1: 0, star2: 0, star3: 0 },
@@ -100,13 +129,139 @@ export function SeafoodCraftingClient() {
       const next = new Set(prev);
       if (next.has(sub)) {
         next.delete(sub);
+        if ((prices[sub] ?? 0) > 0) {
+          setSavedSubPrices(p => ({ ...p, [sub]: prices[sub] }));
+        }
         updatePrice(sub, 0);
       } else {
         next.add(sub);
+        if ((savedSubPrices[sub] ?? 0) > 0) {
+          updatePrice(sub, savedSubPrices[sub]);
+        }
       }
       return next;
     });
   };
+
+  const handleAutoFill = () => {
+    const filled = (Object.entries(DEFAULT_SUB_PRICES) as [SubMaterial, number][])
+      .filter(([, v]) => v > 0);
+    if (filled.length === 0) {
+      toast.info("등록된 기본 시세가 없습니다.");
+      return;
+    }
+    filled.forEach(([name, setPrice]) => updatePrice(name, setPrice / 64));
+    toast.success(`${filled.length}개 부재료 시세를 채웠습니다.`);
+    setIsPricesExpanded(true);
+  };
+
+  const handleShare = () => {
+    const shareData: ShareData = {
+      pri: prices,
+      sub: Array.from(selectedSubs),
+    };
+
+    try {
+      const encoded = encodeShareData(shareData);
+      const url = new URL(window.location.href);
+      url.searchParams.set("share", encoded);
+
+      navigator.clipboard.writeText(url.toString());
+      toast.success("부재료 시세 공유 링크가 클립보드에 복사되었습니다!");
+    } catch (e) {
+      toast.error("공유 링크 생성 중 오류가 발생했습니다.");
+    }
+  };
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const url = new URL(window.location.href);
+    const shareParam = url.searchParams.get("share");
+    if (!shareParam) return;
+
+    const data = decodeShareData(shareParam);
+    if (data) {
+      if (data.pri) setPrices(data.pri);
+      if (data.sub) {
+        setSelectedSubs(new Set(data.sub as SubMaterial[]));
+        subsInitialized.current = true;
+      }
+      toast.success("공유받은 부재료 시세를 성공적으로 불러왔습니다!");
+
+      url.searchParams.delete("share");
+      window.history.replaceState({}, "", url.toString());
+    } else {
+      toast.error("올바르지 않은 공유 링크이거나 데이터를 불러오는 데 실패했습니다.");
+    }
+  }, []);
+
+  // 닫혀 있을 때 표시할 요약 정보 생성 함수들
+  const getSeafoodInventorySummary = () => {
+    if (isInventoryExpanded) return null;
+    const summary = { star1: 0, star2: 0, star3: 0 };
+    SEAFOOD_TYPES.forEach(type => {
+      summary.star1 += inventory[`${type}1`] || 0;
+      summary.star2 += inventory[`${type}2`] || 0;
+      summary.star3 += inventory[`${type}3`] || 0;
+    });
+
+    const formatSummaryQty = (qty: number) => {
+      if (qty === 0) return null;
+      const sets = qty / 64;
+      if (Number.isInteger(sets)) return `${sets}셋`;
+      return `${sets.toFixed(1)}셋`;
+    };
+
+    const parts = [];
+    const s1 = formatSummaryQty(summary.star1);
+    const s2 = formatSummaryQty(summary.star2);
+    const s3 = formatSummaryQty(summary.star3);
+
+    if (s1) parts.push(<span key="s1" className="text-slate-400 font-semibold">1성:{s1}</span>);
+    if (s2) parts.push(<span key="s2" className="text-blue-500 font-semibold">2성:{s2}</span>);
+    if (s3) parts.push(<span key="s3" className="text-amber-500 font-semibold">3성:{s3}</span>);
+
+    if (parts.length === 0) return null;
+    return <div className="flex items-center gap-1.5 text-[11px] bg-muted px-2 py-0.5 rounded border border-border/50">{parts}</div>;
+  };
+
+  const getIntermediateSummary = () => {
+    if (isIntermediateExpanded) return null;
+    let t1Count = 0;
+    let t2Count = 0;
+
+    INTERMEDIATE_GROUPS[0].items.forEach(group => {
+      group.list.forEach(name => {
+        t1Count += intermediateInventory[name] || 0;
+      });
+    });
+    INTERMEDIATE_GROUPS[1].items.forEach(group => {
+      group.list.forEach(name => {
+        t2Count += intermediateInventory[name] || 0;
+      });
+    });
+
+    const parts = [];
+    if (t1Count > 0) parts.push(<span key="t1" className="text-violet-600 dark:text-violet-400">1단:{t1Count}개</span>);
+    if (t2Count > 0) parts.push(<span key="t2" className="text-fuchsia-600 dark:text-fuchsia-400">2단:{t2Count}개</span>);
+
+    if (parts.length === 0) return null;
+    return <div className="flex items-center gap-1.5 text-[11px] font-semibold bg-muted px-2 py-0.5 rounded border border-border/50">{parts}</div>;
+  };
+
+  const getPricesSummary = () => {
+    if (isPricesExpanded) return null;
+    const selectedCount = selectedSubs.size;
+    const pricedCount = SUB_MATERIALS.filter(sub => selectedSubs.has(sub as SubMaterial) && (prices[sub] || 0) > 0).length;
+
+    if (selectedCount === 0) return null;
+    return (
+      <span className="text-[11px] text-amber-600 dark:text-amber-400 font-semibold bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20">
+        {selectedCount}개 선택 ({pricedCount}개 입력)
+      </span>
+    );
+  };
+
 
   return (
     <div className="min-h-screen text-foreground p-4 md:p-8 font-sans bg-background">
@@ -177,6 +332,7 @@ export function SeafoodCraftingClient() {
 
                 <Accordion
                   title="보유 어패류 입력"
+                  titleRight={getSeafoodInventorySummary()}
                   isExpanded={isInventoryExpanded}
                   onToggle={() => setIsInventoryExpanded(v => !v)}
                   headerClassName="bg-muted/50"
@@ -192,6 +348,7 @@ export function SeafoodCraftingClient() {
                         <Save className="w-3 h-3" /> 저장
                       </button>
                       <button
+                        suppressHydrationWarning
                         onClick={handleLoad}
                         disabled={!hasBackup}
                         className="cursor-pointer text-[11px] text-amber-600 dark:text-amber-400 disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1 hover:text-amber-500 transition-colors"
@@ -242,6 +399,7 @@ export function SeafoodCraftingClient() {
 
                 <Accordion
                   title="보유 중간 재료 입력"
+                  titleRight={getIntermediateSummary()}
                   isExpanded={isIntermediateExpanded}
                   onToggle={() => setIsIntermediateExpanded(v => !v)}
                   headerClassName="bg-muted/50"
@@ -364,12 +522,34 @@ export function SeafoodCraftingClient() {
                 </Accordion>
 
                 <Accordion
-                  title={<><span className="flex h-2 w-2 rounded-full bg-amber-500" />주요 부재료 시세 (개당)</>}
+                  title={<><span className="flex h-2 w-2 rounded-full bg-amber-500" />주요 부재료 시세 (세트당)</>}
+                  titleRight={getPricesSummary()}
                   isExpanded={isPricesExpanded}
                   onToggle={() => setIsPricesExpanded(v => !v)}
                   headerClassName="bg-muted/50"
                   contentClassName="py-4 px-6 border-t border-border space-y-3"
                 >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] text-muted-foreground">사용할 부재료를 선택하세요</span>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={handleAutoFill}
+                        className="flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 hover:bg-amber-500/20 transition-colors"
+                      >
+                        <Wand2 className="w-3 h-3" />
+                        자동 채우기
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleShare}
+                        className="flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20 transition-colors"
+                      >
+                        <Share2 className="w-3 h-3" />
+                        시세 공유
+                      </button>
+                    </div>
+                  </div>
                   <div className="grid grid-cols-5 gap-1.5">
                     {SUB_MATERIALS.map(sub => (
                       <button
@@ -401,8 +581,8 @@ export function SeafoodCraftingClient() {
                               placeholder="0"
                               autoFocus={prices[sub] === undefined}
                               className="w-full text-right text-sm p-1.5 pr-6 bg-muted/50 border border-border rounded-md focus:ring-2 focus:ring-amber-500 outline-none"
-                              value={prices[sub] || ""}
-                              onChange={e => updatePrice(sub as SubMaterial, parseInt(e.target.value) || 0)}
+                              value={prices[sub] ? Math.round(prices[sub] * 64) : ""}
+                              onChange={e => updatePrice(sub as SubMaterial, (parseInt(e.target.value) || 0) / 64)}
                             />
                             <span className="absolute right-2 top-1.5 text-xs text-muted-foreground">G</span>
                           </div>
@@ -586,6 +766,7 @@ export function SeafoodCraftingClient() {
         <span className="font-semibold text-muted-foreground/70">@Louui3E</span>
         에게 있습니다.
       </p>
+
     </div>
   );
 }

@@ -2,8 +2,8 @@ import { FlaskConical, Coins, Calculator, LayoutGrid, type LucideIcon } from "lu
 import type { JobCategory } from "./menu"
 
 export const DAILY_PROFIT_BY_JOB: Partial<Record<JobCategory, { href: string; image?: string }>> = {
-  miner:  { href: '/miner/guide',    image: '/img/quick-access/miner-guide.png' },
-  farmer: { href: '/farmer/guide',   image: '/img/farmer/island/tomato_base.png' },
+  miner: { href: '/miner/guide', image: '/img/quick-access/miner-guide.png' },
+  farmer: { href: '/farmer/guide', image: '/img/farmer/island/tomato_base.png' },
   fisher: { href: '/fisher/stamina', image: '/img/quick-access/stamina_drink.png' },
 }
 
@@ -40,7 +40,6 @@ export const EXTRA_TOOLS: ExtraTool[] = [
   { id: 'calculator', label: '강화 계산기', href: '/home/calculator', jobId: 'home' },
   { id: 'f-calc-lite', label: '연금품 계산기 T1', href: '/fisher/calculator/lite', jobId: 'fisher' },
   { id: 'm-calc', label: '수수료 계산기', href: '/home/calculator/fee', jobId: 'miner' },
-  { id: 'f-craft-price', label: '공예품 시세', href: '/fisher/craft/price', jobId: 'fisher' },
 ]
 
 export const FALLBACK_IDS: string[] = [
