@@ -46,6 +46,7 @@ const DEFAULT_CONFIG: MinerExpertConfig = {
   lightShip: 0, luckyHit: 0, fiery: 0, pickaxeWide: 0,
   fastReturn: 0, furnaceSlot: 0, craftSlot: 0, preciousPrice: 0,
   drillWild: 0,
+  gemGod: 0,
 };
 
 export function MinerSettingClient() {
@@ -70,6 +71,7 @@ export function MinerSettingClient() {
     craftSlot: simulator.craftSlot,
     preciousPrice: simulator.preciousPrice,
     drillWild: simulator.drillWild,
+    gemGod: simulator.gemGod,
   };
 
   const [selectedSkillKey, setSelectedSkillKey] = useState<keyof MinerExpertConfig>('miningStudy');

@@ -25,6 +25,7 @@ export interface MinerExpertConfig {
   craftSlot: number;
   preciousPrice: number;
   drillWild: number;
+  gemGod: number;
 }
 
 const DEFAULT_CONFIG: MinerExpertConfig = {
@@ -33,6 +34,7 @@ const DEFAULT_CONFIG: MinerExpertConfig = {
   lightShip: 0, luckyHit: 0, fiery: 0, pickaxeWide: 0,
   fastReturn: 0, furnaceSlot: 0, craftSlot: 0, preciousPrice: 0,
   drillWild: 0,
+  gemGod: 0,
 };
 
 const DEBOUNCE_MS = 1500;
@@ -56,6 +58,7 @@ function calcSkillCosts(config: MinerExpertConfig) {
     [config.craftSlot, SKILL_DATA.CRAFT_SLOT],
     [config.preciousPrice, SKILL_DATA.PRECIOUS_PRICE],
     [config.drillWild, SKILL_DATA.DRILL_WILD],
+    [config.gemGod, SKILL_DATA.GEM_GOD],
   ];
   let totalGold = 0, totalStone = 0, totalPoint = 0;
   for (const [level, data] of entries) {

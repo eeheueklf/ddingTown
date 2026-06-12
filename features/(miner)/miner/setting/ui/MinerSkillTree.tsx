@@ -35,6 +35,7 @@ export const MINER_SKILL: Record<number, NodeDef> = {
   15: { key: 'furnaceSlot', name: '용광로 풀가동!', data: SKILL_DATA.FURNACE_SLOT, unit: '개', max: 5, category: 'slot' },
   16: { key: 'craftSlot', name: '장인의 손놀림', data: SKILL_DATA.CRAFT_SLOT, unit: '개', max: 5, category: 'slot' },
   17: { key: 'drillWild', name: '광물을 "드릴"게요', data: SKILL_DATA.DRILL_WILD, unit: '%', max: 6, category: 'wild' },
+  18: { key: 'gemGod', name: '세공의 신', data: SKILL_DATA.GEM_GOD, unit: '%', max: 4, category: 'island' },
 };
 
 // ── Layout ─────────────────────────────────────────────────────────────────
@@ -45,6 +46,7 @@ export const MINER_SKILL: Record<number, NodeDef> = {
 //   row3 : 9(반짝반짝)    11(불붙은곡괭이)  12(곡괭이나가신다) 10(가벼운항해선)
 //   row4 :13(귀하신몸값)  15(용광로풀가동)  16(장인의손놀림)  14(스피드복귀항로)
 //   row5 :17(광물드릴게요)
+//   row6 :18(세공의신)
 const NW = 72;
 const NH = 76;
 const GAP_Y = 24;
@@ -70,6 +72,7 @@ const LAYOUT: Record<number, { top: number; cx: number }> = {
   16: { top: ROW(4), cx: C4[2] },       // 장인의손놀림
   14: { top: ROW(4), cx: C4[3] },       // 스피드복귀항로
   17: { top: ROW(5), cx: C4[0] },       // 광물드릴게요
+  18: { top: ROW(6), cx: C4[0] },       // 세공의신
 };
 
 const EDGES: [number, number][] = [
@@ -80,10 +83,11 @@ const EDGES: [number, number][] = [
   [5, 9], [8, 11], [8, 12], [6, 10], [7, 10],
   [9, 13], [11, 15], [12, 16], [10, 14],
   [13, 17],
+  [17, 18],
 ];
 
 const CONTAINER_W = 490;
-const CONTAINER_H = ROW(5) + NH + 10;
+const CONTAINER_H = ROW(6) + NH + 10;
 
 // ── Helpers ────────────────────────────────────────────────────────────────
 function edgeStyle(parentLv: number, childLv: number) {

@@ -202,4 +202,11 @@ export const SKILL_DATA = {
     { lv: 5, point: 50, gold: 3000000, stone: 100, effect: 10 },
     { lv: 6, point: 100, gold: 5500000, stone: 200, effect: 20 },
   ],
+  // [전문가] 세공의 신 (탁월한 보석 등장 확률)
+  GEM_GOD: [
+    { lv: 1, point: 1, gold: 10000, stone: 2, effect: 0.3 },
+    { lv: 2, point: 30, gold: 1000000, stone: 60, effect: 0.5 },
+    { lv: 3, point: 70, gold: 3000000, stone: 140, effect: 0.7 },
+    { lv: 4, point: 120, gold: 6000000, stone: 240, effect: 1.0 },
+  ],
 };
