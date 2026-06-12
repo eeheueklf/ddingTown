@@ -51,7 +51,7 @@ const ORE_COLORS: Record<
     hex: '#DE9C4F',
     img: '/img/miner/island/corum_ingot.png',
     oreImg: '/img/miner/island/corum.png',
-    gemImg: '/img/miner/island/gramit.png',
+    gemImg: '/img/miner/island/geode_colom.png',
   },
   leaftone: {
     selected: 'bg-[#58CE69] text-white border-[#58CE69] shadow-md',
@@ -59,7 +59,7 @@ const ORE_COLORS: Record<
     hex: '#58CE69',
     img: '/img/miner/island/leaftone_ingot.png',
     oreImg: '/img/miner/island/leaftone.png',
-    gemImg: '/img/miner/island/emerio.png',
+    gemImg: '/img/miner/island/geode_leafton.png',
   },
   serent: {
     selected: 'bg-[#6B9FD4] text-white border-[#6B9FD4] shadow-md',
@@ -67,7 +67,7 @@ const ORE_COLORS: Record<
     hex: '#6B9FD4',
     img: '/img/miner/island/serent_ingot.png',
     oreImg: '/img/miner/island/serent.png',
-    gemImg: '/img/miner/island/shineflare.png',
+    gemImg: '/img/miner/island/geode_serent.png',
   },
 };
 
