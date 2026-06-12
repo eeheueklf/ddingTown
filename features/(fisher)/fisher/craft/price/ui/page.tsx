@@ -10,6 +10,28 @@ import { useCraftPrices } from "../hooks/use-craft-price" // 경로 주의
 import { MinecraftProfile } from "@/shared/components/minecraft-preview"
 
 
+function formatUpdateTime(isoString: string): string {
+  const date = new Date(isoString);
+  const now = new Date();
+
+  const toDateKey = (d: Date) =>
+    `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+
+  const todayKey = toDateKey(now);
+  const dateKey = toDateKey(date);
+
+  const yesterdayKey = toDateKey(new Date(now.getTime() - 86400000));
+
+  const hhmm = date.toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit", hour12: true });
+
+  if (dateKey === todayKey) return `오늘 ${hhmm}`;
+  if (dateKey === yesterdayKey) return `어제 ${hhmm}`;
+
+  const month = date.getMonth() + 1;
+  const day = date.getDate();
+  return `${month}/${day} ${hhmm}`;
+}
+
 function formatRelativeTime(isoString: string): string {
   const diff = Date.now() - new Date(isoString).getTime();
   const minutes = Math.floor(diff / 60000);
@@ -70,7 +92,7 @@ export function CraftsPrice() {
                 </h2>
                 {updatedAt ? (
                   <p className="text-xs font-medium text-muted-foreground/70">
-                    {formatRelativeTime(updatedAt)} 업데이트됨
+                    {formatUpdateTime(updatedAt)} 업데이트됨
                   </p>
                 ) : (
                   <p className="text-xs font-medium text-muted-foreground/70">업데이트 기록 없음</p>
