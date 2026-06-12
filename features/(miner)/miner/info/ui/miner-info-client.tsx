@@ -208,7 +208,7 @@ function ToolItemCard({ recipe }: { recipe: ToolRecipe }) {
           active={selectedTier}
           onChange={setSelectedTier}
           getStyle={(t) => TIER_COLORS[t]}
-          getLabel={(t) => `${t} 티어`}
+          getLabel={(t) => `${t}`}
         />
 
         <div className="p-4 space-y-4">
