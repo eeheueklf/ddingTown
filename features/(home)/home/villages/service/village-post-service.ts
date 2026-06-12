@@ -66,6 +66,11 @@ export async function createVillagePost(
     .insert({ village_id: villageId, user_id: userId, image_url: imageUrl, label: label || null })
 
   if (error) throw error
+
+  await supabase
+    .from('villages')
+    .update({ updated_at: new Date().toISOString() })
+    .eq('id', villageId)
 }
 
 export async function deleteVillagePost(postId: string, imageUrl: string): Promise<void> {

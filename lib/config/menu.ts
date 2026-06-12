@@ -1,6 +1,6 @@
 import {
   Pickaxe, Wheat, Fish, Sword, Home, Calculator, Bell, LayoutDashboard,
-  Store, Trophy, Compass, BookPlus, Shell, Sparkles, Gem,
+  Trophy, Compass, BookPlus, Shell, Sparkles, Hammer,
   type LucideIcon,
   Settings,
   FlowerIcon,
@@ -32,9 +32,8 @@ export const secondaryMenus: Record<JobCategory, { id: string; label: string; hr
     { id: 'm-setting', label: '전문가 세팅', href: '/miner/setting', icon: Settings },
     { id: 'm-inscription', label: '각인 세팅', href: '/miner/inscription', icon: Sparkles },
     { id: 'm-guide', label: '일일 수익 계산', href: '/miner/guide', icon: Compass },
-    { id: 'm-craft', label: '귀중품 계산기', href: '/miner/craft', icon: Gem },
+{ id: 'm-info', label: '제작 정보', href: '/miner/info', icon: Hammer },
     { id: 'm-enchant', label: '바닐라 인챈트', href: '/miner/enchant', icon: BookPlus },
-    { id: 'm-market', label: '곡괭이 거래소', href: '/miner/dashboard', icon: Store },
   ],
   farmer: [
     { id: 'fa-setting', label: '전문가 세팅', href: '/farmer/setting', icon: Settings },

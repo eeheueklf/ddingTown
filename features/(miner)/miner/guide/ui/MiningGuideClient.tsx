@@ -49,25 +49,25 @@ const ORE_COLORS: Record<
     selected: 'bg-[#DE9C4F] text-white border-[#DE9C4F] shadow-md',
     unselected: 'hover:border-[#DE9C4F]',
     hex: '#DE9C4F',
-    img: '/img/miner/corum_ingot.png',
-    oreImg: '/img/miner/corum.png',
-    gemImg: '/img/miner/gramit.png',
+    img: '/img/miner/island/corum_ingot.png',
+    oreImg: '/img/miner/island/corum.png',
+    gemImg: '/img/miner/island/gramit.png',
   },
   leaftone: {
     selected: 'bg-[#58CE69] text-white border-[#58CE69] shadow-md',
     unselected: 'hover:border-[#58CE69]',
     hex: '#58CE69',
-    img: '/img/miner/leaftone_ingot.png',
-    oreImg: '/img/miner/leaftone.png',
-    gemImg: '/img/miner/emerio.png',
+    img: '/img/miner/island/leaftone_ingot.png',
+    oreImg: '/img/miner/island/leaftone.png',
+    gemImg: '/img/miner/island/emerio.png',
   },
   serent: {
-    selected: 'bg-[#DF7B5F] text-white border-[#DF7B5F] shadow-md',
-    unselected: 'hover:border-[#DF7B5F]',
-    hex: '#DF7B5F',
-    img: '/img/miner/serent_ingot.png',
-    oreImg: '/img/miner/serent.png',
-    gemImg: '/img/miner/shineflare.png',
+    selected: 'bg-[#6B9FD4] text-white border-[#6B9FD4] shadow-md',
+    unselected: 'hover:border-[#6B9FD4]',
+    hex: '#6B9FD4',
+    img: '/img/miner/island/serent_ingot.png',
+    oreImg: '/img/miner/island/serent.png',
+    gemImg: '/img/miner/island/shineflare.png',
   },
 };
 
@@ -870,7 +870,7 @@ export function MiningGuideHeader() {
       <div className="flex items-center gap-4">
         <div className="flex -space-x-2">
           <Image
-            src="/img/miner/corum_ingot.png"
+            src="/img/miner/island/corum_ingot.png"
             alt="corum"
             width={36}
             height={36}
@@ -878,7 +878,7 @@ export function MiningGuideHeader() {
             className="object-contain [image-rendering:pixelated]"
           />
           <Image
-            src="/img/miner/leaftone_ingot.png"
+            src="/img/miner/island/leaftone_ingot.png"
             alt="leaftone"
             width={36}
             height={36}
@@ -886,7 +886,7 @@ export function MiningGuideHeader() {
             className="object-contain [image-rendering:pixelated]"
           />
           <Image
-            src="/img/miner/serent_ingot.png"
+            src="/img/miner/island/serent_ingot.png"
             alt="serent"
             width={36}
             height={36}

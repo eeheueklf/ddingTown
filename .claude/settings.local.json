@@ -22,7 +22,8 @@
       "Bash(Select-Object FullName)",
       "Bash(xargs grep -l \"extended\\\\|Extend\")",
       "PowerShell(Get-ChildItem -Path \"C:\\\\Users\\\\eeheu\\\\Documents\\\\GitHub\\\\ddingTown\\\\features\\\\\\(fisher\\)\\\\fisher\\\\calculator\" -Recurse -File | Where-Object {$_.Name -match \"extend\"})",
-      "PowerShell(Get-ChildItem -Path \"C:\\\\Users\\\\eeheu\\\\Documents\\\\GitHub\\\\ddingTown\\\\features\\\\\\(fisher\\)\" -Recurse -File | Where-Object {$_.Name -match \"extend\" -or $_.Directory -match \"extend\"})"
+      "PowerShell(Get-ChildItem -Path \"C:\\\\Users\\\\eeheu\\\\Documents\\\\GitHub\\\\ddingTown\\\\features\\\\\\(fisher\\)\" -Recurse -File | Where-Object {$_.Name -match \"extend\" -or $_.Directory -match \"extend\"})",
+      "Bash(dir C:\\\\Users\\\\eeheu\\\\Documents\\\\GitHub\\\\ddingTown\\\\public\\\\img\\\\miner\\\\royal *)"
     ]
   }
 }

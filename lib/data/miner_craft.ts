@@ -17,9 +17,9 @@ export const WARRANT_PRICE = 10000;
 export const WARRANT_DAILY_LIMIT = 5;
 
 export const MATERIAL_IMAGES: Record<string, string | null> = {
-  '코룸 주괴':          '/img/miner/corum_ingot.png',
-  '리프톤 주괴':        '/img/miner/leaftone_ingot.png',
-  '세렌트 주괴':        '/img/miner/serent_ingot.png',
+  '코룸 주괴':          '/img/miner/island/corum_ingot.png',
+  '리프톤 주괴':        '/img/miner/island/leaftone_ingot.png',
+  '세렌트 주괴':        '/img/miner/island/serent_ingot.png',
   '왕실 납품 보증서':   '/img/miner/royal_item/royal_token.png',
   '토파즈 블록':        '/img/miner/royal_item/raw_topaz_block.png',
   '사파이어 블록':      '/img/miner/royal_item/raw_sapphire_block.png',
