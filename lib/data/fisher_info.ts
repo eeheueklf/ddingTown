@@ -50,13 +50,13 @@ export const FISHER_SKILL_DATA = {
   // [아일랜드] 조개 좀 사조개 (공예품 판매가 증가)
   CRAFT_PRICE: [
     { lv: 1, point: 1, gold: 5000, stone: 2, effect: 5 },
-    { lv: 2, point: 3, gold: 15000, stone: 6, effect: 7 },
-    { lv: 3, point: 5, gold: 200000, stone: 10, effect: 10 },
-    { lv: 4, point: 30, gold: 1000000, stone: 60, effect: 15 },
-    { lv: 5, point: 60, gold: 5000000, stone: 120, effect: 20 },
-    { lv: 6, point: 80, gold: 7000000, stone: 160, effect: 30 },
-    { lv: 7, point: 100, gold: 10000000, stone: 200, effect: 40 },
-    { lv: 8, point: 130, gold: 15000000, stone: 260, effect: 50 },
+    { lv: 2, point: 3, gold: 10000, stone: 6, effect: 7 },
+    { lv: 3, point: 5, gold: 100000, stone: 10, effect: 10 },
+    { lv: 4, point: 7, gold: 1000000, stone: 14, effect: 15 },
+    { lv: 5, point: 10, gold: 3000000, stone: 20, effect: 20 },
+    { lv: 6, point: 50, gold: 5000000, stone: 100, effect: 30 },
+    { lv: 7, point: 70, gold: 7000000, stone: 140, effect: 40 },
+    { lv: 8, point: 90, gold: 10000000, stone: 180, effect: 50 },
   ],
 
   // [아일랜드] 프리미엄 한정가 (연금품 판매가 증가)
