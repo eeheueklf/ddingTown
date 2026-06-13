@@ -19,7 +19,7 @@ import {
   type GemOreType,
 } from "@/lib/data/miner_gem";
 import { GRADE_STYLES, PROCESSING_RECIPES, INGOT_INFO } from "@/lib/data/miner_processing";
-import type { CreatureGrade } from "@/lib/data/miner_processing";
+import type { CreatureGrade, IngotType } from "@/lib/data/miner_processing";
 import { useGemPolish } from "../hooks/use-gem-polish";
 
 const ORE_LABELS: Record<GemOreType, string> = {
