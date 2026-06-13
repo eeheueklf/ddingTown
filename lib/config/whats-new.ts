@@ -1,6 +1,13 @@
 
 export const NEWFEATURES = [
   {
+    version: "v2.5.0",
+    date: "2026.06.13",
+    title: "세공 수익 계산기 추가",
+    description: `업데이트된 세공품 계산기를 추가하였습니다`,
+    img: "/img/whats-new/v2.5.0.png",
+  },
+  {
     version: "v2.4.0",
     date: "2026.06.10",
     title: "연금 계산기 제작과정 탭 추가",

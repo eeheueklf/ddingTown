@@ -93,21 +93,21 @@ export const PROCESSING_RECIPES: ProcessingRecipe[] = [
     ],
   },
   {
-    name: '테리온 축음기',
+    name: '테라온 축음기',
     oreType: 'corum',
     ingotType: 'sapphire',
     image: '/img/miner/royal/코룸_귀_2.png',
     variants: [
       {
         grade: 'NORMAL', excellent: false, materials: [
-          { name: '테리온(NORMAL)', amount: 1 },
+          { name: '테라온(NORMAL)', amount: 1 },
           { name: '사파이어 주괴', amount: 2 },
           { name: '스킬 펄스', amount: 1 },
         ]
       },
       {
         grade: 'RARE', excellent: false, materials: [
-          { name: '테리온(RARE)', amount: 1 },
+          { name: '테라온(RARE)', amount: 1 },
           { name: '사파이어 주괴', amount: 4 },
           { name: '레드스톤 블록', amount: 3 },
           { name: '스킬 펄스', amount: 3 },
@@ -115,7 +115,7 @@ export const PROCESSING_RECIPES: ProcessingRecipe[] = [
       },
       {
         grade: 'EPIC', excellent: false, materials: [
-          { name: '테리온(EPIC)', amount: 1 },
+          { name: '테라온(EPIC)', amount: 1 },
           { name: '사파이어 주괴', amount: 6 },
           { name: '레드스톤 블록', amount: 6 },
           { name: '금 주괴', amount: 4 },
@@ -124,7 +124,7 @@ export const PROCESSING_RECIPES: ProcessingRecipe[] = [
       },
       {
         grade: 'MYTHIC', excellent: true, materials: [
-          { name: '탁월한 테리온(MYTHIC)', amount: 1 },
+          { name: '탁월한 테라온(MYTHIC)', amount: 1 },
           { name: '사파이어 주괴', amount: 32 },
           { name: '레드스톤 블록', amount: 24 },
           { name: '금 주괴', amount: 16 },

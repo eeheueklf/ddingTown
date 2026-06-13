@@ -74,6 +74,12 @@ export const STORAGE_KEYS = {
   MINER_CRAFT_SELF_OBTAINED: "miner-craft-self-obtained",
   MINER_CRAFT_PRICES: "miner-craft-prices",
 
+  // 채광 - 세공 수익 계산기
+  MINER_GEM_SELECTED: "miner-gem-selected",
+  MINER_GEM_COUNT: "miner-gem-count",
+  MINER_GEM_GENERATOR: "miner-gem-generator",
+  MINER_GEM_PICKAXE_LEVEL: "miner-gem-pickaxe-level",
+
   // 채광 - 인챈트
   ENCHANT_BOOK_LIST: "enchant-book-list",
   ENCHANT_IS_REMITTANCE: "enchant-is-remittance",

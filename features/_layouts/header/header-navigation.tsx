@@ -51,12 +51,12 @@ export function HeaderNavigation({ activeJob, onJobChange, className }: HeaderNa
             <div className="flex flex-col justify-center">
               <div className="flex items-center gap-2">
                 <span className="font-a2z text-sm font-bold tracking-tight">띵타운</span>
-                <span className="text-[10px] font-mono bg-primary/10 text-primary px-1.5 py-0.5 rounded-md font-semibold">
-                  v2.4.0
+                <span className="text-[10px] font-mono bg-primary/10 text-primary px-1.5 py-0.5 rounded-md font-semibold hidden sm:inline-block">
+                  v2.5.0
                 </span>
               </div>
               {/* 💡 긴 텍스트를 간결한 뱃지로 축소하여 공간 확보 */}
-              <div className="flex items-center text-[10px] text-amber-600/90 font-medium mt-0.5">
+              <div className="hidden sm:flex items-center text-[10px] text-amber-600/90 font-medium mt-0.5">
                 <AlertCircle className="w-3 h-3 mr-1" />
                 비공식 팬사이트
               </div>
