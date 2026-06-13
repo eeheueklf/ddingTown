@@ -447,7 +447,13 @@ export function GemPolishClient() {
 
             {/* 일일 수익 계산 */}
             <section className="bg-card p-5 rounded-2xl border border-amber-500/30 shadow-sm">
-              <h3 className="text-sm font-bold mb-4">일일 수익 계산</h3>
+              <h3 className="text-sm font-bold mb-3">일일 수익 계산</h3>
+              <div className="mb-4 p-3 rounded-lg bg-amber-500/10 border border-amber-500/40 flex items-start gap-2">
+                <span className="text-amber-500 text-sm mt-0.5 shrink-0">⚠</span>
+                <p className="text-xs text-amber-700 dark:text-amber-400 leading-relaxed">
+                  <span className="font-bold">베타 버전</span> · 아직 시험 중인 계산기로, 실제 수치와 다를 수 있습니다. 참고용으로만 활용해 주세요.
+                </p>
+              </div>
 
               {/* 드롭 기대 수익 분포 */}
               <div className="mb-4">
