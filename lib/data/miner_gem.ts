@@ -74,21 +74,21 @@ export const GEM_TYPES: GemType[] = [
 
 // 귀중품 원가 (등급별 고정 기준가)
 export const GEM_BASE_PRICES: Record<GemId, Partial<Record<CreatureGrade, number>>> = {
-  chiron: { COMMON: 9000, NORMAL: 9447, RARE: 11190, MYTHIC: 49728 },
-  teraon: { NORMAL: 9000, RARE: 9429, EPIC: 11062, MYTHIC: 48294 },
-  silvanum: { RARE: 9000, EPIC: 9402, LEGENDARY: 10905, MYTHIC: 46536 },
-  raon: { COMMON: 9000, NORMAL: 11166, RARE: 14433, MYTHIC: 86050 },
-  zephyr: { NORMAL: 9000, RARE: 9402, EPIC: 11100, MYTHIC: 48720 },
-  astral: { RARE: 9000, EPIC: 9641, LEGENDARY: 11486, MYTHIC: 49454 },
-  nelt: { COMMON: 9000, NORMAL: 9429, RARE: 11062, MYTHIC: 48294 },
-  sepia: { NORMAL: 9000, RARE: 9641, EPIC: 11383, MYTHIC: 48300 },
-  pyrosia: { RARE: 9000, EPIC: 11166, LEGENDARY: 14628, MYTHIC: 88234 },
+  chiron: { COMMON: 9000, NORMAL: 9447, RARE: 11190, MYTHIC: 177600 },
+  teraon: { NORMAL: 9900, RARE: 10372, EPIC: 12168, MYTHIC: 206976 },
+  silvanum: { RARE: 10800, EPIC: 11282, LEGENDARY: 13086, MYTHIC: 232680 },
+  raon: { COMMON: 9000, NORMAL: 9450, RARE: 11001, MYTHIC: 178542 },
+  zephyr: { NORMAL: 9900, RARE: 10342, EPIC: 12210, MYTHIC: 208800 },
+  astral: { RARE: 10800, EPIC: 11569, LEGENDARY: 13783, MYTHIC: 233138 },
+  nelt: { COMMON: 9000, NORMAL: 9429, RARE: 11062, MYTHIC: 172480 },
+  sepia: { NORMAL: 9900, RARE: 10605, EPIC: 12521, MYTHIC: 207000 },
+  pyrosia: { RARE: 10800, EPIC: 12283, LEGENDARY: 13897, MYTHIC: 236340 },
 };
 
 // 귀중품 판매가 배율 범위 (원가 × 배율 = 실제 판매가)
 export const REVENUE_MULTIPLIER = {
-  normal: { min: 1.5, max: 2.0, expected: 1.75 },
-  mythic: { min: 3.0, max: 10.0, expected: 6.5 },
+  normal: { min: 1.5, max: 3.0, expected: 2.25 },
+  mythic: { min: 5.0, max: 10.0, expected: 7.5 },
 } as const;
 
 // 세공 속성 종류 (각 원석 → 속성)

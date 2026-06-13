@@ -32,7 +32,7 @@ export function QuickAccessPanel() {
           <div className="h-7 w-24 bg-secondary/50 rounded-lg animate-pulse" />
         </div>
 
-        <div className="relative flex flex-wrap gap-2.5 sm:gap-3">
+        <div className="relative grid grid-cols-4 justify-items-center gap-2.5 sm:flex sm:flex-wrap sm:gap-3">
           {Array.from({ length: 12 }).map((_, i) => (
             <div key={i} className="size-[60px] rounded-xl border border-border/40 bg-secondary/20 animate-pulse" />
           ))}
@@ -48,7 +48,7 @@ export function QuickAccessPanel() {
       {/* 세련된 배경 글로우 */}
       <div className="absolute top-0 left-1/4 w-1/2 h-1/2 bg-primary/10 rounded-full blur-[80px] pointer-events-none" />
       <div className="absolute bottom-0 right-0 w-1/3 h-1/3 bg-blue-500/10 rounded-full blur-[60px] pointer-events-none" />
-      <div className="relative flex flex-wrap gap-2.5 sm:gap-3">
+      <div className="relative grid grid-cols-4 justify-items-center gap-2.5 sm:flex sm:flex-wrap sm:gap-3">
         {displayed.map(({ tool, pinned, isFallback }) => (
           <ToolCard
             key={tool.id}
