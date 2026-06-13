@@ -30,7 +30,9 @@ export function useFarmerSimulator() {
     if (!user) { dbLoadedRef.current = true; return; }
 
     getJobConfig<FarmerConfig>(user.id, 'farmer').then((dbConfig) => {
-      if (dbConfig) setConfig(dbConfig);
+      if (dbConfig && localStorage.getItem(STORAGE_KEYS.FARMER_EXPERT_CONFIG) === null) {
+        setConfig(dbConfig);
+      }
       dbLoadedRef.current = true;
     }).catch(() => { dbLoadedRef.current = true; });
   }, [user, isUserLoading, setConfig]);

@@ -81,7 +81,9 @@ export function useMinerSimulator() {
     if (!user) { dbLoadedRef.current = true; return; }
 
     getJobConfig<MinerExpertConfig>(user.id, 'miner').then((dbConfig) => {
-      if (dbConfig) setConfig(dbConfig);
+      if (dbConfig && localStorage.getItem(STORAGE_KEYS.MINER_EXPERT_CONFIG) === null) {
+        setConfig(dbConfig);
+      }
       dbLoadedRef.current = true;
     }).catch(() => { dbLoadedRef.current = true; });
   }, [user, isUserLoading, setConfig]);

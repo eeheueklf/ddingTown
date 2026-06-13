@@ -23,7 +23,11 @@
       "Bash(xargs grep -l \"extended\\\\|Extend\")",
       "PowerShell(Get-ChildItem -Path \"C:\\\\Users\\\\eeheu\\\\Documents\\\\GitHub\\\\ddingTown\\\\features\\\\\\(fisher\\)\\\\fisher\\\\calculator\" -Recurse -File | Where-Object {$_.Name -match \"extend\"})",
       "PowerShell(Get-ChildItem -Path \"C:\\\\Users\\\\eeheu\\\\Documents\\\\GitHub\\\\ddingTown\\\\features\\\\\\(fisher\\)\" -Recurse -File | Where-Object {$_.Name -match \"extend\" -or $_.Directory -match \"extend\"})",
-      "Bash(dir C:\\\\Users\\\\eeheu\\\\Documents\\\\GitHub\\\\ddingTown\\\\public\\\\img\\\\miner\\\\royal *)"
+      "Bash(dir C:\\\\Users\\\\eeheu\\\\Documents\\\\GitHub\\\\ddingTown\\\\public\\\\img\\\\miner\\\\royal *)",
+      "Read(//c/Users/eeheu/Downloads/7053934e45e0f1dc474e187f37bc2fb336333780/assets/nexo/items/nexo_tools/**)",
+      "Read(//c/Users/eeheu/Downloads/7053934e45e0f1dc474e187f37bc2fb336333780/assets/nexo/items/nexo_armor/**)",
+      "Read(//c/Users/eeheu/Downloads/7053934e45e0f1dc474e187f37bc2fb336333780/nexo_1_21_6/**)",
+      "Read(//c/Users/eeheu/Downloads/7053934e45e0f1dc474e187f37bc2fb336333780/1_21_6/**)"
     ]
   }
 }
