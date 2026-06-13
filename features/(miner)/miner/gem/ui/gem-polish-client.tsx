@@ -1,5 +1,6 @@
 "use client";
 
+import { useState, useMemo } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Settings, Sparkles, ChevronRight, ChevronsRight, Star, Zap, Pickaxe, Flame } from "lucide-react";
@@ -17,7 +18,7 @@ import {
   SAGE_PICKAXE_BONUSES,
   type GemOreType,
 } from "@/lib/data/miner_gem";
-import { GRADE_STYLES } from "@/lib/data/miner_processing";
+import { GRADE_STYLES, PROCESSING_RECIPES, INGOT_INFO } from "@/lib/data/miner_processing";
 import type { CreatureGrade } from "@/lib/data/miner_processing";
 import { useGemPolish } from "../hooks/use-gem-polish";
 
@@ -77,6 +78,59 @@ export function GemPolishClient() {
   } = useGemPolish();
 
   const oreColor = ORE_COLORS[gem.oreType];
+  const recipe = PROCESSING_RECIPES.find(r => r.name === gem.productName);
+  const ingot = recipe ? INGOT_INFO[recipe.ingotType] : null;
+
+  // 일일 수익 계산(정동석 드롭 분포) 기반의 총 필요 주괴 계산
+  const dailyIngotRequirements = useMemo(() => {
+    const requirements: Record<IngotType, { type: IngotType; label: string; img: string; text: string; bg: string; border: string; amount: number }> = {
+      topaz: { type: 'topaz', ...INGOT_INFO.topaz, amount: 0 },
+      sapphire: { type: 'sapphire', ...INGOT_INFO.sapphire, amount: 0 },
+      platinum: { type: 'platinum', ...INGOT_INFO.platinum, amount: 0 },
+    };
+
+    // 현재 선택된 oreType에 속하는 모든 보석 순회
+    const targetGems = GEM_TYPES.filter(g => g.oreType === gem.oreType);
+
+    targetGems.forEach(g => {
+      // 1. 해당 보석의 일일 세공 및 원등급 판매 수량 구하기
+      let refCount = 0;
+      let startSellCount = 0;
+      if (sparkleLv > 0) {
+        const allocation = gemAllocationPerDay.find(a => a.gemId === g.id);
+        refCount = allocation ? allocation.toPolish : 0;
+        startSellCount = allocation ? allocation.toSellAtStart : 0;
+      } else {
+        refCount = gemsPerDay * g.dropRate;
+        startSellCount = 0;
+      }
+
+      // 2. 레시피 및 주괴 소모량
+      const r = PROCESSING_RECIPES.find(rec => rec.name === g.productName);
+      if (!r) return;
+
+      const pGrade = UPGRADE_CONDITIONS[g.startGrade]?.skipGrade ?? g.startGrade;
+      const ingotLabel = INGOT_INFO[r.ingotType].label;
+
+      // 세공(refined) 시 주괴 소모량
+      const normVar = r.variants.find(v => v.grade === pGrade);
+      const normCost = normVar?.materials.find(m => m.name === ingotLabel)?.amount ?? 0;
+
+      const mythicVar = r.variants.find(v => v.grade === 'MYTHIC');
+      const mythicCost = mythicVar?.materials.find(m => m.name === ingotLabel)?.amount ?? 0;
+
+      const avgCostPerGem = normCost * (1 - mythicChance) + mythicCost * mythicChance;
+
+      // 원등급(unpolished) 판매 시 주괴 소모량
+      const startVar = r.variants.find(v => v.grade === g.startGrade);
+      const startCost = startVar?.materials.find(m => m.name === ingotLabel)?.amount ?? 0;
+
+      requirements[r.ingotType].amount += (refCount * avgCostPerGem) + (startSellCount * startCost);
+    });
+
+    return Object.values(requirements).filter(req => req.amount > 0);
+  }, [gem.oreType, sparkleLv, gemAllocationPerDay, gemsPerDay, mythicChance]);
+
   const gemsByOre = {
     corum: GEM_TYPES.filter(g => g.oreType === 'corum'),
     leaftone: GEM_TYPES.filter(g => g.oreType === 'leaftone'),
@@ -560,9 +614,74 @@ export function GemPolishClient() {
               </div>
             </section>
 
+            {/* 일일 총 필요 주괴 요약 */}
+            {dailyIngotRequirements.length > 0 && (
+              <motion.section
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.3 }}
+                className="bg-card p-5 rounded-2xl border border-border shadow-sm overflow-hidden relative"
+              >
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  {dailyIngotRequirements.map(req => {
+                    // 이 주괴를 사용하는 보석 이름들 찾기
+                    const gemsUsingThis = GEM_TYPES.filter(g => {
+                      if (g.oreType !== gem.oreType) return false;
+                      const r = PROCESSING_RECIPES.find(rec => rec.name === g.productName);
+                      return r?.ingotType === req.type;
+                    }).map(g => g.name);
+
+                    return (
+                      <div key={req.type} className="bg-muted/10 p-3.5 rounded-xl border border-border/60 flex flex-col justify-between relative overflow-hidden transition-all hover:bg-muted/20">
+                        {/* 미세한 주괴 장식 백그라운드 빛 */}
+                        <div className={cn(
+                          "absolute -right-8 -top-8 w-16 h-16 rounded-full blur-2xl opacity-10 pointer-events-none bg-current",
+                          req.text
+                        )} />
+
+                        <div className="flex items-center gap-2.5 mb-2 relative z-10">
+                          <div className={cn("w-8 h-8 rounded-lg flex items-center justify-center bg-gradient-to-br border shrink-0", req.bg, req.border)}>
+                            <Image src={req.img} alt={req.label} width={22} height={22} unoptimized className="object-contain [image-rendering:pixelated]" />
+                          </div>
+                          <div>
+                            <div className="text-[10px] text-muted-foreground font-semibold leading-none mb-0.5">필요 주괴</div>
+                            <div className={cn("text-xs font-extrabold leading-none", req.text)}>{req.label}</div>
+                          </div>
+                        </div>
+
+                        <div className="pt-2 border-t border-border/40 relative z-10 flex flex-col justify-between flex-1">
+                          <div className="text-[9px] text-muted-foreground leading-tight mb-2">
+                            사용처: <span className="font-semibold text-foreground/85">{gemsUsingThis.join(', ')}</span>
+                          </div>
+                          <div className="flex justify-between items-baseline mt-auto">
+                            <span className="text-[10px] text-muted-foreground font-semibold">일일 필요량</span>
+                            <span className={cn("font-mono font-black text-sm inline-flex items-center gap-0.5", req.text)}>
+                              {fmtNum(req.amount, 1)}개
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </motion.section>
+            )}
+
             {/* 세공 경로 */}
             <section className="bg-card p-5 rounded-2xl border border-border shadow-sm overflow-hidden">
-              <h3 className="text-sm font-bold mb-3">세공 경로</h3>
+              <div className="flex items-center justify-between mb-3.5 flex-wrap gap-2">
+                <h3 className="text-sm font-bold">세공 경로</h3>
+                {ingot && (
+                  <div className={cn(
+                    "flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[10px] font-bold",
+                    ingot.bg, ingot.border
+                  )}>
+                    <Image src={ingot.img} alt={ingot.label} width={14} height={14} unoptimized
+                      className="object-contain [image-rendering:pixelated]" />
+                    <span className={ingot.text}>필요 주괴: {ingot.label}</span>
+                  </div>
+                )}
+              </div>
               <motion.div
                 key={selectedGemId + '-path'}
                 initial={{ opacity: 0, x: -10 }}
