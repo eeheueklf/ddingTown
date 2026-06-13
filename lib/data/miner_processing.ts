@@ -44,9 +44,9 @@ export const GRADE_STYLES: Record<CreatureGrade, { text: string; bg: string; bor
 };
 
 export const INGOT_INFO: Record<IngotType, { label: string; img: string; text: string; bg: string; border: string }> = {
-  topaz:    { label: '토파즈 주괴',   img: '/img/miner/ore_ingot/topaz_ingot.png',    text: 'text-amber-400', bg: 'bg-amber-500/10', border: 'border-amber-500/30' },
-  sapphire: { label: '사파이어 주괴', img: '/img/miner/ore_ingot/sapphire_ingot.png', text: 'text-blue-400',  bg: 'bg-blue-500/10',  border: 'border-blue-500/30' },
-  platinum: { label: '플래티넘 주괴', img: '/img/miner/ore_ingot/platinum_ingot.png', text: 'text-slate-300', bg: 'bg-slate-500/10',  border: 'border-slate-500/30' },
+  topaz: { label: '토파즈 주괴', img: '/img/miner/ore_ingot/topaz_ingot.png', text: 'text-amber-400', bg: 'bg-amber-500/10', border: 'border-amber-500/30' },
+  sapphire: { label: '사파이어 주괴', img: '/img/miner/ore_ingot/sapphire_ingot.png', text: 'text-blue-400', bg: 'bg-blue-500/10', border: 'border-blue-500/30' },
+  platinum: { label: '플래티넘 주괴', img: '/img/miner/ore_ingot/platinum_ingot.png', text: 'text-slate-300', bg: 'bg-slate-500/10', border: 'border-slate-500/30' },
 };
 
 export const PROCESSING_RECIPES: ProcessingRecipe[] = [
@@ -59,8 +59,7 @@ export const PROCESSING_RECIPES: ProcessingRecipe[] = [
       {
         grade: 'COMMON', excellent: false, materials: [
           { name: '키론(COMMON)', amount: 1 },
-          { name: '토파즈 주괴', amount: 2 },
-          { name: '스킬 펄스', amount: 1 },
+          { name: '토파즈 주괴', amount: 1 },
         ]
       },
       {
@@ -68,7 +67,7 @@ export const PROCESSING_RECIPES: ProcessingRecipe[] = [
           { name: '키론(NORMAL)', amount: 1 },
           { name: '토파즈 주괴', amount: 4 },
           { name: '구리 블록', amount: 3 },
-          { name: '스킬 펄스', amount: 3 },
+          { name: '스킬 펄스', amount: 1 },
         ]
       },
       {
@@ -77,7 +76,7 @@ export const PROCESSING_RECIPES: ProcessingRecipe[] = [
           { name: '토파즈 주괴', amount: 6 },
           { name: '구리 블록', amount: 6 },
           { name: '다이아몬드', amount: 3 },
-          { name: '스킬 펄스', amount: 5 },
+          { name: '스킬 펄스', amount: 2 },
         ]
       },
       {
@@ -87,7 +86,7 @@ export const PROCESSING_RECIPES: ProcessingRecipe[] = [
           { name: '구리 블록', amount: 24 },
           { name: '다이아몬드', amount: 12 },
           { name: '소리 블록', amount: 1 },
-          { name: '스킬 펄스', amount: 10 },
+          { name: '스킬 펄스', amount: 5 },
         ]
       },
     ],
@@ -110,7 +109,7 @@ export const PROCESSING_RECIPES: ProcessingRecipe[] = [
           { name: '테라온(RARE)', amount: 1 },
           { name: '사파이어 주괴', amount: 4 },
           { name: '레드스톤 블록', amount: 3 },
-          { name: '스킬 펄스', amount: 3 },
+          { name: '스킬 펄스', amount: 2 },
         ]
       },
       {
@@ -129,7 +128,7 @@ export const PROCESSING_RECIPES: ProcessingRecipe[] = [
           { name: '레드스톤 블록', amount: 24 },
           { name: '금 주괴', amount: 16 },
           { name: '주크 박스', amount: 1 },
-          { name: '스킬 펄스', amount: 10 },
+          { name: '스킬 펄스', amount: 5 },
         ]
       },
     ],
@@ -144,7 +143,7 @@ export const PROCESSING_RECIPES: ProcessingRecipe[] = [
         grade: 'RARE', excellent: false, materials: [
           { name: '실바니움(RARE)', amount: 1 },
           { name: '플래티넘 주괴', amount: 2 },
-          { name: '스킬 펄스', amount: 1 },
+          { name: '스킬 펄스', amount: 2 },
         ]
       },
       {
@@ -171,7 +170,7 @@ export const PROCESSING_RECIPES: ProcessingRecipe[] = [
           { name: '석탄 블록', amount: 8 },
           { name: '에메랄드', amount: 12 },
           { name: '숯', amount: 4 },
-          { name: '스킬 펄스', amount: 10 },
+          { name: '스킬 펄스', amount: 5 },
         ]
       },
     ],
@@ -194,7 +193,7 @@ export const PROCESSING_RECIPES: ProcessingRecipe[] = [
           { name: '라온(NORMAL)', amount: 1 },
           { name: '사파이어 주괴', amount: 4 },
           { name: '청금석 블록', amount: 3 },
-          { name: '스킬 펄스', amount: 3 },
+          { name: '스킬 펄스', amount: 1 },
         ]
       },
       {
@@ -203,7 +202,7 @@ export const PROCESSING_RECIPES: ProcessingRecipe[] = [
           { name: '사파이어 주괴', amount: 6 },
           { name: '청금석 블록', amount: 6 },
           { name: '에메랄드', amount: 3 },
-          { name: '스킬 펄스', amount: 5 },
+          { name: '스킬 펄스', amount: 2 },
         ]
       },
       {
@@ -213,7 +212,7 @@ export const PROCESSING_RECIPES: ProcessingRecipe[] = [
           { name: '청금석 블록', amount: 24 },
           { name: '에메랄드', amount: 12 },
           { name: '망원경', amount: 1 },
-          { name: '스킬 펄스', amount: 10 },
+          { name: '스킬 펄스', amount: 5 },
         ]
       },
     ],
@@ -236,7 +235,7 @@ export const PROCESSING_RECIPES: ProcessingRecipe[] = [
           { name: '제피르(RARE)', amount: 1 },
           { name: '플래티넘 주괴', amount: 4 },
           { name: '석탄 블록', amount: 1 },
-          { name: '스킬 펄스', amount: 3 },
+          { name: '스킬 펄스', amount: 2 },
         ]
       },
       {
@@ -255,7 +254,7 @@ export const PROCESSING_RECIPES: ProcessingRecipe[] = [
           { name: '석탄 블록', amount: 8 },
           { name: '다이아몬드', amount: 12 },
           { name: '라이터', amount: 1 },
-          { name: '스킬 펄스', amount: 10 },
+          { name: '스킬 펄스', amount: 5 },
         ]
       },
     ],
@@ -270,7 +269,7 @@ export const PROCESSING_RECIPES: ProcessingRecipe[] = [
         grade: 'RARE', excellent: false, materials: [
           { name: '아스트랄(RARE)', amount: 1 },
           { name: '토파즈 주괴', amount: 2 },
-          { name: '스킬 펄스', amount: 1 },
+          { name: '스킬 펄스', amount: 2 },
         ]
       },
       {
@@ -297,7 +296,7 @@ export const PROCESSING_RECIPES: ProcessingRecipe[] = [
           { name: '철 블록', amount: 6 },
           { name: '금 주괴', amount: 16 },
           { name: '에메랄드', amount: 1 },
-          { name: '스킬 펄스', amount: 10 },
+          { name: '스킬 펄스', amount: 5 },
         ]
       },
     ],
@@ -320,7 +319,7 @@ export const PROCESSING_RECIPES: ProcessingRecipe[] = [
           { name: '넬트(NORMAL)', amount: 1 },
           { name: '플래티넘 주괴', amount: 4 },
           { name: '레드스톤 블록', amount: 3 },
-          { name: '스킬 펄스', amount: 3 },
+          { name: '스킬 펄스', amount: 1 },
         ]
       },
       {
@@ -329,7 +328,7 @@ export const PROCESSING_RECIPES: ProcessingRecipe[] = [
           { name: '플래티넘 주괴', amount: 6 },
           { name: '레드스톤 블록', amount: 6 },
           { name: '금 주괴', amount: 4 },
-          { name: '스킬 펄스', amount: 5 },
+          { name: '스킬 펄스', amount: 2 },
         ]
       },
       {
@@ -339,7 +338,7 @@ export const PROCESSING_RECIPES: ProcessingRecipe[] = [
           { name: '레드스톤 블록', amount: 24 },
           { name: '금 주괴', amount: 16 },
           { name: '나침반', amount: 1 },
-          { name: '스킬 펄스', amount: 10 },
+          { name: '스킬 펄스', amount: 5 },
         ]
       },
     ],
@@ -362,7 +361,7 @@ export const PROCESSING_RECIPES: ProcessingRecipe[] = [
           { name: '세피아(RARE)', amount: 1 },
           { name: '토파즈 주괴', amount: 4 },
           { name: '철 블록', amount: 1 },
-          { name: '스킬 펄스', amount: 3 },
+          { name: '스킬 펄스', amount: 2 },
         ]
       },
       {
@@ -381,7 +380,7 @@ export const PROCESSING_RECIPES: ProcessingRecipe[] = [
           { name: '철 블록', amount: 6 },
           { name: '에메랄드', amount: 12 },
           { name: '시계', amount: 1 },
-          { name: '스킬 펄스', amount: 10 },
+          { name: '스킬 펄스', amount: 5 },
         ]
       },
     ],
@@ -396,7 +395,7 @@ export const PROCESSING_RECIPES: ProcessingRecipe[] = [
         grade: 'RARE', excellent: false, materials: [
           { name: '피로시아(RARE)', amount: 1 },
           { name: '사파이어 주괴', amount: 2 },
-          { name: '스킬 펄스', amount: 1 },
+          { name: '스킬 펄스', amount: 2 },
         ]
       },
       {
@@ -423,7 +422,7 @@ export const PROCESSING_RECIPES: ProcessingRecipe[] = [
           { name: '청금석 블록', amount: 24 },
           { name: '다이아몬드', amount: 12 },
           { name: '유리판', amount: 4 },
-          { name: '스킬 펄스', amount: 10 },
+          { name: '스킬 펄스', amount: 5 },
         ]
       },
     ],

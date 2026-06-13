@@ -88,7 +88,7 @@ export const GEM_BASE_PRICES: Record<GemId, Partial<Record<CreatureGrade, number
 // 귀중품 판매가 배율 범위 (원가 × 배율 = 실제 판매가)
 export const REVENUE_MULTIPLIER = {
   normal: { min: 1.5, max: 3.0, expected: 2.25 },
-  mythic: { min: 5.0, max: 10.0, expected: 7.5 },
+  mythic: { min: 3.0, max: 10.0, expected: 6.5 },
 } as const;
 
 // 세공 속성 종류 (각 원석 → 속성)
