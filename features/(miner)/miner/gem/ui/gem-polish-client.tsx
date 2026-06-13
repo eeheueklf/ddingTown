@@ -802,7 +802,7 @@ export function GemPolishClient() {
                 })}
               </motion.div>
               <div className="mt-4 p-3 rounded-lg bg-muted/30 border border-border text-[10px] text-muted-foreground space-y-0.5">
-                <p>• 실제 판매가 = 원가 × 랜덤 배율 (일반 1.5~2배 / 탁월한 3~10배)</p>
+                <p>• 실제 판매가 = 원가 × 랜덤 배율 (일반 1.5~3배 / 탁월한 5~10배)</p>
                 <p>• 탁월한 보석은 세공의 신 스킬 보유 시 활성화됩니다</p>
               </div>
             </section>
