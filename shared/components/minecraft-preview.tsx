@@ -31,7 +31,7 @@ export function MinecraftPreview({ avatarId, nickname }: MinecraftPreviewProps) 
           width={64}
           height={64}
           unoptimized
-          className="object-cover"
+          className="object-cover dark:saturate-[0.8]"
         />
       </div>
     </div>
@@ -53,7 +53,7 @@ export function MinecraftProfile({ avatarId, className, href, id }: MinecraftPre
         width={64}
         height={64}
         unoptimized
-        className="object-cover"
+        className="object-cover dark:saturate-[0.8]"
       />
     </div>
   );
@@ -77,7 +77,7 @@ export function MinecraftProfileMini({ avatarId, className }: MinecraftPreviewPr
         width={64}
         height={64}
         unoptimized
-        className="object-cover"
+        className="object-cover dark:saturate-[0.8]"
       />
     </div>
   );
@@ -98,7 +98,7 @@ export function MinecraftBody({ avatarId, className, href, id }: MinecraftPrevie
         width={40}
         height={80}
         unoptimized
-        className="w-full h-full object-cover object-top"
+        className="w-full h-full object-cover object-top dark:saturate-[0.8]"
       />
     </div>
   );

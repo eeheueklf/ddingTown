@@ -108,12 +108,12 @@ export function CraftsPrice() {
               {analysis.map((item) => (
                 <div
                   key={item.name}
-                  className={`group flex items-center justify-between px-4 py-3 rounded-2xl bg-background border border-border/40 
-                    hover:border-violet-400/50 hover:bg-violet-500/[0.03] hover:shadow-sm hover:shadow-violet-500/10 transition-all duration-200
-                    ${item.percentage >= 90 && "border-violet-400/50 bg-violet-500/[0.03] shadow-violet-500/10"}`}
+                  className={`group flex items-center justify-between px-4 py-3 rounded-2xl bg-muted/40 dark:bg-white/[0.04] border border-border/60 dark:border-border/80
+                    hover:border-violet-400/60 hover:bg-violet-500/[0.06] dark:hover:bg-violet-500/[0.10] hover:shadow-sm hover:shadow-violet-500/10 transition-all duration-200
+                    ${item.percentage >= 90 && "border-violet-400/60 bg-violet-500/[0.06] dark:bg-violet-500/[0.12] shadow-violet-500/10"}`}
                 >
                   <div className="flex items-center gap-3.5">
-                    <div className="w-11 h-11 bg-gradient-to-br from-violet-500/10 to-purple-500/5 rounded-xl flex items-center justify-center shrink-0 border border-violet-200/40 dark:border-violet-500/20 group-hover:scale-105 transition-transform duration-200">
+                    <div className="w-11 h-11 bg-gradient-to-br from-violet-500/10 to-purple-500/5 dark:from-violet-500/20 dark:to-purple-500/10 rounded-xl flex items-center justify-center shrink-0 border border-violet-200/50 dark:border-violet-500/35 group-hover:scale-105 transition-transform duration-200">
                       <img
                         src={ITEM_IMAGES[item.name]}
                         alt={item.name}
@@ -127,19 +127,19 @@ export function CraftsPrice() {
                         <div
                           className={`flex items-center gap-1 text-[10px] font-medium tabular-nums px-1.5 py-0.5 rounded-md border cursor-help transition-colors w-fit
                             ${item.currentPrice >= item.max30d.price
-                              ? "text-violet-600/90 dark:text-violet-400/90 border-violet-500/20 bg-violet-500/5 hover:bg-violet-500/10"
-                              : "text-muted-foreground/70 border-border/40 hover:bg-muted/50"
+                              ? "text-violet-600 dark:text-violet-400 border-violet-500/30 bg-violet-500/8 dark:bg-violet-500/15 hover:bg-violet-500/12 dark:hover:bg-violet-500/20"
+                              : "text-muted-foreground dark:text-zinc-400 border-border/60 dark:border-border/80 hover:bg-muted/50 dark:hover:bg-white/[0.02]"
                             }`}
                           title="최근 30일 최고 시세"
                         >
-                          <TrendingUp className={`w-2.5 h-2.5 ${item.currentPrice >= item.max30d.price ? "opacity-80" : "opacity-50"}`} />
-                          <span className={`font-bold ${item.currentPrice >= item.max30d.price ? "text-violet-700 dark:text-violet-300" : "text-muted-foreground/90"}`}>
+                          <TrendingUp className={`w-2.5 h-2.5 ${item.currentPrice >= item.max30d.price ? "opacity-90" : "opacity-75 dark:opacity-85"}`} />
+                          <span className={`font-bold ${item.currentPrice >= item.max30d.price ? "text-violet-700 dark:text-violet-300" : "text-muted-foreground/90 dark:text-zinc-300"}`}>
                             {item.max30d.price.toLocaleString()}
                           </span>
                           {item.max30d.at && (
                             <>
-                              <span className="opacity-40">·</span>
-                              <span className={`font-normal ${item.currentPrice >= item.max30d.price ? "opacity-80" : "opacity-60"}`}>
+                              <span className="opacity-50">·</span>
+                              <span className={`font-normal ${item.currentPrice >= item.max30d.price ? "opacity-85" : "opacity-75 dark:opacity-80"}`}>
                                 {formatRelativeTime(item.max30d.at)}
                               </span>
                             </>
@@ -151,10 +151,10 @@ export function CraftsPrice() {
 
                   <div className="flex items-center gap-3">
                     {item.currentPrice > 0 && (
-                      <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${item.percentage >= 90 ? "bg-violet-500/15 text-violet-600 dark:text-violet-400"
-                        : item.percentage >= 70 ? "bg-amber-500/15 text-amber-600 dark:text-amber-400"
-                          : item.percentage >= 40 ? "bg-orange-500/15 text-orange-600 dark:text-orange-400"
-                            : "bg-red-500/15 text-red-600 dark:text-red-400"
+                      <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${item.percentage >= 90 ? "bg-violet-500/15 dark:bg-violet-500/20 text-violet-600 dark:text-violet-200"
+                        : item.percentage >= 70 ? "bg-amber-500/15 dark:bg-amber-500/20 text-amber-600 dark:text-amber-200"
+                          : item.percentage >= 40 ? "bg-orange-500/15 dark:bg-orange-500/20 text-orange-600 dark:text-orange-200"
+                            : "bg-red-500/15 dark:bg-red-500/20 text-red-600 dark:text-red-200"
                         }`}>
                         {item.percentage.toFixed(0)}%
                       </span>
@@ -184,7 +184,7 @@ export function CraftsPrice() {
                         {r.count || 1}
                       </span>
                     </div>
-                    <p className="text-[11px] font-semibold text-muted-foreground text-center truncate w-full px-1">
+                    <p className="text-[11px] font-semibold text-muted-foreground dark:text-zinc-400 text-center truncate w-full px-1">
                       {r.nickname || r.minecraft_id || "익명"}
                     </p>
                   </div>
@@ -195,7 +195,7 @@ export function CraftsPrice() {
 
         </div>
 
-        <p className="text-[11px] text-muted-foreground/50 text-center leading-relaxed">
+        <p className="text-[11px] text-muted-foreground/60 dark:text-muted-foreground/80 text-center leading-relaxed">
           퍼센트(%)는 최고가 대비 현재 시세의 비율입니다. 저장한 시세는 제작 계산기에 반영됩니다.
         </p>
 
