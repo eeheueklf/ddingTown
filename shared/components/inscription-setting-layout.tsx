@@ -400,6 +400,60 @@ export function InscriptionSettingLayout({ storageKey, soulContract, engraving, 
                     </div>
                   </div>
                 )}
+                {activeSelectedKey === 'CATCH_BOOST' && (
+                  <div className="p-3.5 bg-amber-500/[0.03] dark:bg-amber-500/[0.015] border border-amber-500/25 rounded-xl space-y-2.5">
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-[10px] font-black text-amber-600 dark:text-amber-400 tracking-wider uppercase">💡 타수 단축 구간 가이드</span>
+                    </div>
+                    <div className="text-[10px] space-y-2 text-muted-foreground leading-relaxed">
+                      <div className="space-y-1">
+                        <ul className="list-disc list-inside pl-1 space-y-0.5 font-mono">
+                          <li>낚싯대 6강 + 각인 1 = 5타 ➔ 4타</li>
+                          <li>낚싯대 7강 + 각인 1 = 4타 ➔ 3타</li>
+                          <li>낚싯대 9강 + 각인 3 = 3타 ➔ 2타</li>
+                          <li>낚싯대 10강 + 각인 1 = 3타 ➔ 2타</li>
+                          <li>낚싯대 14강 + 각인 3 = 2타 ➔ 1타</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+                )}
+                {activeSelectedKey === 'HARVEST_BOOST' && (
+                  <div className="p-3.5 bg-amber-500/[0.03] dark:bg-amber-500/[0.015] border border-amber-500/25 rounded-xl space-y-2.5">
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-[10px] font-black text-amber-600 dark:text-amber-400 tracking-wider uppercase">💡 타수 단축 구간 가이드</span>
+                    </div>
+                    <div className="text-[10px] space-y-2 text-muted-foreground leading-relaxed">
+                      <div className="space-y-1">
+                        <ul className="list-disc list-inside pl-1 space-y-0.5 font-mono">
+                          <li>괭이 5강 + 각인 1 = 토마토 3타 ➔ 2타</li>
+                          <li>괭이 9강 + 각인 2 = 토마토 2타 ➔ 1타</li>
+                          <li>괭이 10강 + 각인 1 = 토마토 2타 ➔ 1타</li>
+                          <li>괭이 10강 + 각인 2 = 양파 2타 ➔ 1타</li>
+                          <li>괭이 12강 + 각인 1 = 양파 2타 ➔ 1타</li>
+                          <li>괭이 11강 + 각인 3 = 마늘 2타 ➔ 1타</li>
+                          <li>괭이 13강 + 각인 2 = 마늘 2타 ➔ 1타</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+                )}
+                {activeSelectedKey === 'ATTACK_BOOST' && (
+                  <div className="p-3.5 bg-amber-500/[0.03] dark:bg-amber-500/[0.015] border border-amber-500/25 rounded-xl space-y-2.5">
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-[10px] font-black text-amber-600 dark:text-amber-400 tracking-wider uppercase">💡 타수 단축 구간 가이드</span>
+                    </div>
+                    <div className="text-[10px] space-y-2 text-muted-foreground leading-relaxed">
+                      <div className="space-y-1">
+                        <ul className="list-disc list-inside pl-1 space-y-0.5 font-mono">
+                          <li>대검 6강 + 각인 1 = 초식 동물 8타 ➔ 7타</li>
+                          <li>대검 8강 + 각인 2 = 초식 동물 7타 ➔ 6타</li>
+                          <li>대검 11강 + 각인 1 = 초식 동물 4타 ➔ 3타</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+                )}
 
                 {/* Upgrade Cost */}
                 <div className="space-y-2.5 pt-1">

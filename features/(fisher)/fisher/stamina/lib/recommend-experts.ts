@@ -172,7 +172,7 @@ function calcEngravingCostBetween(
 
   // 각인석 등급 중 가장 저렴한 기대 비용 선택
   let minStoneExpected = 0;
-  const pricedGrades = ['rough', 'neat', 'precise'].filter(sg => (stonesByKey?.[sg] ?? 0) > 0) as ('rough' | 'neat' | 'precise')[];
+  const pricedGrades = (['rough', 'neat', 'precise'] as const).filter(sg => (stonesByKey?.[sg] ?? 0) > 0);
 
   if (pricedGrades.length > 0) {
     // 가격이 입력된 등급만 고려
