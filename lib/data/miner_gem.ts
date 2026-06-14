@@ -231,6 +231,20 @@ export const ORE_COLORS: Record<GemOreType, {
   },
 };
 
+// 감정 시 부여되는 순도+광도+강도 초기 합 평균 (startGrade별)
+// 보석이 드롭될 때 세 속성이 랜덤으로 일부 채워진 상태로 시작
+// 총 300을 채우기 위해 필요한 원석 수 = (300 - 초기합) / 10
+export const GEM_INITIAL_ATTR_SUM: Partial<Record<CreatureGrade, number>> = {
+  COMMON: 62.5,
+  NORMAL: 85,
+  RARE: 140,
+};
+
+export function oresPerGem(startGrade: CreatureGrade): number {
+  const initialSum = GEM_INITIAL_ATTR_SUM[startGrade] ?? 0;
+  return (300 - initialSum) / 10;
+}
+
 export const GRADE_LABELS: Partial<Record<CreatureGrade, string>> = {
   COMMON: 'Common',
   NORMAL: 'Normal',

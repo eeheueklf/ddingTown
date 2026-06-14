@@ -400,7 +400,7 @@ export function GemPolishClient() {
               {/* 드롭 기대 수익 분포 */}
               <div className="mb-4">
                 <p className="text-[10px] text-muted-foreground mb-2">
-                  {ORE_LABELS[gem.oreType]} 정동석 감정 시 드롭 보석별 기대 수익 (세공도 85% 기준)
+                  {ORE_LABELS[gem.oreType]} 정동석 감정 시 드롭 보석별 기대 수익
                 </p>
                 <div className="rounded-xl overflow-hidden border border-border">
                   <table className="w-full text-xs">
@@ -545,14 +545,11 @@ export function GemPolishClient() {
               )}
 
               <div className="text-[10px] text-muted-foreground space-y-0.5 bg-muted/20 rounded-lg px-3 py-2">
-                <p>• 시장 기대 세공도 85% 기준 | 세공도가 높을수록 판매가 상승</p>
-                <p>• 감정시 부여되는 랜덤한 순도/광도/강도 수치는 반영되지 않았습니다.</p>
                 <p>• 정동석 감정 결과 드롭 확률(60%/30%/10%)을 반영한 가중 평균 수익입니다</p>
                 {sparkleLv > 0
-                  ? <p>• 세공 수익이 높은 보석부터 우선 배분 · 원석 부족으로 세공 못한 정동석은 수익에서 제외</p>
+                  ? <p>• 세공 수익이 높은 보석부터 우선 배분 · 원석 부족으로 세공 못한 보석은 수익에서 제외</p>
                   : <p>• 반짝임의 시작 스킬 보유 시 정동석 공급 제한 및 우선순위 배분이 자동 반영됩니다</p>
                 }
-                {mythicChance === 0 && <p>• 세공의 신 스킬 보유 시 탁월한 보석 확률이 추가됩니다</p>}
               </div>
             </section>
 
@@ -702,13 +699,19 @@ export function GemPolishClient() {
                       <div className="flex items-end justify-end">
                         <div className="text-right">
                           <div className="text-[10px] text-muted-foreground mb-0.5">기대 수익</div>
-                          <div className={cn(
-                            "font-mono font-black text-xl inline-flex items-center gap-1",
-                            row.isReachable ? s.text : "text-muted-foreground"
-                          )}>
-                            {row.totalExpected.toLocaleString()}
-                            <CoinIcon size={13} />
-                          </div>
+                          {(isMythic || row.grade !== polishedGrade) ? (
+                            <div className="font-bold text-sm text-muted-foreground/60 italic">
+                              로직 발견 전
+                            </div>
+                          ) : (
+                            <div className={cn(
+                              "font-mono font-black text-xl inline-flex items-center gap-1",
+                              row.isReachable ? s.text : "text-muted-foreground"
+                            )}>
+                              {row.totalExpected.toLocaleString()}
+                              <CoinIcon size={13} />
+                            </div>
+                          )}
                         </div>
                       </div>
                       {isMythic && !row.isReachable && (

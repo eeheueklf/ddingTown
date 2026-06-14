@@ -11,6 +11,7 @@ import {
   BRILLIANCE_GENERATORS,
   SAGE_PICKAXE_BONUSES,
   calcLuxuryPrice,
+  oresPerGem,
   type GemId,
   type GeneratorTier,
 } from "@/lib/data/miner_gem";
@@ -51,8 +52,6 @@ export interface GemAllocation {
   totalRevenue: number;
 }
 
-// 100/100/100 세공에 필요한 원석 수 (속성 3개 × 10회)
-const ORES_PER_GEM = 30;
 
 export function useGemPolish() {
   const [selectedGemId, setSelectedGemId] = useLocalStorage<GemId>(
@@ -103,8 +102,8 @@ export function useGemPolish() {
   );
 
   const gemsPerDay = useMemo(
-    () => effectiveOresPerDay / ORES_PER_GEM,
-    [effectiveOresPerDay]
+    () => effectiveOresPerDay / oresPerGem(gem.startGrade),
+    [effectiveOresPerDay, gem.startGrade]
   );
 
   const gemGodLv = miningConfig.gemGod ?? 0;
@@ -150,11 +149,9 @@ export function useGemPolish() {
       const pGrade = upgCond?.skipGrade ?? g.startGrade;
 
       const polishedBaseCost = GEM_BASE_PRICES[g.id]?.[pGrade] ?? 0;
-      const mythicBaseCost = GEM_BASE_PRICES[g.id]?.['MYTHIC'] ?? 0;
 
       const revenueAtGrade = calcLuxuryPrice(polishedBaseCost, EXPECTED_VALUE, skillMult);
-      const mRevenue = Math.round(mythicBaseCost * REVENUE_MULTIPLIER.mythic.expected * skillMult);
-      const polishedRevPerGem = revenueAtGrade * (1 - mythicChance) + mRevenue * mythicChance;
+      const polishedRevPerGem = revenueAtGrade;
 
       return {
         gemId: g.id,
@@ -177,7 +174,7 @@ export function useGemPolish() {
         totalRevenue: toPolish * gd.polishedRevPerGem,
       };
     });
-  }, [sparkleLv, sparkleGeodesPerDay, gemsPerDay, gemsInOreType, preciousBonus, mythicChance]);
+  }, [sparkleLv, sparkleGeodesPerDay, gemsPerDay, gemsInOreType, preciousBonus]);
 
   // 각 보석의 세공 후 기대 수익 (드롭률 가중)
   const gemContributions = useMemo<GemContribution[]>(() => {
@@ -189,23 +186,18 @@ export function useGemPolish() {
       const baseCost = GEM_BASE_PRICES[g.id]?.[pGrade] ?? 0;
       const revenueAtGrade = calcLuxuryPrice(baseCost, EXPECTED_VALUE, skillMult);
 
-      const mythicBaseCost = GEM_BASE_PRICES[g.id]?.['MYTHIC'] ?? 0;
-      const mRevenue = Math.round(mythicBaseCost * REVENUE_MULTIPLIER.mythic.expected * skillMult);
-
-      const expectedRevenue = revenueAtGrade * (1 - mythicChance) + mRevenue * mythicChance;
-
       return {
         gemId: g.id,
         gemName: g.name,
         dropRate: g.dropRate,
         polishedGrade: pGrade,
         revenueAtGrade,
-        mythicRevenue: mRevenue,
-        expectedRevenue,
-        weightedRevenue: g.dropRate * expectedRevenue,
+        mythicRevenue: 0,
+        expectedRevenue: revenueAtGrade,
+        weightedRevenue: g.dropRate * revenueAtGrade,
       };
     });
-  }, [gemsInOreType, preciousBonus, mythicChance]);
+  }, [gemsInOreType, preciousBonus]);
 
   // 정동석 1개당 기대 수익 (드롭률 가중 합산)
   const expectedRevenuePerGeode = useMemo(
