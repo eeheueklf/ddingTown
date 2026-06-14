@@ -182,7 +182,7 @@ export function GemPolishClient() {
                         <span className="absolute left-0 top-0 bottom-0 w-1 bg-white" />
                       )}
                       <div className="flex items-center gap-2.5">
-                        <Image src={g.gemImage} alt={g.name} width={22} height={22} unoptimized
+                        <Image src={g.productImage} alt={g.name} width={22} height={22} unoptimized
                           className="object-contain [image-rendering:pixelated]" />
                         <div className="text-left">
                           <div className="text-[12px] font-bold leading-tight flex items-center gap-1">

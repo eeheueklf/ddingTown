@@ -124,7 +124,7 @@ export const BRILLIANCE_GENERATORS = [
     genIntervalSec: 1.0,
     oreRatePct: 0.3,
     dailyCapacity: 5000,
-    oreStorageLimit: 150,
+    oreStorageLimit: 300,
     oresPerDay: 15,            // 5000 × 0.003
     oresPerAttrPerDay: 5,      // 15 × 33.33% (바이올렛20% + 심층암바이올렛13.33%)
   },
@@ -133,7 +133,7 @@ export const BRILLIANCE_GENERATORS = [
     genIntervalSec: 0.5,
     oreRatePct: 0.5,
     dailyCapacity: 7500,
-    oreStorageLimit: 375,
+    oreStorageLimit: 1000,
     oresPerDay: 37.5,
     oresPerAttrPerDay: 12.5,
   },
@@ -142,7 +142,7 @@ export const BRILLIANCE_GENERATORS = [
     genIntervalSec: 0.1,
     oreRatePct: 1.0,
     dailyCapacity: 10000,
-    oreStorageLimit: 1000,
+    oreStorageLimit: 3000,
     oresPerDay: 100,
     oresPerAttrPerDay: 33.33,
   },
