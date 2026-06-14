@@ -1,6 +1,5 @@
 "use client";
 
-import { useState, useMemo } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Settings, Sparkles, ChevronRight, ChevronsRight, Star, Zap, Pickaxe, Flame } from "lucide-react";
@@ -9,7 +8,6 @@ import { cn } from "@/lib/utils/format";
 import { motion } from "framer-motion";
 import {
   GEM_TYPES,
-  UPGRADE_CONDITIONS,
   ORE_COLORS,
   GRADE_LABELS,
   REVENUE_MULTIPLIER,
@@ -18,8 +16,8 @@ import {
   SAGE_PICKAXE_BONUSES,
   type GemOreType,
 } from "@/lib/data/miner_gem";
-import { GRADE_STYLES, PROCESSING_RECIPES, INGOT_INFO } from "@/lib/data/miner_processing";
-import type { CreatureGrade, IngotType } from "@/lib/data/miner_processing";
+import { GRADE_STYLES } from "@/lib/data/miner_processing";
+import type { CreatureGrade } from "@/lib/data/miner_processing";
 import { useGemPolish } from "../hooks/use-gem-polish";
 
 const ORE_LABELS: Record<GemOreType, string> = {
@@ -65,7 +63,6 @@ export function GemPolishClient() {
     sparkleLv,
     stamina, setStamina,
     sparkleGeodesPerDay, gemAllocationPerDay,
-    actualPolishable, unpolishableGems,
     excellentPct,
     mythicChance,
     upgradeCondition,
@@ -75,71 +72,16 @@ export function GemPolishClient() {
     dailyRevenue,
     gradeRevenues,
     bestRevenueRow,
+    gemsByOre,
+    dailyIngotRequirements,
+    hasPickaxeBonus,
+    baseOreRatePct,
+    daysPerGem,
+    recipe,
+    ingot,
   } = useGemPolish();
 
   const oreColor = ORE_COLORS[gem.oreType];
-  const recipe = PROCESSING_RECIPES.find(r => r.name === gem.productName);
-  const ingot = recipe ? INGOT_INFO[recipe.ingotType] : null;
-
-  // 일일 수익 계산(정동석 드롭 분포) 기반의 총 필요 주괴 계산
-  const dailyIngotRequirements = useMemo(() => {
-    const requirements: Record<IngotType, { type: IngotType; label: string; img: string; text: string; bg: string; border: string; amount: number }> = {
-      topaz: { type: 'topaz', ...INGOT_INFO.topaz, amount: 0 },
-      sapphire: { type: 'sapphire', ...INGOT_INFO.sapphire, amount: 0 },
-      platinum: { type: 'platinum', ...INGOT_INFO.platinum, amount: 0 },
-    };
-
-    // 현재 선택된 oreType에 속하는 모든 보석 순회
-    const targetGems = GEM_TYPES.filter(g => g.oreType === gem.oreType);
-
-    targetGems.forEach(g => {
-      // 1. 해당 보석의 일일 세공 및 원등급 판매 수량 구하기
-      let refCount = 0;
-      let startSellCount = 0;
-      if (sparkleLv > 0) {
-        const allocation = gemAllocationPerDay.find(a => a.gemId === g.id);
-        refCount = allocation ? allocation.toPolish : 0;
-        startSellCount = allocation ? allocation.toSellAtStart : 0;
-      } else {
-        refCount = gemsPerDay * g.dropRate;
-        startSellCount = 0;
-      }
-
-      // 2. 레시피 및 주괴 소모량
-      const r = PROCESSING_RECIPES.find(rec => rec.name === g.productName);
-      if (!r) return;
-
-      const pGrade = UPGRADE_CONDITIONS[g.startGrade]?.skipGrade ?? g.startGrade;
-      const ingotLabel = INGOT_INFO[r.ingotType].label;
-
-      // 세공(refined) 시 주괴 소모량
-      const normVar = r.variants.find(v => v.grade === pGrade);
-      const normCost = normVar?.materials.find(m => m.name === ingotLabel)?.amount ?? 0;
-
-      const mythicVar = r.variants.find(v => v.grade === 'MYTHIC');
-      const mythicCost = mythicVar?.materials.find(m => m.name === ingotLabel)?.amount ?? 0;
-
-      const avgCostPerGem = normCost * (1 - mythicChance) + mythicCost * mythicChance;
-
-      // 원등급(unpolished) 판매 시 주괴 소모량
-      const startVar = r.variants.find(v => v.grade === g.startGrade);
-      const startCost = startVar?.materials.find(m => m.name === ingotLabel)?.amount ?? 0;
-
-      requirements[r.ingotType].amount += (refCount * avgCostPerGem) + (startSellCount * startCost);
-    });
-
-    return Object.values(requirements).filter(req => req.amount > 0);
-  }, [gem.oreType, sparkleLv, gemAllocationPerDay, gemsPerDay, mythicChance]);
-
-  const gemsByOre = {
-    corum: GEM_TYPES.filter(g => g.oreType === 'corum'),
-    leaftone: GEM_TYPES.filter(g => g.oreType === 'leaftone'),
-    serent: GEM_TYPES.filter(g => g.oreType === 'serent'),
-  } as Record<GemOreType, typeof GEM_TYPES[number][]>;
-
-  const hasPickaxeBonus = pickaxeBonus !== null;
-  const baseOreRatePct = Number(generator.oreRatePct);
-  const daysPerGem = gemsPerDay > 0 ? 1 / gemsPerDay : Infinity;
 
   return (
     <div className="min-h-screen text-foreground p-4 md:p-8 font-sans">
@@ -458,7 +400,7 @@ export function GemPolishClient() {
               {/* 드롭 기대 수익 분포 */}
               <div className="mb-4">
                 <p className="text-[10px] text-muted-foreground mb-2">
-                  {ORE_LABELS[gem.oreType]} 정동석 감정 시 드롭 보석별 기대 수익 (100/100/100 세공 기준)
+                  {ORE_LABELS[gem.oreType]} 정동석 감정 시 드롭 보석별 기대 수익 (세공도 85% 기준)
                 </p>
                 <div className="rounded-xl overflow-hidden border border-border">
                   <table className="w-full text-xs">
@@ -526,15 +468,13 @@ export function GemPolishClient() {
                     <span className="font-mono font-bold text-emerald-400">정동석 {fmtNum(sparkleGeodesPerDay)}개/일</span>
                   </div>
                   <div className="rounded-lg border border-emerald-500/15 overflow-x-auto">
-                    <table className="w-full text-[11px] min-w-[500px]">
+                    <table className="w-full text-[11px] min-w-[360px]">
                       <thead>
                         <tr className="bg-emerald-500/10 border-b border-emerald-500/15">
                           <th className="text-left px-2.5 py-2 text-[10px] font-semibold text-muted-foreground">보석</th>
                           <th className="text-right px-2 py-2 text-[10px] font-semibold text-muted-foreground">예상드롭</th>
                           <th className="text-right px-2 py-2 text-[10px] font-semibold text-amber-500">세공</th>
                           <th className="text-right px-2 py-2 text-[10px] font-semibold text-amber-500">세공 수익 (개당)</th>
-                          <th className="text-right px-2 py-2 text-[10px] font-semibold text-muted-foreground">원등급 판매</th>
-                          <th className="text-right px-2 py-2 text-[10px] font-semibold text-muted-foreground">원등급 수익 (개당)</th>
                           <th className="text-right px-2.5 py-2 text-[10px] font-semibold text-foreground">합계</th>
                         </tr>
                       </thead>
@@ -551,10 +491,6 @@ export function GemPolishClient() {
                             <td className="px-2 py-2 text-right font-mono text-amber-500">
                               {Math.round(a.polishedRevPerGem).toLocaleString()}
                             </td>
-                            <td className="px-2 py-2 text-right font-mono text-muted-foreground">{fmtNum(a.toSellAtStart, 1)}</td>
-                            <td className="px-2 py-2 text-right font-mono text-muted-foreground">
-                              {Math.round(a.startRevPerGem).toLocaleString()}
-                            </td>
                             <td className="px-2.5 py-2 text-right font-mono font-bold text-foreground">
                               {Math.round(a.totalRevenue).toLocaleString()}
                             </td>
@@ -563,7 +499,7 @@ export function GemPolishClient() {
                       </tbody>
                       <tfoot>
                         <tr className="bg-emerald-500/10 border-t border-emerald-500/20 font-bold">
-                          <td colSpan={6} className="px-2.5 py-2 text-[10px] font-semibold text-emerald-400">일일 총 기대 수익</td>
+                          <td colSpan={4} className="px-2.5 py-2 text-[10px] font-semibold text-emerald-400">일일 총 기대 수익</td>
                           <td className="px-2.5 py-2 text-right font-mono font-black text-emerald-400 text-xs whitespace-nowrap">
                             {Math.round(dailyRevenue).toLocaleString()} G
                           </td>
@@ -609,11 +545,11 @@ export function GemPolishClient() {
               )}
 
               <div className="text-[10px] text-muted-foreground space-y-0.5 bg-muted/20 rounded-lg px-3 py-2">
-                <p>• 100/100/100 세공 기준 · 평균 100% → 2단계 승급</p>
+                <p>• 시장 기대 세공도 85% 기준 | 세공도가 높을수록 판매가 상승</p>
                 <p>• 감정시 부여되는 랜덤한 순도/광도/강도 수치는 반영되지 않았습니다.</p>
                 <p>• 정동석 감정 결과 드롭 확률(60%/30%/10%)을 반영한 가중 평균 수익입니다</p>
                 {sparkleLv > 0
-                  ? <p>• 세공 이득이 높은 보석부터 우선 배분 · 부족한 정동석은 원등급 귀중품 판매 기준으로 반영</p>
+                  ? <p>• 세공 수익이 높은 보석부터 우선 배분 · 원석 부족으로 세공 못한 정동석은 수익에서 제외</p>
                   : <p>• 반짝임의 시작 스킬 보유 시 정동석 공급 제한 및 우선순위 배분이 자동 반영됩니다</p>
                 }
                 {mythicChance === 0 && <p>• 세공의 신 스킬 보유 시 탁월한 보석 확률이 추가됩니다</p>}
@@ -630,13 +566,6 @@ export function GemPolishClient() {
               >
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   {dailyIngotRequirements.map(req => {
-                    // 이 주괴를 사용하는 보석 이름들 찾기
-                    const gemsUsingThis = GEM_TYPES.filter(g => {
-                      if (g.oreType !== gem.oreType) return false;
-                      const r = PROCESSING_RECIPES.find(rec => rec.name === g.productName);
-                      return r?.ingotType === req.type;
-                    }).map(g => g.name);
-
                     return (
                       <div key={req.type} className="bg-muted/10 p-3.5 rounded-xl border border-border/60 flex flex-col justify-between relative overflow-hidden transition-all hover:bg-muted/20">
                         {/* 미세한 주괴 장식 백그라운드 빛 */}
@@ -657,7 +586,7 @@ export function GemPolishClient() {
 
                         <div className="pt-2 border-t border-border/40 relative z-10 flex flex-col justify-between flex-1">
                           <div className="text-[9px] text-muted-foreground leading-tight mb-2">
-                            사용처: <span className="font-semibold text-foreground/85">{gemsUsingThis.join(', ')}</span>
+                            사용처: <span className="font-semibold text-foreground/85">{req.gemsUsing.join(', ')}</span>
                           </div>
                           <div className="flex justify-between items-baseline mt-auto">
                             <span className="text-[10px] text-muted-foreground font-semibold">일일 필요량</span>
@@ -724,8 +653,8 @@ export function GemPolishClient() {
                 <span className="text-[10px] text-muted-foreground">1개 기준</span>
               </div>
               <p className="text-[10px] text-muted-foreground mb-4">
-                원가 × 배율(일반 1.5~2배 / 탁월한 3~10배)
-                {preciousBonus > 0 && ` × 귀하신 몸값 +${Math.round(preciousBonus * 100)}%`}
+                일반 보석 +{REVENUE_MULTIPLIER.normal.min}~{REVENUE_MULTIPLIER.normal.max}배 추가 골드 · 탁월한 {REVENUE_MULTIPLIER.mythic.min}~{REVENUE_MULTIPLIER.mythic.max}배 판매 가치
+                {preciousBonus > 0 && ` · 귀하신 몸값 +${Math.round(preciousBonus * 100)}%`}
               </p>
               <motion.div
                 key={selectedGemId + '-revenues'}
@@ -738,7 +667,6 @@ export function GemPolishClient() {
                   const s = GRADE_STYLES[row.grade] ?? GRADE_STYLES.COMMON;
                   const isMythic = row.grade === 'MYTHIC';
                   const isBest = bestRevenueRow?.grade === row.grade;
-                  const mult = isMythic ? REVENUE_MULTIPLIER.mythic : REVENUE_MULTIPLIER.normal;
 
                   return (
                     <div key={row.grade} className={cn(
@@ -765,22 +693,13 @@ export function GemPolishClient() {
                           )}
                         </div>
                         <span className="text-[10px] text-muted-foreground font-mono">
-                          원가 {row.baseCost.toLocaleString()}G × {mult.min}~{mult.max}배
+                          기본가 {row.baseCost.toLocaleString()}G
+                          {isMythic
+                            ? ` × 기대 ${REVENUE_MULTIPLIER.mythic.expected}배 (${REVENUE_MULTIPLIER.mythic.min}~${REVENUE_MULTIPLIER.mythic.max}배)`
+                            : ` +${REVENUE_MULTIPLIER.normal.min}~${REVENUE_MULTIPLIER.normal.max}배 보너스`}
                         </span>
                       </div>
-                      <div className="flex items-end justify-between gap-4">
-                        <div className="space-y-0.5">
-                          <div className="flex items-center gap-1 text-xs">
-                            <span className="text-muted-foreground w-8 text-[10px]">최소</span>
-                            <span className="font-mono font-semibold">{row.totalMin.toLocaleString()}</span>
-                            <CoinIcon size={10} />
-                          </div>
-                          <div className="flex items-center gap-1 text-xs">
-                            <span className="text-muted-foreground w-8 text-[10px]">최대</span>
-                            <span className="font-mono font-semibold">{row.totalMax.toLocaleString()}</span>
-                            <CoinIcon size={10} />
-                          </div>
-                        </div>
+                      <div className="flex items-end justify-end">
                         <div className="text-right">
                           <div className="text-[10px] text-muted-foreground mb-0.5">기대 수익</div>
                           <div className={cn(
@@ -802,8 +721,9 @@ export function GemPolishClient() {
                 })}
               </motion.div>
               <div className="mt-4 p-3 rounded-lg bg-muted/30 border border-border text-[10px] text-muted-foreground space-y-0.5">
-                <p>• 실제 판매가 = 원가 × 랜덤 배율 (일반 1.5~3배 / 탁월한 3~10배)</p>
-                <p>• 탁월한 보석은 세공의 신 스킬 보유 시 활성화됩니다</p>
+                <p>• 일반 보석: 세공도에 따라 기본가 대비 +{REVENUE_MULTIPLIER.normal.min}~{REVENUE_MULTIPLIER.normal.max}배 추가 골드 획득</p>
+                <p>• 탁월한 보석: 모든 속성 100% 달성 시 생성, 판매 가치 {REVENUE_MULTIPLIER.mythic.min}~{REVENUE_MULTIPLIER.mythic.max}배 대폭 상승</p>
+                <p>• 탁월한 보석은 세공의 신 스킬 보유 시 활성화됩니다 | 세공도 높을수록 가치↑</p>
               </div>
             </section>
 

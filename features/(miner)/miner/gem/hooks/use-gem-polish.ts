@@ -5,26 +5,27 @@ import {
   GEM_TYPES,
   GEM_BASE_PRICES,
   REVENUE_MULTIPLIER,
+  EXPECTED_VALUE,
   UPGRADE_CONDITIONS,
   GEM_GOD_RATES,
   BRILLIANCE_GENERATORS,
   SAGE_PICKAXE_BONUSES,
+  calcLuxuryPrice,
   type GemId,
   type GeneratorTier,
 } from "@/lib/data/miner_gem";
+import { PROCESSING_RECIPES, INGOT_INFO } from "@/lib/data/miner_processing";
 import type { CreatureGrade } from "@/lib/data/miner_processing";
 import { SKILL_DATA } from "@/lib/data/miner";
 import type { MinerExpertConfig } from "../../setting/hooks/useMinerSimulator";
+import { calcDailyIngotRequirements, groupGemsByOre } from "../service/gem-polish-service";
+export type { IngotRequirement } from "../service/gem-polish-service";
 
 export interface GradeRevenue {
   grade: CreatureGrade;
   baseCost: number;
-  minSale: number;
-  maxSale: number;
   expectedSale: number;
   totalExpected: number;
-  totalMin: number;
-  totalMax: number;
   isReachable: boolean;
   requiresSkill: boolean;
 }
@@ -45,11 +46,8 @@ export interface GemAllocation {
   gemName: string;
   dropRate: number;
   expectedDrops: number;    // 하루 예상 드롭 수
-  toPolish: number;         // 세공할 개수 (이득 높은 순 우선)
-  toSellAtStart: number;    // 원등급으로 판매할 개수
+  toPolish: number;         // 세공할 개수 (수익 높은 순 우선)
   polishedRevPerGem: number; // 세공 시 개당 기대 수익
-  startRevPerGem: number;   // 원등급 판매 시 개당 기대 수익
-  polishGain: number;       // 세공 이득 (세공 - 원등급)
   totalRevenue: number;
 }
 
@@ -132,18 +130,6 @@ export function useGemPolish() {
     [sparkleLv, totalDestroys, sparklePct, sparkleAmt]
   );
 
-  // 실제 세공 가능한 정동석 수 (sparkle이 있으면 공급 제한 반영)
-  const actualPolishable = useMemo(
-    () => sparkleLv > 0 ? Math.min(sparkleGeodesPerDay, gemsPerDay) : gemsPerDay,
-    [sparkleLv, sparkleGeodesPerDay, gemsPerDay]
-  );
-
-  // 원등급 판매 불가 정동석 수 (세공 없이 startGrade 귀중품으로 판매)
-  const unpolishableGems = useMemo(
-    () => sparkleLv > 0 ? Math.max(0, sparkleGeodesPerDay - gemsPerDay) : 0,
-    [sparkleLv, sparkleGeodesPerDay, gemsPerDay]
-  );
-
   const upgradeCondition = UPGRADE_CONDITIONS[gem.startGrade];
   const excellentPct = GEM_GOD_RATES[gemGodLv] ?? 0;
   const mythicChance = gemGodLv > 0 ? excellentPct / 100 : 0;
@@ -165,12 +151,10 @@ export function useGemPolish() {
 
       const polishedBaseCost = GEM_BASE_PRICES[g.id]?.[pGrade] ?? 0;
       const mythicBaseCost = GEM_BASE_PRICES[g.id]?.['MYTHIC'] ?? 0;
-      const startBaseCost = GEM_BASE_PRICES[g.id]?.[g.startGrade] ?? 0;
 
-      const revenueAtGrade = Math.round(polishedBaseCost * REVENUE_MULTIPLIER.normal.expected * skillMult);
+      const revenueAtGrade = calcLuxuryPrice(polishedBaseCost, EXPECTED_VALUE, skillMult);
       const mRevenue = Math.round(mythicBaseCost * REVENUE_MULTIPLIER.mythic.expected * skillMult);
       const polishedRevPerGem = revenueAtGrade * (1 - mythicChance) + mRevenue * mythicChance;
-      const startRevPerGem = Math.round(startBaseCost * REVENUE_MULTIPLIER.normal.expected * skillMult);
 
       return {
         gemId: g.id,
@@ -178,24 +162,19 @@ export function useGemPolish() {
         dropRate: g.dropRate,
         expectedDrops: sparkleGeodesPerDay * g.dropRate,
         polishedRevPerGem,
-        startRevPerGem,
-        polishGain: polishedRevPerGem - startRevPerGem,
         toPolish: 0,
-        toSellAtStart: 0,
         totalRevenue: 0,
       };
-    }).sort((a, b) => b.polishGain - a.polishGain);
+    }).sort((a, b) => b.polishedRevPerGem - a.polishedRevPerGem);
 
     let remaining = gemsPerDay;
     return data.map(gd => {
       const toPolish = Math.min(gd.expectedDrops, remaining);
-      const toSellAtStart = gd.expectedDrops - toPolish;
       remaining = Math.max(0, remaining - toPolish);
       return {
         ...gd,
         toPolish,
-        toSellAtStart,
-        totalRevenue: toPolish * gd.polishedRevPerGem + toSellAtStart * gd.startRevPerGem,
+        totalRevenue: toPolish * gd.polishedRevPerGem,
       };
     });
   }, [sparkleLv, sparkleGeodesPerDay, gemsPerDay, gemsInOreType, preciousBonus, mythicChance]);
@@ -208,7 +187,7 @@ export function useGemPolish() {
       const pGrade = upgCond?.skipGrade ?? g.startGrade;
 
       const baseCost = GEM_BASE_PRICES[g.id]?.[pGrade] ?? 0;
-      const revenueAtGrade = Math.round(baseCost * REVENUE_MULTIPLIER.normal.expected * skillMult);
+      const revenueAtGrade = calcLuxuryPrice(baseCost, EXPECTED_VALUE, skillMult);
 
       const mythicBaseCost = GEM_BASE_PRICES[g.id]?.['MYTHIC'] ?? 0;
       const mRevenue = Math.round(mythicBaseCost * REVENUE_MULTIPLIER.mythic.expected * skillMult);
@@ -249,17 +228,16 @@ export function useGemPolish() {
     return gem.craftGrades.map(grade => {
       const isMythic = grade === 'MYTHIC';
       const baseCost = GEM_BASE_PRICES[gem.id]?.[grade] ?? 0;
-      const mult = isMythic ? REVENUE_MULTIPLIER.mythic : REVENUE_MULTIPLIER.normal;
-      const minSale = Math.round(baseCost * mult.min * skillMult);
-      const maxSale = Math.round(baseCost * mult.max * skillMult);
-      const expectedSale = Math.round(baseCost * mult.expected * skillMult);
+
+      const expectedSale = isMythic
+        ? Math.round(baseCost * REVENUE_MULTIPLIER.mythic.expected * skillMult)
+        : calcLuxuryPrice(baseCost, EXPECTED_VALUE, skillMult);
+
       const isReachable = isMythic ? gemGodLv > 0 : true;
 
       return {
-        grade, baseCost, minSale, maxSale, expectedSale,
+        grade, baseCost, expectedSale,
         totalExpected: expectedSale,
-        totalMin: minSale,
-        totalMax: maxSale,
         isReachable,
         requiresSkill: isMythic,
       };
@@ -272,6 +250,32 @@ export function useGemPolish() {
       null as GradeRevenue | null
     ),
     [gradeRevenues]
+  );
+
+  const gemsByOre = useMemo(() => groupGemsByOre(), []);
+
+  const dailyIngotRequirements = useMemo(
+    () => calcDailyIngotRequirements({
+      oreType: gem.oreType,
+      sparkleLv,
+      gemAllocationPerDay,
+      gemsPerDay,
+      mythicChance,
+    }),
+    [gem.oreType, sparkleLv, gemAllocationPerDay, gemsPerDay, mythicChance]
+  );
+
+  const hasPickaxeBonus = pickaxeBonus !== null;
+  const baseOreRatePct = Number(generator.oreRatePct);
+  const daysPerGem = gemsPerDay > 0 ? 1 / gemsPerDay : Infinity;
+
+  const recipe = useMemo(
+    () => PROCESSING_RECIPES.find(r => r.name === gem.productName) ?? null,
+    [gem.productName]
+  );
+  const ingot = useMemo(
+    () => recipe ? INGOT_INFO[recipe.ingotType] : null,
+    [recipe]
   );
 
   return {
@@ -289,7 +293,6 @@ export function useGemPolish() {
     sparkleLv,
     stamina, setStamina, totalDestroys,
     sparkleGeodesPerDay, gemAllocationPerDay,
-    actualPolishable, unpolishableGems,
     excellentPct,
     mythicChance,
     upgradeCondition,
@@ -299,5 +302,12 @@ export function useGemPolish() {
     dailyRevenue,
     gradeRevenues,
     bestRevenueRow,
+    gemsByOre,
+    dailyIngotRequirements,
+    hasPickaxeBonus,
+    baseOreRatePct,
+    daysPerGem,
+    recipe,
+    ingot,
   };
 }
