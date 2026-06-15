@@ -1,6 +1,13 @@
 
 export const NEWFEATURES = [
   {
+    version: "v2.7.0",
+    date: "2026.06.15",
+    title: "세공 순이익 계산기 추가",
+    description: `보유 보석 수량을 입력하면 필요 재료와 예상 순이익을 계산합니다.`,
+    img: "/img/whats-new/v2.7.0.png",
+  },
+  {
     version: "v2.5.0",
     date: "2026.06.13",
     title: "세공 수익 계산기 추가",

@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Book, Settings, Shell, Zap } from "lucide-react";
+import { Book, Gem, GemIcon, Settings, Shell, Zap } from "lucide-react";
 
 export function Header() {
     return (
@@ -42,6 +42,13 @@ export function Header() {
                 </div>
             </div>
             <div className="flex items-center gap-2">
+                <Link
+                    href="/miner/gem"
+                    className="flex items-center gap-1.5 text-[11px] font-bold text-muted-foreground border border-border px-2.5 py-1.5 rounded-full hover:border-violet-400 hover:text-violet-600 dark:hover:text-violet-400 transition-colors"
+                >
+                    <GemIcon className="w-3 h-3" />
+                    세공 수익 계산
+                </Link>
                 <Link
                     href="/miner/setting"
                     className="flex items-center gap-1.5 text-[11px] font-bold text-muted-foreground border border-border px-2.5 py-1.5 rounded-full hover:border-violet-400 hover:text-violet-600 dark:hover:text-violet-400 transition-colors"
