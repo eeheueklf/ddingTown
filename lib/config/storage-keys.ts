@@ -80,6 +80,12 @@ export const STORAGE_KEYS = {
   MINER_GEM_GENERATOR: "miner-gem-generator",
   MINER_GEM_PICKAXE_LEVEL: "miner-gem-pickaxe-level",
 
+  // 채광 - 세공품 계산기
+  MINER_GEM_PRODUCT_GEM_COUNTS: "miner-gem-product-gem-counts",
+  MINER_GEM_PRODUCT_INGOTS: "miner-gem-product-ingots",
+  MINER_GEM_PRODUCT_PRICES: "miner-gem-product-prices",
+  MINER_GEM_PRODUCT_VALUE: "miner-gem-product-value",
+
   // 채광 - 인챈트
   ENCHANT_BOOK_LIST: "enchant-book-list",
   ENCHANT_IS_REMITTANCE: "enchant-is-remittance",

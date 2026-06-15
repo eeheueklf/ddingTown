@@ -1,7 +1,7 @@
 import React from 'react';
 import Image from "next/image";
 import Link from "next/link";
-import { RefreshCw, User } from "lucide-react";
+import { RefreshCw, User, Link2, Check } from "lucide-react";
 
 interface Props {
   title: string;
@@ -10,6 +10,8 @@ interface Props {
   userId?: string;
   onReset: () => void;
   showUploadHint?: boolean;
+  onShare?: () => void;
+  shareCopied?: boolean;
 }
 
 const COLOR_MAP = {
@@ -39,7 +41,7 @@ const COLOR_MAP = {
   },
 };
 
-export function ExpertHeader({ title, images, themeColor, userId, onReset, showUploadHint }: Props) {
+export function ExpertHeader({ title, images, themeColor, userId, onReset, showUploadHint, onShare, shareCopied }: Props) {
   const colors = COLOR_MAP[themeColor];
 
   return (
@@ -72,6 +74,15 @@ export function ExpertHeader({ title, images, themeColor, userId, onReset, showU
             <User className="w-3 h-3" />
             내 프로필
           </Link>
+        )}
+        {onShare && (
+          <button
+            onClick={onShare}
+            className="flex items-center gap-1.5 text-[11px] font-bold text-muted-foreground border border-border px-2.5 py-1.5 rounded-full hover:border-blue-400 hover:text-blue-500 transition-colors"
+          >
+            {shareCopied ? <Check className="w-3 h-3 text-green-500" /> : <Link2 className="w-3 h-3" />}
+            {shareCopied ? '복사됨!' : '시세 공유'}
+          </button>
         )}
         <button
           onClick={onReset}

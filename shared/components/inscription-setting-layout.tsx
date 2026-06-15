@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { useLocalStorage } from '@/shared/hooks/use-local-storage';
 import { useUser } from '@/features/_layouts/hooks/useUser';
 import { ExpertHeader } from './expert-header';
@@ -97,6 +97,26 @@ export function InscriptionSettingLayout({ storageKey, soulContract, engraving, 
   const entries = useMemo(() => Object.entries(engraving) as [string, readonly LevelEntry[]][], [engraving]);
 
   const [selectedKey, setSelectedKey] = useState<string>(() => entries[0]?.[0] || '');
+  const [shareCopied, setShareCopied] = useState(false);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const encoded = params.get('prices');
+    if (!encoded) return;
+    try {
+      const data = JSON.parse(atob(encoded));
+      if (data.stonePrices && typeof data.stonePrices === 'object') setStonePrices(data.stonePrices);
+      if (typeof data.contractPrice === 'number') setContractPrice(data.contractPrice);
+    } catch {}
+  }, []);
+
+  const handleShare = () => {
+    const encoded = btoa(JSON.stringify({ stonePrices, contractPrice }));
+    const url = `${window.location.origin}${window.location.pathname}?prices=${encoded}`;
+    navigator.clipboard.writeText(url);
+    setShareCopied(true);
+    setTimeout(() => setShareCopied(false), 2000);
+  };
 
   const availableGrades = useMemo(() => {
     const seen = new Set<InscriptionGrade>();
@@ -191,6 +211,8 @@ export function InscriptionSettingLayout({ storageKey, soulContract, engraving, 
           themeColor={themeColor}
           userId={user?.id}
           onReset={handleReset}
+          onShare={handleShare}
+          shareCopied={shareCopied}
         />
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">

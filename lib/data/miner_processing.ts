@@ -49,6 +49,18 @@ export const INGOT_INFO: Record<IngotType, { label: string; img: string; text: s
   platinum: { label: '플래티넘 주괴', img: '/img/miner/ore_ingot/platinum_ingot.png', text: 'text-slate-600 dark:text-slate-300', bg: 'bg-slate-500/10 dark:bg-slate-500/15', border: 'border-slate-500/20 dark:border-slate-500/30' },
 };
 
+export const MATERIAL_IMAGES: Record<string, string> = {
+  '구리 블록':     '/img/miner/material/copper_block.webp',
+  '레드스톤 블록': '/img/miner/material/redstone_block.webp',
+  '청금석 블록':   '/img/miner/material/lapis_block.webp',
+  '석탄 블록':     '/img/miner/material/coal_block.webp',
+  '철 블록':       '/img/miner/material/iron_block.webp',
+  '다이아몬드':    '/img/miner/material/diamond.webp',
+  '에메랄드':      '/img/miner/material/emerald.webp',
+  '금 주괴':       '/img/miner/material/gold_ingot.webp',
+  '스킬 펄스':     '/img/miner/material/skill_pulse.png',
+};
+
 export const PROCESSING_RECIPES: ProcessingRecipe[] = [
   {
     name: '키론 오르골',
