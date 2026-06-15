@@ -479,6 +479,11 @@ export default function RankBoard() {
                             {ITEM_TYPE_ICON[owner.itemType]}
                           </span>
                         )}
+                        {owner.comments.length > 0 && (
+                          <span className="absolute -bottom-1.5 -right-1.5 z-10 flex min-w-[18px] h-[18px] items-center justify-center rounded-full bg-primary text-primary-foreground text-[9px] font-black border-2 border-background shadow-sm px-1">
+                            {owner.comments.length}
+                          </span>
+                        )}
                       </div>
                       <div className="flex items-center gap-1">
                         <span className="text-[11px] font-medium text-muted-foreground group-hover:text-foreground transition-colors truncate max-w-[56px] text-center">
