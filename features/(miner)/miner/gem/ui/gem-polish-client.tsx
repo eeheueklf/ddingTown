@@ -389,7 +389,15 @@ export function GemPolishClient() {
 
             {/* 일일 수익 계산 */}
             <section className="bg-card p-5 rounded-2xl border border-amber-500/30 shadow-sm">
-              <h3 className="text-sm font-bold mb-3">일일 수익 계산</h3>
+              <div className="flex items-center justify-between mb-3 gap-2 flex-wrap">
+                <h3 className="text-sm font-bold">일일 수익 계산</h3>
+                <span className="text-[11px] font-bold text-amber-500 bg-amber-500/10 border border-amber-500/30 px-2.5 py-1 rounded-lg whitespace-nowrap">
+                  총 세공 가능 보석&nbsp;
+                  {gemsPerDay >= 1
+                    ? `${Math.floor(gemsPerDay)}개 / 1일`
+                    : `1개 / ${fmtNum(daysPerGem, 1)}일`}
+                </span>
+              </div>
               <div className="mb-4 p-3 rounded-lg bg-amber-500/10 border border-amber-500/40 flex items-start gap-2">
                 <span className="text-amber-500 text-sm mt-0.5 shrink-0">⚠</span>
                 <p className="text-xs text-amber-700 dark:text-amber-400 leading-relaxed">
@@ -628,12 +636,12 @@ export function GemPolishClient() {
                     <GradeChip grade={upgradeCondition.nextGrade} />
                     <ChevronsRight className="w-4 h-4 text-purple-400 opacity-60" />
                     <GradeChip grade={upgradeCondition.skipGrade} />
-                    <span className="text-muted-foreground/40 text-xs">+</span>
+                    <span className="text-muted-foreground/40 dark:text-zinc-500 text-xs">+</span>
                     <span className={cn(
                       "flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full border",
                       gemGodLv > 0
                         ? "text-purple-400 bg-purple-500/10 border-purple-500/30"
-                        : "text-muted-foreground/50 bg-muted/10 border-border/50"
+                        : "text-muted-foreground/50 dark:text-zinc-400 bg-muted/10 dark:bg-white/[0.02] border-border/50 dark:border-border/80"
                     )}>
                       <Sparkles className="w-2.5 h-2.5" />
                       탁월한{gemGodLv > 0 ? ` ${excellentPct}%` : ' (스킬 필요)'}
@@ -699,8 +707,8 @@ export function GemPolishClient() {
                       <div className="flex items-end justify-end">
                         <div className="text-right">
                           <div className="text-[10px] text-muted-foreground mb-0.5">기대 수익</div>
-                          {(isMythic || row.grade !== polishedGrade) ? (
-                            <div className="font-bold text-sm text-muted-foreground/60 italic">
+                          {isMythic ? (
+                            <div className="font-bold text-sm text-muted-foreground/60 dark:text-zinc-400/85 italic">
                               로직 발견 전
                             </div>
                           ) : (

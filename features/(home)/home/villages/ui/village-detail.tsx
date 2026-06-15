@@ -197,7 +197,7 @@ export function VillageDetail({ village }: { village: VillageData }) {
             <input ref={fileRef} type="file" className="hidden" accept="image/*" onChange={handleFileChange} />
 
             <input
-              className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-border/80 bg-muted/10 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all placeholder:text-muted-foreground/40"
+              className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-border/80 bg-muted/10 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all placeholder:text-muted-foreground/40 dark:placeholder:text-zinc-600"
               placeholder="라벨 (선택) — 예: 마을 창설, 첫 건물 완공..."
               value={label}
               onChange={(e) => setLabel(e.target.value)}
@@ -287,7 +287,7 @@ export function VillageDetail({ village }: { village: VillageData }) {
                           <span className="font-bold text-foreground text-sm hover:underline cursor-pointer">
                             {post.author_nickname || post.author_minecraft_id || '알 수 없음'}
                           </span>
-                          <span className="text-[10px] sm:text-xs text-muted-foreground/50">
+                          <span className="text-[10px] sm:text-xs text-muted-foreground/60 dark:text-muted-foreground/80">
                             {formattedDate} {formattedTime}
                           </span>
                         </div>
@@ -355,8 +355,8 @@ const ROLE_NAME_COLOR: Record<string, string> = {
 function MemberSection({ members }: { members: VillageMemberData[] }) {
   return (
     <div className="space-y-3 bg-muted/15 border border-border/30 rounded-2xl p-4 shadow-xs">
-      <p className="text-[11px] font-black text-muted-foreground/50 tracking-wider flex items-center gap-1.5 uppercase select-none">
-        <Users className="w-3.5 h-3.5 text-muted-foreground/60" />
+      <p className="text-[11px] font-black text-muted-foreground/50 dark:text-muted-foreground/85 tracking-wider flex items-center gap-1.5 uppercase select-none">
+        <Users className="w-3.5 h-3.5 text-muted-foreground/60 dark:text-zinc-400" />
         마을 멤버 • {members.length}명
       </p>
 
@@ -384,7 +384,7 @@ function MemberSection({ members }: { members: VillageMemberData[] }) {
                 {m.nickname || m.minecraft_id}
               </span>
               {m.nickname && m.minecraft_id && (
-                <span className="text-[10px] text-muted-foreground/50 font-medium block leading-none mt-0.5 font-mono">
+                <span className="text-[10px] text-muted-foreground/50 dark:text-muted-foreground/75 font-medium block leading-none mt-0.5 font-mono">
                   @{m.minecraft_id}
                 </span>
               )}

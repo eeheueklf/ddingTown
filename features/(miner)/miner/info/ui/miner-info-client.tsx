@@ -95,7 +95,7 @@ function MaterialsList({ materials }: { materials: { name: string; amount: numbe
           const colorClass = matchedGrade ? GRADE_STYLES[matchedGrade].text : "text-foreground";
           return (
             <span key={mat.name} className="inline-flex items-center gap-1">
-              {idx > 0 && <span className="text-muted-foreground/40 text-xs">+</span>}
+              {idx > 0 && <span className="text-muted-foreground/40 dark:text-zinc-500 text-xs">+</span>}
               <span className={cn("text-[11px] font-bold tracking-tight", colorClass)}>{mat.name}</span>
               <span className="text-amber-500 font-mono font-black text-xs">×{mat.amount}</span>
             </span>

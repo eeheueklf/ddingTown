@@ -101,11 +101,6 @@ export function useGemPolish() {
     [effectiveOresPerDay]
   );
 
-  const gemsPerDay = useMemo(
-    () => effectiveOresPerDay / oresPerGem(gem.startGrade),
-    [effectiveOresPerDay, gem.startGrade]
-  );
-
   const gemGodLv = miningConfig.gemGod ?? 0;
   const preciousPriceLv = miningConfig.preciousPrice ?? 0;
   const sparkleLv = miningConfig.sparkle ?? 0;
@@ -137,6 +132,17 @@ export function useGemPolish() {
   const gemsInOreType = useMemo(
     () => GEM_TYPES.filter(g => g.oreType === gem.oreType),
     [gem.oreType]
+  );
+
+  // 정동석 1개당 드롭률 가중 평균 원석 소비 (보석 선택과 무관하게 고정)
+  const avgOresPerGeode = useMemo(
+    () => gemsInOreType.reduce((sum, g) => sum + g.dropRate * oresPerGem(g.startGrade), 0),
+    [gemsInOreType]
+  );
+
+  const gemsPerDay = useMemo(
+    () => effectiveOresPerDay / avgOresPerGeode,
+    [effectiveOresPerDay, avgOresPerGeode]
   );
 
   // 반짝임의 시작 있을 때: 세공 이득 높은 보석부터 우선 배분

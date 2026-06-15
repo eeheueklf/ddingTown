@@ -781,12 +781,12 @@ export function SeafoodCraftingClient() {
         </div>
       </div>
 
-      <p className="text-center text-[11px] text-muted-foreground/50 mt-8 leading-relaxed">
+      <p className="text-center text-[11px] text-muted-foreground/60 dark:text-muted-foreground/80 mt-8 leading-relaxed">
         이 계산기는 해양 전문가{" "}
-        <span className="font-semibold text-muted-foreground/70">@Louui3E</span>
+        <span className="font-semibold text-muted-foreground/80 dark:text-zinc-300">@Louui3E</span>
         의 피눈물로 검증되었습니다.{" "}
         오류 발생 시 모든 책임은{" "}
-        <span className="font-semibold text-muted-foreground/70">@Louui3E</span>
+        <span className="font-semibold text-muted-foreground/80 dark:text-zinc-300">@Louui3E</span>
         에게 있습니다.
       </p>
 

@@ -35,18 +35,18 @@ export interface ToolRecipe {
 }
 
 export const GRADE_STYLES: Record<CreatureGrade, { text: string; bg: string; border: string }> = {
-  COMMON: { text: 'text-gray-400', bg: 'bg-gray-500/10', border: 'border-gray-500/30' },
-  NORMAL: { text: 'text-slate-300', bg: 'bg-slate-500/10', border: 'border-slate-500/30' },
-  RARE: { text: 'text-blue-400', bg: 'bg-blue-500/10', border: 'border-blue-500/30' },
-  EPIC: { text: 'text-purple-400', bg: 'bg-purple-500/10', border: 'border-purple-500/30' },
-  LEGENDARY: { text: 'text-orange-400', bg: 'bg-orange-500/10', border: 'border-orange-500/30' },
-  MYTHIC: { text: 'text-rose-400', bg: 'bg-rose-500/10', border: 'border-rose-500/30' },
+  COMMON: { text: 'text-slate-500 dark:text-zinc-400', bg: 'bg-slate-500/10 dark:bg-zinc-500/15', border: 'border-slate-500/20 dark:border-zinc-500/30' },
+  NORMAL: { text: 'text-slate-600 dark:text-slate-300', bg: 'bg-slate-500/10 dark:bg-slate-500/15', border: 'border-slate-500/20 dark:border-slate-500/30' },
+  RARE: { text: 'text-blue-600 dark:text-blue-300', bg: 'bg-blue-500/10 dark:bg-blue-500/15', border: 'border-blue-500/20 dark:border-blue-500/30' },
+  EPIC: { text: 'text-purple-600 dark:text-purple-300', bg: 'bg-purple-500/10 dark:bg-purple-500/15', border: 'border-purple-500/20 dark:border-purple-500/30' },
+  LEGENDARY: { text: 'text-amber-600 dark:text-amber-300', bg: 'bg-amber-500/10 dark:bg-amber-500/15', border: 'border-amber-500/20 dark:border-amber-500/30' },
+  MYTHIC: { text: 'text-rose-600 dark:text-rose-300', bg: 'bg-rose-500/10 dark:bg-rose-500/15', border: 'border-rose-500/20 dark:border-rose-500/30' },
 };
 
 export const INGOT_INFO: Record<IngotType, { label: string; img: string; text: string; bg: string; border: string }> = {
-  topaz: { label: '토파즈 주괴', img: '/img/miner/ore_ingot/topaz_ingot.png', text: 'text-amber-400', bg: 'bg-amber-500/10', border: 'border-amber-500/30' },
-  sapphire: { label: '사파이어 주괴', img: '/img/miner/ore_ingot/sapphire_ingot.png', text: 'text-blue-400', bg: 'bg-blue-500/10', border: 'border-blue-500/30' },
-  platinum: { label: '플래티넘 주괴', img: '/img/miner/ore_ingot/platinum_ingot.png', text: 'text-slate-300', bg: 'bg-slate-500/10', border: 'border-slate-500/30' },
+  topaz: { label: '토파즈 주괴', img: '/img/miner/ore_ingot/topaz_ingot.png', text: 'text-amber-600 dark:text-amber-300', bg: 'bg-amber-500/10 dark:bg-amber-500/15', border: 'border-amber-500/20 dark:border-amber-500/30' },
+  sapphire: { label: '사파이어 주괴', img: '/img/miner/ore_ingot/sapphire_ingot.png', text: 'text-blue-600 dark:text-blue-300', bg: 'bg-blue-500/10 dark:bg-blue-500/15', border: 'border-blue-500/20 dark:border-blue-500/30' },
+  platinum: { label: '플래티넘 주괴', img: '/img/miner/ore_ingot/platinum_ingot.png', text: 'text-slate-600 dark:text-slate-300', bg: 'bg-slate-500/10 dark:bg-slate-500/15', border: 'border-slate-500/20 dark:border-slate-500/30' },
 };
 
 export const PROCESSING_RECIPES: ProcessingRecipe[] = [

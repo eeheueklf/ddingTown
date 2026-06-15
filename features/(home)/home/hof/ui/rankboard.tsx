@@ -428,7 +428,7 @@ export default function RankBoard() {
           {/* 달성자 수 */}
           <div className="relative border-t border-border/40 py-2.5 px-6 flex items-center justify-center gap-1.5">
             <Crown className="w-3 h-3 text-amber-500/60" />
-            <span className="text-[10px] font-semibold text-muted-foreground/50">
+            <span className="text-[10px] font-semibold text-muted-foreground/60 dark:text-muted-foreground/80">
               {heroOwners.length}명이 +15강을 달성했습니다
             </span>
           </div>
@@ -494,7 +494,7 @@ export default function RankBoard() {
                     </button>
                   ))
                 ) : (
-                  <div className="flex items-center gap-1.5 text-muted-foreground/30 select-none mx-auto sm:mx-0">
+                  <div className="flex items-center gap-1.5 text-muted-foreground/30 dark:text-zinc-500 select-none mx-auto sm:mx-0">
                     <Lock className="w-3.5 h-3.5" />
                     <span className="text-[11px] italic">새로운 달성자를 기다리고 있습니다</span>
                   </div>
@@ -504,7 +504,7 @@ export default function RankBoard() {
               {/* 달성자 수 */}
               {rank.owners.length > 0 && (
                 <div className="flex items-center justify-center pr-4 shrink-0">
-                  <span className="text-[11px] font-bold text-muted-foreground/35">{rank.owners.length}명</span>
+                  <span className="text-[11px] font-bold text-muted-foreground/35 dark:text-zinc-400/80">{rank.owners.length}명</span>
                 </div>
               )}
             </motion.div>
@@ -513,7 +513,7 @@ export default function RankBoard() {
       </div>
 
       {/* 안내 문구 */}
-      <p className="text-center text-[11px] text-muted-foreground/40">
+      <p className="text-center text-[11px] text-muted-foreground/40 dark:text-muted-foreground/80">
         인증은 운영진 확인 후 등록됩니다 · 아바타를 클릭하면 상세 정보를 볼 수 있습니다
       </p>
 
