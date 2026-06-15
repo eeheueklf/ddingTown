@@ -13,6 +13,7 @@ import { useCraftsCalculator } from "../hooks/use-crafts-calculator";
 function formatSets(n: number) {
   const sets = Math.floor(n / 64);
   const rem = n % 64;
+  if (sets === 0) return `${rem}개`;
   return rem > 0 ? `${sets}셋 ${rem}개` : `${sets}셋`;
 }
 

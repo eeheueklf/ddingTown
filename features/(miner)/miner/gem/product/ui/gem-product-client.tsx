@@ -15,6 +15,7 @@ import {
   type GemId,
 } from "@/lib/data/miner_gem";
 import { cn } from "@/lib/utils/format";
+import { StackInput } from "@/shared/components/stack-input";
 import { useGemProduct } from "../hooks/use-gem-product";
 import { Header } from "./header";
 
@@ -25,6 +26,13 @@ const ORE_LABELS: Record<GemOreType, string> = {
 };
 
 const ORE_TYPES: GemOreType[] = ['corum', 'leaftone', 'serent'];
+
+function formatSets(n: number) {
+  const sets = Math.floor(n / 64);
+  const rem = n % 64;
+  if (sets === 0) return `${rem}개`;
+  return rem > 0 ? `${sets}셋 ${rem}개` : `${sets}셋`;
+}
 
 export function GemProductClient() {
   const {
@@ -245,7 +253,7 @@ export function GemProductClient() {
             {/* 귀중품 수익 설명 */}
             <div className="text-[11px] text-muted-foreground px-1 space-y-0.5">
               <p>• 가격은 귀중품 가치 기대값({EXPECTED_VALUE.toLocaleString()}) 기준으로 계산됩니다.</p>
-              <p>• 귀하신 몸값: {preciousPriceLv > 0 ? `Lv.${preciousPriceLv} (+${Math.round(preciousBonus * 100)}%) 적용 중` : '없음'}</p>
+              <p>• 귀중품 100 100 100 세공 기준입니다.</p>
             </div>
 
             {/* 총 재료 테이블 */}
@@ -291,28 +299,27 @@ export function GemProductClient() {
                           </div>
                         </td>
 
-                        <td className="px-3 py-3 text-right font-mono font-bold text-foreground">
-                          {row.need}
+                        <td className="text-xs px-3 py-3 text-right font-mono text-foreground">
+                          <div>{formatSets(row.need)}</div>
                         </td>
 
                         <td className="px-3 py-3 text-right">
-                          <div className="flex justify-end">
-                            <Input
-                              type="number"
-                              min={0}
-                              value={materialInventory[row.name] ?? ""}
-                              placeholder="0"
-                              onChange={e => updateInventory(row.name, parseInt(e.target.value) || 0)}
-                              className="h-7 text-right font-mono text-xs w-20"
+                          <div className="flex justify-end w-20 ml-auto">
+                            <StackInput
+                              value={materialInventory[row.name] ?? 0}
+                              onChange={v => updateInventory(row.name, v)}
                             />
                           </div>
                         </td>
 
-                        <td className="px-3 py-3 text-right font-mono font-bold">
-                          {row.shortage > 0
-                            ? <span className="text-rose-500">{row.shortage}</span>
-                            : <span className="text-emerald-500">충족</span>
-                          }
+                        <td className="text-xs px-3 py-3 text-right font-mono text-foreground">
+                          {row.shortage > 0 ? (
+                            <div>
+                              <div className="text-rose-500">{formatSets(row.shortage)}</div>
+                            </div>
+                          ) : (
+                            <span className="text-emerald-500">충족</span>
+                          )}
                         </td>
 
                         <td className="px-5 py-3 text-right">
