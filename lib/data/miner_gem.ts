@@ -73,17 +73,37 @@ export const GEM_TYPES: GemType[] = [
 ];
 
 // 귀중품 판매가 공식
-// 가치 범위: 9,000 ~ 11,000 (랜덤, 생성 규칙 미확인)
-// 가치 배율 = 1.5 × (1 + 가치/10000)   → 가치 10000 기준 3.0배
-// 순수 판매가 = 기본가 × 가치 배율
-// 최종 판매가 = 순수 판매가 × 전문가 스킬 배율
+// [일반] 초기 가치 = [(순도 + 광도 + 강도) / 3] × 10,000 (속성 0-100 정수)
+//        최종 가치 = 초기 가치 × 랜덤 보정(0.9~1.1) → 범위: 0 ~ 11,000
+//        배율 = 1.5 + (최종 가치 / 10,000) × 1.5   → 최저 1.50배, 최대 3.15배
+// [탁월한] 초기 가치 = 30,000~100,000 랜덤 (70%: 30k~50k / 25%: 50k~70k / 5%: 70k~100k)
+//          최종 가치 = 초기 가치 × 랜덤 보정(0.9~1.1) → 범위: 27,000 ~ 110,000
+//          배율 = 2 + 8 × ((최종 가치 - 10,000) / 90,000)²  → 최저 2.28배, 최대 11.87배
+// 배율은 소수점 2자리 이하 절사(floor)
+// 최종 판매가 = floor(기본가 × 절사배율) × 전문가 보너스
+
+// 일반 귀중품 가치 범위 (100/100/100 기준 기대 가치 10,000)
 export const LUXURY_VALUE_MIN = 9000;
 export const LUXURY_VALUE_MAX = 11000;
 
-export function calcLuxuryPrice(baseCost: number, value: number, profMult: number): number {
-  const valueMult = 1.5 * (1 + value / 10000);
-  const basePrice = Math.floor(baseCost * valueMult);
-  return Math.round(basePrice * profMult);
+// 탁월한 귀중품 가치 범위 및 기대 초기 가치
+export const MYTHIC_LUXURY_VALUE_MIN = 27000;   // 30,000 × 0.9
+export const MYTHIC_LUXURY_VALUE_MAX = 110000;  // 100,000 × 1.1
+export const MYTHIC_VALUE_EXPECTED = 47250;     // E[초기 가치] = 0.7×40k + 0.25×60k + 0.05×85k
+
+// 세공 속성(0-100 정수)으로 일반 귀중품 초기 가치 계산
+export function calcGemInitialValue(purity: number, luminance: number, strength: number): number {
+  return Math.round(((purity + luminance + strength) / 300) * 10000);
+}
+
+// isMythic: 탁월한 보석(MYTHIC 등급) 여부
+export function calcLuxuryPrice(baseCost: number, value: number, profMult: number, isMythic = false): number {
+  const multiplier = isMythic
+    ? 2 + 8 * Math.pow((value - 10000) / 90000, 2)
+    : 1.5 + (value / 10000) * 1.5;
+  const truncatedMult = Math.floor(multiplier * 100) / 100;
+  const basePrice = Math.floor(baseCost * truncatedMult);
+  return Math.floor(basePrice * profMult);
 }
 
 // 귀중품 원가 (등급별 고정 기준가)
@@ -99,15 +119,12 @@ export const GEM_BASE_PRICES: Record<GemId, Partial<Record<CreatureGrade, number
   pyrosia: { RARE: 10800, EPIC: 12283, LEGENDARY: 13897, MYTHIC: 236340 },
 };
 
-// 귀중품 판매가 배율
-// normal: 일반 보석 세공 시 가치 보너스 범위 (세공도 0~100% 기준 추가 골드 배율)
-// mythic: 탁월한 보석(100% 마스터) 세공 시 판매 가치 배율
 export const REVENUE_MULTIPLIER = {
-  normal: { min: 1.5, max: 3.0 },
-  mythic: { min: 2.3, max: 11.8, expected: 7.05 },
+  normal: { min: 1.50, max: 3.15 },   // 가치 0 / 11,000 기준
+  mythic: { min: 2.28, max: 11.87 },  // 가치 27,000 / 110,000 기준
 } as const;
 
-export const EXPECTED_VALUE = 10000; // 시장 기대 가치 (범위 9,000~11,000 중간값)
+export const EXPECTED_VALUE = 10000; // 일반 귀중품 기대 가치 (100/100/100 세공 기준)
 
 // 세공 속성 종류 (각 원석 → 속성)
 export const GEM_ATTRIBUTES = [

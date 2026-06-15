@@ -7,9 +7,11 @@ import { CoinIcon } from "@/shared/components/coin-icon";
 import { Input } from "@/shared/ui/input";
 import {
   GEM_TYPES,
+  GEM_ATTRIBUTES,
   GRADE_LABELS,
   UPGRADE_CONDITIONS,
-  EXPECTED_VALUE,
+  LUXURY_VALUE_MIN,
+  LUXURY_VALUE_MAX,
   ORE_COLORS,
   type GemOreType,
   type GemId,
@@ -40,6 +42,8 @@ export function GemProductClient() {
     totalGemCount,
     materialInventory,
     materialPrices,
+    gemAttrs,
+    luxuryValue,
     preciousPriceLv, preciousBonus,
     dazzleLv, dazzleBonus,
     materialRows,
@@ -54,6 +58,8 @@ export function GemProductClient() {
     updateInventory,
     updatePrice,
     resetInventory,
+    updateGemAttr,
+    resetGemAttrs,
   } = useGemProduct();
 
   return (
@@ -119,6 +125,48 @@ export function GemProductClient() {
               <div className="px-5 py-3 border-t border-border bg-muted/20 flex justify-between items-center">
                 <span className="text-xs text-muted-foreground">합계</span>
                 <span className="font-mono font-bold text-sm text-amber-500">{totalGemCount}개</span>
+              </div>
+            </section>
+
+            {/* 세공 속성 */}
+            <section className="bg-card rounded-2xl border border-border shadow-sm overflow-hidden">
+              <div className="flex items-center justify-between px-5 py-4 border-b border-border">
+                <h2 className="text-sm font-bold">세공 속성</h2>
+                <button onClick={resetGemAttrs}
+                  className="text-[11px] text-muted-foreground flex items-center gap-1 hover:text-foreground cursor-pointer">
+                  <RotateCcw className="w-3 h-3" /> 초기화
+                </button>
+              </div>
+              <div className="p-4 space-y-2.5">
+                {GEM_ATTRIBUTES.map(attr => (
+                  <div key={attr.id} className="flex items-center gap-2">
+                    <Image src={attr.image} alt={attr.name} width={18} height={18} unoptimized
+                      className="[image-rendering:pixelated] shrink-0" />
+                    <span className={cn("text-xs font-semibold w-7 shrink-0", attr.color)}>{attr.name}</span>
+                    <Input
+                      type="number"
+                      min={0}
+                      max={100}
+                      value={gemAttrs[attr.id as 'purity' | 'luminance' | 'strength'] || ""}
+                      placeholder="0"
+                      onChange={e => updateGemAttr(attr.id as 'purity' | 'luminance' | 'strength', parseInt(e.target.value) || 0)}
+                      className="h-7 text-right font-mono text-xs flex-1"
+                    />
+                    <span className="text-xs text-muted-foreground shrink-0">%</span>
+                  </div>
+                ))}
+                <div className="pt-2 border-t border-border/50 space-y-1">
+                  <div className="flex justify-between items-center">
+                    <span className="text-[11px] text-muted-foreground">기대 가치</span>
+                    <span className="font-mono text-sm font-bold">{luxuryValue.toLocaleString()}</span>
+                  </div>
+                  <div className="flex justify-between items-center">
+                    <span className="text-[11px] text-muted-foreground">범위</span>
+                    <span className="font-mono text-[11px] text-muted-foreground">
+                      {Math.floor(luxuryValue * 0.9).toLocaleString()} ~ {Math.ceil(luxuryValue * 1.1).toLocaleString()}
+                    </span>
+                  </div>
+                </div>
               </div>
             </section>
           </div>
@@ -252,8 +300,8 @@ export function GemProductClient() {
 
             {/* 귀중품 수익 설명 */}
             <div className="text-[11px] text-muted-foreground px-1 space-y-0.5">
-              <p>• 가격은 귀중품 가치 기대값({EXPECTED_VALUE.toLocaleString()}) 기준으로 계산됩니다.</p>
-              <p>• 귀중품 100 100 100 세공 기준입니다.</p>
+              <p>• 가격은 귀중품 가치 기대값({luxuryValue.toLocaleString()}) 기준으로 계산됩니다.</p>
+              <p>• 가치 범위 {Math.floor(luxuryValue * 0.9).toLocaleString()} ~ {Math.ceil(luxuryValue * 1.1).toLocaleString()} (±10% 랜덤 보정)</p>
               <p>• 계산이 정확하지 않을 수 있습니다!</p>
             </div>
 

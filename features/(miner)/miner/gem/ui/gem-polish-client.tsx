@@ -700,26 +700,20 @@ export function GemPolishClient() {
                         <span className="text-[10px] text-muted-foreground font-mono">
                           기본가 {row.baseCost.toLocaleString()}G
                           {isMythic
-                            ? ` × 기대 ${REVENUE_MULTIPLIER.mythic.expected}배 (${REVENUE_MULTIPLIER.mythic.min}~${REVENUE_MULTIPLIER.mythic.max}배)`
+                            ? ` × ${REVENUE_MULTIPLIER.mythic.min}~${REVENUE_MULTIPLIER.mythic.max}배`
                             : ` +${REVENUE_MULTIPLIER.normal.min}~${REVENUE_MULTIPLIER.normal.max}배 보너스`}
                         </span>
                       </div>
                       <div className="flex items-end justify-end">
                         <div className="text-right">
                           <div className="text-[10px] text-muted-foreground mb-0.5">기대 수익</div>
-                          {isMythic ? (
-                            <div className="font-bold text-sm text-muted-foreground/60 dark:text-zinc-400/85 italic">
-                              로직 발견 전
-                            </div>
-                          ) : (
-                            <div className={cn(
-                              "font-mono font-black text-xl inline-flex items-center gap-1",
-                              row.isReachable ? s.text : "text-muted-foreground"
-                            )}>
-                              {row.totalExpected.toLocaleString()}
-                              <CoinIcon size={13} />
-                            </div>
-                          )}
+                          <div className={cn(
+                            "font-mono font-black text-xl inline-flex items-center gap-1",
+                            row.isReachable ? s.text : "text-muted-foreground"
+                          )}>
+                            {row.totalExpected.toLocaleString()}
+                            <CoinIcon size={13} />
+                          </div>
                         </div>
                       </div>
                       {isMythic && !row.isReachable && (
@@ -733,7 +727,7 @@ export function GemPolishClient() {
               </motion.div>
               <div className="mt-4 p-3 rounded-lg bg-muted/30 border border-border text-[10px] text-muted-foreground space-y-0.5">
                 <p>• 일반 보석: 세공도에 따라 기본가 대비 +{REVENUE_MULTIPLIER.normal.min}~{REVENUE_MULTIPLIER.normal.max}배 추가 골드 획득</p>
-                <p>• 탁월한 보석: 모든 속성 100% 달성 시 생성, 판매 가치 {REVENUE_MULTIPLIER.mythic.min}~{REVENUE_MULTIPLIER.mythic.max}배 대폭 상승</p>
+                <p>• 탁월한 보석: 판매 가치 {REVENUE_MULTIPLIER.mythic.min}~{REVENUE_MULTIPLIER.mythic.max}배 · 기대 수익은 초기 가치 분포 기댓값(47,250) 기준</p>
                 <p>• 탁월한 보석은 세공의 신 스킬 보유 시 활성화됩니다 | 세공도 높을수록 가치↑</p>
               </div>
             </section>

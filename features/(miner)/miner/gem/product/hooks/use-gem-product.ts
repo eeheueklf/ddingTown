@@ -7,7 +7,7 @@ import {
   GEM_TYPES,
   GEM_BASE_PRICES,
   UPGRADE_CONDITIONS,
-  EXPECTED_VALUE,
+  calcGemInitialValue,
   calcLuxuryPrice,
   type GemId,
 } from "@/lib/data/miner_gem";
@@ -45,8 +45,13 @@ export function useGemProduct() {
   const [materialPrices, setMaterialPrices] = useLocalStorage<Record<string, number>>(
     STORAGE_KEYS.MINER_GEM_PRODUCT_PRICES, {}
   );
-  const [luxuryValue, setLuxuryValue] = useLocalStorage<number>(
-    STORAGE_KEYS.MINER_GEM_PRODUCT_VALUE, EXPECTED_VALUE
+  const [gemAttrs, setGemAttrs] = useLocalStorage<{ purity: number; luminance: number; strength: number }>(
+    STORAGE_KEYS.MINER_GEM_PRODUCT_ATTRS, { purity: 100, luminance: 100, strength: 100 }
+  );
+
+  const luxuryValue = useMemo(
+    () => calcGemInitialValue(gemAttrs.purity, gemAttrs.luminance, gemAttrs.strength),
+    [gemAttrs]
   );
 
   const [miningConfig] = useLocalStorage<Pick<MinerExpertConfig, "preciousPrice" | "dazzle">>(
@@ -149,12 +154,17 @@ export function useGemProduct() {
     setMaterialPrices(p => ({ ...p, [name]: Math.max(0, v) }));
   const resetInventory = () => setMaterialInventory({});
 
+  const updateGemAttr = (key: 'purity' | 'luminance' | 'strength', v: number) =>
+    setGemAttrs(p => ({ ...p, [key]: Math.min(100, Math.max(0, v)) }));
+  const resetGemAttrs = () => setGemAttrs({ purity: 100, luminance: 100, strength: 100 });
+
   return {
     gemCounts,
     totalGemCount,
     materialInventory,
     materialPrices,
-    luxuryValue, setLuxuryValue,
+    gemAttrs,
+    luxuryValue,
     preciousPriceLv, preciousBonus,
     dazzleLv, dazzleBonus,
     materialRows,
@@ -169,5 +179,7 @@ export function useGemProduct() {
     updateInventory,
     updatePrice,
     resetInventory,
+    updateGemAttr,
+    resetGemAttrs,
   };
 }

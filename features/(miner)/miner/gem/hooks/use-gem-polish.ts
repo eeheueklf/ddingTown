@@ -6,6 +6,7 @@ import {
   GEM_BASE_PRICES,
   REVENUE_MULTIPLIER,
   EXPECTED_VALUE,
+  MYTHIC_VALUE_EXPECTED,
   UPGRADE_CONDITIONS,
   GEM_GOD_RATES,
   BRILLIANCE_GENERATORS,
@@ -228,7 +229,7 @@ export function useGemPolish() {
       const baseCost = GEM_BASE_PRICES[gem.id]?.[grade] ?? 0;
 
       const expectedSale = isMythic
-        ? Math.round(baseCost * REVENUE_MULTIPLIER.mythic.expected * skillMult)
+        ? calcLuxuryPrice(baseCost, MYTHIC_VALUE_EXPECTED, skillMult, true)
         : calcLuxuryPrice(baseCost, EXPECTED_VALUE, skillMult);
 
       const isReachable = isMythic ? gemGodLv > 0 : true;

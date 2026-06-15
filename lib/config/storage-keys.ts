@@ -84,7 +84,7 @@ export const STORAGE_KEYS = {
   MINER_GEM_PRODUCT_GEM_COUNTS: "miner-gem-product-gem-counts",
   MINER_GEM_PRODUCT_INGOTS: "miner-gem-product-ingots",
   MINER_GEM_PRODUCT_PRICES: "miner-gem-product-prices",
-  MINER_GEM_PRODUCT_VALUE: "miner-gem-product-value",
+  MINER_GEM_PRODUCT_ATTRS: "miner-gem-product-attrs",
 
   // 채광 - 인챈트
   ENCHANT_BOOK_LIST: "enchant-book-list",
