@@ -254,6 +254,7 @@ export function GemProductClient() {
             <div className="text-[11px] text-muted-foreground px-1 space-y-0.5">
               <p>• 가격은 귀중품 가치 기대값({EXPECTED_VALUE.toLocaleString()}) 기준으로 계산됩니다.</p>
               <p>• 귀중품 100 100 100 세공 기준입니다.</p>
+              <p>• 계산이 정확하지 않을 수 있습니다!</p>
             </div>
 
             {/* 총 재료 테이블 */}
