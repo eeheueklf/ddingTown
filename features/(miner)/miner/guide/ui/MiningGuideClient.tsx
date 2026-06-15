@@ -490,6 +490,7 @@ function RecommendedSpecialists({
         </div>
         <span className="text-[10px] text-muted-foreground">
           * 각인은 각인 페이지에서 영혼 계약서 가격 입력 시 표시됩니다. 도구 최소 레벨은 고려되지 않습니다.
+          * 각인석 값도 추가해야합니다!!!
         </span>
       </div>
 
