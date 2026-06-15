@@ -146,39 +146,32 @@ export function useGemPolish() {
     [effectiveOresPerDay, avgOresPerGeode]
   );
 
-  // 반짝임의 시작 있을 때: 세공 이득 높은 보석부터 우선 배분
+  // 반짝임의 시작 있을 때: 세공 가능한 개수만큼만 정동석을 깐다
   const gemAllocationPerDay = useMemo<GemAllocation[]>(() => {
     if (sparkleLv === 0) return [];
     const skillMult = 1 + preciousBonus;
 
-    const data = gemsInOreType.map(g => {
+    // 세공 가능 수보다 많은 정동석은 그냥 보관 → min으로 제한
+    const geodesToCrack = Math.min(sparkleGeodesPerDay, gemsPerDay);
+
+    return gemsInOreType.map(g => {
       const upgCond = UPGRADE_CONDITIONS[g.startGrade];
       const pGrade = upgCond?.skipGrade ?? g.startGrade;
 
       const polishedBaseCost = GEM_BASE_PRICES[g.id]?.[pGrade] ?? 0;
+      const polishedRevPerGem = calcLuxuryPrice(polishedBaseCost, EXPECTED_VALUE, skillMult);
 
-      const revenueAtGrade = calcLuxuryPrice(polishedBaseCost, EXPECTED_VALUE, skillMult);
-      const polishedRevPerGem = revenueAtGrade;
+      const expectedDrops = sparkleGeodesPerDay * g.dropRate;
+      const toPolish = geodesToCrack * g.dropRate;
 
       return {
         gemId: g.id,
         gemName: g.name,
         dropRate: g.dropRate,
-        expectedDrops: sparkleGeodesPerDay * g.dropRate,
-        polishedRevPerGem,
-        toPolish: 0,
-        totalRevenue: 0,
-      };
-    }).sort((a, b) => b.polishedRevPerGem - a.polishedRevPerGem);
-
-    let remaining = gemsPerDay;
-    return data.map(gd => {
-      const toPolish = Math.min(gd.expectedDrops, remaining);
-      remaining = Math.max(0, remaining - toPolish);
-      return {
-        ...gd,
+        expectedDrops,
         toPolish,
-        totalRevenue: toPolish * gd.polishedRevPerGem,
+        polishedRevPerGem,
+        totalRevenue: toPolish * polishedRevPerGem,
       };
     });
   }, [sparkleLv, sparkleGeodesPerDay, gemsPerDay, gemsInOreType, preciousBonus]);

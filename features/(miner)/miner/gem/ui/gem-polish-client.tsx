@@ -555,7 +555,7 @@ export function GemPolishClient() {
               <div className="text-[10px] text-muted-foreground space-y-0.5 bg-muted/20 rounded-lg px-3 py-2">
                 <p>• 정동석 감정 결과 드롭 확률(60%/30%/10%)을 반영한 가중 평균 수익입니다</p>
                 {sparkleLv > 0
-                  ? <p>• 세공 수익이 높은 보석부터 우선 배분 · 원석 부족으로 세공 못한 보석은 수익에서 제외</p>
+                  ? <p>• 세공 가능한 개수만큼만 정동석을 감정</p>
                   : <p>• 반짝임의 시작 스킬 보유 시 정동석 공급 제한 및 우선순위 배분이 자동 반영됩니다</p>
                 }
               </div>
