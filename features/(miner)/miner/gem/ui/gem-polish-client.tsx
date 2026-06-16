@@ -433,8 +433,13 @@ export function GemPolishClient() {
                                 </td>
                                 <td className="px-3 py-2 text-right">
                                   <span className={cn("font-mono font-semibold", s.text)}>
-                                    {Math.round(c.expectedRevenue).toLocaleString()}
+                                    {Math.round((1 - mythicChance) * c.revenueAtGrade).toLocaleString()}
                                   </span>
+                                  {mythicChance > 0 && c.mythicRevenue > 0 && (
+                                    <div className="text-[8px] text-purple-400 mt-0.5 font-mono">
+                                      +탁월한 {Math.round(mythicChance * c.mythicRevenue).toLocaleString()}
+                                    </div>
+                                  )}
                                 </td>
                                 {hasSparkle && (
                                   <td className="px-2 py-2 text-right font-mono font-bold text-amber-400">

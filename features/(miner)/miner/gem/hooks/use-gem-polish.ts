@@ -121,7 +121,7 @@ export function useGemPolish() {
   const sparkleAmt = sparkleLv > 0 ? (SKILL_DATA.SPARKLE[sparkleLv - 1]?.amt ?? 1) : 1;
 
   const stamina = Math.min(5000, Math.max(3000, miningSimConfig.stamina ?? 3000));
-  const setStamina = (v: number) => setMiningSimConfig({ stamina: Math.min(5000, Math.max(3000, v)) });
+  const setStamina = (v: number) => setMiningSimConfig(prev => ({ ...prev, stamina: Math.min(5000, Math.max(3000, v)) }));
   const totalDestroys = Math.floor(stamina / 10);
 
   // 반짝임의 시작 스킬 기반 일일 정동석 드롭 수
