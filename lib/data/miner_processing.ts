@@ -261,7 +261,7 @@ export const PROCESSING_RECIPES: ProcessingRecipe[] = [
           { name: '플래티넘 주괴', amount: 32 },
           { name: '석탄 블록', amount: 8 },
           { name: '다이아몬드', amount: 12 },
-          { name: '라이터', amount: 1 },
+          { name: '부싯돌과 부시', amount: 1 },
           { name: '스킬 펄스', amount: 5 },
         ]
       },

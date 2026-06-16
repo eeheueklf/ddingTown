@@ -10,11 +10,33 @@ import {
   calcGemInitialValue,
   calcLuxuryPrice,
   type GemId,
+  type GemType,
 } from "@/lib/data/miner_gem";
 import { PROCESSING_RECIPES, INGOT_INFO, MATERIAL_IMAGES } from "@/lib/data/miner_processing";
-import type { IngotType } from "@/lib/data/miner_processing";
+import type { IngotType, CreatureGrade } from "@/lib/data/miner_processing";
 import { SKILL_DATA, ORE_TYPES } from "@/lib/data/miner";
 import type { MinerExpertConfig } from "@/features/(miner)/miner/setting/hooks/useMinerSimulator";
+
+export type GemGroupRow = {
+  name: string;
+  isCreature: boolean;
+  img?: string;
+  isIngot: boolean;
+  text?: string;
+  bg?: string;
+  border?: string;
+  need: number;
+  shortage: number;
+  price: number;
+  cost: number;
+};
+
+export type GemMaterialGroup = {
+  gem: GemType;
+  polishedGrade: CreatureGrade;
+  count: number;
+  rows: GemGroupRow[];
+};
 
 export type MaterialRow = {
   name: string;
@@ -74,6 +96,31 @@ export function useGemProduct() {
     () => Object.values(gemCounts).reduce((s, v) => s + (v ?? 0), 0),
     [gemCounts]
   );
+
+  // 보석별 그룹 (보석 포함, 구분선용)
+  const gemMaterialGroups = useMemo<GemMaterialGroup[]>(() => {
+    const groups: GemMaterialGroup[] = [];
+    GEM_TYPES.forEach(gem => {
+      const count = gemCounts[gem.id] ?? 0;
+      if (count === 0) return;
+      const polishedGrade = UPGRADE_CONDITIONS[gem.startGrade]?.skipGrade ?? gem.startGrade;
+      const recipe = PROCESSING_RECIPES.find(r => r.name === gem.productName);
+      const variant = recipe?.variants.find(v => v.grade === polishedGrade);
+      if (!variant) return;
+      const rows: GemGroupRow[] = variant.materials.map((mat, i) => {
+        const isCreature = i === 0;
+        const isIngot = !isCreature && INGOT_LABELS.has(mat.name);
+        const ingotInfo = isIngot ? INGOT_BY_LABEL[mat.name] : undefined;
+        const img = isCreature ? gem.gemImage : (ingotInfo?.img ?? MATERIAL_IMAGES[mat.name]);
+        const need = mat.amount * count;
+        const shortage = isCreature ? 0 : Math.max(0, need - (materialInventory[mat.name] ?? 0));
+        const price = isCreature ? 0 : (materialPrices[mat.name] ?? 0);
+        return { name: mat.name, isCreature, img, isIngot, text: ingotInfo?.text, bg: ingotInfo?.bg, border: ingotInfo?.border, need, shortage, price, cost: shortage * price };
+      });
+      groups.push({ gem, polishedGrade, count, rows });
+    });
+    return groups;
+  }, [gemCounts, materialInventory, materialPrices]);
 
   // 보석별 재료를 합산
   const materialRows = useMemo<MaterialRow[]>(() => {
@@ -167,6 +214,7 @@ export function useGemProduct() {
     luxuryValue,
     preciousPriceLv, preciousBonus,
     dazzleLv, dazzleBonus,
+    gemMaterialGroups,
     materialRows,
     baseRevenue,
     skillBonusRevenue,

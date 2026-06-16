@@ -7,15 +7,13 @@ import { CoinIcon } from "@/shared/components/coin-icon";
 import { Input } from "@/shared/ui/input";
 import {
   GEM_TYPES,
-  GEM_ATTRIBUTES,
   GRADE_LABELS,
   UPGRADE_CONDITIONS,
-  LUXURY_VALUE_MIN,
-  LUXURY_VALUE_MAX,
   ORE_COLORS,
   type GemOreType,
   type GemId,
 } from "@/lib/data/miner_gem";
+import { GRADE_STYLES } from "@/lib/data/miner_processing";
 import { cn } from "@/lib/utils/format";
 import { StackInput } from "@/shared/components/stack-input";
 import { useGemProduct } from "../hooks/use-gem-product";
@@ -42,10 +40,10 @@ export function GemProductClient() {
     totalGemCount,
     materialInventory,
     materialPrices,
-    gemAttrs,
     luxuryValue,
     preciousPriceLv, preciousBonus,
     dazzleLv, dazzleBonus,
+    gemMaterialGroups,
     materialRows,
     baseRevenue,
     skillBonusRevenue,
@@ -58,8 +56,6 @@ export function GemProductClient() {
     updateInventory,
     updatePrice,
     resetInventory,
-    updateGemAttr,
-    resetGemAttrs,
   } = useGemProduct();
 
   return (
@@ -128,47 +124,6 @@ export function GemProductClient() {
               </div>
             </section>
 
-            {/* 세공 속성 */}
-            <section className="bg-card rounded-2xl border border-border shadow-sm overflow-hidden">
-              <div className="flex items-center justify-between px-5 py-4 border-b border-border">
-                <h2 className="text-sm font-bold">세공 속성</h2>
-                <button onClick={resetGemAttrs}
-                  className="text-[11px] text-muted-foreground flex items-center gap-1 hover:text-foreground cursor-pointer">
-                  <RotateCcw className="w-3 h-3" /> 초기화
-                </button>
-              </div>
-              <div className="p-4 space-y-2.5">
-                {GEM_ATTRIBUTES.map(attr => (
-                  <div key={attr.id} className="flex items-center gap-2">
-                    <Image src={attr.image} alt={attr.name} width={18} height={18} unoptimized
-                      className="[image-rendering:pixelated] shrink-0" />
-                    <span className={cn("text-xs font-semibold w-7 shrink-0", attr.color)}>{attr.name}</span>
-                    <Input
-                      type="number"
-                      min={0}
-                      max={100}
-                      value={gemAttrs[attr.id as 'purity' | 'luminance' | 'strength'] || ""}
-                      placeholder="0"
-                      onChange={e => updateGemAttr(attr.id as 'purity' | 'luminance' | 'strength', parseInt(e.target.value) || 0)}
-                      className="h-7 text-right font-mono text-xs flex-1"
-                    />
-                    <span className="text-xs text-muted-foreground shrink-0">%</span>
-                  </div>
-                ))}
-                <div className="pt-2 border-t border-border/50 space-y-1">
-                  <div className="flex justify-between items-center">
-                    <span className="text-[11px] text-muted-foreground">기대 가치</span>
-                    <span className="font-mono text-sm font-bold">{luxuryValue.toLocaleString()}</span>
-                  </div>
-                  <div className="flex justify-between items-center">
-                    <span className="text-[11px] text-muted-foreground">범위</span>
-                    <span className="font-mono text-[11px] text-muted-foreground">
-                      {Math.floor(luxuryValue * 0.9).toLocaleString()} ~ {Math.ceil(luxuryValue * 1.1).toLocaleString()}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </section>
           </div>
 
           {/* ── 우측: 재료 + 수익 ── */}
@@ -324,77 +279,110 @@ export function GemProductClient() {
                   <thead>
                     <tr className="bg-muted/30 border-b border-border text-[11px] text-muted-foreground font-semibold">
                       <th className="text-left px-5 py-2.5">재료</th>
-                      <th className="text-right px-3 py-2.5 text-foreground font-bold">총 필요</th>
+                      <th className="text-right px-3 py-2.5 text-foreground font-bold">필요</th>
                       <th className="text-right px-3 py-2.5">보유</th>
                       <th className="text-right px-3 py-2.5">부족</th>
                       <th className="text-right px-5 py-2.5">구매 비용</th>
                     </tr>
                   </thead>
-                  <tbody>
-                    {materialRows.map((row, i) => (
-                      <tr key={row.name} className={cn(
-                        "border-b border-border/50 last:border-0",
-                        i % 2 !== 0 && "bg-muted/10"
-                      )}>
-                        <td className="px-5 py-3">
-                          <div className="flex items-center gap-2">
-                            {row.img ? (
-                              <Image src={row.img} alt={row.name} width={20} height={20} unoptimized
-                                className="[image-rendering:pixelated] shrink-0" />
-                            ) : (
-                              <div className="w-5 h-5 shrink-0 rounded bg-muted/50 border border-border/40" />
-                            )}
-                            <span className={cn("font-semibold", row.text ?? "text-foreground")}>{row.name}</span>
-                          </div>
-                        </td>
 
-                        <td className="text-xs px-3 py-3 text-right font-mono text-foreground">
-                          <div>{formatSets(row.need)}</div>
-                        </td>
-
-                        <td className="px-3 py-3 text-right">
-                          <div className="flex justify-end w-20 ml-auto">
-                            <StackInput
-                              value={materialInventory[row.name] ?? 0}
-                              onChange={v => updateInventory(row.name, v)}
-                            />
-                          </div>
-                        </td>
-
-                        <td className="text-xs px-3 py-3 text-right font-mono text-foreground">
-                          {row.shortage > 0 ? (
-                            <div>
-                              <div className="text-rose-500">{formatSets(row.shortage)}</div>
+                  {gemMaterialGroups.map((group, gi) => {
+                    const c = ORE_COLORS[group.gem.oreType];
+                    const gs = GRADE_STYLES[group.polishedGrade];
+                    return (
+                      <tbody key={group.gem.id}>
+                        {gi > 0 && (
+                          <tr>
+                            <td colSpan={5} className="p-0">
+                              <div className="border-t-2 border-border/60" />
+                            </td>
+                          </tr>
+                        )}
+                        {/* 그룹 헤더 */}
+                        <tr className="border-b border-border/40">
+                          <td colSpan={5} className={cn("px-5 py-2 bg-gradient-to-r to-transparent", c.gradient)}>
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <Image src={group.gem.gemImage} alt={group.gem.name} width={16} height={16} unoptimized className="[image-rendering:pixelated] shrink-0" />
+                              <span className={cn("text-[11px] font-bold", c.accent)}>{group.gem.name}</span>
+                              <span className="text-muted-foreground/50 text-[10px]">→</span>
+                              <Image src={group.gem.productImage} alt={group.gem.productName} width={16} height={16} unoptimized className="[image-rendering:pixelated] shrink-0" />
+                              <span className="text-[10px] text-muted-foreground">{group.gem.productName}</span>
+                              <span className={cn("text-[9px] font-bold px-1.5 py-0.5 rounded border", gs.text, gs.bg, gs.border)}>
+                                {GRADE_LABELS[group.polishedGrade]}
+                              </span>
+                              <span className="ml-auto text-[11px] font-mono font-bold text-foreground">{group.count}개</span>
                             </div>
-                          ) : (
-                            <span className="text-emerald-500">충족</span>
-                          )}
-                        </td>
-
-                        <td className="px-5 py-3 text-right">
-                          {row.shortage > 0 ? (
-                            <div className="flex items-center justify-end gap-1.5">
-                              <Input
-                                type="number"
-                                min={0}
-                                placeholder="개당 가격"
-                                value={materialPrices[row.name] || ""}
-                                onChange={e => updatePrice(row.name, parseInt(e.target.value) || 0)}
-                                className="h-7 text-right font-mono text-xs w-24"
-                              />
-                              {(materialPrices[row.name] ?? 0) > 0 && (
-                                <span className="text-xs font-mono font-semibold whitespace-nowrap inline-flex items-center gap-0.5">
-                                  = {row.cost.toLocaleString()} <CoinIcon size={11} />
+                          </td>
+                        </tr>
+                        {/* 재료 행 */}
+                        {group.rows.map((row, ri) => (
+                          <tr key={row.name} className={cn(
+                            "border-b border-border/40 last:border-0",
+                            ri % 2 !== 0 && "bg-muted/10"
+                          )}>
+                            <td className="px-5 py-2.5">
+                              <div className="flex items-center gap-2">
+                                {row.img ? (
+                                  <Image src={row.img} alt={row.name} width={18} height={18} unoptimized className="[image-rendering:pixelated] shrink-0" />
+                                ) : (
+                                  <div className="w-[18px] h-[18px] shrink-0 rounded bg-muted/50 border border-border/40" />
+                                )}
+                                <span className={cn("font-semibold text-xs", row.isCreature ? "text-muted-foreground" : (row.text ?? "text-foreground"))}>
+                                  {row.name}
                                 </span>
-                              )}
-                            </div>
-                          ) : (
-                            <span className="text-xs text-muted-foreground/40">—</span>
-                          )}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
+                              </div>
+                            </td>
+                            <td className="text-xs px-3 py-2.5 text-right font-mono text-foreground">
+                              {formatSets(row.need)}
+                            </td>
+                            {row.isCreature ? (
+                              <td colSpan={3} className="px-5 py-2.5 text-[11px] text-muted-foreground/30 text-right">—</td>
+                            ) : (
+                              <>
+                                <td className="px-3 py-2.5 text-right">
+                                  <div className="flex justify-end w-20 ml-auto">
+                                    <StackInput
+                                      value={materialInventory[row.name] ?? 0}
+                                      onChange={v => updateInventory(row.name, v)}
+                                    />
+                                  </div>
+                                </td>
+                                <td className="text-xs px-3 py-2.5 text-right font-mono">
+                                  {row.shortage > 0 ? (
+                                    <span className="text-rose-500">{formatSets(row.shortage)}</span>
+                                  ) : (
+                                    <span className="text-emerald-500">충족</span>
+                                  )}
+                                </td>
+                                <td className="px-5 py-2.5 text-right">
+                                  {row.shortage > 0 ? (
+                                    <div className="flex items-center justify-end gap-1.5">
+                                      <Input
+                                        type="number"
+                                        min={0}
+                                        placeholder="개당 가격"
+                                        value={materialPrices[row.name] || ""}
+                                        onChange={e => updatePrice(row.name, parseInt(e.target.value) || 0)}
+                                        className="h-7 text-right font-mono text-xs w-24"
+                                      />
+                                      {(materialPrices[row.name] ?? 0) > 0 && (
+                                        <span className="text-xs font-mono font-semibold whitespace-nowrap inline-flex items-center gap-0.5">
+                                          = {row.cost.toLocaleString()} <CoinIcon size={11} />
+                                        </span>
+                                      )}
+                                    </div>
+                                  ) : (
+                                    <span className="text-xs text-muted-foreground/40">—</span>
+                                  )}
+                                </td>
+                              </>
+                            )}
+                          </tr>
+                        ))}
+                      </tbody>
+                    );
+                  })}
+
                   {totalCost > 0 && (
                     <tfoot>
                       <tr className="bg-rose-500/5 border-t border-rose-500/20">
