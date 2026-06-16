@@ -6,7 +6,7 @@ import Image from "next/image"
 import Link from "next/link"
 import { motion, AnimatePresence } from "framer-motion"
 import {
-  Gamepad2, Home, Globe, Lock,
+  Gamepad2, Home,
   ArrowRight, Sparkles, Save, UserRound, Briefcase,
 } from "lucide-react"
 import { useUser } from "@/features/_layouts/hooks/useUser"
@@ -113,19 +113,9 @@ export function ProfileSettingsPage() {
 
   return (
     <div className="max-w-5xl mx-auto w-full py-6 px-4">
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ staggerChildren: 0.1 }}
-        className="w-full grid grid-cols-1 lg:grid-cols-12 gap-6"
-      >
+      <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* LEFT: 캐릭터 프리뷰 */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ type: "spring", stiffness: 80, damping: 15 }}
-          className="lg:col-span-4 glass-card relative rounded-3xl border border-border/40 overflow-hidden p-6 flex flex-col gap-2 items-center shadow-lg hover:shadow-2xl hover:shadow-primary/5 transition-all duration-500 min-h-[260px]"
-        >
+        <div className="lg:col-span-4 glass-card relative rounded-3xl border border-border/40 overflow-hidden p-6 flex flex-col gap-2 items-center shadow-lg hover:shadow-2xl hover:shadow-primary/5 transition-all duration-500 min-h-[260px]">
           {/* 직업별 배경 아우라 */}
           <AnimatePresence mode="wait">
             <motion.div
@@ -211,15 +201,10 @@ export function ProfileSettingsPage() {
               <ArrowRight className="size-3 group-hover:translate-x-0.5 transition-transform" />
             </Link>
           </div>
-        </motion.div>
+        </div>
 
         {/* RIGHT: 설정 폼 */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ type: "spring", stiffness: 80, damping: 15, delay: 0.1 }}
-          className="lg:col-span-8 glass-card rounded-3xl border border-border/40 p-6 flex flex-col gap-6 relative overflow-hidden"
-        >
+        <div className="lg:col-span-8 glass-card rounded-3xl border border-border/40 p-6 flex flex-col gap-6 relative overflow-hidden">
           <div className="absolute top-0 right-0 w-24 h-24 bg-primary/5 rounded-full blur-2xl pointer-events-none" />
 
           <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5">
@@ -315,7 +300,7 @@ export function ProfileSettingsPage() {
           {/* 공개 설정 */}
           <div className="flex flex-col gap-2.5 border-t border-border/30 pt-5">
             <label className="text-[11px] font-extrabold text-muted-foreground/90 flex items-center gap-1.5 select-none">
-              <Globe className="size-3.5 text-emerald-500/80" />
+              <Image src="/img/profile/chest_lock.png" width={14} height={14} alt="chest lock" className="pixel-art shrink-0" />
               프로필 공개 설정
             </label>
             <button
@@ -332,11 +317,18 @@ export function ProfileSettingsPage() {
                     animate={{ opacity: 1, scale: 1 }}
                     exit={{ opacity: 0, scale: 0.7 }}
                     transition={{ duration: 0.12 }}
+                    className="relative w-5 h-5 flex items-center justify-center shrink-0"
                   >
-                    {user.is_profile_public
-                      ? <Globe className="size-5 text-emerald-500" />
-                      : <Lock className="size-5 text-muted-foreground/60" />
-                    }
+                    <Image
+                      src="/img/profile/chest_lock.png"
+                      width={20}
+                      height={20}
+                      alt="lock status"
+                      className={cn(
+                        "pixel-art object-contain transition-all duration-300",
+                        user.is_profile_public ? "grayscale opacity-40" : "saturate-100 opacity-100 filter drop-shadow-[0_0_4px_rgba(244,63,94,0.3)]"
+                      )}
+                    />
                   </motion.div>
                 </AnimatePresence>
                 <div>
@@ -362,8 +354,8 @@ export function ProfileSettingsPage() {
               </div>
             </button>
           </div>
-        </motion.div>
-      </motion.div>
+        </div>
+      </div>
     </div>
   )
 }

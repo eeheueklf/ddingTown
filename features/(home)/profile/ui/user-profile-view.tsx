@@ -1,8 +1,9 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { MinecraftProfile } from "@/shared/components/minecraft-preview"
+import Image from "next/image"
 import { BadgeCheck, Pickaxe, Fish, Sword, Wheat, Trophy, User, Lock, Heart, Home } from "lucide-react"
+import { MINECRAFT_BODY_API } from "@/features/(home)/auth/constants/profile-constants"
 import { useUserProfile, usePublicFisherConfig, usePublicMinerConfig, usePublicFarmerConfig, usePublicHunterConfig, usePublicGoals } from "../hooks/useUserSearch"
 import { GoalListView } from "./goal-list-view"
 import { CONTRIBUTOR_MAP } from "@/lib/config/contributors"
@@ -102,36 +103,44 @@ export function UserProfileView({ userId }: { userId: string }) {
           <div className={`h-[3px] w-full bg-gradient-to-r ${accentGradient}`} />
         )}
 
-        <div className="p-6 flex flex-col items-center gap-4">
-          <div className="flex flex-col items-center gap-2">
-            <MinecraftProfile
-              avatarId={profile.minecraft_id ?? undefined}
-              className="w-16 h-16"
-            />
-            <div className="text-center">
-              <div className="flex items-center gap-1.5 justify-center">
-                <h1 className="text-lg font-black text-foreground">
-                  {profile.nickname || profile.name}
-                </h1>
-                {hasHof && (
-                  <BadgeCheck className="w-5 h-5 text-amber-500 shrink-0" />
-                )}
-              </div>
-              {profile.minecraft_id && (
-                <p className="text-sm text-muted-foreground mt-0.5">@{profile.minecraft_id}</p>
-              )}
-              {contributor && (
-                <div className="flex items-center justify-center mt-1.5">
-                  <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-500/10 text-rose-500">
-                    <Heart className="w-2.5 h-2.5 fill-current" />
-                    {contributor.role}
-                  </span>
-                </div>
-              )}
+        <div className="p-6 flex gap-5">
+          {/* 전신 스킨 */}
+          <div className="relative shrink-0 flex flex-col items-center">
+            <div className="relative w-[72px] h-[120px]">
+              <Image
+                src={MINECRAFT_BODY_API(profile.minecraft_id ?? "")}
+                alt="Minecraft skin"
+                fill
+                unoptimized
+                className="object-contain drop-shadow-md"
+              />
             </div>
           </div>
 
-          <div className="w-full space-y-2.5 pt-2 border-t border-border/40">
+          {/* 이름 + 정보 */}
+          <div className="flex-1 min-w-0 flex flex-col justify-center gap-1.5">
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <h1 className="text-lg font-black text-foreground">
+                {profile.nickname || profile.name}
+              </h1>
+              {hasHof && (
+                <BadgeCheck className="w-5 h-5 text-amber-500 shrink-0" />
+              )}
+            </div>
+            {profile.minecraft_id && (
+              <p className="text-sm text-muted-foreground font-mono">@{profile.minecraft_id}</p>
+            )}
+            {contributor && (
+              <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-500/10 text-rose-500 w-fit">
+                <Heart className="w-2.5 h-2.5 fill-current" />
+                {contributor.role}
+              </span>
+            )}
+          </div>
+        </div>
+
+        <div className="px-6 pb-6">
+          <div className="space-y-2.5 pt-2 border-t border-border/40">
             {profile.village_name && (
               <InfoRow label="마을 이름">
                 <div className="flex items-center gap-1 text-sm text-foreground">
@@ -177,6 +186,7 @@ export function UserProfileView({ userId }: { userId: string }) {
           </div>
         </div>
       </div>
+
 
       {hasHof && (
         <div className="bg-card border border-border/50 rounded-2xl p-5 shadow-sm space-y-3">

@@ -40,10 +40,9 @@ export function ProfileCard() {
 
   // Framer Motion Variants
   const cardVariants = {
-    hidden: { opacity: 0, y: 15 },
-    visible: { 
-      opacity: 1, 
-      y: 0,
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
       transition: {
         type: "spring" as const,
         stiffness: 100,
@@ -54,14 +53,13 @@ export function ProfileCard() {
   }
 
   const itemVariants = {
-    hidden: { opacity: 0, y: 8 },
-    visible: { 
-      opacity: 1, 
-      y: 0, 
-      transition: { 
-        type: "spring" as const, 
-        stiffness: 100 
-      } 
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: {
+        type: "spring" as const,
+        stiffness: 100
+      }
     }
   }
 
@@ -115,6 +113,18 @@ export function ProfileCard() {
                       명전
                     </span>
                   )}
+                  {!user.is_profile_public && (
+                    <span className="flex items-center gap-0.8 text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-zinc-800 text-zinc-400 border border-zinc-700 select-none">
+                      <Image
+                        src="/img/profile/chest_lock.png"
+                        width={10}
+                        height={10}
+                        alt="locked"
+                        className="pixel-art shrink-0 grayscale opacity-70"
+                      />
+                      비공개
+                    </span>
+                  )}
                 </div>
               )}
             </div>
@@ -152,60 +162,6 @@ export function ProfileCard() {
             </div>
           </motion.div>
 
-          {/* Profile Privacy Toggle Switch */}
-          <motion.div variants={itemVariants} className="flex items-center justify-between px-3 py-2 bg-muted/20 border border-border/30 rounded-xl hover:bg-muted/40 transition-colors duration-200">
-            <div className="flex items-center gap-2 select-none">
-              <div className="relative w-4 h-4 flex items-center justify-center">
-                <AnimatePresence mode="wait" initial={false}>
-                  <motion.div
-                    key={user.is_profile_public ? "public" : "private"}
-                    initial={{ opacity: 0, scale: 0.7 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.7 }}
-                    transition={{ duration: 0.12 }}
-                    className="absolute flex items-center justify-center w-4 h-4 shrink-0"
-                  >
-                    <Image
-                      src="/img/profile/chest_lock.png"
-                      width={16}
-                      height={16}
-                      alt="lock status"
-                      className={cn(
-                        "pixel-art object-contain transition-all duration-300",
-                        user.is_profile_public ? "grayscale opacity-40" : "saturate-100 opacity-100"
-                      )}
-                    />
-                  </motion.div>
-                </AnimatePresence>
-              </div>
-              <span className={cn(
-                "text-xs font-bold transition-colors duration-200",
-                user.is_profile_public ? "text-foreground" : "text-muted-foreground/80"
-              )}>
-                {user.is_profile_public ? "프로필 공개 중" : "나만보기 (비공개)"}
-              </span>
-            </div>
-            
-            <button
-              type="button"
-              onClick={() => updateProfilePublic(!user.is_profile_public)}
-              disabled={isUpdating}
-              className={cn(
-                "relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full p-[2.5px] transition-colors duration-300 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 select-none items-center",
-                user.is_profile_public ? "bg-emerald-500 justify-end" : "bg-muted-foreground/20 justify-start"
-              )}
-            >
-              <motion.span 
-                layout
-                transition={{
-                  type: "spring",
-                  stiffness: 500,
-                  damping: 30
-                }}
-                className="pointer-events-none inline-block size-3.5 rounded-full bg-background shadow-sm ring-0"
-              />
-            </button>
-          </motion.div>
 
           {/* View Profile & Settings Buttons */}
           <motion.div variants={itemVariants} className="flex gap-2">
