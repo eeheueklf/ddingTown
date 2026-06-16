@@ -18,7 +18,7 @@ interface Props<TCat extends string> {
   // Header Props
   title: string;
   headerImages: string[];
-  themeColor: 'green' | 'rose' | 'amber' | 'blue';
+  themeColor: 'green' | 'rose' | 'amber' | 'blue' | 'zinc';
   userId?: string;
   onReset: () => void;
 
@@ -113,6 +113,7 @@ export function ExpertSettingLayout<TCat extends string>({
     if (themeColor === 'rose') return 'border-rose-500/30';
     if (themeColor === 'amber') return 'border-amber-500/30';
     if (themeColor === 'blue') return 'border-blue-500/30';
+    if (themeColor === 'zinc') return 'border-zinc-500/30';
     return 'border-border';
   }, [themeColor]);
 

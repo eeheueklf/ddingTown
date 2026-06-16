@@ -11,7 +11,7 @@ export function MinerInscriptionClient() {
       engraving={MINER_ENGRAVING}
       meta={MINER_INSCRIPTION_META}
       title="채광 각인"
-      themeColor="amber"
+      themeColor="zinc"
       headerImages={[
         "/img/miner/expert/skill_mining_3.png",
         "/img/miner/expert/skill_mining_8.png",

@@ -18,7 +18,7 @@ export interface InscriptionSettingProps {
   engraving: Record<string, readonly LevelEntry[]>;
   meta: Record<string, InscriptionMeta>;
   title: string;
-  themeColor: 'green' | 'rose' | 'amber' | 'blue';
+  themeColor: 'green' | 'rose' | 'amber' | 'blue' | 'zinc';
   headerImages: string[];
 }
 
@@ -58,6 +58,15 @@ const THEME_CLASSES = {
     activeTab: 'bg-blue-500/10 text-blue-500 border-blue-500/25',
     progress: 'bg-blue-500',
     hover: 'hover:bg-blue-500/5',
+  },
+  zinc: {
+    border: 'border-zinc-500/30',
+    ring: 'ring-2 ring-zinc-500/60',
+    text: 'text-zinc-600 dark:text-zinc-400',
+    badge: 'bg-zinc-500/10 text-zinc-500 border-zinc-500/25',
+    activeTab: 'bg-zinc-500/10 text-zinc-500 border-zinc-500/25',
+    progress: 'bg-zinc-500',
+    hover: 'hover:bg-zinc-500/5',
   },
 };
 
@@ -185,6 +194,7 @@ export function InscriptionSettingLayout({ storageKey, soulContract, engraving, 
       blue: 'blue',
       rose: 'red',
       amber: 'yellow',
+      zinc: 'yellow',
     }[themeColor] || 'green';
     const gradePrefix = {
       rough: 'low',

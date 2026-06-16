@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react"
 import { searchUsers, getUserProfileDetail, getUserVerificationHistory, type UserSearchResult, type UserProfileDetail, type VerificationHistoryEntry } from "../service/profileSearchService"
+import { getPublicGoals, type GoalRow } from "../service/goalService"
 import { getJobConfig } from "@/shared/service/job-config-service"
 import type { FisherConfig } from "@/features/(fisher)/fisher/setting/service/fisher-simulator-service"
 import type { MinerExpertConfig } from "@/features/(miner)/miner/setting/hooks/useMinerSimulator"
@@ -123,6 +124,19 @@ export function usePublicHunterConfig(userId: string | null) {
   }, [userId])
 
   return { config, isLoading }
+}
+
+export function usePublicGoals(userId: string | null) {
+  const [goals, setGoals] = useState<GoalRow[]>([])
+
+  useEffect(() => {
+    if (!userId) return
+    getPublicGoals(userId)
+      .then(setGoals)
+      .catch(() => setGoals([]))
+  }, [userId])
+
+  return { goals }
 }
 
 export function useVerificationHistory(userId: string | null) {

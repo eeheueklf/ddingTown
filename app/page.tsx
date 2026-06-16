@@ -2,7 +2,7 @@
 import type { Metadata } from 'next'
 import { Suspense } from 'react'
 import { ProfileCard } from "@/features/(home)/auth/ui/profile-card"
-import { ProfileSetting } from "@/features/(home)/auth/ui/profile-setting"
+import { GoalListSetting } from "@/features/(home)/auth/ui/goal-list-setting"
 import { QuickAccessPanel } from '@/features/(home)/home/quick-access/quick-access-panel';
 import { AnimatedWebBanner } from '@/features/(home)/home/animated-banner';
 import { ProfileMarquee } from '@/features/(home)/home/profile-marquee';
@@ -29,7 +29,7 @@ export default function Home() {
 
       <aside className="order-2 lg:order-2 lg:sticky lg:top-20 lg:self-start space-y-3">
         <ProfileCard />
-        <ProfileSetting />
+        <GoalListSetting />
       </aside>
     </div>
 

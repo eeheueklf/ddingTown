@@ -94,7 +94,7 @@ export function MinerSettingClient() {
         "/img/miner/expert/skill_mining_8.png",
         "/img/miner/expert/skill_mining_11.png",
       ]}
-      themeColor="amber"
+      themeColor="zinc"
       userId={user?.id}
       onReset={handleResetAll}
       categories={CATEGORIES}

@@ -3,7 +3,8 @@
 import { useState, useEffect } from "react"
 import { MinecraftProfile } from "@/shared/components/minecraft-preview"
 import { BadgeCheck, Pickaxe, Fish, Sword, Wheat, Trophy, User, Lock, Heart, Home } from "lucide-react"
-import { useUserProfile, usePublicFisherConfig, usePublicMinerConfig, usePublicFarmerConfig, usePublicHunterConfig } from "../hooks/useUserSearch"
+import { useUserProfile, usePublicFisherConfig, usePublicMinerConfig, usePublicFarmerConfig, usePublicHunterConfig, usePublicGoals } from "../hooks/useUserSearch"
+import { GoalListView } from "./goal-list-view"
 import { CONTRIBUTOR_MAP } from "@/lib/config/contributors"
 import { VerificationTimeline } from "./verification-timeline"
 import { FisherSkillTree } from "@/features/(fisher)/fisher/setting/ui/FisherSkillTree"
@@ -16,7 +17,7 @@ import { HunterSkillTree } from "@/features/(hunter)/hunter/setting/ui/HunterSki
 import type { HunterConfig } from "@/features/(hunter)/hunter/setting/hooks/useHunterSimulator"
 
 const JOB_INFO: Record<string, { label: string; color: string }> = {
-  miner: { label: '채광', color: 'text-amber-500 bg-amber-500/10' },
+  miner: { label: '채광', color: 'text-zinc-500 bg-zinc-500/10 dark:text-zinc-400 dark:bg-zinc-500/15' },
   farmer: { label: '재배', color: 'text-green-500 bg-green-500/10' },
   fisher: { label: '해양', color: 'text-blue-500 bg-blue-500/10' },
   hunter: { label: '사냥', color: 'text-rose-500 bg-rose-500/10' },
@@ -42,6 +43,7 @@ export function UserProfileView({ userId }: { userId: string }) {
   const { config: minerConfig } = usePublicMinerConfig(userId)
   const { config: farmerConfig } = usePublicFarmerConfig(userId)
   const { config: hunterConfig } = usePublicHunterConfig(userId)
+  const { goals } = usePublicGoals(userId)
   const [skillTab, setSkillTab] = useState<'fisher' | 'miner' | 'farmer' | 'hunter'>('fisher')
 
   useEffect(() => {
@@ -77,7 +79,7 @@ export function UserProfileView({ userId }: { userId: string }) {
   }
 
   const JOB_GRADIENT: Record<string, string> = {
-    miner: 'from-amber-400 to-amber-600',
+    miner: 'from-zinc-500 to-slate-600',
     farmer: 'from-green-400 to-green-600',
     fisher: 'from-blue-400 to-blue-600',
     hunter: 'from-rose-400 to-rose-600',
@@ -201,6 +203,8 @@ export function UserProfileView({ userId }: { userId: string }) {
         </div>
       )}
 
+      <GoalListView goals={goals} />
+
       <SkillTreeSection
         fisherConfig={fisherConfig}
         minerConfig={minerConfig}
@@ -226,7 +230,7 @@ function InfoRow({ label, children }: { label: string; children: React.ReactNode
 
 const TAB_META = {
   fisher: { label: '해양', icon: Fish, color: 'text-blue-400', activeBg: 'bg-blue-500/15', title: '해양 전문가 스킬트리' },
-  miner:  { label: '채광', icon: Pickaxe, color: 'text-amber-400', activeBg: 'bg-amber-500/15', title: '채광 전문가 스킬트리' },
+  miner:  { label: '채광', icon: Pickaxe, color: 'text-zinc-400', activeBg: 'bg-zinc-500/15', title: '채광 전문가 스킬트리' },
   farmer: { label: '재배', icon: Wheat, color: 'text-green-400', activeBg: 'bg-green-500/15', title: '재배 전문가 스킬트리' },
   hunter: { label: '사냥', icon: Sword, color: 'text-rose-400', activeBg: 'bg-rose-500/15', title: '사냥 전문가 스킬트리' },
 } as const

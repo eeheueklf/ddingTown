@@ -105,15 +105,15 @@ export function MinerCraftClient() {
           <div className="flex items-center gap-2">
             <Link
               href="/miner/setting"
-              className="flex items-center gap-1.5 text-[11px] font-bold text-muted-foreground border border-border px-2.5 py-1.5 rounded-full hover:border-amber-400 hover:text-amber-600 dark:hover:text-amber-400 transition-colors"
+              className="flex items-center gap-1.5 text-[11px] font-bold text-muted-foreground border border-border px-2.5 py-1.5 rounded-full hover:border-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-400 transition-colors"
             >
               <Settings className="w-3 h-3" />
               전문가 세팅
             </Link>
-            <div className="hidden md:flex items-center gap-1.5 text-[11px] font-bold text-amber-600 dark:text-amber-400 border border-amber-300 dark:border-amber-600 px-2.5 py-1.5 rounded-full">
+            <div className="hidden md:flex items-center gap-1.5 text-[11px] font-bold text-zinc-650 dark:text-zinc-400 border border-zinc-300 dark:border-zinc-700 px-2.5 py-1.5 rounded-full">
               <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-500 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-500"></span>
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-zinc-500 opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-zinc-500"></span>
               </span>
               자동 저장 중
             </div>

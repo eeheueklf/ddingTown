@@ -6,7 +6,7 @@ import { RefreshCw, User, Link2, Check } from "lucide-react";
 interface Props {
   title: string;
   images: string[];
-  themeColor: 'green' | 'rose' | 'amber' | 'blue';
+  themeColor: 'green' | 'rose' | 'amber' | 'blue' | 'zinc';
   userId?: string;
   onReset: () => void;
   showUploadHint?: boolean;
@@ -38,6 +38,12 @@ const COLOR_MAP = {
     hoverLink: "hover:border-blue-400 hover:text-blue-600 dark:hover:text-blue-400",
     pill: "text-blue-700 dark:text-blue-300 border border-blue-300 dark:border-blue-600",
     ping: "bg-blue-500 dark:bg-blue-400",
+  },
+  zinc: {
+    badge: "bg-zinc-500/15 text-zinc-600 dark:text-zinc-400",
+    hoverLink: "hover:border-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-400",
+    pill: "text-zinc-700 dark:text-zinc-300 border border-zinc-300 dark:border-zinc-650",
+    ping: "bg-zinc-500 dark:bg-zinc-400",
   },
 };
 

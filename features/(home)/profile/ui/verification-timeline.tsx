@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils/format"
 import { useVerificationHistory } from "../hooks/useUserSearch"
 
 const ITEM_CONFIG: Record<string, { label: string; icon: React.ElementType; color: string; bg: string }> = {
-  pickaxe: { label: '곡괭이', icon: Pickaxe, color: 'text-amber-500', bg: 'bg-amber-500/10' },
+  pickaxe: { label: '곡괭이', icon: Pickaxe, color: 'text-zinc-400', bg: 'bg-zinc-500/15' },
   hoe: { label: '괭이', icon: Wheat, color: 'text-green-500', bg: 'bg-green-500/10' },
   stick: { label: '낚싯대', icon: Fish, color: 'text-blue-500', bg: 'bg-blue-500/10' },
   sword: { label: '대검', icon: Sword, color: 'text-rose-500', bg: 'bg-rose-500/10' },
