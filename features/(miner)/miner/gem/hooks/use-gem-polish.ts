@@ -18,7 +18,7 @@ import {
 } from "@/lib/data/miner_gem";
 import { PROCESSING_RECIPES, INGOT_INFO } from "@/lib/data/miner_processing";
 import type { CreatureGrade } from "@/lib/data/miner_processing";
-import { SKILL_DATA } from "@/lib/data/miner";
+import { SKILL_DATA, ORE_TYPES } from "@/lib/data/miner";
 import type { MinerExpertConfig } from "../../setting/hooks/useMinerSimulator";
 import { calcDailyIngotRequirements, groupGemsByOre } from "../service/gem-polish-service";
 export type { IngotRequirement } from "../service/gem-polish-service";
@@ -107,6 +107,11 @@ export function useGemPolish() {
   const sparkleLv = miningConfig.sparkle ?? 0;
   const dazzleLv = miningConfig.dazzle ?? 0;
 
+  const dazzleBonus = useMemo(() => {
+    if (dazzleLv === 0) return 0;
+    return (SKILL_DATA.DAZZLE[dazzleLv - 1]?.effect ?? 0) / 100;
+  }, [dazzleLv]);
+
   const preciousBonus = useMemo(() => {
     if (preciousPriceLv === 0) return 0;
     return (SKILL_DATA.PRECIOUS_PRICE[preciousPriceLv - 1]?.effect ?? 0) / 100;
@@ -159,7 +164,16 @@ export function useGemPolish() {
       const pGrade = upgCond?.skipGrade ?? g.startGrade;
 
       const polishedBaseCost = GEM_BASE_PRICES[g.id]?.[pGrade] ?? 0;
-      const polishedRevPerGem = calcLuxuryPrice(polishedBaseCost, EXPECTED_VALUE, skillMult);
+      const basePolishedRev = calcLuxuryPrice(polishedBaseCost, EXPECTED_VALUE, skillMult);
+
+      const mythicBaseCost = GEM_BASE_PRICES[g.id]?.['MYTHIC'] ?? 0;
+      const mythicRev = mythicChance > 0 && mythicBaseCost > 0
+        ? calcLuxuryPrice(mythicBaseCost, MYTHIC_VALUE_EXPECTED, skillMult, true)
+        : 0;
+
+      const polishedRevPerGem = mythicRev > 0
+        ? (1 - mythicChance) * basePolishedRev + mythicChance * mythicRev
+        : basePolishedRev;
 
       const expectedDrops = sparkleGeodesPerDay * g.dropRate;
       const toPolish = geodesToCrack * g.dropRate;
@@ -174,9 +188,9 @@ export function useGemPolish() {
         totalRevenue: toPolish * polishedRevPerGem,
       };
     });
-  }, [sparkleLv, sparkleGeodesPerDay, gemsPerDay, gemsInOreType, preciousBonus]);
+  }, [sparkleLv, sparkleGeodesPerDay, gemsPerDay, gemsInOreType, preciousBonus, mythicChance]);
 
-  // 각 보석의 세공 후 기대 수익 (드롭률 가중)
+  // 각 보석의 세공 후 기대 수익 (드롭률 가중, 탁월한 확률 반영)
   const gemContributions = useMemo<GemContribution[]>(() => {
     const skillMult = 1 + preciousBonus;
     return gemsInOreType.map(g => {
@@ -186,18 +200,27 @@ export function useGemPolish() {
       const baseCost = GEM_BASE_PRICES[g.id]?.[pGrade] ?? 0;
       const revenueAtGrade = calcLuxuryPrice(baseCost, EXPECTED_VALUE, skillMult);
 
+      const mythicBaseCost = GEM_BASE_PRICES[g.id]?.['MYTHIC'] ?? 0;
+      const mythicRevenue = mythicChance > 0 && mythicBaseCost > 0
+        ? calcLuxuryPrice(mythicBaseCost, MYTHIC_VALUE_EXPECTED, skillMult, true)
+        : 0;
+
+      const expectedRevenue = mythicRevenue > 0
+        ? (1 - mythicChance) * revenueAtGrade + mythicChance * mythicRevenue
+        : revenueAtGrade;
+
       return {
         gemId: g.id,
         gemName: g.name,
         dropRate: g.dropRate,
         polishedGrade: pGrade,
         revenueAtGrade,
-        mythicRevenue: 0,
-        expectedRevenue: revenueAtGrade,
-        weightedRevenue: g.dropRate * revenueAtGrade,
+        mythicRevenue,
+        expectedRevenue,
+        weightedRevenue: g.dropRate * expectedRevenue,
       };
     });
-  }, [gemsInOreType, preciousBonus]);
+  }, [gemsInOreType, preciousBonus, mythicChance]);
 
   // 정동석 1개당 기대 수익 (드롭률 가중 합산)
   const expectedRevenuePerGeode = useMemo(
@@ -211,6 +234,27 @@ export function useGemPolish() {
       return gemAllocationPerDay.reduce((sum, a) => sum + a.totalRevenue, 0);
     return gemsPerDay * expectedRevenuePerGeode;
   }, [sparkleLv, gemAllocationPerDay, gemsPerDay, expectedRevenuePerGeode]);
+
+  // 정동석 원가 계산
+  const geodeSalePrice = useMemo(
+    () => Math.round(ORE_TYPES[gem.oreType].gemPrice * (1 + dazzleBonus)),
+    [gem.oreType, dazzleBonus]
+  );
+
+  const geodesToCrackPerDay = useMemo(() => {
+    if (sparkleLv > 0) return Math.min(sparkleGeodesPerDay, gemsPerDay);
+    return gemsPerDay;
+  }, [sparkleLv, sparkleGeodesPerDay, gemsPerDay]);
+
+  const dailyGeodeCost = useMemo(
+    () => geodesToCrackPerDay * geodeSalePrice,
+    [geodesToCrackPerDay, geodeSalePrice]
+  );
+
+  const dailyNetRevenue = useMemo(
+    () => dailyRevenue - dailyGeodeCost,
+    [dailyRevenue, dailyGeodeCost]
+  );
 
   // 선택한 보석의 세공 경로 (세공 경로 섹션용)
   const polishedGrade = upgradeCondition?.skipGrade ?? gem.startGrade;
@@ -301,5 +345,8 @@ export function useGemPolish() {
     daysPerGem,
     recipe,
     ingot,
+    geodeSalePrice,
+    dailyGeodeCost,
+    dailyNetRevenue,
   };
 }
