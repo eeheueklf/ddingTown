@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { getMyLatestVerification, submitVerification } from '../service/verificationService';
 import { toast } from 'sonner';
 import { useQuery } from '@tanstack/react-query';
@@ -42,9 +42,7 @@ export function useVerificationForm() {
     enabled: open,
   });
   
-  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  const applyFile = useCallback((file: File) => {
     if (file.size > 5 * 1024 * 1024) {
       toast.error("파일 크기는 5MB를 초과할 수 없습니다.");
       return;
@@ -53,7 +51,28 @@ export function useVerificationForm() {
     const reader = new FileReader();
     reader.onloadend = () => setPreviewUrl(reader.result as string);
     reader.readAsDataURL(file);
+  }, []);
+
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) applyFile(file);
   };
+
+  useEffect(() => {
+    if (!open) return;
+    const handlePaste = (e: ClipboardEvent) => {
+      const items = e.clipboardData?.items;
+      if (!items) return;
+      for (const item of Array.from(items)) {
+        if (item.type.startsWith('image/')) {
+          const file = item.getAsFile();
+          if (file) { applyFile(file); break; }
+        }
+      }
+    };
+    document.addEventListener('paste', handlePaste);
+    return () => document.removeEventListener('paste', handlePaste);
+  }, [open, applyFile]);
 
   const handleSubmit = async () => {
     if (!form.imageFile) return;

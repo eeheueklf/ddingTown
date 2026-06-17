@@ -9,7 +9,7 @@ import { Textarea } from "@/shared/ui/textarea";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue
 } from "@/shared/ui/select";
-import { AlertCircle, Camera, Info, Upload } from "lucide-react";
+import { AlertCircle, Camera, Clipboard, ImageUp, Info } from "lucide-react";
 import { useVerificationForm } from '../hooks/useVerificationForm';
 import Image from "next/image";
 
@@ -95,19 +95,29 @@ export default function VerificationDialog() {
               className={`relative aspect-auto min-h-[200px] max-h-[320px] rounded-xl border-2 border-dashed transition-all cursor-pointer flex flex-col items-center justify-center overflow-hidden
                 ${previewUrl ? 'border-emerald-500/50 bg-zinc-50' : 'border-zinc-200 hover:border-zinc-300 bg-secondary/30'}`}
             >
-              {previewUrl && (
+              {previewUrl ? (
                 <>
-                  <Image 
-                    src={previewUrl} 
-                    alt="Preview" 
+                  <Image
+                    src={previewUrl}
+                    alt="Preview"
                     fill
                     className="object-cover"
                     unoptimized
-                  />                  
+                  />
                   <div className="absolute inset-0 bg-black/40 opacity-0 hover:opacity-100 transition-opacity flex items-center justify-center">
-                  <p className="text-white text-sm font-medium">이미지 교체</p>
+                    <p className="text-white text-sm font-medium">이미지 교체</p>
                   </div>
                 </>
+              ) : (
+                <div className="flex flex-col items-center gap-3 text-muted-foreground select-none">
+                  <ImageUp className="size-8 opacity-40" />
+                  <div className="flex flex-col items-center gap-1 text-xs">
+                    <span className="font-medium">클릭하여 파일 선택</span>
+                    <span className="flex items-center gap-1 opacity-70">
+                      <Clipboard className="size-3" /> Ctrl+V로 붙여넣기 가능
+                    </span>
+                  </div>
+                </div>
               )}
             </div>
             <input
