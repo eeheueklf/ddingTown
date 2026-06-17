@@ -419,10 +419,12 @@ export default function RankBoard() {
           </div>
 
           {/* 달성자 카드 목록 — 포켓몬 카드 홀로 효과 */}
-          <div className="relative px-5 pb-5 flex flex-wrap gap-3 justify-center">
-            {heroOwners.map((owner) => (
-              <HoloOwnerCard key={owner.id} owner={owner} onSelect={setSelectedUser} />
-            ))}
+          <div className="relative overflow-x-auto custom-scrollbar-x">
+            <div className="px-5 pb-5 flex gap-3 justify-center min-w-full w-fit">
+              {heroOwners.map((owner) => (
+                <HoloOwnerCard key={owner.id} owner={owner} onSelect={setSelectedUser} />
+              ))}
+            </div>
           </div>
 
           {/* 달성자 수 */}

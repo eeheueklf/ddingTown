@@ -216,6 +216,25 @@
   -webkit-overflow-scrolling: touch;
 }
 
+.custom-scrollbar-x {
+  scrollbar-width: thin;
+  scrollbar-color: hsl(var(--card)) transparent;
+  -webkit-overflow-scrolling: touch;
+}
+
+.custom-scrollbar-x::-webkit-scrollbar {
+  height: 1px;
+}
+
+.custom-scrollbar-x::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.custom-scrollbar-x::-webkit-scrollbar-thumb {
+  background-color: hsl(var(--card));
+  border-radius: 20px;
+}
+
 @keyframes float-spark {
   0%   { transform: translateY(0)     scale(1);   opacity: 0; }
   15%  { opacity: 1; }
