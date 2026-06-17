@@ -154,8 +154,8 @@ export function ProfileSetting() {
       className="w-full grid grid-cols-1 lg:grid-cols-12 gap-6"
     >
       {/* LEFT: Game Character Visual Preview Room (4 Columns) */}
-      <motion.div 
-        variants={panelVariants} 
+      <motion.div
+        variants={panelVariants}
         className="lg:col-span-4 glass-card relative rounded-3xl border border-border/40 overflow-hidden p-6 flex flex-col gap-2 items-center shadow-lg hover:shadow-2xl hover:shadow-primary/5 transition-all duration-500 group"
       >
         {/* Real-time Dynamic Ambient Aura Glow */}

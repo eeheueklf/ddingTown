@@ -1,13 +1,13 @@
 "use client"
 
-import { useState, useEffect } from "react"
-import { Target, Plus, X, ChevronUp, ChevronDown, Coins, Check, Wand2 } from "lucide-react"
-import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card"
+import { useState, useEffect, useRef } from "react"
+import { X, ChevronUp, ChevronDown, Check } from "lucide-react"
+import Image from "next/image"
 import { cn } from "@/lib/utils/format"
-import { SkillGoalPicker } from "./skill-goal-picker"
 import { useGoals } from "@/features/(home)/auth/hooks/useGoals"
 import type { GoalRow } from "@/features/(home)/profile/service/goalService"
 import { useUser } from "@/features/_layouts/hooks/useUser"
+import { motion, AnimatePresence } from "framer-motion"
 
 type LocalGoal = GoalRow
 
@@ -16,28 +16,74 @@ function genTmpId() {
   return `tmp_${++tmpCounter}`
 }
 
+const jobStyles: Record<string, { aura: string; border: string; accent: string }> = {
+  miner: {
+    aura: "from-zinc-500/15 via-neutral-500/5 to-transparent",
+    border: "hover:border-zinc-500/30",
+    accent: "text-zinc-500 dark:text-zinc-400",
+  },
+  farmer: {
+    aura: "from-emerald-500/15 via-teal-500/5 to-transparent",
+    border: "hover:border-emerald-500/30",
+    accent: "text-emerald-500 dark:text-emerald-400",
+  },
+  fisher: {
+    aura: "from-blue-500/15 via-indigo-500/5 to-transparent",
+    border: "hover:border-blue-500/30",
+    accent: "text-blue-500 dark:text-blue-400",
+  },
+  hunter: {
+    aura: "from-rose-500/15 via-red-500/5 to-transparent",
+    border: "hover:border-rose-500/30",
+    accent: "text-rose-500 dark:text-rose-400",
+  },
+  default: {
+    aura: "from-primary/10 via-primary/5 to-transparent",
+    border: "hover:border-primary/30",
+    accent: "text-primary",
+  },
+}
+
 export function GoalListSetting() {
-  const { isLoggedIn } = useUser()
+  const { isLoggedIn, user } = useUser()
   const { goals: dbGoals, isFetched, save, isSaving, toggle } = useGoals()
   const [goals, setGoals] = useState<LocalGoal[]>([])
   const [deletedIds, setDeletedIds] = useState<string[]>([])
   const [isDirty, setIsDirty] = useState(false)
-  const [synced, setSynced] = useState(false)
+  const [newTitle, setNewTitle] = useState("")
+
+  const selectedJob = user?.primary_job || ""
+  const activeStyle = jobStyles[selectedJob] || jobStyles.default
+  const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const syncedForUserRef = useRef<string | null>(null)
 
   useEffect(() => {
-    if (isFetched && !synced) {
-      setGoals(dbGoals)
-      setSynced(true)
+    if (!isFetched || syncedForUserRef.current === (user?.id ?? null)) return
+    setGoals(dbGoals)
+    setDeletedIds([])
+    setIsDirty(false)
+    syncedForUserRef.current = user?.id ?? null
+  }, [isFetched, dbGoals, user?.id])
+
+  useEffect(() => {
+    if (!isDirty) return
+    if (saveTimerRef.current) clearTimeout(saveTimerRef.current)
+    saveTimerRef.current = setTimeout(async () => {
+      await save({ goals, deletedIds })
+      setDeletedIds([])
+      setIsDirty(false)
+    }, 1500)
+    return () => {
+      if (saveTimerRef.current) clearTimeout(saveTimerRef.current)
     }
-  }, [isFetched, dbGoals, synced])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [goals, deletedIds, isDirty])
 
-  const addGoal = () => {
-    setGoals(prev => [...prev, { id: genTmpId(), title: "", gold: null, done_at: null }])
-    setIsDirty(true)
-  }
-
-  const addSkillGoal = (title: string, gold: number) => {
-    setGoals(prev => [...prev, { id: genTmpId(), title, gold: gold > 0 ? gold : null, done_at: null }])
+  const addGoal = (title: string) => {
+    const trimmed = title.trim()
+    if (!trimmed) return
+    setGoals(prev => [...prev, { id: genTmpId(), title: trimmed, done_at: null }])
+    setNewTitle("")
     setIsDirty(true)
   }
 
@@ -56,19 +102,26 @@ export function GoalListSetting() {
 
   const handleToggle = (goal: LocalGoal) => {
     const nowDone = goal.done_at === null
-    if (goal.id.startsWith('tmp_')) {
-      updateGoal(goal.id, { done_at: nowDone ? new Date().toISOString() : null })
-    } else {
-      setGoals(prev => prev.map(g => g.id === goal.id ? { ...g, done_at: nowDone ? new Date().toISOString() : null } : g))
-      toggle({ id: goal.id, done: nowDone })
-    }
+    const doneAt = nowDone ? new Date().toISOString() : null
+    setGoals(prev => {
+      const without = prev.filter(g => g.id !== goal.id)
+      const updated = { ...goal, done_at: doneAt }
+      if (nowDone) {
+        return [...without, updated]
+      } else {
+        const activeCount = without.filter(g => g.done_at === null).length
+        return [...without.slice(0, activeCount), updated, ...without.slice(activeCount)]
+      }
+    })
+    if (!goal.id.startsWith('tmp_')) toggle({ id: goal.id, done: nowDone })
+    setIsDirty(true)
   }
 
   const moveUp = (index: number) => {
     if (index === 0) return
     setGoals(prev => {
       const next = [...prev]
-      ;[next[index - 1], next[index]] = [next[index], next[index - 1]]
+        ;[next[index - 1], next[index]] = [next[index], next[index - 1]]
       return next
     })
     setIsDirty(true)
@@ -78,90 +131,110 @@ export function GoalListSetting() {
     if (index === goals.length - 1) return
     setGoals(prev => {
       const next = [...prev]
-      ;[next[index], next[index + 1]] = [next[index + 1], next[index]]
+        ;[next[index], next[index + 1]] = [next[index + 1], next[index]]
       return next
     })
     setIsDirty(true)
   }
 
-  const handleSave = async () => {
-    await save({ goals, deletedIds })
-    setDeletedIds([])
-    setIsDirty(false)
-    setSynced(false)
-  }
-
   if (!isLoggedIn) return null
 
   return (
-    <Card className="border-border/50 bg-card shadow-none overflow-hidden">
-      <CardHeader className="pb-3">
-        <CardTitle className="text-sm font-bold flex items-center gap-2">
-          <Target className="w-4 h-4 text-primary" />
+    <div className={cn(
+      "glass-card relative overflow-hidden rounded-2xl flex flex-col gap-4 border border-border/40 hover:shadow-xl hover:shadow-primary/5 transition-all duration-300 p-5",
+      activeStyle.border
+    )}>
+      {/* 직업별 배경 아우라 */}
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={selectedJob || "default"}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.5 }}
+          className={cn("absolute inset-0 bg-gradient-to-b pointer-events-none filter blur-xl opacity-60", activeStyle.aura)}
+        />
+      </AnimatePresence>
+
+      {/* 카드 헤더 */}
+      <div className="relative z-10 flex items-center justify-between pb-1 select-none">
+        <h3 className="text-sm font-bold flex items-center gap-2 text-foreground">
+          <Image src="/img/profile/heart_icon.png" width={16} height={16} alt="heart" className="pixel-art shrink-0" />
           내 목표
-        </CardTitle>
-      </CardHeader>
-
-      <CardContent className="space-y-3">
-        {goals.length === 0 ? (
-          <p className="text-xs text-muted-foreground/50 text-center py-4">
-            아직 목표가 없어요.
-          </p>
-        ) : (
-          <div className="space-y-2">
-            {goals.map((goal, index) => (
-              <GoalItem
-                key={goal.id}
-                goal={goal}
-                isFirst={index === 0}
-                isLast={index === goals.length - 1}
-                onUpdate={(changes) => updateGoal(goal.id, changes)}
-                onRemove={() => removeGoal(goal.id)}
-                onMoveUp={() => moveUp(index)}
-                onMoveDown={() => moveDown(index)}
-                onToggle={() => handleToggle(goal)}
-              />
-            ))}
-          </div>
+        </h3>
+        {isSaving && (
+          <span className="text-[10px] text-muted-foreground/50 font-medium flex items-center gap-1">
+            <span className="animate-spin size-2.5 border border-current border-t-transparent rounded-full inline-block" />
+            저장 중
+          </span>
         )}
+      </div>
 
-        <div className="flex gap-1.5">
-          <button
-            type="button"
-            onClick={addGoal}
-            className="flex flex-1 h-8 items-center justify-center gap-1.5 rounded-lg border border-dashed border-border/50 text-xs text-muted-foreground hover:text-foreground hover:border-border transition-colors"
-          >
-            <Plus className="size-3.5" />
-            직접 추가
-          </button>
-          <SkillGoalPicker onAdd={addSkillGoal}>
-            <button
-              type="button"
-              className="flex flex-1 h-8 items-center justify-center gap-1.5 rounded-lg border border-dashed border-border/50 text-xs text-muted-foreground hover:text-foreground hover:border-border transition-colors"
-            >
-              <Wand2 className="size-3.5" />
-              스킬에서 추가
-            </button>
-          </SkillGoalPicker>
-        </div>
+      {/* 목표 리스트 */}
+      <div className="relative z-10 flex flex-col gap-2 max-h-[300px] overflow-y-auto pr-0.5">
+        {goals.length === 0 ? (
+          <p className="text-xs text-muted-foreground/50 text-center py-8 border border-dashed border-border/30 rounded-xl bg-background/20 select-none">
+            아직 추가된 목표가 없어요.
+          </p>
+        ) : (() => {
+          const activeGoals = goals.filter(g => g.done_at === null)
+          const doneGoals = goals.filter(g => g.done_at !== null)
+          return (
+            <div className="space-y-2">
+              <AnimatePresence initial={false}>
+                {activeGoals.map((goal, i) => (
+                  <GoalItem
+                    key={goal.id}
+                    goal={goal}
+                    isFirst={i === 0}
+                    isLast={i === activeGoals.length - 1}
+                    showOrder={true}
+                    onUpdate={(changes) => updateGoal(goal.id, changes)}
+                    onRemove={() => removeGoal(goal.id)}
+                    onMoveUp={() => moveUp(goals.indexOf(goal))}
+                    onMoveDown={() => moveDown(goals.indexOf(goal))}
+                    onToggle={() => handleToggle(goal)}
+                    selectedJob={selectedJob}
+                  />
+                ))}
+              </AnimatePresence>
+              {doneGoals.length > 0 && activeGoals.length > 0 && (
+                <div className="border-t border-border/25 my-1" />
+              )}
+              <AnimatePresence initial={false}>
+                {doneGoals.map((goal) => (
+                  <GoalItem
+                    key={goal.id}
+                    goal={goal}
+                    isFirst={false}
+                    isLast={false}
+                    showOrder={false}
+                    onUpdate={(changes) => updateGoal(goal.id, changes)}
+                    onRemove={() => removeGoal(goal.id)}
+                    onMoveUp={() => {}}
+                    onMoveDown={() => {}}
+                    onToggle={() => handleToggle(goal)}
+                    selectedJob={selectedJob}
+                  />
+                ))}
+              </AnimatePresence>
+            </div>
+          )
+        })()}
+      </div>
 
-        <button
-          type="button"
-          onClick={handleSave}
-          disabled={!isDirty || isSaving}
-          className={cn(
-            "flex w-full h-9 items-center justify-center gap-2 rounded-lg px-4 text-xs font-bold transition-all",
-            "bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm",
-            "disabled:opacity-50 disabled:cursor-not-allowed"
-          )}
-        >
-          {isSaving && (
-            <span className="animate-spin size-3 border-2 border-current border-t-transparent rounded-full" />
-          )}
-          {isSaving ? "저장 중..." : "목표 저장하기"}
-        </button>
-      </CardContent>
-    </Card>
+      {/* 새 목표 입력칸 */}
+      <div className="relative z-10 pt-1">
+        <input
+          value={newTitle}
+          onChange={e => setNewTitle(e.target.value)}
+          onKeyDown={e => { if (e.key === "Enter") addGoal(newTitle) }}
+          onBlur={() => addGoal(newTitle)}
+          placeholder="목표를 입력하고 Enter"
+          className="w-full h-9 px-3.5 rounded-xl border border-dashed border-border/60 bg-background/40 text-xs font-semibold text-foreground placeholder:text-muted-foreground/35 outline-none focus:border-border/80 focus:bg-background/60 transition-all duration-200"
+        />
+      </div>
+    </div>
   )
 }
 
@@ -169,92 +242,108 @@ function GoalItem({
   goal,
   isFirst,
   isLast,
+  showOrder,
   onUpdate,
   onRemove,
   onMoveUp,
   onMoveDown,
   onToggle,
+  selectedJob,
 }: {
   goal: LocalGoal
   isFirst: boolean
   isLast: boolean
+  showOrder: boolean
   onUpdate: (changes: Partial<LocalGoal>) => void
   onRemove: () => void
   onMoveUp: () => void
   onMoveDown: () => void
   onToggle: () => void
+  selectedJob: string
 }) {
   const isDone = goal.done_at !== null
 
   return (
-    <div className={cn(
-      "rounded-lg px-2.5 py-2 border transition-colors",
-      isDone ? "bg-muted/20 border-border/20" : "bg-background/50 border-border/40"
-    )}>
-      <div className="flex items-center gap-2">
-        <button
-          type="button"
-          onClick={onToggle}
-          className={cn(
-            "shrink-0 size-4 rounded border transition-colors flex items-center justify-center",
-            isDone
-              ? "bg-primary border-primary text-primary-foreground"
-              : "border-border/60 hover:border-primary/50"
-          )}
-        >
-          {isDone && <Check className="size-2.5 stroke-[3]" />}
-        </button>
-
-        <input
-          value={goal.title}
-          onChange={(e) => onUpdate({ title: e.target.value })}
-          placeholder="목표를 입력하세요"
-          className={cn(
-            "flex-1 min-w-0 text-sm bg-transparent border-none outline-none",
-            "placeholder:text-muted-foreground/35",
-            isDone && "line-through text-muted-foreground/50"
-          )}
-        />
-
-        <div className="flex flex-col shrink-0">
-          <button
-            type="button"
-            onClick={onMoveUp}
-            disabled={isFirst}
-            className="size-4 flex items-center justify-center rounded text-muted-foreground/40 hover:text-muted-foreground disabled:opacity-20 disabled:cursor-not-allowed transition-colors"
+    <motion.div
+      layout
+      initial={{ opacity: 0, y: 6 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, scale: 0.95 }}
+      transition={{ duration: 0.2 }}
+      className={cn(
+        "group rounded-xl px-3 py-2.5 border transition-all duration-300 flex items-center gap-2",
+        isDone
+        && "bg-muted/10 border-border/20 opacity-60"
+      )}
+    >
+      {/* 체크박스 */}
+      <button
+        type="button"
+        onClick={onToggle}
+        className={cn(
+          "shrink-0 size-[18px] rounded-md border flex items-center justify-center transition-all duration-300 cursor-pointer",
+          isDone
+            ? selectedJob === "miner" && "bg-zinc-500 border-zinc-500 text-zinc-100" ||
+            selectedJob === "farmer" && "bg-emerald-500 border-emerald-500 text-emerald-100" ||
+            selectedJob === "fisher" && "bg-blue-500 border-blue-500 text-blue-100" ||
+            selectedJob === "hunter" && "bg-rose-500 border-rose-500 text-rose-100" ||
+            "bg-primary border-primary text-primary-foreground"
+            : "border-border/60 hover:border-primary/50 bg-background/50 hover:scale-105"
+        )}
+      >
+        {isDone && (
+          <motion.div
+            initial={{ scale: 0, rotate: -10 }}
+            animate={{ scale: 1, rotate: 0 }}
+            transition={{ type: "spring", stiffness: 350, damping: 20 }}
           >
-            <ChevronUp className="size-3" />
-          </button>
-          <button
-            type="button"
-            onClick={onMoveDown}
-            disabled={isLast}
-            className="size-4 flex items-center justify-center rounded text-muted-foreground/40 hover:text-muted-foreground disabled:opacity-20 disabled:cursor-not-allowed transition-colors"
-          >
-            <ChevronDown className="size-3" />
-          </button>
-        </div>
+            <Check className="size-3 stroke-[3.5]" />
+          </motion.div>
+        )}
+      </button>
 
+      {/* 목표 제목 입력 */}
+      <input
+        value={goal.title}
+        onChange={(e) => onUpdate({ title: e.target.value })}
+        placeholder="목표를 입력하세요"
+        className={cn(
+          "flex-1 min-w-0 text-xs bg-transparent border-none outline-none p-0 focus:ring-0 font-semibold text-foreground/90 transition-all",
+          "placeholder:text-muted-foreground/30",
+          isDone && "line-through text-muted-foreground/45 font-medium"
+        )}
+      />
+
+      {/* 호버 컨트롤 */}
+      <div className="flex items-center gap-0.5 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity duration-200 w-[54px] justify-end">
+        {showOrder && (
+          <>
+            <button
+              type="button"
+              onClick={onMoveUp}
+              disabled={isFirst}
+              className="size-5 flex items-center justify-center rounded-md hover:bg-muted text-muted-foreground/40 hover:text-foreground disabled:opacity-0 disabled:pointer-events-none transition-all cursor-pointer"
+            >
+              <ChevronUp className="size-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={onMoveDown}
+              disabled={isLast}
+              className="size-5 flex items-center justify-center rounded-md hover:bg-muted text-muted-foreground/40 hover:text-foreground disabled:opacity-0 disabled:pointer-events-none transition-all cursor-pointer"
+            >
+              <ChevronDown className="size-3.5" />
+            </button>
+          </>
+        )}
         <button
           type="button"
           onClick={onRemove}
-          className="shrink-0 size-5 flex items-center justify-center rounded text-muted-foreground/40 hover:text-destructive transition-colors"
+          className="size-5 flex items-center justify-center rounded-md hover:bg-destructive/15 text-muted-foreground/40 hover:text-destructive transition-all cursor-pointer"
         >
           <X className="size-3.5" />
         </button>
       </div>
-
-      <div className="flex items-center gap-1 pl-6 mt-1.5">
-        <Coins className="size-3 text-amber-500/60 shrink-0" />
-        <input
-          type="number"
-          value={goal.gold ?? ""}
-          onChange={(e) => onUpdate({ gold: e.target.value ? Number(e.target.value) : null })}
-          placeholder="금액"
-          className="w-20 text-xs bg-transparent border-none outline-none text-muted-foreground/70 placeholder:text-muted-foreground/25"
-        />
-        <span className="text-xs text-muted-foreground/40">G</span>
-      </div>
-    </div>
+    </motion.div>
   )
 }

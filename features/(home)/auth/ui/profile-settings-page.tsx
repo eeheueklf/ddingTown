@@ -31,11 +31,11 @@ const JOB_ICONS: Record<string, string> = {
 }
 
 const jobStyles: Record<string, { aura: string; badge: string; name: string }> = {
-  miner:   { aura: "from-zinc-500/20 via-neutral-500/10 to-transparent",  badge: "bg-zinc-500/15 text-zinc-400 border border-zinc-500/30",    name: "채광" },
-  farmer:  { aura: "from-emerald-500/20 via-teal-500/10 to-transparent",  badge: "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30", name: "재배" },
-  fisher:  { aura: "from-blue-400/20 via-indigo-500/10 to-transparent",   badge: "bg-blue-400/15 text-blue-400 border border-blue-400/30",    name: "해양" },
-  hunter:  { aura: "from-rose-500/20 via-red-600/10 to-transparent",      badge: "bg-rose-500/15 text-rose-400 border border-rose-500/30",    name: "사냥" },
-  default: { aura: "from-muted-foreground/5 via-transparent to-transparent", badge: "bg-muted/30 text-muted-foreground border-border/30",     name: "모험가" },
+  miner: { aura: "from-zinc-500/20 via-neutral-500/10 to-transparent", badge: "bg-zinc-500/15 text-zinc-400 border border-zinc-500/30", name: "채광" },
+  farmer: { aura: "from-emerald-500/20 via-teal-500/10 to-transparent", badge: "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30", name: "재배" },
+  fisher: { aura: "from-blue-400/20 via-indigo-500/10 to-transparent", badge: "bg-blue-400/15 text-blue-400 border border-blue-400/30", name: "해양" },
+  hunter: { aura: "from-rose-500/20 via-red-600/10 to-transparent", badge: "bg-rose-500/15 text-rose-400 border border-rose-500/30", name: "사냥" },
+  default: { aura: "from-muted-foreground/5 via-transparent to-transparent", badge: "bg-muted/30 text-muted-foreground border-border/30", name: "모험가" },
 }
 
 export function ProfileSettingsPage() {
@@ -197,7 +197,7 @@ export function ProfileSettingsPage() {
               className="group mt-1 flex items-center justify-center gap-1 text-[11px] text-muted-foreground/60 hover:text-foreground transition-colors"
             >
               <UserRound className="size-3" />
-              내 공개 프로필 보기
+              내 프로필 보기
               <ArrowRight className="size-3 group-hover:translate-x-0.5 transition-transform" />
             </Link>
           </div>
@@ -261,7 +261,7 @@ export function ProfileSettingsPage() {
           <div className="flex flex-col gap-2.5 border-t border-border/30 pt-5">
             <label className="text-[11px] font-extrabold text-muted-foreground/90 flex items-center gap-1.5 select-none">
               <Briefcase className="size-3.5 text-amber-500/80" />
-              주 직업
+              주 전문가
             </label>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
               {SELECTABLE_JOBS.map(j => {
@@ -279,10 +279,10 @@ export function ProfileSettingsPage() {
                       "relative flex flex-col items-center gap-2.5 py-4 px-3 rounded-2xl border text-xs font-bold transition-all duration-200 disabled:opacity-50 cursor-pointer overflow-hidden",
                       isActive
                         ? cn("text-white border-transparent shadow-md scale-[1.02]",
-                          j.id === "miner"  ? "bg-gradient-to-b from-zinc-500 to-slate-600 shadow-zinc-500/10" :
-                          j.id === "farmer" ? "bg-gradient-to-b from-emerald-500 to-teal-600 shadow-teal-500/10" :
-                          j.id === "fisher" ? "bg-gradient-to-b from-blue-400 to-indigo-500 shadow-indigo-500/10" :
-                                              "bg-gradient-to-b from-rose-500 to-red-600 shadow-red-500/10"
+                          j.id === "miner" ? "bg-gradient-to-b from-zinc-500 to-slate-600 shadow-zinc-500/10" :
+                            j.id === "farmer" ? "bg-gradient-to-b from-emerald-500 to-teal-600 shadow-teal-500/10" :
+                              j.id === "fisher" ? "bg-gradient-to-b from-blue-400 to-indigo-500 shadow-indigo-500/10" :
+                                "bg-gradient-to-b from-rose-500 to-red-600 shadow-red-500/10"
                         )
                         : "bg-muted/10 text-muted-foreground border-border/40 hover:bg-muted/20 hover:border-border hover:text-foreground"
                     )}

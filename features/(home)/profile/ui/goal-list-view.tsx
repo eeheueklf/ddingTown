@@ -1,4 +1,5 @@
-import { Target, Coins, Check } from "lucide-react"
+import { Check } from "lucide-react"
+import Image from "next/image"
 import { cn } from "@/lib/utils/format"
 import type { GoalRow } from "@/features/(home)/profile/service/goalService"
 
@@ -11,7 +12,7 @@ export function GoalListView({ goals }: { goals: GoalRow[] }) {
   return (
     <div className="bg-card border border-border/50 rounded-2xl p-5 shadow-sm space-y-3">
       <div className="flex items-center gap-2 text-muted-foreground">
-        <Target className="w-4 h-4 text-primary" />
+        <Image src="/img/profile/heart_icon.png" width={16} height={16} alt="heart" className="pixel-art shrink-0" />
         <span className="text-xs font-bold uppercase tracking-widest">내 목표</span>
       </div>
 
@@ -22,12 +23,6 @@ export function GoalListView({ goals }: { goals: GoalRow[] }) {
               {index + 1}
             </span>
             <span className="flex-1 text-sm text-foreground">{goal.title}</span>
-            {goal.gold != null && (
-              <span className="text-xs text-amber-500 font-mono shrink-0 flex items-center gap-0.5">
-                <Coins className="size-3" />
-                {goal.gold.toLocaleString()}G
-              </span>
-            )}
           </div>
         ))}
 
@@ -39,11 +34,9 @@ export function GoalListView({ goals }: { goals: GoalRow[] }) {
           <div key={goal.id} className="flex items-center gap-2.5">
             <Check className={cn("size-3.5 text-primary/50 shrink-0")} />
             <span className="flex-1 text-sm text-muted-foreground/50 line-through">{goal.title}</span>
-            {goal.gold != null && (
-              <span className="text-xs text-muted-foreground/30 font-mono shrink-0 line-through">
-                {goal.gold.toLocaleString()}G
-              </span>
-            )}
+            <span className="text-[10px] text-muted-foreground/35 shrink-0 tabular-nums">
+              {new Date(goal.done_at!).toLocaleDateString("ko-KR", { month: "numeric", day: "numeric" })}
+            </span>
           </div>
         ))}
       </div>

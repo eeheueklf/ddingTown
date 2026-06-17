@@ -11,7 +11,7 @@ export function useGoals() {
 
   const query = useQuery({
     queryKey: key,
-    queryFn: getMyGoals,
+    queryFn: () => getMyGoals(user!.id),
     enabled: !!user?.id,
     staleTime: 1000 * 60,
   })

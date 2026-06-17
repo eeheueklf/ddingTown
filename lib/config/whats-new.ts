@@ -1,6 +1,13 @@
 
 export const NEWFEATURES = [
   {
+    version: "v2.8.0",
+    date: "2026.06.17",
+    title: "프로필 카드 개편",
+    description: `프로필 설정 페이지가 새롭게 수정되었습니다! 내 목표와 스킨을 확인할 수 있습니다`,
+    img: "/img/whats-new/v2.8.0.png",
+  },
+  {
     version: "v2.7.0",
     date: "2026.06.15",
     title: "세공 순이익 계산기 추가",

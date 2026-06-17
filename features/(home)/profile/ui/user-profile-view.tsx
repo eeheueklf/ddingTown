@@ -161,7 +161,7 @@ export function UserProfileView({ userId }: { userId: string }) {
               </span>
             </InfoRow>
 
-            <InfoRow label="주 직업">
+            <InfoRow label="주 전문가">
               {job ? (
                 <span className={`text-xs font-bold px-2.5 py-1 rounded-full ${job.color}`}>
                   {job.label}
@@ -240,7 +240,7 @@ function InfoRow({ label, children }: { label: string; children: React.ReactNode
 
 const TAB_META = {
   fisher: { label: '해양', icon: Fish, color: 'text-blue-400', activeBg: 'bg-blue-500/15', title: '해양 전문가 스킬트리' },
-  miner:  { label: '채광', icon: Pickaxe, color: 'text-zinc-400', activeBg: 'bg-zinc-500/15', title: '채광 전문가 스킬트리' },
+  miner: { label: '채광', icon: Pickaxe, color: 'text-zinc-400', activeBg: 'bg-zinc-500/15', title: '채광 전문가 스킬트리' },
   farmer: { label: '재배', icon: Wheat, color: 'text-green-400', activeBg: 'bg-green-500/15', title: '재배 전문가 스킬트리' },
   hunter: { label: '사냥', icon: Sword, color: 'text-rose-400', activeBg: 'bg-rose-500/15', title: '사냥 전문가 스킬트리' },
 } as const
@@ -291,11 +291,10 @@ function SkillTreeSection({
                 <button
                   key={tab}
                   onClick={() => setSkillTab(tab)}
-                  className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold transition-all ${
-                    activeTab === tab
+                  className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold transition-all ${activeTab === tab
                       ? `${m.activeBg} ${m.color} shadow-sm`
                       : 'text-muted-foreground hover:text-foreground'
-                  }`}
+                    }`}
                 >
                   <Icon className="w-3 h-3" />
                   {m.label}
