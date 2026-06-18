@@ -51,7 +51,7 @@ export function ExpertHeader({ title, images, themeColor, userId, onReset, showU
   const colors = COLOR_MAP[themeColor];
 
   return (
-    <header className="bg-card border border-border rounded-2xl shadow-sm px-6 py-5 flex items-center justify-between gap-4">
+    <header className="bg-card border border-border rounded-2xl shadow-sm px-4 py-4 sm:px-6 sm:py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
       <div className="flex items-center gap-4">
         <div className="flex -space-x-2">
           {images.map((img, i) => (
@@ -71,7 +71,7 @@ export function ExpertHeader({ title, images, themeColor, userId, onReset, showU
         </div>
       </div>
 
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         {userId && (
           <Link
             href={`/profile/${userId}`}
@@ -97,7 +97,7 @@ export function ExpertHeader({ title, images, themeColor, userId, onReset, showU
           <RefreshCw className="w-3 h-3" />
           전체 초기화
         </button>
-        <div className={`hidden md:flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1.5 rounded-full ${colors.pill}`}>
+        <div className={`flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1.5 rounded-full ${colors.pill}`}>
           <span className="relative flex h-2 w-2">
             <span className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${colors.ping}`}></span>
             <span className={`relative inline-flex rounded-full h-2 w-2 ${colors.ping}`}></span>

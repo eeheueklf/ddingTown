@@ -4,7 +4,7 @@ import { Book, Heart, Settings, Zap } from "lucide-react";
 
 export function Header() {
   return (
-    <header className="bg-card border border-border rounded-2xl shadow-sm px-6 py-5 flex items-center justify-between gap-4">
+    <header className="bg-card border border-border rounded-2xl shadow-sm px-4 py-4 sm:px-6 sm:py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
       <div className="flex items-center gap-4">
         <div className="flex -space-x-2">
           <Image
@@ -42,7 +42,7 @@ export function Header() {
           <p className="text-muted-foreground text-xs mt-0.5">정밀한 계산으로 최적의 결과를 도출합니다</p>
         </div>
       </div>
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <Link
           href="/fisher/calculator"
           className="flex items-center gap-1.5 text-[11px] font-bold text-muted-foreground border border-border px-2.5 py-1.5 rounded-full hover:border-blue-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
@@ -64,7 +64,7 @@ export function Header() {
           <Settings className="w-3 h-3" />
           전문가 입력
         </Link>
-        <div className="hidden md:flex items-center gap-1.5 text-[11px] font-bold text-blue-700 dark:text-blue-300 border border-blue-300 dark:border-blue-600 px-2.5 py-1.5 rounded-full">
+        <div className="flex items-center gap-1.5 text-[11px] font-bold text-blue-700 dark:text-blue-300 border border-blue-300 dark:border-blue-600 px-2.5 py-1.5 rounded-full">
           <span className="relative flex h-2 w-2">
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-500 dark:bg-blue-400 opacity-75"></span>
             <span className="relative inline-flex rounded-full h-2 w-2 bg-blue-500 dark:bg-blue-400"></span>

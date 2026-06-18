@@ -43,7 +43,7 @@ export async function ProfileMarquee() {
   const duration = `${Math.max(20, profiles.length * 3)}s`
 
   return (
-    <div className="relative w-full max-w-full overflow-hidden rounded-lg border border-border/40 bg-card/40 py-2">
+    <div className="relative w-full max-w-full rounded-lg border border-border/40 bg-card/40 py-2" style={{ overflow: 'clip' }}>
       <div className="pointer-events-none absolute inset-y-0 left-0 w-16 z-10 bg-gradient-to-r from-card/80 to-transparent" />
       <div className="pointer-events-none absolute inset-y-0 right-0 w-16 z-10 bg-gradient-to-l from-card/80 to-transparent" />
 

@@ -78,13 +78,13 @@ export function CraftsPrice() {
   }, [prices, maxPrices30d]);
 
   return (
-    <div className="min-h-screen text-foreground p-4 md:p-8 font-sans bg-background">
+    <div className="text-foreground font-sans">
       <div className="max-w-4xl mx-auto space-y-6">
 
         <div className="grid grid-cols-1 md:grid-cols-[1fr_280px] gap-6 items-start">
 
           {/* 공예품 시세 섹션 */}
-          <section className="bg-card p-6 rounded-3xl border border-border/60 shadow-sm">
+          <section className="bg-card p-4 sm:p-6 rounded-3xl border border-border/60 shadow-sm">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
               <div className="space-y-0.5">
                 <h2 className="text-xl font-bold text-foreground flex items-center gap-2">
@@ -108,7 +108,7 @@ export function CraftsPrice() {
               {analysis.map((item) => (
                 <div
                   key={item.name}
-                  className={`group flex items-center justify-between px-4 py-3 rounded-2xl bg-muted/40 dark:bg-white/[0.04] border border-border/60 dark:border-border/80
+                  className={`group flex items-center justify-between px-3 py-2.5 sm:px-4 sm:py-3 rounded-2xl bg-muted/40 dark:bg-white/[0.04] border border-border/60 dark:border-border/80
                     hover:border-violet-400/60 hover:bg-violet-500/[0.06] dark:hover:bg-violet-500/[0.10] hover:shadow-sm hover:shadow-violet-500/10 transition-all duration-200
                     ${item.percentage >= 90 && "border-violet-400/60 bg-violet-500/[0.06] dark:bg-violet-500/[0.12] shadow-violet-500/10"}`}
                 >
@@ -149,9 +149,9 @@ export function CraftsPrice() {
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-2">
                     {item.currentPrice > 0 && (
-                      <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${item.percentage >= 90 ? "bg-violet-500/15 dark:bg-violet-500/20 text-violet-600 dark:text-violet-200"
+                      <span className={`hidden xs:inline text-[10px] font-bold px-2 py-0.5 rounded-full ${item.percentage >= 90 ? "bg-violet-500/15 dark:bg-violet-500/20 text-violet-600 dark:text-violet-200"
                         : item.percentage >= 70 ? "bg-amber-500/15 dark:bg-amber-500/20 text-amber-600 dark:text-amber-200"
                           : item.percentage >= 40 ? "bg-orange-500/15 dark:bg-orange-500/20 text-orange-600 dark:text-orange-200"
                             : "bg-red-500/15 dark:bg-red-500/20 text-red-600 dark:text-red-200"
@@ -159,7 +159,7 @@ export function CraftsPrice() {
                         {item.percentage.toFixed(0)}%
                       </span>
                     )}
-                    <div className="flex items-center gap-1 font-mono font-bold text-base tabular-nums justify-end min-w-[90px]">
+                    <div className="flex items-center gap-1 font-mono font-bold text-sm tabular-nums justify-end min-w-[72px]">
                       {item.currentPrice > 0 ? item.currentPrice.toLocaleString() : <span className="text-muted-foreground/40">—</span>}
                       <CoinIcon size={14} />
                     </div>
@@ -170,7 +170,7 @@ export function CraftsPrice() {
           </section>
 
           {reporters.length > 0 && (
-            <section className="bg-card p-6 rounded-3xl border border-border/60 sticky top-6">
+            <section className="bg-card p-4 sm:p-6 rounded-3xl border border-border/60 sticky top-6">
               <h2 className="text-sm font-extrabold text-foreground mb-5 flex items-center gap-2">
                 💜 최근 시세 입력
               </h2>

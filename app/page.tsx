@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 
 export default function Home() {
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_300px] max-w-6xl mx-auto w-full p-4">
+    <div className="grid gap-6 lg:grid-cols-[1fr_300px] max-w-6xl mx-auto w-full">
 
       <div className="space-y-6 order-1 lg:order-1 min-w-0">
         <AnimatedWebBanner />
