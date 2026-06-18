@@ -65,6 +65,7 @@ export function GoalListSetting() {
     syncedForUserRef.current = user?.id ?? null
   }, [isFetched, dbGoals, user?.id])
 
+  // 텍스트 편집만 디바운스 저장
   useEffect(() => {
     if (!isDirty) return
     if (saveTimerRef.current) clearTimeout(saveTimerRef.current)
@@ -79,20 +80,35 @@ export function GoalListSetting() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [goals, deletedIds, isDirty])
 
+  // 구조 변경(추가/삭제/순서/토글)은 즉시 저장 후 DB에서 최신 ID 동기화
+  const saveNow = async (newGoals: LocalGoal[], newDeletedIds: string[]) => {
+    if (saveTimerRef.current) {
+      clearTimeout(saveTimerRef.current)
+      saveTimerRef.current = null
+    }
+    setIsDirty(false)
+    await save({ goals: newGoals, deletedIds: newDeletedIds })
+    setDeletedIds([])
+    // 저장 후 DB에서 최신 데이터(실제 UUID 등)를 다시 동기화
+    syncedForUserRef.current = null
+  }
+
   const addGoal = (title: string) => {
     const trimmed = title.trim()
     if (!trimmed) return
-    setGoals(prev => [...prev, { id: genTmpId(), title: trimmed, done_at: null }])
+    const newGoal: LocalGoal = { id: genTmpId(), title: trimmed, done_at: null }
+    const next = [...goals, newGoal]
+    setGoals(next)
     setNewTitle("")
-    setIsDirty(true)
+    saveNow(next, deletedIds).catch(() => {})
   }
 
   const removeGoal = (id: string) => {
-    setGoals(prev => prev.filter(g => g.id !== id))
-    if (!id.startsWith('tmp_')) {
-      setDeletedIds(prev => [...prev, id])
-    }
-    setIsDirty(true)
+    const next = goals.filter(g => g.id !== id)
+    const newDeletedIds = id.startsWith('tmp_') ? deletedIds : [...deletedIds, id]
+    setGoals(next)
+    setDeletedIds(newDeletedIds)
+    saveNow(next, newDeletedIds).catch(() => {})
   }
 
   const updateGoal = (id: string, changes: Partial<LocalGoal>) => {
@@ -103,38 +119,33 @@ export function GoalListSetting() {
   const handleToggle = (goal: LocalGoal) => {
     const nowDone = goal.done_at === null
     const doneAt = nowDone ? new Date().toISOString() : null
-    setGoals(prev => {
-      const without = prev.filter(g => g.id !== goal.id)
-      const updated = { ...goal, done_at: doneAt }
-      if (nowDone) {
-        return [...without, updated]
-      } else {
-        const activeCount = without.filter(g => g.done_at === null).length
-        return [...without.slice(0, activeCount), updated, ...without.slice(activeCount)]
-      }
-    })
+    const updated = { ...goal, done_at: doneAt }
+    const without = goals.filter(g => g.id !== goal.id)
+    const next = nowDone
+      ? [...without, updated]
+      : (() => {
+          const activeCount = without.filter(g => g.done_at === null).length
+          return [...without.slice(0, activeCount), updated, ...without.slice(activeCount)]
+        })()
+    setGoals(next)
     if (!goal.id.startsWith('tmp_')) toggle({ id: goal.id, done: nowDone })
-    setIsDirty(true)
+    saveNow(next, deletedIds).catch(() => {})
   }
 
   const moveUp = (index: number) => {
     if (index === 0) return
-    setGoals(prev => {
-      const next = [...prev]
-        ;[next[index - 1], next[index]] = [next[index], next[index - 1]]
-      return next
-    })
-    setIsDirty(true)
+    const next = [...goals]
+    ;[next[index - 1], next[index]] = [next[index], next[index - 1]]
+    setGoals(next)
+    saveNow(next, deletedIds).catch(() => {})
   }
 
   const moveDown = (index: number) => {
     if (index === goals.length - 1) return
-    setGoals(prev => {
-      const next = [...prev]
-        ;[next[index], next[index + 1]] = [next[index + 1], next[index]]
-      return next
-    })
-    setIsDirty(true)
+    const next = [...goals]
+    ;[next[index], next[index + 1]] = [next[index + 1], next[index]]
+    setGoals(next)
+    saveNow(next, deletedIds).catch(() => {})
   }
 
   if (!isLoggedIn) return null
@@ -162,7 +173,7 @@ export function GoalListSetting() {
           <Image src="/img/profile/heart_icon.png" width={16} height={16} alt="heart" className="pixel-art shrink-0" />
           내 목표
         </h3>
-        {isSaving && (
+        {(isSaving || isDirty) && (
           <span className="text-[10px] text-muted-foreground/50 font-medium flex items-center gap-1">
             <span className="animate-spin size-2.5 border border-current border-t-transparent rounded-full inline-block" />
             저장 중
