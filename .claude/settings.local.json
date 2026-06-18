@@ -30,7 +30,9 @@
       "Read(//c/Users/eeheu/Downloads/7053934e45e0f1dc474e187f37bc2fb336333780/1_21_6/**)",
       "Bash(Select-String -Pattern \"\\(useMinerSimulator|useFisherSimulator|useHunterSimulator|use-local-storage\\)\")",
       "Bash(Select-Object -First 50)",
-      "Bash(xargs ls -lh)"
+      "Bash(xargs ls -lh)",
+      "Bash(git add *)",
+      "Bash(git commit -m ' *)"
     ]
   }
 }
