@@ -133,16 +133,16 @@ export const FARMER_ENGRAVING = {
 } as const;
 
 export const FARMER_INSCRIPTION_META: Record<keyof typeof FARMER_ENGRAVING, InscriptionMeta> = {
-  HARVEST_BOOST: { name: '채집 강화', icon: '🌱', image: '/img/enchant_icon/engraving/soulbound.png', grade: 'Normal', desc: '도구의 채집력이 증가합니다.' },
+  HARVEST_BOOST: { name: '채집 강화', icon: '🌱', image: '/img/enchant_icon/engraving/soulbound.png', grade: 'Rare', desc: '도구의 채집력이 증가합니다.' },
   HARVEST_SPEED: { name: '채집 가속', icon: '⚡', image: '/img/enchant_icon/engraving/bunny_hop.png', grade: 'Normal', desc: '도구의 채집 속도가 증가합니다.' },
-  SEED_LUCK: { name: '씨앗 행운', icon: '🫘', image: '/img/enchant_icon/engraving/replanter.png', grade: 'Epic', desc: '일정 확률로 추가 씨앗을 얻습니다.' },
+  SEED_LUCK: { name: '씨앗 행운', icon: '🫘', image: '/img/enchant_icon/engraving/replanter.png', grade: 'Legendary', desc: '일정 확률로 추가 씨앗을 얻습니다.' },
   FRUIT_LUCK: { name: '과일 행운', icon: '🍏', image: '/img/enchant_icon/engraving/replanter.png', grade: 'Rare', desc: '일정 확률로 추가 과일을 얻습니다.' },
   FRUIT_SPEED: { name: '과일 가속', icon: '⚡', image: '/img/enchant_icon/engraving/bunny_hop.png', grade: 'Normal', desc: '도구의 과일 채집 속도가 증가합니다.' },
-  BEAN_LUCK: { name: '원두 행운', icon: '🫘', image: '/img/enchant_icon/engraving/replanter.png', grade: 'Rare', desc: '일정 확률로 추가 원두를 얻습니다.' },
+  BEAN_LUCK: { name: '원두 행운', icon: '🫘', image: '/img/enchant_icon/engraving/replanter.png', grade: 'Epic', desc: '일정 확률로 추가 원두를 얻습니다.' },
   SWIFT_FARMER: { name: '빠른 농부', icon: '👟', image: '/img/enchant_icon/engraving/sonic.png', grade: 'Normal', desc: '도구를 들면 신속이 부여됩니다.' },
-  CROP_BOX: { name: '작물 상자', icon: '📦', image: '/img/enchant_icon/engraving/thorns.png', grade: 'Rare', desc: '일정 확률로 작물 상자가 등장합니다.' },
+  CROP_BOX: { name: '작물 상자', icon: '📦', image: '/img/enchant_icon/engraving/thorns.png', grade: 'Legendary', desc: '일정 확률로 작물 상자가 등장합니다.' },
   FRUIT_BASKET: { name: '과일 바구니', icon: '🍎', image: '/img/enchant_icon/engraving/regrowth.png', grade: 'Normal', desc: '일정 확률로 과일 바구니가 등장합니다.' },
-  METEOR_FALL: { name: '유성 낙하', icon: '🌠', image: '/img/enchant_icon/engraving/flare.png', grade: 'Normal', desc: '일정 확률로 하늘에서 유성이 떨어집니다.' },
+  METEOR_FALL: { name: '유성 낙하', icon: '🌠', image: '/img/enchant_icon/engraving/flare.png', grade: 'Epic', desc: '일정 확률로 하늘에서 유성이 떨어집니다.' },
   FARMER_ROULETTE: { name: '농부 룰렛', icon: '🎲', image: '/img/enchant_icon/engraving/wind_burst.png', grade: 'Rare', desc: '일정 확률로 주사위가 등장합니다.' },
 };
 
@@ -216,13 +216,13 @@ export const MINER_ENGRAVING = {
 } as const;
 
 export const MINER_INSCRIPTION_META: Record<keyof typeof MINER_ENGRAVING, InscriptionMeta> = {
-  MINING_BOOST: { name: '채광 강화', icon: '🪨', image: '/img/enchant_icon/engraving/soulbound.png', grade: 'Legendary', desc: '도구의 채광력이 증가합니다.' },
-  MINING_SPEED: { name: '채광 가속', icon: '⚡', image: '/img/enchant_icon/engraving/bunny_hop.png', grade: 'Legendary', desc: '도구의 채광 속도가 증가합니다.' },
+  MINING_BOOST: { name: '채광 강화', icon: '🪨', image: '/img/enchant_icon/engraving/soulbound.png', grade: 'Epic', desc: '도구의 채광력이 증가합니다.' },
+  MINING_SPEED: { name: '채광 가속', icon: '⚡', image: '/img/enchant_icon/engraving/bunny_hop.png', grade: 'Rare', desc: '도구의 채광 속도가 증가합니다.' },
   MINERAL_LUCK: { name: '광물 행운', icon: '💎', image: '/img/enchant_icon/engraving/fortune.png', grade: 'Legendary', desc: '일정 확률로 추가 광물을 얻습니다.' },
-  RELIC_SEARCH: { name: '유물 탐색', icon: '🗿', image: '/img/enchant_icon/engraving/treasure_hunter.png', grade: 'Mythic', desc: '도구의 유물 획득 확률이 증가합니다.' },
+  RELIC_SEARCH: { name: '유물 탐색', icon: '🗿', image: '/img/enchant_icon/engraving/treasure_hunter.png', grade: 'Legendary', desc: '도구의 유물 획득 확률이 증가합니다.' },
   KOBI_SEARCH: { name: '코비 탐색', icon: '💫', image: '/img/enchant_icon/engraving/treasure_hunter.png', grade: 'Normal', desc: '도구의 코비 소환 확률이 증가합니다.' },
   SWIFT_MINER: { name: '빠른 광부', icon: '👟', image: '/img/enchant_icon/engraving/sonic.png', grade: 'Rare', desc: '도구를 들면 신속이 부여됩니다.' },
-  GEM_KOBI: { name: '보석 코비', icon: '💎', image: '/img/enchant_icon/engraving/restore.png', grade: 'Mythic', desc: '일정 확률로 코비가 보석 코비로 변신합니다.' },
+  GEM_KOBI: { name: '보석 코비', icon: '💎', image: '/img/enchant_icon/engraving/restore.png', grade: 'Legendary', desc: '일정 확률로 코비가 보석 코비로 변신합니다.' },
   MINE_CART: { name: '광산 수레', icon: '⛏️', image: '/img/enchant_icon/engraving/darkness_cloak.png', grade: 'Mythic', desc: '일정 확률로 광산 수레가 등장합니다.' },
   MINER_ROULETTE: { name: '광부 룰렛', icon: '🎲', image: '/img/enchant_icon/engraving/wind_burst.png', grade: 'Legendary', desc: '일정 확률로 주사위가 등장합니다.' },
 };
@@ -296,14 +296,14 @@ export const FISHER_INSCRIPTION_ENGRAVING = {
 } as const;
 
 export const FISHER_INSCRIPTION_META: Record<keyof typeof FISHER_INSCRIPTION_ENGRAVING, InscriptionMeta> = {
-  FISH_LUCK: { name: '낚시 행운', icon: '🐟', image: '/img/enchant_icon/engraving/luck_of_the_sea.png', grade: 'Legendary', desc: '일정 확률로 추가 어획물을 낚습니다.' },
+  FISH_LUCK: { name: '낚시 행운', icon: '🐟', image: '/img/enchant_icon/engraving/luck_of_the_sea.png', grade: 'Mythic', desc: '일정 확률로 추가 어획물을 낚습니다.' },
   CATCH_BOOST: { name: '어획 강화', icon: '🎣', image: '/img/enchant_icon/engraving/seasoned_angler.png', grade: 'Normal', desc: '도구의 수중 어획력이 증가합니다.' },
   CLAM_SEARCH: { name: '조개 탐색', icon: '🐚', image: '/img/enchant_icon/engraving/treasure_hunter.png', grade: 'Legendary', desc: '도구의 조개 등장 확률이 증가합니다.' },
   SEAFOOD_LUCK: { name: '어패 행운', icon: '🦪', image: '/img/enchant_icon/engraving/luck_of_the_sea.png', grade: 'Legendary', desc: '일정 확률로 추가 어패류를 얻습니다.' },
   UNDERWATER_BREATH: { name: '수중 호흡', icon: '🫧', image: '/img/enchant_icon/engraving/respiration.png', grade: 'Rare', desc: '도구를 들면 수중 호흡이 부여됩니다.' },
   SWIFT_FISHER: { name: '빠른 어부', icon: '👟', image: '/img/enchant_icon/engraving/sonic.png', grade: 'Epic', desc: '도구를 들면 신속이 부여됩니다.' },
   SPIRIT_WHALE: { name: '정령 고래', icon: '🐋', image: '/img/enchant_icon/engraving/respiration.png', grade: 'Mythic', desc: '일정 확률로 정령 고래가 등장합니다.' },
-  RAY_GUIDE: { name: '가오리 인도', icon: '🐡', image: '/img/enchant_icon/engraving/depth_strider.png', grade: 'Legendary', desc: '일정 확률로 가오리가 등장합니다.' },
+  RAY_GUIDE: { name: '가오리 인도', icon: '🐡', image: '/img/enchant_icon/engraving/depth_strider.png', grade: 'Epic', desc: '일정 확률로 가오리가 등장합니다.' },
   FISHERMAN_ROULETTE: { name: '어부 룰렛', icon: '🎲', image: '/img/enchant_icon/engraving/wind_burst.png', grade: 'Legendary', desc: '일정 확률로 주사위가 등장합니다.' },
 };
 
