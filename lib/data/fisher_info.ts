@@ -108,14 +108,14 @@ export const FISHER_SKILL_DATA = {
 
   // [아일랜드] 낚싯줄에 걸린 비밀 (열쇠 조각 낚시 확률)
   KEY_FRAGMENT: [
-    { lv: 1, point: 1, gold: 5000, stone: 2, effect: 2.5 },
-    { lv: 2, point: 3, gold: 200000, stone: 6, effect: 3.0 },
-    { lv: 3, point: 10, gold: 300000, stone: 20, effect: 3.5 },
-    { lv: 4, point: 25, gold: 500000, stone: 50, effect: 4.0 },
-    { lv: 5, point: 40, gold: 1000000, stone: 80, effect: 4.5 },
-    { lv: 6, point: 70, gold: 3000000, stone: 140, effect: 5.0 },
-    { lv: 7, point: 100, gold: 5000000, stone: 200, effect: 5.5 },
-    { lv: 8, point: 150, gold: 7000000, stone: 300, effect: 6.0 },
+    { lv: 1, point: 1, gold: 5000, stone: 2, effect: 0.5 },
+    { lv: 2, point: 3, gold: 200000, stone: 6, effect: 1.0 },
+    { lv: 3, point: 10, gold: 300000, stone: 20, effect: 1.5 },
+    { lv: 4, point: 25, gold: 500000, stone: 50, effect: 2.0 },
+    { lv: 5, point: 40, gold: 1000000, stone: 80, effect: 2.5 },
+    { lv: 6, point: 70, gold: 3000000, stone: 140, effect: 3.0 },
+    { lv: 7, point: 100, gold: 5000000, stone: 200, effect: 3.5 },
+    { lv: 8, point: 150, gold: 7000000, stone: 300, effect: 4.0 },
   ],
 
   // [아일랜드] 폭풍의 낚시꾼 (비 오는 날 신화 물고기 확률)
