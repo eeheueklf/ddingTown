@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
   title: '공예품 시세',
-  description: '공예 제작에 필요한 재료와 비용을 분석합니다.',
+  description: '띵타이쿤 공예품 시세를 확인하고 재료 원가와 판매가를 비교하세요.',
 }
 
 export default function CraftPricePage() {

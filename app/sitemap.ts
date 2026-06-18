@@ -20,8 +20,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
     {
       url: `${BASE_URL}/home/calculator`,
       lastModified: new Date(),
-      changeFrequency: 'hourly',
+      changeFrequency: 'weekly',
       priority: 0.9,
+    },
+    {
+      url: `${BASE_URL}/home/calculator/fee`,
+      lastModified: new Date(),
+      changeFrequency: 'weekly',
+      priority: 0.8,
     },
     {
       url: `${BASE_URL}/home/notice`,
@@ -30,10 +36,16 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.8,
     },
     {
-      url: `${BASE_URL}/event`,
+      url: `${BASE_URL}/home/whats-new`,
+      lastModified: new Date(),
+      changeFrequency: 'weekly',
+      priority: 0.6,
+    },
+    {
+      url: `${BASE_URL}/home/villages`,
       lastModified: new Date(),
       changeFrequency: 'daily',
-      priority: 0.8,
+      priority: 0.7,
     },
     // 채굴꾼
     {
@@ -43,25 +55,25 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.9,
     },
     {
-      url: `${BASE_URL}/miner/calculator`,
-      lastModified: new Date(),
-      changeFrequency: 'weekly',
-      priority: 0.7,
-    },
-    {
-      url: `${BASE_URL}/miner/job`,
-      lastModified: new Date(),
-      changeFrequency: 'daily',
-      priority: 0.8,
-    },
-    {
       url: `${BASE_URL}/miner/enchant`,
       lastModified: new Date(),
       changeFrequency: 'weekly',
-      priority: 0.7,
+      priority: 0.8,
     },
     {
       url: `${BASE_URL}/miner/guide`,
+      lastModified: new Date(),
+      changeFrequency: 'weekly',
+      priority: 0.8,
+    },
+    {
+      url: `${BASE_URL}/miner/craft`,
+      lastModified: new Date(),
+      changeFrequency: 'weekly',
+      priority: 0.7,
+    },
+    {
+      url: `${BASE_URL}/miner/gem`,
       lastModified: new Date(),
       changeFrequency: 'weekly',
       priority: 0.7,
@@ -70,23 +82,23 @@ export default function sitemap(): MetadataRoute.Sitemap {
     {
       url: `${BASE_URL}/fisher/calculator`,
       lastModified: new Date(),
-      changeFrequency: 'hourly',
+      changeFrequency: 'weekly',
       priority: 0.9,
     },
     {
-      url: `${BASE_URL}/fisher/info`,
+      url: `${BASE_URL}/fisher/craft`,
       lastModified: new Date(),
       changeFrequency: 'weekly',
-      priority: 0.7,
-    },
-    {
-      url: `${BASE_URL}/fisher/result`,
-      lastModified: new Date(),
-      changeFrequency: 'daily',
       priority: 0.8,
     },
     {
       url: `${BASE_URL}/fisher/setting`,
+      lastModified: new Date(),
+      changeFrequency: 'weekly',
+      priority: 0.8,
+    },
+    {
+      url: `${BASE_URL}/fisher/stamina`,
       lastModified: new Date(),
       changeFrequency: 'weekly',
       priority: 0.7,

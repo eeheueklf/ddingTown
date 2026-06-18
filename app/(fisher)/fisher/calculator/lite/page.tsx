@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
   title: '연금 T1 계산기',
-  description: '연금 제작에 필요한 재료와 비용을 분석합니다.',
+  description: '띵타이쿤 T1 연금 계산기..',
 }
 
 export default function CalculatorPage() {

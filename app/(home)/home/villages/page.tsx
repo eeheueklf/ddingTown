@@ -7,7 +7,7 @@ import { VILLAGE_SELECT, mapVillageRow } from '@/features/(home)/home/villages/s
 
 export const metadata: Metadata = {
   title: '마을 목록',
-  description: '띵타이쿤 서버의 마을 목록입니다.',
+  description: '띵타이쿤 서버의 마을 목록. 각 마을 정보와 구성원을 한눈에 확인하세요.',
 }
 
 export default async function VillagesPage() {

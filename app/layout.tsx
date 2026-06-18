@@ -17,15 +17,15 @@ export const metadata: Metadata = {
     default: '띵타운',
     template: '%s | 띵타운',
   },
-  description: '띵타이쿤 거래소 및 계산기',
-  keywords: ['띵타이쿤', '띵타운', '마인크래프트', 'Minecraft', '곡괭이', '채굴꾼', '아이템 마켓', '제작 계산기'],
+  description: '띵타이쿤 비공식 팬사이트. 세이지 강화·수수료·채광 수익·해양 연금·공예 계산기',
+  keywords: ['띵타이쿤', '띵타운', '마인크래프트', 'Minecraft', '곡괭이', '채굴꾼', '아이템 마켓', '계산기', '강화 계산기', '해양 계산기', '인챈트 계산기', '세이지'],
   icons: {
     icon: [{ url: '/img/icon.svg', type: 'image/svg+xml' }],
     apple: '/img/icon.png',
   },
   openGraph: {
     title: '띵타운',
-    description: '띵타이쿤 거래소 및 계산기',
+    description: '띵타이쿤 비공식 팬사이트. 세이지 강화·수수료·채광 수익·해양 연금·공예 계산기',
     url: 'https://ddingtown.vercel.app',
     siteName: '띵타운',
     locale: 'ko_KR',
@@ -35,7 +35,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary',
     title: '띵타운',
-    description: '띵타이쿤 거래소 및 계산기',
+    description: '띵타이쿤 비공식 팬사이트. 세이지 강화·수수료·채광 수익·해양 연금·공예 계산기',
     images: ['/img/icon.png'],
   },
 }
