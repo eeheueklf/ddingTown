@@ -229,7 +229,6 @@ export function GoalListSetting() {
           value={newTitle}
           onChange={e => setNewTitle(e.target.value)}
           onKeyDown={e => { if (e.key === "Enter") addGoal(newTitle) }}
-          onBlur={() => addGoal(newTitle)}
           placeholder="목표를 입력하고 Enter"
           className="w-full h-9 px-3.5 rounded-xl border border-dashed border-border/60 bg-background/40 text-xs font-semibold text-foreground placeholder:text-muted-foreground/35 outline-none focus:border-border/80 focus:bg-background/60 transition-all duration-200"
         />
