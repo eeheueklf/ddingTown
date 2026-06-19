@@ -10,7 +10,12 @@ export const metadata: Metadata = {
 export default function HofPage() {
   return (
     <div className="space-y-6 max-w-4xl mx-auto w-full">
-      <AnimatedWebBanner />
+      <div>
+        <AnimatedWebBanner />
+        <p className="text-xs text-muted-foreground text-right mt-1 pr-1">
+          주인장과 자만추시 스킨을 인게임 스샷으로 대체합니다
+        </p>
+      </div>
       <RankBoard />
     </div>
   )
