@@ -314,18 +314,18 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
     3: { l1Add: {}, l2Add: {} },
   };
   if (showTonicMaterials && tonicCount > 0) {
-    const tonicSteps = RECIPE_STEPS["t3_0star_tonic"];
-    if (tonicSteps) {
-      for (const [item, count] of Object.entries(tonicSteps.level1)) {
-        const t = ITEM_METADATA[item]?.tier;
-        if (t !== undefined && t >= 1 && t <= 3)
-          tonicContribByTier[t].l1Add[item] = (tonicContribByTier[t].l1Add[item] || 0) + count * tonicCount;
-      }
-      for (const [item, count] of Object.entries(tonicSteps.level2)) {
-        const t = ITEM_METADATA[item]?.tier;
-        if (t !== undefined && t >= 1 && t <= 3)
-          tonicContribByTier[t].l2Add[item] = (tonicContribByTier[t].l2Add[item] || 0) + count * tonicCount;
-      }
+    const tonicTierData = tierInventoryData[0];
+    for (const [item, qty] of Object.entries(tonicTierData.l1)) {
+      if (qty <= 0) continue;
+      const t = ITEM_METADATA[item]?.tier;
+      if (t !== undefined && t >= 1 && t <= 3)
+        tonicContribByTier[t].l1Add[item] = (tonicContribByTier[t].l1Add[item] || 0) + qty;
+    }
+    for (const [item, qty] of Object.entries(tonicTierData.l2)) {
+      if (qty <= 0) continue;
+      const t = ITEM_METADATA[item]?.tier;
+      if (t !== undefined && t >= 1 && t <= 3)
+        tonicContribByTier[t].l2Add[item] = (tonicContribByTier[t].l2Add[item] || 0) + qty;
     }
   }
 
@@ -510,11 +510,10 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
           <button
             disabled={activeTab === "timeline"}
             onClick={() => setShowTonicMaterials(v => { const next = !v; localStorage.setItem(STORAGE_KEYS.FISHER_SUMMARY_SHOW_TONIC, String(next)); return next; })}
-            className={`text-[11px] font-bold px-2.5 py-1 rounded-md border transition-all flex items-center gap-1 ${
-              activeTab !== "timeline" && showTonicMaterials
+            className={`text-[11px] font-bold px-2.5 py-1 rounded-md border transition-all flex items-center gap-1 ${activeTab !== "timeline" && showTonicMaterials
                 ? "bg-background border-purple-400 dark:border-purple-500 text-purple-700 dark:text-purple-300 cursor-pointer"
                 : "bg-background text-muted-foreground border-border disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer hover:border-purple-600 hover:text-purple-600"
-            }`}
+              }`}
           >
             <FlaskConical className="w-3.5 h-3.5 shrink-0" />
             희석액
