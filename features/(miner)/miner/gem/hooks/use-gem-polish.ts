@@ -4,9 +4,11 @@ import { STORAGE_KEYS } from "@/lib/config/storage-keys";
 import {
   GEM_TYPES,
   GEM_BASE_PRICES,
-  REVENUE_MULTIPLIER,
+  GEM_INITIAL_ATTR_SUM,
   EXPECTED_VALUE,
   MYTHIC_VALUE_EXPECTED,
+  MYTHIC_LUXURY_VALUE_MIN,
+  MYTHIC_LUXURY_VALUE_MAX,
   UPGRADE_CONDITIONS,
   GEM_GOD_RATES,
   BRILLIANCE_GENERATORS,
@@ -26,6 +28,9 @@ export type { IngotRequirement } from "../service/gem-polish-service";
 export interface GradeRevenue {
   grade: CreatureGrade;
   baseCost: number;
+  gradeValue: number;
+  minMult: number;
+  maxMult: number;
   expectedSale: number;
   totalExpected: number;
   isReachable: boolean;
@@ -261,18 +266,43 @@ export function useGemPolish() {
 
   const gradeRevenues = useMemo<GradeRevenue[]>(() => {
     const skillMult = 1 + preciousBonus;
+    const upgCond = UPGRADE_CONDITIONS[gem.startGrade];
+
     return gem.craftGrades.map(grade => {
       const isMythic = grade === 'MYTHIC';
       const baseCost = GEM_BASE_PRICES[gem.id]?.[grade] ?? 0;
 
+      let gradeValue: number;
+      if (isMythic) {
+        gradeValue = MYTHIC_VALUE_EXPECTED;
+      } else if (grade === upgCond?.skipGrade) {
+        gradeValue = EXPECTED_VALUE;
+      } else if (grade === upgCond?.nextGrade) {
+        gradeValue = Math.round(upgCond.threshold * 100);
+      } else if (grade === gem.startGrade) {
+        const initSum = GEM_INITIAL_ATTR_SUM[gem.startGrade] ?? 0;
+        gradeValue = Math.round(initSum * 10000 / 300);
+      } else {
+        gradeValue = EXPECTED_VALUE;
+      }
+
       const expectedSale = isMythic
-        ? calcLuxuryPrice(baseCost, MYTHIC_VALUE_EXPECTED, skillMult, true)
-        : calcLuxuryPrice(baseCost, EXPECTED_VALUE, skillMult);
+        ? calcLuxuryPrice(baseCost, gradeValue, skillMult, true)
+        : calcLuxuryPrice(baseCost, gradeValue, skillMult);
+
+      const multRangeMin = isMythic ? MYTHIC_LUXURY_VALUE_MIN : Math.round(gradeValue * 0.9);
+      const multRangeMax = isMythic ? MYTHIC_LUXURY_VALUE_MAX : Math.round(gradeValue * 1.1);
+      const minMult = isMythic
+        ? Math.floor((2 + 8 * Math.pow((multRangeMin - 10000) / 90000, 2)) * 100) / 100
+        : Math.floor((1.5 + (multRangeMin / 10000) * 1.5) * 100) / 100;
+      const maxMult = isMythic
+        ? Math.floor((2 + 8 * Math.pow((multRangeMax - 10000) / 90000, 2)) * 100) / 100
+        : Math.floor((1.5 + (multRangeMax / 10000) * 1.5) * 100) / 100;
 
       const isReachable = isMythic ? gemGodLv > 0 : true;
 
       return {
-        grade, baseCost, expectedSale,
+        grade, baseCost, gradeValue, minMult, maxMult, expectedSale,
         totalExpected: expectedSale,
         isReachable,
         requiresSkill: isMythic,

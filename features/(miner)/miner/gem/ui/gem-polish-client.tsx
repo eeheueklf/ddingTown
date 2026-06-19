@@ -544,23 +544,7 @@ export function GemPolishClient() {
               <div className="flex items-center justify-between mb-2 flex-wrap gap-2">
                 <div className="flex items-center gap-1.5">
                   <h3 className="text-sm font-bold">{gem.productName} 등급별 기대 수익</h3>
-                  <TooltipProvider>
-                    <Tooltip delayDuration={100}>
-                      <TooltipTrigger asChild>
-                        <button className="text-muted-foreground hover:text-foreground cursor-pointer transition-colors">
-                          <Info className="w-3.5 h-3.5" />
-                        </button>
-                      </TooltipTrigger>
-                      <TooltipContent side="top" sideOffset={6} className="max-w-[280px] p-2.5 text-xs bg-popover text-popover-foreground border border-border rounded-xl shadow-lg">
-                        <p className="font-bold mb-1 text-foreground">등급별 기대 수익 안내</p>
-                        <p className="text-muted-foreground font-normal leading-relaxed">
-                          • 일반 보석: 세공도(85%)에 따라 기본가 대비 +{REVENUE_MULTIPLIER.normal.min}~{REVENUE_MULTIPLIER.normal.max}배 추가 골드 획득<br />
-                          • 탁월한 보석: 판매 가치 {REVENUE_MULTIPLIER.mythic.min}~{REVENUE_MULTIPLIER.mythic.max}배 (세공의 신 스킬 보유 시 활성화, 세공도 높을수록 가치 상승. 기대 수익은 초기 가치 분포 기댓값 47,250 기준)
-                          {preciousBonus > 0 && <><br />• 귀하신 몸값 효과 (+{Math.round(preciousBonus * 100)}%)가 반영되었습니다.</>}
-                        </p>
-                      </TooltipContent>
-                    </Tooltip>
-                  </TooltipProvider>
+
                 </div>
                 <div className="flex items-center gap-1.5">
                   {ingot && (
@@ -645,9 +629,7 @@ export function GemPolishClient() {
                         </div>
                         <span className="text-[10px] text-muted-foreground font-mono">
                           기본가 {row.baseCost.toLocaleString()}G
-                          {isMythic
-                            ? ` × ${REVENUE_MULTIPLIER.mythic.min}~${REVENUE_MULTIPLIER.mythic.max}배`
-                            : ` +${REVENUE_MULTIPLIER.normal.min}~${REVENUE_MULTIPLIER.normal.max}배 보너스`}
+                          {` × ${row.minMult}~${row.maxMult}배`}
                         </span>
                       </div>
                       <div className="flex items-end justify-end">
