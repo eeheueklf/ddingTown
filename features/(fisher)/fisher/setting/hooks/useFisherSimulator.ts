@@ -32,7 +32,7 @@ export function useFisherSimulator() {
     if (!user) { dbLoadedRef.current = true; return; }
 
     getJobConfig<FisherConfig>(user.id, 'fisher').then((dbConfig) => {
-      if (dbConfig && localStorage.getItem(STORAGE_KEYS.FISHER_EXPERT_CONFIG) === null) {
+      if (dbConfig) {
         setConfig(dbConfig);
       }
       dbLoadedRef.current = true;

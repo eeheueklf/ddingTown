@@ -28,7 +28,7 @@ export function useHunterSimulator() {
     if (!user) { dbLoadedRef.current = true; return; }
 
     getJobConfig<HunterConfig>(user.id, 'hunter').then((dbConfig) => {
-      if (dbConfig && localStorage.getItem(STORAGE_KEYS.HUNTER_EXPERT_CONFIG) === null) {
+      if (dbConfig) {
         setConfig(dbConfig);
       }
       dbLoadedRef.current = true;
