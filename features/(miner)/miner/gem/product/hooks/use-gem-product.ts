@@ -6,6 +6,7 @@ import { STORAGE_KEYS } from "@/lib/config/storage-keys";
 import {
   GEM_TYPES,
   GEM_BASE_PRICES,
+  GEM_INITIAL_ATTR_SUM,
   UPGRADE_CONDITIONS,
   calcGemInitialValue,
   calcLuxuryPrice,
@@ -31,10 +32,20 @@ export type GemGroupRow = {
   cost: number;
 };
 
-export type GemMaterialGroup = {
-  gem: GemType;
+export type PolishCount = 0 | 1 | 2;
+// [0회 세공 수량, 1회 세공 수량, 2회 세공 수량]
+export type GemPolishCounts = [number, number, number];
+
+export type GemPolishEntry = {
+  polishCount: PolishCount;
   polishedGrade: CreatureGrade;
   count: number;
+};
+
+export type GemMaterialGroup = {
+  gem: GemType;
+  polishBreakdown: GemPolishEntry[];
+  totalCount: number;
   rows: GemGroupRow[];
 };
 
@@ -57,8 +68,35 @@ const INGOT_BY_LABEL: Record<string, typeof INGOT_INFO[IngotType]> = Object.from
   Object.values(INGOT_INFO).map(i => [i.label, i])
 );
 
+// localStorage 포맷 변경 시 안전하게 읽기
+function safeGetCounts(val: unknown): GemPolishCounts {
+  if (Array.isArray(val) && val.length >= 3) {
+    return [Number(val[0]) || 0, Number(val[1]) || 0, Number(val[2]) || 0];
+  }
+  return [0, 0, 0];
+}
+
+export function getPolishedGrade(polish: PolishCount, startGrade: CreatureGrade): CreatureGrade {
+  if (polish === 0) return startGrade;
+  const cond = UPGRADE_CONDITIONS[startGrade];
+  if (!cond) return startGrade;
+  return polish === 1 ? cond.nextGrade : cond.skipGrade;
+}
+
+function getGemLuxuryValue(polish: PolishCount, startGrade: CreatureGrade): number {
+  // 2회: 속성 100%/100%/100% 달성 = 가치 10,000 고정
+  if (polish === 2) return 10000;
+  if (polish === 0) {
+    const sum = GEM_INITIAL_ATTR_SUM[startGrade] ?? 0;
+    return calcGemInitialValue(sum / 3, sum / 3, sum / 3);
+  }
+  // 1회: 승급 임계값 기준
+  const threshold = UPGRADE_CONDITIONS[startGrade]?.threshold ?? 0;
+  return calcGemInitialValue(threshold, threshold, threshold);
+}
+
 export function useGemProduct() {
-  const [gemCounts, setGemCounts] = useLocalStorage<Partial<Record<GemId, number>>>(
+  const [gemCounts, setGemCounts] = useLocalStorage<Partial<Record<GemId, GemPolishCounts>>>(
     STORAGE_KEYS.MINER_GEM_PRODUCT_GEM_COUNTS, {}
   );
   const [materialInventory, setMaterialInventory] = useLocalStorage<Record<string, number>>(
@@ -67,15 +105,6 @@ export function useGemProduct() {
   const [materialPrices, setMaterialPrices] = useLocalStorage<Record<string, number>>(
     STORAGE_KEYS.MINER_GEM_PRODUCT_PRICES, {}
   );
-  const [gemAttrs, setGemAttrs] = useLocalStorage<{ purity: number; luminance: number; strength: number }>(
-    STORAGE_KEYS.MINER_GEM_PRODUCT_ATTRS, { purity: 100, luminance: 100, strength: 100 }
-  );
-
-  const luxuryValue = useMemo(
-    () => calcGemInitialValue(gemAttrs.purity, gemAttrs.luminance, gemAttrs.strength),
-    [gemAttrs]
-  );
-
   const [miningConfig] = useLocalStorage<Pick<MinerExpertConfig, "preciousPrice" | "dazzle">>(
     STORAGE_KEYS.MINER_EXPERT_CONFIG, { preciousPrice: 0, dazzle: 0 }
   );
@@ -92,60 +121,84 @@ export function useGemProduct() {
     return (SKILL_DATA.DAZZLE[dazzleLv - 1]?.effect ?? 0) / 100;
   }, [dazzleLv]);
 
-  const totalGemCount = useMemo(
-    () => Object.values(gemCounts).reduce((s, v) => s + (v ?? 0), 0),
+  const totalGemCount = useMemo(() =>
+    Object.values(gemCounts).reduce((s, v) => {
+      const c = safeGetCounts(v);
+      return s + c[0] + c[1] + c[2];
+    }, 0),
     [gemCounts]
   );
 
-  // 보석별 그룹 (보석 포함, 구분선용)
+  // 같은 보석의 세공 횟수별 재료를 하나의 그룹으로 합산
   const gemMaterialGroups = useMemo<GemMaterialGroup[]>(() => {
     const groups: GemMaterialGroup[] = [];
     GEM_TYPES.forEach(gem => {
-      const count = gemCounts[gem.id] ?? 0;
-      if (count === 0) return;
-      const polishedGrade = UPGRADE_CONDITIONS[gem.startGrade]?.skipGrade ?? gem.startGrade;
-      const recipe = PROCESSING_RECIPES.find(r => r.name === gem.productName);
-      const variant = recipe?.variants.find(v => v.grade === polishedGrade);
-      if (!variant) return;
-      const rows: GemGroupRow[] = variant.materials.map((mat, i) => {
-        const isCreature = i === 0;
-        const isIngot = !isCreature && INGOT_LABELS.has(mat.name);
-        const ingotInfo = isIngot ? INGOT_BY_LABEL[mat.name] : undefined;
-        const img = isCreature ? gem.gemImage : (ingotInfo?.img ?? MATERIAL_IMAGES[mat.name]);
-        const need = mat.amount * count;
-        const shortage = isCreature ? 0 : Math.max(0, need - (materialInventory[mat.name] ?? 0));
-        const price = isCreature ? 0 : (materialPrices[mat.name] ?? 0);
-        return { name: mat.name, isCreature, img, isIngot, text: ingotInfo?.text, bg: ingotInfo?.bg, border: ingotInfo?.border, need, shortage, price, cost: shortage * price };
+      const counts = safeGetCounts(gemCounts[gem.id]);
+      const totalCount = counts[0] + counts[1] + counts[2];
+      if (totalCount === 0) return;
+
+      const polishBreakdown: GemPolishEntry[] = [];
+      const creatureRows: GemGroupRow[] = [];
+      const nonCreatureAcc: Record<string, Omit<GemGroupRow, 'shortage' | 'price' | 'cost'> & { need: number }> = {};
+
+      ([0, 1, 2] as PolishCount[]).forEach(p => {
+        const count = counts[p];
+        if (count === 0) return;
+        const polishedGrade = getPolishedGrade(p, gem.startGrade);
+        const recipe = PROCESSING_RECIPES.find(r => r.name === gem.productName);
+        const variant = recipe?.variants.find(v => v.grade === polishedGrade);
+        if (!variant) return;
+
+        polishBreakdown.push({ polishCount: p, polishedGrade, count });
+
+        variant.materials.forEach((mat, i) => {
+          const isCreature = i === 0;
+          if (isCreature) {
+            creatureRows.push({ name: mat.name, isCreature: true, img: gem.gemImage, isIngot: false, need: mat.amount * count, shortage: 0, price: 0, cost: 0 });
+          } else {
+            const isIngot = INGOT_LABELS.has(mat.name);
+            const ingotInfo = isIngot ? INGOT_BY_LABEL[mat.name] : undefined;
+            if (!nonCreatureAcc[mat.name]) {
+              nonCreatureAcc[mat.name] = { name: mat.name, isCreature: false, img: ingotInfo?.img ?? MATERIAL_IMAGES[mat.name], isIngot, text: ingotInfo?.text, bg: ingotInfo?.bg, border: ingotInfo?.border, need: 0 };
+            }
+            nonCreatureAcc[mat.name].need += mat.amount * count;
+          }
+        });
       });
-      groups.push({ gem, polishedGrade, count, rows });
+
+      const nonCreatureRows: GemGroupRow[] = Object.values(nonCreatureAcc).map(row => {
+        const shortage = Math.max(0, row.need - (materialInventory[row.name] ?? 0));
+        const price = materialPrices[row.name] ?? 0;
+        return { ...row, shortage, price, cost: shortage * price };
+      });
+
+      groups.push({ gem, polishBreakdown, totalCount, rows: [...creatureRows, ...nonCreatureRows] });
     });
     return groups;
   }, [gemCounts, materialInventory, materialPrices]);
 
-  // 보석별 재료를 합산
+  // 재료 합산 (모든 보석 × 세공 횟수)
   const materialRows = useMemo<MaterialRow[]>(() => {
     const acc: Record<string, { isIngot: boolean; img?: string; text?: string; bg?: string; border?: string; need: number }> = {};
-
     GEM_TYPES.forEach(gem => {
-      const count = gemCounts[gem.id] ?? 0;
-      if (count === 0) return;
-
-      const polishedGrade = UPGRADE_CONDITIONS[gem.startGrade]?.skipGrade ?? gem.startGrade;
-      const recipe = PROCESSING_RECIPES.find(r => r.name === gem.productName);
-      const variant = recipe?.variants.find(v => v.grade === polishedGrade);
-      if (!variant) return;
-
-      variant.materials.slice(1).forEach(mat => {
-        if (!acc[mat.name]) {
-          const isIngot = INGOT_LABELS.has(mat.name);
-          const ingotInfo = isIngot ? INGOT_BY_LABEL[mat.name] : undefined;
-          const img = ingotInfo?.img ?? MATERIAL_IMAGES[mat.name];
-          acc[mat.name] = { isIngot, img, text: ingotInfo?.text, bg: ingotInfo?.bg, border: ingotInfo?.border, need: 0 };
-        }
-        acc[mat.name].need += mat.amount * count;
+      const counts = safeGetCounts(gemCounts[gem.id]);
+      ([0, 1, 2] as PolishCount[]).forEach(p => {
+        const count = counts[p];
+        if (count === 0) return;
+        const polishedGrade = getPolishedGrade(p, gem.startGrade);
+        const recipe = PROCESSING_RECIPES.find(r => r.name === gem.productName);
+        const variant = recipe?.variants.find(v => v.grade === polishedGrade);
+        if (!variant) return;
+        variant.materials.slice(1).forEach(mat => {
+          if (!acc[mat.name]) {
+            const isIngot = INGOT_LABELS.has(mat.name);
+            const ingotInfo = isIngot ? INGOT_BY_LABEL[mat.name] : undefined;
+            acc[mat.name] = { isIngot, img: ingotInfo?.img ?? MATERIAL_IMAGES[mat.name], text: ingotInfo?.text, bg: ingotInfo?.bg, border: ingotInfo?.border, need: 0 };
+          }
+          acc[mat.name].need += mat.amount * count;
+        });
       });
     });
-
     return Object.entries(acc).map(([name, info]) => {
       const owned = materialInventory[name] ?? 0;
       const shortage = Math.max(0, info.need - owned);
@@ -154,45 +207,64 @@ export function useGemProduct() {
     });
   }, [gemCounts, materialInventory, materialPrices]);
 
-  // 보석별 판매가 합산 (스킬 미적용 기준)
-  const baseRevenue = useMemo(() => {
-    return GEM_TYPES.reduce((sum, gem) => {
-      const count = gemCounts[gem.id] ?? 0;
-      if (count === 0) return sum;
-      const polishedGrade = UPGRADE_CONDITIONS[gem.startGrade]?.skipGrade ?? gem.startGrade;
-      const baseCost = GEM_BASE_PRICES[gem.id]?.[polishedGrade] ?? 0;
-      return sum + count * calcLuxuryPrice(baseCost, luxuryValue, 1);
-    }, 0);
-  }, [gemCounts, luxuryValue]);
+  const baseRevenue = useMemo(() =>
+    GEM_TYPES.reduce((sum, gem) => {
+      const counts = safeGetCounts(gemCounts[gem.id]);
+      return ([0, 1, 2] as PolishCount[]).reduce((s, p) => {
+        const count = counts[p];
+        if (count === 0) return s;
+        const polishedGrade = getPolishedGrade(p, gem.startGrade);
+        const gemValue = getGemLuxuryValue(p, gem.startGrade);
+        const baseCost = GEM_BASE_PRICES[gem.id]?.[polishedGrade] ?? 0;
+        return s + count * calcLuxuryPrice(baseCost, gemValue, 1);
+      }, sum);
+    }, 0),
+    [gemCounts]
+  );
 
-  const revenue = useMemo(() => {
-    return GEM_TYPES.reduce((sum, gem) => {
-      const count = gemCounts[gem.id] ?? 0;
-      if (count === 0) return sum;
-      const polishedGrade = UPGRADE_CONDITIONS[gem.startGrade]?.skipGrade ?? gem.startGrade;
-      const baseCost = GEM_BASE_PRICES[gem.id]?.[polishedGrade] ?? 0;
-      return sum + count * calcLuxuryPrice(baseCost, luxuryValue, 1 + preciousBonus);
-    }, 0);
-  }, [gemCounts, luxuryValue, preciousBonus]);
+  const revenue = useMemo(() =>
+    GEM_TYPES.reduce((sum, gem) => {
+      const counts = safeGetCounts(gemCounts[gem.id]);
+      return ([0, 1, 2] as PolishCount[]).reduce((s, p) => {
+        const count = counts[p];
+        if (count === 0) return s;
+        const polishedGrade = getPolishedGrade(p, gem.startGrade);
+        const gemValue = getGemLuxuryValue(p, gem.startGrade);
+        const baseCost = GEM_BASE_PRICES[gem.id]?.[polishedGrade] ?? 0;
+        return s + count * calcLuxuryPrice(baseCost, gemValue, 1 + preciousBonus);
+      }, sum);
+    }, 0),
+    [gemCounts, preciousBonus]
+  );
 
   const skillBonusRevenue = revenue - baseRevenue;
 
-  const totalCost = materialRows.reduce((s, r) => s + r.cost, 0);
+  const totalCost = useMemo(
+    () => materialRows.reduce((s, r) => s + r.cost, 0),
+    [materialRows]
+  );
 
-  // 정동석 원가: 보석 1개당 정동석 1개 × 정동석 판매가 (반짝반짝 적용)
-  const totalOreCost = useMemo(() => {
-    return GEM_TYPES.reduce((sum, gem) => {
-      const count = gemCounts[gem.id] ?? 0;
-      if (count === 0) return sum;
+  const totalOreCost = useMemo(() =>
+    GEM_TYPES.reduce((sum, gem) => {
+      const counts = safeGetCounts(gemCounts[gem.id]);
+      const total = counts[0] + counts[1] + counts[2];
+      if (total === 0) return sum;
       const orePrice = Math.round(ORE_TYPES[gem.oreType].gemPrice * (1 + dazzleBonus));
-      return sum + count * orePrice;
-    }, 0);
-  }, [gemCounts, dazzleBonus]);
+      return sum + total * orePrice;
+    }, 0),
+    [gemCounts, dazzleBonus]
+  );
 
   const netProfit = revenue - totalCost - totalOreCost;
 
-  const updateGemCount = (id: GemId, v: number) =>
-    setGemCounts(p => ({ ...p, [id]: Math.max(0, v) }));
+  const updateGemCount = (id: GemId, polish: PolishCount, v: number) => {
+    setGemCounts(prev => {
+      const cur = safeGetCounts(prev[id]);
+      const next: GemPolishCounts = [cur[0], cur[1], cur[2]];
+      next[polish] = Math.max(0, v);
+      return { ...prev, [id]: next };
+    });
+  };
   const resetGemCounts = () => setGemCounts({});
 
   const updateInventory = (name: string, v: number) =>
@@ -201,17 +273,11 @@ export function useGemProduct() {
     setMaterialPrices(p => ({ ...p, [name]: Math.max(0, v) }));
   const resetInventory = () => setMaterialInventory({});
 
-  const updateGemAttr = (key: 'purity' | 'luminance' | 'strength', v: number) =>
-    setGemAttrs(p => ({ ...p, [key]: Math.min(100, Math.max(0, v)) }));
-  const resetGemAttrs = () => setGemAttrs({ purity: 100, luminance: 100, strength: 100 });
-
   return {
     gemCounts,
     totalGemCount,
     materialInventory,
     materialPrices,
-    gemAttrs,
-    luxuryValue,
     preciousPriceLv, preciousBonus,
     dazzleLv, dazzleBonus,
     gemMaterialGroups,
@@ -227,7 +293,5 @@ export function useGemProduct() {
     updateInventory,
     updatePrice,
     resetInventory,
-    updateGemAttr,
-    resetGemAttrs,
   };
 }

@@ -1,14 +1,12 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
-import { RotateCcw, Settings, Coins, TrendingUp, TrendingDown } from "lucide-react";
+import { RotateCcw, Coins, TrendingUp, TrendingDown } from "lucide-react";
 import { CoinIcon } from "@/shared/components/coin-icon";
 import { Input } from "@/shared/ui/input";
 import {
   GEM_TYPES,
   GRADE_LABELS,
-  UPGRADE_CONDITIONS,
   ORE_COLORS,
   type GemOreType,
   type GemId,
@@ -16,7 +14,7 @@ import {
 import { GRADE_STYLES } from "@/lib/data/miner_processing";
 import { cn } from "@/lib/utils/format";
 import { StackInput } from "@/shared/components/stack-input";
-import { useGemProduct } from "../hooks/use-gem-product";
+import { useGemProduct, getPolishedGrade, type PolishCount } from "../hooks/use-gem-product";
 import { Header } from "./header";
 
 const ORE_LABELS: Record<GemOreType, string> = {
@@ -25,7 +23,9 @@ const ORE_LABELS: Record<GemOreType, string> = {
   serent: '세렌트',
 };
 
-const ORE_TYPES: GemOreType[] = ['corum', 'leaftone', 'serent'];
+const ORE_TYPES_LIST: GemOreType[] = ['corum', 'leaftone', 'serent'];
+
+const POLISH_LABELS: Record<PolishCount, string> = { 0: '0회', 1: '1회', 2: '2회' };
 
 function formatSets(n: number) {
   const sets = Math.floor(n / 64);
@@ -40,14 +40,11 @@ export function GemProductClient() {
     totalGemCount,
     materialInventory,
     materialPrices,
-    luxuryValue,
-    preciousPriceLv, preciousBonus,
+    preciousPriceLv,
     dazzleLv, dazzleBonus,
     gemMaterialGroups,
-    materialRows,
     baseRevenue,
     skillBonusRevenue,
-    revenue,
     totalCost,
     totalOreCost,
     netProfit,
@@ -78,38 +75,70 @@ export function GemProductClient() {
               </div>
 
               <div className="divide-y divide-border/50">
-                {ORE_TYPES.map(oreType => {
+                {ORE_TYPES_LIST.map(oreType => {
                   const c = ORE_COLORS[oreType];
                   const gems = GEM_TYPES.filter(g => g.oreType === oreType);
                   return (
                     <div key={oreType}>
-                      <div className={cn("px-4 py-1.5 text-[10px] font-bold uppercase tracking-widest", c.accent)}>
-                        {ORE_LABELS[oreType]} 정동석
+                      {/* 정동석 그룹 헤더 + 세공 횟수 컬럼 레이블 */}
+                      <div className={cn("px-4 pt-2 pb-1 flex items-center", c.accent)}>
+                        <span className="text-[10px] font-bold uppercase tracking-widest flex-1">
+                          {ORE_LABELS[oreType]} 정동석
+                        </span>
+                        <div className="grid grid-cols-3 gap-1.5 w-[136px]">
+                          {([0, 1, 2] as PolishCount[]).map(p => (
+                            <div key={p} className="text-[9px] font-bold text-center text-muted-foreground/60">
+                              {POLISH_LABELS[p]}
+                            </div>
+                          ))}
+                        </div>
                       </div>
+
                       {gems.map(gem => {
-                        const polishedGrade = UPGRADE_CONDITIONS[gem.startGrade]?.skipGrade ?? gem.startGrade;
-                        const count = gemCounts[gem.id] ?? 0;
+                        const raw = gemCounts[gem.id];
+                        const counts: [number, number, number] = Array.isArray(raw) && raw.length >= 3
+                          ? [Number(raw[0]) || 0, Number(raw[1]) || 0, Number(raw[2]) || 0]
+                          : [0, 0, 0];
+                        const total = counts[0] + counts[1] + counts[2];
+
                         return (
                           <div key={gem.id} className={cn(
-                            "flex items-center gap-3 px-4 py-2.5",
-                            count > 0 && "bg-amber-500/5"
+                            "px-4 py-2.5",
+                            total > 0 && "bg-amber-500/5"
                           )}>
-                            <Image src={gem.gemImage} alt={gem.name} width={28} height={28} unoptimized
-                              className="[image-rendering:pixelated] shrink-0" />
-                            <div className="flex-1 min-w-0">
-                              <div className="text-xs font-bold leading-tight">{gem.name}</div>
-                              <div className="text-[9px] text-muted-foreground leading-tight">
-                                → {GRADE_LABELS[polishedGrade]}
-                              </div>
+                            {/* 보석 이름 + 합계 */}
+                            <div className="flex items-center gap-2 mb-1.5">
+                              <Image src={gem.gemImage} alt={gem.name} width={18} height={18} unoptimized
+                                className="[image-rendering:pixelated] shrink-0" />
+                              <span className="text-xs font-bold flex-1">{gem.name}</span>
+                              {total > 0 && (
+                                <span className="text-[10px] font-mono font-bold text-amber-500">
+                                  {total}개
+                                </span>
+                              )}
                             </div>
-                            <Input
-                              type="number"
-                              min={0}
-                              value={count || ""}
-                              placeholder="0"
-                              onChange={e => updateGemCount(gem.id as GemId, parseInt(e.target.value) || 0)}
-                              className="h-8 text-right font-mono text-sm w-20 shrink-0"
-                            />
+                            {/* 세공 횟수별 입력 */}
+                            <div className="grid grid-cols-3 gap-1.5">
+                              {([0, 1, 2] as PolishCount[]).map(p => {
+                                const grade = getPolishedGrade(p, gem.startGrade);
+                                const gs = GRADE_STYLES[grade];
+                                return (
+                                  <div key={p}>
+                                    <div className={cn("text-[8px] font-semibold text-center mb-0.5 truncate", gs.text)}>
+                                      {GRADE_LABELS[grade]}
+                                    </div>
+                                    <Input
+                                      type="number"
+                                      min={0}
+                                      value={counts[p] || ""}
+                                      placeholder="0"
+                                      onChange={e => updateGemCount(gem.id as GemId, p, parseInt(e.target.value) || 0)}
+                                      className="h-7 text-center font-mono text-xs px-1"
+                                    />
+                                  </div>
+                                );
+                              })}
+                            </div>
                           </div>
                         );
                       })}
@@ -123,7 +152,6 @@ export function GemProductClient() {
                 <span className="font-mono font-bold text-sm text-amber-500">{totalGemCount}개</span>
               </div>
             </section>
-
           </div>
 
           {/* ── 우측: 재료 + 수익 ── */}
@@ -135,9 +163,7 @@ export function GemProductClient() {
                 <div className="w-12 h-12 rounded-full bg-muted/50 flex items-center justify-center mb-3">
                   <Coins className="w-6 h-6 text-muted-foreground/60" />
                 </div>
-                <p className="text-sm font-bold text-foreground/80 mb-1">
-                  계산 대기 중
-                </p>
+                <p className="text-sm font-bold text-foreground/80 mb-1">계산 대기 중</p>
                 <p className="text-xs text-muted-foreground max-w-xs leading-relaxed">
                   좌측의 보유 보석 수량을 입력하시면 실시간으로 재료비 차감 후의 예상 순이익을 계산해 드립니다.
                 </p>
@@ -148,18 +174,13 @@ export function GemProductClient() {
                 netProfit >= 0
                   ? "bg-amber-50/40 dark:bg-zinc-950/75 border-amber-500/20 dark:border-amber-500/30 shadow-[0_0_25px_-5px_rgba(245,158,11,0.1)] dark:shadow-[0_0_30px_-5px_rgba(245,158,11,0.2)] text-amber-950 dark:text-white"
                   : "bg-rose-50/40 dark:bg-zinc-950/75 border-rose-500/20 dark:border-rose-500/30 shadow-[0_0_25px_-5px_rgba(239,68,68,0.1)] dark:shadow-[0_0_30px_-5px_rgba(239,68,68,0.2)] text-rose-950 dark:text-white"
-              )}
-              >
-                {/* Glowing radial backdrop orb */}
+              )}>
                 <div className={cn(
                   "absolute top-0 right-0 w-64 h-64 rounded-full blur-3xl pointer-events-none -mr-20 -mt-20 opacity-15 dark:opacity-20",
-                  netProfit >= 0
-                    ? "bg-amber-500/10 dark:bg-amber-500/20"
-                    : "bg-rose-500/10 dark:bg-rose-500/20"
+                  netProfit >= 0 ? "bg-amber-500/10 dark:bg-amber-500/20" : "bg-rose-500/10 dark:bg-rose-500/20"
                 )} />
 
                 <div className="relative space-y-5">
-                  {/* 헤더 */}
                   <div className="flex items-center gap-2">
                     {netProfit >= 0 ? (
                       <div className="w-5 h-5 rounded-full bg-amber-500/10 border border-amber-500/30 flex items-center justify-center">
@@ -172,15 +193,12 @@ export function GemProductClient() {
                     )}
                     <span className={cn(
                       "text-[11px] uppercase tracking-widest font-bold",
-                      netProfit >= 0
-                        ? "text-amber-900/60 dark:text-muted-foreground"
-                        : "text-rose-900/60 dark:text-muted-foreground"
+                      netProfit >= 0 ? "text-amber-900/60 dark:text-muted-foreground" : "text-rose-900/60 dark:text-muted-foreground"
                     )}>
                       예상 순이익 · 총 {totalGemCount}개 제작
                     </span>
                   </div>
 
-                  {/* 영수증 세부 내역 */}
                   <div className="space-y-2.5">
                     <div className="flex items-center justify-between">
                       <span className="text-xs text-muted-foreground">총 판매액</span>
@@ -223,19 +241,15 @@ export function GemProductClient() {
                     )}
                   </div>
 
-                  {/* 구분선 */}
                   <div className={cn(
                     "border-t border-dashed",
                     netProfit >= 0 ? "border-amber-500/30" : "border-rose-500/30"
                   )} />
 
-                  {/* 최종 순이익 */}
                   <div className="flex items-center justify-between">
                     <span className={cn(
                       "text-xs font-bold uppercase tracking-widest",
-                      netProfit >= 0
-                        ? "text-amber-900/50 dark:text-muted-foreground"
-                        : "text-rose-900/50 dark:text-muted-foreground"
+                      netProfit >= 0 ? "text-amber-900/50 dark:text-muted-foreground" : "text-rose-900/50 dark:text-muted-foreground"
                     )}>순이익</span>
                     <div className="flex items-center gap-2">
                       <span className={cn(
@@ -251,12 +265,11 @@ export function GemProductClient() {
                   </div>
                 </div>
               </section>
-            )} {/* 예상 순이익 끝 */}
+            )}
 
             {/* 귀중품 수익 설명 */}
             <div className="text-[11px] text-muted-foreground px-1 space-y-0.5">
-              <p>• 가격은 귀중품 가치 기대값({luxuryValue.toLocaleString()}) 기준으로 계산됩니다.</p>
-              <p>• 가치 범위 {Math.floor(luxuryValue * 0.9).toLocaleString()} ~ {Math.ceil(luxuryValue * 1.1).toLocaleString()} (±10% 랜덤 보정)</p>
+              <p>• 실제 가치 범위는 ±10% 랜덤 보정이 적용됩니다.</p>
               <p>• 계산이 정확하지 않을 수 있습니다!</p>
             </div>
 
@@ -288,7 +301,6 @@ export function GemProductClient() {
 
                   {gemMaterialGroups.map((group, gi) => {
                     const c = ORE_COLORS[group.gem.oreType];
-                    const gs = GRADE_STYLES[group.polishedGrade];
                     return (
                       <tbody key={group.gem.id}>
                         {gi > 0 && (
@@ -307,10 +319,15 @@ export function GemProductClient() {
                               <span className="text-muted-foreground/50 text-[10px]">→</span>
                               <Image src={group.gem.productImage} alt={group.gem.productName} width={16} height={16} unoptimized className="[image-rendering:pixelated] shrink-0" />
                               <span className="text-[10px] text-muted-foreground">{group.gem.productName}</span>
-                              <span className={cn("text-[9px] font-bold px-1.5 py-0.5 rounded border", gs.text, gs.bg, gs.border)}>
-                                {GRADE_LABELS[group.polishedGrade]}
-                              </span>
-                              <span className="ml-auto text-[11px] font-mono font-bold text-foreground">{group.count}개</span>
+                              {group.polishBreakdown.map(pb => {
+                                const gs = GRADE_STYLES[pb.polishedGrade];
+                                return (
+                                  <span key={pb.polishCount} className={cn("text-[9px] font-bold px-1.5 py-0.5 rounded border", gs.text, gs.bg, gs.border)}>
+                                    {GRADE_LABELS[pb.polishedGrade]} {pb.count}개
+                                  </span>
+                                );
+                              })}
+                              <span className="ml-auto text-[11px] font-mono font-bold text-foreground">합계 {group.totalCount}개</span>
                             </div>
                           </td>
                         </tr>
