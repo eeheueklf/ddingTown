@@ -1,6 +1,13 @@
 
 export const NEWFEATURES = [
   {
+    version: "v2.8.2",
+    date: "2026.06.20",
+    title: "세공 순이익 계산기 등급 세분화",
+    description: `보석별로 세공 등급과 수량을 각각 입력할 수 있습니다. (제안: @인형님)`,
+    img: "/img/whats-new/v2.8.2.png",
+  },
+  {
     version: "v2.8.0",
     date: "2026.06.17",
     title: "프로필 카드 개편",
