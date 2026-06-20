@@ -65,6 +65,15 @@ const INGOT_BY_LABEL: Record<string, typeof INGOT_INFO[IngotType]> = Object.from
   Object.values(INGOT_INFO).map(i => [i.label, i])
 );
 
+const BLOCK_NAMES = new Set(['구리 블록', '레드스톤 블록', '청금석 블록', '석탄 블록', '철 블록']);
+
+function getMaterialSortOrder(name: string, isIngot: boolean): number {
+  if (name === '스킬 펄스') return 0;
+  if (isIngot) return 1;
+  if (BLOCK_NAMES.has(name)) return 2;
+  return 3;
+}
+
 // localStorage 포맷 변경 시 안전하게 읽기
 function safeGetCounts(val: unknown): GemPolishCounts {
   if (Array.isArray(val) && val.length >= 3) {
@@ -192,12 +201,14 @@ export function useGemProduct() {
         });
       });
     });
-    return Object.entries(acc).map(([name, info]) => {
-      const owned = materialInventory[name] ?? 0;
-      const shortage = Math.max(0, info.need - owned);
-      const price = materialPrices[name] ?? 0;
-      return { name, ...info, owned, shortage, price, cost: shortage * price };
-    });
+    return Object.entries(acc)
+      .map(([name, info]) => {
+        const owned = materialInventory[name] ?? 0;
+        const shortage = Math.max(0, info.need - owned);
+        const price = materialPrices[name] ?? 0;
+        return { name, ...info, owned, shortage, price, cost: shortage * price };
+      })
+      .sort((a, b) => getMaterialSortOrder(a.name, a.isIngot) - getMaterialSortOrder(b.name, b.isIngot));
   }, [gemCounts, materialInventory, materialPrices]);
 
   const baseRevenue = useMemo(() =>
