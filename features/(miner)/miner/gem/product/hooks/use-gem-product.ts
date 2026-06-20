@@ -27,9 +27,6 @@ export type GemGroupRow = {
   bg?: string;
   border?: string;
   need: number;
-  shortage: number;
-  price: number;
-  cost: number;
 };
 
 export type PolishCount = 0 | 1 | 2;
@@ -139,7 +136,7 @@ export function useGemProduct() {
 
       const polishBreakdown: GemPolishEntry[] = [];
       const creatureRows: GemGroupRow[] = [];
-      const nonCreatureAcc: Record<string, Omit<GemGroupRow, 'shortage' | 'price' | 'cost'> & { need: number }> = {};
+      const nonCreatureAcc: Record<string, GemGroupRow> = {};
 
       ([0, 1, 2] as PolishCount[]).forEach(p => {
         const count = counts[p];
@@ -154,7 +151,7 @@ export function useGemProduct() {
         variant.materials.forEach((mat, i) => {
           const isCreature = i === 0;
           if (isCreature) {
-            creatureRows.push({ name: mat.name, isCreature: true, img: gem.gemImage, isIngot: false, need: mat.amount * count, shortage: 0, price: 0, cost: 0 });
+            creatureRows.push({ name: mat.name, isCreature: true, img: gem.gemImage, isIngot: false, need: mat.amount * count });
           } else {
             const isIngot = INGOT_LABELS.has(mat.name);
             const ingotInfo = isIngot ? INGOT_BY_LABEL[mat.name] : undefined;
@@ -166,16 +163,12 @@ export function useGemProduct() {
         });
       });
 
-      const nonCreatureRows: GemGroupRow[] = Object.values(nonCreatureAcc).map(row => {
-        const shortage = Math.max(0, row.need - (materialInventory[row.name] ?? 0));
-        const price = materialPrices[row.name] ?? 0;
-        return { ...row, shortage, price, cost: shortage * price };
-      });
+      const nonCreatureRows: GemGroupRow[] = Object.values(nonCreatureAcc);
 
       groups.push({ gem, polishBreakdown, totalCount, rows: [...creatureRows, ...nonCreatureRows] });
     });
     return groups;
-  }, [gemCounts, materialInventory, materialPrices]);
+  }, [gemCounts]);
 
   // 재료 합산 (모든 보석 × 세공 횟수)
   const materialRows = useMemo<MaterialRow[]>(() => {

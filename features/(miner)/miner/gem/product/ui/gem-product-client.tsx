@@ -42,7 +42,7 @@ export function GemProductClient() {
     materialPrices,
     preciousPriceLv,
     dazzleLv, dazzleBonus,
-    gemMaterialGroups,
+    gemMaterialGroups, materialRows,
     baseRevenue,
     skillBonusRevenue,
     totalCost,
@@ -275,12 +275,8 @@ export function GemProductClient() {
 
             {/* 총 재료 테이블 */}
             <section className="bg-card rounded-2xl border border-border shadow-sm overflow-hidden">
-              <div className="flex items-center justify-between px-5 py-4 border-b border-border">
+              <div className="px-5 py-4 border-b border-border">
                 <h3 className="text-sm font-bold">총 필요 재료</h3>
-                <button onClick={resetInventory}
-                  className="text-[11px] text-muted-foreground flex items-center gap-1 hover:text-foreground cursor-pointer">
-                  <RotateCcw className="w-3 h-3" /> 보유량 초기화
-                </button>
               </div>
 
               {totalGemCount === 0 ? (
@@ -288,51 +284,97 @@ export function GemProductClient() {
                   보유 보석 수를 입력하면 필요 재료가 계산됩니다.
                 </div>
               ) : (
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="bg-muted/30 border-b border-border text-[11px] text-muted-foreground font-semibold">
-                      <th className="text-left px-5 py-2.5">재료</th>
-                      <th className="text-right px-3 py-2.5 text-foreground font-bold">필요</th>
-                      <th className="text-right px-3 py-2.5">보유</th>
-                      <th className="text-right px-3 py-2.5">부족</th>
-                      <th className="text-right px-5 py-2.5">구매 비용</th>
-                    </tr>
-                  </thead>
+                <>
+                  {/* 보석별 재료 분류 */}
+                  <table className="w-full text-sm">
+                    <thead>
+                      <tr className="bg-muted/30 border-b border-border text-[11px] text-muted-foreground font-semibold">
+                        <th className="text-left px-5 py-2.5">재료</th>
+                        <th className="text-right px-5 py-2.5 text-foreground font-bold">필요</th>
+                      </tr>
+                    </thead>
 
-                  {gemMaterialGroups.map((group, gi) => {
-                    const c = ORE_COLORS[group.gem.oreType];
-                    return (
-                      <tbody key={group.gem.id}>
-                        {gi > 0 && (
-                          <tr>
-                            <td colSpan={5} className="p-0">
-                              <div className="border-t-2 border-border/60" />
+                    {gemMaterialGroups.map((group, gi) => {
+                      const c = ORE_COLORS[group.gem.oreType];
+                      return (
+                        <tbody key={group.gem.id}>
+                          {gi > 0 && (
+                            <tr>
+                              <td colSpan={2} className="p-0">
+                                <div className="border-t-2 border-border/60" />
+                              </td>
+                            </tr>
+                          )}
+                          {/* 그룹 헤더 */}
+                          <tr className="border-b border-border/40">
+                            <td colSpan={2} className={cn("px-5 py-2 bg-gradient-to-r to-transparent", c.gradient)}>
+                              <div className="flex items-center gap-2 flex-wrap">
+                                <Image src={group.gem.gemImage} alt={group.gem.name} width={16} height={16} unoptimized className="[image-rendering:pixelated] shrink-0" />
+                                <span className={cn("text-[11px] font-bold", c.accent)}>{group.gem.name}</span>
+                                <span className="text-muted-foreground/50 text-[10px]">→</span>
+                                <Image src={group.gem.productImage} alt={group.gem.productName} width={16} height={16} unoptimized className="[image-rendering:pixelated] shrink-0" />
+                                <span className="text-[10px] text-muted-foreground">{group.gem.productName}</span>
+                                {group.polishBreakdown.map(pb => {
+                                  const gs = GRADE_STYLES[pb.polishedGrade];
+                                  return (
+                                    <span key={pb.polishCount} className={cn("text-[9px] font-bold px-1.5 py-0.5 rounded border", gs.text, gs.bg, gs.border)}>
+                                      {GRADE_LABELS[pb.polishedGrade]} {pb.count}개
+                                    </span>
+                                  );
+                                })}
+                                <span className="ml-auto text-[11px] font-mono font-bold text-foreground">합계 {group.totalCount}개</span>
+                              </div>
                             </td>
                           </tr>
-                        )}
-                        {/* 그룹 헤더 */}
-                        <tr className="border-b border-border/40">
-                          <td colSpan={5} className={cn("px-5 py-2 bg-gradient-to-r to-transparent", c.gradient)}>
-                            <div className="flex items-center gap-2 flex-wrap">
-                              <Image src={group.gem.gemImage} alt={group.gem.name} width={16} height={16} unoptimized className="[image-rendering:pixelated] shrink-0" />
-                              <span className={cn("text-[11px] font-bold", c.accent)}>{group.gem.name}</span>
-                              <span className="text-muted-foreground/50 text-[10px]">→</span>
-                              <Image src={group.gem.productImage} alt={group.gem.productName} width={16} height={16} unoptimized className="[image-rendering:pixelated] shrink-0" />
-                              <span className="text-[10px] text-muted-foreground">{group.gem.productName}</span>
-                              {group.polishBreakdown.map(pb => {
-                                const gs = GRADE_STYLES[pb.polishedGrade];
-                                return (
-                                  <span key={pb.polishCount} className={cn("text-[9px] font-bold px-1.5 py-0.5 rounded border", gs.text, gs.bg, gs.border)}>
-                                    {GRADE_LABELS[pb.polishedGrade]} {pb.count}개
+                          {/* 재료 행 */}
+                          {group.rows.map((row, ri) => (
+                            <tr key={row.name} className={cn(
+                              "border-b border-border/40 last:border-0",
+                              ri % 2 !== 0 && "bg-muted/10"
+                            )}>
+                              <td className="px-5 py-2.5">
+                                <div className="flex items-center gap-2">
+                                  {row.img ? (
+                                    <Image src={row.img} alt={row.name} width={18} height={18} unoptimized className="[image-rendering:pixelated] shrink-0" />
+                                  ) : (
+                                    <div className="w-[18px] h-[18px] shrink-0 rounded bg-muted/50 border border-border/40" />
+                                  )}
+                                  <span className={cn("font-semibold text-xs", row.isCreature ? "text-muted-foreground" : (row.text ?? "text-foreground"))}>
+                                    {row.name}
                                   </span>
-                                );
-                              })}
-                              <span className="ml-auto text-[11px] font-mono font-bold text-foreground">합계 {group.totalCount}개</span>
-                            </div>
-                          </td>
+                                </div>
+                              </td>
+                              <td className="text-xs px-5 py-2.5 text-right font-mono text-foreground">
+                                {formatSets(row.need)}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      );
+                    })}
+                  </table>
+
+                  {/* 구매 계획 (합산) */}
+                  <div className="border-t-2 border-border">
+                    <div className="flex items-center justify-between px-5 py-3 border-b border-border bg-muted/20">
+                      <span className="text-xs font-bold">구매 계획</span>
+                      <button onClick={resetInventory}
+                        className="text-[11px] text-muted-foreground flex items-center gap-1 hover:text-foreground cursor-pointer">
+                        <RotateCcw className="w-3 h-3" /> 보유량 초기화
+                      </button>
+                    </div>
+                    <table className="w-full text-sm">
+                      <thead>
+                        <tr className="bg-muted/30 border-b border-border text-[11px] text-muted-foreground font-semibold">
+                          <th className="text-left px-5 py-2.5">재료</th>
+                          <th className="text-right px-3 py-2.5 text-foreground font-bold">필요</th>
+                          <th className="text-right px-3 py-2.5">보유</th>
+                          <th className="text-right px-3 py-2.5">부족</th>
+                          <th className="text-right px-5 py-2.5">구매 비용</th>
                         </tr>
-                        {/* 재료 행 */}
-                        {group.rows.map((row, ri) => (
+                      </thead>
+                      <tbody>
+                        {materialRows.map((row, ri) => (
                           <tr key={row.name} className={cn(
                             "border-b border-border/40 last:border-0",
                             ri % 2 !== 0 && "bg-muted/10"
@@ -344,7 +386,7 @@ export function GemProductClient() {
                                 ) : (
                                   <div className="w-[18px] h-[18px] shrink-0 rounded bg-muted/50 border border-border/40" />
                                 )}
-                                <span className={cn("font-semibold text-xs", row.isCreature ? "text-muted-foreground" : (row.text ?? "text-foreground"))}>
+                                <span className={cn("font-semibold text-xs", row.text ?? "text-foreground")}>
                                   {row.name}
                                 </span>
                               </div>
@@ -352,67 +394,60 @@ export function GemProductClient() {
                             <td className="text-xs px-3 py-2.5 text-right font-mono text-foreground">
                               {formatSets(row.need)}
                             </td>
-                            {row.isCreature ? (
-                              <td colSpan={3} className="px-5 py-2.5 text-[11px] text-muted-foreground/30 text-right">—</td>
-                            ) : (
-                              <>
-                                <td className="px-3 py-2.5 text-right">
-                                  <div className="flex justify-end w-20 ml-auto">
-                                    <StackInput
-                                      value={materialInventory[row.name] ?? 0}
-                                      onChange={v => updateInventory(row.name, v)}
-                                    />
-                                  </div>
-                                </td>
-                                <td className="text-xs px-3 py-2.5 text-right font-mono">
-                                  {row.shortage > 0 ? (
-                                    <span className="text-rose-500">{formatSets(row.shortage)}</span>
-                                  ) : (
-                                    <span className="text-emerald-500">충족</span>
+                            <td className="px-3 py-2.5 text-right">
+                              <div className="flex justify-end w-20 ml-auto">
+                                <StackInput
+                                  value={materialInventory[row.name] ?? 0}
+                                  onChange={v => updateInventory(row.name, v)}
+                                />
+                              </div>
+                            </td>
+                            <td className="text-xs px-3 py-2.5 text-right font-mono">
+                              {row.shortage > 0 ? (
+                                <span className="text-rose-500">{formatSets(row.shortage)}</span>
+                              ) : (
+                                <span className="text-emerald-500">충족</span>
+                              )}
+                            </td>
+                            <td className="px-5 py-2.5 text-right">
+                              {row.shortage > 0 ? (
+                                <div className="flex items-center justify-end gap-1.5">
+                                  <Input
+                                    type="number"
+                                    min={0}
+                                    placeholder="개당 가격"
+                                    value={materialPrices[row.name] || ""}
+                                    onChange={e => updatePrice(row.name, parseInt(e.target.value) || 0)}
+                                    className="h-7 text-right font-mono text-xs w-24"
+                                  />
+                                  {(materialPrices[row.name] ?? 0) > 0 && (
+                                    <span className="text-xs font-mono font-semibold whitespace-nowrap inline-flex items-center gap-0.5">
+                                      = {row.cost.toLocaleString()} <CoinIcon size={11} />
+                                    </span>
                                   )}
-                                </td>
-                                <td className="px-5 py-2.5 text-right">
-                                  {row.shortage > 0 ? (
-                                    <div className="flex items-center justify-end gap-1.5">
-                                      <Input
-                                        type="number"
-                                        min={0}
-                                        placeholder="개당 가격"
-                                        value={materialPrices[row.name] || ""}
-                                        onChange={e => updatePrice(row.name, parseInt(e.target.value) || 0)}
-                                        className="h-7 text-right font-mono text-xs w-24"
-                                      />
-                                      {(materialPrices[row.name] ?? 0) > 0 && (
-                                        <span className="text-xs font-mono font-semibold whitespace-nowrap inline-flex items-center gap-0.5">
-                                          = {row.cost.toLocaleString()} <CoinIcon size={11} />
-                                        </span>
-                                      )}
-                                    </div>
-                                  ) : (
-                                    <span className="text-xs text-muted-foreground/40">—</span>
-                                  )}
-                                </td>
-                              </>
-                            )}
+                                </div>
+                              ) : (
+                                <span className="text-xs text-muted-foreground/40">—</span>
+                              )}
+                            </td>
                           </tr>
                         ))}
                       </tbody>
-                    );
-                  })}
-
-                  {totalCost > 0 && (
-                    <tfoot>
-                      <tr className="bg-rose-500/5 border-t border-rose-500/20">
-                        <td colSpan={4} className="px-5 py-2.5 text-[11px] font-semibold text-rose-500">총 구매 비용</td>
-                        <td className="px-5 py-2.5 text-right font-mono font-black text-rose-500 text-sm">
-                          <span className="inline-flex items-center gap-1">
-                            {totalCost.toLocaleString()} <CoinIcon size={12} />
-                          </span>
-                        </td>
-                      </tr>
-                    </tfoot>
-                  )}
-                </table>
+                      {totalCost > 0 && (
+                        <tfoot>
+                          <tr className="bg-rose-500/5 border-t border-rose-500/20">
+                            <td colSpan={4} className="px-5 py-2.5 text-[11px] font-semibold text-rose-500">총 구매 비용</td>
+                            <td className="px-5 py-2.5 text-right font-mono font-black text-rose-500 text-sm">
+                              <span className="inline-flex items-center gap-1">
+                                {totalCost.toLocaleString()} <CoinIcon size={12} />
+                              </span>
+                            </td>
+                          </tr>
+                        </tfoot>
+                      )}
+                    </table>
+                  </div>
+                </>
               )}
             </section>
 
