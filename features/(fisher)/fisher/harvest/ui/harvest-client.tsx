@@ -2,12 +2,11 @@
 
 import { useState, useEffect, useMemo } from "react";
 import Image from "next/image";
-import { Fish, RotateCcw, ExternalLink } from "lucide-react";
+import { Fish, RotateCcw, ExternalLink, Check } from "lucide-react";
 import { useLocalStorage } from "@/shared/hooks/use-local-storage";
 import { STORAGE_KEYS } from "@/lib/config/storage-keys";
 import { SEAFOOD_TYPES, SEAFOOD_SLUG } from "@/lib/data/fisher";
 import { FISHER_SKILL_DATA } from "@/lib/data/fisher_info";
-import { CoinIcon } from "@/shared/components/coin-icon";
 import { cn } from "@/lib/utils/format";
 import { calculateHarvest, type HarvestResult } from "../lib/calculate-harvest";
 import { STAMINA_PER_CATCH } from "@/features/(fisher)/fisher/stamina/lib/stamina-simulator";
@@ -25,10 +24,6 @@ const DEFAULT_CONFIG: FisherConfig = { deepSea: 0, starStar: 0, alchemyPrice: 0,
 const STAR_KEYS = [1, 2, 3] as const;
 const STAR_LABEL = ["1성", "2성", "3성"] as const;
 
-function formatNum(n: number) {
-  return Math.round(n).toLocaleString();
-}
-
 export function HarvestClient() {
   const [config] = useLocalStorage<FisherConfig>(STORAGE_KEYS.FISHER_EXPERT_CONFIG, DEFAULT_CONFIG);
   const [stamina, setStamina] = useLocalStorage<number>(STORAGE_KEYS.FISHER_STAMINA_INPUT, 3000);
@@ -36,13 +31,23 @@ export function HarvestClient() {
     STORAGE_KEYS.FISHER_HARVEST_INVENTORY,
     {},
   );
+  const [draftInventory, setDraftInventory] = useState<Record<string, number>>(inventory);
   const [result, setResult] = useState<HarvestResult | null>(null);
   const [isCalculating, setIsCalculating] = useState(false);
+
+  const isDirty = useMemo(() => {
+    const keys = new Set([...Object.keys(draftInventory), ...Object.keys(inventory)]);
+    for (const k of keys) {
+      if ((draftInventory[k] || 0) !== (inventory[k] || 0)) return true;
+    }
+    return false;
+  }, [draftInventory, inventory]);
 
   const alchemyBonus = (config.alchemyPrice ?? 0) > 0
     ? FISHER_SKILL_DATA.ALCHEMY_PRICE[(config.alchemyPrice ?? 1) - 1].effect / 100
     : 0;
 
+  // 부재료 시세는 계산에 포함하지 않는다(완성품 매출 = 어패류 가치만 비교).
   const input = useMemo(() => ({
     stamina,
     inventory,
@@ -50,24 +55,34 @@ export function HarvestClient() {
     deepSea: config.deepSea ?? 0,
     starStar: config.starStar ?? 0,
     alchemyBonus,
+    prices: {},
   }), [stamina, inventory, config.rodStage, config.deepSea, config.starStar, alchemyBonus]);
 
   useEffect(() => {
     setIsCalculating(true);
     setResult(null);
     const id = setTimeout(() => {
-      setResult(calculateHarvest(input));
-      setIsCalculating(false);
+      try {
+        setResult(calculateHarvest(input));
+      } finally {
+        setIsCalculating(false);
+      }
     }, 50);
     return () => clearTimeout(id);
   }, [input]);
 
-  const setInv = (type: string, star: number, value: number) => {
-    setInventory(prev => ({ ...prev, [`${type}${star}`]: Math.max(0, value) }));
+  const setDraftInv = (type: string, star: number, value: number) => {
+    setDraftInventory(prev => ({ ...prev, [`${type}${star}`]: Math.max(0, value) }));
+  };
+
+  const applyInventory = () => setInventory(draftInventory);
+
+  const resetInventory = () => {
+    setDraftInventory({});
+    setInventory({});
   };
 
   const rodUnequipped = (config.rodStage ?? 0) === 0;
-  const totalStamina = input.totalCatches ?? (Math.floor(stamina / STAMINA_PER_CATCH) * STAMINA_PER_CATCH);
 
   return (
     <div className="min-h-screen text-foreground p-4 md:p-8 font-sans">
@@ -97,7 +112,7 @@ export function HarvestClient() {
                 최적 채집 계산기
               </h1>
               <p className="text-muted-foreground text-xs mt-0.5">
-                보유 어패류와 스태미나를 입력하면 최대 수익 채집 배분을 계산합니다
+                보유 어패류와 스태미나를 입력하면 채집 후 예상 보유 수량을 계산합니다
               </p>
             </div>
           </div>
@@ -114,40 +129,6 @@ export function HarvestClient() {
 
           {/* Left: Settings */}
           <div className="space-y-4">
-
-            {/* Stamina */}
-            <section className="bg-card p-6 rounded-2xl shadow-sm border border-border">
-              <h2 className="text-sm font-bold text-foreground mb-4">스태미나</h2>
-              <div className="space-y-3">
-                <input
-                  type="number"
-                  min={15}
-                  max={12000}
-                  value={stamina}
-                  onChange={e => setStamina(Math.max(15, Number(e.target.value) || 3000))}
-                  className="w-full h-10 px-3 rounded-md text-sm font-mono bg-card border border-border text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
-                />
-                <div className="flex gap-1.5 flex-wrap">
-                  {[3000, 4500, 6000, 12000].map(v => (
-                    <button
-                      key={v}
-                      onClick={() => setStamina(v)}
-                      className={cn(
-                        "text-[11px] font-semibold px-2.5 py-1 rounded-full border transition-colors",
-                        stamina === v
-                          ? "bg-blue-600 text-white border-blue-600"
-                          : "bg-card text-muted-foreground border-border hover:border-muted-foreground",
-                      )}
-                    >
-                      {v.toLocaleString()}
-                    </button>
-                  ))}
-                </div>
-                <p className="text-[10px] text-muted-foreground">
-                  총 {Math.floor(stamina / STAMINA_PER_CATCH).toLocaleString()}회 채집
-                </p>
-              </div>
-            </section>
 
             {/* Config summary (read-only) */}
             <section className="bg-card p-6 rounded-2xl shadow-sm border border-border">
@@ -192,13 +173,28 @@ export function HarvestClient() {
             <section className="bg-card p-6 rounded-2xl shadow-sm border border-border">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-sm font-bold text-foreground">보유 어패류</h2>
-                <button
-                  onClick={() => setInventory({})}
-                  className="flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground transition-colors"
-                >
-                  <RotateCcw className="w-3 h-3" />
-                  초기화
-                </button>
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={resetInventory}
+                    className="flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground transition-colors"
+                  >
+                    <RotateCcw className="w-3 h-3" />
+                    초기화
+                  </button>
+                  <button
+                    onClick={applyInventory}
+                    disabled={!isDirty}
+                    className={cn(
+                      "flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-full border transition-colors",
+                      isDirty
+                        ? "bg-blue-600 text-white border-blue-600 hover:bg-blue-700"
+                        : "bg-card text-muted-foreground border-border cursor-default",
+                    )}
+                  >
+                    <Check className="w-3 h-3" />
+                    반영
+                  </button>
+                </div>
               </div>
 
               {/* Header row */}
@@ -237,9 +233,9 @@ export function HarvestClient() {
                         key={star}
                         type="number"
                         min={0}
-                        value={inventory[`${type}${star}`] || ""}
+                        value={draftInventory[`${type}${star}`] || ""}
                         placeholder="0"
-                        onChange={e => setInv(type, star, Number(e.target.value) || 0)}
+                        onChange={e => setDraftInv(type, star, Number(e.target.value) || 0)}
                         className={cn(
                           "w-full h-8 px-2 rounded-md text-xs font-mono text-right bg-card border text-foreground focus:outline-none focus:ring-1 focus:ring-ring",
                           star === 3
@@ -252,9 +248,40 @@ export function HarvestClient() {
                 ))}
               </div>
 
-              <p className="text-[10px] text-muted-foreground mt-3">
-                * 부재료 시세는 기본 시세를 사용합니다
-              </p>
+            </section>
+
+            {/* Stamina */}
+            <section className="bg-card p-6 rounded-2xl shadow-sm border border-border">
+              <h2 className="text-sm font-bold text-foreground mb-4">스태미나</h2>
+              <div className="space-y-3">
+                <input
+                  type="number"
+                  min={15}
+                  max={12000}
+                  value={stamina}
+                  onChange={e => setStamina(Math.max(15, Number(e.target.value) || 3000))}
+                  className="w-full h-10 px-3 rounded-md text-sm font-mono bg-card border border-border text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                />
+                <div className="flex gap-1.5 flex-wrap">
+                  {[3000, 4500, 6000, 12000].map(v => (
+                    <button
+                      key={v}
+                      onClick={() => setStamina(v)}
+                      className={cn(
+                        "text-[11px] font-semibold px-2.5 py-1 rounded-full border transition-colors",
+                        stamina === v
+                          ? "bg-blue-600 text-white border-blue-600"
+                          : "bg-card text-muted-foreground border-border hover:border-muted-foreground",
+                      )}
+                    >
+                      {v.toLocaleString()}
+                    </button>
+                  ))}
+                </div>
+                <p className="text-[10px] text-muted-foreground">
+                  총 {Math.floor(stamina / STAMINA_PER_CATCH).toLocaleString()}회 채집
+                </p>
+              </div>
             </section>
           </div>
 
@@ -360,36 +387,56 @@ function ResultView({ result, totalStamina }: { result: HarvestResult; totalStam
         })}
       </div>
 
-      {/* Summary */}
-      <div className="rounded-xl border border-border bg-muted/30 divide-y divide-border text-sm overflow-hidden">
-        <div className="flex justify-between items-center px-4 py-2.5">
-          <span className="text-xs text-muted-foreground">현재 보유 기준 이익</span>
-          <span className="font-mono font-semibold text-foreground">
-            {formatNum(result.baseProfit)}
-            <span className="text-[10px] text-muted-foreground ml-1">G</span>
-          </span>
+      {/* Expected inventory */}
+      <div className="rounded-xl border border-border bg-muted/30 overflow-hidden">
+        <div className="px-4 py-2.5 border-b border-border">
+          <span className="text-xs font-semibold text-foreground">채집 후 예상 보유 수량</span>
         </div>
-        <div className="flex justify-between items-center px-4 py-2.5">
-          <span className="text-xs text-muted-foreground">채집 후 예상 이익</span>
-          <span className="font-mono font-bold text-foreground text-base">
-            {formatNum(result.finalProfit)}
-            <span className="text-[10px] text-muted-foreground ml-1">G</span>
-          </span>
-        </div>
-        <div className="flex justify-between items-center px-4 py-2.5 bg-emerald-500/5">
-          <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-400">
-            추가 기대 수익
-          </span>
-          <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
-            +{formatNum(result.totalProfitGain)}
-            <CoinIcon size={12} />
-          </span>
+        <div className="p-3 space-y-2">
+          <div className="grid grid-cols-[72px_1fr_1fr_1fr] gap-1.5 px-1">
+            <div />
+            {STAR_LABEL.map((label, i) => (
+              <div
+                key={i}
+                className={cn(
+                  "text-center text-[10px] font-semibold",
+                  i === 2 ? "text-amber-600 dark:text-amber-400" : "text-muted-foreground",
+                )}
+              >
+                {label}
+              </div>
+            ))}
+          </div>
+          {SEAFOOD_TYPES.map(type => (
+            <div key={type} className="grid grid-cols-[72px_1fr_1fr_1fr] gap-1.5 items-center">
+              <div className="flex items-center gap-1.5">
+                <Image
+                  src={`/img/fisher/seafood/1star_${SEAFOOD_SLUG[type]}.png`}
+                  alt={type}
+                  width={18}
+                  height={18}
+                  unoptimized
+                  className="object-contain [image-rendering:pixelated] shrink-0"
+                />
+                <span className="text-xs font-medium text-foreground">{type}</span>
+              </div>
+              {STAR_KEYS.map(star => (
+                <div
+                  key={star}
+                  className={cn(
+                    "text-right text-xs font-mono px-2 py-1 rounded-md",
+                    star === 3
+                      ? "bg-amber-50/50 dark:bg-amber-950/30 text-amber-700 dark:text-amber-400"
+                      : "bg-muted text-foreground",
+                  )}
+                >
+                  {Math.round(result.expectedInventory[`${type}${star}`] || 0).toLocaleString()}
+                </div>
+              ))}
+            </div>
+          ))}
         </div>
       </div>
-
-      <p className="text-[10px] text-muted-foreground leading-relaxed">
-        * 부재료 기본 시세 기준 · 수수료 미차감 · 완성품 제작 시간 미포함
-      </p>
     </div>
   );
 }

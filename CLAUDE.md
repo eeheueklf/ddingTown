@@ -77,8 +77,8 @@ lib/
 
 ### 홈 화면 구성 (`features/(home)/home`)
 
-- `greeting/` — 그리팅 헤더, HoF CTA 카드, 직업 뱃지, `usePrimaryJob` (명시적 설정 vs 최근 방문 추론)
-- `quick-access/` — 자주 쓰는 도구 패널. `useQuickAccess`가 favorites + recent + fallback 우선순위로 8개 노출. 헤더 네비게이션이 클릭 시 `useRecordVisit`으로 방문 기록 저장.
+- `greeting/` — 그리팅 헤더, HoF CTA 카드, 직업 뱃지
+- `quick-access/` — 자주 쓰는 도구 패널. `useQuickAccess`가 favorites + recent + fallback 우선순위로 슬롯을 채움. fallback은 `user.primary_job`에 따라 직업별 목록 적용 (미설정 시 공통 기본값). 헤더 네비게이션 클릭 시 `useRecordVisit`으로 방문 기록 저장.
 - `hof/` — 명예의 전당. `useMyHofStatus`로 본인 인증 상태(승인/대기 개수) 조회.
 
 ### 유저 프로필

@@ -1,10 +1,10 @@
 "use client"
 
 import { Shell, Calculator, Loader2, RotateCcw, ChevronDown, ChevronUp, Save, FolderDown, Wand2, Send, Share2 } from "lucide-react"
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef } from "react"
 import { useLocalStorage } from "@/shared/hooks/use-local-storage"
 import { STORAGE_KEYS } from "@/lib/config/storage-keys"
-import { SEAFOOD_TYPES, SEAFOOD_SLUG, SUB_MATERIALS, SUB_MATERIAL_SLUG, ITEM_METADATA, DEFAULT_SUB_PRICES } from "@/lib/data/fisher"
+import { SEAFOOD_TYPES, SEAFOOD_SLUG, SUB_MATERIALS, SUB_MATERIAL_SLUG, ITEM_METADATA, DEFAULT_SUB_PRICES, RECIPES } from "@/lib/data/fisher"
 import type { SubMaterial } from "@/lib/data/fisher"
 import { useSeafoodCalculator } from "../hooks/use-seafood-calculator"
 import { StackInput } from "@/shared/components/stack-input"
@@ -143,6 +143,26 @@ export function SeafoodCraftingClient() {
   const [isPricesExpanded, setIsPricesExpanded] = useState(false);
   const [isBuyPriceExpanded, setIsBuyPriceExpanded] = useState(false);
   const [isSliderExpanded, setIsSliderExpanded] = useState(true);
+  const [isReceiptExpanded, setIsReceiptExpanded] = useState(true);
+  const receiptRef = useRef<HTMLElement>(null);
+
+  const [isCapturing, setIsCapturing] = useState(false);
+
+  const handleDownloadReceipt = async () => {
+    if (!receiptRef.current) return;
+    setIsCapturing(true);
+    await new Promise(r => setTimeout(r, 50));
+    try {
+      const { toPng } = await import("html-to-image");
+      const dataUrl = await toPng(receiptRef.current, { pixelRatio: 2 });
+      const link = document.createElement("a");
+      link.download = `연금영수증_${result?.calculatedAt.toLocaleDateString('ko-KR').replace(/\. /g, '-').replace('.', '')}.png`;
+      link.href = dataUrl;
+      link.click();
+    } finally {
+      setIsCapturing(false);
+    }
+  };
   const [useStack, setUseStack] = useLocalStorage(STORAGE_KEYS.FISHER_USE_STACK, true);
   const [useSlot, setUseSlot] = useLocalStorage(STORAGE_KEYS.FISHER_USE_SLOT, false);
   const selectedSubs = new Set<SubMaterial>(selectedSubsRaw);
@@ -686,65 +706,100 @@ export function SeafoodCraftingClient() {
           <div className="lg:col-span-7 space-y-6">
             {result ? (
               <>
-                <section className="relative overflow-hidden p-6 rounded-3xl shadow-sm border border-indigo-500/30 bg-gradient-to-br from-indigo-300 to-blue-700 text-white">
-                  <div className="absolute inset-0 bg-black/40" />
-                  <div className="relative space-y-4">
-                    <div>
-                      <p className="text-[11px] text-white/50 uppercase tracking-widest font-semibold mb-2">하루 예상 순수익</p>
-                      <div className="flex items-baseline gap-2 mb-3">
-                        <span className="font-black font-mono text-4xl md:text-5xl tracking-tight">
-                          {Math.floor(result.netProfit - seafoodBuyCost).toLocaleString('ko-KR')}
-                        </span>
-                        <CoinIcon size={15} />
-                      </div>
-                      <div className="flex flex-wrap items-center gap-2 text-xs">
-                        <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/10 backdrop-blur-sm">
-                          <span className="text-white/60">총 매출</span>
-                          <span className="font-mono font-bold">{(result.totalRevenue - result.alchemyBonusRevenue).toLocaleString()}</span>
-                          <span className="text-white/50">G</span>
-                        </span>
-                        {result.alchemyBonusRevenue > 0 && (
-                          <>
-                            <span className="text-white/30 text-base">+</span>
-                            <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/20 backdrop-blur-sm">
-                              <span className="text-white/60">연금 스킬</span>
-                              <span className="font-mono font-bold text-emerald-300">+{result.alchemyBonusRevenue.toLocaleString()}</span>
-                              <span className="text-white/50">G</span>
-                            </span>
-                          </>
-                        )}
-                        <span className="text-white/30 text-base">−</span>
-                        <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-red-500/20 backdrop-blur-sm">
-                          <span className="text-white/60">부재료</span>
-                          <span className="font-mono font-bold text-red-300">{result.totalCost.toLocaleString()}</span>
-                          <span className="text-white/50">G</span>
-                        </span>
-                        {seafoodBuyCost > 0 && (
-                          <>
-                            <span className="text-white/30 text-base">−</span>
-                            <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-500/20 backdrop-blur-sm">
-                              <span className="text-white/60">어패류 매입</span>
-                              <span className="font-mono font-bold text-rose-300">{Math.floor(seafoodBuyCost).toLocaleString()}</span>
-                              <span className="text-white/50">G</span>
-                            </span>
-                          </>
-                        )}
-                      </div>
+                <section ref={receiptRef} className="rounded-3xl overflow-hidden shadow-md border border-teal-200 dark:border-teal-800/50 bg-gradient-to-br from-cyan-50 via-sky-50 to-teal-50 dark:from-cyan-950 dark:via-slate-900 dark:to-teal-950 text-zinc-800 dark:text-zinc-100">
+                  <div className="px-6 pt-5 pb-4 border-b border-dashed border-teal-200 dark:border-teal-800/50 relative text-center">
+                    <p className="text-[10px] text-zinc-400 dark:text-teal-500/60 uppercase tracking-[0.2em] font-mono">DDINGTOWN</p>
+                    <p className="text-sm font-bold mt-1">연금품 영수증</p>
+                    <div className="mt-2 flex justify-center gap-4 text-[11px] text-zinc-500 dark:text-zinc-400 font-mono">
+                      <span>{result.calculatedAt.toLocaleDateString('ko-KR', { year: 'numeric', month: '2-digit', day: '2-digit' })}</span>
+                      <span>{result.calculatedAt.toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}</span>
                     </div>
-                    <div className="pt-4 border-t border-white/20 grid grid-cols-4 gap-2 text-center">
-                      {([1, 2, 3, 0] as const).map((tier) => {
-                        const TIER_COLORS: Record<number, string> = { 1: 'text-slate-300', 2: 'text-blue-200', 3: 'text-amber-300', 0: 'text-purple-300' };
-                        const tierRevenue = result.tierRevenues[tier] ?? 0;
-                        return (
-                          <div key={tier} className="space-y-1">
-                            <div className="text-[10px] text-white/50">{tier}성</div>
-                            <div className={`font-mono text-sm font-bold ${TIER_COLORS[tier]}`}>
-                              {tierRevenue > 0 ? tierRevenue.toLocaleString() : <span className="text-white/25">—</span>}
-                            </div>
-                          </div>
-                        );
-                      })}
+                    <div className={`absolute top-4 right-4 flex gap-1.5 ${isCapturing ? 'invisible' : ''}`}>
+                      <button
+                        onClick={handleDownloadReceipt}
+                        className="text-[10px] font-mono font-semibold px-2 py-1 rounded border border-teal-300 dark:border-teal-700 text-teal-600 dark:text-teal-400 hover:bg-teal-100/50 dark:hover:bg-teal-900/30 transition-colors"
+                        title="이미지로 저장"
+                      >
+                        저장
+                      </button>
+                      <button
+                        onClick={() => setIsReceiptExpanded(v => !v)}
+                        className="text-[10px] font-mono font-semibold px-2 py-1 rounded border border-teal-300 dark:border-teal-700 text-teal-600 dark:text-teal-400 hover:bg-teal-100/50 dark:hover:bg-teal-900/30 transition-colors"
+                      >
+                        {isReceiptExpanded ? '요약' : '상세'}
+                      </button>
                     </div>
+                  </div>
+                  {isReceiptExpanded && <div className="px-6 pt-4 pb-3">
+                    <div className="grid grid-cols-[1fr_3rem_5.5rem] text-[10px] text-zinc-400 dark:text-teal-500/60 uppercase tracking-wider pb-2 border-b border-dashed border-teal-200 dark:border-teal-800/50 font-mono">
+                      <span>상품명</span>
+                      <span className="text-center">수량</span>
+                      <span className="text-right">금액</span>
+                    </div>
+                    <div className="mt-2 divide-y divide-dashed divide-teal-200 dark:divide-teal-800/50">
+                      {(() => {
+                        const TIER_DOT: Record<number, string> = { 0: 'bg-purple-400', 1: 'bg-slate-400', 2: 'bg-blue-400', 3: 'bg-amber-400' };
+                        const TIER_LABEL: Record<number, string> = { 0: '희석액', 1: '1성', 2: '2성', 3: '3성' };
+                        return RECIPES
+                          .filter(r => (result.craftResults[r.id] ?? 0) > 0)
+                          .sort((a, b) => b.tier - a.tier || (result.craftRevenues[b.id] ?? 0) - (result.craftRevenues[a.id] ?? 0))
+                          .map(r => {
+                            const count = result.craftResults[r.id];
+                            const total = result.craftRevenues[r.id] ?? 0;
+                            const perItem = count > 0 ? Math.round(total / count) : 0;
+                            return (
+                              <div key={r.id} className="grid grid-cols-[1fr_3rem_5.5rem] items-center py-2 gap-x-2">
+                                <div className="min-w-0">
+                                  <div className="flex items-center gap-1.5">
+                                    <span className={`flex-shrink-0 w-1.5 h-1.5 rounded-full ${TIER_DOT[r.tier]}`} />
+                                    <span className="text-[12px] font-semibold text-zinc-800 dark:text-zinc-100 leading-tight">{r.name}</span>
+                                    <span className="text-[10px] text-zinc-400 dark:text-zinc-500 flex-shrink-0">{TIER_LABEL[r.tier]}</span>
+                                  </div>
+                                  <p className="text-[10px] text-zinc-400 dark:text-zinc-500 mt-0.5 pl-3 font-mono">× {perItem.toLocaleString('ko-KR')} G</p>
+                                </div>
+                                <span className="text-[12px] font-mono text-zinc-700 dark:text-zinc-300 text-center">{count}개</span>
+                                <span className="text-[12px] font-bold text-zinc-800 dark:text-zinc-100 text-right font-mono">{total.toLocaleString('ko-KR')}</span>
+                              </div>
+                            );
+                          });
+                      })()}
+                    </div>
+                  </div>}
+                  <div className="border-t border-dashed border-teal-200 dark:border-teal-800/50 mx-6" />
+                  <div className="px-6 py-3 space-y-1.5 font-mono">
+                    <div className="flex justify-between text-[11px] text-zinc-500 dark:text-zinc-400">
+                      <span>총 매출</span>
+                      <span>{(result.totalRevenue - result.alchemyBonusRevenue).toLocaleString('ko-KR')} G</span>
+                    </div>
+                    {result.alchemyBonusRevenue > 0 && (
+                      <div className="flex justify-between text-[11px] text-emerald-600 dark:text-emerald-400">
+                        <span>전문가 스킬 보너스</span>
+                        <span>+{result.alchemyBonusRevenue.toLocaleString('ko-KR')} G</span>
+                      </div>
+                    )}
+                    <div className="flex justify-between text-[11px] text-red-500 dark:text-red-400">
+                      <span>부재료 비용</span>
+                      <span>-{result.totalCost.toLocaleString('ko-KR')} G</span>
+                    </div>
+                    {seafoodBuyCost > 0 && (
+                      <div className="flex justify-between text-[11px] text-rose-600 dark:text-rose-400">
+                        <span>어패류 매입</span>
+                        <span>-{Math.floor(seafoodBuyCost).toLocaleString('ko-KR')} G</span>
+                      </div>
+                    )}
+                  </div>
+                  <div className="border-t-2 border-teal-600 dark:border-teal-700 mx-6" />
+                  <div className="px-6 py-4 flex justify-between items-baseline">
+                    <span className="text-sm font-bold">합 계</span>
+                    <div className="flex items-baseline gap-1.5 font-mono">
+                      <span className="text-3xl font-black tracking-tight">{Math.floor(result.netProfit - seafoodBuyCost).toLocaleString('ko-KR')}</span>
+                      <span className="text-xs text-zinc-500 dark:text-zinc-400">G</span>
+                    </div>
+                  </div>
+                  <div className="border-t border-dashed border-teal-200 dark:border-teal-800/50 mx-6 pt-3 pb-4 text-center text-[11px] text-teal-500/70 dark:text-teal-400/50 font-mono space-y-0.5">
+                    {result.alchemyBonusRevenue > 0 && (
+                      <p className="text-emerald-600 dark:text-emerald-400">프리미엄 한정가 Lv.{result.alchemyLevel}</p>
+                    )}
                   </div>
                 </section>
                 <Outline

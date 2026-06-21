@@ -8,6 +8,7 @@ import {
 
 export type CalculationResult = {
   craftResults: Record<string, number>;
+  craftRevenues: Record<string, number>;
   usedSubs: Record<string, number>;
   totalRevenue: number;
   totalCost: number;
@@ -17,6 +18,8 @@ export type CalculationResult = {
   shadowValue: number;
   tierRevenues: Record<number, number>;
   alchemyBonusRevenue: number;
+  alchemyLevel: number;
+  calculatedAt: Date;
 };
 
 export interface CalcInput {
@@ -25,6 +28,7 @@ export interface CalcInput {
   extractMode: "all" | "exclude" | "only";
   intermediateInventory: Record<string, number>;
   alchemyBonus: number;
+  alchemyLevel: number;
 }
 
 // ── Module-level constants ─────────────────────────────────────────────────
@@ -261,6 +265,7 @@ export function calculateSeafoodProfit(input: CalcInput): CalculationResult {
   // ── Result accounting ──────────────────────────────────────────────────
 
   const craftResults: Record<string, number> = {};
+  const craftRevenues: Record<string, number> = {};
   const usedSubs: Record<string, number> = {};
   const tierRevenues: Record<number, number> = { 0: 0, 1: 0, 2: 0, 3: 0 };
   let totalGross = 0, totalCost = 0, totalNet = 0, totalAlchemyBonus = 0;
@@ -273,6 +278,7 @@ export function calculateSeafoodProfit(input: CalcInput): CalculationResult {
     const adjV = adjValue(r);
 
     craftResults[r.id] = count;
+    craftRevenues[r.id] = count * adjV;
     tierRevenues[r.tier] = (tierRevenues[r.tier] || 0) + count * adjV;
     totalGross += count * adjV;
     totalAlchemyBonus += count * (adjV - r.baseValue);
@@ -383,6 +389,7 @@ export function calculateSeafoodProfit(input: CalcInput): CalculationResult {
 
   return {
     craftResults,
+    craftRevenues,
     usedSubs,
     totalRevenue: totalGross,
     totalCost,
@@ -392,5 +399,7 @@ export function calculateSeafoodProfit(input: CalcInput): CalculationResult {
     shadowValue: 0,
     tierRevenues,
     alchemyBonusRevenue: totalAlchemyBonus,
+    alchemyLevel: input.alchemyLevel,
+    calculatedAt: new Date(),
   };
 }
