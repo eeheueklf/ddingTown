@@ -38,6 +38,9 @@ export const STORAGE_KEYS = {
   FISHER_CRAFT_PRICES: "fisher-craft-prices",
   FISHER_CRAFT_PRICE_MODE: "fisher-craft-price-mode",
 
+  // 해양 - 최적 채집 계산기
+  FISHER_HARVEST_INVENTORY: "fisher-harvest-inventory",
+
   // 해양 - 스태미나 추천 전문가
   FISHER_EXCLUDE_STONE_VALUE: "fisher-exclude-stone-value",
   FISHER_EXCLUDE_SP_VALUE: "fisher-exclude-sp-value",
