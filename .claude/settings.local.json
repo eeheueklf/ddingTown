@@ -42,7 +42,10 @@
       "PowerShell(node harvest-test-runner.js)",
       "Bash(git stash *)",
       "Bash(npm list *)",
-      "Bash(npm install *)"
+      "Bash(npm install *)",
+      "Bash(Select-Object FullName, PSIsContainer)",
+      "Bash(Sort-Object FullName)",
+      "PowerShell(Get-ChildItem -Path \"C:\\\\Users\\\\eeheu\\\\Documents\\\\GitHub\\\\ddingTown\\\\features\\\\\\(fisher\\)\" -Recurse | Where-Object {$_.PSIsContainer -eq $false} | Sort-Object FullName | Select-Object FullName)"
     ]
   }
 }

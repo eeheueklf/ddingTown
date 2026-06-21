@@ -63,11 +63,11 @@ export function GemProductClient() {
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
 
-          {/* ── 좌측: 보석 수량 입력 ── */}
+          {/* ── 좌측: 정동석 수량 입력 ── */}
           <div className="lg:col-span-4 space-y-4">
             <section className="bg-card rounded-2xl border border-border shadow-sm overflow-hidden">
               <div className="flex items-center justify-between px-5 py-4 border-b border-border">
-                <h2 className="text-sm font-bold">보유 보석 수량</h2>
+                <h2 className="text-sm font-bold">보유 정동석 수량</h2>
                 <button onClick={resetGemCounts}
                   className="text-[11px] text-muted-foreground flex items-center gap-1 hover:text-foreground cursor-pointer">
                   <RotateCcw className="w-3 h-3" /> 초기화
@@ -106,7 +106,7 @@ export function GemProductClient() {
                             "px-4 py-2.5",
                             total > 0 && "bg-amber-500/5"
                           )}>
-                            {/* 보석 이름 + 합계 */}
+                            {/* 정동석 이름 + 합계 */}
                             <div className="flex items-center gap-2 mb-1.5">
                               <Image src={gem.gemImage} alt={gem.name} width={18} height={18} unoptimized
                                 className="[image-rendering:pixelated] shrink-0" />
@@ -165,7 +165,7 @@ export function GemProductClient() {
                 </div>
                 <p className="text-sm font-bold text-foreground/80 mb-1">계산 대기 중</p>
                 <p className="text-xs text-muted-foreground max-w-xs leading-relaxed">
-                  좌측의 보유 보석 수량을 입력하시면 실시간으로 재료비 차감 후의 예상 순이익을 계산해 드립니다.
+                  좌측의 보유 정동석 수량을 입력하시면 실시간으로 재료비 차감 후의 예상 순이익을 계산해 드립니다.
                 </p>
               </section>
             ) : (
@@ -281,7 +281,7 @@ export function GemProductClient() {
 
               {totalGemCount === 0 ? (
                 <div className="py-10 text-center text-sm text-muted-foreground">
-                  보유 보석 수를 입력하면 필요 재료가 계산됩니다.
+                  보유 정동석 수를 입력하면 필요 재료가 계산됩니다.
                 </div>
               ) : (
                 <>

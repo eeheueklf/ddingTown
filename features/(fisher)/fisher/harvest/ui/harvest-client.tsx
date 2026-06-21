@@ -10,6 +10,7 @@ import { FISHER_SKILL_DATA } from "@/lib/data/fisher_info";
 import { cn } from "@/lib/utils/format";
 import { calculateHarvest, type HarvestResult } from "../lib/calculate-harvest";
 import { STAMINA_PER_CATCH } from "@/features/(fisher)/fisher/stamina/lib/stamina-simulator";
+import { StackInput } from "@/shared/components/stack-input";
 import Link from "next/link";
 
 interface FisherConfig {
@@ -26,6 +27,7 @@ const STAR_LABEL = ["1성", "2성", "3성"] as const;
 
 export function HarvestClient() {
   const [config] = useLocalStorage<FisherConfig>(STORAGE_KEYS.FISHER_EXPERT_CONFIG, DEFAULT_CONFIG);
+  const [inscription] = useLocalStorage<Record<string, number>>("ddingTown_fisher_inscription", {});
   const [stamina, setStamina] = useLocalStorage<number>(STORAGE_KEYS.FISHER_STAMINA_INPUT, 3000);
   const [inventory, setInventory] = useLocalStorage<Record<string, number>>(
     STORAGE_KEYS.FISHER_HARVEST_INVENTORY,
@@ -56,7 +58,9 @@ export function HarvestClient() {
     starStar: config.starStar ?? 0,
     alchemyBonus,
     prices: {},
-  }), [stamina, inventory, config.rodStage, config.deepSea, config.starStar, alchemyBonus]);
+    seafoodLuck: inscription.SEAFOOD_LUCK ?? 0,
+    fishermanRoulette: inscription.FISHERMAN_ROULETTE ?? 0,
+  }), [stamina, inventory, config.rodStage, config.deepSea, config.starStar, alchemyBonus, inscription.SEAFOOD_LUCK, inscription.FISHERMAN_ROULETTE]);
 
   useEffect(() => {
     setIsCalculating(true);
@@ -109,7 +113,7 @@ export function HarvestClient() {
                 Fisher Harvest
               </span>
               <h1 className="text-xl md:text-2xl font-black tracking-tight leading-tight text-foreground">
-                최적 채집 계산기
+                스태 배분 계산기
               </h1>
               <p className="text-muted-foreground text-xs mt-0.5">
                 보유 어패류와 스태미나를 입력하면 채집 후 예상 보유 수량을 계산합니다
@@ -132,16 +136,6 @@ export function HarvestClient() {
 
             {/* Config summary (read-only) */}
             <section className="bg-card p-6 rounded-2xl shadow-sm border border-border">
-              <div className="flex items-center justify-between mb-3">
-                <h2 className="text-sm font-bold text-foreground">낚싯대 & 스킬</h2>
-                <Link
-                  href="/fisher/setting"
-                  className="flex items-center gap-1 text-[10px] text-primary hover:underline font-medium"
-                >
-                  <ExternalLink className="w-2.5 h-2.5" />
-                  전문가 세팅에서 변경
-                </Link>
-              </div>
               <div className="space-y-2 p-3 rounded-xl bg-muted border border-border text-xs">
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">낚싯대 강화</span>
@@ -160,6 +154,18 @@ export function HarvestClient() {
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">프리미엄 한정가</span>
                   <span className="font-mono font-semibold">Lv.{config.alchemyPrice ?? 0}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">어패 행운</span>
+                  <span className="font-mono font-semibold">
+                    {(inscription.SEAFOOD_LUCK ?? 0) > 0 ? `Lv.${inscription.SEAFOOD_LUCK}` : "미적용"}
+                  </span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">어부 룰렛</span>
+                  <span className="font-mono font-semibold">
+                    {(inscription.FISHERMAN_ROULETTE ?? 0) > 0 ? `Lv.${inscription.FISHERMAN_ROULETTE}` : "미적용"}
+                  </span>
                 </div>
               </div>
               {rodUnequipped && (
@@ -229,19 +235,10 @@ export function HarvestClient() {
                       <span className="text-xs font-medium text-foreground">{type}</span>
                     </div>
                     {STAR_KEYS.map(star => (
-                      <input
+                      <StackInput
                         key={star}
-                        type="number"
-                        min={0}
-                        value={draftInventory[`${type}${star}`] || ""}
-                        placeholder="0"
-                        onChange={e => setDraftInv(type, star, Number(e.target.value) || 0)}
-                        className={cn(
-                          "w-full h-8 px-2 rounded-md text-xs font-mono text-right bg-card border text-foreground focus:outline-none focus:ring-1 focus:ring-ring",
-                          star === 3
-                            ? "border-amber-400/50 bg-amber-50/30 dark:bg-amber-950/20"
-                            : "border-border",
-                        )}
+                        value={draftInventory[`${type}${star}`] || 0}
+                        onChange={(val) => setDraftInv(type, star, val)}
                       />
                     ))}
                   </div>
@@ -288,7 +285,7 @@ export function HarvestClient() {
           {/* Right: Results */}
           <div>
             <section className="bg-card p-6 rounded-2xl shadow-sm border border-border">
-              <h2 className="text-sm font-bold text-foreground mb-4">최적 채집 배분</h2>
+              <h2 className="text-sm font-bold text-foreground mb-4">스태미나 배분</h2>
 
               {rodUnequipped ? (
                 <div className="flex flex-col items-center justify-center h-64 text-center text-sm text-muted-foreground space-y-2">
@@ -390,7 +387,7 @@ function ResultView({ result, totalStamina }: { result: HarvestResult; totalStam
       {/* Expected inventory */}
       <div className="rounded-xl border border-border bg-muted/30 overflow-hidden">
         <div className="px-4 py-2.5 border-b border-border">
-          <span className="text-xs font-semibold text-foreground">채집 후 예상 보유 수량</span>
+          <span className="text-xs font-semibold text-foreground">예상 보유 수량</span>
         </div>
         <div className="p-3 space-y-2">
           <div className="grid grid-cols-[72px_1fr_1fr_1fr] gap-1.5 px-1">
