@@ -143,26 +143,7 @@ export function SeafoodCraftingClient() {
   const [isPricesExpanded, setIsPricesExpanded] = useState(false);
   const [isBuyPriceExpanded, setIsBuyPriceExpanded] = useState(false);
   const [isSliderExpanded, setIsSliderExpanded] = useState(true);
-  const [isReceiptExpanded, setIsReceiptExpanded] = useState(true);
-  const receiptRef = useRef<HTMLElement>(null);
 
-  const [isCapturing, setIsCapturing] = useState(false);
-
-  const handleDownloadReceipt = async () => {
-    if (!receiptRef.current) return;
-    setIsCapturing(true);
-    await new Promise(r => setTimeout(r, 50));
-    try {
-      const { toPng } = await import("html-to-image");
-      const dataUrl = await toPng(receiptRef.current, { pixelRatio: 2 });
-      const link = document.createElement("a");
-      link.download = `연금영수증_${result?.calculatedAt.toLocaleDateString('ko-KR').replace(/\. /g, '-').replace('.', '')}.png`;
-      link.href = dataUrl;
-      link.click();
-    } finally {
-      setIsCapturing(false);
-    }
-  };
   const [useStack, setUseStack] = useLocalStorage(STORAGE_KEYS.FISHER_USE_STACK, true);
   const [useSlot, setUseSlot] = useLocalStorage(STORAGE_KEYS.FISHER_USE_SLOT, false);
   const selectedSubs = new Set<SubMaterial>(selectedSubsRaw);
@@ -404,7 +385,7 @@ export function SeafoodCraftingClient() {
                   contentClassName="py-4 px-6 border-t border-border space-y-4"
                 >
                   <div className="flex items-center justify-between">
-                    <p className="text-[10px] text-muted-foreground/80">Tab으로 칸 이동 / 계산하기를 눌러주세요</p>
+                    <p className="text-[10px] text-muted-foreground/80">Tab으로 칸 이동</p>
                     <div className="flex items-center gap-3">
                       <button onClick={resetInventory} className="cursor-pointer text-[11px] text-muted-foreground flex items-center gap-1 hover:text-foreground transition-colors" title="입력 수량 전체 초기화">
                         <RotateCcw className="w-3 h-3" /> 초기화
@@ -484,7 +465,7 @@ export function SeafoodCraftingClient() {
                   )}
 
                   <div className="flex items-center justify-between">
-                    <p className="text-[11px] text-muted-foreground">Tab으로 칸 이동 / 계산하기를 눌러주세요</p>
+                    <p className="text-[11px] text-muted-foreground">Tab으로 칸 이동</p>
                     <button
                       onClick={resetIntermediateInventory}
                       className="cursor-pointer text-[11px] text-muted-foreground flex items-center gap-1 hover:text-foreground transition-colors"
@@ -706,154 +687,48 @@ export function SeafoodCraftingClient() {
           <div className="lg:col-span-7 space-y-6">
             {result ? (
               <>
-                <section ref={receiptRef} className="rounded-3xl overflow-hidden shadow-lg border border-[#e2dcd0] dark:border-border bg-[#fefcf8] dark:bg-card text-zinc-800 dark:text-foreground flex flex-col relative transition-all duration-300">
-                  {/* Rainbow Top Border */}
-                  <div className="h-1.5 w-full bg-gradient-to-r from-violet-500 via-indigo-500 via-sky-500 via-emerald-500 via-amber-500 to-rose-500 shrink-0" />
-
-                  <div className="px-6 pt-6 pb-4 border-b border-dashed border-zinc-200 dark:border-border relative text-center">
-                    {/* Retro Stamp */}
-                    <p className="text-[10px] text-zinc-400 dark:text-muted-foreground uppercase tracking-[0.25em] font-mono font-bold">DDINGTOWN</p>
-                    <h3 className="text-base font-extrabold mt-1.5 text-zinc-800 dark:text-foreground flex items-center justify-center gap-1.5">
-                      <span>🧾</span> 연금품 영수증
-                    </h3>
-                    <div className="mt-2 flex justify-center gap-4 text-[11px] text-zinc-400 dark:text-muted-foreground font-mono">
-                      <span>{result.calculatedAt.toLocaleDateString('ko-KR', { year: 'numeric', month: '2-digit', day: '2-digit' })}</span>
-                      <span>{result.calculatedAt.toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}</span>
-                    </div>
-                    <div className={`absolute top-5 right-4 flex gap-1 ${isCapturing ? 'invisible' : ''}`}>
-                      <button
-                        onClick={handleDownloadReceipt}
-                        className="text-[10px] font-semibold px-2 py-1 rounded bg-zinc-100 dark:bg-muted text-zinc-600 dark:text-muted-foreground hover:bg-zinc-200 dark:hover:bg-muted/80 transition-colors border border-zinc-200 dark:border-border cursor-pointer"
-                        title="이미지로 저장"
-                      >
-                        저장
-                      </button>
-                      <button
-                        onClick={() => setIsReceiptExpanded(v => !v)}
-                        className="text-[10px] font-semibold px-2 py-1 rounded bg-zinc-100 dark:bg-muted text-zinc-600 dark:text-muted-foreground hover:bg-zinc-200 dark:hover:bg-muted/80 transition-colors border border-zinc-200 dark:border-border cursor-pointer"
-                      >
-                        {isReceiptExpanded ? '요약' : '상세'}
-                      </button>
-                    </div>
-                  </div>
-
-                  {isReceiptExpanded && (
-                    <div className="px-6 pt-4 pb-3">
-                      <div className="grid grid-cols-[1fr_3rem_5.5rem] text-[10px] text-zinc-500 dark:text-muted-foreground uppercase tracking-wider pb-2 border-b border-dashed border-zinc-200 dark:border-border font-mono">
-                        <span>연금품</span>
-                        <span className="text-center">수량</span>
-                        <span className="text-right">금액</span>
-                      </div>
-                      <div className="mt-2 divide-y divide-dashed divide-zinc-200/50 dark:divide-border/40">
-                        {(() => {
-                          const TIER_DOT: Record<number, string> = { 0: 'bg-purple-400', 1: 'bg-slate-400', 2: 'bg-blue-400', 3: 'bg-amber-400' };
-                          const TIER_LABEL: Record<number, string> = { 0: '희석액', 1: '1성', 2: '2성', 3: '3성' };
-                          return RECIPES
-                            .filter(r => (result.craftResults[r.id] ?? 0) > 0)
-                            .sort((a, b) => b.tier - a.tier || (result.craftRevenues[b.id] ?? 0) - (result.craftRevenues[a.id] ?? 0))
-                            .map(r => {
-                              const count = result.craftResults[r.id];
-                              const total = result.craftRevenues[r.id] ?? 0;
-                              const perItem = count > 0 ? Math.round(total / count) : 0;
-                              return (
-                                <div key={r.id} className="grid grid-cols-[1fr_3rem_5.5rem] items-center py-2 gap-x-2">
-                                  <div className="min-w-0">
-                                    <div className="flex items-center gap-1.5">
-                                      <span className={`flex-shrink-0 w-1.5 h-1.5 rounded-full ${TIER_DOT[r.tier]}`} />
-                                      <span className="text-[12px] font-semibold text-zinc-800 dark:text-foreground leading-tight">{r.name}</span>
-                                      <span className="text-[10px] text-zinc-400 dark:text-muted-foreground flex-shrink-0">{TIER_LABEL[r.tier]}</span>
-                                    </div>
-                                    <p className="text-[10px] text-zinc-400 dark:text-muted-foreground mt-0.5 pl-3 font-mono">× {perItem.toLocaleString('ko-KR')} G</p>
-                                  </div>
-                                  <span className="text-[12px] font-mono text-zinc-600 dark:text-zinc-300 text-center">{count}개</span>
-                                  <span className="text-[12px] font-bold text-zinc-800 dark:text-foreground text-right font-mono">{total.toLocaleString('ko-KR')}</span>
-                                </div>
-                              );
-                            });
-                        })()}
-                      </div>
-                    </div>
-                  )}
-
-                  <div className="border-t border-dashed border-zinc-200 dark:border-border mx-6" />
-
-                  <div className="px-6 py-4 space-y-2 font-mono text-[11px]">
-                    <div className="flex justify-between items-center text-zinc-500 dark:text-muted-foreground">
-                      <span className="flex items-center gap-1.5">
-                        <span className="w-1.5 h-1.5 rounded-full bg-zinc-400 shrink-0" />
-                        기본 판매가
-                      </span>
-                      <span className="font-semibold inline-flex items-center gap-1 text-zinc-800 dark:text-foreground">
-                        {(result.totalRevenue - result.alchemyBonusRevenue).toLocaleString('ko-KR')} G
-                        <CoinIcon size={10} />
-                      </span>
-                    </div>
-
-                    {result.alchemyBonusRevenue > 0 && (
-                      <div className="flex justify-between items-center text-emerald-600 dark:text-emerald-400">
-                        <span className="flex items-center gap-1.5 font-bold font-mono">
-                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0 animate-pulse" />
-                          프리미엄 한정가 ({result.alchemyLevel ?? 0}Lv)
+                <section className="relative overflow-hidden p-6 rounded-3xl shadow-sm border border-indigo-500/30 bg-gradient-to-br from-indigo-300 to-blue-700 text-white">
+                  <div className="absolute inset-0 bg-black/40" />
+                  <div className="relative space-y-4">
+                    <div>
+                      <p className="text-[11px] text-white/50 uppercase tracking-widest font-semibold mb-2">하루 예상 순수익</p>
+                      <div className="flex items-baseline gap-2 mb-3">
+                        <span className="font-black font-mono text-4xl md:text-5xl tracking-tight">
+                          {Math.floor(result.netProfit - seafoodBuyCost).toLocaleString('ko-KR')}
                         </span>
-                        <span className="font-bold inline-flex items-center gap-1">
-                          +{result.alchemyBonusRevenue.toLocaleString('ko-KR')} G
-                          <CoinIcon size={10} />
-                        </span>
+                        <CoinIcon size={15} />
                       </div>
-                    )}
-
-                    <div className="flex justify-between items-center text-rose-600 dark:text-rose-400">
-                      <span className="flex items-center gap-1.5">
-                        <span className="w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0" />
-                        부재료 비용
-                      </span>
-                      <span className="font-semibold inline-flex items-center gap-1">
-                        -{result.totalCost.toLocaleString('ko-KR')} G
-                        <CoinIcon size={10} />
-                      </span>
-                    </div>
-
-                    {seafoodBuyCost > 0 && (
-                      <div className="flex justify-between items-center text-amber-600 dark:text-amber-400">
-                        <span className="flex items-center gap-1.5">
-                          <span className="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0" />
-                          어패류 직접 매입
+                      <div className="flex flex-wrap items-center gap-2 text-xs">
+                        <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/10 backdrop-blur-sm">
+                          <span className="text-white/60">총 매출</span>
+                          <span className="font-mono font-bold">{(result.totalRevenue - result.alchemyBonusRevenue).toLocaleString()}</span>
+                          <span className="text-white/50">G</span>
                         </span>
-                        <span className="font-semibold inline-flex items-center gap-1">
-                          -{Math.floor(seafoodBuyCost).toLocaleString('ko-KR')} G
-                          <CoinIcon size={10} />
-                        </span>
+                        {result.alchemyBonusRevenue > 0 && (
+                          <>
+                            <span className="text-white/30 text-base">+</span>
+                            <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/20 backdrop-blur-sm">
+                              <span className="text-white/60">연금 스킬</span>
+                              <span className="font-mono font-bold text-emerald-300">+{result.alchemyBonusRevenue.toLocaleString()}</span>
+                              <span className="text-white/50">G</span>
+                            </span>
+                          </>
+                        )}
                       </div>
-                    )}
-                  </div>
-
-                  {/* Total Summary Box */}
-                  <div className="px-6 py-4 bg-gradient-to-r from-emerald-500/10 via-teal-500/5 to-emerald-500/10 dark:from-emerald-500/10 dark:via-teal-500/5 dark:to-emerald-500/10 rounded-2xl mx-6 mb-4 border border-emerald-500/20 dark:border-emerald-500/20 flex justify-between items-center shadow-sm">
-                    <div className="flex flex-col">
-                      <span className="text-xs font-bold text-emerald-700 dark:text-emerald-400">합계</span>
                     </div>
-                    <div className="flex items-center gap-1 font-mono">
-                      <span className={`text-2xl font-black tracking-tight ${result.netProfit - seafoodBuyCost >= 0
-                        ? "text-emerald-600 dark:text-emerald-400"
-                        : "text-rose-600 dark:text-rose-400"
-                        }`}>
-                        {result.netProfit - seafoodBuyCost >= 0 ? "+" : ""}
-                        {Math.floor(result.netProfit - seafoodBuyCost).toLocaleString('ko-KR')}
-                      </span>
-                      <span className="text-xs text-zinc-500 dark:text-zinc-400 font-bold">G</span>
-                      <CoinIcon size={16} className="ml-1 shrink-0" />
-                    </div>
-                  </div>
-
-                  {/* Barcode & Footer info */}
-                  <div className="border-t border-dashed border-zinc-200 dark:border-border mx-6 pt-3 pb-5 flex flex-col items-center justify-center gap-2">
-                    <div className="flex flex-col items-center justify-center opacity-75 dark:opacity-60 select-none">
-                      <div className="flex items-center gap-[1.5px] h-6">
-                        {[1, 3, 1, 2, 4, 1, 3, 2, 1, 4, 2, 1, 3, 1, 2, 4, 1, 2, 3, 1, 4, 2, 1, 3, 1, 2, 4, 1].map((w, i) => (
-                          <div key={i} className="bg-zinc-700 dark:bg-zinc-400 h-full" style={{ width: `${w}px` }} />
-                        ))}
-                      </div>
-                      <span className="text-[8px] text-zinc-400 dark:text-muted-foreground tracking-[0.25em] font-mono mt-1">DDINGTOWN</span>
+                    <div className="pt-4 border-t border-white/20 grid grid-cols-4 gap-2 text-center">
+                      {([1, 2, 3, 0] as const).map((tier) => {
+                        const TIER_COLORS: Record<number, string> = { 1: 'text-slate-300', 2: 'text-blue-200', 3: 'text-amber-300', 0: 'text-purple-300' };
+                        const tierRevenue = result.tierRevenues[tier] ?? 0;
+                        return (
+                          <div key={tier} className="space-y-1">
+                            <div className="text-[10px] text-white/50">{tier === 0 ? "희석액" : `${tier}성`}</div>
+                            <div className={`font-mono text-sm font-bold ${TIER_COLORS[tier]}`}>
+                              {tierRevenue > 0 ? tierRevenue.toLocaleString() : <span className="text-white/25">—</span>}
+                            </div>
+                          </div>
+                        );
+                      })}
                     </div>
                   </div>
                 </section>

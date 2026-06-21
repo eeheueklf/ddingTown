@@ -26,6 +26,7 @@ export const STORAGE_KEYS = {
   FISHER_OUTLINE_SHOWNAME: "fisher-outline-showname",
   FISHER_SUMMARY_FULLNAME: "fisher-summary-fullname",
   FISHER_SUMMARY_SHOW_TONIC: "fisher-summary-show-tonic",
+  FISHER_RECEIPT_EXPANDED: "fisher-receipt-expanded",
 
   // 해양 - 연금 계산기 LITE
   FISHER_EXTRACT_MODE: "fisher-extract-mode",
