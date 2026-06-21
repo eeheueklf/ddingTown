@@ -18,7 +18,7 @@ export type CalculationResult = {
   shadowValue: number;
   tierRevenues: Record<number, number>;
   alchemyBonusRevenue: number;
-  alchemyLevel: number;
+  alchemyLevel?: number;
   calculatedAt: Date;
 };
 
@@ -28,7 +28,7 @@ export interface CalcInput {
   extractMode: "all" | "exclude" | "only";
   intermediateInventory: Record<string, number>;
   alchemyBonus: number;
-  alchemyLevel: number;
+  alchemyLevel?: number;
 }
 
 // ── Module-level constants ─────────────────────────────────────────────────
