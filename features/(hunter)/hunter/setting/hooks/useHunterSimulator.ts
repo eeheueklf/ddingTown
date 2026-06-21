@@ -28,12 +28,13 @@ export function useHunterSimulator() {
     if (!user) { dbLoadedRef.current = true; return; }
 
     getJobConfig<HunterConfig>(user.id, 'hunter').then((dbConfig) => {
-      if (dbConfig) {
+      if (dbConfig && !dbLoadedRef.current) {
         setConfig(dbConfig);
       }
       dbLoadedRef.current = true;
     }).catch(() => { dbLoadedRef.current = true; });
-  }, [user, isUserLoading, setConfig]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user, isUserLoading]);
 
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isFirstRender = useRef(true);

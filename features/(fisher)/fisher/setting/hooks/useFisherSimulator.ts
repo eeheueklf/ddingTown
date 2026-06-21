@@ -32,12 +32,14 @@ export function useFisherSimulator() {
     if (!user) { dbLoadedRef.current = true; return; }
 
     getJobConfig<FisherConfig>(user.id, 'fisher').then((dbConfig) => {
-      if (dbConfig) {
-        setConfig(dbConfig);
+      if (dbConfig && !dbLoadedRef.current) {
+        // rodStage는 로컬스토리지 기준으로 관리하므로 DB 값으로 덮어쓰지 않음
+        setConfig(prev => ({ ...dbConfig, rodStage: prev.rodStage }));
       }
       dbLoadedRef.current = true;
     }).catch(() => { dbLoadedRef.current = true; });
-  }, [user, isUserLoading, setConfig]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user, isUserLoading]);
 
   // 변경 시 DB에 debounce 저장
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);

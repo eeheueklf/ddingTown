@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useCallback } from "react"
 
 export function useLocalStorage<T>(key: string, initial: T) {
   const [value, setValue] = useState<T>(() => {
@@ -11,7 +11,7 @@ export function useLocalStorage<T>(key: string, initial: T) {
     } catch { return initial; }
   });
 
-  const set = (next: T | ((prev: T) => T)) => {
+  const set = useCallback((next: T | ((prev: T) => T)) => {
     setValue(prev => {
       const resolved = typeof next === "function"
         ? (next as (p: T) => T)(prev)
@@ -19,12 +19,13 @@ export function useLocalStorage<T>(key: string, initial: T) {
       try { localStorage.setItem(key, JSON.stringify(resolved)); } catch {}
       return resolved;
     });
-  };
+  }, [key]);
 
-  const remove = () => {
+  const remove = useCallback(() => {
     setValue(initial);
     try { localStorage.removeItem(key); } catch {}
-  };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
 
   return [value, set, remove] as const;
 }

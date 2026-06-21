@@ -404,7 +404,7 @@ export function SeafoodCraftingClient() {
                   contentClassName="py-4 px-6 border-t border-border space-y-4"
                 >
                   <div className="flex items-center justify-between">
-                    <p className="text-[10px] text-muted-foreground/80">입력 후 계산하기를 눌러주세요</p>
+                    <p className="text-[10px] text-muted-foreground/80">Tab으로 칸 이동 / 계산하기를 눌러주세요</p>
                     <div className="flex items-center gap-3">
                       <button onClick={resetInventory} className="cursor-pointer text-[11px] text-muted-foreground flex items-center gap-1 hover:text-foreground transition-colors" title="입력 수량 전체 초기화">
                         <RotateCcw className="w-3 h-3" /> 초기화
@@ -484,7 +484,7 @@ export function SeafoodCraftingClient() {
                   )}
 
                   <div className="flex items-center justify-between">
-                    <p className="text-[11px] text-muted-foreground">입력 후 계산하기를 눌러주세요</p>
+                    <p className="text-[11px] text-muted-foreground">Tab으로 칸 이동 / 계산하기를 눌러주세요</p>
                     <button
                       onClick={resetIntermediateInventory}
                       className="cursor-pointer text-[11px] text-muted-foreground flex items-center gap-1 hover:text-foreground transition-colors"

@@ -15,7 +15,6 @@ export interface ExtraTool {
 }
 
 export const NEW_IDS = new Set<string>([
-  "m-gem"
 ])
 
 export const IMAGE_OVERRIDES: Record<string, string> = {
@@ -33,14 +32,13 @@ export const IMAGE_OVERRIDES: Record<string, string> = {
   'm-calc': '/img/quick-access/random_badge18.png',
   'seafood-purchase': '/img/quick-access/random_badge9.png',
   'm-market': '/img/Enchanted_Netherite_Pickaxe.gif',
-  'm-gem': '/img/quick-access/luxury6_3.png',
+  'm-gem-product': '/img/quick-access/luxury9_3.png',
 }
 
 export const EXTRA_TOOLS: ExtraTool[] = [
   { id: 'calc-hub', label: '계산기 모음', href: '/home/calculator', jobId: 'home' },
   { id: 'calculator', label: '강화 계산기', href: '/home/calculator', jobId: 'home' },
   { id: 'f-calc-lite', label: '연금품 계산기 T1', href: '/fisher/calculator/lite', jobId: 'fisher' },
-  { id: 'm-calc', label: '수수료 계산기', href: '/home/calculator/fee', jobId: 'miner' },
 ]
 
 export const FALLBACK_IDS: string[] = [
@@ -104,4 +102,7 @@ export const BLOCKED_IDS = new Set<string>([
   "fa-guide",
   "f-stamina",
   "m-info",
+  "m-gem",
+  "f-harvest",
+  "m-calc"
 ])

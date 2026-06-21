@@ -75,7 +75,7 @@ export function useMiningSimulator() {
     if (isUserLoading || dbLoadedRef.current) return;
     if (!user) { dbLoadedRef.current = true; return; }
     getJobConfig<MinerExpertConfig>(user.id, 'miner').then((dbConfig) => {
-      if (dbConfig) setExpertConfig(prev => ({
+      if (dbConfig && !dbLoadedRef.current) setExpertConfig(prev => ({
         ...prev,
         sparkle: dbConfig.sparkle,
         dazzle: dbConfig.dazzle,
@@ -85,7 +85,8 @@ export function useMiningSimulator() {
       }));
       dbLoadedRef.current = true;
     }).catch(() => { dbLoadedRef.current = true; });
-  }, [user, isUserLoading, setExpertConfig]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user, isUserLoading]);
 
   const [excludeStoneValue, setExcludeStoneValue] = useLocalStorage<boolean>(STORAGE_KEYS.MINING_EXCLUDE_STONE_VALUE, false);
   const [excludeSpValue, setExcludeSpValue] = useLocalStorage<boolean>(STORAGE_KEYS.MINING_EXCLUDE_SP_VALUE, false);

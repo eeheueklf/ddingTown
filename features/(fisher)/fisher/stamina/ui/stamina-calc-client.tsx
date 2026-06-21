@@ -110,7 +110,7 @@ export function StaminaCalcClient() {
     if (isUserLoading || dbLoadedRef.current) return;
     if (!user) { dbLoadedRef.current = true; return; }
     getJobConfig<FullFisherConfig>(user.id, 'fisher').then((dbConfig) => {
-      if (dbConfig) setConfig(prev => ({
+      if (dbConfig && !dbLoadedRef.current) setConfig(prev => ({
         ...prev,
         deepSea: dbConfig.deepSea,
         clamRefill: dbConfig.clamRefill,
@@ -118,12 +118,13 @@ export function StaminaCalcClient() {
         craftPrice: dbConfig.craftPrice,
         alchemyPrice: dbConfig.alchemyPrice,
         timeReduction: dbConfig.timeReduction,
-        rodStage: dbConfig.rodStage,
+        // rodStage는 로컬스토리지에서만 관리, DB 값으로 덮어쓰지 않음
         shipCount: dbConfig.shipCount,
       }));
       dbLoadedRef.current = true;
     }).catch(() => { dbLoadedRef.current = true; });
-  }, [user, isUserLoading, setConfig]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user, isUserLoading]);
 
   const [fisherInscription, setFisherInscription] = useLocalStorage<Record<string, number>>("ddingTown_fisher_inscription", {});
   const [contractPrice] = useLocalStorage<number>("ddingTown_fisher_inscription_contract_price", 0);
