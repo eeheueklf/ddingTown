@@ -99,6 +99,7 @@ export function useSeafoodCalculator() {
         extractMode,
         intermediateInventory,
         alchemyBonus,
+        alchemyLevel: fisherConfig.alchemyPrice,
       });
 
       setResult(res);

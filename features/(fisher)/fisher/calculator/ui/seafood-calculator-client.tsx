@@ -1,10 +1,10 @@
 "use client"
 
 import { Shell, Calculator, Loader2, RotateCcw, ChevronDown, ChevronUp, Save, FolderDown, Wand2, Send, Share2 } from "lucide-react"
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef } from "react"
 import { useLocalStorage } from "@/shared/hooks/use-local-storage"
 import { STORAGE_KEYS } from "@/lib/config/storage-keys"
-import { SEAFOOD_TYPES, SEAFOOD_SLUG, SUB_MATERIALS, SUB_MATERIAL_SLUG, ITEM_METADATA, DEFAULT_SUB_PRICES } from "@/lib/data/fisher"
+import { SEAFOOD_TYPES, SEAFOOD_SLUG, SUB_MATERIALS, SUB_MATERIAL_SLUG, ITEM_METADATA, DEFAULT_SUB_PRICES, RECIPES } from "@/lib/data/fisher"
 import type { SubMaterial } from "@/lib/data/fisher"
 import { useSeafoodCalculator } from "../hooks/use-seafood-calculator"
 import { StackInput } from "@/shared/components/stack-input"
@@ -143,6 +143,7 @@ export function SeafoodCraftingClient() {
   const [isPricesExpanded, setIsPricesExpanded] = useState(false);
   const [isBuyPriceExpanded, setIsBuyPriceExpanded] = useState(false);
   const [isSliderExpanded, setIsSliderExpanded] = useState(true);
+
   const [useStack, setUseStack] = useLocalStorage(STORAGE_KEYS.FISHER_USE_STACK, true);
   const [useSlot, setUseSlot] = useLocalStorage(STORAGE_KEYS.FISHER_USE_SLOT, false);
   const selectedSubs = new Set<SubMaterial>(selectedSubsRaw);
@@ -384,7 +385,7 @@ export function SeafoodCraftingClient() {
                   contentClassName="py-4 px-6 border-t border-border space-y-4"
                 >
                   <div className="flex items-center justify-between">
-                    <p className="text-[10px] text-muted-foreground/80">입력 후 계산하기를 눌러주세요</p>
+                    <p className="text-[10px] text-muted-foreground/80">Tab으로 칸 이동</p>
                     <div className="flex items-center gap-3">
                       <button onClick={resetInventory} className="cursor-pointer text-[11px] text-muted-foreground flex items-center gap-1 hover:text-foreground transition-colors" title="입력 수량 전체 초기화">
                         <RotateCcw className="w-3 h-3" /> 초기화
@@ -464,7 +465,7 @@ export function SeafoodCraftingClient() {
                   )}
 
                   <div className="flex items-center justify-between">
-                    <p className="text-[11px] text-muted-foreground">입력 후 계산하기를 눌러주세요</p>
+                    <p className="text-[11px] text-muted-foreground">Tab으로 칸 이동</p>
                     <button
                       onClick={resetIntermediateInventory}
                       className="cursor-pointer text-[11px] text-muted-foreground flex items-center gap-1 hover:text-foreground transition-colors"
@@ -713,22 +714,6 @@ export function SeafoodCraftingClient() {
                             </span>
                           </>
                         )}
-                        <span className="text-white/30 text-base">−</span>
-                        <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-red-500/20 backdrop-blur-sm">
-                          <span className="text-white/60">부재료</span>
-                          <span className="font-mono font-bold text-red-300">{result.totalCost.toLocaleString()}</span>
-                          <span className="text-white/50">G</span>
-                        </span>
-                        {seafoodBuyCost > 0 && (
-                          <>
-                            <span className="text-white/30 text-base">−</span>
-                            <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-500/20 backdrop-blur-sm">
-                              <span className="text-white/60">어패류 매입</span>
-                              <span className="font-mono font-bold text-rose-300">{Math.floor(seafoodBuyCost).toLocaleString()}</span>
-                              <span className="text-white/50">G</span>
-                            </span>
-                          </>
-                        )}
                       </div>
                     </div>
                     <div className="pt-4 border-t border-white/20 grid grid-cols-4 gap-2 text-center">
@@ -737,7 +722,7 @@ export function SeafoodCraftingClient() {
                         const tierRevenue = result.tierRevenues[tier] ?? 0;
                         return (
                           <div key={tier} className="space-y-1">
-                            <div className="text-[10px] text-white/50">{tier}성</div>
+                            <div className="text-[10px] text-white/50">{tier === 0 ? "희석액" : `${tier}성`}</div>
                             <div className={`font-mono text-sm font-bold ${TIER_COLORS[tier]}`}>
                               {tierRevenue > 0 ? tierRevenue.toLocaleString() : <span className="text-white/25">—</span>}
                             </div>

@@ -40,14 +40,15 @@ export function useFarmerGuide() {
     if (isUserLoading || dbLoadedRef.current) return;
     if (!user) { dbLoadedRef.current = true; return; }
     getJobConfig<FarmerConfig>(user.id, 'farmer').then((dbConfig) => {
-      if (dbConfig) setExpertConfig({
+      if (dbConfig && !dbLoadedRef.current) setExpertConfig({
         harvestBonus: dbConfig.harvestBonus,
         natureGift: dbConfig.natureGift,
         baseDrop: dbConfig.baseDrop,
       });
       dbLoadedRef.current = true;
     }).catch(() => { dbLoadedRef.current = true; });
-  }, [user, isUserLoading, setExpertConfig]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user, isUserLoading]);
 
   const updateConfig = useCallback(<K extends keyof FarmerGuideConfig>(key: K, value: FarmerGuideConfig[K]) => {
     setConfig(prev => ({ ...prev, [key]: value }));

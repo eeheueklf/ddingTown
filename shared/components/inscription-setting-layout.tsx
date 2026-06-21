@@ -65,7 +65,7 @@ const THEME_CLASSES = {
     text: 'text-zinc-600 dark:text-zinc-400',
     badge: 'bg-zinc-500/10 text-zinc-500 border-zinc-500/25',
     activeTab: 'bg-zinc-500/10 text-zinc-500 border-zinc-500/25',
-    progress: 'bg-zinc-500',
+    progress: 'bg-yellow-400',
     hover: 'hover:bg-zinc-500/5',
   },
 };
@@ -116,7 +116,7 @@ export function InscriptionSettingLayout({ storageKey, soulContract, engraving, 
       const data = JSON.parse(atob(encoded));
       if (data.stonePrices && typeof data.stonePrices === 'object') setStonePrices(data.stonePrices);
       if (typeof data.contractPrice === 'number') setContractPrice(data.contractPrice);
-    } catch {}
+    } catch { }
   }, []);
 
   const handleShare = () => {
@@ -412,20 +412,20 @@ export function InscriptionSettingLayout({ storageKey, soulContract, engraving, 
                       <div className="space-y-1">
                         <div className="font-bold text-foreground text-[10.5px]">코룸</div>
                         <ul className="list-disc list-inside pl-1 space-y-0.5 font-mono">
-                          <li>작은 코룸: 9강+각인2 / 10강+각인1 (3➔2타)</li>
-                          <li>큰 코룸: 9강+각인2 / 10강+각인1 (5➔4타) / 13강+각인2 (4➔3타)</li>
+                          <li>작은 코룸: 9강+각인2 / 10강+각인1 (2타)</li>
+                          <li>큰 코룸: 9강+각인2 / 10강+각인1 (4타) / 12강+각인3 (3타) / 13강+각인2 (3타)</li>
                         </ul>
                       </div><div className="space-y-1 border-t border-border/30 pt-1.5">
                         <div className="font-bold text-foreground text-[10.5px]">리프톤</div>
                         <ul className="list-disc list-inside pl-1 space-y-0.5 font-mono">
-                          <li>작은 리프톤: 9강+각인1 (4➔3타) / 13강+각인2 (3➔2타)</li>
-                          <li>큰 리프톤: 9강+각인3 (7➔5타) / 13강+각인2 (5➔4타)</li>
+                          <li>작은 리프톤: 9강+각인1 (3타) / 12강+각인3 (2타) / 13강+각인2 (32타)</li>
+                          <li>큰 리프톤: 9강+각인3 (7➔5타) / 12강+각인3 (4타) / 13강+각인2 (4타)</li>
                         </ul>
                       </div>
                       <div className="space-y-1 border-t border-border/30 pt-1.5">
                         <div className="font-bold text-foreground text-[10.5px]">세렌트</div>
                         <ul className="list-disc list-inside pl-1 space-y-0.5 font-mono">
-                          <li>작은 세렌트: 9강+각인3 (5➔3타) / 12강+각인1 (4➔3타) / 15강+각인3 (3➔2타)</li>
+                          <li>작은 세렌트: 9강+각인3 (5➔3타) / 12강+각인1 (3타) / 15강+각인3 (2타)</li>
                           <li>큰 세렌트: 9강+각인3 (9➔6타) / 12강+각인3 (7➔5타)</li>
                         </ul>
                       </div>
