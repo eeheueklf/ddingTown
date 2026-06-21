@@ -1,7 +1,8 @@
 "use client"
 
-import { Shell, Calculator, Loader2, RotateCcw, ChevronDown, Save, FolderDown } from "lucide-react"
-import { useState } from "react"
+import { Shell, Calculator, Loader2, RotateCcw, ChevronDown, Save, FolderDown, Download } from "lucide-react"
+import { useState, useRef, useCallback, useEffect } from "react"
+import { toPng } from "html-to-image"
 import { useLocalStorage } from "@/shared/hooks/use-local-storage"
 import { STORAGE_KEYS } from "@/lib/config/storage-keys"
 import Image from "next/image"
@@ -43,6 +44,43 @@ export function CalcLiteClient() {
   const [intermediateInventory, setIntermediateInventory] = useLocalStorage<Record<string, number>>(STORAGE_KEYS.FISHER_INTERMEDIATE_INVENTORY, {});
   const [isCalculating, setIsCalculating] = useState(false);
   const [result, setResult] = useState<ReturnType<typeof calculateBestSeafoodMix> | null>(null);
+
+  const profitCardRef = useRef<HTMLDivElement>(null);
+  const [isSavingImage, setIsSavingImage] = useState(false);
+  const [resultDate, setResultDate] = useState("");
+  const [resultClock, setResultClock] = useState("");
+
+  const handleSaveImage = useCallback(async () => {
+    if (!profitCardRef.current || isSavingImage) return;
+    setIsSavingImage(true);
+    try {
+      const dataUrl = await toPng(profitCardRef.current, {
+        cacheBust: true,
+        pixelRatio: 2,
+        filter: (node) => !(node instanceof HTMLElement && node.dataset.saveExclude === "true"),
+      });
+      const a = document.createElement("a");
+      a.download = `T1계산기_${new Date().toLocaleDateString("ko-KR").replace(/\.\s/g, "-").replace(/\.$/, "")}.png`;
+      a.href = dataUrl;
+      a.click();
+    } catch (e) {
+      console.error("이미지 저장 실패:", e);
+    } finally {
+      setIsSavingImage(false);
+    }
+  }, [isSavingImage]);
+
+  useEffect(() => {
+    if (!result) return;
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = now.getMonth() + 1;
+    const d = now.getDate();
+    const h = String(now.getHours()).padStart(2, "0");
+    const min = String(now.getMinutes()).padStart(2, "0");
+    setResultDate(`${y}년 ${m}월 ${d}일`);
+    setResultClock(`${h}:${min}`);
+  }, [result]);
 
   const [savedIntermediate, setSavedIntermediate] = useLocalStorage<Record<string, number> | null>(STORAGE_KEYS.FISHER_INTERMEDIATE_INVENTORY_SAVED, null);
 
@@ -255,11 +293,22 @@ export function CalcLiteClient() {
           <div className="lg:col-span-7 space-y-6">
             {result ? (
               <>
-                <section className="relative overflow-hidden p-6 rounded-3xl shadow-sm border border-indigo-500/30 bg-gradient-to-br from-indigo-300 to-blue-700 text-white">
+                <section ref={profitCardRef} className="relative overflow-hidden p-6 rounded-3xl shadow-sm border border-indigo-500/30 bg-gradient-to-br from-indigo-300 to-blue-700 text-white">
                   <div className="absolute inset-0 bg-black/40" />
+                  <button
+                    data-save-exclude="true"
+                    onClick={handleSaveImage}
+                    disabled={isSavingImage}
+                    className="absolute top-3 right-3 z-10 flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 border border-white/20 text-white text-[11px] font-semibold transition-colors disabled:opacity-40"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    {isSavingImage ? "저장 중…" : ""}
+                  </button>
                   <div className="relative space-y-4">
                     <div>
-                      <p className="text-[11px] text-white/50 uppercase tracking-widest font-semibold mb-2">하루 예상 순수익</p>
+                      <p className="text-[11px] text-white/40 font-medium mb-2">
+                        {resultDate}{resultClock ? ` · ${resultClock}` : ""}
+                      </p>
                       <div className="flex items-baseline gap-2 mb-3">
                         <span className="font-black font-mono text-4xl md:text-5xl tracking-tight">
                           {Math.floor(result.netProfit).toLocaleString('ko-KR')}
@@ -276,7 +325,7 @@ export function CalcLiteClient() {
                           <>
                             <span className="text-white/30 text-base">+</span>
                             <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/20 backdrop-blur-sm">
-                              <span className="text-white/60">연금 스킬</span>
+                              <span className="text-white/60">한정가</span>
                               <span className="font-mono font-bold text-emerald-300">+{result.alchemyBonusRevenue.toLocaleString()}</span>
                               <span className="text-white/50">G</span>
                             </span>

@@ -553,34 +553,43 @@ export function StaminaCalcClient() {
 
           <div className="lg:col-span-7 space-y-4">
 
-            <section className="relative overflow-hidden p-6 rounded-2xl shadow-sm border border-blue-500 text-white bg-blue-500">
+            <section className="relative overflow-hidden p-6 rounded-3xl shadow-sm border border-indigo-500/30 bg-gradient-to-br from-indigo-300 to-blue-700 text-white">
               <div className="absolute inset-0 bg-black/40" />
-              <div className="relative">
-                <div className="flex justify-between items-center mb-1">
-                  <h3 className="text-white/70 text-sm font-medium">총 매출</h3>
-                  <div className="flex items-center gap-2">
-                    <div className="flex text-[10px] font-semibold rounded-full overflow-hidden border border-white/20">
-                      <button
-                        onClick={() => setRevenueMode("all")}
-                        className={`px-2.5 py-1 transition-colors ${revenueMode === "all" ? "bg-white/20 text-white" : "text-white/50 hover:text-white/80"}`}
-                      >전체</button>
-                      <button
-                        onClick={() => setRevenueMode("alchemy")}
-                        className={`px-2.5 py-1 transition-colors ${revenueMode === "alchemy" ? "bg-white/20 text-white" : "text-white/50 hover:text-white/80"}`}
-                      >연금만</button>
-                      <button
-                        onClick={() => setRevenueMode("seafood")}
-                        className={`px-2.5 py-1 transition-colors ${revenueMode === "seafood" ? "bg-white/20 text-white" : "text-white/50 hover:text-white/80"}`}
-                      >어패류판매</button>
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      <Fish className="w-4 h-4 text-white/80" />
-                      <span className="text-white/60 text-xs">{forward.catches.toLocaleString()}회 채집</span>
+              <div className="relative space-y-4">
+                <div className="space-y-1">
+                  <div className="flex items-center justify-between gap-3 flex-wrap">
+                    <h3 className="text-[11px] text-white/50 uppercase tracking-widest font-semibold">총 매출</h3>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <div className="flex text-[10px] font-semibold rounded-full overflow-hidden border border-white/20">
+                        <button
+                          onClick={() => setRevenueMode("all")}
+                          className={`px-2.5 py-1 transition-colors ${revenueMode === "all" ? "bg-white/20 text-white" : "text-white/50 hover:text-white/80"}`}
+                        >전체</button>
+                        <button
+                          onClick={() => setRevenueMode("alchemy")}
+                          className={`px-2.5 py-1 transition-colors ${revenueMode === "alchemy" ? "bg-white/20 text-white" : "text-white/50 hover:text-white/80"}`}
+                        >연금만</button>
+                        <button
+                          onClick={() => setRevenueMode("seafood")}
+                          className={`px-2.5 py-1 transition-colors ${revenueMode === "seafood" ? "bg-white/20 text-white" : "text-white/50 hover:text-white/80"}`}
+                        >어패류 판매</button>
+                      </div>
+                      <div className="flex items-center gap-1.5 text-white/50 text-xs">
+                        <Fish className="w-3.5 h-3.5" />
+                        <span>{forward.catches.toLocaleString()}회 채집</span>
+                      </div>
                     </div>
                   </div>
+                  <div className="flex items-baseline gap-2">
+                    <span className="font-black font-mono text-4xl md:text-5xl tracking-tight">
+                      {formatNum(totalRevenue)}
+                    </span>
+                    <CoinIcon size={15} />
+                  </div>
                 </div>
+
                 {revenueMode === "seafood" && (
-                  <div className="mt-2 flex gap-3 text-[11px]">
+                  <div className="flex gap-3 text-[11px]">
                     {(["star1", "star2", "star3"] as const).map((k, i) => (
                       <label key={k} className="flex flex-col gap-0.5">
                         <span className="text-white/50">{i + 1}성 가격</span>
@@ -596,12 +605,7 @@ export function StaminaCalcClient() {
                     ))}
                   </div>
                 )}
-                <div className="flex items-baseline gap-2 mt-2">
-                  <span className="inline-flex font-medium font-mono items-baseline gap-2 text-4xl md:text-5xl tracking-tight">
-                    {formatNum(totalRevenue)}
-                    <CoinIcon size={14} className="inline-block mb-0.5" />
-                  </span>
-                </div>
+
                 <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] text-white/70">
                   {revenueMode === "seafood" ? (
                     <>
@@ -631,8 +635,9 @@ export function StaminaCalcClient() {
                     </>
                   )}
                 </div>
+
                 {revenueMode !== "seafood" && totalCraftSec > 0 && (
-                  <div className="mt-2 flex items-center gap-2 flex-wrap">
+                  <div className="flex items-center gap-2 flex-wrap">
                     <div className="inline-flex items-center gap-1.5 text-[11px] text-white/80 bg-white/10 px-2.5 py-1 rounded-full border border-white/20">
                       <span className="text-white/60">총 연금 시간</span>
                       <span className="font-mono font-semibold">{formatCraftTime(totalCraftSec)}</span>
@@ -642,30 +647,30 @@ export function StaminaCalcClient() {
                         </span>
                       )}
                     </div>
-                    <span className="text-[10px] text-white/50">
-                      * 완성품 제작 시간을 제외한 시간입니다
-                    </span>
+                    <span className="text-[10px] text-white/50">* 완성품 제작 시간을 제외한 시간입니다</span>
                   </div>
                 )}
-                <div className="mt-4 pt-4 border-t border-white/20 grid grid-cols-4 gap-2 text-center">
-                  <div>
-                    <div className="text-[10px] text-white/60 mb-1">심해 채집꾼</div>
-                    <div className="font-mono text-sm">+{forward.effects.deepSea}%</div>
+
+                <div className="pt-4 border-t border-white/20 grid grid-cols-4 gap-2 text-center">
+                  <div className="space-y-1">
+                    <div className="text-[10px] text-white/50">심해 채집꾼</div>
+                    <div className="font-mono text-sm font-bold">+{forward.effects.deepSea}%</div>
                   </div>
-                  <div>
-                    <div className="text-[10px] text-white/60 mb-1">별별별</div>
-                    <div className="font-mono text-sm">+{forward.effects.starStar}%</div>
+                  <div className="space-y-1">
+                    <div className="text-[10px] text-white/50">별별별</div>
+                    <div className="font-mono text-sm font-bold">+{forward.effects.starStar}%</div>
                   </div>
-                  <div>
-                    <div className="text-[10px] text-white/60 mb-1">조개 등장 확률</div>
-                    <div className="font-mono text-sm">{(forward.clamRate * 100).toFixed(0)}%</div>
+                  <div className="space-y-1">
+                    <div className="text-[10px] text-white/50">조개 등장 확률</div>
+                    <div className="font-mono text-sm font-bold">{(forward.clamRate * 100).toFixed(0)}%</div>
                   </div>
-                  <div>
-                    <div className="text-[10px] text-white/60 mb-1">(각인) 1개 추가 드롭</div>
-                    <div className="font-mono text-sm">{forward.effects.seafoodLuck}%</div>
+                  <div className="space-y-1">
+                    <div className="text-[10px] text-white/50">추가 드롭</div>
+                    <div className="font-mono text-sm font-bold">{forward.effects.seafoodLuck}%</div>
                   </div>
                 </div>
-                <p className="text-[10px] text-white/50 mt-2">
+
+                <p className="text-[10px] text-white/50">
                   * 연금품 가공은 희석액 포함시, 부재료 비용 차감 전 금액입니다. * 공예품 재활용품 비용도 포함되지 않습니다.
                 </p>
               </div>

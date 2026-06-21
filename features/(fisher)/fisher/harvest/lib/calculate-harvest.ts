@@ -15,6 +15,8 @@ export interface HarvestInput {
    * 전액 적용하면 모든 레시피 마진이 음수가 되어 이익 신호가 사라진다.
    */
   prices: Record<string, number>;
+  seafoodLuck?: number;
+  fishermanRoulette?: number;
 }
 
 export interface TypeAllocation {
@@ -62,7 +64,7 @@ function getProfit(
 const ITERATIONS = 20;
 
 export function calculateHarvest(input: HarvestInput): HarvestResult {
-  const { stamina, inventory, rodStage, deepSea, starStar, alchemyBonus, prices } = input;
+  const { stamina, inventory, rodStage, deepSea, starStar, alchemyBonus, prices, seafoodLuck, fishermanRoulette } = input;
   const totalCatches = Math.floor(stamina / STAMINA_PER_CATCH);
 
   if (totalCatches === 0 || rodStage === 0) {
@@ -73,7 +75,7 @@ export function calculateHarvest(input: HarvestInput): HarvestResult {
     };
   }
 
-  const sim = simulateStamina({ stamina: STAMINA_PER_CATCH, rodStage, deepSea, starStar, clamRefill: 0 });
+  const sim = simulateStamina({ stamina: STAMINA_PER_CATCH, rodStage, deepSea, starStar, clamRefill: 0, seafoodLuck, fishermanRoulette });
   const { p1, p2, p3, totalDrops } = sim.perCatch;
 
   if (totalDrops === 0) {

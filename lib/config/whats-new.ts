@@ -1,6 +1,13 @@
 
 export const NEWFEATURES = [
   {
+    version: "v2.9.0",
+    date: "2026.06.22",
+    title: "스태 배분 계산기 출시",
+    description: `보유 어패류를 입력하면 최적 스태미나 배분 방식을 알려줍니다! (제안: @SINU__님)`,
+    img: "/img/whats-new/v2.9.0.png",
+  },
+  {
     version: "v2.8.2",
     date: "2026.06.20",
     title: "세공 순이익 계산기 등급 세분화",
