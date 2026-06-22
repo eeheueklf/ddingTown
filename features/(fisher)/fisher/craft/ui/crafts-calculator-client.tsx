@@ -119,7 +119,7 @@ export function CraftsCalculator() {
                   </div>
                   <div className="flex flex-wrap items-center gap-2 text-xs">
                     <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/10 backdrop-blur-sm">
-                      <span className="text-white/60">총 매출</span>
+                      <span className="text-white/60">판매가</span>
                       <span className="font-mono font-bold">{revenue.toLocaleString()}</span>
                       <span className="text-white/50">G</span>
                     </span>

@@ -749,7 +749,7 @@ export function SeafoodCraftingClient() {
                       </div>
                       <div className="flex flex-wrap items-center gap-2 text-xs">
                         <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/10 backdrop-blur-sm">
-                          <span className="text-white/60">총 매출</span>
+                          <span className="text-white/60">판매가</span>
                           <span className="font-mono font-bold">{(result.totalRevenue - result.alchemyBonusRevenue).toLocaleString()}</span>
                           <span className="text-white/50">G</span>
                         </span>
@@ -759,6 +759,26 @@ export function SeafoodCraftingClient() {
                             <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/20 backdrop-blur-sm">
                               <span className="text-white/60">한정가</span>
                               <span className="font-mono font-bold text-emerald-300">+{result.alchemyBonusRevenue.toLocaleString()}</span>
+                              <span className="text-white/50">G</span>
+                            </span>
+                          </>
+                        )}
+                        {result.totalCost > 0 && (
+                          <>
+                            <span className="text-white/30 text-base">-</span>
+                            <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-400/20 backdrop-blur-sm">
+                              <span className="text-white/60">부재료</span>
+                              <span className="font-mono font-bold text-rose-300">{result.totalCost.toLocaleString('ko-KR')} G</span>
+                              <span className="text-white/50">G</span>
+                            </span>
+                          </>
+                        )}
+                        {seafoodBuyCost > 0 && (
+                          <>
+                            <span className="text-white/30 text-base">-</span>
+                            <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-400/20 backdrop-blur-sm">
+                              <span className="text-white/60">매입가</span>
+                              <span className="font-mono font-bold text-rose-300">{seafoodBuyCost.toLocaleString('ko-KR')} G</span>
                               <span className="text-white/50">G</span>
                             </span>
                           </>
