@@ -6,15 +6,6 @@
 
 **띵타운 (DdingTown)** — 띵타이쿤 마인크래프트 서버의 비공식 팬사이트. 계산기와 곡괭이 거래소를 제공합니다. 배포 주소: https://ddingtown.vercel.app
 
-## 명령어
-
-```bash
-npm run dev      # 개발 서버 실행 (Next.js Turbopack)
-npm run build    # 프로덕션 빌드
-npm run start    # 프로덕션 서버 실행
-npm run lint     # ESLint 검사
-```
-
 ## 아키텍처
 
 **스택**: Next.js 16 (App Router), React 19, TypeScript 5.7, Tailwind CSS v4, shadcn/ui, Supabase, React Query v5
@@ -97,3 +88,20 @@ NEXT_PUBLIC_SUPABASE_URL=
 NEXT_PUBLIC_SUPABASE_ANON_KEY=
 AUTH_SECRET=
 ```
+
+## AI 워크플로우
+
+역할 분리 원칙: Researcher → Planner → Reviewer 순서로 운영. 각 역할은 자신의 역할만 수행.
+
+### /research [target]
+Read-only investigation only. DO NOT edit any files.  
+Report only: structure, patterns, dependencies found in [target].
+
+### /plan
+Based on research findings, output implementation steps only.
+DO NOT write any code. Return numbered list with rationale.
+
+### /review-only
+Find problems in current changes. DO NOT fix anything.
+Output: issue list with file:line references only.
+  
