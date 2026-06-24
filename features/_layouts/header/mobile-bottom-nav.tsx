@@ -4,7 +4,7 @@ import { useState } from "react"
 import { usePathname } from "next/navigation"
 import Link from "next/link"
 import { cn } from "@/lib/utils/format"
-import { jobCategories, secondaryMenus, type JobCategory } from "@/lib/config/menu"
+import { jobCategories, secondaryMenus, groupMenuItems, type JobCategory } from "@/lib/config/menu"
 import { useRecordVisit } from "@/features/(home)/home/quick-access/use-quick-access"
 import {
   Drawer,
@@ -79,27 +79,39 @@ export function MobileBottomNav() {
                 </div>
               </DrawerHeader>
               <div className="px-4 pb-6 flex flex-col gap-1">
-                {secondary.map((sub) => {
-                  const SubIcon = sub.icon
-                  const isSubActive = pathname === sub.href
-                  return (
-                    <DrawerClose key={sub.id} asChild>
-                      <Link
-                        href={sub.href}
-                        onClick={() => recordVisit(sub.id)}
-                        className={cn(
-                          "flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all",
-                          isSubActive
-                            ? cn("bg-secondary font-semibold", color.text)
-                            : "text-muted-foreground hover:text-foreground hover:bg-secondary/50"
-                        )}
-                      >
-                        <SubIcon className={cn("h-5 w-5 shrink-0", isSubActive && color.text)} />
-                        {sub.label}
-                      </Link>
-                    </DrawerClose>
-                  )
-                })}
+                {groupMenuItems(secondary).map((group, gi) => (
+                  <div key={gi}>
+                    {group.label && (
+                      <p className={cn(
+                        "px-4 pt-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60",
+                        gi > 0 && "border-t border-border/50 mt-1",
+                      )}>
+                        {group.label}
+                      </p>
+                    )}
+                    {group.items.map((sub) => {
+                      const SubIcon = sub.icon
+                      const isSubActive = pathname === sub.href
+                      return (
+                        <DrawerClose key={sub.id} asChild>
+                          <Link
+                            href={sub.href}
+                            onClick={() => recordVisit(sub.id)}
+                            className={cn(
+                              "flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all",
+                              isSubActive
+                                ? cn("bg-secondary font-semibold", color.text)
+                                : "text-muted-foreground hover:text-foreground hover:bg-secondary/50"
+                            )}
+                          >
+                            <SubIcon className={cn("h-5 w-5 shrink-0", isSubActive && color.text)} />
+                            {sub.label}
+                          </Link>
+                        </DrawerClose>
+                      )
+                    })}
+                  </div>
+                ))}
               </div>
             </DrawerContent>
           </Drawer>
