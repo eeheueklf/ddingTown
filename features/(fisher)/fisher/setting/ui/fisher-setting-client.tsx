@@ -112,6 +112,7 @@ export function FisherSettingClient() {
       levels={levels}
       updateConfig={simulator.updateConfig}
       simulationResult={simulator.simulationResult}
+      isSyncing={simulator.isSyncing}
       skillMeta={SKILL_META}
       skillTree={
         <FisherSkillTree

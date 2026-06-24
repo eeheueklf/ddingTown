@@ -21,6 +21,7 @@ const DEBOUNCE_MS = 1500;
 export function useHunterSimulator() {
   const [config, setConfig] = useLocalStorage<HunterConfig>(STORAGE_KEYS.HUNTER_EXPERT_CONFIG, DEFAULT_CONFIG);
   const { user, isLoading: isUserLoading } = useUser();
+  const [isSyncing, setIsSyncing] = useState(false);
 
   const dbLoadedRef = useRef(false);
   useEffect(() => {
@@ -36,19 +37,22 @@ export function useHunterSimulator() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user, isUserLoading]);
 
+  const userId = user?.id;
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isFirstRender = useRef(true);
   useEffect(() => {
     if (isFirstRender.current) { isFirstRender.current = false; return; }
-    if (!user || !dbLoadedRef.current) return;
+    if (!userId || !dbLoadedRef.current) return;
 
+    setIsSyncing(true);
     if (debounceRef.current) clearTimeout(debounceRef.current);
     debounceRef.current = setTimeout(() => {
-      saveJobConfig(user.id, 'hunter', config).catch(() => {});
+      saveJobConfig(userId, 'hunter', config).catch(() => {}).finally(() => setIsSyncing(false));
     }, DEBOUNCE_MS);
 
     return () => { if (debounceRef.current) clearTimeout(debounceRef.current); };
-  }, [config, user]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [config, userId]);
 
   const updateConfig = useCallback(<K extends keyof HunterConfig>(key: K, value: HunterConfig[K]) => {
     setConfig((prev) => ({ ...prev, [key]: value }));
@@ -62,5 +66,6 @@ export function useHunterSimulator() {
     updateConfig, setConfig,
     isStatExpanded, setIsStatExpanded,
     simulationResult,
+    isSyncing,
   };
 }

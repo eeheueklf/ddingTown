@@ -109,6 +109,7 @@ export function MinerSettingClient() {
       levels={levels}
       updateConfig={simulator.updateConfig}
       simulationResult={simulator.simulationResult}
+      isSyncing={simulator.isSyncing}
       skillMeta={SKILL_META}
       formatEffect={formatEffect}
       skillTree={

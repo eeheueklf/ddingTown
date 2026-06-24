@@ -23,6 +23,7 @@ const DEBOUNCE_MS = 1500;
 export function useFarmerSimulator() {
   const [config, setConfig] = useLocalStorage<FarmerConfig>(STORAGE_KEYS.FARMER_EXPERT_CONFIG, DEFAULT_CONFIG);
   const { user, isLoading: isUserLoading } = useUser();
+  const [isSyncing, setIsSyncing] = useState(false);
 
   const dbLoadedRef = useRef(false);
   useEffect(() => {
@@ -38,19 +39,22 @@ export function useFarmerSimulator() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user, isUserLoading]);
 
+  const userId = user?.id;
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isFirstRender = useRef(true);
   useEffect(() => {
     if (isFirstRender.current) { isFirstRender.current = false; return; }
-    if (!user || !dbLoadedRef.current) return;
+    if (!userId || !dbLoadedRef.current) return;
 
+    setIsSyncing(true);
     if (debounceRef.current) clearTimeout(debounceRef.current);
     debounceRef.current = setTimeout(() => {
-      saveJobConfig(user.id, 'farmer', config).catch(() => {});
+      saveJobConfig(userId, 'farmer', config).catch(() => {}).finally(() => setIsSyncing(false));
     }, DEBOUNCE_MS);
 
     return () => { if (debounceRef.current) clearTimeout(debounceRef.current); };
-  }, [config, user]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [config, userId]);
 
   const updateConfig = useCallback(<K extends keyof FarmerConfig>(key: K, value: FarmerConfig[K]) => {
     setConfig((prev) => ({ ...prev, [key]: value }));
@@ -64,5 +68,6 @@ export function useFarmerSimulator() {
     updateConfig, setConfig,
     isStatExpanded, setIsStatExpanded,
     simulationResult,
+    isSyncing,
   };
 }

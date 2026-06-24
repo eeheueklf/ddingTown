@@ -74,6 +74,7 @@ function calcSkillCosts(config: MinerExpertConfig) {
 export function useMinerSimulator() {
   const [config, setConfig] = useLocalStorage<MinerExpertConfig>(STORAGE_KEYS.MINER_EXPERT_CONFIG, DEFAULT_CONFIG);
   const { user, isLoading: isUserLoading } = useUser();
+  const [isSyncing, setIsSyncing] = useState(false);
 
   const dbLoadedRef = useRef(false);
   useEffect(() => {
@@ -89,19 +90,22 @@ export function useMinerSimulator() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user, isUserLoading]);
 
+  const userId = user?.id;
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isFirstRender = useRef(true);
   useEffect(() => {
     if (isFirstRender.current) { isFirstRender.current = false; return; }
-    if (!user || !dbLoadedRef.current) return;
+    if (!userId || !dbLoadedRef.current) return;
 
+    setIsSyncing(true);
     if (debounceRef.current) clearTimeout(debounceRef.current);
     debounceRef.current = setTimeout(() => {
-      saveJobConfig(user.id, 'miner', config).catch(() => {});
+      saveJobConfig(userId, 'miner', config).catch(() => {}).finally(() => setIsSyncing(false));
     }, DEBOUNCE_MS);
 
     return () => { if (debounceRef.current) clearTimeout(debounceRef.current); };
-  }, [config, user]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [config, userId]);
 
   const updateConfig = useCallback(<K extends keyof MinerExpertConfig>(key: K, value: MinerExpertConfig[K]) => {
     setConfig((prev) => ({ ...prev, [key]: value }));
@@ -116,5 +120,6 @@ export function useMinerSimulator() {
     updateConfig, setConfig,
     isStatExpanded, setIsStatExpanded,
     simulationResult,
+    isSyncing,
   };
 }

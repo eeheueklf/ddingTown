@@ -24,6 +24,7 @@ const DEBOUNCE_MS = 1500;
 export function useFisherSimulator() {
   const [config, setConfig] = useLocalStorage<FisherConfig>(STORAGE_KEYS.FISHER_EXPERT_CONFIG, DEFAULT_CONFIG);
   const { user, isLoading: isUserLoading } = useUser();
+  const [isSyncing, setIsSyncing] = useState(false);
 
   // 로그인 시 DB에서 불러와 덮어쓰기 (최초 1회)
   const dbLoadedRef = useRef(false);
@@ -42,19 +43,22 @@ export function useFisherSimulator() {
   }, [user, isUserLoading]);
 
   // 변경 시 DB에 debounce 저장
+  const userId = user?.id;
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isFirstRender = useRef(true);
   useEffect(() => {
     if (isFirstRender.current) { isFirstRender.current = false; return; }
-    if (!user || !dbLoadedRef.current) return;
+    if (!userId || !dbLoadedRef.current) return;
 
+    setIsSyncing(true);
     if (debounceRef.current) clearTimeout(debounceRef.current);
     debounceRef.current = setTimeout(() => {
-      saveJobConfig(user.id, 'fisher', config).catch(() => {});
+      saveJobConfig(userId, 'fisher', config).catch(() => {}).finally(() => setIsSyncing(false));
     }, DEBOUNCE_MS);
 
     return () => { if (debounceRef.current) clearTimeout(debounceRef.current); };
-  }, [config, user]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [config, userId]);
 
   const updateConfig = useCallback(<K extends keyof FisherConfig>(key: K, value: FisherConfig[K]) => {
     setConfig((prev) => ({ ...prev, [key]: value }));
@@ -69,5 +73,6 @@ export function useFisherSimulator() {
     updateConfig, setConfig,
     isStatExpanded, setIsStatExpanded,
     simulationResult,
+    isSyncing,
   };
 }
