@@ -453,10 +453,7 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
     <div className="bg-card border border-border rounded-2xl shadow-sm overflow-hidden flex flex-col gap-0 animate-in fade-in zoom-in-95 duration-200">
       <div className="p-5 border-b border-border bg-muted/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-          <h3 className="text-base font-bold text-foreground flex items-center gap-2">
-            <Coins className="w-4 h-4 text-amber-500" />
-            결과
-          </h3>
+
           {hasResults && (
             <div className="inline-flex rounded-lg p-0.5 bg-muted border border-border shrink-0">
               <button
@@ -511,8 +508,8 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
             disabled={activeTab === "timeline"}
             onClick={() => setShowTonicMaterials(v => { const next = !v; localStorage.setItem(STORAGE_KEYS.FISHER_SUMMARY_SHOW_TONIC, String(next)); return next; })}
             className={`text-[11px] font-bold px-2.5 py-1 rounded-md border transition-all flex items-center gap-1 ${activeTab !== "timeline" && showTonicMaterials
-                ? "bg-background border-purple-400 dark:border-purple-500 text-purple-700 dark:text-purple-300 cursor-pointer"
-                : "bg-background text-muted-foreground border-border disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer hover:border-purple-600 hover:text-purple-600"
+              ? "bg-background border-purple-400 dark:border-purple-500 text-purple-700 dark:text-purple-300 cursor-pointer"
+              : "bg-background text-muted-foreground border-border disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer hover:border-purple-600 hover:text-purple-600"
               }`}
           >
             <FlaskConical className="w-3.5 h-3.5 shrink-0" />

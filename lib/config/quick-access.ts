@@ -48,10 +48,13 @@ export const FALLBACK_IDS: string[] = [
   "f-calc",
   "f-calc-lite",
   "f-craft",
+  "f-revenue",
+  "f-craft-price",
   "seafood-purchase",
   "calc-hub",
   "calculator",
   "m-enchant",
+  "m-gem-product",
   "m-calc",
   "m-market",
 ]

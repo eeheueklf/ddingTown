@@ -313,10 +313,6 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
     <div className="bg-card border border-border rounded-2xl shadow-sm overflow-hidden flex flex-col gap-0 animate-in fade-in zoom-in-95 duration-200">
       <div className="p-5 border-b border-border bg-muted/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-          <h3 className="text-base font-bold text-foreground flex items-center gap-2">
-            <Coins className="w-4 h-4 text-amber-500" />
-            결과
-          </h3>
         </div>
         <div className="flex items-center gap-2 self-start sm:self-auto flex-wrap">
           <button
