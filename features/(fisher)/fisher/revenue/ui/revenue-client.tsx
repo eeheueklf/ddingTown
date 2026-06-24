@@ -175,14 +175,14 @@ export function RevenueClient() {
               <div className="flex items-center gap-3">
                 <button
                   onClick={handleGoToT1}
-                  className="flex items-center gap-1 text-[11px] text-blue-500 hover:text-blue-600 transition-colors"
+                  className="flex items-center gap-1 text-[11px] text-blue-500 hover:text-blue-600 dark:hover:text-blue-300 transition-colors"
                 >
                   <TestTube className="w-3 h-3" />
                   T1 계산기로 값 이동
                 </button>
                 <button
                   onClick={handleGoToAlchemy}
-                  className="flex items-center gap-1 text-[11px] text-violet-500 hover:text-violet-600 transition-colors"
+                  className="flex items-center gap-1 text-[11px] text-violet-500 hover:text-violet-600 dark:hover:text-violet-300 transition-colors"
                 >
                   <FlaskRound className="w-3 h-3" />
                   연금 계산기로 값 이동
@@ -198,7 +198,7 @@ export function RevenueClient() {
             </div>
 
             {seafoodMode === "sale" && (
-              <div className="flex items-center gap-3 mb-4 pb-4 border-b border-border/60">
+              <div className="flex items-center gap-3 mb-4 pb-4 border-b border-border">
                 <span className="text-[11px] text-muted-foreground shrink-0">판매가</span>
                 <div className="grid grid-cols-3 gap-2 flex-1">
                   {STAR_KEYS.map((star, i) => (
@@ -265,7 +265,7 @@ export function RevenueClient() {
               ))}
             </div>
 
-            <div className="border-t border-border/60 pt-5">
+            <div className="border-t border-border pt-5">
               <h2 className="text-sm font-bold text-foreground mb-4">하루 진주 갯수</h2>
               <div className="space-y-2">
                 {CRAFT_RECIPES.map(recipe => (
@@ -285,7 +285,7 @@ export function RevenueClient() {
                       placeholder="0"
                       value={pearlCounts[recipe.pearl] || ""}
                       onChange={e => updatePearl(recipe.pearl, Math.max(0, Number(e.target.value)))}
-                      className="w-full h-9 px-2 rounded-md text-sm font-mono text-center bg-card border border-border text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                      className="w-full h-9 px-2 rounded-md text-sm font-mono text-center bg-background border border-border text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
                     />
                     <span className="text-[10px] text-muted-foreground">개</span>
                   </div>
@@ -293,7 +293,7 @@ export function RevenueClient() {
               </div>
             </div>
 
-            <div className="border-t border-border/60 pt-5">
+            <div className="border-t border-border pt-5">
               <h2 className="text-sm font-bold text-foreground mb-4">기타 기록</h2>
               <div className="space-y-2">
                 <div className="grid grid-cols-[1fr_88px_40px] gap-3 items-center">
@@ -304,7 +304,7 @@ export function RevenueClient() {
                     placeholder="0"
                     value={staminaUsed}
                     onChange={e => setStaminaUsed(e.target.value)}
-                    className="w-full h-9 px-2 rounded-md text-sm font-mono text-center bg-card border border-border text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                    className="w-full h-9 px-2 rounded-md text-sm font-mono text-center bg-background border border-border text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
                   />
                 </div>
                 <div className="grid grid-cols-[1fr_88px_40px] gap-3 items-center">
@@ -315,7 +315,7 @@ export function RevenueClient() {
                     placeholder="0"
                     value={staminaCost}
                     onChange={e => setStaminaCost(e.target.value)}
-                    className="w-full h-9 px-2 rounded-md text-sm font-mono text-center bg-card border border-border text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                    className="w-full h-9 px-2 rounded-md text-sm font-mono text-center bg-background border border-border text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
                   />
                   <span className="text-[10px] text-muted-foreground">G</span>
                 </div>
@@ -327,11 +327,11 @@ export function RevenueClient() {
                     placeholder="0"
                     value={boatRevenue}
                     onChange={e => setBoatRevenue(e.target.value)}
-                    className="w-full h-9 px-2 rounded-md text-sm font-mono text-center bg-card border border-border text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                    className="w-full h-9 px-2 rounded-md text-sm font-mono text-center bg-background border border-border text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
                   />
                   <span className="text-[10px] text-muted-foreground">G</span>
                 </div>
-                <div className="border-t border-border/60 pt-3 mt-1 space-y-2">
+                <div className="border-t border-border pt-3 mt-1 space-y-2">
                   <label className="flex items-center gap-2 cursor-pointer">
                     <input
                       type="checkbox"
@@ -378,7 +378,7 @@ export function RevenueClient() {
             >
               <div
                 ref={receiptRef}
-                className="w-full bg-[#FAF9F5] dark:bg-[#1E1E24] text-slate-800 dark:text-slate-100 shadow-xl relative p-6 md:p-8 flex flex-col transition-colors duration-200 border-x border-slate-200/50 dark:border-slate-800/50"
+                className="w-full bg-[#FAF9F5] dark:bg-[#242432] text-slate-800 dark:text-slate-100 shadow-xl relative p-6 md:p-8 flex flex-col transition-colors duration-200 border-x border-slate-200/50 dark:border-slate-700/50"
                 style={{ clipPath }}
               >
 
@@ -397,7 +397,7 @@ export function RevenueClient() {
                 </div>
 
                 <div className="flex-1 space-y-4 font-mono text-xs mb-6">
-                  <div className="grid grid-cols-[1fr_80px_100px] gap-2 font-bold text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800 pb-1.5">
+                  <div className="grid grid-cols-[1fr_80px_100px] gap-2 font-bold text-slate-500 dark:text-slate-300 border-b border-slate-200 dark:border-slate-600 pb-1.5">
                     <span>품목</span>
                     <span className="text-right">수량</span>
                     <span className="text-right">금액</span>
@@ -415,7 +415,7 @@ export function RevenueClient() {
                             [어패류 판매가 내역]
                           </div>
                           {starTotals.map(({ star, count, revenue }) => (
-                            <div key={star} className="grid grid-cols-[1fr_80px_100px] gap-2 items-center text-slate-700 dark:text-slate-300">
+                            <div key={star} className="grid grid-cols-[1fr_80px_100px] gap-2 items-center text-slate-700 dark:text-slate-200">
                               <span className="truncate font-sans font-medium flex items-center gap-1.5">
                                 <Image
                                   src={`/img/fisher/seafood/${star}star_oyster.png`}
@@ -427,7 +427,7 @@ export function RevenueClient() {
                                 />
                                 <span>{star}성 어패류</span>
                               </span>
-                              <span className="text-right font-mono text-slate-500 dark:text-slate-500">{count.toLocaleString()}</span>
+                              <span className="text-right font-mono text-slate-400 dark:text-slate-400">{count.toLocaleString()}</span>
                               <span className={cn(
                                 "text-right font-bold text-blue-600 dark:text-blue-400")}>{formatNum(revenue)}G</span>
                             </div>
@@ -440,7 +440,7 @@ export function RevenueClient() {
                             [진주 공예품 정산 내역]
                           </div>
                           {result.pearlBreakdown.map(row => (
-                            <div key={row.pearl} className="grid grid-cols-[1fr_80px_100px] gap-2 items-center text-slate-700 dark:text-slate-300">
+                            <div key={row.pearl} className="grid grid-cols-[1fr_80px_100px] gap-2 items-center text-slate-700 dark:text-slate-200">
                               <span className="truncate font-sans font-medium flex items-center gap-1.5">
                                 <Image
                                   src={ITEM_IMAGES[row.craftedItem]}
@@ -452,7 +452,7 @@ export function RevenueClient() {
                                 />
                                 <span>{row.craftedItem}</span>
                               </span>
-                              <span className="text-right font-mono text-slate-500 dark:text-slate-500">{row.count}</span>
+                              <span className="text-right font-mono text-slate-400 dark:text-slate-400">{row.count}</span>
                               <span className="text-right font-bold text-violet-600 dark:text-violet-400">{formatNum(row.revenue)}G</span>
                             </div>
                           ))}
@@ -462,51 +462,51 @@ export function RevenueClient() {
                   )}
                 </div>
 
-                <div className="border-t border-dashed border-slate-300 dark:border-slate-700 pt-4 space-y-1.5 font-mono text-xs">
+                <div className="border-t border-dashed border-slate-300 dark:border-slate-600 pt-4 space-y-1.5 font-mono text-xs">
                   {seafoodMode === "alchemy" && alchemyCalcResult ? (
                     <>
-                      <div className="flex justify-between text-slate-600 dark:text-slate-400">
+                      <div className="flex justify-between text-slate-500 dark:text-slate-400">
                         <span>연금 판매가</span>
-                        <span className="font-bold">{formatNum(showAlchemyBonus ? alchemyCalcResult.totalRevenue - alchemyCalcResult.alchemyBonusRevenue : alchemyCalcResult.totalRevenue)} G</span>
+                        <span className="font-bold dark:text-slate-100">{formatNum(showAlchemyBonus ? alchemyCalcResult.totalRevenue - alchemyCalcResult.alchemyBonusRevenue : alchemyCalcResult.totalRevenue)} G</span>
                       </div>
                       {showAlchemyBonus && alchemyCalcResult.alchemyBonusRevenue > 0 && (
-                        <div className="flex justify-between text-slate-600 dark:text-slate-400">
+                        <div className="flex justify-between text-slate-500 dark:text-slate-400">
                           <span>프리미엄 한정가</span>
                           <span className="font-bold text-amber-600 dark:text-amber-400">+{formatNum(alchemyCalcResult.alchemyBonusRevenue)} G</span>
                         </div>
                       )}
                     </>
                   ) : (
-                    <div className="flex justify-between text-slate-600 dark:text-slate-400">
+                    <div className="flex justify-between text-slate-500 dark:text-slate-400">
                       <span>어패류 판매가</span>
-                      <span className="font-bold">{formatNum(result.seafoodRevenue)} G</span>
+                      <span className="font-bold dark:text-slate-100">{formatNum(result.seafoodRevenue)} G</span>
                     </div>
                   )}
-                  <div className="flex justify-between text-slate-600 dark:text-slate-400">
+                  <div className="flex justify-between text-slate-500 dark:text-slate-400">
                     <span>공예품 판매가 (x95%)</span>
-                    <span className="font-bold">{formatNum(showCraftBonus ? result.pearlRevenue - result.craftBonusRevenue : result.pearlRevenue)} G</span>
+                    <span className="font-bold dark:text-slate-100">{formatNum(showCraftBonus ? result.pearlRevenue - result.craftBonusRevenue : result.pearlRevenue)} G</span>
                   </div>
                   {showCraftBonus && result.craftBonusRevenue > 0 && (
-                    <div className="flex justify-between text-slate-600 dark:text-slate-400">
+                    <div className="flex justify-between text-slate-500 dark:text-slate-400">
                       <span>조개 좀 사조개</span>
                       <span className="font-bold text-amber-600 dark:text-amber-400">+{formatNum(result.craftBonusRevenue)} G</span>
                     </div>
                   )}
                   {staminaCost && (
-                    <div className="flex justify-between text-slate-600 dark:text-slate-400">
+                    <div className="flex justify-between text-slate-500 dark:text-slate-400">
                       <span>스태미나 구입</span>
                       <span className="font-bold  text-red-500 dark:text-red-400">-{formatNum(Number(staminaCost))} G</span>
                     </div>
                   )}
                   {boatRevenue && (
-                    <div className="flex justify-between text-slate-600 dark:text-slate-400">
+                    <div className="flex justify-between text-slate-500 dark:text-slate-400">
                       <span>배 낚시 판매수익</span>
-                      <span className="font-bold">{formatNum(Number(boatRevenue))} G</span>
+                      <span className="font-bold dark:text-slate-100">{formatNum(Number(boatRevenue))} G</span>
                     </div>
                   )}
-                  <div className="border-t border-double border-slate-400 dark:border-slate-600 pt-4 mt-3 flex justify-between items-baseline">
+                  <div className="border-t border-double border-slate-400 dark:border-slate-500 pt-4 mt-3 flex justify-between items-baseline">
                     <span className="font-black text-slate-900 dark:text-white text-sm">최종 수익</span>
-                    <span className="font-mono text-2xl md:text-3xl font-black tracking-tight text-emerald-600 dark:text-emerald-500">
+                    <span className="font-mono text-2xl md:text-3xl font-black tracking-tight text-emerald-600 dark:text-emerald-400">
                       {formatNum(result.totalRevenue - Number(staminaCost || 0) + Number(boatRevenue || 0))}
                       <span className="text-xs ml-1 font-bold">G</span>
                     </span>
