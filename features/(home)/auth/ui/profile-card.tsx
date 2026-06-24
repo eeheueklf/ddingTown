@@ -4,7 +4,7 @@ import { useUser } from "@/features/_layouts/hooks/useUser"
 import Link from "next/link"
 import { UserRound, Globe, Lock, Calendar, MapPin, ArrowRight, Sparkles, Trophy, Settings, Briefcase, Home } from "lucide-react"
 import { cn } from "@/lib/utils/format"
-import { motion, AnimatePresence } from "framer-motion"
+import { motion } from "framer-motion"
 import Image from "next/image"
 import { DEFAULT_DISCORD_AVATAR, MINECRAFT_BODY_API } from "@/features/(home)/auth/constants/profile-constants"
 import { createBrowserClient } from '@supabase/ssr'
@@ -18,13 +18,6 @@ const JOB_ICONS: Record<string, string> = {
   hunter: "/img/hunter/expert/skill_hunting_1.png",
 }
 
-const jobStyles: Record<string, { aura: string; badge: string; name: string }> = {
-  miner:   { aura: "from-zinc-500/20 via-neutral-500/10 to-transparent",   badge: "bg-zinc-500/15 text-zinc-400 border border-zinc-500/30",     name: "채광" },
-  farmer:  { aura: "from-emerald-500/20 via-teal-500/10 to-transparent",   badge: "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30", name: "재배" },
-  fisher:  { aura: "from-blue-400/20 via-indigo-500/10 to-transparent",    badge: "bg-blue-400/15 text-blue-400 border border-blue-400/30",       name: "해양" },
-  hunter:  { aura: "from-rose-500/20 via-red-600/10 to-transparent",       badge: "bg-rose-500/15 text-rose-400 border border-rose-500/30",       name: "사냥" },
-  default: { aura: "from-muted-foreground/5 via-transparent to-transparent", badge: "bg-muted/30 text-muted-foreground border-border/30",          name: "모험가" },
-}
 
 const DiscordIcon = (props: React.SVGProps<SVGSVGElement>) => (
   <svg viewBox="0 0 127.14 96.36" fill="currentColor" {...props}>
@@ -37,8 +30,6 @@ export function ProfileCard() {
   const { data: hofStatus } = useMyHofStatus(user?.id)
 
   const jobMeta = user?.primary_job ? jobCategories.find(j => j.id === user.primary_job) ?? null : null
-  const selectedJob = user?.primary_job || ""
-  const activeStyle = jobStyles[selectedJob || "default"]
 
   const supabase = createBrowserClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -54,18 +45,8 @@ export function ProfileCard() {
 
   return (
     <div className="glass-card relative overflow-hidden rounded-2xl flex flex-col gap-4 border border-border/40 hover:border-border/70 hover:shadow-xl hover:shadow-primary/5 transition-all duration-300">
-      {/* 직업별 배경 아우라 */}
-      <AnimatePresence mode="wait">
-        <motion.div
-          key={selectedJob || "default"}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.5 }}
-          className={cn("absolute inset-0 bg-gradient-to-b pointer-events-none filter blur-xl opacity-60", activeStyle.aura)}
-        />
-      </AnimatePresence>
-
+      {/* 채광 전문가 스타일의 배경 그라데이션 아우라 */}
+      <div className="absolute inset-0 bg-gradient-to-b from-zinc-500/20 via-neutral-500/10 to-transparent pointer-events-none filter blur-xl opacity-60" />
       {isLoggedIn && user ? (
         <>
           {/* 마인크래프트 네임태그 + 바디 */}

@@ -1,7 +1,9 @@
 "use client"
 
-import { useState, useMemo } from "react"
-import { TrendingUp, Activity, Pencil } from "lucide-react"
+import { useState, useMemo, useRef, useCallback } from "react"
+import { TrendingUp, Activity, Pencil, Download } from "lucide-react"
+import { toPng } from "html-to-image"
+import { toast } from "sonner"
 import { CoinIcon } from "@/shared/components/coin-icon"
 import { CRAFTED_ITEMS, ITEM_IMAGES, BASE_PRICES } from "@/lib/data/fisher_crafts"
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/shared/ui/dialog"
@@ -47,6 +49,32 @@ export function CraftsPrice() {
   const { prices, updatedAt, reporters, maxPrices30d, savePrices } = useCraftPrices();
   const [draft, setDraft] = useState<Record<string, number>>({});
   const [open, setOpen] = useState(false);
+  const cardRef = useRef<HTMLElement>(null);
+  const [isSavingImage, setIsSavingImage] = useState(false);
+
+  const handleSaveImage = useCallback(async () => {
+    if (!cardRef.current || isSavingImage) return;
+    setIsSavingImage(true);
+    try {
+      const now = new Date();
+      const dateStr = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, "0")}${String(now.getDate()).padStart(2, "0")}`;
+      const dataUrl = await toPng(cardRef.current, {
+        cacheBust: true,
+        pixelRatio: 2.5,
+        style: { transform: "scale(1)", transformOrigin: "top left" },
+      });
+      const a = document.createElement("a");
+      a.download = `공예품시세_${dateStr}.png`;
+      a.href = dataUrl;
+      a.click();
+      toast.success("이미지가 성공적으로 저장되었습니다!");
+    } catch (e) {
+      console.error("이미지 저장 실패:", e);
+      toast.error("이미지 저장에 실패했습니다. 다시 시도해 주세요.");
+    } finally {
+      setIsSavingImage(false);
+    }
+  }, [isSavingImage]);
 
   const openDialog = () => {
     setDraft({});
@@ -70,7 +98,7 @@ export function CraftsPrice() {
       const currentPrice = prices[name] || 0;
       const basePrice = BASE_PRICES[name];
       const percentage = currentPrice > 0 && basePrice > 0
-        ? (currentPrice / basePrice) * 100
+        ? Math.floor((currentPrice / basePrice) * 100)
         : 0;
       const max30d = maxPrices30d[name];
       return { name, currentPrice, percentage, max30d };
@@ -83,91 +111,110 @@ export function CraftsPrice() {
 
         <div className="grid grid-cols-1 md:grid-cols-[1fr_280px] gap-6 items-start">
 
-          {/* 공예품 시세 섹션 */}
-          <section className="bg-card p-4 sm:p-6 rounded-3xl border border-border/60 shadow-sm">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-              <div className="space-y-0.5">
-                <h2 className="text-xl font-bold text-foreground flex items-center gap-2">
-                  공예품 시세
-                </h2>
-                {updatedAt ? (
-                  <p className="text-xs font-medium text-muted-foreground/70">
-                    {formatUpdateTime(updatedAt)} 업데이트됨
-                  </p>
-                ) : (
-                  <p className="text-xs font-medium text-muted-foreground/70">업데이트 기록 없음</p>
-                )}
-              </div>
-              <Button onClick={openDialog} className="gap-2 shrink-0 bg-gradient-to-r from-violet-500 to-purple-500 hover:from-violet-600 hover:to-purple-600 text-white rounded-xl shadow-md shadow-violet-500/20 transition-all duration-200">
-                <Pencil className="w-4 h-4" />
-                시세 수정
-              </Button>
-            </div>
+          {/* 그라데이션 배경으로 감싸는 영역 */}
+          <div className="relative w-full">
+            <button
+              onClick={handleSaveImage}
+              disabled={isSavingImage}
+              title="이미지로 저장"
+              aria-label="이미지로 저장"
+              className="absolute -top-2 -right-2 z-10 w-8 h-8 flex items-center justify-center rounded-xl bg-card hover:bg-muted border border-border shadow-sm transition-all disabled:opacity-50 cursor-pointer"
+            >
+              {isSavingImage ? (
+                <span className="w-3.5 h-3.5 border-2 border-foreground border-t-transparent rounded-full animate-spin" />
+              ) : (
+                <Download className="w-3.5 h-3.5 text-foreground" />
+              )}
+            </button>
+            <div className="bg-gradient-to-br from-indigo-500/10 via-purple-500/5 to-pink-500/10 dark:from-indigo-950/30 dark:to-purple-950/20 p-4 sm:p-6 rounded-3xl border border-border/80 shadow-md w-full">
+              {/* 공예품 시세 섹션 */}
+              <section ref={cardRef} className="bg-[#FAF9F5] dark:bg-[#242432] text-slate-800 dark:text-slate-100 p-4 sm:p-6 rounded-2xl shadow-xl border border-slate-200/50 dark:border-slate-700/50">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                  <div className="space-y-0.5">
+                    <h2 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                      공예품 시세
+                    </h2>
+                    {updatedAt ? (
+                      <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                        {formatUpdateTime(updatedAt)} 업데이트됨
+                      </p>
+                    ) : (
+                      <p className="text-xs font-medium text-slate-500 dark:text-slate-400">업데이트 기록 없음</p>
+                    )}
+                  </div>
+                  <Button onClick={openDialog} className="gap-2 shrink-0 bg-violet-500/10 hover:bg-violet-500/20 text-violet-700 dark:bg-violet-500/20 dark:hover:bg-violet-500/30 dark:text-violet-300 border border-violet-200/30 dark:border-violet-500/20 rounded-xl transition-all duration-200 font-semibold shadow-xs">
+                    <Pencil className="w-4 h-4" />
+                    시세 수정
+                  </Button>
+                </div>
 
-            <div className="grid grid-cols-1 gap-2">
-              {analysis.map((item) => (
-                <div
-                  key={item.name}
-                  className={`group flex items-center justify-between px-3 py-2.5 sm:px-4 sm:py-3 rounded-2xl bg-muted/40 dark:bg-white/[0.04] border border-border/60 dark:border-border/80
-                    hover:border-violet-400/60 hover:bg-violet-500/[0.06] dark:hover:bg-violet-500/[0.10] hover:shadow-sm hover:shadow-violet-500/10 transition-all duration-200
-                    ${item.percentage >= 90 && "border-violet-400/60 bg-violet-500/[0.06] dark:bg-violet-500/[0.12] shadow-violet-500/10"}`}
-                >
-                  <div className="flex items-center gap-3.5">
-                    <div className="w-11 h-11 bg-gradient-to-br from-violet-500/10 to-purple-500/5 dark:from-violet-500/20 dark:to-purple-500/10 rounded-xl flex items-center justify-center shrink-0 border border-violet-200/50 dark:border-violet-500/35 group-hover:scale-105 transition-transform duration-200">
-                      <img
-                        src={ITEM_IMAGES[item.name]}
-                        alt={item.name}
-                        className="w-7 h-7 [image-rendering:pixelated]"
-                        onError={e => (e.currentTarget.style.opacity = "0.3")}
-                      />
-                    </div>
-                    <div className="flex flex-col gap-1.5 justify-center">
-                      <span className="text-sm font-bold text-foreground leading-none">{item.name}</span>
-                      {item.max30d && (
-                        <div
-                          className={`flex items-center gap-1 text-[10px] font-medium tabular-nums px-1.5 py-0.5 rounded-md border cursor-help transition-colors w-fit
-                            ${item.currentPrice >= item.max30d.price
-                              ? "text-violet-600 dark:text-violet-400 border-violet-500/30 bg-violet-500/8 dark:bg-violet-500/15 hover:bg-violet-500/12 dark:hover:bg-violet-500/20"
-                              : "text-muted-foreground dark:text-zinc-400 border-border/60 dark:border-border/80 hover:bg-muted/50 dark:hover:bg-white/[0.02]"
-                            }`}
-                          title="최근 30일 최고 시세"
-                        >
-                          <TrendingUp className={`w-2.5 h-2.5 ${item.currentPrice >= item.max30d.price ? "opacity-90" : "opacity-75 dark:opacity-85"}`} />
-                          <span className={`font-bold ${item.currentPrice >= item.max30d.price ? "text-violet-700 dark:text-violet-300" : "text-muted-foreground/90 dark:text-zinc-300"}`}>
-                            {item.max30d.price.toLocaleString()}
-                          </span>
-                          {item.max30d.at && (
-                            <>
-                              <span className="opacity-50">·</span>
-                              <span className={`font-normal ${item.currentPrice >= item.max30d.price ? "opacity-85" : "opacity-75 dark:opacity-80"}`}>
-                                {formatRelativeTime(item.max30d.at)}
+                <div className="flex flex-col divide-y divide-slate-200/60 dark:divide-slate-700/40">
+                  {analysis.map((item) => (
+                    <div
+                      key={item.name}
+                      className={`group grid grid-cols-[1fr_96px] xs:grid-cols-[1fr_64px_96px] gap-2 items-center px-1.5 py-3 sm:px-3 transition-colors duration-150
+                      ${item.percentage >= 90 ? "bg-violet-500/[0.04] dark:bg-violet-500/[0.08]" : "hover:bg-slate-500/[0.02] dark:hover:bg-white/[0.01]"}`}
+                    >
+                      <div className="flex items-center gap-3.5 min-w-0">
+                        <div className="w-11 h-11 bg-gradient-to-br from-violet-500/10 to-purple-500/5 dark:from-violet-500/20 dark:to-purple-500/10 rounded-xl flex items-center justify-center shrink-0 border border-violet-200/50 dark:border-violet-500/35 group-hover:scale-105 transition-transform duration-200">
+                          <img
+                            src={ITEM_IMAGES[item.name]}
+                            alt={item.name}
+                            className="w-7 h-7 [image-rendering:pixelated]"
+                            onError={e => (e.currentTarget.style.opacity = "0.3")}
+                          />
+                        </div>
+                        <div className="flex flex-col gap-1.5 justify-center">
+                          <span className="text-sm font-bold text-slate-800 dark:text-slate-100 leading-none">{item.name}</span>
+                          {item.max30d && (
+                            <div
+                              className={`flex items-center gap-1 text-[10px] font-medium tabular-nums px-1.5 py-0.5 rounded-md border cursor-help transition-colors w-fit whitespace-nowrap
+                              ${item.currentPrice >= item.max30d.price
+                                  ? "text-violet-600 dark:text-violet-400 border-violet-500/30 bg-violet-500/8 dark:bg-violet-500/15 hover:bg-violet-500/12 dark:hover:bg-violet-500/20"
+                                  : "text-slate-500 dark:text-zinc-400 border-slate-200/80 dark:border-slate-700/50 hover:bg-slate-100/50 dark:hover:bg-white/[0.02]"
+                                }`}
+                              title="최근 30일 최고 시세"
+                            >
+                              <TrendingUp className={`w-2.5 h-2.5 ${item.currentPrice >= item.max30d.price ? "opacity-90" : "opacity-75 dark:opacity-85"}`} />
+                              <span className={`font-bold ${item.currentPrice >= item.max30d.price ? "text-violet-700 dark:text-violet-300" : "text-slate-600 dark:text-zinc-300"}`}>
+                                {item.max30d.price.toLocaleString()}
                               </span>
-                            </>
+                              {item.max30d.at && (
+                                <>
+                                  <span className="opacity-50">·</span>
+                                  <span className={`font-normal ${item.currentPrice >= item.max30d.price ? "opacity-85" : "opacity-75 dark:opacity-80"}`}>
+                                    {formatRelativeTime(item.max30d.at)}
+                                  </span>
+                                </>
+                              )}
+                            </div>
                           )}
                         </div>
-                      )}
-                    </div>
-                  </div>
+                      </div>
 
-                  <div className="flex items-center gap-2">
-                    {item.currentPrice > 0 && (
-                      <span className={`hidden xs:inline text-[10px] font-bold px-2 py-0.5 rounded-full ${item.percentage >= 90 ? "bg-violet-500/15 dark:bg-violet-500/20 text-violet-600 dark:text-violet-200"
-                        : item.percentage >= 70 ? "bg-amber-500/15 dark:bg-amber-500/20 text-amber-600 dark:text-amber-200"
-                          : item.percentage >= 40 ? "bg-orange-500/15 dark:bg-orange-500/20 text-orange-600 dark:text-orange-200"
-                            : "bg-red-500/15 dark:bg-red-500/20 text-red-600 dark:text-red-200"
-                        }`}>
-                        {item.percentage.toFixed(0)}%
-                      </span>
-                    )}
-                    <div className="flex items-center gap-1 font-mono font-bold text-sm tabular-nums justify-end min-w-[72px]">
-                      {item.currentPrice > 0 ? item.currentPrice.toLocaleString() : <span className="text-muted-foreground/40">—</span>}
-                      <CoinIcon size={14} />
+                      <div className="hidden xs:flex justify-end">
+                        {item.currentPrice > 0 && (
+                          <span className={`text-xs font-bold font-mono ${item.percentage >= 90 ? "text-violet-600 dark:text-violet-400"
+                            : item.percentage >= 85 ? "text-emerald-600 dark:text-emerald-400"
+                              : item.percentage >= 70 ? "text-amber-600 dark:text-amber-400"
+                                : item.percentage >= 40 ? "text-orange-600 dark:text-orange-400"
+                                  : "text-red-600 dark:text-red-400"
+                            }`}>
+                            {item.percentage}%
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="flex items-center gap-1 font-mono font-bold text-sm tabular-nums justify-end text-violet-600 dark:text-violet-400">
+                        {item.currentPrice > 0 ? item.currentPrice.toLocaleString() : <span className="text-muted-foreground/40">—</span>}
+                        <CoinIcon size={14} />
+                      </div>
                     </div>
-                  </div>
+                  ))}
                 </div>
-              ))}
+              </section>
             </div>
-          </section>
+          </div>
 
           {reporters.length > 0 && (
             <section className="bg-card p-4 sm:p-6 rounded-3xl border border-border/60 sticky top-6">

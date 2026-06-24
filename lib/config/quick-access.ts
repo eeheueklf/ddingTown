@@ -2,8 +2,8 @@ import { FlaskConical, Coins, Calculator, LayoutGrid, type LucideIcon } from "lu
 import type { JobCategory } from "./menu"
 
 export const DAILY_PROFIT_BY_JOB: Partial<Record<JobCategory, { href: string; image?: string }>> = {
-  miner: { href: '/miner/guide', image: '/img/quick-access/miner-guide.png' },
-  farmer: { href: '/farmer/guide', image: '/img/farmer/island/tomato_base.png' },
+  miner: { href: '/miner/guide', image: '/img/quick-access/stamina_drink.png' },
+  farmer: { href: '/farmer/guide', image: '/img/quick-access/stamina_drink.png' },
   fisher: { href: '/fisher/stamina', image: '/img/quick-access/stamina_drink.png' },
 }
 
@@ -33,12 +33,12 @@ export const IMAGE_OVERRIDES: Record<string, string> = {
   'seafood-purchase': '/img/quick-access/random_badge9.png',
   'm-market': '/img/Enchanted_Netherite_Pickaxe.gif',
   'm-gem-product': '/img/quick-access/luxury9_3.png',
+  'f-revenue': '/img/quick-access/bill.png',
 }
 
 export const EXTRA_TOOLS: ExtraTool[] = [
   { id: 'calc-hub', label: '계산기 모음', href: '/home/calculator', jobId: 'home' },
-  { id: 'calculator', label: '강화 계산기', href: '/home/calculator', jobId: 'home' },
-  { id: 'f-calc-lite', label: '연금품 계산기 T1', href: '/fisher/calculator/lite', jobId: 'fisher' },
+  { id: 'f-calc-lite', label: 'T1 계산기', href: '/fisher/calculator/lite', jobId: 'fisher' },
 ]
 
 export const FALLBACK_IDS: string[] = [
@@ -54,36 +54,6 @@ export const FALLBACK_IDS: string[] = [
   "m-enchant",
   "m-calc",
   "m-market",
-]
-
-export const FALLBACK_IDS_MINER: string[] = [
-  "villages",
-  "daily-profit",
-  "m-enchant",
-  "m-calc",
-  "m-market",
-  "m-gem",
-  "f-calc-lite",
-  "f-calc",
-  "f-craft",
-  "seafood-purchase",
-  "calc-hub",
-  "hof",
-  "calculator",
-]
-
-export const FALLBACK_IDS_FISHER: string[] = [
-  "villages",
-  "daily-profit",
-  "f-craft",
-  "f-calc",
-  "f-calc-lite",
-  "seafood-purchase",
-  "calc-hub",
-  "hof",
-  "calculator",
-  "m-enchant",
-  "m-calc",
 ]
 
 export const BLOCKED_IDS = new Set<string>([

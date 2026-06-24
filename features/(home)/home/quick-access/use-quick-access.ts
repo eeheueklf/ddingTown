@@ -10,8 +10,6 @@ import {
   IMAGE_OVERRIDES,
   EXTRA_TOOLS,
   FALLBACK_IDS,
-  FALLBACK_IDS_MINER,
-  FALLBACK_IDS_FISHER,
   BLOCKED_IDS,
   NEW_IDS,
   DAILY_PROFIT_BY_JOB,
@@ -103,7 +101,17 @@ export function useQuickAccess(isExpanded: boolean = false) {
       image,
       isNew: false,
     }
-    return { ...registry, 'daily-profit': dailyProfit } as Record<string, ToolEntry>
+    const baseRegistry = { ...registry, 'daily-profit': dailyProfit } as Record<string, ToolEntry>
+    if (primaryJob) {
+      const filtered: Record<string, ToolEntry> = {}
+      for (const [id, tool] of Object.entries(baseRegistry)) {
+        if (tool.jobId === primaryJob || tool.jobId === 'home') {
+          filtered[id] = tool
+        }
+      }
+      return filtered
+    }
+    return baseRegistry
   }, [registry, user?.primary_job])
 
   const recordVisit = useCallback((id: string) => {
@@ -147,12 +155,7 @@ export function useQuickAccess(isExpanded: boolean = false) {
       if (!isExpanded && result.length >= MAX_DISPLAY) return result
     }
 
-    let activeFallbacks = FALLBACK_IDS
-    if (user?.primary_job === "miner") {
-      activeFallbacks = FALLBACK_IDS_MINER
-    } else if (user?.primary_job === "fisher") {
-      activeFallbacks = FALLBACK_IDS_FISHER
-    }
+    const activeFallbacks = FALLBACK_IDS
 
     for (const fid of activeFallbacks) {
       if (BLOCKED_IDS.has(fid) || (!isExpanded && hidden.includes(fid))) continue

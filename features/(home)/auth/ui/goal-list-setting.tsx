@@ -53,7 +53,7 @@ export function GoalListSetting() {
   const [newTitle, setNewTitle] = useState("")
 
   const selectedJob = user?.primary_job || ""
-  const activeStyle = jobStyles[selectedJob] || jobStyles.default
+  const activeStyle = jobStyles.miner
   const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const syncedForUserRef = useRef<string | null>(null)
 
