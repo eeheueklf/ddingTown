@@ -27,6 +27,7 @@ export const secondaryMenus: Record<JobCategory, { id: string; label: string; hr
     { id: 'hof', label: '명예의 전당', href: '/home/hof', icon: Trophy },
     { id: 'notice', label: '공지사항', href: '/home/notice', icon: Bell },
     { id: 'villages', label: '마을', href: '/home/villages', icon: Home },
+    { id: 'revenue', label: '수익 계산기', href: '/home/revenue', icon: CoinsIcon },
     { id: 'settings', label: '공통 시세 설정', href: '/settings', icon: Coins },
   ],
   miner: [

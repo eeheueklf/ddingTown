@@ -42,6 +42,13 @@ export const STORAGE_KEYS = {
   // 해양 - 최적 채집 계산기
   FISHER_HARVEST_INVENTORY: "fisher-harvest-inventory",
 
+  // 해양 - 수익 계산기
+  FISHER_REVENUE_SHELLFISH: "fisher-revenue-shellfish",
+  FISHER_REVENUE_PEARL_COUNTS: "fisher-revenue-pearl-counts",
+  FISHER_REVENUE_SEAFOOD_MODE: "fisher-revenue-seafood-mode",
+  FISHER_REVENUE_STAMINA_USED: "fisher-revenue-stamina-used",
+  FISHER_REVENUE_STAMINA_COST: "fisher-revenue-stamina-cost",
+
   // 해양 - 스태미나 추천 전문가
   FISHER_EXCLUDE_STONE_VALUE: "fisher-exclude-stone-value",
   FISHER_EXCLUDE_SP_VALUE: "fisher-exclude-sp-value",
