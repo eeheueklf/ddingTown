@@ -9,6 +9,7 @@ import {
   CoinsIcon,
   ChartArea,
   Target,
+  ReceiptIcon,
 } from "lucide-react"
 
 export type JobCategory = 'home' | 'miner' | 'farmer' | 'fisher' | 'hunter'
@@ -53,7 +54,7 @@ export const secondaryMenus: Record<JobCategory, MenuItem[]> = {
     { id: 'f-harvest', label: '스태 배분 계산기', href: '/fisher/harvest', icon: Target, group: '시뮬레이션' },
     { id: 'f-calc', label: '연금품 계산기', href: '/fisher/calculator', icon: FlaskRound, group: '계산기' },
     { id: 'f-craft', label: '공예품 계산기', href: '/fisher/craft', icon: FlowerIcon, group: '계산기' },
-    { id: 'f-revenue', label: '수익 계산기', href: '/fisher/revenue', icon: CoinsIcon, group: '계산기' },
+    { id: 'f-revenue', label: '오늘의 수익', href: '/fisher/revenue', icon: ReceiptIcon, group: '계산기' },
     { id: 'f-craft-price', label: '공예품 시세', href: '/fisher/craft/price', icon: ChartArea, group: '시세' },
   ],
   hunter: [

@@ -175,14 +175,14 @@ export function RevenueClient() {
               <div className="flex items-center gap-3">
                 <button
                   onClick={handleGoToT1}
-                  className="flex items-center gap-1 text-[11px] text-blue-500 hover:text-blue-600 dark:hover:text-blue-300 transition-colors"
+                  className="cursor-pointer flex items-center gap-1 text-[11px] text-blue-500 hover:text-blue-600 dark:hover:text-blue-300 transition-colors"
                 >
                   <TestTube className="w-3 h-3" />
                   T1 계산기로 값 이동
                 </button>
                 <button
                   onClick={handleGoToAlchemy}
-                  className="flex items-center gap-1 text-[11px] text-violet-500 hover:text-violet-600 dark:hover:text-violet-300 transition-colors"
+                  className="cursor-pointer flex items-center gap-1 text-[11px] text-violet-500 hover:text-violet-600 dark:hover:text-violet-300 transition-colors"
                 >
                   <FlaskRound className="w-3 h-3" />
                   연금 계산기로 값 이동

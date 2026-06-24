@@ -1,6 +1,13 @@
 
 export const NEWFEATURES = [
   {
+    version: "v2.10.0",
+    date: "2026.06.24",
+    title: "해양 오늘의 수익 출시",
+    description: `보유 어패류/진주를 입력하면 일일 수익을 영수증으로 저장할 수 있습니다!`,
+    img: "/img/whats-new/v2.10.0.png",
+  },
+  {
     version: "v2.9.0",
     date: "2026.06.22",
     title: "스태 배분 계산기 출시",
