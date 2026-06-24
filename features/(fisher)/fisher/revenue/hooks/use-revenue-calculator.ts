@@ -42,10 +42,15 @@ export function useRevenueCalculator() {
     STORAGE_KEYS.SEAFOOD_INTERMEDIATE_INVENTORY,
     {},
   );
-  const [fisherConfig] = useLocalStorage<{ alchemyPrice?: number }>(
+  const [fisherConfig] = useLocalStorage<{ alchemyPrice?: number; craftPrice?: number }>(
     STORAGE_KEYS.FISHER_EXPERT_CONFIG,
     {},
   );
+
+  const craftBonus = useMemo(() => {
+    const level = fisherConfig.craftPrice ?? 0;
+    return level > 0 ? (FISHER_SKILL_DATA.CRAFT_PRICE[level - 1]?.effect ?? 0) / 100 : 0;
+  }, [fisherConfig.craftPrice]);
 
   const alchemyCalcResult = useMemo<AlchemyResult | null>(() => {
     if (seafoodMode !== "alchemy") return null;
@@ -71,17 +76,18 @@ export function useRevenueCalculator() {
 
   const result = useMemo<RevenueResult>(() => {
     if (seafoodMode === "alchemy" && alchemyCalcResult) {
-      const pearlOnly = calculateRevenue({}, pearlCounts, { star1: 0, star2: 0, star3: 0 });
+      const pearlOnly = calculateRevenue({}, pearlCounts, { star1: 0, star2: 0, star3: 0 }, craftBonus);
       return {
         seafoodRevenue: alchemyCalcResult.totalRevenue,
         pearlRevenue: pearlOnly.pearlRevenue,
+        craftBonusRevenue: pearlOnly.craftBonusRevenue,
         totalRevenue: alchemyCalcResult.totalRevenue + pearlOnly.pearlRevenue,
         seafoodBreakdown: [],
         pearlBreakdown: pearlOnly.pearlBreakdown,
       };
     }
-    return calculateRevenue(shellfish, pearlCounts, salePrice);
-  }, [seafoodMode, shellfish, pearlCounts, salePrice, alchemyCalcResult]);
+    return calculateRevenue(shellfish, pearlCounts, salePrice, craftBonus);
+  }, [seafoodMode, shellfish, pearlCounts, salePrice, alchemyCalcResult, craftBonus]);
 
   const updateShellfish = (key: string, value: number) =>
     setShellfish(prev => ({ ...prev, [key]: Math.max(0, value) }));

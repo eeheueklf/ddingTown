@@ -21,41 +21,57 @@ export const jobCategories = [
   { id: 'hunter' as const, label: '사냥', icon: Sword, available: true, color: { active: 'bg-rose-500/10 text-rose-400', text: 'text-rose-400', hover: 'group-hover:bg-rose-500/10 group-hover:text-rose-400', linkActive: 'bg-rose-500/10 text-rose-400', linkHover: 'hover:bg-rose-500/10 hover:text-rose-400' } },
 ] as const
 
-export const secondaryMenus: Record<JobCategory, { id: string; label: string; href: string; icon: LucideIcon }[]> = {
+export type MenuItem = { id: string; label: string; href: string; icon: LucideIcon; group?: string }
+
+export const secondaryMenus: Record<JobCategory, MenuItem[]> = {
   home: [
     { id: 'dashboard', label: '홈', href: '/', icon: LayoutDashboard },
     { id: 'hof', label: '명예의 전당', href: '/home/hof', icon: Trophy },
     { id: 'notice', label: '공지사항', href: '/home/notice', icon: Bell },
     { id: 'villages', label: '마을', href: '/home/villages', icon: Home },
-    { id: 'revenue', label: '수익 계산기', href: '/home/revenue', icon: CoinsIcon },
     { id: 'settings', label: '공통 시세 설정', href: '/settings', icon: Coins },
   ],
   miner: [
-    { id: 'm-setting', label: '전문가 세팅', href: '/miner/setting', icon: Settings },
-    { id: 'm-inscription', label: '각인 세팅', href: '/miner/inscription', icon: Sparkles },
-    { id: 'm-guide', label: '일일 수익 계산', href: '/miner/guide', icon: Compass },
-    { id: 'm-info', label: '제작 정보', href: '/miner/info', icon: Hammer },
-    { id: 'm-gem', label: '세공 계산기', href: '/miner/gem', icon: Gem },
-    { id: 'm-gem-product', label: '세공품 계산기', href: '/miner/gem/product', icon: Gem },
-    { id: 'm-enchant', label: '바닐라 인챈트', href: '/miner/enchant', icon: BookPlus },
+    { id: 'm-setting', label: '전문가 세팅', href: '/miner/setting', icon: Settings, group: '세팅' },
+    { id: 'm-inscription', label: '각인 세팅', href: '/miner/inscription', icon: Sparkles, group: '세팅' },
+    { id: 'm-guide', label: '일일 수익 계산', href: '/miner/guide', icon: Compass, group: '시뮬레이션' },
+    { id: 'm-gem', label: '세공 계산기', href: '/miner/gem', icon: Gem, group: '시뮬레이션' },
+    { id: 'm-revenue', label: '수익 계산기', href: '/miner/revenue', icon: CoinsIcon, group: '계산기' },
+    { id: 'm-gem-product', label: '세공품 계산기', href: '/miner/gem/product', icon: Gem, group: '계산기' },
+    { id: 'm-info', label: '제작 정보', href: '/miner/info', icon: Hammer, group: '정보' },
+    { id: 'm-enchant', label: '바닐라 인챈트', href: '/miner/enchant', icon: BookPlus, group: '정보' },
   ],
   farmer: [
-    { id: 'fa-setting', label: '전문가 세팅', href: '/farmer/setting', icon: Settings },
-    { id: 'fa-inscription', label: '각인 세팅', href: '/farmer/inscription', icon: Sparkles },
-    { id: 'fa-guide', label: '일일 수익 계산', href: '/farmer/guide', icon: Calculator },
+    { id: 'fa-setting', label: '전문가 세팅', href: '/farmer/setting', icon: Settings, group: '세팅' },
+    { id: 'fa-inscription', label: '각인 세팅', href: '/farmer/inscription', icon: Sparkles, group: '세팅' },
+    { id: 'fa-guide', label: '일일 수익 계산', href: '/farmer/guide', icon: Calculator, group: '계산기' },
   ],
   fisher: [
-    { id: 'f-setting', label: '전문가 세팅', href: '/fisher/setting', icon: Settings },
-    { id: 'f-inscription', label: '각인 세팅', href: '/fisher/inscription', icon: Sparkles },
-    { id: 'f-stamina', label: '일일 수익 계산', href: '/fisher/stamina', icon: Calculator },
-    { id: 'f-harvest', label: '스태 배분 계산기', href: '/fisher/harvest', icon: Target },
-    { id: 'f-calc', label: '연금품 계산기', href: '/fisher/calculator', icon: FlaskRound },
-    { id: 'f-craft', label: '공예품 계산기', href: '/fisher/craft', icon: FlowerIcon },
-    { id: 'f-craft-price', label: '공예품 시세', href: '/fisher/craft/price', icon: ChartArea },
+    { id: 'f-setting', label: '전문가 세팅', href: '/fisher/setting', icon: Settings, group: '세팅' },
+    { id: 'f-inscription', label: '각인 세팅', href: '/fisher/inscription', icon: Sparkles, group: '세팅' },
+    { id: 'f-stamina', label: '일일 수익 계산', href: '/fisher/stamina', icon: Calculator, group: '시뮬레이션' },
+    { id: 'f-harvest', label: '스태 배분 계산기', href: '/fisher/harvest', icon: Target, group: '시뮬레이션' },
+    { id: 'f-calc', label: '연금품 계산기', href: '/fisher/calculator', icon: FlaskRound, group: '계산기' },
+    { id: 'f-craft', label: '공예품 계산기', href: '/fisher/craft', icon: FlowerIcon, group: '계산기' },
+    { id: 'f-revenue', label: '수익 계산기', href: '/fisher/revenue', icon: CoinsIcon, group: '계산기' },
+    { id: 'f-craft-price', label: '공예품 시세', href: '/fisher/craft/price', icon: ChartArea, group: '시세' },
   ],
   hunter: [
     { id: 'hu-setting', label: '전문가 세팅', href: '/hunter/setting', icon: Settings },
     { id: 'hu-inscription', label: '각인 세팅', href: '/hunter/inscription', icon: Sparkles },
   ],
+}
+
+export function groupMenuItems(items: MenuItem[]) {
+  const groups: { label: string | undefined; items: MenuItem[] }[] = []
+  for (const item of items) {
+    const last = groups[groups.length - 1]
+    if (!last || last.label !== item.group) {
+      groups.push({ label: item.group, items: [item] })
+    } else {
+      last.items.push(item)
+    }
+  }
+  return groups
 }
 

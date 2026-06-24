@@ -9,7 +9,7 @@ import Image from "next/image"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useEffect } from "react"
-import { type JobCategory, jobCategories, secondaryMenus } from "@/lib/config/menu"
+import { type JobCategory, jobCategories, secondaryMenus, groupMenuItems } from "@/lib/config/menu"
 import { useRecordVisit } from "@/features/(home)/home/quick-access/use-quick-access"
 
 interface HeaderNavigationProps {
@@ -147,26 +147,39 @@ function PrimaryNavItem({ item, isActive, pathname, onClick }: {
           )}
         >
           <div className="bg-popover/95 backdrop-blur-md border border-border/50 rounded-xl shadow-xl p-1.5 flex flex-col gap-0.5">
-            {secondary.map((sub) => {
-              const SubIcon = sub.icon
-              const isSubActive = pathname === sub.href
-              return (
-                <Link
-                  key={sub.id}
-                  href={sub.href}
-                  onClick={() => recordVisit(sub.id)}
-                  className={cn(
-                    "flex items-center gap-2.5 px-3 py-2.5 text-sm rounded-lg transition-all whitespace-nowrap",
-                    isSubActive
-                      ? cn("font-bold bg-secondary/80", color.text)
-                      : "text-muted-foreground font-medium hover:text-foreground hover:bg-secondary/50"
-                  )}
-                >
-                  <SubIcon className={cn("h-4 w-4 shrink-0", isSubActive ? color.text : "")} />
-                  {sub.label}
-                </Link>
-              )
-            })}
+            {groupMenuItems(secondary).map((group, gi) => (
+              <div key={gi}>
+                {group.label && (
+                  <p className={cn(
+                    "px-3 pt-2 pb-1 text-[10px] font-semibold uppercase tracking-wider",
+                    gi > 0 ? "border-t border-border/50 mt-0.5" : "",
+                    "text-muted-foreground/60",
+                  )}>
+                    {group.label}
+                  </p>
+                )}
+                {group.items.map((sub) => {
+                  const SubIcon = sub.icon
+                  const isSubActive = pathname === sub.href
+                  return (
+                    <Link
+                      key={sub.id}
+                      href={sub.href}
+                      onClick={() => recordVisit(sub.id)}
+                      className={cn(
+                        "flex items-center gap-2.5 px-3 py-2.5 text-sm rounded-lg transition-all whitespace-nowrap",
+                        isSubActive
+                          ? cn("font-bold bg-secondary/80", color.text)
+                          : "text-muted-foreground font-medium hover:text-foreground hover:bg-secondary/50"
+                      )}
+                    >
+                      <SubIcon className={cn("h-4 w-4 shrink-0", isSubActive ? color.text : "")} />
+                      {sub.label}
+                    </Link>
+                  )
+                })}
+              </div>
+            ))}
           </div>
         </div>
       )}
