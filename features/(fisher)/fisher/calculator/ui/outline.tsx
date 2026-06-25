@@ -26,7 +26,7 @@ function fmtQty(qty: number, useStack: boolean, useSlot: boolean, tier: number) 
     if (!useStack || qty < 64) return `${qty}`;
     const sets = Math.floor(qty / 64);
     const rem = qty % 64;
-    return rem > 0 ? `${sets}/${rem}` : `${sets}셋`;
+    return rem > 0 ? `${sets}셋${rem}` : `${sets}셋`;
 }
 
 export function Outline({ result, useStack, useSlot }: OutlineProps) {

@@ -1,11 +1,11 @@
 "use client"
 
-import { Shell, Calculator, Loader2, RotateCcw, Save, FolderDown, Wand2, Share2, Download } from "lucide-react"
+import { Shell, Calculator, Loader2, RotateCcw, Save, FolderDown, Wand2, Share2, Download, PackagePlus } from "lucide-react"
 import { useState, useEffect, useRef, useCallback } from "react"
 import { toPng } from "html-to-image"
 import { useLocalStorage } from "@/shared/hooks/use-local-storage"
 import { STORAGE_KEYS } from "@/lib/config/storage-keys"
-import { SEAFOOD_TYPES, SEAFOOD_SLUG, SUB_MATERIALS, SUB_MATERIAL_SLUG, ITEM_METADATA, DEFAULT_SUB_PRICES, RECIPES } from "@/lib/data/fisher"
+import { SEAFOOD_TYPES, SEAFOOD_SLUG, SUB_MATERIALS, SUB_MATERIAL_SLUG, ITEM_METADATA, DEFAULT_SUB_PRICES } from "@/lib/data/fisher"
 import type { SubMaterial } from "@/lib/data/fisher"
 import { useSeafoodCalculator } from "../hooks/use-seafood-calculator"
 import { StackInput } from "@/shared/components/stack-input"
@@ -116,10 +116,12 @@ export function SeafoodCraftingClient() {
     selectedSubs: selectedSubsRaw, setSelectedSubs: setSelectedSubsRaw,
     extractMode, setExtractMode,
     intermediateInventory, setIntermediateInventory, updateIntermediateInventory, resetIntermediateInventory,
-    saveIntermediateBackup, loadIntermediateBackup, hasIntermediateBackup,
+    saveT1Backup, loadT1Backup, hasT1Backup,
+    saveT2Backup, loadT2Backup, hasT2Backup,
     result, runCalculation,
     isCalculating,
     isStale, markStale,
+    hasLeftovers, saveLeftovers, applyLeftoverToInventory,
     saveBackup, loadBackup, hasBackup, resetInventory,
   } = useSeafoodCalculator();
 
@@ -161,7 +163,7 @@ export function SeafoodCraftingClient() {
   }, [result]);
 
   const handleSave = () => {
-    if (Object.keys(inventory).length === 0) {
+    if (!Object.values(inventory).some(v => v > 0)) {
       toast.error("저장할 입력값이 없습니다.");
       return;
     }
@@ -183,8 +185,6 @@ export function SeafoodCraftingClient() {
   const [isT2Expanded, setIsT2Expanded] = useState(true);
   const [isPricesExpanded, setIsPricesExpanded] = useState(true);
   const [isBuyPriceExpanded, setIsBuyPriceExpanded] = useState(true);
-  const [isSliderExpanded, setIsSliderExpanded] = useState(true);
-
   const [sectionVisibility, setSectionVisibility] = useLocalStorage(
     STORAGE_KEYS.SEAFOOD_SECTION_VISIBILITY,
     { seafood: true, t1: true, t2: true, subPrices: true, buyPrice: true }
@@ -379,7 +379,7 @@ export function SeafoodCraftingClient() {
                     <DialogHeader className="p-6 pb-4 border-b border-border/50">
                       <DialogTitle className="text-base font-bold text-foreground">입력창 편집</DialogTitle>
                       <DialogDescription className="text-xs text-muted-foreground mt-0.5">
-                        연금 계산기 입력창에서 표시할 항목들을 설정합니다.
+                        표시할 항목을 선택합니다. 체크 해제 시 해당 재료는 계산에서도 제외됩니다.
                       </DialogDescription>
                     </DialogHeader>
 
@@ -434,23 +434,7 @@ export function SeafoodCraftingClient() {
                 </Dialog>
               </div>
               <div className="space-y-4">
-                <Accordion
-                  title={<>
-                    <span className="flex h-2 w-2 rounded-full bg-indigo-600" />
-                    탐색 조건
-                    {extractMode !== "all" && (
-                      <span className={`ml-1 text-[11px] font-bold px-1.5 py-0.5 rounded ${extractMode === "exclude"
-                        ? "text-red-600 dark:text-red-400 bg-red-600/10"
-                        : "text-violet-600 dark:text-violet-400 bg-violet-600/10"
-                        }`}>
-                        희석액 {extractMode === "exclude" ? "제외" : "만"}
-                      </span>
-                    )}
-                  </>}
-                  isExpanded={isSliderExpanded}
-                  onToggle={() => setIsSliderExpanded(v => !v)}
-                  contentClassName="py-4 px-6 border-t border-border bg-muted/10"
-                >
+                <div className="border border-border rounded-xl overflow-hidden bg-muted/10 py-4 px-6">
                   <div className="grid grid-cols-3 gap-2">
                     {([
                       { label: "희석액 포함", value: "all", badge: "✓", badgeColor: "bg-emerald-500" },
@@ -485,8 +469,17 @@ export function SeafoodCraftingClient() {
                       </button>
                     ))}
                   </div>
-                </Accordion>
-
+                </div>
+                {hasLeftovers && (
+                  <button
+                    type="button"
+                    onClick={() => { applyLeftoverToInventory(); toast.success("잉여 재료를 인벤토리에 합산했습니다."); }}
+                    className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl text-xs font-bold border border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/20 transition-colors cursor-pointer"
+                  >
+                    <PackagePlus className="w-3.5 h-3.5" />
+                    잉여 재료 인벤토리에 합산
+                  </button>
+                )}
                 {sectionVisibility.seafood && <Accordion
                   title="보유 어패류 입력"
                   titleRight={getSeafoodInventorySummary()}
@@ -567,17 +560,17 @@ export function SeafoodCraftingClient() {
                         <RotateCcw className="w-3 h-3" /> 초기화
                       </button>
                       <button
-                        onClick={saveIntermediateBackup}
+                        onClick={() => { saveT1Backup(); toast.success("T1 입력값을 브라우저에 저장했습니다."); }}
                         className="cursor-pointer text-[11px] text-blue-600 dark:text-blue-400 flex items-center gap-1 hover:text-blue-500 transition-colors"
-                        title="현재 입력값을 브라우저에 임시 저장"
+                        title="현재 T1 입력값을 브라우저에 임시 저장"
                       >
                         <Save className="w-3 h-3" /> 저장
                       </button>
                       <button
-                        onClick={loadIntermediateBackup}
-                        disabled={!hasIntermediateBackup}
+                        onClick={() => { loadT1Backup(); toast.success("T1 저장 값을 성공적으로 불러왔습니다!"); }}
+                        disabled={!hasT1Backup}
                         className="cursor-pointer text-[11px] text-amber-600 dark:text-amber-400 disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1 hover:text-amber-500 transition-colors"
-                        title="이전에 임시 저장한 입력값 불러오기"
+                        title="이전에 임시 저장한 T1 입력값 불러오기"
                       >
                         <FolderDown className="w-3 h-3" /> 불러오기
                       </button>
@@ -630,17 +623,17 @@ export function SeafoodCraftingClient() {
                         <RotateCcw className="w-3 h-3" /> 초기화
                       </button>
                       <button
-                        onClick={saveIntermediateBackup}
+                        onClick={() => { saveT2Backup(); toast.success("T2 입력값을 브라우저에 저장했습니다."); }}
                         className="cursor-pointer text-[11px] text-blue-600 dark:text-blue-400 flex items-center gap-1 hover:text-blue-500 transition-colors"
-                        title="현재 입력값을 브라우저에 임시 저장"
+                        title="현재 T2 입력값을 브라우저에 임시 저장"
                       >
                         <Save className="w-3 h-3" /> 저장
                       </button>
                       <button
-                        onClick={loadIntermediateBackup}
-                        disabled={!hasIntermediateBackup}
+                        onClick={() => { loadT2Backup(); toast.success("T2 저장 값을 성공적으로 불러왔습니다!"); }}
+                        disabled={!hasT2Backup}
                         className="cursor-pointer text-[11px] text-amber-600 dark:text-amber-400 disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1 hover:text-amber-500 transition-colors"
-                        title="이전에 임시 저장한 입력값 불러오기"
+                        title="이전에 임시 저장한 T2 입력값 불러오기"
                       >
                         <FolderDown className="w-3 h-3" /> 불러오기
                       </button>
@@ -786,26 +779,24 @@ export function SeafoodCraftingClient() {
                 </Accordion>}
               </div>
 
-              <div className="mt-4">
-                <button
-                  onClick={runCalculation}
-                  disabled={isCalculating}
-                  className="w-full py-3 px-4 bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 hover:from-blue-700 hover:via-indigo-700 hover:to-violet-700 disabled:from-blue-800/75 disabled:to-blue-800/75 disabled:opacity-60 disabled:cursor-not-allowed disabled:scale-100 disabled:shadow-none text-white font-bold rounded-xl flex items-center justify-center gap-2 transition-all duration-200 active:duration-75 shadow-lg shadow-indigo-500/20 hover:shadow-indigo-500/35 cursor-pointer"
-                >
-                  {isCalculating ? (
-                    <>
-                      <Loader2 className="w-5 h-5 animate-spin" />
-                      계산 중...
-                    </>
-                  ) : (
-                    <>
-                      <Calculator className="w-5 h-5" />
-                      최적 조합 계산하기
-                    </>
-                  )}
-                </button>
-              </div>
             </section>
+            <button
+              onClick={() => runCalculation(sectionVisibility)}
+              disabled={isCalculating}
+              className="w-full mb-4 py-3 px-4 bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 hover:from-blue-700 hover:via-indigo-700 hover:to-violet-700 disabled:from-blue-800/75 disabled:to-blue-800/75 disabled:opacity-60 disabled:cursor-not-allowed disabled:scale-100 disabled:shadow-none text-white font-bold rounded-xl flex items-center justify-center gap-2 transition-all duration-200 active:duration-75 shadow-lg shadow-indigo-500/20 hover:shadow-indigo-500/35 cursor-pointer"
+            >
+              {isCalculating ? (
+                <>
+                  <Loader2 className="w-5 h-5 animate-spin" />
+                  계산 중...
+                </>
+              ) : (
+                <>
+                  <Calculator className="w-5 h-5" />
+                  최적 조합 계산하기
+                </>
+              )}
+            </button>
           </div>
 
           {/* Right Column */}
@@ -900,6 +891,7 @@ export function SeafoodCraftingClient() {
                   useSlot={useSlot}
                   onToggleSlot={() => setUseSlot(v => !v)}
                   intermediateInventory={intermediateInventory}
+                  onSaveLeftovers={() => { saveLeftovers(); toast.success("잉여 재료를 저장했습니다. 새 값 입력 후 합산하세요."); }}
                 />
               </>
             ) : (

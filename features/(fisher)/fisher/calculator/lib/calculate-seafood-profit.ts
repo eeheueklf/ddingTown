@@ -425,6 +425,12 @@ export function calculateSeafoodProfit(input: CalcInput): CalculationResult {
       leftoverIntermediates[name] = have - needed;
     }
   });
+  // 계산에 전혀 쓰이지 않은 보유 T1/T2도 잉여로 포함
+  Object.entries(intermediateInventory).forEach(([name, have]) => {
+    if (have > 0 && !(name in intermediateNeeds)) {
+      leftoverIntermediates[name] = have;
+    }
+  });
 
   return {
     craftResults,

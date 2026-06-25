@@ -38,7 +38,6 @@ export const IMAGE_OVERRIDES: Record<string, string> = {
 
 export const EXTRA_TOOLS: ExtraTool[] = [
   { id: 'calc-hub', label: '계산기 모음', href: '/home/calculator', jobId: 'home' },
-  { id: 'f-calc-lite', label: 'T1 계산기', href: '/fisher/calculator/lite', jobId: 'fisher' },
 ]
 
 export const FALLBACK_IDS: string[] = [
