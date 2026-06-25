@@ -43,15 +43,15 @@ const INDEX_TO_KEY: string[] = Object.entries(RES_INDEX)
 
 // 1/2성 seafood is produced in pairs (produces: 2) so sub usage rounds up to even
 const SUB_MAP: Record<string, { name: string; ratio: number }[]> = {
-  "굴1":  [{ name: "점토",          ratio: 1 }],
-  "소라1": [{ name: "모래",          ratio: 2 }],
-  "문어1": [{ name: "흙",            ratio: 4 }],
-  "미역1": [{ name: "자갈",          ratio: 2 }],
-  "성게1": [{ name: "화강암",        ratio: 1 }],
-  "굴2":  [{ name: "해초", ratio: 3 }, { name: "참나무잎",     ratio: 3 }],
+  "굴1": [{ name: "점토", ratio: 1 }],
+  "소라1": [{ name: "모래", ratio: 2 }],
+  "문어1": [{ name: "흙", ratio: 4 }],
+  "미역1": [{ name: "자갈", ratio: 2 }],
+  "성게1": [{ name: "화강암", ratio: 1 }],
+  "굴2": [{ name: "해초", ratio: 3 }, { name: "참나무잎", ratio: 3 }],
   "소라2": [{ name: "해초", ratio: 3 }, { name: "가문비나무잎", ratio: 3 }],
-  "문어2": [{ name: "해초", ratio: 3 }, { name: "자작나무잎",   ratio: 3 }],
-  "미역2": [{ name: "해초", ratio: 3 }, { name: "벚나무잎",     ratio: 3 }],
+  "문어2": [{ name: "해초", ratio: 3 }, { name: "자작나무잎", ratio: 3 }],
+  "미역2": [{ name: "해초", ratio: 3 }, { name: "벚나무잎", ratio: 3 }],
   "성게2": [{ name: "해초", ratio: 3 }, { name: "짙은참나무잎", ratio: 3 }],
 };
 
@@ -85,8 +85,8 @@ export function calculateSeafoodProfit(input: CalcInput): CalculationResult {
 
   const filteredRecipes =
     extractMode === "exclude" ? RECIPES.filter(r => r.tier !== 0) :
-    extractMode === "only"    ? RECIPES.filter(r => r.tier === 0) :
-    RECIPES;
+      extractMode === "only" ? RECIPES.filter(r => r.tier === 0) :
+        RECIPES;
 
   const adjValue = (r: (typeof RECIPES)[number]) => Math.floor(r.baseValue * (1 + alchemyBonus));
 
@@ -238,7 +238,7 @@ export function calculateSeafoodProfit(input: CalcInput): CalculationResult {
               for (let k = 0; k < 15; k++) {
                 if (req[k] === 0) continue;
                 const delta = seaCost((state[rIdx] + step) * req[k], k)
-                            - seaCost(state[rIdx] * req[k], k);
+                  - seaCost(state[rIdx] * req[k], k);
                 if (delta > pool[k]) { fits = false; break; }
               }
               if (!fits) break;
@@ -248,7 +248,7 @@ export function calculateSeafoodProfit(input: CalcInput): CalculationResult {
               for (let k = 0; k < 15; k++) {
                 if (req[k] === 0) continue;
                 const delta = seaCost((state[rIdx] + safeAdd) * req[k], k)
-                            - seaCost(state[rIdx] * req[k], k);
+                  - seaCost(state[rIdx] * req[k], k);
                 pool[k] -= delta;
               }
               state[rIdx] += safeAdd;
@@ -352,7 +352,7 @@ export function calculateSeafoodProfit(input: CalcInput): CalculationResult {
         const amt = ing.amount * batches;
         usedSubs[ing.name] = Math.max(0, (usedSubs[ing.name] || 0) - amt);
         totalCost -= (prices[ing.name] || 0) * amt;
-        totalNet  += (prices[ing.name] || 0) * amt;
+        totalNet += (prices[ing.name] || 0) * amt;
       } else if (ing.type === "item") {
         const saved = ing.amount * batches;
         intermediateNeeds[ing.name] = Math.max(0, (intermediateNeeds[ing.name] || 0) - saved);
