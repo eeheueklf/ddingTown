@@ -52,6 +52,7 @@ interface Props<TCat extends string> {
 
   // Optional: Custom text formatting for effect values (e.g. Miner's amt)
   formatEffect?: (skill: SkillMetaItem, lv: number) => string;
+  isSyncing?: boolean;
 }
 
 export function ExpertSettingLayout<TCat extends string>({
@@ -75,6 +76,7 @@ export function ExpertSettingLayout<TCat extends string>({
   skillMeta,
   skillTree,
   formatEffect,
+  isSyncing,
 }: Props<TCat>) {
   const selectedSkill = useMemo(() => {
     return skillMeta.find(s => s.key === selectedSkillKey) || skillMeta[0];
@@ -127,6 +129,7 @@ export function ExpertSettingLayout<TCat extends string>({
           userId={userId}
           onReset={onReset}
           showUploadHint
+          isSyncing={isSyncing}
         />
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
