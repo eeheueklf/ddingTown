@@ -1,6 +1,6 @@
 "use client"
 
-import { Shell, Calculator, Loader2, RotateCcw, Save, FolderDown, Wand2, Send, Share2, Download } from "lucide-react"
+import { Shell, Calculator, Loader2, RotateCcw, Save, FolderDown, Wand2, Send, Share2, Download, Settings, Layers, Sparkles, Coins, ShoppingBag } from "lucide-react"
 import { useState, useEffect, useRef, useCallback } from "react"
 import { toPng } from "html-to-image"
 import { useLocalStorage } from "@/shared/hooks/use-local-storage"
@@ -16,6 +16,8 @@ import { CoinIcon } from "@/shared/components/coin-icon"
 import Image from "next/image"
 import { Outline } from "./outline"
 import { toast } from "sonner"
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/shared/ui/dialog"
+import { Switch } from "@/shared/ui/switch"
 
 const INTERMEDIATE_GROUPS = [
   {
@@ -35,6 +37,39 @@ const INTERMEDIATE_GROUPS = [
     ]
   }
 ];
+
+const SECTION_META = {
+  seafood: {
+    icon: Shell,
+    color: "text-blue-500 bg-blue-500/10 border-blue-500/20",
+    activeBg: "bg-blue-500/[0.03] border-blue-500/30 dark:border-blue-500/20",
+    desc: "1성~3성 어패류 보유량을 입력합니다."
+  },
+  t1: {
+    icon: Layers,
+    color: "text-violet-500 bg-violet-500/10 border-violet-500/20",
+    activeBg: "bg-violet-500/[0.03] border-violet-500/30 dark:border-violet-500/20",
+    desc: "정수, 에센스, 엘릭서 보유량을 입력합니다."
+  },
+  t2: {
+    icon: Sparkles,
+    color: "text-fuchsia-500 bg-fuchsia-500/10 border-fuchsia-500/20",
+    activeBg: "bg-fuchsia-500/[0.03] border-fuchsia-500/30 dark:border-fuchsia-500/20",
+    desc: "핵, 결정, 영약 보유량을 입력합니다."
+  },
+  subPrices: {
+    icon: Coins,
+    color: "text-amber-500 bg-amber-500/10 border-amber-500/20",
+    activeBg: "bg-amber-500/[0.03] border-amber-500/30 dark:border-amber-500/20",
+    desc: "오색 진주 등 주요 부재료 시세를 입력합니다."
+  },
+  buyPrice: {
+    icon: ShoppingBag,
+    color: "text-rose-500 bg-rose-500/10 border-rose-500/20",
+    activeBg: "bg-rose-500/[0.03] border-rose-500/30 dark:border-rose-500/20",
+    desc: "직접 채집하지 않고 구입한 어패류의 매입가를 입력합니다."
+  }
+} as const;
 
 interface ShareData {
   pri?: Record<string, number>;
@@ -176,10 +211,10 @@ export function SeafoodCraftingClient() {
   };
 
   const [isInventoryExpanded, setIsInventoryExpanded] = useState(true);
-  const [isT1Expanded, setIsT1Expanded] = useState(false);
-  const [isT2Expanded, setIsT2Expanded] = useState(false);
-  const [isPricesExpanded, setIsPricesExpanded] = useState(false);
-  const [isBuyPriceExpanded, setIsBuyPriceExpanded] = useState(false);
+  const [isT1Expanded, setIsT1Expanded] = useState(true);
+  const [isT2Expanded, setIsT2Expanded] = useState(true);
+  const [isPricesExpanded, setIsPricesExpanded] = useState(true);
+  const [isBuyPriceExpanded, setIsBuyPriceExpanded] = useState(true);
   const [isSliderExpanded, setIsSliderExpanded] = useState(true);
 
   const [sectionVisibility, setSectionVisibility] = useLocalStorage(
@@ -359,30 +394,96 @@ export function SeafoodCraftingClient() {
           {/* Left Column */}
           <div className="lg:col-span-5 space-y-4">
             <section className="bg-card p-6 rounded-2xl shadow-sm border border-border">
-              <div className="flex items-start justify-between mb-5">
-                <h2 className="text-lg font-bold text-foreground">기본 설정</h2>
-                <div className="flex flex-wrap justify-end gap-x-3 gap-y-1.5 max-w-[260px]">
-                  {([
-                    { key: "seafood", label: "보유 어패류" },
-                    { key: "t1",      label: "보유 T1" },
-                    { key: "t2",      label: "보유 T2" },
-                    { key: "subPrices", label: "부재료 시세" },
-                    { key: "buyPrice",  label: "매입가" },
-                  ] as const).map(({ key, label }) => (
-                    <label key={key} className="flex items-center gap-1 cursor-pointer select-none">
-                      <input
-                        type="checkbox"
-                        checked={sectionVisibility[key]}
-                        onChange={() => toggleSection(key)}
-                        className="accent-indigo-500 w-3 h-3"
-                      />
-                      <span className="text-[11px] text-muted-foreground">{label}</span>
-                    </label>
-                  ))}
-                </div>
+              <div className="flex items-center justify-between mb-6">
+                <h2 className="text-lg font-bold text-foreground">입력창</h2>
+                <Dialog>
+                  <DialogTrigger asChild>
+                    <button
+                      type="button"
+                      className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 hover:bg-blue-500/20 transition-all cursor-pointer shadow-sm"
+                    >
+                      <Settings className="w-3.5 h-3.5" />
+                      입력창 편집
+                    </button>
+                  </DialogTrigger>
+                  <DialogContent className="sm:max-w-md bg-background border border-border rounded-2xl shadow-xl p-0 overflow-hidden">
+                    <DialogHeader className="p-6 pb-4 border-b border-border/50">
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-xl bg-blue-500/10 dark:bg-blue-500/20 flex items-center justify-center text-blue-600 dark:text-blue-400">
+                          <Settings className="w-5 h-5" />
+                        </div>
+                        <div>
+                          <DialogTitle className="text-base font-bold text-foreground">입력창 편집</DialogTitle>
+                          <DialogDescription className="text-xs text-muted-foreground mt-0.5">
+                            연금 계산기 입력창에서 표시할 항목들을 설정합니다.
+                          </DialogDescription>
+                        </div>
+                      </div>
+                    </DialogHeader>
+                    
+                    <div className="p-6 space-y-3">
+                      {([
+                        { key: "seafood", label: "보유 어패류 입력" },
+                        { key: "t1", label: "보유 1단계 재료 입력" },
+                        { key: "t2", label: "보유 2단계 재료 입력" },
+                        { key: "subPrices", label: "주요 부재료 시세 입력" },
+                        { key: "buyPrice", label: "어패류 매입가 입력" },
+                      ] as const).map(({ key, label }) => {
+                        const isVisible = sectionVisibility[key];
+                        const meta = SECTION_META[key];
+                        const IconComponent = meta.icon;
+                        
+                        return (
+                          <div
+                            key={key}
+                            onClick={() => toggleSection(key)}
+                            className={`flex items-center justify-between p-3 rounded-xl border transition-all duration-200 cursor-pointer select-none group ${
+                              isVisible
+                                ? `${meta.activeBg} hover:opacity-95`
+                                : "bg-muted/10 border-border/40 hover:bg-muted/20 hover:border-border/60"
+                            }`}
+                          >
+                            <div className="flex items-center gap-3">
+                              <div className={`w-9 h-9 rounded-lg flex items-center justify-center border transition-all duration-200 ${
+                                isVisible
+                                  ? `${meta.color}`
+                                  : "bg-muted text-muted-foreground/60 border-transparent"
+                              }`}>
+                                <IconComponent className="w-5 h-5" />
+                              </div>
+                              <div className="space-y-0.5">
+                                <span className={`text-sm font-semibold transition-colors duration-200 ${
+                                  isVisible 
+                                    ? "text-foreground font-bold" 
+                                    : "text-muted-foreground font-normal"
+                                }`}>
+                                  {label}
+                                </span>
+                                <p className="text-[10px] text-muted-foreground/80 leading-normal">
+                                  {meta.desc}
+                                </p>
+                              </div>
+                            </div>
+                            <Switch
+                              checked={isVisible}
+                              onCheckedChange={() => toggleSection(key)}
+                              onClick={(e) => e.stopPropagation()}
+                              className="data-[state=checked]:bg-blue-600"
+                            />
+                          </div>
+                        );
+                      })}
+                    </div>
+                    
+                    <div className="bg-muted/25 px-6 py-3.5 border-t border-border/40 text-center">
+                      <p className="text-[10px] text-muted-foreground/70 font-medium">
+                        ※ 설정하신 입력창 항목들은 브라우저(로컬 스토리지)에 저장됩니다.
+                      </p>
+                    </div>
+                  </DialogContent>
+                </Dialog>
               </div>
               <div className="space-y-4">
-
                 <Accordion
                   title={<>
                     <span className="flex h-2 w-2 rounded-full bg-indigo-600" />
@@ -494,7 +595,7 @@ export function SeafoodCraftingClient() {
                   ))}
                 </Accordion>}
 
-                {(sectionVisibility.t1 || INTERMEDIATE_GROUPS[0].items.some(g => g.list.some(n => (intermediateInventory[n] || 0) > 0))) && <Accordion
+                {sectionVisibility.t1 && <Accordion
                   title="보유 T1 입력"
                   titleRight={getT1Summary()}
                   isExpanded={isT1Expanded}
@@ -557,7 +658,7 @@ export function SeafoodCraftingClient() {
                   ))}
                 </Accordion>}
 
-                {(sectionVisibility.t2 || INTERMEDIATE_GROUPS[1].items.some(g => g.list.some(n => (intermediateInventory[n] || 0) > 0))) && <Accordion
+                {sectionVisibility.t2 && <Accordion
                   title="보유 T2 입력"
                   titleRight={getT2Summary()}
                   isExpanded={isT2Expanded}
