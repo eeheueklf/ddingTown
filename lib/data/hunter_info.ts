@@ -162,4 +162,25 @@ export const HUNTER_SKILL_DATA = {
     { lv: 4, point: 70, gold: 5000000, stone: 140, effect: 50 },
     { lv: 5, point: 90, gold: 7000000, stone: 180, effect: 70 },
   ],
+
+  // [아일랜드] 원혼 사냥꾼 (원혼 판매가 증가 %)
+  WRAITH_PRICE: [
+    { lv: 1, point: 1, gold: 10000, stone: 2, effect: 1 },
+    { lv: 2, point: 2, gold: 25000, stone: 4, effect: 2 },
+    { lv: 3, point: 5, gold: 50000, stone: 10, effect: 3 },
+    { lv: 4, point: 7, gold: 250000, stone: 14, effect: 4 },
+    { lv: 5, point: 10, gold: 500000, stone: 20, effect: 5 },
+    { lv: 6, point: 15, gold: 700000, stone: 30, effect: 6 },
+    { lv: 7, point: 25, gold: 1000000, stone: 50, effect: 10 },
+    { lv: 8, point: 30, gold: 2000000, stone: 60, effect: 15 },
+    { lv: 9, point: 40, gold: 5000000, stone: 80, effect: 30 },
+    { lv: 10, point: 50, gold: 7000000, stone: 100, effect: 50 },
+  ],
+
+  // [아일랜드] 일격필살 (세레니티 공룡 즉시 처형 확률 %)
+  INSTA_KILL: [
+    { lv: 1, point: 10, gold: 1000000, stone: 20, effect: 1 },
+    { lv: 2, point: 15, gold: 2000000, stone: 30, effect: 3 },
+    { lv: 3, point: 30, gold: 4000000, stone: 60, effect: 5 },
+  ],
 };

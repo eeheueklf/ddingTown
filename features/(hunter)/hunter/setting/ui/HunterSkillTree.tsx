@@ -35,6 +35,8 @@ export const SKILL: Record<number, NodeDef> = {
   14: { key: 'capturePrice', name: '상태 좋네!', data: HUNTER_SKILL_DATA.CAPTURE_PRICE, unit: '%', max: 6, category: 'capture' },
   15: { key: 'trapSuccess', name: '넌 이제 내 거야!', data: HUNTER_SKILL_DATA.TRAP_SUCCESS, unit: '%', max: 6, category: 'capture' },
   16: { key: 'paymentTime', name: '언제까지 기다려?', data: HUNTER_SKILL_DATA.PAYMENT_TIME, unit: '%', max: 5, category: 'capture' },
+  17: { key: 'wraithPrice', name: '원혼 사냥꾼', data: HUNTER_SKILL_DATA.WRAITH_PRICE, unit: '%', max: 10, category: 'soul' },
+  18: { key: 'instaKill', name: '일격필살', data: HUNTER_SKILL_DATA.INSTA_KILL, unit: '%', max: 3, category: 'hunt' },
 };
 
 const NW = 72;
@@ -61,6 +63,8 @@ const LAYOUT: Record<number, { top: number; cx: number }> = {
   14: { top: ROW(4), cx: C4[1] }, // 상태 좋네!
   15: { top: ROW(4), cx: C4[2] }, // 넌 이제 내 거야!
   16: { top: ROW(5), cx: C4[3] }, // 언제까지 기다려?
+  17: { top: ROW(5), cx: C4[0] }, // 원혼 사냥꾼
+  18: { top: ROW(6), cx: C4[0] }, // 일격필살
 };
 
 const EDGES: [number, number][] = [
@@ -68,11 +72,12 @@ const EDGES: [number, number][] = [
   [2, 5], [2, 6], [3, 7],
   [5, 9], [6, 9], [4, 8],
   [8, 11], [9, 12], [11, 14], [11, 15],
-  [7, 10], [10, 13], [13, 16]
+  [7, 10], [10, 13], [13, 16],
+  [12, 17], [17, 18]
 ];
 
 const CONTAINER_W = 490;
-const CONTAINER_H = ROW(5) + NH + 10;
+const CONTAINER_H = ROW(6) + NH + 10;
 
 // ── Helpers ────────────────────────────────────────────────────────────────
 function edgeStyle(parentLv: number, childLv: number) {

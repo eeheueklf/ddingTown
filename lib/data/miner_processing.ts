@@ -79,7 +79,6 @@ export const PROCESSING_RECIPES: ProcessingRecipe[] = [
           { name: '키론(NORMAL)', amount: 1 },
           { name: '토파즈 주괴', amount: 4 },
           { name: '구리 블록', amount: 3 },
-          { name: '스킬 펄스', amount: 1 },
         ]
       },
       {
@@ -88,7 +87,6 @@ export const PROCESSING_RECIPES: ProcessingRecipe[] = [
           { name: '토파즈 주괴', amount: 6 },
           { name: '구리 블록', amount: 6 },
           { name: '다이아몬드', amount: 3 },
-          { name: '스킬 펄스', amount: 2 },
         ]
       },
       {
@@ -120,7 +118,6 @@ export const PROCESSING_RECIPES: ProcessingRecipe[] = [
           { name: '테라온(RARE)', amount: 1 },
           { name: '사파이어 주괴', amount: 4 },
           { name: '레드스톤 블록', amount: 3 },
-          { name: '스킬 펄스', amount: 1 },
         ]
       },
       {
@@ -129,7 +126,6 @@ export const PROCESSING_RECIPES: ProcessingRecipe[] = [
           { name: '사파이어 주괴', amount: 6 },
           { name: '레드스톤 블록', amount: 6 },
           { name: '금 주괴', amount: 4 },
-          { name: '스킬 펄스', amount: 2 },
         ]
       },
       {
@@ -161,7 +157,6 @@ export const PROCESSING_RECIPES: ProcessingRecipe[] = [
           { name: '실바니움(EPIC)', amount: 1 },
           { name: '플래티넘 주괴', amount: 4 },
           { name: '석탄 블록', amount: 1 },
-          { name: '스킬 펄스', amount: 1 },
         ]
       },
       {
@@ -170,7 +165,6 @@ export const PROCESSING_RECIPES: ProcessingRecipe[] = [
           { name: '플래티넘 주괴', amount: 6 },
           { name: '석탄 블록', amount: 2 },
           { name: '에메랄드', amount: 3 },
-          { name: '스킬 펄스', amount: 2 },
         ]
       },
       {
@@ -202,7 +196,6 @@ export const PROCESSING_RECIPES: ProcessingRecipe[] = [
           { name: '라온(NORMAL)', amount: 1 },
           { name: '사파이어 주괴', amount: 4 },
           { name: '청금석 블록', amount: 3 },
-          { name: '스킬 펄스', amount: 1 },
         ]
       },
       {
@@ -211,7 +204,6 @@ export const PROCESSING_RECIPES: ProcessingRecipe[] = [
           { name: '사파이어 주괴', amount: 6 },
           { name: '청금석 블록', amount: 6 },
           { name: '에메랄드', amount: 3 },
-          { name: '스킬 펄스', amount: 2 },
         ]
       },
       {
@@ -243,7 +235,6 @@ export const PROCESSING_RECIPES: ProcessingRecipe[] = [
           { name: '제피르(RARE)', amount: 1 },
           { name: '플래티넘 주괴', amount: 4 },
           { name: '석탄 블록', amount: 1 },
-          { name: '스킬 펄스', amount: 1 },
         ]
       },
       {
@@ -252,7 +243,6 @@ export const PROCESSING_RECIPES: ProcessingRecipe[] = [
           { name: '플래티넘 주괴', amount: 6 },
           { name: '석탄 블록', amount: 2 },
           { name: '다이아몬드', amount: 3 },
-          { name: '스킬 펄스', amount: 2 },
         ]
       },
       {
@@ -284,7 +274,6 @@ export const PROCESSING_RECIPES: ProcessingRecipe[] = [
           { name: '아스트랄(EPIC)', amount: 1 },
           { name: '토파즈 주괴', amount: 4 },
           { name: '철 블록', amount: 1 },
-          { name: '스킬 펄스', amount: 1 },
         ]
       },
       {
@@ -293,7 +282,6 @@ export const PROCESSING_RECIPES: ProcessingRecipe[] = [
           { name: '토파즈 주괴', amount: 6 },
           { name: '철 블록', amount: 2 },
           { name: '금 주괴', amount: 4 },
-          { name: '스킬 펄스', amount: 2 },
         ]
       },
       {
@@ -325,7 +313,6 @@ export const PROCESSING_RECIPES: ProcessingRecipe[] = [
           { name: '넬트(NORMAL)', amount: 1 },
           { name: '플래티넘 주괴', amount: 4 },
           { name: '레드스톤 블록', amount: 3 },
-          { name: '스킬 펄스', amount: 1 },
         ]
       },
       {
@@ -334,7 +321,6 @@ export const PROCESSING_RECIPES: ProcessingRecipe[] = [
           { name: '플래티넘 주괴', amount: 6 },
           { name: '레드스톤 블록', amount: 6 },
           { name: '금 주괴', amount: 4 },
-          { name: '스킬 펄스', amount: 2 },
         ]
       },
       {
@@ -366,7 +352,6 @@ export const PROCESSING_RECIPES: ProcessingRecipe[] = [
           { name: '세피아(RARE)', amount: 1 },
           { name: '토파즈 주괴', amount: 4 },
           { name: '철 블록', amount: 1 },
-          { name: '스킬 펄스', amount: 1 },
         ]
       },
       {
@@ -375,7 +360,6 @@ export const PROCESSING_RECIPES: ProcessingRecipe[] = [
           { name: '토파즈 주괴', amount: 6 },
           { name: '철 블록', amount: 2 },
           { name: '에메랄드', amount: 3 },
-          { name: '스킬 펄스', amount: 2 },
         ]
       },
       {
@@ -407,7 +391,6 @@ export const PROCESSING_RECIPES: ProcessingRecipe[] = [
           { name: '피로시아(EPIC)', amount: 1 },
           { name: '사파이어 주괴', amount: 4 },
           { name: '청금석 블록', amount: 3 },
-          { name: '스킬 펄스', amount: 1 },
         ]
       },
       {
@@ -416,7 +399,6 @@ export const PROCESSING_RECIPES: ProcessingRecipe[] = [
           { name: '사파이어 주괴', amount: 6 },
           { name: '청금석 블록', amount: 6 },
           { name: '다이아몬드', amount: 3 },
-          { name: '스킬 펄스', amount: 2 },
         ]
       },
       {

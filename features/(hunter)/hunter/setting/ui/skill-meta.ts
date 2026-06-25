@@ -18,25 +18,28 @@ const m = (key: keyof HunterConfig, desc: string) => {
 
 export const SKILL_META = [
   // 사냥
-  m('huntStudy',      '아일랜드에서 사냥 시 오르는 경험치 증가'),
-  m('beastHeart',     '야생에서 몬스터 사냥 시 심장 추가 드롭 확률 증가'),
-  m('predatorSpawn',  '아일랜드에서 초식 동물 사냥 시 육식 동물 등장 확률 증가'),
-  m('lootDrop',       '초식 동물 사냥 시 전리품 추가 드롭 확률 증가'),
+  m('huntStudy', '세레니티에서 사냥 시 오르는 경험치가 x% 증가합니다.'),
+  m('beastHeart', '야생에서 몬스터 사냥 시 x% 확률로 심장 n개를 추가 드롭합니다.'),
+  m('predatorSpawn', '초식 동물 사냥 시 x% 확률로 육식 동물 소환 알을 획득합니다.'),
+  m('lootDrop', '초식 동물 사냥 시 x% 확률로 전리품 n개를 추가 드롭합니다.'),
   // 콤보
-  m('comboMax',       '아일랜드에서 초식 동물 사냥 시 달성 가능한 최대 콤보 수 증가'),
-  m('comboTime',      '콤보 유지 시간 증가'),
-  m('comboLoot',      '콤보 활성화 시 전리품 추가 드롭 확률 보너스 증가'),
-  m('speedBuff',      '콤보 시 신속 효과 부여 시간 증가'),
+  m('comboMax', '세레니티에서 초식 동물 사냥 시 최대 x콤보까지 달성할 수 있습니다.'),
+  m('comboTime', '콤보 유지 시간이 x초로 증가합니다.'),
+  m('comboLoot', '콤보 활성화 시 전리품 추가 드롭 확률이 x% 증가합니다.'),
+  m('speedBuff', '초식 동물 사냥 중 콤보 발동 시 신속 과 힘 을 x초간 부여합니다.'),
   // 영혼
-  m('soulDrop',       '사냥 시 동물에 맞는 영혼 추가 드롭 확률 증가'),
-  m('soulPrice',      '영혼의 상점 및 무역 판매가 증가'),
-  m('soulCraftTime',  '영혼 가공 시설의 제작 시간 감소'),
-  m('soulCraftSlot',  '영혼 가공 시설의 대기 슬롯 수 증가'),
+  m('soulDrop', '사냥 시 x% 확률로 동물에 맞는 영혼 1개를 추가로 드롭합니다.'),
+  m('soulPrice', '영혼의 판매가가 x% 증가합니다.'),
+  m('soulCraftTime', '영혼 가공 시설의 제작 시간이 x% 감소합니다.'),
+  m('soulCraftSlot', '영혼 가공 시설의 대기 슬롯이 x개로 증가합니다.'),
   // 포획
-  m('engraveSuccess', '수상한 각인석 조사 성공 확률 증가'),
-  m('capturePrice',   '포획물의 상점 판매가 증가'),
-  m('trapSuccess',    '덫으로 육식 동물 포획 시 성공 확률 증가'),
-  m('paymentTime',    '수렵꾼에게 포획물 납품 후 대금 지급 시간 감소'),
+  m('engraveSuccess', '수상한 각인석의 조사 성공 확률이 x%로 증가합니다.'),
+  m('capturePrice', '포획물의 판매가가 x% 증가합니다.'),
+  m('trapSuccess', '육식 동물을 덫으로 포획 시 성공 확률이 x%로 증가합니다.'),
+  m('paymentTime', '수렵꾼에게 포획물을 납품한 후 대금 지급 시간이 x% 감소합니다.'),
+  // 화석
+  m('wraithPrice', '원혼의 판매가가 x% 증가합니다.'),
+  m('instaKill', '세레니티에서 공룡 사냥 시 x% 확률로 공룡을 즉시 처형합니다.'),
 ];
 
 export type HunterSkillMeta = typeof SKILL_META[number];
