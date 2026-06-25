@@ -1,6 +1,6 @@
 "use client"
 
-import { Shell, Calculator, Loader2, RotateCcw, ChevronDown, ChevronUp, Save, FolderDown, Wand2, Send, Share2, Download } from "lucide-react"
+import { Shell, Calculator, Loader2, RotateCcw, Save, FolderDown, Wand2, Send, Share2, Download } from "lucide-react"
 import { useState, useEffect, useRef, useCallback } from "react"
 import { toPng } from "html-to-image"
 import { useLocalStorage } from "@/shared/hooks/use-local-storage"
@@ -14,7 +14,6 @@ import { Accordion } from "@/shared/components/accordion"
 import { Summary } from "./summary"
 import { CoinIcon } from "@/shared/components/coin-icon"
 import Image from "next/image"
-import Link from "next/link"
 import { Outline } from "./outline"
 import { toast } from "sonner"
 
@@ -115,6 +114,7 @@ export function SeafoodCraftingClient() {
     selectedSubs: selectedSubsRaw, setSelectedSubs: setSelectedSubsRaw,
     extractMode, setExtractMode,
     intermediateInventory, setIntermediateInventory, updateIntermediateInventory, resetIntermediateInventory,
+    saveIntermediateBackup, loadIntermediateBackup, hasIntermediateBackup,
     result, runCalculation,
     isCalculating,
     saveBackup, loadBackup, hasBackup, resetInventory,
@@ -176,11 +176,18 @@ export function SeafoodCraftingClient() {
   };
 
   const [isInventoryExpanded, setIsInventoryExpanded] = useState(true);
-  const [isIntermediateExpanded, setIsIntermediateExpanded] = useState(false);
-  const [expandedIntermediateGroups, setExpandedIntermediateGroups] = useState<Set<string>>(new Set());
+  const [isT1Expanded, setIsT1Expanded] = useState(false);
+  const [isT2Expanded, setIsT2Expanded] = useState(false);
   const [isPricesExpanded, setIsPricesExpanded] = useState(false);
   const [isBuyPriceExpanded, setIsBuyPriceExpanded] = useState(false);
   const [isSliderExpanded, setIsSliderExpanded] = useState(true);
+
+  const [sectionVisibility, setSectionVisibility] = useLocalStorage(
+    STORAGE_KEYS.SEAFOOD_SECTION_VISIBILITY,
+    { seafood: true, t1: true, t2: true, subPrices: true, buyPrice: true }
+  );
+  const toggleSection = (key: keyof typeof sectionVisibility) =>
+    setSectionVisibility(prev => ({ ...prev, [key]: !prev[key] }));
 
   const [useStack, setUseStack] = useLocalStorage(STORAGE_KEYS.FISHER_USE_STACK, true);
   const [useSlot, setUseSlot] = useLocalStorage(STORAGE_KEYS.FISHER_USE_SLOT, false);
@@ -309,28 +316,24 @@ export function SeafoodCraftingClient() {
     return <div className="flex items-center gap-1.5 text-[11px] bg-muted px-2 py-0.5 rounded border border-border/50">{parts}</div>;
   };
 
-  const getIntermediateSummary = () => {
-    if (isIntermediateExpanded) return null;
+  const getT1Summary = () => {
+    if (isT1Expanded) return null;
     let t1Count = 0;
-    let t2Count = 0;
-
     INTERMEDIATE_GROUPS[0].items.forEach(group => {
-      group.list.forEach(name => {
-        t1Count += intermediateInventory[name] || 0;
-      });
+      group.list.forEach(name => { t1Count += intermediateInventory[name] || 0; });
     });
+    if (t1Count === 0) return null;
+    return <div className="flex items-center gap-1.5 text-[11px] font-semibold bg-muted px-2 py-0.5 rounded border border-border/50"><span className="text-violet-600 dark:text-violet-400">{t1Count}개</span></div>;
+  };
+
+  const getT2Summary = () => {
+    if (isT2Expanded) return null;
+    let t2Count = 0;
     INTERMEDIATE_GROUPS[1].items.forEach(group => {
-      group.list.forEach(name => {
-        t2Count += intermediateInventory[name] || 0;
-      });
+      group.list.forEach(name => { t2Count += intermediateInventory[name] || 0; });
     });
-
-    const parts = [];
-    if (t1Count > 0) parts.push(<span key="t1" className="text-violet-600 dark:text-violet-400">1단:{t1Count}개</span>);
-    if (t2Count > 0) parts.push(<span key="t2" className="text-fuchsia-600 dark:text-fuchsia-400">2단:{t2Count}개</span>);
-
-    if (parts.length === 0) return null;
-    return <div className="flex items-center gap-1.5 text-[11px] font-semibold bg-muted px-2 py-0.5 rounded border border-border/50">{parts}</div>;
+    if (t2Count === 0) return null;
+    return <div className="flex items-center gap-1.5 text-[11px] font-semibold bg-muted px-2 py-0.5 rounded border border-border/50"><span className="text-fuchsia-600 dark:text-fuchsia-400">{t2Count}개</span></div>;
   };
 
   const getPricesSummary = () => {
@@ -356,9 +359,28 @@ export function SeafoodCraftingClient() {
           {/* Left Column */}
           <div className="lg:col-span-5 space-y-4">
             <section className="bg-card p-6 rounded-2xl shadow-sm border border-border">
-              <h2 className="text-lg font-bold text-foreground mb-5">
-                기본 설정
-              </h2>
+              <div className="flex items-start justify-between mb-5">
+                <h2 className="text-lg font-bold text-foreground">기본 설정</h2>
+                <div className="flex flex-wrap justify-end gap-x-3 gap-y-1.5 max-w-[260px]">
+                  {([
+                    { key: "seafood", label: "보유 어패류" },
+                    { key: "t1",      label: "보유 T1" },
+                    { key: "t2",      label: "보유 T2" },
+                    { key: "subPrices", label: "부재료 시세" },
+                    { key: "buyPrice",  label: "매입가" },
+                  ] as const).map(({ key, label }) => (
+                    <label key={key} className="flex items-center gap-1 cursor-pointer select-none">
+                      <input
+                        type="checkbox"
+                        checked={sectionVisibility[key]}
+                        onChange={() => toggleSection(key)}
+                        className="accent-indigo-500 w-3 h-3"
+                      />
+                      <span className="text-[11px] text-muted-foreground">{label}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
               <div className="space-y-4">
 
                 <Accordion
@@ -414,7 +436,7 @@ export function SeafoodCraftingClient() {
                   </div>
                 </Accordion>
 
-                <Accordion
+                {sectionVisibility.seafood && <Accordion
                   title="보유 어패류 입력"
                   titleRight={getSeafoodInventorySummary()}
                   isExpanded={isInventoryExpanded}
@@ -470,121 +492,135 @@ export function SeafoodCraftingClient() {
                       </div>
                     </div>
                   ))}
-                </Accordion>
+                </Accordion>}
 
-                <Accordion
-                  title="보유 중간 재료 입력"
-                  titleRight={getIntermediateSummary()}
-                  isExpanded={isIntermediateExpanded}
-                  onToggle={() => setIsIntermediateExpanded(v => !v)}
+                {(sectionVisibility.t1 || INTERMEDIATE_GROUPS[0].items.some(g => g.list.some(n => (intermediateInventory[n] || 0) > 0))) && <Accordion
+                  title="보유 T1 입력"
+                  titleRight={getT1Summary()}
+                  isExpanded={isT1Expanded}
+                  onToggle={() => setIsT1Expanded(v => !v)}
                   headerClassName="bg-muted/50"
                   contentClassName="py-4 px-6 border-t border-border space-y-5"
                 >
-                  <div className="flex flex-col gap-2 rounded-md bg-muted/60 border border-border px-3 py-2.5">
-                    <p className="text-sm text-muted-foreground leading-relaxed flex items-start gap-1.5">
-                      <span>💡</span>
-                      <span>최종 목표 수량 계산 시 보유 중간 재료만큼 자동으로 제외됩니다.</span>
-                    </p>
-                    <Link
-                      href="/fisher/calculator/lite"
-                      className="inline-flex items-center gap-1 self-end text-xs font-medium text-red-700 dark:text-red-400 bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800 rounded px-2.5 py-1 hover:bg-red-100 dark:hover:bg-red-900/30 transition-colors"
-                    >
-                      중간 재료가 많다면? T1 계산기 바로가기 →
-                    </Link>
-                  </div>
-
-                  {Object.values(intermediateInventory).some(count => count > 64) && (
-                    <div className="flex items-center gap-2 rounded-md bg-amber-50 dark:bg-amber-950/30 border border-amber-300 dark:border-amber-700 px-3 py-2">
-                      <span className="text-amber-500 text-sm">⚠️</span>
-                      <p className="text-xs text-amber-700 dark:text-amber-400 font-medium">
-                        중간 재료가 너무 많습니다! 보유중인 중간재료가 많다면 T1 계산기를 이용해주세요
-                      </p>
-                    </div>
-                  )}
-
                   <div className="flex items-center justify-between">
-                    <p className="text-[11px] text-muted-foreground">Tab으로 칸 이동</p>
-                    <button
-                      onClick={resetIntermediateInventory}
-                      className="cursor-pointer text-[11px] text-muted-foreground flex items-center gap-1 hover:text-foreground transition-colors"
-                    >
-                      <RotateCcw className="w-3 h-3" /> 초기화
-                    </button>
+                    <p className="text-[10px] text-muted-foreground/80">Tab으로 칸 이동</p>
+                    <div className="flex items-center gap-3">
+                      <button
+                        onClick={() => {
+                          const keys = INTERMEDIATE_GROUPS[0].items.flatMap(g => g.list);
+                          setIntermediateInventory(prev => { const next = { ...prev }; keys.forEach(k => delete next[k]); return next; });
+                        }}
+                        className="cursor-pointer text-[11px] text-muted-foreground flex items-center gap-1 hover:text-foreground transition-colors"
+                        title="입력 수량 전체 초기화"
+                      >
+                        <RotateCcw className="w-3 h-3" /> 초기화
+                      </button>
+                      <button
+                        onClick={saveIntermediateBackup}
+                        className="cursor-pointer text-[11px] text-blue-600 dark:text-blue-400 flex items-center gap-1 hover:text-blue-500 transition-colors"
+                        title="현재 입력값을 브라우저에 임시 저장"
+                      >
+                        <Save className="w-3 h-3" /> 저장
+                      </button>
+                      <button
+                        onClick={loadIntermediateBackup}
+                        disabled={!hasIntermediateBackup}
+                        className="cursor-pointer text-[11px] text-amber-600 dark:text-amber-400 disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1 hover:text-amber-500 transition-colors"
+                        title="이전에 임시 저장한 입력값 불러오기"
+                      >
+                        <FolderDown className="w-3 h-3" /> 불러오기
+                      </button>
+                    </div>
                   </div>
-
-                  {INTERMEDIATE_GROUPS.map((group) => {
-                    const isGroupExpanded = expandedIntermediateGroups.has(group.title);
-                    const groupHasOverSet = group.items.some(({ list }) =>
-                      list.some(name => (intermediateInventory[name] || 0) > 64)
-                    );
-
-                    const toggleGroup = () =>
-                      setExpandedIntermediateGroups(prev => {
-                        const next = new Set(prev);
-                        if (next.has(group.title)) next.delete(group.title);
-                        else next.add(group.title);
-                        return next;
-                      });
-
-                    return (
-                      <div key={group.title} className="space-y-4">
-                        <button
-                          type="button"
-                          onClick={toggleGroup}
-                          className="cursor-pointer w-full flex items-center justify-between border-b border-border pb-1"
-                        >
-                          <div className="flex items-center gap-1.5">
-                            <h4 className="text-sm font-bold text-foreground/80">{group.title}</h4>
-                            {groupHasOverSet && (
-                              <span className="text-[10px] font-semibold text-amber-600 dark:text-amber-400 bg-amber-100 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-700 rounded px-1.5 py-0.5">
-                                1세트 초과
-                              </span>
-                            )}
-                          </div>
-                          {isGroupExpanded
-                            ? <ChevronUp className="h-3.5 w-3.5 text-muted-foreground" />
-                            : <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
-                          }
-                        </button>
-
-                        {isGroupExpanded && group.items.map(({ label, list }) => (
-                          <div key={label} className="grid grid-cols-5 gap-2">
-                            {list.map(name => {
-                              const meta = ITEM_METADATA[name as keyof typeof ITEM_METADATA];
-                              const count = intermediateInventory[name] || 0;
-                              const isOverSet = count > 64;
-                              return (
-                                <div key={name} className="flex flex-col gap-1 items-center">
-                                  <div className="relative">
-                                    {meta?.id && (
-                                      <img
-                                        src={`/img/fisher/intermeditate/${meta.id}.png`}
-                                        alt={name}
-                                        className="[image-rendering:pixelated] w-8 h-8 object-contain p-1.5"
-                                      />
-                                    )}
-                                    {isOverSet && (
-                                      <span className="absolute -top-1 -right-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-amber-500 text-[8px] text-white font-bold">!</span>
-                                    )}
-                                  </div>
-                                  <span className="text-[10px] text-muted-foreground font-medium text-center leading-tight h-6 flex items-center break-keep">
-                                    {name.replace(" ", "\n")}
-                                  </span>
-                                  <StackInput
-                                    value={count}
-                                    onChange={(val) => updateIntermediateInventory(name, val)}
-                                  />
-                                </div>
-                              );
-                            })}
-                          </div>
-                        ))}
+                  {INTERMEDIATE_GROUPS[0].items.map(({ label, list }) => (
+                    <div key={label} className="space-y-2">
+                      <div className="grid grid-cols-4 sm:grid-cols-5 gap-1 sm:gap-2">
+                        {list.map(name => {
+                          const meta = ITEM_METADATA[name as keyof typeof ITEM_METADATA];
+                          const count = intermediateInventory[name] || 0;
+                          return (
+                            <div key={name} className="flex flex-col gap-1 items-center">
+                              {meta?.id && (
+                                <img
+                                  src={`/img/fisher/intermeditate/${meta.id}.png`}
+                                  alt={name}
+                                  className="[image-rendering:pixelated] w-8 h-8 object-contain"
+                                />
+                              )}
+                              <span className="text-[10px] text-muted-foreground font-medium text-center leading-tight h-6 flex items-center break-keep">{name.replace(" ", "\n")}</span>
+                              <StackInput value={count} onChange={(val) => updateIntermediateInventory(name, val)} />
+                            </div>
+                          );
+                        })}
                       </div>
-                    );
-                  })}
-                </Accordion>
+                    </div>
+                  ))}
+                </Accordion>}
 
-                <Accordion
+                {(sectionVisibility.t2 || INTERMEDIATE_GROUPS[1].items.some(g => g.list.some(n => (intermediateInventory[n] || 0) > 0))) && <Accordion
+                  title="보유 T2 입력"
+                  titleRight={getT2Summary()}
+                  isExpanded={isT2Expanded}
+                  onToggle={() => setIsT2Expanded(v => !v)}
+                  headerClassName="bg-muted/50"
+                  contentClassName="py-4 px-6 border-t border-border space-y-5"
+                >
+                  <div className="flex items-center justify-between">
+                    <p className="text-[10px] text-muted-foreground/80">Tab으로 칸 이동</p>
+                    <div className="flex items-center gap-3">
+                      <button
+                        onClick={() => {
+                          const keys = INTERMEDIATE_GROUPS[1].items.flatMap(g => g.list);
+                          setIntermediateInventory(prev => { const next = { ...prev }; keys.forEach(k => delete next[k]); return next; });
+                        }}
+                        className="cursor-pointer text-[11px] text-muted-foreground flex items-center gap-1 hover:text-foreground transition-colors"
+                        title="입력 수량 전체 초기화"
+                      >
+                        <RotateCcw className="w-3 h-3" /> 초기화
+                      </button>
+                      <button
+                        onClick={saveIntermediateBackup}
+                        className="cursor-pointer text-[11px] text-blue-600 dark:text-blue-400 flex items-center gap-1 hover:text-blue-500 transition-colors"
+                        title="현재 입력값을 브라우저에 임시 저장"
+                      >
+                        <Save className="w-3 h-3" /> 저장
+                      </button>
+                      <button
+                        onClick={loadIntermediateBackup}
+                        disabled={!hasIntermediateBackup}
+                        className="cursor-pointer text-[11px] text-amber-600 dark:text-amber-400 disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1 hover:text-amber-500 transition-colors"
+                        title="이전에 임시 저장한 입력값 불러오기"
+                      >
+                        <FolderDown className="w-3 h-3" /> 불러오기
+                      </button>
+                    </div>
+                  </div>
+                  {INTERMEDIATE_GROUPS[1].items.map(({ label, list }) => (
+                    <div key={label} className="space-y-2">
+                      <div className="grid grid-cols-4 sm:grid-cols-5 gap-1 sm:gap-2">
+                        {list.map(name => {
+                          const meta = ITEM_METADATA[name as keyof typeof ITEM_METADATA];
+                          const count = intermediateInventory[name] || 0;
+                          return (
+                            <div key={name} className="flex flex-col gap-1 items-center">
+                              {meta?.id && (
+                                <img
+                                  src={`/img/fisher/intermeditate/${meta.id}.png`}
+                                  alt={name}
+                                  className="[image-rendering:pixelated] w-8 h-8 object-contain"
+                                />
+                              )}
+                              <span className="text-[10px] text-muted-foreground font-medium text-center leading-tight h-6 flex items-center break-keep">{name.replace(" ", "\n")}</span>
+                              <StackInput value={count} onChange={(val) => updateIntermediateInventory(name, val)} />
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ))}
+                </Accordion>}
+
+                {sectionVisibility.subPrices && <Accordion
                   title={<><span className="flex h-2 w-2 rounded-full bg-amber-500" />주요 부재료 시세 (세트당)</>}
                   titleRight={getPricesSummary()}
                   isExpanded={isPricesExpanded}
@@ -653,9 +689,9 @@ export function SeafoodCraftingClient() {
                       ))}
                     </div>
                   )}
-                </Accordion>
+                </Accordion>}
 
-                <Accordion
+                {sectionVisibility.buyPrice && <Accordion
                   title={<><span className="flex h-2 w-2 rounded-full bg-rose-500" />어패류 매입가 (개당)</>}
                   isExpanded={isBuyPriceExpanded}
                   onToggle={() => setIsBuyPriceExpanded(v => !v)}
@@ -696,7 +732,7 @@ export function SeafoodCraftingClient() {
                       </span>
                     </div>
                   )}
-                </Accordion>
+                </Accordion>}
               </div>
 
               <div className="mt-4">

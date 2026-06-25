@@ -75,7 +75,13 @@ export function useSeafoodCalculator() {
     setResult(null);
   };
 
-  const runCalculation = () => {
+  const saveIntermediateBackup = () => { setSavedIntermediate(intermediateInventory); };
+  const loadIntermediateBackup = () => {
+    if (savedIntermediate) { setIntermediateInventory(savedIntermediate); setResult(null); }
+  };
+  const hasIntermediateBackup = !!savedIntermediate && Object.keys(savedIntermediate).length > 0;
+
+const runCalculation = () => {
     setIsCalculating(true);
     setTimeout(() => {
       const fisherConfig = loadStorage<{ alchemyPrice: number }>(
@@ -113,6 +119,7 @@ export function useSeafoodCalculator() {
     selectedSubs, setSelectedSubs,
     extractMode, setExtractMode: updateExtractMode,
     intermediateInventory, setIntermediateInventory, updateIntermediateInventory, resetIntermediateInventory,
+    saveIntermediateBackup, loadIntermediateBackup, hasIntermediateBackup,
     result, runCalculation,
     isCalculating,
     saveBackup, loadBackup, hasBackup, resetInventory,

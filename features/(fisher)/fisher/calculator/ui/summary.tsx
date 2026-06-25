@@ -608,14 +608,18 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
               const hasSeafood = seafoodEntries.length > 0;
 
               const l1Entries = sortByOrder(
-                Object.entries(l1).map(([item, qty]) => {
-                  const itemTier = ITEM_METADATA[item]?.tier;
-                  const isPairCraft = itemTier === 1 || itemTier === 2;
-                  const displayQty = isPairCraft ? Math.ceil(qty / 2) * 2 : qty;
-                  return [item, displayQty];
-                }) as [string, number][]
+                Object.entries(l1)
+                  .map(([item, qty]) => {
+                    const itemTier = ITEM_METADATA[item]?.tier;
+                    const isPairCraft = itemTier === 1 || itemTier === 2;
+                    const displayQty = isPairCraft ? Math.ceil(qty / 2) * 2 : qty;
+                    return [item, displayQty];
+                  })
+                  .filter(([, qty]) => (qty as number) > 0) as [string, number][]
               );
-              const l2Entries = sortByOrder(Object.entries(l2) as [string, number][]);
+              const l2Entries = sortByOrder(
+                (Object.entries(l2) as [string, number][]).filter(([, qty]) => qty > 0)
+              );
               const l1SubEntries = sortBySub(Object.entries(l1Subs));
               const l2SubEntries = sortBySub(Object.entries(l2Subs));
 
@@ -861,7 +865,7 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
             </div>
 
             {/* Step 2: T1 중간재료 제작 */}
-            <div className="relative pl-8">
+            {timelineData.l1ByTier.length > 0 && <div className="relative pl-8">
               <span className="absolute left-0 top-0.5 flex h-6 w-6 items-center justify-center rounded-full bg-indigo-50 dark:bg-indigo-900/30 border border-indigo-500 text-xs font-black text-indigo-600 dark:text-indigo-400">
                 2
               </span>
@@ -874,7 +878,7 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
                     </span>
                   )}
                 </div>
-                {timelineData.l1ByTier.length > 0 ? (
+                {timelineData.l1ByTier.length > 0 && (
                   <div className="space-y-2">
                     {timelineData.l1ByTier.map(({ tier, items }) => {
                       const conf = TIER_CONFIG.find(t => t.tier === tier);
@@ -897,14 +901,12 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
                       );
                     })}
                   </div>
-                ) : (
-                  <p className="text-[11px] text-muted-foreground/60 italic">가공할 1단계 중간재료가 없습니다. (보유량 제외됨)</p>
                 )}
               </div>
-            </div>
+            </div>}
 
             {/* Step 3: T2 중간재료 제작 */}
-            <div className="relative pl-8">
+            {timelineData.l2ByTier.length > 0 && <div className="relative pl-8">
               <span className="absolute left-0 top-0.5 flex h-6 w-6 items-center justify-center rounded-full bg-indigo-50 dark:bg-indigo-900/30 border border-indigo-500 text-xs font-black text-indigo-600 dark:text-indigo-400">
                 3
               </span>
@@ -917,7 +919,7 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
                     </span>
                   )}
                 </div>
-                {timelineData.l2ByTier.length > 0 ? (
+                {timelineData.l2ByTier.length > 0 && (
                   <div className="space-y-2">
                     {timelineData.l2ByTier.map(({ tier, items }) => {
                       const conf = TIER_CONFIG.find(t => t.tier === tier);
@@ -940,11 +942,9 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
                       );
                     })}
                   </div>
-                ) : (
-                  <p className="text-[11px] text-muted-foreground/60 italic">가공할 2단계 중간재료가 없습니다. (보유량 제외됨)</p>
                 )}
               </div>
-            </div>
+            </div>}
 
             {/* Step 4: 최종 조립 */}
             <div className="relative pl-8">
