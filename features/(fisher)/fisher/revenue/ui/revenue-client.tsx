@@ -7,7 +7,7 @@ import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { toPng } from "html-to-image";
 import { toast } from "sonner";
-import { SEAFOOD_TYPES, SEAFOOD_SLUG } from "@/lib/data/fisher";
+import { SEAFOOD_TYPES, SEAFOOD_SLUG, SEAFOOD_TYPES_SORT } from "@/lib/data/fisher";
 import { CRAFT_RECIPES, ITEM_IMAGES } from "@/lib/data/fisher_crafts";
 import { StackInput } from "@/shared/components/stack-input";
 import { cn } from "@/lib/utils/format";
@@ -241,7 +241,7 @@ export function RevenueClient() {
             </div>
 
             <div className="space-y-1.5">
-              {SEAFOOD_TYPES.map(type => (
+              {SEAFOOD_TYPES_SORT.map(type => (
                 <div key={type} className="grid grid-cols-[100px_1fr_1fr_1fr] gap-1.5 items-center">
                   <div className="flex items-center gap-1.5 min-w-0">
                     <Image
