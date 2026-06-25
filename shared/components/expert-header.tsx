@@ -1,7 +1,7 @@
 import React from 'react';
 import Image from "next/image";
 import Link from "next/link";
-import { RefreshCw, User, Link2, Check } from "lucide-react";
+import { RefreshCw, User, Link2, Check, CheckCheck } from "lucide-react";
 
 interface Props {
   title: string;
@@ -12,6 +12,7 @@ interface Props {
   showUploadHint?: boolean;
   onShare?: () => void;
   shareCopied?: boolean;
+  isSyncing?: boolean;
 }
 
 const COLOR_MAP = {
@@ -47,7 +48,7 @@ const COLOR_MAP = {
   },
 };
 
-export function ExpertHeader({ title, images, themeColor, userId, onReset, showUploadHint, onShare, shareCopied }: Props) {
+export function ExpertHeader({ title, images, themeColor, userId, onReset, showUploadHint, onShare, shareCopied, isSyncing }: Props) {
   const colors = COLOR_MAP[themeColor];
 
   return (
@@ -97,13 +98,28 @@ export function ExpertHeader({ title, images, themeColor, userId, onReset, showU
           <RefreshCw className="w-3 h-3" />
           전체 초기화
         </button>
-        <div className={`flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1.5 rounded-full ${colors.pill}`}>
-          <span className="relative flex h-2 w-2">
-            <span className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${colors.ping}`}></span>
-            <span className={`relative inline-flex rounded-full h-2 w-2 ${colors.ping}`}></span>
-          </span>
-          자동 저장 중
-        </div>
+        {isSyncing === undefined ? (
+          <div className={`flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1.5 rounded-full ${colors.pill}`}>
+            <span className="relative flex h-2 w-2">
+              <span className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${colors.ping}`}></span>
+              <span className={`relative inline-flex rounded-full h-2 w-2 ${colors.ping}`}></span>
+            </span>
+            자동 저장 중
+          </div>
+        ) : isSyncing ? (
+          <div className={`flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1.5 rounded-full ${colors.pill}`}>
+            <span className="relative flex h-2 w-2">
+              <span className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${colors.ping}`}></span>
+              <span className={`relative inline-flex rounded-full h-2 w-2 ${colors.ping}`}></span>
+            </span>
+            동기화 중...
+          </div>
+        ) : (
+          <div className="flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1.5 rounded-full text-green-700 dark:text-green-300 border border-green-300 dark:border-green-600">
+            <CheckCheck className="w-3 h-3" />
+            저장됨
+          </div>
+        )}
       </div>
     </header>
   );
