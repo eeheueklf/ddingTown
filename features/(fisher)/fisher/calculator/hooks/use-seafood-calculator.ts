@@ -27,13 +27,16 @@ export function useSeafoodCalculator() {
   const [intermediateInventory, setIntermediateInventory] = useLocalStorage<Record<string, number>>(STORAGE_KEYS.SEAFOOD_INTERMEDIATE_INVENTORY, {});
   const [result, setResult] = useState<CalculationResult | null>(null);
   const [isCalculating, setIsCalculating] = useState(false);
+  const [isStale, setIsStale] = useState(false);
 
   const updateInventory = (type: SeafoodType, star: number, val: number) => {
     setInventory(prev => ({ ...prev, [`${type}${star}`]: Math.max(0, val) }));
+    setIsStale(true);
   };
 
   const updatePrice = (sub: SubMaterial, val: number) => {
     setPrices(prev => ({ ...prev, [sub]: Math.max(0, val) }));
+    setIsStale(true);
   };
 
   const [savedInventory, setSavedInventory] = useLocalStorage<Record<string, number> | null>(STORAGE_KEYS.SEAFOOD_INVENTORY_SAVED, null);
@@ -52,6 +55,7 @@ export function useSeafoodCalculator() {
       setIntermediateInventory(savedIntermediate);
     }
     setResult(null);
+    setIsStale(false);
   };
 
   const hasBackup = !!savedInventory && Object.keys(savedInventory).length > 0;
@@ -59,25 +63,28 @@ export function useSeafoodCalculator() {
   const resetInventory = () => {
     setInventory({});
     setResult(null);
+    setIsStale(false);
   };
 
   const updateExtractMode = (mode: "all" | "exclude" | "only") => {
     setExtractMode(mode);
-    setResult(null);
+    setIsStale(true);
   };
 
   const updateIntermediateInventory = (name: string, val: number) => {
     setIntermediateInventory(prev => ({ ...prev, [name]: Math.max(0, val) }));
+    setIsStale(true);
   };
 
   const resetIntermediateInventory = () => {
     setIntermediateInventory({});
     setResult(null);
+    setIsStale(false);
   };
 
   const saveIntermediateBackup = () => { setSavedIntermediate(intermediateInventory); };
   const loadIntermediateBackup = () => {
-    if (savedIntermediate) { setIntermediateInventory(savedIntermediate); setResult(null); }
+    if (savedIntermediate) { setIntermediateInventory(savedIntermediate); setResult(null); setIsStale(false); }
   };
   const hasIntermediateBackup = !!savedIntermediate && Object.keys(savedIntermediate).length > 0;
 
@@ -109,6 +116,7 @@ const runCalculation = () => {
       });
 
       setResult(res);
+      setIsStale(false);
       setIsCalculating(false);
     }, 0);
   };
@@ -122,6 +130,7 @@ const runCalculation = () => {
     saveIntermediateBackup, loadIntermediateBackup, hasIntermediateBackup,
     result, runCalculation,
     isCalculating,
+    isStale, markStale: () => setIsStale(true),
     saveBackup, loadBackup, hasBackup, resetInventory,
   };
 }

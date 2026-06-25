@@ -1,6 +1,6 @@
 "use client"
 
-import { Shell, Calculator, Loader2, RotateCcw, Save, FolderDown, Wand2, Send, Share2, Download, Settings, Layers, Sparkles, Coins, ShoppingBag } from "lucide-react"
+import { Shell, Calculator, Loader2, RotateCcw, Save, FolderDown, Wand2, Share2, Download } from "lucide-react"
 import { useState, useEffect, useRef, useCallback } from "react"
 import { toPng } from "html-to-image"
 import { useLocalStorage } from "@/shared/hooks/use-local-storage"
@@ -17,7 +17,6 @@ import Image from "next/image"
 import { Outline } from "./outline"
 import { toast } from "sonner"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/shared/ui/dialog"
-import { Switch } from "@/shared/ui/switch"
 
 const INTERMEDIATE_GROUPS = [
   {
@@ -38,38 +37,6 @@ const INTERMEDIATE_GROUPS = [
   }
 ];
 
-const SECTION_META = {
-  seafood: {
-    icon: Shell,
-    color: "text-blue-500 bg-blue-500/10 border-blue-500/20",
-    activeBg: "bg-blue-500/[0.03] border-blue-500/30 dark:border-blue-500/20",
-    desc: "1성~3성 어패류 보유량을 입력합니다."
-  },
-  t1: {
-    icon: Layers,
-    color: "text-violet-500 bg-violet-500/10 border-violet-500/20",
-    activeBg: "bg-violet-500/[0.03] border-violet-500/30 dark:border-violet-500/20",
-    desc: "정수, 에센스, 엘릭서 보유량을 입력합니다."
-  },
-  t2: {
-    icon: Sparkles,
-    color: "text-fuchsia-500 bg-fuchsia-500/10 border-fuchsia-500/20",
-    activeBg: "bg-fuchsia-500/[0.03] border-fuchsia-500/30 dark:border-fuchsia-500/20",
-    desc: "핵, 결정, 영약 보유량을 입력합니다."
-  },
-  subPrices: {
-    icon: Coins,
-    color: "text-amber-500 bg-amber-500/10 border-amber-500/20",
-    activeBg: "bg-amber-500/[0.03] border-amber-500/30 dark:border-amber-500/20",
-    desc: "오색 진주 등 주요 부재료 시세를 입력합니다."
-  },
-  buyPrice: {
-    icon: ShoppingBag,
-    color: "text-rose-500 bg-rose-500/10 border-rose-500/20",
-    activeBg: "bg-rose-500/[0.03] border-rose-500/30 dark:border-rose-500/20",
-    desc: "직접 채집하지 않고 구입한 어패류의 매입가를 입력합니다."
-  }
-} as const;
 
 interface ShareData {
   pri?: Record<string, number>;
@@ -152,6 +119,7 @@ export function SeafoodCraftingClient() {
     saveIntermediateBackup, loadIntermediateBackup, hasIntermediateBackup,
     result, runCalculation,
     isCalculating,
+    isStale, markStale,
     saveBackup, loadBackup, hasBackup, resetInventory,
   } = useSeafoodCalculator();
 
@@ -233,6 +201,7 @@ export function SeafoodCraftingClient() {
       const next = typeof updater === "function" ? updater(prev) : updater;
       return Array.from(next);
     });
+    markStale();
   };
   const [savedSubPrices, setSavedSubPrices] = useLocalStorage<Record<string, number>>(STORAGE_KEYS.SEAFOOD_SUB_PRICES_SAVED, {});
   const [seafoodBuyPrices, setSeafoodBuyPrices] = useLocalStorage<{ star1: number; star2: number; star3: number }>(
@@ -242,6 +211,7 @@ export function SeafoodCraftingClient() {
 
   const updateSeafoodBuyPrice = (star: 1 | 2 | 3, val: number) => {
     setSeafoodBuyPrices(prev => ({ ...prev, [`star${star}`]: Math.max(0, val) }));
+    markStale();
   };
 
   const seafoodBuyCost = SEAFOOD_TYPES.reduce((sum, type) => {
@@ -402,82 +372,62 @@ export function SeafoodCraftingClient() {
                       type="button"
                       className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 hover:bg-blue-500/20 transition-all cursor-pointer shadow-sm"
                     >
-                      <Settings className="w-3.5 h-3.5" />
                       입력창 편집
                     </button>
                   </DialogTrigger>
                   <DialogContent className="sm:max-w-md bg-background border border-border rounded-2xl shadow-xl p-0 overflow-hidden">
                     <DialogHeader className="p-6 pb-4 border-b border-border/50">
-                      <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-xl bg-blue-500/10 dark:bg-blue-500/20 flex items-center justify-center text-blue-600 dark:text-blue-400">
-                          <Settings className="w-5 h-5" />
-                        </div>
-                        <div>
-                          <DialogTitle className="text-base font-bold text-foreground">입력창 편집</DialogTitle>
-                          <DialogDescription className="text-xs text-muted-foreground mt-0.5">
-                            연금 계산기 입력창에서 표시할 항목들을 설정합니다.
-                          </DialogDescription>
-                        </div>
-                      </div>
+                      <DialogTitle className="text-base font-bold text-foreground">입력창 편집</DialogTitle>
+                      <DialogDescription className="text-xs text-muted-foreground mt-0.5">
+                        연금 계산기 입력창에서 표시할 항목들을 설정합니다.
+                      </DialogDescription>
                     </DialogHeader>
-                    
-                    <div className="p-6 space-y-3">
-                      {([
-                        { key: "seafood", label: "보유 어패류 입력" },
-                        { key: "t1", label: "보유 1단계 재료 입력" },
-                        { key: "t2", label: "보유 2단계 재료 입력" },
-                        { key: "subPrices", label: "주요 부재료 시세 입력" },
-                        { key: "buyPrice", label: "어패류 매입가 입력" },
-                      ] as const).map(({ key, label }) => {
-                        const isVisible = sectionVisibility[key];
-                        const meta = SECTION_META[key];
-                        const IconComponent = meta.icon;
-                        
-                        return (
-                          <div
-                            key={key}
-                            onClick={() => toggleSection(key)}
-                            className={`flex items-center justify-between p-3 rounded-xl border transition-all duration-200 cursor-pointer select-none group ${
-                              isVisible
-                                ? `${meta.activeBg} hover:opacity-95`
-                                : "bg-muted/10 border-border/40 hover:bg-muted/20 hover:border-border/60"
-                            }`}
-                          >
-                            <div className="flex items-center gap-3">
-                              <div className={`w-9 h-9 rounded-lg flex items-center justify-center border transition-all duration-200 ${
-                                isVisible
-                                  ? `${meta.color}`
-                                  : "bg-muted text-muted-foreground/60 border-transparent"
-                              }`}>
-                                <IconComponent className="w-5 h-5" />
+
+                    <div className="p-6">
+                      <div className="grid grid-cols-5 gap-2">
+                        {([
+                          { key: "seafood", label: "보유 어패류", imgSrc: "/img/fisher/seafood/1star_oyster.png" },
+                          { key: "t1", label: "1단계 재료", imgSrc: "/img/fisher/intermeditate/t1_1star_blue.png" },
+                          { key: "t2", label: "2단계 재료", imgSrc: "/img/fisher/intermeditate/t2_1star_blue.png" },
+                          { key: "subPrices", label: "부재료 시세", imgSrc: "/img/fisher/sub/oak_leaves.png" },
+                          { key: "buyPrice", label: "매입가", imgSrc: "/img/coin.png" },
+                        ] as const).map(({ key, label, imgSrc }) => {
+                          const isVisible = sectionVisibility[key];
+                          return (
+                            <button
+                              key={key}
+                              type="button"
+                              onClick={() => toggleSection(key)}
+                              className={`py-2 px-1 rounded-lg text-[10px] font-bold transition-all border flex flex-col items-center gap-1 cursor-pointer ${isVisible
+                                ? "bg-blue-800/75 text-white border-blue-400 shadow-md"
+                                : "bg-card text-muted-foreground border-border hover:border-indigo-500"
+                                }`}
+                            >
+                              <div className="relative mb-0.5">
+                                <Image
+                                  src={imgSrc}
+                                  alt={label}
+                                  width={24}
+                                  height={24}
+                                  unoptimized
+                                  className="object-contain [image-rendering:pixelated]"
+                                />
+                                {isVisible && (
+                                  <span className="absolute -bottom-1 -right-1 text-[9px] font-black text-white leading-none w-3.5 h-3.5 flex items-center justify-center rounded-full bg-emerald-500">
+                                    ✓
+                                  </span>
+                                )}
                               </div>
-                              <div className="space-y-0.5">
-                                <span className={`text-sm font-semibold transition-colors duration-200 ${
-                                  isVisible 
-                                    ? "text-foreground font-bold" 
-                                    : "text-muted-foreground font-normal"
-                                }`}>
-                                  {label}
-                                </span>
-                                <p className="text-[10px] text-muted-foreground/80 leading-normal">
-                                  {meta.desc}
-                                </p>
-                              </div>
-                            </div>
-                            <Switch
-                              checked={isVisible}
-                              onCheckedChange={() => toggleSection(key)}
-                              onClick={(e) => e.stopPropagation()}
-                              className="data-[state=checked]:bg-blue-600"
-                            />
-                          </div>
-                        );
-                      })}
+                              {label}
+                            </button>
+                          );
+                        })}
+                      </div>
                     </div>
-                    
+
                     <div className="bg-muted/25 px-6 py-3.5 border-t border-border/40 text-center">
                       <p className="text-[10px] text-muted-foreground/70 font-medium">
-                        ※ 설정하신 입력창 항목들은 브라우저(로컬 스토리지)에 저장됩니다.
+                        ※ 설정하신 입력창 항목들은 브라우저에 저장됩니다.
                       </p>
                     </div>
                   </DialogContent>
@@ -860,7 +810,7 @@ export function SeafoodCraftingClient() {
 
           {/* Right Column */}
           <div className="lg:col-span-7 space-y-6">
-            {result ? (
+            {result && !isStale ? (
               <>
                 <section ref={profitCardRef} className="relative overflow-hidden p-6 rounded-3xl shadow-sm border border-indigo-500/30 bg-gradient-to-br from-indigo-300 to-blue-700 text-white">
                   <div className="absolute inset-0 bg-black/40" />
@@ -941,9 +891,7 @@ export function SeafoodCraftingClient() {
                 <Outline
                   result={result}
                   useStack={useStack}
-                  onToggleStack={() => setUseStack(v => !v)}
                   useSlot={useSlot}
-                  onToggleSlot={() => setUseSlot(v => !v)}
                 />
                 <Summary
                   result={result}

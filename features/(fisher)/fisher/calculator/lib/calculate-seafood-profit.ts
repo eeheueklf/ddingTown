@@ -363,7 +363,16 @@ export function calculateSeafoodProfit(input: CalcInput): CalculationResult {
     if (recipe && count > 0) calcNeeds(recipe.name, count);
   });
 
-  // 보유 T1 절약분 반영 (부재료 비용 차감)
+  // T2 아이템 판별: ingredients에 seafood 타입이 없으면 T2 (핵/결정/영약/T3 완성품)
+  const isT2Item = (itemName: string) => {
+    const def = MASTER_DATA[itemName as CraftingItemName];
+    return !!def && def.ingredients.every(ing => ing.type !== "seafood");
+  };
+
+  // 재귀에서 이미 처리된 절감량 추적
+  const processedAmounts: Record<string, number> = {};
+
+  // 보유 중간재료 절약분 반영 (부재료 비용 차감)
   const applyIntermediateSavings = (itemName: string, savedAmount: number) => {
     const def = MASTER_DATA[itemName as CraftingItemName];
     if (!def) return;
@@ -378,17 +387,27 @@ export function calculateSeafoodProfit(input: CalcInput): CalculationResult {
       } else if (ing.type === "item") {
         const saved = ing.amount * batches;
         intermediateNeeds[ing.name] = Math.max(0, (intermediateNeeds[ing.name] || 0) - saved);
+        processedAmounts[ing.name] = (processedAmounts[ing.name] || 0) + saved;
         applyIntermediateSavings(ing.name, saved);
       }
     });
   };
   Object.entries(intermediateInventory)
     .filter(([, have]) => have > 0)
-    .sort(([a], [b]) => (MASTER_DATA[b as CraftingItemName]?.tier ?? 0) - (MASTER_DATA[a as CraftingItemName]?.tier ?? 0))
+    // T2 아이템 우선 처리 → 같은 성급 내 T1보다 먼저 재귀 절감을 등록
+    .sort(([a], [b]) => {
+      const aIsT2 = isT2Item(a) ? 0 : 1;
+      const bIsT2 = isT2Item(b) ? 0 : 1;
+      if (aIsT2 !== bIsT2) return aIsT2 - bIsT2;
+      return (MASTER_DATA[b as CraftingItemName]?.tier ?? 0) - (MASTER_DATA[a as CraftingItemName]?.tier ?? 0);
+    })
     .forEach(([name, have]) => {
       const needed = intermediateNeeds[name];
       if (!needed || needed <= 0) return;
-      applyIntermediateSavings(name, Math.min(have, needed));
+      // 재귀로 이미 처리된 양을 제외한 나머지만 처리
+      const remaining = Math.max(0, Math.min(have, needed) - (processedAmounts[name] || 0));
+      if (remaining <= 0) return;
+      applyIntermediateSavings(name, remaining);
     });
 
   // 배치 생산 잉여 + 보유 초과분 계산
