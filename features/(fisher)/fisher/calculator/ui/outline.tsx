@@ -55,15 +55,15 @@ export function Outline({ result, useStack, useSlot }: OutlineProps) {
                         <div
                             key={id}
                             title={recipe.name}
-                            className="relative w-10 h-10 flex items-center justify-center cursor-default border border-border/50 rounded-sm overflow-hidden"
+                            className="relative w-11 h-11 flex items-center justify-center cursor-default dark:bg-white/20 order border-border/80 rounded-sm overflow-hidden"
                         >
                             <img
                                 src={`/img/fisher/t/${id}.png`}
                                 alt={recipe.name}
-                                className="w-7 h-7 object-contain [image-rendering:pixelated]"
+                                className="w-8 h-8 object-contain [image-rendering:pixelated]"
                             />
                             <span
-                                className="absolute bottom-0 right-0 text-[11px] font-bold leading-none text-foreground font-mono bg-background/75 px-0.5 rounded-tl"
+                                className="absolute bottom-0 right-0 text-[13px] font-bold leading-none text-foreground font-mono bg-background/75 px-0.5 rounded-tl"
                             >
                                 {fmtQty(qty, useStack, useSlot, tier)}
                             </span>

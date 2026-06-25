@@ -38,10 +38,6 @@ export function useRevenueCalculator() {
   const [subPrices] = useLocalStorage<Record<string, number>>(STORAGE_KEYS.SEAFOOD_PRICES, {});
   const [selectedSubs] = useLocalStorage<SubMaterial[]>(STORAGE_KEYS.SEAFOOD_SELECTED_SUBS, []);
   const [extractMode] = useLocalStorage<"all" | "exclude" | "only">(STORAGE_KEYS.SEAFOOD_EXTRACT_MODE, "all");
-  const [intermediateInventory] = useLocalStorage<Record<string, number>>(
-    STORAGE_KEYS.SEAFOOD_INTERMEDIATE_INVENTORY,
-    {},
-  );
   const [fisherConfig] = useLocalStorage<{ alchemyPrice?: number; craftPrice?: number }>(
     STORAGE_KEYS.FISHER_EXPERT_CONFIG,
     {},
@@ -68,11 +64,11 @@ export function useRevenueCalculator() {
       inventory: shellfish,
       prices: filteredPrices,
       extractMode,
-      intermediateInventory,
+      intermediateInventory: {},
       alchemyBonus,
       alchemyLevel: level,
     });
-  }, [seafoodMode, shellfish, subPrices, selectedSubs, extractMode, intermediateInventory, fisherConfig]);
+  }, [seafoodMode, shellfish, subPrices, selectedSubs, extractMode, fisherConfig]);
 
   const result = useMemo<RevenueResult>(() => {
     if (seafoodMode === "alchemy" && alchemyCalcResult) {
