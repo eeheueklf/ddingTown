@@ -1,0 +1,173 @@
+import { ORE_TYPES, type OreType } from "@/lib/data/miner";
+import { GEM_TYPES, type GemId } from "@/lib/data/miner_gem";
+
+export const ORES_PER_INGOT = 16;
+
+export type GemCraftCount = { normal: number; mythic: number };
+export type GemCraftPrice = { normal: number; mythic: number };
+
+export type IngotProcId = "lifestoneLow" | "lifestoneMid" | "lifestoneHigh" | "abilityStone";
+
+export const INGOT_PROC_ITEMS: { id: IngotProcId; name: string; image: string }[] = [
+  { id: "lifestoneLow", name: "하급 라이프스톤", image: "/img/enhance/low.png" },
+  { id: "lifestoneMid", name: "중급 라이프스톤", image: "/img/enhance/mid.png" },
+  { id: "lifestoneHigh", name: "상급 라이프스톤", image: "/img/enhance/high.png" },
+  { id: "abilityStone", name: "어빌리티 스톤", image: "/img/shared/ability_stone.png" },
+];
+
+export type IngotProcCounts = Partial<Record<IngotProcId, number>>;
+export type IngotProcPrices = Partial<Record<IngotProcId, number>>;
+
+export type IngotProcRow = {
+  id: IngotProcId;
+  name: string;
+  image: string;
+  count: number;
+  revenue: number;
+};
+
+export type GemCraftBreakdownRow = {
+  gemId: GemId;
+  gemName: string;
+  productName: string;
+  productImage: string;
+  mythicProductImage: string;
+  normalCount: number;
+  normalRevenue: number;
+  mythicCount: number;
+  mythicRevenue: number;
+  totalCount: number;
+  revenue: number;
+};
+
+export type MiningRevenueResult = {
+  ingotCount: number;
+  oreRevenue: number;
+  geodeRevenue: number;
+  gemCraftRevenue: number;
+  ingotProcRevenue: number;
+  totalRevenue: number;
+  gemCraftBreakdown: GemCraftBreakdownRow[];
+  gemCraftTotalCount: number;
+  ingotProcBreakdown: IngotProcRow[];
+};
+
+export interface MiningRevenueInput {
+  targetOre: OreType;
+  oreCount: number;
+  geodeCount: number;
+  navPoints: number;
+  skillPulseCount: number;
+  prices: { ore: number; geode: number };
+  dropsEnabled: boolean;
+  gemCraftEnabled: boolean;
+  gemCraftCounts: Partial<Record<GemId, GemCraftCount>>;
+  gemCraftPrices: Partial<Record<GemId, GemCraftPrice>>;
+  ingotProcEnabled: boolean;
+  ingotProcCounts: IngotProcCounts;
+  ingotProcPrices: IngotProcPrices;
+}
+
+export function getGemsByOre(oreType: OreType) {
+  return GEM_TYPES.filter(g => g.oreType === oreType);
+}
+
+export function calculateMiningRevenue(input: MiningRevenueInput): MiningRevenueResult {
+  const ingotCount = Math.floor(input.oreCount / ORES_PER_INGOT);
+  const oreRevenue = input.dropsEnabled ? Math.floor(ingotCount * input.prices.ore) : 0;
+  const geodeRevenue = input.dropsEnabled ? Math.floor(input.geodeCount * input.prices.geode) : 0;
+
+  const gemCraftBreakdown: GemCraftBreakdownRow[] = [];
+  let gemCraftRevenue = 0;
+  let gemCraftTotalCount = 0;
+
+  if (input.gemCraftEnabled) {
+    for (const gem of getGemsByOre(input.targetOre)) {
+      const counts = input.gemCraftCounts[gem.id] ?? { normal: 0, mythic: 0 };
+      const prices = input.gemCraftPrices[gem.id] ?? { normal: 0, mythic: 0 };
+      const normalCount = Math.max(0, counts.normal ?? 0);
+      const mythicCount = Math.max(0, counts.mythic ?? 0);
+      const normalRevenue = Math.max(0, Math.floor(prices.normal ?? 0));
+      const mythicRevenue = Math.max(0, Math.floor(prices.mythic ?? 0));
+      const totalCount = normalCount + mythicCount;
+      const revenue = normalRevenue + mythicRevenue;
+      if (totalCount === 0 && revenue === 0) continue;
+      gemCraftRevenue += revenue;
+      gemCraftTotalCount += totalCount;
+      gemCraftBreakdown.push({
+        gemId: gem.id,
+        gemName: gem.name,
+        productName: gem.productName,
+        productImage: gem.productImage,
+        mythicProductImage: gem.mythicProductImage,
+        normalCount,
+        normalRevenue,
+        mythicCount,
+        mythicRevenue,
+        totalCount,
+        revenue,
+      });
+    }
+  }
+
+  const ingotProcBreakdown: IngotProcRow[] = [];
+  let ingotProcRevenue = 0;
+
+  if (input.ingotProcEnabled) {
+    for (const item of INGOT_PROC_ITEMS) {
+      const count = Math.max(0, input.ingotProcCounts[item.id] ?? 0);
+      const unitPrice = Math.max(0, input.ingotProcPrices[item.id] ?? 0);
+      const revenue = Math.floor(count * unitPrice);
+      if (count === 0 && revenue === 0) continue;
+      ingotProcRevenue += revenue;
+      ingotProcBreakdown.push({
+        id: item.id,
+        name: item.name,
+        image: item.image,
+        count,
+        revenue,
+      });
+    }
+  }
+
+  const totalRevenue = oreRevenue + geodeRevenue + gemCraftRevenue + ingotProcRevenue;
+
+  return {
+    ingotCount,
+    oreRevenue,
+    geodeRevenue,
+    gemCraftRevenue,
+    ingotProcRevenue,
+    totalRevenue,
+    gemCraftBreakdown,
+    gemCraftTotalCount,
+    ingotProcBreakdown,
+  };
+}
+
+export const ORE_LABEL: Record<OreType, string> = {
+  corum: ORE_TYPES.corum.name,
+  leaftone: ORE_TYPES.leaftone.name,
+  serent: ORE_TYPES.serent.name,
+};
+
+export const ORE_IMAGE: Record<OreType, string> = {
+  corum: "/img/miner/island/corum.png",
+  leaftone: "/img/miner/island/leaftone.png",
+  serent: "/img/miner/island/serent.png",
+};
+
+export const GEODE_IMAGE: Record<OreType, string> = {
+  corum: "/img/miner/island/geode_colom.png",
+  leaftone: "/img/miner/island/geode_leafton.png",
+  serent: "/img/miner/island/geode_serent.png",
+};
+
+export const INGOT_IMAGE: Record<OreType, string> = {
+  corum: "/img/miner/island/corum_ingot.png",
+  leaftone: "/img/miner/island/leaftone_ingot.png",
+  serent: "/img/miner/island/serent_ingot.png",
+};
+
+export const NAV_POINT_IMAGE = "/img/miner/mining_relic/mining_relic3.png";
+export const SKILL_PULSE_IMAGE = "/img/miner/mining_relic/skill_pulse.png";
