@@ -1,0 +1,866 @@
+"use client";
+
+import Image from "next/image";
+import { RotateCcw, Download, Sparkles, Pickaxe, Hammer } from "lucide-react";
+import { useState, useEffect, useRef, useCallback, useMemo } from "react";
+import { toPng } from "html-to-image";
+import { toast } from "sonner";
+import { ORE_TYPES, INGOT_PRICE, type OreType } from "@/lib/data/miner";
+import { ORE_COLORS } from "@/lib/data/miner_gem";
+import { useGamePrices } from "@/shared/hooks/use-game-prices";
+import { cn } from "@/lib/utils/format";
+import { useMiningRevenueCalculator } from "../hooks/use-mining-revenue-calculator";
+import {
+  getGemsByOre,
+  ORE_LABEL,
+  ORE_IMAGE,
+  GEODE_IMAGE,
+  INGOT_IMAGE,
+  NAV_POINT_IMAGE,
+  SKILL_PULSE_IMAGE,
+  ORES_PER_INGOT,
+  INGOT_PROC_ITEMS,
+} from "../lib/calculate-mining-revenue";
+
+const ORE_OPTIONS: OreType[] = ["corum", "leaftone", "serent"];
+
+function formatNum(n: number) {
+  return Math.round(n).toLocaleString();
+}
+
+export function MiningRevenueClient() {
+  const {
+    targetOre,
+    setTargetOre,
+    oreCount,
+    setOreCount,
+    geodeCount,
+    setGeodeCount,
+    navPoints,
+    setNavPoints,
+    skillPulseCount,
+    setSkillPulseCount,
+    staminaUsed,
+    setStaminaUsed,
+    staminaCost,
+    setStaminaCost,
+    prices,
+    effectivePrices,
+    updatePrice,
+    dropsEnabled,
+    setDropsEnabled,
+    gemCraftEnabled,
+    setGemCraftEnabled,
+    gemCraftCounts,
+    gemCraftPrices,
+    updateGemCraftCount,
+    updateGemCraftPrice,
+    ingotProcEnabled,
+    setIngotProcEnabled,
+    ingotProcCounts,
+    ingotProcPrices,
+    updateIngotProcCount,
+    updateIngotProcPrice,
+    result,
+    resetAll,
+  } = useMiningRevenueCalculator();
+
+  const gamePrices = useGamePrices();
+  const ingotProcPlaceholders: Record<string, number> = {
+    lifestoneLow: gamePrices.lifestoneLow,
+    lifestoneMid: gamePrices.lifestoneMid,
+    lifestoneHigh: gamePrices.lifestoneHigh,
+    abilityStone: gamePrices.abilityStonePrice,
+  };
+
+  const receiptRef = useRef<HTMLDivElement>(null);
+  const [isSavingImage, setIsSavingImage] = useState(false);
+  const [receiptDate, setReceiptDate] = useState("");
+  const [receiptNo, setReceiptNo] = useState("");
+
+  useEffect(() => {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = now.getMonth() + 1;
+    const d = now.getDate();
+    const h = now.getHours();
+    const min = now.getMinutes();
+    setReceiptDate(`${String(y).slice(2)}년 ${m}월 ${d}일 ${h}시 ${min}분`);
+    const random = Math.floor(1000 + Math.random() * 9000);
+    setReceiptNo(`DT-${y}${String(m).padStart(2, "0")}${String(d).padStart(2, "0")}-${random}`);
+  }, []);
+
+  const clipPath = useMemo(() => {
+    const steps = 40;
+    const topPoints: string[] = [];
+    const bottomPoints: string[] = [];
+    for (let i = 0; i <= steps; i++) {
+      const pct = (i / steps) * 100;
+      const isEven = i % 2 === 0;
+      topPoints.push(`${pct}% ${isEven ? "0px" : "6px"}`);
+      bottomPoints.push(`${100 - pct}% calc(100% - ${isEven ? "0px" : "6px"})`);
+    }
+    return `polygon(${[...topPoints, ...bottomPoints].join(", ")})`;
+  }, []);
+
+  const handleSaveImage = useCallback(async () => {
+    if (!receiptRef.current || isSavingImage) return;
+    setIsSavingImage(true);
+    try {
+      const dataUrl = await toPng(receiptRef.current, {
+        cacheBust: true,
+        pixelRatio: 2.5,
+        style: { transform: "scale(1)", transformOrigin: "top left" },
+      });
+      const a = document.createElement("a");
+      a.download = `채광수익영수증_${receiptNo || "ddingtown"}.png`;
+      a.href = dataUrl;
+      a.click();
+      toast.success("영수증 이미지가 성공적으로 저장되었습니다!");
+    } catch (e) {
+      console.error("이미지 저장 실패:", e);
+      toast.error("이미지 저장에 실패했습니다. 다시 시도해 주세요.");
+    } finally {
+      setIsSavingImage(false);
+    }
+  }, [receiptNo, isSavingImage]);
+
+  const oreInfo = ORE_TYPES[targetOre];
+  const gemsForOre = useMemo(() => getGemsByOre(targetOre), [targetOre]);
+  const headerGemImage = gemsForOre[0]?.gemImage ?? "/img/miner/geode_gem/gem1_1.png";
+  const headerProductImage = gemsForOre[0]?.productImage ?? "/img/miner/luxury/luxury1_3.png";
+
+  const gemCraftMismatch =
+    gemCraftEnabled && geodeCount > 0 && result.gemCraftTotalCount > 0 && result.gemCraftTotalCount !== geodeCount;
+
+  const hasDropsBreakdown =
+    dropsEnabled && (oreCount > 0 || geodeCount > 0 || navPoints > 0 || skillPulseCount > 0);
+
+  const hasAnyBreakdown =
+    hasDropsBreakdown ||
+    (gemCraftEnabled && result.gemCraftBreakdown.length > 0) ||
+    (ingotProcEnabled && result.ingotProcBreakdown.length > 0);
+
+  return (
+    <div className="space-y-6">
+      <MiningRevenueHeader gemImage={headerGemImage} productImage={headerProductImage} />
+      <div className="flex flex-col lg:flex-row gap-6 items-start">
+
+        {/* Left: input forms */}
+        <div className="flex-1 min-w-0 w-full">
+          <section className="bg-card p-5 rounded-2xl shadow-sm border border-border space-y-5">
+            <div className="flex items-center justify-between flex-wrap gap-2">
+              <h2 className="text-sm font-bold text-foreground">목표 광석</h2>
+              <button
+                onClick={resetAll}
+                className="flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground transition-colors"
+              >
+                <RotateCcw className="w-3 h-3" />
+                초기화
+              </button>
+            </div>
+
+            <div className="grid grid-cols-3 gap-2">
+              {ORE_OPTIONS.map(ore => {
+                const isSelected = targetOre === ore;
+                const colors = ORE_COLORS[ore];
+                return (
+                  <button
+                    key={ore}
+                    onClick={() => setTargetOre(ore)}
+                    className={cn(
+                      "px-3 py-2.5 rounded-lg border text-xs font-bold transition-colors",
+                      isSelected
+                        ? colors.selected
+                        : `bg-card text-muted-foreground border-border ${colors.unselected}`,
+                    )}
+                  >
+                    {ORE_TYPES[ore].name}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="border-t border-border pt-5 space-y-2">
+              <h2 className="text-sm font-bold text-foreground">표시할 정산 내역</h2>
+              <p className="text-[11px] text-muted-foreground">계산하고 싶은 항목만 선택해 보세요.</p>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
+                <SectionToggle
+                  checked={dropsEnabled}
+                  onChange={setDropsEnabled}
+                  icon={<Pickaxe className="w-3.5 h-3.5 text-amber-500" />}
+                  label="채광 드랍"
+                  accent="amber"
+                />
+                <SectionToggle
+                  checked={gemCraftEnabled}
+                  onChange={setGemCraftEnabled}
+                  icon={<Sparkles className="w-3.5 h-3.5 text-violet-500" />}
+                  label="세공품 정산"
+                  accent="violet"
+                />
+                <SectionToggle
+                  checked={ingotProcEnabled}
+                  onChange={setIngotProcEnabled}
+                  icon={<Hammer className="w-3.5 h-3.5 text-rose-500" />}
+                  label="주괴 가공"
+                  accent="rose"
+                />
+              </div>
+            </div>
+
+            {dropsEnabled && (
+              <div className="border-t border-border pt-5 space-y-3">
+                <h2 className="text-sm font-bold text-foreground">채광 드랍</h2>
+                <NumberInputRow
+                  label={`${oreInfo.name} 광석`}
+                  image={ORE_IMAGE[targetOre]}
+                  value={oreCount}
+                  onChange={setOreCount}
+                  unit="개"
+                />
+                <NumberInputRow
+                  label={`${oreInfo.name} 주괴`}
+                  image={INGOT_IMAGE[targetOre]}
+                  value={result.ingotCount}
+                  onChange={() => { }}
+                  readOnly
+                  unitPrice={prices.ore}
+                  onPriceChange={v => updatePrice("ore", v)}
+                  pricePlaceholder={String(INGOT_PRICE)}
+                  showPrice
+                  unit="개"
+                  prefix="└"
+                  indent
+                  hint={`광석 ${ORES_PER_INGOT}개 = 주괴 1개`}
+                />
+                <NumberInputRow
+                  label={oreInfo.gemName}
+                  image={GEODE_IMAGE[targetOre]}
+                  value={geodeCount}
+                  onChange={setGeodeCount}
+                  unitPrice={prices.geode}
+                  onPriceChange={v => updatePrice("geode", v)}
+                  pricePlaceholder={String(oreInfo.gemPrice)}
+                  showPrice
+                  unit="개"
+                />
+                <NumberInputRow
+                  label="항해 포인트"
+                  image={NAV_POINT_IMAGE}
+                  value={navPoints}
+                  onChange={setNavPoints}
+                  unit="pt"
+                />
+                <NumberInputRow
+                  label="스킬 펄스"
+                  image={SKILL_PULSE_IMAGE}
+                  value={skillPulseCount}
+                  onChange={setSkillPulseCount}
+                  unit="개"
+                />
+              </div>
+            )}
+
+            {gemCraftEnabled && (
+              <div className="border-t border-border pt-5">
+                <div className="flex items-center gap-2 mb-4">
+                  <Sparkles className="w-3.5 h-3.5 text-violet-500" />
+                  <span className="text-sm font-bold text-foreground">세공품 정산</span>
+                  <span className="text-[11px] text-muted-foreground">— 각 정동석이 제공하는 세공품 입력</span>
+                </div>
+
+                <div className="space-y-3">
+                  {gemsForOre.map(gem => {
+                    const counts = gemCraftCounts[gem.id] ?? { normal: 0, mythic: 0 };
+                    const pricesOfGem = gemCraftPrices[gem.id] ?? { normal: 0, mythic: 0 };
+                    return (
+                      <div
+                        key={gem.id}
+                        className="bg-background border border-border rounded-lg p-3 space-y-2"
+                      >
+                        <div className="flex items-center gap-2">
+                          <Image
+                            src={gem.productImage}
+                            alt={gem.productName}
+                            width={24}
+                            height={24}
+                            unoptimized
+                            className="object-contain [image-rendering:pixelated]"
+                          />
+                          <div className="flex-1 min-w-0">
+                            <div className="text-xs font-bold text-foreground truncate">{gem.productName}</div>
+                            <div className="text-[10px] text-muted-foreground">{gem.name}</div>
+                          </div>
+                        </div>
+                        <div className="grid grid-cols-[44px_1fr_1fr] gap-2 items-center">
+                          <span className="text-[10px] font-semibold text-muted-foreground text-center">일반</span>
+                          <LabeledNumberInput
+                            value={counts.normal}
+                            onChange={v => updateGemCraftCount(gem.id, "normal", v)}
+                            suffix="개"
+                            placeholder="0"
+                          />
+                          <LabeledNumberInput
+                            value={pricesOfGem.normal}
+                            onChange={v => updateGemCraftPrice(gem.id, "normal", v)}
+                            suffix="G"
+                            placeholder="총 골드"
+                          />
+                        </div>
+                        <div className="grid grid-cols-[44px_1fr_1fr] gap-2 items-center">
+                          <span className="text-[10px] font-bold text-amber-600 dark:text-amber-400 text-center">탁월한</span>
+                          <LabeledNumberInput
+                            value={counts.mythic}
+                            onChange={v => updateGemCraftCount(gem.id, "mythic", v)}
+                            suffix="개"
+                            placeholder="0"
+                          />
+                          <LabeledNumberInput
+                            value={pricesOfGem.mythic}
+                            onChange={v => updateGemCraftPrice(gem.id, "mythic", v)}
+                            suffix="G"
+                            placeholder="총 골드"
+                          />
+                        </div>
+                      </div>
+                    );
+                  })}
+
+                  {gemCraftMismatch && (
+                    <p className="text-[11px] text-amber-600 dark:text-amber-400">
+                      정동석 입력 {geodeCount}개 / 세공품 합계 {result.gemCraftTotalCount}개 — 수량이 일치하지 않습니다.
+                    </p>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {ingotProcEnabled && (
+              <div className="border-t border-border pt-5 space-y-3">
+                <div className="flex items-center gap-2">
+                  <Hammer className="w-3.5 h-3.5 text-rose-500" />
+                  <span className="text-sm font-bold text-foreground">주괴 가공</span>
+                  <span className="text-[11px] text-muted-foreground">— 직접 단가를 입력해 주세요</span>
+                </div>
+                {INGOT_PROC_ITEMS.map(item => (
+                  <NumberInputRow
+                    key={item.id}
+                    label={item.name}
+                    image={item.image}
+                    value={ingotProcCounts[item.id] ?? 0}
+                    onChange={v => updateIngotProcCount(item.id, v)}
+                    unitPrice={ingotProcPrices[item.id] ?? 0}
+                    onPriceChange={v => updateIngotProcPrice(item.id, v)}
+                    pricePlaceholder={String(ingotProcPlaceholders[item.id] ?? 0)}
+                    showPrice
+                    unit="개"
+                  />
+                ))}
+              </div>
+            )}
+
+            <div className="border-t border-border pt-5">
+              <h2 className="text-sm font-bold text-foreground mb-4">기타 기록</h2>
+              <div className="space-y-2">
+                <div className="grid grid-cols-[1fr_88px_40px] gap-3 items-center">
+                  <span className="text-xs font-medium text-foreground">오늘 사용한 스태미나</span>
+                  <input
+                    type="number"
+                    min={0}
+                    placeholder="0"
+                    value={staminaUsed || ""}
+                    onChange={e => setStaminaUsed(Math.max(0, Number(e.target.value)))}
+                    className="w-full h-9 px-2 rounded-md text-sm font-mono text-center bg-background border border-border text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                  />
+                  <span className="text-[10px] text-muted-foreground" />
+                </div>
+                <div className="grid grid-cols-[1fr_88px_40px] gap-3 items-center">
+                  <span className="text-xs font-medium text-foreground">스태미나 구입</span>
+                  <input
+                    type="number"
+                    min={0}
+                    placeholder="0"
+                    value={staminaCost || ""}
+                    onChange={e => setStaminaCost(Math.max(0, Number(e.target.value)))}
+                    className="w-full h-9 px-2 rounded-md text-sm font-mono text-center bg-background border border-border text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                  />
+                  <span className="text-[10px] text-muted-foreground">G</span>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        {/* Right: receipt sticky */}
+        <div className="w-full lg:w-[460px] shrink-0 lg:sticky lg:top-6">
+          <div className="relative">
+            <button
+              onClick={handleSaveImage}
+              disabled={isSavingImage}
+              title="이미지로 저장"
+              aria-label="이미지로 저장"
+              className="absolute -top-2 -right-2 z-10 w-8 h-8 flex items-center justify-center rounded-xl bg-card hover:bg-muted border border-border shadow-sm transition-all disabled:opacity-50"
+            >
+              {isSavingImage ? (
+                <span className="w-3.5 h-3.5 border-2 border-foreground border-t-transparent rounded-full animate-spin" />
+              ) : (
+                <Download className="w-3.5 h-3.5" />
+              )}
+            </button>
+
+            <div className="w-full bg-gradient-to-br from-amber-500/10 via-orange-500/5 to-yellow-500/10 dark:from-amber-950/30 dark:to-orange-950/20 p-6 md:p-10 rounded-3xl border border-border/80 shadow-md flex justify-center">
+              <div
+                ref={receiptRef}
+                className="w-full bg-[#FAF9F5] dark:bg-[#242432] text-slate-800 dark:text-slate-100 shadow-xl relative p-6 md:p-8 flex flex-col transition-colors duration-200 border-x border-slate-200/50 dark:border-slate-700/50"
+                style={{ clipPath }}
+              >
+                <div className="text-center space-y-1 mb-6">
+                  <h2 className="text-lg font-black tracking-tight mt-1 text-slate-900 dark:text-white">
+                    오늘의 수익
+                  </h2>
+                  <p className="text-[10px] text-slate-500 dark:text-slate-400 font-medium">
+                    {receiptDate || "YYYY-MM-DD HH:MM:SS"}
+                  </p>
+                  {staminaUsed > 0 && (
+                    <p className="text-[10px] text-slate-500 dark:text-slate-400 font-mono">
+                      스태미나: {staminaUsed.toLocaleString()}
+                    </p>
+                  )}
+                </div>
+
+                <div className="flex-1 space-y-4 font-mono text-xs mb-6">
+                  <div className="grid grid-cols-[1fr_80px_100px] gap-2 font-bold text-slate-500 dark:text-slate-300 border-b border-slate-200 dark:border-slate-600 pb-1.5">
+                    <span>품목</span>
+                    <span className="text-right">수량</span>
+                    <span className="text-right">금액</span>
+                  </div>
+
+                  {!hasAnyBreakdown ? (
+                    <div className="text-center py-10 text-slate-400 dark:text-slate-500 italic">
+                      정산할 내역이 없습니다.<br />수량을 입력해주세요.
+                    </div>
+                  ) : (
+                    <>
+                      {dropsEnabled && (oreCount > 0 || geodeCount > 0) && (
+                        <div className="space-y-2">
+                          <div className="text-[10px] font-bold text-amber-600 dark:text-amber-400 tracking-wider">
+                            [채광 드랍]
+                          </div>
+                          {oreCount > 0 && (
+                            <>
+                              <BreakdownRow
+                                label={`${oreInfo.name} 광석`}
+                                count={oreCount}
+                                image={ORE_IMAGE[targetOre]}
+                              />
+                              <BreakdownRow
+                                label={`${oreInfo.name} 주괴`}
+                                count={result.ingotCount}
+                                revenue={result.oreRevenue}
+                                image={INGOT_IMAGE[targetOre]}
+                                prefix="└"
+                                indent
+                              />
+                            </>
+                          )}
+                          {geodeCount > 0 && (
+                            <BreakdownRow
+                              label={oreInfo.gemName}
+                              count={geodeCount}
+                              revenue={result.geodeRevenue}
+                              image={GEODE_IMAGE[targetOre]}
+                            />
+                          )}
+                        </div>
+                      )}
+
+                      {dropsEnabled && (navPoints > 0 || skillPulseCount > 0) && (
+                        <div className="space-y-2">
+                          <div className="text-[10px] font-bold text-blue-600 dark:text-blue-400 tracking-wider">
+                            [항해 / 스킬]
+                          </div>
+                          {navPoints > 0 && (
+                            <BreakdownRow
+                              label="항해 포인트"
+                              count={navPoints}
+                              image={NAV_POINT_IMAGE}
+                              accent="blue"
+                            />
+                          )}
+                          {skillPulseCount > 0 && (
+                            <BreakdownRow
+                              label="스킬 펄스"
+                              count={skillPulseCount}
+                              image={SKILL_PULSE_IMAGE}
+                              accent="blue"
+                            />
+                          )}
+                        </div>
+                      )}
+
+                      {gemCraftEnabled && result.gemCraftBreakdown.length > 0 && (
+                        <div
+                          className={cn(
+                            "space-y-2",
+                            hasDropsBreakdown &&
+                              "pt-3 border-t border-dashed border-slate-300 dark:border-slate-600",
+                          )}
+                        >
+                          <div className="text-[10px] font-bold text-violet-500 dark:text-violet-400 tracking-wider">
+                            [세공품 정산 내역]
+                          </div>
+                          {result.gemCraftBreakdown.map(row => (
+                            <div key={row.gemId} className="space-y-1">
+                              {(row.normalCount > 0 || row.normalRevenue > 0) && (
+                                <BreakdownRow
+                                  label={row.productName}
+                                  count={row.normalCount}
+                                  revenue={row.normalRevenue}
+                                  image={row.productImage}
+                                  accent="violet"
+                                />
+                              )}
+                              {(row.mythicCount > 0 || row.mythicRevenue > 0) && (
+                                <BreakdownRow
+                                  label={`탁월한 ${row.productName}`}
+                                  count={row.mythicCount}
+                                  revenue={row.mythicRevenue}
+                                  image={row.mythicProductImage}
+                                  accent="amber"
+                                />
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      )}
+
+                      {ingotProcEnabled && result.ingotProcBreakdown.length > 0 && (
+                        <div
+                          className={cn(
+                            "space-y-2",
+                            (hasDropsBreakdown || (gemCraftEnabled && result.gemCraftBreakdown.length > 0)) &&
+                              "pt-3 border-t border-dashed border-slate-300 dark:border-slate-600",
+                          )}
+                        >
+                          <div className="text-[10px] font-bold text-rose-500 dark:text-rose-400 tracking-wider">
+                            [주괴 가공 내역]
+                          </div>
+                          {result.ingotProcBreakdown.map(row => (
+                            <BreakdownRow
+                              key={row.id}
+                              label={row.name}
+                              count={row.count}
+                              revenue={row.revenue}
+                              image={row.image}
+                              accent="rose"
+                            />
+                          ))}
+                        </div>
+                      )}
+                    </>
+                  )}
+                </div>
+
+                <div className="border-t border-dashed border-slate-300 dark:border-slate-600 pt-4 space-y-1.5 font-mono text-xs">
+                  {dropsEnabled && oreCount > 0 && (
+                    <SummaryRow label={`${oreInfo.name} 주괴`} value={result.oreRevenue} />
+                  )}
+                  {dropsEnabled && geodeCount > 0 && (
+                    <SummaryRow label={oreInfo.gemName} value={result.geodeRevenue} />
+                  )}
+                  {gemCraftEnabled && result.gemCraftRevenue > 0 && (
+                    <SummaryRow label="세공품" value={result.gemCraftRevenue} highlight />
+                  )}
+                  {ingotProcEnabled && result.ingotProcRevenue > 0 && (
+                    <SummaryRow label="주괴 가공" value={result.ingotProcRevenue} />
+                  )}
+                  {staminaCost > 0 && (
+                    <div className="flex justify-between text-slate-500 dark:text-slate-400">
+                      <span>스태미나 구입</span>
+                      <span className="font-bold text-red-500 dark:text-red-400">-{formatNum(staminaCost)} G</span>
+                    </div>
+                  )}
+                  <div className="border-t border-double border-slate-400 dark:border-slate-500 pt-4 mt-3 flex justify-between items-baseline">
+                    <span className="font-black text-slate-900 dark:text-white text-sm">최종 수익</span>
+                    <span className="font-mono text-2xl md:text-3xl font-black tracking-tight text-amber-600 dark:text-amber-400">
+                      {formatNum(result.totalRevenue - staminaCost)}
+                      <span className="text-xs ml-1 font-bold">G</span>
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function MiningRevenueHeader({ gemImage, productImage }: { gemImage: string; productImage: string }) {
+  return (
+    <header className="bg-card border border-border rounded-2xl shadow-sm px-6 py-5 flex items-center justify-between gap-4">
+      <div className="flex items-center gap-4">
+        <div className="flex -space-x-2">
+          <Image
+            src={gemImage}
+            alt="geode"
+            width={36}
+            height={36}
+            unoptimized
+            className="object-contain [image-rendering:pixelated]"
+          />
+          <Image
+            src={productImage}
+            alt="luxury"
+            width={36}
+            height={36}
+            unoptimized
+            className="object-contain [image-rendering:pixelated]"
+          />
+        </div>
+        <div>
+          <span className="text-[10px] font-semibold tracking-widest text-muted-foreground uppercase">Miner Revenue</span>
+          <h1 className="text-xl md:text-2xl font-black tracking-tight leading-tight text-foreground">
+            수익 계산기
+          </h1>
+          <p className="text-muted-foreground text-xs mt-0.5">광석·정동석·항해·스킬 펄스 수량과 세공 결과를 입력해 수익을 확인합니다</p>
+        </div>
+      </div>
+      <div className="hidden md:flex items-center gap-2">
+        <div className="flex items-center gap-1.5 text-[11px] font-bold text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 px-2.5 py-1.5 rounded-full border border-amber-200 dark:border-amber-800">
+          <span className="relative flex h-2 w-2">
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
+            <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-500"></span>
+          </span>
+          자동 저장 중
+        </div>
+      </div>
+    </header>
+  );
+}
+
+function SectionToggle({
+  checked,
+  onChange,
+  icon,
+  label,
+  accent,
+}: {
+  checked: boolean;
+  onChange: (v: boolean) => void;
+  icon: React.ReactNode;
+  label: string;
+  accent: "amber" | "violet" | "rose";
+}) {
+  const accentBorder = {
+    amber: "border-amber-500 bg-amber-50 dark:bg-amber-950/30",
+    violet: "border-violet-500 bg-violet-50 dark:bg-violet-950/30",
+    rose: "border-rose-500 bg-rose-50 dark:bg-rose-950/30",
+  }[accent];
+  return (
+    <label
+      className={cn(
+        "flex items-center gap-2 cursor-pointer rounded-lg border px-3 py-2 transition-colors",
+        checked ? accentBorder : "border-border bg-card hover:bg-muted",
+      )}
+    >
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={e => onChange(e.target.checked)}
+        className={cn(
+          "w-3.5 h-3.5 shrink-0",
+          accent === "amber" && "accent-amber-500",
+          accent === "violet" && "accent-violet-500",
+          accent === "rose" && "accent-rose-500",
+        )}
+      />
+      {icon}
+      <span className="text-xs font-bold text-foreground truncate">{label}</span>
+    </label>
+  );
+}
+
+function NumberInputRow({
+  label,
+  image,
+  value,
+  onChange,
+  unitPrice,
+  onPriceChange,
+  pricePlaceholder,
+  showPrice = false,
+  unit,
+  hint,
+  prefix,
+  indent = false,
+  readOnly = false,
+  priceReadOnly = false,
+}: {
+  label: string;
+  image?: string;
+  value: number;
+  onChange: (v: number) => void;
+  unitPrice?: number;
+  onPriceChange?: (v: number) => void;
+  pricePlaceholder?: string;
+  showPrice?: boolean;
+  unit?: string;
+  hint?: string;
+  prefix?: string;
+  indent?: boolean;
+  readOnly?: boolean;
+  priceReadOnly?: boolean;
+}) {
+  return (
+    <div className={cn("space-y-1", indent && "pl-3")}>
+      <div
+        className={cn(
+          "grid gap-2 items-center",
+          showPrice ? "grid-cols-[110px_1fr_24px_1fr_24px]" : "grid-cols-[110px_1fr_24px]",
+        )}
+      >
+        <span className="text-xs font-medium text-foreground truncate flex items-center gap-1.5">
+          {prefix && (
+            <span className="text-muted-foreground font-mono shrink-0">{prefix}</span>
+          )}
+          {image && (
+            <Image
+              src={image}
+              alt={label}
+              width={18}
+              height={18}
+              unoptimized
+              className="object-contain [image-rendering:pixelated] shrink-0"
+            />
+          )}
+          <span className="truncate">{label}</span>
+        </span>
+        <input
+          type="number"
+          min={0}
+          placeholder="0"
+          value={value || ""}
+          readOnly={readOnly}
+          onChange={e => onChange(Math.max(0, Number(e.target.value)))}
+          className={cn(
+            "w-full h-9 px-2 rounded-md text-sm font-mono text-center bg-background border border-border text-foreground focus:outline-none focus:ring-2 focus:ring-ring",
+            readOnly && "bg-muted text-muted-foreground cursor-not-allowed focus:ring-0",
+          )}
+        />
+        <span className="text-[10px] text-muted-foreground text-center">{unit ?? ""}</span>
+        {showPrice && onPriceChange && (
+          <>
+            <input
+              type="number"
+              min={0}
+              placeholder={pricePlaceholder ?? "0"}
+              value={unitPrice || ""}
+              readOnly={priceReadOnly}
+              onChange={e => onPriceChange(Math.max(0, Number(e.target.value)))}
+              className={cn(
+                "w-full h-9 px-2 rounded-md text-sm font-mono text-center bg-background border border-border text-foreground focus:outline-none focus:ring-2 focus:ring-ring",
+                priceReadOnly && "bg-muted text-muted-foreground cursor-not-allowed focus:ring-0",
+              )}
+            />
+            <span className="text-[10px] text-muted-foreground text-center">G</span>
+          </>
+        )}
+      </div>
+      {hint && <p className="text-[10px] text-muted-foreground pl-[118px]">{hint}</p>}
+    </div>
+  );
+}
+
+function LabeledNumberInput({
+  value,
+  onChange,
+  suffix,
+  placeholder,
+}: {
+  value: number;
+  onChange: (v: number) => void;
+  suffix: string;
+  placeholder?: string;
+}) {
+  return (
+    <div className="flex items-center gap-1.5">
+      <input
+        type="number"
+        min={0}
+        placeholder={placeholder ?? "0"}
+        value={value || ""}
+        onChange={e => onChange(Math.max(0, Number(e.target.value)))}
+        className="w-full h-8 px-2 rounded-md text-xs font-mono text-center bg-background border border-border text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+      />
+      <span className="text-[10px] text-muted-foreground shrink-0">{suffix}</span>
+    </div>
+  );
+}
+
+function BreakdownRow({
+  label,
+  count,
+  revenue,
+  image,
+  accent = "amber",
+  prefix,
+  indent = false,
+}: {
+  label: string;
+  count: number;
+  revenue?: number;
+  image?: string;
+  accent?: "amber" | "blue" | "violet" | "rose";
+  prefix?: string;
+  indent?: boolean;
+}) {
+  const accentClass = {
+    amber: "text-amber-600 dark:text-amber-400",
+    blue: "text-blue-600 dark:text-blue-400",
+    violet: "text-violet-600 dark:text-violet-400",
+    rose: "text-rose-600 dark:text-rose-400",
+  }[accent];
+  return (
+    <div className={cn("grid grid-cols-[1fr_80px_100px] gap-2 items-start text-slate-700 dark:text-slate-200", indent && "pl-3")}>
+      <span className="font-sans font-medium flex items-start gap-1.5 min-w-0">
+        {prefix && (
+          <span className="text-slate-400 dark:text-slate-500 font-mono shrink-0">{prefix}</span>
+        )}
+        {image && (
+          <Image
+            src={image}
+            alt={label}
+            width={16}
+            height={16}
+            unoptimized
+            className="object-contain [image-rendering:pixelated] shrink-0 mt-0.5"
+          />
+        )}
+        <span className="break-keep">{label}</span>
+      </span>
+      <span className="text-right font-mono text-slate-400 dark:text-slate-400">{count.toLocaleString()}</span>
+      <span className={cn("text-right font-bold", accentClass)}>
+        {revenue !== undefined ? `${formatNum(revenue)}G` : ""}
+      </span>
+    </div>
+  );
+}
+
+function SummaryRow({ label, value, highlight = false }: { label: string; value: number; highlight?: boolean }) {
+  return (
+    <div className="flex justify-between text-slate-500 dark:text-slate-400">
+      <span>{label}</span>
+      <span
+        className={cn(
+          "font-bold",
+          highlight ? "text-violet-600 dark:text-violet-400" : "dark:text-slate-100",
+        )}
+      >
+        {formatNum(value)} G
+      </span>
+    </div>
+  );
+}

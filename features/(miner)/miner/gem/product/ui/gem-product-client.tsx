@@ -25,7 +25,7 @@ const ORE_LABELS: Record<GemOreType, string> = {
 
 const ORE_TYPES_LIST: GemOreType[] = ['corum', 'leaftone', 'serent'];
 
-const POLISH_LABELS: Record<PolishCount, string> = { 0: '0회', 1: '1회', 2: '2회' };
+const POLISH_LABELS: Record<PolishCount, string> = { 0: '0회', 1: '1회', 2: '2회', 3: '탁월한' };
 
 function formatSets(n: number) {
   const sets = Math.floor(n / 64);
@@ -85,8 +85,8 @@ export function GemProductClient() {
                         <span className="text-[10px] font-bold uppercase tracking-widest flex-1">
                           {ORE_LABELS[oreType]} 정동석
                         </span>
-                        <div className="grid grid-cols-3 gap-1.5 w-[136px]">
-                          {([0, 1, 2] as PolishCount[]).map(p => (
+                        <div className="grid grid-cols-4 gap-1.5 w-[180px]">
+                          {([0, 1, 2, 3] as PolishCount[]).map(p => (
                             <div key={p} className="text-[9px] font-bold text-center text-muted-foreground/60">
                               {POLISH_LABELS[p]}
                             </div>
@@ -96,10 +96,10 @@ export function GemProductClient() {
 
                       {gems.map(gem => {
                         const raw = gemCounts[gem.id];
-                        const counts: [number, number, number] = Array.isArray(raw) && raw.length >= 3
-                          ? [Number(raw[0]) || 0, Number(raw[1]) || 0, Number(raw[2]) || 0]
-                          : [0, 0, 0];
-                        const total = counts[0] + counts[1] + counts[2];
+                        const counts: [number, number, number, number] = Array.isArray(raw) && raw.length >= 3
+                          ? [Number(raw[0]) || 0, Number(raw[1]) || 0, Number(raw[2]) || 0, Number(raw[3]) || 0]
+                          : [0, 0, 0, 0];
+                        const total = counts[0] + counts[1] + counts[2] + counts[3];
 
                         return (
                           <div key={gem.id} className={cn(
@@ -118,8 +118,8 @@ export function GemProductClient() {
                               )}
                             </div>
                             {/* 세공 횟수별 입력 */}
-                            <div className="grid grid-cols-3 gap-1.5">
-                              {([0, 1, 2] as PolishCount[]).map(p => {
+                            <div className="grid grid-cols-4 gap-1.5">
+                              {([0, 1, 2, 3] as PolishCount[]).map(p => {
                                 const grade = getPolishedGrade(p, gem.startGrade);
                                 const gs = GRADE_STYLES[grade];
                                 return (

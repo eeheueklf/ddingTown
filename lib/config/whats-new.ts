@@ -1,6 +1,13 @@
 
 export const NEWFEATURES = [
   {
+    version: "v2.11.0",
+    date: "2026.06.25",
+    title: "연금 통합 계산기 출시",
+    description: `기본 연금 계산기, T1 계산기가 통합되었습니다! 남은 재료도 합산 가능! (의견:@팜캣님)`,
+    img: "/img/whats-new/v2.11.0.png",
+  },
+  {
     version: "v2.10.0",
     date: "2026.06.24",
     title: "해양 오늘의 수익 출시",

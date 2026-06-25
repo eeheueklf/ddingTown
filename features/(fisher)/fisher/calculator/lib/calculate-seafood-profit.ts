@@ -1,8 +1,7 @@
 import {
   SEAFOOD_TYPES,
   RECIPES,
-  INTERMEDIATE_ITEMS,
-  ITEM_DIRECT_RECIPE,
+  MASTER_DATA,
   type CraftingItemName,
 } from "@/lib/data/fisher";
 
@@ -72,7 +71,20 @@ function getCombinations<T>(arr: T[], k: number): T[][] {
 // ── Main function ──────────────────────────────────────────────────────────
 
 export function calculateSeafoodProfit(input: CalcInput): CalculationResult {
-  const { inventory, prices, extractMode, intermediateInventory, alchemyBonus } = input;
+  const { prices, extractMode, intermediateInventory, alchemyBonus } = input;
+
+  const seafoodFromIntermediates = convertIntermediatesToSeafood(intermediateInventory);
+  const inventory = { ...input.inventory };
+  SEAFOOD_TYPES.forEach(type => {
+    [1, 2].forEach(star => {
+      const key = `${type}${star}`;
+      const raw = inventory[key] || 0;
+      inventory[key] = Math.floor(raw / 2) * 2;
+    });
+  });
+  for (const [key, amount] of Object.entries(seafoodFromIntermediates)) {
+    inventory[key] = (inventory[key] ?? 0) + amount;
+  }
 
   // Available seafood pool (1/2성 floored to even — only pairs usable)
   const availablePool = new Array(15).fill(0);
@@ -310,43 +322,62 @@ export function calculateSeafoodProfit(input: CalcInput): CalculationResult {
     totalNet += count * adjV - cCost;
   }
 
-  // Leftover seafood
+  // Leftover seafood — attribute only to raw user seafood (T1-derived leftovers show as leftoverIntermediates)
+  const rawSeafoodPool = new Array(15).fill(0);
+  SEAFOOD_TYPES.forEach(type => {
+    [1, 2, 3].forEach(star => {
+      const raw = input.inventory[`${type}${star}`] || 0;
+      rawSeafoodPool[RES_INDEX[`${type}${star}`]] = star === 3 ? raw : Math.floor(raw / 2) * 2;
+    });
+  });
+  const consumed = availablePool.map((avail, k) => avail - finalPool[k]);
+  const rawFinalPool = rawSeafoodPool.map((rp, k) => Math.max(0, rp - consumed[k]));
+
   const leftovers: Record<string, number> = {};
   let pIdx = 0;
   [1, 2, 3].forEach(star => {
     SEAFOOD_TYPES.forEach(type => {
-      const raw = inventory[`${type}${star}`] || 0;
-      const remainder = star !== 3 ? raw % 2 : 0;
-      const total = finalPool[pIdx] + remainder;
-      if (total > 0) leftovers[`${type}${star}`] = total;
+      const key = `${type}${star}`;
+      const userRaw = input.inventory[key] || 0;
+      const remainder = star !== 3 ? userRaw % 2 : 0;
+      const total = rawFinalPool[pIdx] + remainder;
+      if (total > 0) leftovers[key] = total;
       pIdx++;
     });
   });
 
-  // Intermediate savings from owned stock
-  const leftoverIntermediates: Record<string, number> = {};
+  // 완성품 제작에 필요한 중간재료 수량 계산
   const intermediateNeeds: Record<string, number> = {};
-
   const calcNeeds = (itemName: string, count: number) => {
-    const ingredients = ITEM_DIRECT_RECIPE[itemName as CraftingItemName];
-    if (!ingredients) return;
-    ingredients.forEach(ing => {
+    const def = MASTER_DATA[itemName as CraftingItemName];
+    if (!def) return;
+    def.ingredients.forEach(ing => {
       if (ing.type === "item") {
         intermediateNeeds[ing.name] = (intermediateNeeds[ing.name] || 0) + ing.amount * count;
         calcNeeds(ing.name, ing.amount * count);
       }
     });
   };
-
   Object.entries(craftResults).forEach(([id, count]) => {
     const recipe = validRecipes.find(r => r.id === id);
     if (recipe && count > 0) calcNeeds(recipe.name, count);
   });
 
+  // T2 아이템 판별: ingredients에 seafood 타입이 없으면 T2 (핵/결정/영약/T3 완성품)
+  const isT2Item = (itemName: string) => {
+    const def = MASTER_DATA[itemName as CraftingItemName];
+    return !!def && def.ingredients.every(ing => ing.type !== "seafood");
+  };
+
+  // 재귀에서 이미 처리된 절감량 추적
+  const processedAmounts: Record<string, number> = {};
+
+  // 보유 중간재료 절약분 반영 (부재료 비용 차감)
   const applyIntermediateSavings = (itemName: string, savedAmount: number) => {
-    const def = INTERMEDIATE_ITEMS.find(i => i.name === itemName);
+    const def = MASTER_DATA[itemName as CraftingItemName];
     if (!def) return;
-    const batches = savedAmount / def.produces;
+    const produces = def.produces ?? 1;
+    const batches = savedAmount / produces;
     def.ingredients.forEach(ing => {
       if (ing.type === "sub") {
         const amt = ing.amount * batches;
@@ -356,34 +387,48 @@ export function calculateSeafoodProfit(input: CalcInput): CalculationResult {
       } else if (ing.type === "item") {
         const saved = ing.amount * batches;
         intermediateNeeds[ing.name] = Math.max(0, (intermediateNeeds[ing.name] || 0) - saved);
+        processedAmounts[ing.name] = (processedAmounts[ing.name] || 0) + saved;
         applyIntermediateSavings(ing.name, saved);
       }
     });
   };
-
   Object.entries(intermediateInventory)
     .filter(([, have]) => have > 0)
+    // T2 아이템 우선 처리 → 같은 성급 내 T1보다 먼저 재귀 절감을 등록
     .sort(([a], [b]) => {
-      const ta = INTERMEDIATE_ITEMS.find(i => i.name === a)?.tier ?? 0;
-      const tb = INTERMEDIATE_ITEMS.find(i => i.name === b)?.tier ?? 0;
-      return tb - ta;
+      const aIsT2 = isT2Item(a) ? 0 : 1;
+      const bIsT2 = isT2Item(b) ? 0 : 1;
+      if (aIsT2 !== bIsT2) return aIsT2 - bIsT2;
+      return (MASTER_DATA[b as CraftingItemName]?.tier ?? 0) - (MASTER_DATA[a as CraftingItemName]?.tier ?? 0);
     })
     .forEach(([name, have]) => {
       const needed = intermediateNeeds[name];
       if (!needed || needed <= 0) return;
-      applyIntermediateSavings(name, Math.min(have, needed));
+      // 재귀로 이미 처리된 양을 제외한 나머지만 처리
+      const remaining = Math.max(0, Math.min(have, needed) - (processedAmounts[name] || 0));
+      if (remaining <= 0) return;
+      applyIntermediateSavings(name, remaining);
     });
 
+  // 배치 생산 잉여 + 보유 초과분 계산
+  const leftoverIntermediates: Record<string, number> = {};
   Object.entries(intermediateNeeds).forEach(([name, needed]) => {
-    const def = INTERMEDIATE_ITEMS.find(i => i.name === name);
+    const def = MASTER_DATA[name as CraftingItemName];
     if (!def) return;
+    const produces = def.produces ?? 1;
     const have = intermediateInventory[name] || 0;
     const actual = Math.max(0, needed - have);
-    if (def.produces > 1) {
-      const leftover = have + Math.ceil(actual / def.produces) * def.produces - needed;
+    if (produces > 1) {
+      const leftover = have + Math.ceil(actual / produces) * produces - needed;
       if (leftover > 0) leftoverIntermediates[name] = leftover;
     } else if (have > needed) {
       leftoverIntermediates[name] = have - needed;
+    }
+  });
+  // 계산에 전혀 쓰이지 않은 보유 T1/T2도 잉여로 포함
+  Object.entries(intermediateInventory).forEach(([name, have]) => {
+    if (have > 0 && !(name in intermediateNeeds)) {
+      leftoverIntermediates[name] = have;
     }
   });
 
@@ -402,4 +447,35 @@ export function calculateSeafoodProfit(input: CalcInput): CalculationResult {
     alchemyLevel: input.alchemyLevel,
     calculatedAt: new Date(),
   };
+}
+
+// 중간재료를 기반 어패류로 역산 (부재료는 이미 소모됨으로 간주, 어패류만 환산)
+export function convertIntermediatesToSeafood(
+  intermediateInventory: Record<string, number>
+): Record<string, number> {
+  const seafoodGain: Record<string, number> = {};
+
+  function traceSeafood(itemName: string, quantity: number) {
+    const def = MASTER_DATA[itemName as CraftingItemName];
+    if (!def) return;
+    const produces = def.produces ?? 1;
+    for (const ing of def.ingredients) {
+      if (ing.type === "seafood") {
+        const key = `${ing.name}${ing.star}`;
+        seafoodGain[key] = (seafoodGain[key] ?? 0) + (quantity * ing.amount) / produces;
+      } else if (ing.type === "item") {
+        traceSeafood(ing.name, (quantity * ing.amount) / produces);
+      }
+    }
+  }
+
+  for (const [name, qty] of Object.entries(intermediateInventory)) {
+    if (qty > 0) traceSeafood(name, qty);
+  }
+
+  return Object.fromEntries(
+    Object.entries(seafoodGain)
+      .map(([k, v]) => [k, Math.floor(v)])
+      .filter(([, v]) => (v as number) > 0)
+  );
 }

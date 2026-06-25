@@ -47,7 +47,9 @@
       "Bash(Sort-Object FullName)",
       "PowerShell(Get-ChildItem -Path \"C:\\\\Users\\\\eeheu\\\\Documents\\\\GitHub\\\\ddingTown\\\\features\\\\\\(fisher\\)\" -Recurse | Where-Object {$_.PSIsContainer -eq $false} | Sort-Object FullName | Select-Object FullName)",
       "Bash(Remove-Item *)",
-      "WebSearch"
+      "WebSearch",
+      "Bash(grep -E \"\\\\.\\(ts|tsx\\)$\")",
+      "Bash(gh pr *)"
     ]
   }
 }

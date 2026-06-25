@@ -17,7 +17,10 @@ export const STORAGE_KEYS = {
   SEAFOOD_EXTRACT_MODE: "seafood_extract_mode",
   SEAFOOD_INTERMEDIATE_INVENTORY: "seafood_intermediate_inventory",
   SEAFOOD_INVENTORY_SAVED: "seafood_inventory_saved",
-  SEAFOOD_INTERMEDIATE_INVENTORY_SAVED: "seafood_intermediate_inventory_saved",
+  SEAFOOD_T1_INVENTORY_SAVED: "seafood_t1_inventory_saved",
+  SEAFOOD_T2_INVENTORY_SAVED: "seafood_t2_inventory_saved",
+  SEAFOOD_LEFTOVER_SAVED: "seafood_leftover_saved",
+  SEAFOOD_LEFTOVER_SEAFOOD_SAVED: "seafood_leftover_seafood_saved",
   FISHER_USE_STACK: "fisher-use-stack",
   FISHER_USE_SLOT: "fisher-use-slot",
   SEAFOOD_SUB_PRICES_SAVED: "seafood_sub_prices_saved",
@@ -27,6 +30,7 @@ export const STORAGE_KEYS = {
   FISHER_SUMMARY_FULLNAME: "fisher-summary-fullname",
   FISHER_SUMMARY_SHOW_TONIC: "fisher-summary-show-tonic",
   FISHER_RECEIPT_EXPANDED: "fisher-receipt-expanded",
+  SEAFOOD_SECTION_VISIBILITY: "seafood_section_visibility",
 
   // 해양 - 연금 계산기 LITE
   FISHER_EXTRACT_MODE: "fisher-extract-mode",
@@ -71,6 +75,23 @@ export const STORAGE_KEYS = {
   MINING_SIMULATED: "mining-simulator-simulated",
   MINING_EXCLUDE_STONE_VALUE: "mining-exclude-stone-value",
   MINING_EXCLUDE_SP_VALUE: "mining-exclude-sp-value",
+
+  // 채광 - 오늘의 수익
+  MINER_REVENUE_TARGET_ORE: "miner-revenue-target-ore",
+  MINER_REVENUE_ORE_COUNT: "miner-revenue-ore-count",
+  MINER_REVENUE_GEODE_COUNT: "miner-revenue-geode-count",
+  MINER_REVENUE_NAV_POINTS: "miner-revenue-nav-points",
+  MINER_REVENUE_SKILL_PULSE_COUNT: "miner-revenue-skill-pulse-count",
+  MINER_REVENUE_STAMINA_USED: "miner-revenue-stamina-used",
+  MINER_REVENUE_STAMINA_COST: "miner-revenue-stamina-cost",
+  MINER_REVENUE_PRICES: "miner-revenue-prices",
+  MINER_REVENUE_GEMCRAFT_ENABLED: "miner-revenue-gemcraft-enabled",
+  MINER_REVENUE_GEMCRAFT_COUNTS: "miner-revenue-gemcraft-counts",
+  MINER_REVENUE_GEMCRAFT_PRICES: "miner-revenue-gemcraft-prices",
+  MINER_REVENUE_DROPS_ENABLED: "miner-revenue-drops-enabled",
+  MINER_REVENUE_INGOTPROC_ENABLED: "miner-revenue-ingotproc-enabled",
+  MINER_REVENUE_INGOTPROC_COUNTS: "miner-revenue-ingotproc-counts",
+  MINER_REVENUE_INGOTPROC_PRICES: "miner-revenue-ingotproc-prices",
 
   // 게임 공통 시세
   SHARED_SKILL_POINT_PRICE: "shared-skill-point-price",

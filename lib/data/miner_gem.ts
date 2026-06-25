@@ -10,6 +10,7 @@ export interface GemType {
   dropRate: number;
   productName: string;
   productImage: string;
+  mythicProductImage: string;
   gemImage: string;
   startGrade: CreatureGrade;
   craftGrades: CreatureGrade[];  // grades with 귀중품 recipes (MYTHIC = 탁월한)
@@ -19,54 +20,63 @@ export const GEM_TYPES: GemType[] = [
   {
     id: 'chiron', name: '키론', oreType: 'corum', dropRate: 0.6,
     productName: '키론 오르골', productImage: '/img/miner/luxury/luxury1_3.png',
+    mythicProductImage: '/img/miner/luxury_great/luxury1_4.png',
     gemImage: '/img/miner/geode_gem/gem1_1.png',
     startGrade: 'COMMON', craftGrades: ['COMMON', 'NORMAL', 'RARE', 'MYTHIC'],
   },
   {
     id: 'teraon', name: '테라온', oreType: 'corum', dropRate: 0.3,
     productName: '테라온 축음기', productImage: '/img/miner/luxury/luxury2_3.png',
+    mythicProductImage: '/img/miner/luxury_great/luxury2_4.png',
     gemImage: '/img/miner/geode_gem/gem2_1.png',
     startGrade: 'NORMAL', craftGrades: ['NORMAL', 'RARE', 'EPIC', 'MYTHIC'],
   },
   {
     id: 'silvanum', name: '실바니움', oreType: 'corum', dropRate: 0.1,
     productName: '실바니움 만년필', productImage: '/img/miner/luxury/luxury3_3.png',
+    mythicProductImage: '/img/miner/luxury_great/luxury3_4.png',
     gemImage: '/img/miner/geode_gem/gem3_1.png',
     startGrade: 'RARE', craftGrades: ['RARE', 'EPIC', 'LEGENDARY', 'MYTHIC'],
   },
   {
     id: 'raon', name: '라온', oreType: 'leaftone', dropRate: 0.6,
     productName: '라온 만화경', productImage: '/img/miner/luxury/luxury4_3.png',
+    mythicProductImage: '/img/miner/luxury_great/luxury4_4.png',
     gemImage: '/img/miner/geode_gem/gem4_1.png',
     startGrade: 'COMMON', craftGrades: ['COMMON', 'NORMAL', 'RARE', 'MYTHIC'],
   },
   {
     id: 'zephyr', name: '제피르', oreType: 'leaftone', dropRate: 0.3,
     productName: '제피르 라이터', productImage: '/img/miner/luxury/luxury5_3.png',
+    mythicProductImage: '/img/miner/luxury_great/luxury5_4.png',
     gemImage: '/img/miner/geode_gem/gem5_1.png',
     startGrade: 'NORMAL', craftGrades: ['NORMAL', 'RARE', 'EPIC', 'MYTHIC'],
   },
   {
     id: 'astral', name: '아스트랄', oreType: 'leaftone', dropRate: 0.1,
     productName: '아스트랄 이어커프', productImage: '/img/miner/luxury/luxury6_3.png',
+    mythicProductImage: '/img/miner/luxury_great/luxury6_4.png',
     gemImage: '/img/miner/geode_gem/gem6_1.png',
     startGrade: 'RARE', craftGrades: ['RARE', 'EPIC', 'LEGENDARY', 'MYTHIC'],
   },
   {
     id: 'nelt', name: '넬트', oreType: 'serent', dropRate: 0.6,
     productName: '넬트 천체관측기', productImage: '/img/miner/luxury/luxury7_3.png',
+    mythicProductImage: '/img/miner/luxury_great/luxury7_4.png',
     gemImage: '/img/miner/geode_gem/gem7_1.png',
     startGrade: 'COMMON', craftGrades: ['COMMON', 'NORMAL', 'RARE', 'MYTHIC'],
   },
   {
     id: 'sepia', name: '세피아', oreType: 'serent', dropRate: 0.3,
     productName: '세피아 회중시계', productImage: '/img/miner/luxury/luxury8_3.png',
+    mythicProductImage: '/img/miner/luxury_great/luxury8_4.png',
     gemImage: '/img/miner/geode_gem/gem8_1.png',
     startGrade: 'NORMAL', craftGrades: ['NORMAL', 'RARE', 'EPIC', 'MYTHIC'],
   },
   {
     id: 'pyrosia', name: '피로시아', oreType: 'serent', dropRate: 0.1,
     productName: '피로시아 단안경', productImage: '/img/miner/luxury/luxury9_3.png',
+    mythicProductImage: '/img/miner/luxury_great/luxury9_4.png',
     gemImage: '/img/miner/geode_gem/gem9_1.png',
     startGrade: 'RARE', craftGrades: ['RARE', 'EPIC', 'LEGENDARY', 'MYTHIC'],
   },

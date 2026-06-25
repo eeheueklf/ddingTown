@@ -61,8 +61,8 @@ export function RevenueClient() {
         t1Materials[t1Name] = (t1Materials[t1Name] ?? 0) + count;
       }
     }
-    localStorage.setItem(STORAGE_KEYS.FISHER_INTERMEDIATE_INVENTORY, JSON.stringify(t1Materials));
-    router.push("/fisher/calculator/lite");
+    localStorage.setItem(STORAGE_KEYS.SEAFOOD_INTERMEDIATE_INVENTORY, JSON.stringify(t1Materials));
+    router.push("/fisher/calculator");
   }, [shellfish, router]);
 
   const receiptRef = useRef<HTMLDivElement>(null);
