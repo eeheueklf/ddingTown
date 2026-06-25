@@ -8,6 +8,7 @@ import {
   GEM_BASE_PRICES,
   GEM_INITIAL_ATTR_SUM,
   UPGRADE_CONDITIONS,
+  MYTHIC_VALUE_EXPECTED,
   calcGemInitialValue,
   calcLuxuryPrice,
   type GemId,
@@ -29,9 +30,9 @@ export type GemGroupRow = {
   need: number;
 };
 
-export type PolishCount = 0 | 1 | 2;
-// [0회 세공 수량, 1회 세공 수량, 2회 세공 수량]
-export type GemPolishCounts = [number, number, number];
+export type PolishCount = 0 | 1 | 2 | 3;
+// [0회 세공 수량, 1회 세공 수량, 2회 세공 수량, 탁월한 수량]
+export type GemPolishCounts = [number, number, number, number];
 
 export type GemPolishEntry = {
   polishCount: PolishCount;
@@ -77,12 +78,13 @@ function getMaterialSortOrder(name: string, isIngot: boolean): number {
 // localStorage 포맷 변경 시 안전하게 읽기
 function safeGetCounts(val: unknown): GemPolishCounts {
   if (Array.isArray(val) && val.length >= 3) {
-    return [Number(val[0]) || 0, Number(val[1]) || 0, Number(val[2]) || 0];
+    return [Number(val[0]) || 0, Number(val[1]) || 0, Number(val[2]) || 0, Number(val[3]) || 0];
   }
-  return [0, 0, 0];
+  return [0, 0, 0, 0];
 }
 
 export function getPolishedGrade(polish: PolishCount, startGrade: CreatureGrade): CreatureGrade {
+  if (polish === 3) return 'MYTHIC';
   if (polish === 0) return startGrade;
   const cond = UPGRADE_CONDITIONS[startGrade];
   if (!cond) return startGrade;
@@ -90,6 +92,7 @@ export function getPolishedGrade(polish: PolishCount, startGrade: CreatureGrade)
 }
 
 function getGemLuxuryValue(polish: PolishCount, startGrade: CreatureGrade): number {
+  if (polish === 3) return MYTHIC_VALUE_EXPECTED;
   // 2회: 속성 100%/100%/100% 달성 = 가치 10,000 고정
   if (polish === 2) return 10000;
   if (polish === 0) {
@@ -130,7 +133,7 @@ export function useGemProduct() {
   const totalGemCount = useMemo(() =>
     Object.values(gemCounts).reduce((s, v) => {
       const c = safeGetCounts(v);
-      return s + c[0] + c[1] + c[2];
+      return s + c[0] + c[1] + c[2] + c[3];
     }, 0),
     [gemCounts]
   );
@@ -147,7 +150,7 @@ export function useGemProduct() {
       const creatureRows: GemGroupRow[] = [];
       const nonCreatureAcc: Record<string, GemGroupRow> = {};
 
-      ([0, 1, 2] as PolishCount[]).forEach(p => {
+      ([0, 1, 2, 3] as PolishCount[]).forEach(p => {
         const count = counts[p];
         if (count === 0) return;
         const polishedGrade = getPolishedGrade(p, gem.startGrade);
@@ -184,7 +187,7 @@ export function useGemProduct() {
     const acc: Record<string, { isIngot: boolean; img?: string; text?: string; bg?: string; border?: string; need: number }> = {};
     GEM_TYPES.forEach(gem => {
       const counts = safeGetCounts(gemCounts[gem.id]);
-      ([0, 1, 2] as PolishCount[]).forEach(p => {
+      ([0, 1, 2, 3] as PolishCount[]).forEach(p => {
         const count = counts[p];
         if (count === 0) return;
         const polishedGrade = getPolishedGrade(p, gem.startGrade);
@@ -214,13 +217,14 @@ export function useGemProduct() {
   const baseRevenue = useMemo(() =>
     GEM_TYPES.reduce((sum, gem) => {
       const counts = safeGetCounts(gemCounts[gem.id]);
-      return ([0, 1, 2] as PolishCount[]).reduce((s, p) => {
+      return ([0, 1, 2, 3] as PolishCount[]).reduce((s, p) => {
         const count = counts[p];
         if (count === 0) return s;
         const polishedGrade = getPolishedGrade(p, gem.startGrade);
+        const isMythic = polishedGrade === 'MYTHIC';
         const gemValue = getGemLuxuryValue(p, gem.startGrade);
         const baseCost = GEM_BASE_PRICES[gem.id]?.[polishedGrade] ?? 0;
-        return s + count * calcLuxuryPrice(baseCost, gemValue, 1);
+        return s + count * calcLuxuryPrice(baseCost, gemValue, 1, isMythic);
       }, sum);
     }, 0),
     [gemCounts]
@@ -229,13 +233,14 @@ export function useGemProduct() {
   const revenue = useMemo(() =>
     GEM_TYPES.reduce((sum, gem) => {
       const counts = safeGetCounts(gemCounts[gem.id]);
-      return ([0, 1, 2] as PolishCount[]).reduce((s, p) => {
+      return ([0, 1, 2, 3] as PolishCount[]).reduce((s, p) => {
         const count = counts[p];
         if (count === 0) return s;
         const polishedGrade = getPolishedGrade(p, gem.startGrade);
+        const isMythic = polishedGrade === 'MYTHIC';
         const gemValue = getGemLuxuryValue(p, gem.startGrade);
         const baseCost = GEM_BASE_PRICES[gem.id]?.[polishedGrade] ?? 0;
-        return s + count * calcLuxuryPrice(baseCost, gemValue, 1 + preciousBonus);
+        return s + count * calcLuxuryPrice(baseCost, gemValue, 1 + preciousBonus, isMythic);
       }, sum);
     }, 0),
     [gemCounts, preciousBonus]
@@ -251,7 +256,7 @@ export function useGemProduct() {
   const totalOreCost = useMemo(() =>
     GEM_TYPES.reduce((sum, gem) => {
       const counts = safeGetCounts(gemCounts[gem.id]);
-      const total = counts[0] + counts[1] + counts[2];
+      const total = counts[0] + counts[1] + counts[2] + counts[3];
       if (total === 0) return sum;
       const orePrice = Math.round(ORE_TYPES[gem.oreType].gemPrice * (1 + dazzleBonus));
       return sum + total * orePrice;
@@ -264,7 +269,7 @@ export function useGemProduct() {
   const updateGemCount = (id: GemId, polish: PolishCount, v: number) => {
     setGemCounts(prev => {
       const cur = safeGetCounts(prev[id]);
-      const next: GemPolishCounts = [cur[0], cur[1], cur[2]];
+      const next: GemPolishCounts = [cur[0], cur[1], cur[2], cur[3]];
       next[polish] = Math.max(0, v);
       return { ...prev, [id]: next };
     });
