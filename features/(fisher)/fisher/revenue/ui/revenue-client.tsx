@@ -225,38 +225,35 @@ export function RevenueClient() {
               </div>
             )}
 
-            <div className="grid grid-cols-[100px_1fr_1fr_1fr] gap-1.5 mb-2 px-1">
+            <div className="grid grid-cols-[72px_1fr_1fr_1fr_1fr_1fr] gap-1.5 mb-2 px-1">
               <div />
-              {STAR_LABEL.map((label, i) => (
-                <div
-                  key={i}
-                  className={cn(
-                    "text-center text-[10px] font-semibold",
-                    i === 2 ? "text-amber-600 dark:text-amber-400" : "text-muted-foreground",
-                  )}
-                >
-                  {label}
+              {SEAFOOD_TYPES_SORT.map(type => (
+                <div key={type} className="flex flex-col items-center gap-0.5">
+                  <Image
+                    src={`/img/fisher/seafood/1star_${SEAFOOD_SLUG[type]}.png`}
+                    alt={type}
+                    width={18}
+                    height={18}
+                    unoptimized
+                    className="object-contain [image-rendering:pixelated]"
+                  />
+                  <span className="text-[10px] font-semibold text-muted-foreground">{type}</span>
                 </div>
               ))}
             </div>
 
             <div className="space-y-1.5">
-              {SEAFOOD_TYPES_SORT.map(type => (
-                <div key={type} className="grid grid-cols-[100px_1fr_1fr_1fr] gap-1.5 items-center">
-                  <div className="flex items-center gap-1.5 min-w-0">
-                    <Image
-                      src={`/img/fisher/seafood/1star_${SEAFOOD_SLUG[type]}.png`}
-                      alt={type}
-                      width={18}
-                      height={18}
-                      unoptimized
-                      className="object-contain [image-rendering:pixelated] shrink-0"
-                    />
-                    <span className="text-xs font-medium text-foreground truncate">{type}</span>
-                  </div>
-                  {STAR_KEYS.map(star => (
+              {STAR_KEYS.map((star, i) => (
+                <div key={star} className="grid grid-cols-[72px_1fr_1fr_1fr_1fr_1fr] gap-1.5 items-center">
+                  <span className={cn(
+                    "text-xs font-medium",
+                    i === 2 ? "text-amber-600 dark:text-amber-400" : "text-foreground",
+                  )}>
+                    {STAR_LABEL[i]}
+                  </span>
+                  {SEAFOOD_TYPES_SORT.map(type => (
                     <StackInput
-                      key={star}
+                      key={type}
                       value={shellfish[`${type}${star}`] || 0}
                       onChange={val => updateShellfish(`${type}${star}`, val)}
                     />

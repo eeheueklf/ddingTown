@@ -42,7 +42,6 @@ export const EXTRA_TOOLS: ExtraTool[] = [
 
 export const FALLBACK_IDS: string[] = [
   "hof",
-  "villages",
   "daily-profit",
   "f-calc",
   "f-calc-lite",
@@ -76,5 +75,6 @@ export const BLOCKED_IDS = new Set<string>([
   "m-info",
   "m-gem",
   "f-harvest",
-  "m-calc"
+  "m-calc",
+  "villages",
 ])

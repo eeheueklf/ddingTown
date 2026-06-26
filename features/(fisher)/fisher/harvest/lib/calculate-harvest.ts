@@ -1,10 +1,13 @@
 import { SEAFOOD_TYPES, type SeafoodType } from "@/lib/data/fisher";
-import { calculateSeafoodProfit } from "@/features/(fisher)/fisher/calculator/lib/calculate-seafood-profit";
+import { calculateSeafoodProfit, convertIntermediatesToSeafood, type CalculationResult } from "@/features/(fisher)/fisher/calculator/lib/calculate-seafood-profit";
 import { simulateStamina, STAMINA_PER_CATCH } from "@/features/(fisher)/fisher/stamina/lib/stamina-simulator";
+
+export type HarvestMode = "profit" | "leftover";
 
 export interface HarvestInput {
   stamina: number;
   inventory: Record<string, number>;
+  intermediateInventory: Record<string, number>;
   rodStage: number;
   deepSea: number;
   starStar: number;
@@ -17,6 +20,11 @@ export interface HarvestInput {
   prices: Record<string, number>;
   seafoodLuck?: number;
   fishermanRoulette?: number;
+  /**
+   * "profit": netProfit 단독 최대화 (기본)
+   * "leftover": 수익 무시, 연금 후 잔여 어패류 합계만 최소화
+   */
+  mode?: HarvestMode;
 }
 
 export interface TypeAllocation {
@@ -29,6 +37,7 @@ export interface HarvestResult {
   allocations: TypeAllocation[];
   expectedInventory: Record<string, number>;
   totalCatches: number;
+  alchemyProfit: Pick<CalculationResult, "netProfit" | "totalRevenue" | "leftovers">;
 }
 
 function addCatches(
@@ -47,31 +56,49 @@ function addCatches(
   return next;
 }
 
-function getProfit(
+function getScore(
   inv: Record<string, number>,
   prices: Record<string, number>,
   alchemyBonus: number,
+  mode: HarvestMode,
 ): number {
-  return calculateSeafoodProfit({
+  // T1/T2는 calculateHarvest에서 inv에 어패류로 환산해 합산하므로 여기서는 빈 객체를 넘긴다.
+  // (calculator의 중간재료 절감 로직을 건너뛰기 위함)
+  const r = calculateSeafoodProfit({
     inventory: inv,
     prices,
     extractMode: "all",
     intermediateInventory: {},
     alchemyBonus,
-  }).netProfit;
+  });
+  if (mode !== "leftover") return r.netProfit;
+  // 잔여 어패류 합계를 최소화 = 음수 합계를 최대화
+  const leftoverSum = Object.values(r.leftovers).reduce((s, v) => s + (v || 0), 0);
+  return -leftoverSum;
 }
 
 const ITERATIONS = 20;
 
 export function calculateHarvest(input: HarvestInput): HarvestResult {
-  const { stamina, inventory, rodStage, deepSea, starStar, alchemyBonus, prices, seafoodLuck, fishermanRoulette } = input;
+  const { stamina, intermediateInventory, rodStage, deepSea, starStar, alchemyBonus, prices, seafoodLuck, fishermanRoulette } = input;
+  const mode: HarvestMode = input.mode ?? "profit";
   const totalCatches = Math.floor(stamina / STAMINA_PER_CATCH);
+
+  // 보유 T1/T2를 어패류로 환산해 보유 어패류와 합산. 이후 모든 계산은 어패류 풀만 다룬다.
+  const intermediateAsSeafood = convertIntermediatesToSeafood(intermediateInventory);
+  const inventory: Record<string, number> = { ...input.inventory };
+  for (const [key, amount] of Object.entries(intermediateAsSeafood)) {
+    inventory[key] = (inventory[key] ?? 0) + amount;
+  }
+
+  const emptyAlchemyProfit = { netProfit: 0, totalRevenue: 0, leftovers: {} };
 
   if (totalCatches === 0 || rodStage === 0) {
     return {
       allocations: SEAFOOD_TYPES.map(type => ({ type, catches: 0, stamina: 0 })),
       expectedInventory: { ...inventory },
       totalCatches: 0,
+      alchemyProfit: emptyAlchemyProfit,
     };
   }
 
@@ -83,6 +110,7 @@ export function calculateHarvest(input: HarvestInput): HarvestResult {
       allocations: SEAFOOD_TYPES.map(type => ({ type, catches: 0, stamina: 0 })),
       expectedInventory: { ...inventory },
       totalCatches: 0,
+      alchemyProfit: emptyAlchemyProfit,
     };
   }
 
@@ -112,7 +140,7 @@ export function calculateHarvest(input: HarvestInput): HarvestResult {
   for (const [k, v] of Object.entries(inventory)) scaledInventory[k] = (v || 0) * scale;
   const scaledCatches = totalCatches * scale;
   const profitScaled = (alloc: Record<SeafoodType, number>) =>
-    getProfit(allocToInv(scaledInventory, alloc), prices, alchemyBonus);
+    getScore(allocToInv(scaledInventory, alloc), prices, alchemyBonus, mode);
 
   // 한 종류를 delta회 더 잡았을 때 늘어나는 이익(= 그 종류 채집의 한계가치).
   const marginalValue = (
@@ -189,9 +217,23 @@ export function calculateHarvest(input: HarvestInput): HarvestResult {
     }))
     .sort((a, b) => b.catches - a.catches);
 
+  const expectedInventory = allocToInv(inventory, catchAlloc);
+  const profitResult = calculateSeafoodProfit({
+    inventory: expectedInventory,
+    prices,
+    extractMode: "all",
+    intermediateInventory: {},
+    alchemyBonus,
+  });
+
   return {
     allocations,
-    expectedInventory: allocToInv(inventory, catchAlloc),
+    expectedInventory,
     totalCatches,
+    alchemyProfit: {
+      netProfit: profitResult.netProfit,
+      totalRevenue: profitResult.totalRevenue,
+      leftovers: profitResult.leftovers,
+    },
   };
 }

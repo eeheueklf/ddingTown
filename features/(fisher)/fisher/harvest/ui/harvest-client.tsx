@@ -5,13 +5,35 @@ import Image from "next/image";
 import { Fish, RotateCcw, ExternalLink, Check } from "lucide-react";
 import { useLocalStorage } from "@/shared/hooks/use-local-storage";
 import { STORAGE_KEYS } from "@/lib/config/storage-keys";
-import { SEAFOOD_TYPES, SEAFOOD_SLUG } from "@/lib/data/fisher";
+import { SEAFOOD_TYPES, SEAFOOD_SLUG, ITEM_METADATA } from "@/lib/data/fisher";
 import { FISHER_SKILL_DATA } from "@/lib/data/fisher_info";
 import { cn } from "@/lib/utils/format";
-import { calculateHarvest, type HarvestResult } from "../lib/calculate-harvest";
+import { calculateHarvest, type HarvestResult, type HarvestMode } from "../lib/calculate-harvest";
 import { STAMINA_PER_CATCH } from "@/features/(fisher)/fisher/stamina/lib/stamina-simulator";
 import { StackInput } from "@/shared/components/stack-input";
 import Link from "next/link";
+
+const INTERMEDIATE_GROUPS = [
+  {
+    title: "보유 T1 입력",
+    items: [
+      { tier: "정수", list: ["수호의 정수", "파동의 정수", "혼란의 정수", "생명의 정수", "부식의 정수"] },
+      { tier: "에센스", list: ["수호 에센스", "파동 에센스", "혼란 에센스", "생명 에센스", "부식 에센스"] },
+      { tier: "엘릭서", list: ["수호의 엘릭서", "파동의 엘릭서", "혼란의 엘릭서", "생명의 엘릭서", "부식의 엘릭서"] },
+    ],
+  },
+  {
+    title: "보유 T2 입력",
+    items: [
+      { tier: "핵", list: ["물결 수호의 핵", "파동 오염의 핵", "질서 파괴의 핵", "활력 붕괴의 핵", "침식 방어의 핵"] },
+      { tier: "결정", list: ["활기 보존의 결정", "파도 침식의 결정", "방어 오염의 결정", "격류 재생의 결정", "맹독 혼란의 결정"] },
+      { tier: "영약", list: ["불멸 재생의 영약", "파동 장벽의 영약", "타락 침식의 영약", "생명 광란의 영약", "맹독 파동의 영약"] },
+    ],
+  },
+];
+
+const T1_KEYS = INTERMEDIATE_GROUPS[0].items.flatMap(({ list }) => list);
+const T2_KEYS = INTERMEDIATE_GROUPS[1].items.flatMap(({ list }) => list);
 
 interface FisherConfig {
   deepSea: number;
@@ -33,26 +55,37 @@ export function HarvestClient() {
     STORAGE_KEYS.FISHER_HARVEST_INVENTORY,
     {},
   );
+  const [intermediateInventory, setIntermediateInventory] = useLocalStorage<Record<string, number>>(
+    STORAGE_KEYS.FISHER_HARVEST_INTERMEDIATE_INVENTORY,
+    {},
+  );
+  const [mode, setMode] = useLocalStorage<HarvestMode>(STORAGE_KEYS.FISHER_HARVEST_MODE, "profit");
+
   const [draftInventory, setDraftInventory] = useState<Record<string, number>>(inventory);
+  const [draftIntermediate, setDraftIntermediate] = useState<Record<string, number>>(intermediateInventory);
   const [result, setResult] = useState<HarvestResult | null>(null);
   const [isCalculating, setIsCalculating] = useState(false);
 
   const isDirty = useMemo(() => {
-    const keys = new Set([...Object.keys(draftInventory), ...Object.keys(inventory)]);
-    for (const k of keys) {
+    const invKeys = new Set([...Object.keys(draftInventory), ...Object.keys(inventory)]);
+    for (const k of invKeys) {
       if ((draftInventory[k] || 0) !== (inventory[k] || 0)) return true;
     }
+    const intKeys = new Set([...Object.keys(draftIntermediate), ...Object.keys(intermediateInventory)]);
+    for (const k of intKeys) {
+      if ((draftIntermediate[k] || 0) !== (intermediateInventory[k] || 0)) return true;
+    }
     return false;
-  }, [draftInventory, inventory]);
+  }, [draftInventory, inventory, draftIntermediate, intermediateInventory]);
 
   const alchemyBonus = (config.alchemyPrice ?? 0) > 0
     ? FISHER_SKILL_DATA.ALCHEMY_PRICE[(config.alchemyPrice ?? 1) - 1].effect / 100
     : 0;
 
-  // 부재료 시세는 계산에 포함하지 않는다(완성품 매출 = 어패류 가치만 비교).
   const input = useMemo(() => ({
     stamina,
     inventory,
+    intermediateInventory,
     rodStage: config.rodStage ?? 0,
     deepSea: config.deepSea ?? 0,
     starStar: config.starStar ?? 0,
@@ -60,7 +93,8 @@ export function HarvestClient() {
     prices: {},
     seafoodLuck: inscription.SEAFOOD_LUCK ?? 0,
     fishermanRoulette: inscription.FISHERMAN_ROULETTE ?? 0,
-  }), [stamina, inventory, config.rodStage, config.deepSea, config.starStar, alchemyBonus, inscription.SEAFOOD_LUCK, inscription.FISHERMAN_ROULETTE]);
+    mode,
+  }), [stamina, inventory, intermediateInventory, config.rodStage, config.deepSea, config.starStar, alchemyBonus, inscription.SEAFOOD_LUCK, inscription.FISHERMAN_ROULETTE, mode]);
 
   useEffect(() => {
     setIsCalculating(true);
@@ -79,11 +113,31 @@ export function HarvestClient() {
     setDraftInventory(prev => ({ ...prev, [`${type}${star}`]: Math.max(0, value) }));
   };
 
-  const applyInventory = () => setInventory(draftInventory);
+  const applyAll = () => {
+    setInventory(draftInventory);
+    setIntermediateInventory(draftIntermediate);
+  };
 
   const resetInventory = () => {
     setDraftInventory({});
     setInventory({});
+  };
+
+  const updateDraftIntermediate = (name: string, val: number) => {
+    setDraftIntermediate(prev => ({ ...prev, [name]: Math.max(0, val) }));
+  };
+
+  const resetIntermediateGroup = (keys: readonly string[]) => {
+    setDraftIntermediate(prev => {
+      const next = { ...prev };
+      keys.forEach(k => delete next[k]);
+      return next;
+    });
+    setIntermediateInventory(prev => {
+      const next = { ...prev };
+      keys.forEach(k => delete next[k]);
+      return next;
+    });
   };
 
   const rodUnequipped = (config.rodStage ?? 0) === 0;
@@ -170,7 +224,7 @@ export function HarvestClient() {
               </div>
               {rodUnequipped && (
                 <div className="mt-3 bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-300 rounded-xl p-3 text-xs font-medium">
-                  낚싯대를 장착해야 어패류가 드롭됩니다. 전문가 세팅에서 강화 단계를 선택해주세요.
+                  낚싯대를 장착해야 어패류가 드롭됩니다. 일일수익계산에서 강화 단계를 선택해주세요.
                 </div>
               )}
             </section>
@@ -179,72 +233,159 @@ export function HarvestClient() {
             <section className="bg-card p-6 rounded-2xl shadow-sm border border-border">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-sm font-bold text-foreground">보유 어패류</h2>
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={resetInventory}
-                    className="flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground transition-colors"
-                  >
-                    <RotateCcw className="w-3 h-3" />
-                    초기화
-                  </button>
-                  <button
-                    onClick={applyInventory}
-                    disabled={!isDirty}
-                    className={cn(
-                      "flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-full border transition-colors",
-                      isDirty
-                        ? "bg-blue-600 text-white border-blue-600 hover:bg-blue-700"
-                        : "bg-card text-muted-foreground border-border cursor-default",
-                    )}
-                  >
-                    <Check className="w-3 h-3" />
-                    반영
-                  </button>
-                </div>
+                <button
+                  onClick={resetInventory}
+                  className="flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground transition-colors"
+                >
+                  <RotateCcw className="w-3 h-3" />
+                  초기화
+                </button>
               </div>
 
-              {/* Header row */}
-              <div className="grid grid-cols-[72px_1fr_1fr_1fr] gap-1.5 mb-2 px-1">
+              {/* Column headers */}
+              <div className="grid grid-cols-[72px_1fr_1fr_1fr_1fr_1fr] gap-1.5 mb-2 px-1">
                 <div />
-                {STAR_LABEL.map((label, i) => (
-                  <div
-                    key={i}
-                    className={cn(
-                      "text-center text-[10px] font-semibold",
-                      i === 2 ? "text-amber-600 dark:text-amber-400" : "text-muted-foreground",
-                    )}
-                  >
-                    {label}
+                {SEAFOOD_TYPES.map(type => (
+                  <div key={type} className="flex flex-col items-center gap-0.5">
+                    <Image
+                      src={`/img/fisher/seafood/1star_${SEAFOOD_SLUG[type]}.png`}
+                      alt={type}
+                      width={18}
+                      height={18}
+                      unoptimized
+                      className="object-contain [image-rendering:pixelated]"
+                    />
+                    <span className="text-[10px] font-semibold text-muted-foreground">{type}</span>
                   </div>
                 ))}
               </div>
 
-              {/* Type rows */}
+              {/* Star rows */}
               <div className="space-y-1.5">
-                {SEAFOOD_TYPES.map(type => (
-                  <div key={type} className="grid grid-cols-[72px_1fr_1fr_1fr] gap-1.5 items-center">
-                    <div className="flex items-center gap-1.5">
-                      <Image
-                        src={`/img/fisher/seafood/1star_${SEAFOOD_SLUG[type]}.png`}
-                        alt={type}
-                        width={20}
-                        height={20}
-                        unoptimized
-                        className="object-contain [image-rendering:pixelated] shrink-0"
-                      />
-                      <span className="text-xs font-medium text-foreground">{type}</span>
-                    </div>
-                    {STAR_KEYS.map(star => (
+                {STAR_KEYS.map((star, i) => (
+                  <div key={star} className="grid grid-cols-[72px_1fr_1fr_1fr_1fr_1fr] gap-1.5 items-center">
+                    <span className={cn(
+                      "text-xs font-medium",
+                      i === 2 ? "text-amber-600 dark:text-amber-400" : "text-foreground",
+                    )}>
+                      {STAR_LABEL[i]}
+                    </span>
+                    {SEAFOOD_TYPES.map(type => (
                       <StackInput
-                        key={star}
+                        key={type}
                         value={draftInventory[`${type}${star}`] || 0}
-                        onChange={(val) => setDraftInv(type, star, val)}
+                        onChange={val => setDraftInv(type, star, val)}
                       />
                     ))}
                   </div>
                 ))}
               </div>
+            </section>
 
+            {/* T1 */}
+            <section className="bg-card p-6 rounded-2xl shadow-sm border border-border">
+              <div className="flex items-center justify-between mb-4">
+                <h2 className="text-sm font-bold text-foreground">보유 T1</h2>
+                <button
+                  onClick={() => resetIntermediateGroup(T1_KEYS)}
+                  className="flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground transition-colors"
+                >
+                  <RotateCcw className="w-3 h-3" />
+                  초기화
+                </button>
+              </div>
+              <div className="grid grid-cols-[72px_1fr_1fr_1fr_1fr_1fr] gap-1.5 mb-2 px-1">
+                <div />
+                {SEAFOOD_TYPES.map(type => (
+                  <div key={type} className="flex flex-col items-center gap-0.5">
+                    <Image
+                      src={`/img/fisher/seafood/1star_${SEAFOOD_SLUG[type]}.png`}
+                      alt={type}
+                      width={18}
+                      height={18}
+                      unoptimized
+                      className="object-contain [image-rendering:pixelated]"
+                    />
+                    <span className="text-[10px] font-semibold text-muted-foreground">{type}</span>
+                  </div>
+                ))}
+              </div>
+              <div className="space-y-1.5">
+                {INTERMEDIATE_GROUPS[0].items.map(({ tier, list }) => (
+                  <div key={tier} className="grid grid-cols-[72px_1fr_1fr_1fr_1fr_1fr] gap-1.5 items-center">
+                    <div className="flex items-center gap-1.5">
+                      {ITEM_METADATA[list[0] as keyof typeof ITEM_METADATA]?.id && (
+                        <img
+                          src={`/img/fisher/intermeditate/${ITEM_METADATA[list[0] as keyof typeof ITEM_METADATA].id}.png`}
+                          alt={tier}
+                          className="[image-rendering:pixelated] w-5 h-5 object-contain shrink-0"
+                        />
+                      )}
+                      <span className="text-xs font-medium text-foreground">{tier}</span>
+                    </div>
+                    {list.map(name => (
+                      <StackInput
+                        key={name}
+                        value={draftIntermediate[name] || 0}
+                        onChange={val => updateDraftIntermediate(name, val)}
+                      />
+                    ))}
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            {/* T2 */}
+            <section className="bg-card p-6 rounded-2xl shadow-sm border border-border">
+              <div className="flex items-center justify-between mb-4">
+                <h2 className="text-sm font-bold text-foreground">보유 T2</h2>
+                <button
+                  onClick={() => resetIntermediateGroup(T2_KEYS)}
+                  className="flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground transition-colors"
+                >
+                  <RotateCcw className="w-3 h-3" />
+                  초기화
+                </button>
+              </div>
+              <div className="grid grid-cols-[72px_1fr_1fr_1fr_1fr_1fr] gap-1.5 mb-2 px-1">
+                <div />
+                {SEAFOOD_TYPES.map(type => (
+                  <div key={type} className="flex flex-col items-center gap-0.5">
+                    <Image
+                      src={`/img/fisher/seafood/1star_${SEAFOOD_SLUG[type]}.png`}
+                      alt={type}
+                      width={18}
+                      height={18}
+                      unoptimized
+                      className="object-contain [image-rendering:pixelated]"
+                    />
+                    <span className="text-[10px] font-semibold text-muted-foreground">{type}</span>
+                  </div>
+                ))}
+              </div>
+              <div className="space-y-1.5">
+                {INTERMEDIATE_GROUPS[1].items.map(({ tier, list }) => (
+                  <div key={tier} className="grid grid-cols-[72px_1fr_1fr_1fr_1fr_1fr] gap-1.5 items-center">
+                    <div className="flex items-center gap-1.5">
+                      {ITEM_METADATA[list[0] as keyof typeof ITEM_METADATA]?.id && (
+                        <img
+                          src={`/img/fisher/intermeditate/${ITEM_METADATA[list[0] as keyof typeof ITEM_METADATA].id}.png`}
+                          alt={tier}
+                          className="[image-rendering:pixelated] w-5 h-5 object-contain shrink-0"
+                        />
+                      )}
+                      <span className="text-xs font-medium text-foreground">{tier}</span>
+                    </div>
+                    {list.map(name => (
+                      <StackInput
+                        key={name}
+                        value={draftIntermediate[name] || 0}
+                        onChange={val => updateDraftIntermediate(name, val)}
+                      />
+                    ))}
+                  </div>
+                ))}
+              </div>
             </section>
 
             {/* Stamina */}
@@ -285,7 +426,35 @@ export function HarvestClient() {
           {/* Right: Results */}
           <div>
             <section className="bg-card p-6 rounded-2xl shadow-sm border border-border">
-              <h2 className="text-sm font-bold text-foreground mb-4">스태미나 배분</h2>
+              <div className="flex items-center justify-between mb-4 gap-3 flex-wrap">
+                <h2 className="text-sm font-bold text-foreground">스태미나 배분</h2>
+                <div className="flex text-[10px] font-bold rounded-full overflow-hidden border border-border">
+                  <button
+                    type="button"
+                    onClick={() => setMode("profit")}
+                    className={cn(
+                      "px-2.5 py-1 transition-colors",
+                      mode === "profit"
+                        ? "bg-foreground text-background"
+                        : "text-muted-foreground hover:text-foreground",
+                    )}
+                  >
+                    수익 우선
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setMode("leftover")}
+                    className={cn(
+                      "px-2.5 py-1 transition-colors",
+                      mode === "leftover"
+                        ? "bg-foreground text-background"
+                        : "text-muted-foreground hover:text-foreground",
+                    )}
+                  >
+                    잔여 우선
+                  </button>
+                </div>
+              </div>
 
               {rodUnequipped ? (
                 <div className="flex flex-col items-center justify-center h-64 text-center text-sm text-muted-foreground space-y-2">
@@ -304,6 +473,16 @@ export function HarvestClient() {
           </div>
         </div>
       </div>
+
+      {isDirty && (
+        <button
+          onClick={applyAll}
+          className="fixed bottom-6 right-6 z-50 flex items-center gap-1.5 text-sm font-semibold px-4 py-2.5 rounded-full bg-blue-600 text-white border border-blue-600 shadow-lg hover:bg-blue-700 transition-colors"
+        >
+          <Check className="w-4 h-4" />
+          반영
+        </button>
+      )}
     </div>
   );
 }
@@ -382,6 +561,70 @@ function ResultView({ result, totalStamina }: { result: HarvestResult; totalStam
             </div>
           );
         })}
+      </div>
+
+      {/* Alchemy profit */}
+      <div className="rounded-xl border border-border bg-muted/30 px-4 py-3 flex items-center justify-between">
+        <span className="text-xs font-semibold text-foreground">예상 연금 수익</span>
+        <span className="text-sm font-bold font-mono text-emerald-600 dark:text-emerald-400">
+          {result.alchemyProfit.netProfit > 0
+            ? `+${result.alchemyProfit.netProfit.toLocaleString()} G`
+            : `${result.alchemyProfit.netProfit.toLocaleString()} G`}
+        </span>
+      </div>
+
+      {/* Leftover inventory after alchemy */}
+      <div className="rounded-xl border border-border bg-muted/30 overflow-hidden">
+        <div className="px-4 py-2.5 border-b border-border">
+          <span className="text-xs font-semibold text-foreground">예상 잔여 수량</span>
+        </div>
+        <div className="p-3 space-y-2">
+          <div className="grid grid-cols-[72px_1fr_1fr_1fr] gap-1.5 px-1">
+            <div />
+            {STAR_LABEL.map((label, i) => (
+              <div
+                key={i}
+                className={cn(
+                  "text-center text-[10px] font-semibold",
+                  i === 2 ? "text-amber-600 dark:text-amber-400" : "text-muted-foreground",
+                )}
+              >
+                {label}
+              </div>
+            ))}
+          </div>
+          {SEAFOOD_TYPES.map(type => (
+            <div key={type} className="grid grid-cols-[72px_1fr_1fr_1fr] gap-1.5 items-center">
+              <div className="flex items-center gap-1.5">
+                <Image
+                  src={`/img/fisher/seafood/1star_${SEAFOOD_SLUG[type]}.png`}
+                  alt={type}
+                  width={18}
+                  height={18}
+                  unoptimized
+                  className="object-contain [image-rendering:pixelated] shrink-0"
+                />
+                <span className="text-xs font-medium text-foreground">{type}</span>
+              </div>
+              {STAR_KEYS.map(star => {
+                const val = Math.round(result.alchemyProfit.leftovers[`${type}${star}`] || 0);
+                return (
+                  <div
+                    key={star}
+                    className={cn(
+                      "text-right text-xs font-mono px-2 py-1 rounded-md",
+                      star === 3
+                        ? "bg-amber-50/50 dark:bg-amber-950/30 text-amber-700 dark:text-amber-400"
+                        : "bg-muted text-foreground",
+                    )}
+                  >
+                    {val.toLocaleString()}
+                  </div>
+                );
+              })}
+            </div>
+          ))}
+        </div>
       </div>
 
       {/* Expected inventory */}

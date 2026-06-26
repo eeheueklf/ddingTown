@@ -45,6 +45,8 @@ export const STORAGE_KEYS = {
 
   // 해양 - 최적 채집 계산기
   FISHER_HARVEST_INVENTORY: "fisher-harvest-inventory",
+  FISHER_HARVEST_INTERMEDIATE_INVENTORY: "fisher-harvest-intermediate-inventory",
+  FISHER_HARVEST_MODE: "fisher-harvest-mode",
 
   // 해양 - 수익 계산기
   FISHER_REVENUE_SHELLFISH: "fisher-revenue-shellfish",

@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { RotateCcw, Download, Sparkles, Pickaxe, Hammer } from "lucide-react";
+import { RotateCcw, Download, Sparkles, Hammer } from "lucide-react";
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { toPng } from "html-to-image";
 import { toast } from "sonner";
@@ -182,30 +182,42 @@ export function MiningRevenueClient() {
             </div>
 
             <div className="border-t border-border pt-5 space-y-2">
-              <h2 className="text-sm font-bold text-foreground">표시할 정산 내역</h2>
-              <p className="text-[11px] text-muted-foreground">계산하고 싶은 항목만 선택해 보세요.</p>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
-                <SectionToggle
-                  checked={dropsEnabled}
-                  onChange={setDropsEnabled}
-                  icon={<Pickaxe className="w-3.5 h-3.5 text-amber-500" />}
-                  label="채광 드랍"
-                  accent="amber"
-                />
-                <SectionToggle
-                  checked={gemCraftEnabled}
-                  onChange={setGemCraftEnabled}
-                  icon={<Sparkles className="w-3.5 h-3.5 text-violet-500" />}
-                  label="세공품 정산"
-                  accent="violet"
-                />
-                <SectionToggle
-                  checked={ingotProcEnabled}
-                  onChange={setIngotProcEnabled}
-                  icon={<Hammer className="w-3.5 h-3.5 text-rose-500" />}
-                  label="주괴 가공"
-                  accent="rose"
-                />
+              <h2 className="text-sm font-bold text-foreground">표시할 내역</h2>
+              <div className="grid grid-cols-3 gap-2 pt-1">
+                {([
+                  { checked: dropsEnabled, onChange: setDropsEnabled, label: "채광 드랍", imgSrc: ORE_IMAGE[targetOre] },
+                  { checked: gemCraftEnabled, onChange: setGemCraftEnabled, label: "세공품 정산", imgSrc: GEODE_IMAGE[targetOre] },
+                  { checked: ingotProcEnabled, onChange: setIngotProcEnabled, label: "주괴 가공", imgSrc: INGOT_IMAGE[targetOre] },
+                ]).map(({ checked, onChange, label, imgSrc }) => (
+                  <button
+                    key={label}
+                    type="button"
+                    onClick={() => onChange(!checked)}
+                    className={cn(
+                      "py-2 px-1 rounded-lg text-[10px] font-bold transition-all border flex flex-col items-center gap-1 cursor-pointer",
+                      checked
+                        ? cn(ORE_COLORS[targetOre].selected)
+                        : cn("bg-card text-muted-foreground border-border", ORE_COLORS[targetOre].unselected),
+                    )}
+                  >
+                    <div className="relative mb-0.5">
+                      <Image
+                        src={imgSrc}
+                        alt={label}
+                        width={24}
+                        height={24}
+                        unoptimized
+                        className="object-contain [image-rendering:pixelated]"
+                      />
+                      {checked && (
+                        <span className="absolute -bottom-1 -right-1 text-[9px] font-black text-white leading-none w-3.5 h-3.5 flex items-center justify-center rounded-full bg-emerald-500">
+                          ✓
+                        </span>
+                      )}
+                    </div>
+                    {label}
+                  </button>
+                ))}
               </div>
             </div>
 
@@ -409,12 +421,13 @@ export function MiningRevenueClient() {
               )}
             </button>
 
-            <div className="w-full bg-gradient-to-br from-amber-500/10 via-orange-500/5 to-yellow-500/10 dark:from-amber-950/30 dark:to-orange-950/20 p-6 md:p-10 rounded-3xl border border-border/80 shadow-md flex justify-center">
-              <div
-                ref={receiptRef}
-                className="w-full bg-[#FAF9F5] dark:bg-[#242432] text-slate-800 dark:text-slate-100 shadow-xl relative p-6 md:p-8 flex flex-col transition-colors duration-200 border-x border-slate-200/50 dark:border-slate-700/50"
-                style={{ clipPath }}
-              >
+            <div
+              className="w-full bg-gradient-to-br from-indigo-500/10 via-purple-500/5 to-pink-500/10 dark:from-indigo-950/30 dark:to-purple-950/20 p-6 md:p-10 rounded-3xl border border-border/80 shadow-md flex justify-center"
+            >              <div
+              ref={receiptRef}
+              className="w-full bg-[#FAF9F5] dark:bg-[#242432] text-slate-800 dark:text-slate-100 shadow-xl relative p-6 md:p-8 flex flex-col transition-colors duration-200 border-x border-slate-200/50 dark:border-slate-700/50"
+              style={{ clipPath }}
+            >
                 <div className="text-center space-y-1 mb-6">
                   <h2 className="text-lg font-black tracking-tight mt-1 text-slate-900 dark:text-white">
                     오늘의 수익
@@ -504,7 +517,7 @@ export function MiningRevenueClient() {
                           className={cn(
                             "space-y-2",
                             hasDropsBreakdown &&
-                              "pt-3 border-t border-dashed border-slate-300 dark:border-slate-600",
+                            "pt-3 border-t border-dashed border-slate-300 dark:border-slate-600",
                           )}
                         >
                           <div className="text-[10px] font-bold text-violet-500 dark:text-violet-400 tracking-wider">
@@ -540,7 +553,7 @@ export function MiningRevenueClient() {
                           className={cn(
                             "space-y-2",
                             (hasDropsBreakdown || (gemCraftEnabled && result.gemCraftBreakdown.length > 0)) &&
-                              "pt-3 border-t border-dashed border-slate-300 dark:border-slate-600",
+                            "pt-3 border-t border-dashed border-slate-300 dark:border-slate-600",
                           )}
                         >
                           <div className="text-[10px] font-bold text-rose-500 dark:text-rose-400 tracking-wider">
@@ -641,47 +654,6 @@ function MiningRevenueHeader({ gemImage, productImage }: { gemImage: string; pro
   );
 }
 
-function SectionToggle({
-  checked,
-  onChange,
-  icon,
-  label,
-  accent,
-}: {
-  checked: boolean;
-  onChange: (v: boolean) => void;
-  icon: React.ReactNode;
-  label: string;
-  accent: "amber" | "violet" | "rose";
-}) {
-  const accentBorder = {
-    amber: "border-amber-500 bg-amber-50 dark:bg-amber-950/30",
-    violet: "border-violet-500 bg-violet-50 dark:bg-violet-950/30",
-    rose: "border-rose-500 bg-rose-50 dark:bg-rose-950/30",
-  }[accent];
-  return (
-    <label
-      className={cn(
-        "flex items-center gap-2 cursor-pointer rounded-lg border px-3 py-2 transition-colors",
-        checked ? accentBorder : "border-border bg-card hover:bg-muted",
-      )}
-    >
-      <input
-        type="checkbox"
-        checked={checked}
-        onChange={e => onChange(e.target.checked)}
-        className={cn(
-          "w-3.5 h-3.5 shrink-0",
-          accent === "amber" && "accent-amber-500",
-          accent === "violet" && "accent-violet-500",
-          accent === "rose" && "accent-rose-500",
-        )}
-      />
-      {icon}
-      <span className="text-xs font-bold text-foreground truncate">{label}</span>
-    </label>
-  );
-}
 
 function NumberInputRow({
   label,
