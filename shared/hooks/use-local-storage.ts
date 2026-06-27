@@ -1,15 +1,17 @@
 "use client"
 
-import { useState, useCallback } from "react"
+import { useState, useCallback, useEffect } from "react"
 
 export function useLocalStorage<T>(key: string, initial: T) {
-  const [value, setValue] = useState<T>(() => {
-    if (typeof window === "undefined") return initial;
+  const [value, setValue] = useState<T>(initial);
+
+  useEffect(() => {
     try {
       const stored = localStorage.getItem(key);
-      return stored !== null ? (JSON.parse(stored) as T) : initial;
-    } catch { return initial; }
-  });
+      if (stored !== null) setValue(JSON.parse(stored) as T);
+    } catch {}
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
 
   const set = useCallback((next: T | ((prev: T) => T)) => {
     setValue(prev => {
