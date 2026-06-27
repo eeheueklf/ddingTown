@@ -379,7 +379,7 @@ export function SeafoodCraftingClient() {
                     <DialogHeader className="p-6 pb-4 border-b border-border/50">
                       <DialogTitle className="text-base font-bold text-foreground">입력창 편집</DialogTitle>
                       <DialogDescription className="text-xs text-muted-foreground mt-0.5">
-                        표시할 항목을 선택합니다. 체크 해제 시 해당 재료는 계산에서도 제외됩니다.
+                        표시할 항목을 선택합니다. 체크 해제한 보유 어패류/1단계/2단계 재료는 계산에서 제외됩니다.
                       </DialogDescription>
                     </DialogHeader>
 
