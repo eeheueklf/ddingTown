@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { RotateCcw, Download, Copy, Sparkles, Hammer } from "lucide-react";
+import { RotateCcw, Download, Copy } from "lucide-react";
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { toPng, toBlob } from "html-to-image";
 import { toast } from "sonner";
@@ -302,9 +302,7 @@ export function MiningRevenueClient() {
             {gemCraftEnabled && (
               <div className="border-t border-border pt-5">
                 <div className="flex items-center gap-2 mb-4">
-                  <Sparkles className="w-3.5 h-3.5 text-violet-500" />
                   <span className="text-sm font-bold text-foreground">세공품 정산</span>
-                  <span className="text-[11px] text-muted-foreground">— 각 정동석이 제공하는 세공품 입력</span>
                 </div>
 
                 <div className="space-y-3">
@@ -366,7 +364,7 @@ export function MiningRevenueClient() {
 
                   {gemCraftMismatch && (
                     <p className="text-[11px] text-amber-600 dark:text-amber-400">
-                      정동석 입력 {geodeCount}개 / 세공품 합계 {result.gemCraftTotalCount}개 — 수량이 일치하지 않습니다.
+                      세공품 합계 {result.gemCraftTotalCount}개
                     </p>
                   )}
                 </div>
@@ -376,9 +374,7 @@ export function MiningRevenueClient() {
             {ingotProcEnabled && (
               <div className="border-t border-border pt-5 space-y-3">
                 <div className="flex items-center gap-2">
-                  <Hammer className="w-3.5 h-3.5 text-rose-500" />
                   <span className="text-sm font-bold text-foreground">주괴 가공</span>
-                  <span className="text-[11px] text-muted-foreground">— 직접 단가를 입력해 주세요</span>
                 </div>
                 {INGOT_PROC_ITEMS.map(item => (
                   <NumberInputRow
