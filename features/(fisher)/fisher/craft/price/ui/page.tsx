@@ -1,8 +1,8 @@
 "use client"
 
 import { useState, useMemo, useRef, useCallback } from "react"
-import { TrendingUp, Activity, Pencil, Download } from "lucide-react"
-import { toPng } from "html-to-image"
+import { TrendingUp, Activity, Pencil, Download, Copy } from "lucide-react"
+import { toPng, toBlob } from "html-to-image"
 import { toast } from "sonner"
 import { CoinIcon } from "@/shared/components/coin-icon"
 import { CRAFTED_ITEMS, ITEM_IMAGES, BASE_PRICES } from "@/lib/data/fisher_crafts"
@@ -51,6 +51,7 @@ export function CraftsPrice() {
   const [open, setOpen] = useState(false);
   const cardRef = useRef<HTMLElement>(null);
   const [isSavingImage, setIsSavingImage] = useState(false);
+  const [isCopyingImage, setIsCopyingImage] = useState(false);
 
   const handleSaveImage = useCallback(async () => {
     if (!cardRef.current || isSavingImage) return;
@@ -75,6 +76,30 @@ export function CraftsPrice() {
       setIsSavingImage(false);
     }
   }, [isSavingImage]);
+
+  const handleCopyImage = useCallback(async () => {
+    if (!cardRef.current || isCopyingImage) return;
+    if (typeof ClipboardItem === "undefined") {
+      toast.error("이 브라우저에서는 클립보드 복사가 지원되지 않습니다.");
+      return;
+    }
+    setIsCopyingImage(true);
+    try {
+      const blob = await toBlob(cardRef.current, {
+        cacheBust: true,
+        pixelRatio: 2.5,
+        style: { transform: "scale(1)", transformOrigin: "top left" },
+      });
+      if (!blob) throw new Error("Blob 생성 실패");
+      await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+      toast.success("이미지가 클립보드에 복사되었습니다!");
+    } catch (e) {
+      console.error("이미지 복사 실패:", e);
+      toast.error("이미지 복사에 실패했습니다. 다시 시도해 주세요.");
+    } finally {
+      setIsCopyingImage(false);
+    }
+  }, [isCopyingImage]);
 
   const openDialog = () => {
     setDraft({});
@@ -113,19 +138,36 @@ export function CraftsPrice() {
 
           {/* 그라데이션 배경으로 감싸는 영역 */}
           <div className="relative w-full">
-            <button
-              onClick={handleSaveImage}
-              disabled={isSavingImage}
-              title="이미지로 저장"
-              aria-label="이미지로 저장"
-              className="absolute -top-2 -right-2 z-10 w-8 h-8 flex items-center justify-center rounded-xl bg-card hover:bg-muted border border-border shadow-sm transition-all disabled:opacity-50 cursor-pointer"
-            >
-              {isSavingImage ? (
-                <span className="w-3.5 h-3.5 border-2 border-foreground border-t-transparent rounded-full animate-spin" />
-              ) : (
-                <Download className="w-3.5 h-3.5 text-foreground" />
-              )}
-            </button>
+            <div className="absolute -top-2 -right-2 z-10 flex gap-1.5">
+              <button
+                onClick={handleSaveImage}
+                disabled={isSavingImage || isCopyingImage}
+                title="이미지 저장"
+                aria-label="이미지 저장"
+                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-card hover:bg-muted border border-border shadow-sm transition-all disabled:opacity-50 cursor-pointer text-[11px] font-semibold"
+              >
+                {isSavingImage ? (
+                  <span className="w-3.5 h-3.5 border-2 border-foreground border-t-transparent rounded-full animate-spin" />
+                ) : (
+                  <Download className="w-3.5 h-3.5 text-foreground" />
+                )}
+                이미지 저장
+              </button>
+              <button
+                onClick={handleCopyImage}
+                disabled={isSavingImage || isCopyingImage}
+                title="이미지 복사"
+                aria-label="이미지 복사"
+                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-card hover:bg-muted border border-border shadow-sm transition-all disabled:opacity-50 cursor-pointer text-[11px] font-semibold"
+              >
+                {isCopyingImage ? (
+                  <span className="w-3.5 h-3.5 border-2 border-foreground border-t-transparent rounded-full animate-spin" />
+                ) : (
+                  <Copy className="w-3.5 h-3.5 text-foreground" />
+                )}
+                이미지 복사
+              </button>
+            </div>
             <div className="bg-gradient-to-br from-indigo-500/10 via-purple-500/5 to-pink-500/10 dark:from-indigo-950/30 dark:to-purple-950/20 p-4 sm:p-6 rounded-3xl border border-border/80 shadow-md w-full">
               {/* 공예품 시세 섹션 */}
               <section ref={cardRef} className="bg-[#FAF9F5] dark:bg-[#242432] text-slate-800 dark:text-slate-100 p-4 sm:p-6 rounded-2xl shadow-xl border border-slate-200/50 dark:border-slate-700/50">

@@ -1,8 +1,8 @@
 "use client"
 
-import { Shell, Calculator, Loader2, RotateCcw, Save, FolderDown, Wand2, Share2, Download, PackagePlus } from "lucide-react"
+import { Shell, Calculator, Loader2, RotateCcw, Save, FolderDown, Wand2, Share2, Download, Copy, PackagePlus } from "lucide-react"
 import { useState, useEffect, useRef, useCallback } from "react"
-import { toPng } from "html-to-image"
+import { toPng, toBlob } from "html-to-image"
 import { useLocalStorage } from "@/shared/hooks/use-local-storage"
 import { STORAGE_KEYS } from "@/lib/config/storage-keys"
 import { SEAFOOD_TYPES, SEAFOOD_SLUG, SUB_MATERIALS, SUB_MATERIAL_SLUG, ITEM_METADATA, DEFAULT_SUB_PRICES } from "@/lib/data/fisher"
@@ -127,6 +127,7 @@ export function SeafoodCraftingClient() {
 
   const profitCardRef = useRef<HTMLDivElement>(null);
   const [isSavingImage, setIsSavingImage] = useState(false);
+  const [isCopyingImage, setIsCopyingImage] = useState(false);
   const [resultDate, setResultDate] = useState("");
   const [resultClock, setResultClock] = useState("");
 
@@ -149,6 +150,30 @@ export function SeafoodCraftingClient() {
       setIsSavingImage(false);
     }
   }, [isSavingImage]);
+
+  const handleCopyImage = useCallback(async () => {
+    if (!profitCardRef.current || isCopyingImage) return;
+    if (typeof ClipboardItem === "undefined") {
+      toast.error("이 브라우저에서는 클립보드 복사가 지원되지 않습니다.");
+      return;
+    }
+    setIsCopyingImage(true);
+    try {
+      const blob = await toBlob(profitCardRef.current, {
+        cacheBust: true,
+        pixelRatio: 2,
+        filter: (node) => !(node instanceof HTMLElement && node.dataset.saveExclude === "true"),
+      });
+      if (!blob) throw new Error("Blob 생성 실패");
+      await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+      toast.success("이미지가 클립보드에 복사되었습니다!");
+    } catch (e) {
+      console.error("이미지 복사 실패:", e);
+      toast.error("이미지 복사에 실패했습니다. 다시 시도해 주세요.");
+    } finally {
+      setIsCopyingImage(false);
+    }
+  }, [isCopyingImage]);
 
   useEffect(() => {
     if (!result) return;
@@ -805,15 +830,26 @@ export function SeafoodCraftingClient() {
               <>
                 <section ref={profitCardRef} className="relative overflow-hidden p-6 rounded-3xl shadow-sm border border-indigo-500/30 bg-gradient-to-br from-indigo-300 to-blue-700 text-white">
                   <div className="absolute inset-0 bg-black/40" />
-                  <button
-                    data-save-exclude="true"
-                    onClick={handleSaveImage}
-                    disabled={isSavingImage}
-                    className="absolute top-3 right-3 z-10 flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 border border-white/20 text-white text-[11px] font-semibold transition-colors disabled:opacity-40"
-                  >
-                    <Download className="w-3.5 h-3.5" />
-                    {isSavingImage ? "저장 중…" : ""}
-                  </button>
+                  <div className="absolute top-3 right-3 z-10 flex gap-1.5">
+                    <button
+                      data-save-exclude="true"
+                      onClick={handleSaveImage}
+                      disabled={isSavingImage || isCopyingImage}
+                      className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 border border-white/20 text-white text-[11px] font-semibold transition-colors disabled:opacity-40"
+                    >
+                      <Download className="w-3.5 h-3.5" />
+                      {isSavingImage ? "저장 중…" : "이미지 저장"}
+                    </button>
+                    <button
+                      data-save-exclude="true"
+                      onClick={handleCopyImage}
+                      disabled={isSavingImage || isCopyingImage}
+                      className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 border border-white/20 text-white text-[11px] font-semibold transition-colors disabled:opacity-40"
+                    >
+                      <Copy className="w-3.5 h-3.5" />
+                      {isCopyingImage ? "복사 중…" : "이미지 복사"}
+                    </button>
+                  </div>
                   <div className="relative space-y-4">
                     <div>
                       <p className="text-[11px] text-white/40 font-medium mb-2">
