@@ -85,6 +85,16 @@ export function ExpertSettingLayout<TCat extends string>({
   const selectedLevel = levels[selectedSkill.key] ?? 0;
   const isMaxed = selectedLevel >= selectedSkill.max;
 
+  const cumulativeCost = useMemo(() => {
+    let gold = 0, stone = 0, point = 0;
+    for (let i = 0; i < selectedLevel; i++) {
+      gold += selectedSkill.data[i]?.gold ?? 0;
+      stone += selectedSkill.data[i]?.stone ?? 0;
+      point += selectedSkill.data[i]?.point ?? 0;
+    }
+    return { gold, stone, point };
+  }, [selectedSkill, selectedLevel]);
+
   const getEffectLabel = (lv: number) => {
     if (lv === 0) return '없음';
     if (formatEffect) return formatEffect(selectedSkill, lv);
@@ -267,6 +277,36 @@ export function ExpertSettingLayout<TCat extends string>({
                 )}
               </div>
 
+              {/* Cumulative Cost for Selected Expert */}
+              {selectedLevel > 0 && (
+                <div className="space-y-2.5 pt-1">
+                  <div className="text-[10px] font-black text-muted-foreground/60 tracking-wider uppercase px-0.5">현재 레벨까지 누적 비용</div>
+                  <div className="grid grid-cols-3 gap-2.5">
+                    <div className="flex flex-col items-center gap-1 p-2.5 rounded-xl border border-amber-500/10 bg-amber-500/[0.02] text-center">
+                      <CoinIcon size={12} className="inline-block" />
+                      <span className="text-[9px] text-muted-foreground font-semibold">골드</span>
+                      <span className="text-xs font-black font-mono text-amber-600 dark:text-amber-400 leading-none">
+                        {cumulativeCost.gold.toLocaleString()}
+                      </span>
+                    </div>
+                    <div className="flex flex-col items-center gap-1 p-2.5 rounded-xl border border-purple-500/10 bg-purple-500/[0.02] text-center">
+                      <img src="/img/shared/ability_stone.png" alt="스톤" className="w-3.5 h-3.5 object-contain" />
+                      <span className="text-[9px] text-muted-foreground font-semibold">어빌리티스톤</span>
+                      <span className="text-xs font-black font-mono text-purple-600 dark:text-purple-400 leading-none">
+                        {cumulativeCost.stone.toLocaleString()}
+                      </span>
+                    </div>
+                    <div className="flex flex-col items-center gap-1 p-2.5 rounded-xl border border-blue-500/10 bg-blue-500/[0.02] text-center">
+                      <img src="/img/shared/skill_arc.png" alt="스킬포인트" className="w-3.5 h-3.5 object-contain" />
+                      <span className="text-[9px] text-muted-foreground font-semibold">스킬포인트</span>
+                      <span className="text-xs font-black font-mono text-blue-600 dark:text-blue-400 leading-none">
+                        {cumulativeCost.point.toLocaleString()}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              )}
+
               {/* Level Control Buttons */}
               <div className="grid grid-cols-4 gap-2 pt-2">
                 <button
@@ -301,41 +341,29 @@ export function ExpertSettingLayout<TCat extends string>({
             </div>
 
             {/* Total Cost Dashboard */}
-            <div className="grid grid-cols-3 gap-3">
-              <div className="flex items-center justify-between p-3.5 rounded-2xl bg-amber-400/[0.03] border border-amber-400/20 hover:border-amber-400/35 transition-all duration-300 shadow-xs">
-                <div className="space-y-1">
-                  <span className="text-[9px] font-black text-amber-500/60 uppercase tracking-wider block">총 소모 골드</span>
-                  <span className="text-sm font-black text-amber-600 dark:text-amber-400 font-mono tracking-tight leading-none">
-                    {simulationResult.totalSkillGold.toLocaleString()}
-                  </span>
-                </div>
-                <div className="p-2 bg-amber-400/10 rounded-xl">
-                  <CoinIcon size={16} />
-                </div>
+            <div className="grid grid-cols-3 gap-2.5">
+              <div className="flex flex-col items-center gap-1 p-2.5 rounded-xl border border-amber-500/10 bg-amber-500/[0.02] text-center">
+                <CoinIcon size={12} className="inline-block" />
+                <span className="text-[9px] text-muted-foreground font-semibold">총 소모 골드</span>
+                <span className="text-xs font-black font-mono text-amber-600 dark:text-amber-400 leading-none">
+                  {simulationResult.totalSkillGold.toLocaleString()}
+                </span>
               </div>
 
-              <div className="flex items-center justify-between p-3.5 rounded-2xl bg-purple-500/[0.03] border border-purple-500/20 hover:border-purple-500/35 transition-all duration-300 shadow-xs">
-                <div className="space-y-1">
-                  <span className="text-[9px] font-black text-purple-500/60 uppercase tracking-wider block">어빌리티스톤</span>
-                  <span className="text-sm font-black text-purple-600 dark:text-purple-400 font-mono tracking-tight leading-none">
-                    {simulationResult.totalSkillStone.toLocaleString()}
-                  </span>
-                </div>
-                <div className="p-2 bg-purple-500/10 rounded-xl">
-                  <img src="/img/shared/ability_stone.png" alt="스톤" className="w-4 h-4 object-contain [image-rendering:pixelated]" />
-                </div>
+              <div className="flex flex-col items-center gap-1 p-2.5 rounded-xl border border-purple-500/10 bg-purple-500/[0.02] text-center">
+                <img src="/img/shared/ability_stone.png" alt="스톤" className="w-3.5 h-3.5 object-contain" />
+                <span className="text-[9px] text-muted-foreground font-semibold">어빌리티스톤</span>
+                <span className="text-xs font-black font-mono text-purple-600 dark:text-purple-400 leading-none">
+                  {simulationResult.totalSkillStone.toLocaleString()}
+                </span>
               </div>
 
-              <div className="flex items-center justify-between p-3.5 rounded-2xl bg-blue-500/[0.03] border border-blue-500/20 hover:border-blue-500/35 transition-all duration-300 shadow-xs">
-                <div className="space-y-1">
-                  <span className="text-[9px] font-black text-blue-500/60 uppercase tracking-wider block">스킬포인트</span>
-                  <span className="text-sm font-black text-blue-600 dark:text-blue-400 font-mono tracking-tight leading-none">
-                    {simulationResult.totalSkillPoint.toLocaleString()}
-                  </span>
-                </div>
-                <div className="p-2 bg-blue-500/10 rounded-xl">
-                  <img src="/img/shared/skill_arc.png" alt="스킬아크" className="w-4 h-4 object-contain [image-rendering:pixelated]" />
-                </div>
+              <div className="flex flex-col items-center gap-1 p-2.5 rounded-xl border border-blue-500/10 bg-blue-500/[0.02] text-center">
+                <img src="/img/shared/skill_arc.png" alt="스킬포인트" className="w-3.5 h-3.5 object-contain" />
+                <span className="text-[9px] text-muted-foreground font-semibold">스킬포인트</span>
+                <span className="text-xs font-black font-mono text-blue-600 dark:text-blue-400 leading-none">
+                  {simulationResult.totalSkillPoint.toLocaleString()}
+                </span>
               </div>
             </div>
           </div>

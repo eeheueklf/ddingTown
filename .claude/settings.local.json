@@ -50,7 +50,10 @@
       "WebSearch",
       "Bash(grep -E \"\\\\.\\(ts|tsx\\)$\")",
       "Bash(gh pr *)",
-      "Bash(npx next *)"
+      "Bash(npx next *)",
+      "Bash(Get-Content \"C:\\\\Users\\\\eeheu\\\\Documents\\\\GitHub\\\\ddingTown\\\\shared\\\\components\\\\expert-setting-layout.tsx\")",
+      "Bash(Select-Object -First 350)",
+      "Bash(Out-String)"
     ]
   }
 }
