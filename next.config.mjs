@@ -9,6 +9,7 @@ const nextConfig = {
   typescript: {
     ignoreBuildErrors: true,
   },
+  transpilePackages: ['@amplitude/analytics-browser'],
   turbopack: {
     root: __dirname,
   },

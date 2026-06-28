@@ -11,6 +11,7 @@ import { usePathname } from "next/navigation"
 import { useEffect } from "react"
 import { type JobCategory, jobCategories, secondaryMenus, groupMenuItems } from "@/lib/config/menu"
 import { useRecordVisit } from "@/features/(home)/home/quick-access/use-quick-access"
+import { trackEvent } from "@/lib/analytics/amplitude"
 
 interface HeaderNavigationProps {
   activeJob: JobCategory | 'home'
@@ -52,7 +53,7 @@ export function HeaderNavigation({ activeJob, onJobChange, className }: HeaderNa
               <div className="flex items-center gap-2">
                 <span className="font-a2z text-sm font-bold tracking-tight">띵타운</span>
                 <span className="text-[10px] font-mono bg-primary/10 text-primary px-1.5 py-0.5 rounded-md font-semibold hidden sm:inline-block">
-                  v2.11.0
+                  v2.12.0
                 </span>
               </div>
               {/* 💡 긴 텍스트를 간결한 뱃지로 축소하여 공간 확보 */}
@@ -125,7 +126,7 @@ function PrimaryNavItem({ item, isActive, pathname, onClick }: {
 
   return (
     <div className="relative group shrink-0">
-      <Link href={href} onClick={onClick} className="shrink-0">
+      <Link href={href} onClick={() => { trackEvent('job_tab_click', { job_id: id }); onClick() }} className="shrink-0">
         <div className={cn(
           "flex items-center gap-2 px-4 h-9 rounded-full text-sm font-medium transition-all shrink-0 whitespace-nowrap",
           isActive

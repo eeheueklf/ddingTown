@@ -1,6 +1,13 @@
 
 export const NEWFEATURES = [
   {
+    version: "v2.12.0",
+    date: "2026.06.28",
+    title: "채광 일일 수익 계산기 세공 반영",
+    description: `채광 일일 수익 계산기에 세공을 반영했습니다. 추천 전문가에 귀하신 몸값·세공의 신도 반영됩니다!`,
+    img: "/img/whats-new/v2.12.0.png",
+  },
+  {
     version: "v2.11.0",
     date: "2026.06.25",
     title: "연금 통합 계산기 출시",

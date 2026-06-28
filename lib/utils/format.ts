@@ -28,6 +28,23 @@ export const TimeService = {
  * 10만 미만: 1,234 (콤마 포함 숫자)
  * 10만 이상: 10만, 3,600만, 1억 100만 등
  */
+export const encodeBase64url = (json: string): string => {
+  if (typeof window === 'undefined') throw new Error('encodeBase64url은 브라우저 전용 함수입니다. TextEncoder/btoa는 서버 컨텍스트에서 사용할 수 없습니다.');
+  const utf8Bytes = new TextEncoder().encode(json);
+  let binary = "";
+  utf8Bytes.forEach(b => binary += String.fromCharCode(b));
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, "");
+};
+
+export const decodeBase64url = (encoded: string): string => {
+  if (typeof window === 'undefined') throw new Error('decodeBase64url은 브라우저 전용 함수입니다. atob/TextDecoder는 서버 컨텍스트에서 사용할 수 없습니다.');
+  const padded = encoded.replace(/-/g, "+").replace(/_/g, "/");
+  const binary = atob(padded + "=".repeat((4 - padded.length % 4) % 4));
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+};
+
 export const formatKoreanUnit = (num: number): string => {
   const absNum = Math.abs(num);
 

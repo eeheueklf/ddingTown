@@ -3,10 +3,10 @@ import { Geist, Geist_Mono } from 'next/font/google'
 import { ThemeProvider } from '@/features/theme-provider'
 import { Toaster } from '@/shared/ui/sonner'
 import { Analytics } from '@vercel/analytics/react'
-
 import './globals.css'
 import { MainLayout } from '@/app/_layouts/main-layout'
 import QueryProvider from '@/features/query-provider'
+import { AmplitudeProvider } from '@/features/_layouts/ui/amplitude-provider'
 
 const _geist = Geist({ subsets: ["latin"] });
 const _geistMono = Geist_Mono({ subsets: ["latin"] });
@@ -65,9 +65,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="font-sans antialiased bg-background">
         <QueryProvider>
           <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
-            <MainLayout>
-              {children}
-            </MainLayout>
+            <AmplitudeProvider>
+              <MainLayout>
+                {children}
+              </MainLayout>
+            </AmplitudeProvider>
             <Toaster />
             <Analytics />
           </ThemeProvider>

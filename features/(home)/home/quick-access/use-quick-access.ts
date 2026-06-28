@@ -1,6 +1,7 @@
 "use client"
 
 import { useCallback, useMemo } from "react"
+import { trackEvent } from "@/lib/analytics/amplitude"
 import { useLocalStorage } from "@/shared/hooks/use-local-storage"
 import { jobCategories, secondaryMenus, type JobCategory } from "@/lib/config/menu"
 import { STORAGE_KEYS } from "@/lib/config/storage-keys"
@@ -69,6 +70,7 @@ export function useRecordVisit() {
   const [, setRecent] = useLocalStorage<RecentEntry[]>(RECENT_KEY, [])
   const [, setHidden] = useLocalStorage<string[]>(STORAGE_KEYS.HIDDEN_TOOLS, [])
   return useCallback((id: string) => {
+    trackEvent('nav_click', { menu_id: id })
     setHidden(prev => prev.filter(x => x !== id))
     setRecent(prev => {
       const filtered = prev.filter(entry => entry.id !== id)

@@ -7,6 +7,7 @@ import { useLocalStorage } from "@/shared/hooks/use-local-storage"
 import { STORAGE_KEYS } from "@/lib/config/storage-keys"
 import { SEAFOOD_TYPES, SEAFOOD_SLUG, SUB_MATERIALS, SUB_MATERIAL_SLUG, ITEM_METADATA, DEFAULT_SUB_PRICES } from "@/lib/data/fisher"
 import type { SubMaterial } from "@/lib/data/fisher"
+import { encodeBase64url, decodeBase64url } from "@/lib/utils/format"
 import { useSeafoodCalculator } from "../hooks/use-seafood-calculator"
 import { StackInput } from "@/shared/components/stack-input"
 import { Header } from "./header"
@@ -69,23 +70,12 @@ const encodeShareData = (data: ShareData): string => {
       .filter(i => i >= 0);
   }
 
-  const json = JSON.stringify(compact);
-  const utf8Bytes = new TextEncoder().encode(json);
-  let binary = "";
-  utf8Bytes.forEach(b => binary += String.fromCharCode(b));
-  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, "");
+  return encodeBase64url(JSON.stringify(compact));
 };
 
 const decodeShareData = (base64: string): ShareData | null => {
   try {
-    const padded = base64.replace(/-/g, "+").replace(/_/g, "/");
-    const binary = atob(padded + "=".repeat((4 - padded.length % 4) % 4));
-    const bytes = new Uint8Array(binary.length);
-    for (let i = 0; i < binary.length; i++) {
-      bytes[i] = binary.charCodeAt(i);
-    }
-    const json = new TextDecoder().decode(bytes);
-    const raw = JSON.parse(json);
+    const raw = JSON.parse(decodeBase64url(base64));
 
     // Compact format
     if ("p" in raw || "s" in raw) {
@@ -277,6 +267,19 @@ export function SeafoodCraftingClient() {
     setIsPricesExpanded(true);
   };
 
+  const handleShareValues = () => {
+    try {
+      const data = { inv: inventory, mid: intermediateInventory };
+      const encoded = encodeBase64url(JSON.stringify(data));
+      const url = new URL(window.location.href);
+      url.searchParams.set("inv", encoded);
+      navigator.clipboard.writeText(url.toString());
+      toast.success("보유 재료 공유 링크가 클립보드에 복사되었습니다!");
+    } catch {
+      toast.error("공유 링크 생성 중 오류가 발생했습니다.");
+    }
+  };
+
   const handleShare = () => {
     const shareData: ShareData = {
       pri: prices,
@@ -294,6 +297,23 @@ export function SeafoodCraftingClient() {
       toast.error("공유 링크 생성 중 오류가 발생했습니다.");
     }
   };
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const url = new URL(window.location.href);
+    const invParam = url.searchParams.get("inv");
+    if (!invParam) return;
+    try {
+      const data = JSON.parse(decodeBase64url(invParam));
+      if (data.inv) setInventory(data.inv);
+      if (data.mid) setIntermediateInventory(data.mid);
+      toast.success("공유받은 재료 수량을 성공적으로 불러왔습니다!");
+      url.searchParams.delete("inv");
+      window.history.replaceState({}, "", url.toString());
+    } catch {
+      toast.error("올바르지 않은 공유 링크이거나 데이터를 불러오는 데 실패했습니다.");
+    }
+  }, []);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -391,6 +411,15 @@ export function SeafoodCraftingClient() {
             <section className="bg-card p-6 rounded-2xl shadow-sm border border-border">
               <div className="flex items-center justify-between mb-6">
                 <h2 className="text-lg font-bold text-foreground">입력창</h2>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={handleShareValues}
+                    className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 hover:bg-emerald-500/20 transition-all cursor-pointer shadow-sm"
+                  >
+                    <Share2 className="w-3 h-3" />
+                    값 공유
+                  </button>
                 <Dialog>
                   <DialogTrigger asChild>
                     <button
@@ -457,6 +486,7 @@ export function SeafoodCraftingClient() {
                     </div>
                   </DialogContent>
                 </Dialog>
+                </div>
               </div>
               <div className="space-y-4">
                 <div className="border border-border rounded-xl overflow-hidden bg-muted/10 py-4 px-6">

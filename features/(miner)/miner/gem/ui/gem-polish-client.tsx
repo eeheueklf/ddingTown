@@ -376,7 +376,7 @@ export function GemPolishClient() {
               <div className="mb-4 p-3 rounded-lg bg-amber-500/10 border border-amber-500/40 flex items-start gap-2">
                 <span className="text-amber-500 text-sm mt-0.5 shrink-0">⚠</span>
                 <p className="text-xs text-amber-700 dark:text-amber-400 leading-relaxed">
-                  <span className="font-bold">베타 버전</span> · 아직 시험 중인 계산기로, 실제 수치와 다를 수 있습니다. 참고용으로만 활용해 주세요.
+                  실제 수치와 다를 수 있습니다. 참고용으로만 활용해 주세요.
                 </p>
               </div>
 

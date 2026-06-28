@@ -22,6 +22,8 @@ const SKILL_IMGS: Record<string, string> = {
   '반짝반짝 눈이부셔': '/img/miner/m13.png',
   '럭키히트': '/img/miner/m5.png',
   '불붙은 곡괭이': '/img/miner/m8.png',
+  '귀하신 몸값': '/img/miner/expert/skill_mining_13.png',
+  '세공의 신': '/img/miner/expert/skill_mining_18.png',
 };
 
 const getSkillImg = (name: string) => {
@@ -43,6 +45,8 @@ const ORE_COLORS: Record<
     img: string;
     oreImg: string;
     gemImg: string;
+    luxuryImg: string;
+    gradientClass: string;
   }
 > = {
   corum: {
@@ -52,6 +56,8 @@ const ORE_COLORS: Record<
     img: '/img/miner/island/corum_ingot.png',
     oreImg: '/img/miner/island/corum.png',
     gemImg: '/img/miner/island/geode_colom.png',
+    luxuryImg: '/img/miner/luxury/luxury1_3.png',
+    gradientClass: 'bg-gradient-to-br from-amber-300 to-orange-600 border-amber-400/30',
   },
   leaftone: {
     selected: 'bg-[#58CE69] text-white border-[#58CE69] shadow-md',
@@ -60,6 +66,8 @@ const ORE_COLORS: Record<
     img: '/img/miner/island/leaftone_ingot.png',
     oreImg: '/img/miner/island/leaftone.png',
     gemImg: '/img/miner/island/geode_leafton.png',
+    luxuryImg: '/img/miner/luxury/luxury4_3.png',
+    gradientClass: 'bg-gradient-to-br from-green-300 to-emerald-600 border-green-400/30',
   },
   serent: {
     selected: 'bg-[#6B9FD4] text-white border-[#6B9FD4] shadow-md',
@@ -68,6 +76,8 @@ const ORE_COLORS: Record<
     img: '/img/miner/island/serent_ingot.png',
     oreImg: '/img/miner/island/serent.png',
     gemImg: '/img/miner/island/geode_serent.png',
+    luxuryImg: '/img/miner/luxury/luxury7_3.png',
+    gradientClass: 'bg-gradient-to-br from-blue-300 to-indigo-600 border-blue-400/30',
   },
 };
 
@@ -224,59 +234,101 @@ interface DailyProfitBannerProps {
   targetOre: OreType;
   isTorchSelfMade: boolean;
   simulationResult: any;
+  gemMode: 'include' | 'exclude';
+  setGemMode: (v: 'include' | 'exclude') => void;
 }
 
-function DailyProfitBanner({ targetOre, isTorchSelfMade, simulationResult }: DailyProfitBannerProps) {
+function DailyProfitBanner({ targetOre, isTorchSelfMade, simulationResult, gemMode, setGemMode }: DailyProfitBannerProps) {
+
+  const displayTotal = gemMode === 'include'
+    ? simulationResult.dailyExpectedGold
+    : Math.floor(simulationResult.dailyExpectedGold - simulationResult.evPolishedTotal - simulationResult.evRawGeodeTotal + simulationResult.evAllGeodeRaw);
+
   return (
     <section
-      className="relative overflow-hidden p-6 rounded-2xl shadow-sm border text-white transition-all duration-300"
+      className="relative overflow-hidden p-6 rounded-3xl shadow-sm border text-white"
       style={{ backgroundColor: ORE_COLORS[targetOre].hex, borderColor: ORE_COLORS[targetOre].hex }}
     >
       <div className="absolute inset-0 bg-black/40" />
-      <div className="relative">
-        <div className="flex justify-between items-center mb-1">
-          <h3 className="text-white/70 text-sm font-medium">하루 예상 총수익</h3>
-          <div className="flex items-center gap-1.5">
-            <Image
-              src={ORE_COLORS[targetOre].img}
-              alt="ore icon"
-              width={20}
-              height={20}
-              unoptimized
-              className="object-contain opacity-80 [image-rendering:pixelated]"
-            />
-            <span className="text-white/60 text-xs">{ORE_TYPES[targetOre].name} 기준</span>
+      <div className="relative space-y-4">
+        <div className="space-y-1">
+          <div className="flex items-center justify-between gap-3 flex-wrap">
+            <h3 className="text-[11px] text-white/50 uppercase tracking-widest font-semibold">하루 예상 총수익</h3>
+            <div className="flex items-center gap-2 flex-wrap">
+              <div className="flex text-[10px] font-semibold rounded-full overflow-hidden border border-white/20">
+                <button
+                  type="button"
+                  onClick={() => setGemMode('include')}
+                  className={`px-2.5 py-1 transition-colors ${gemMode === 'include' ? 'bg-white/20 text-white' : 'text-white/50 hover:text-white/80'}`}
+                >세공 포함</button>
+                <button
+                  type="button"
+                  onClick={() => setGemMode('exclude')}
+                  className={`px-2.5 py-1 transition-colors ${gemMode === 'exclude' ? 'bg-white/20 text-white' : 'text-white/50 hover:text-white/80'}`}
+                >세공 미포함</button>
+              </div>
+              <div className="flex items-center gap-1.5 text-white/50 text-xs">
+                <Image src={ORE_COLORS[targetOre].img} alt="ore icon" width={20} height={20} unoptimized className="object-contain opacity-80 [image-rendering:pixelated]" />
+                <span>{ORE_TYPES[targetOre].name} 기준</span>
+              </div>
+            </div>
+          </div>
+          <div className="flex items-baseline gap-2">
+            <span className="font-black font-mono text-4xl md:text-5xl tracking-tight">
+              {Math.floor(displayTotal).toLocaleString('ko-KR')}
+            </span>
+            <CoinIcon size={15} />
           </div>
         </div>
-        <div className="flex items-baseline gap-2">
-          <span className="inline-flex font-medium font-mono items-baseline gap-2 text-4xl md:text-5xl tracking-tight">
-            {Math.floor(simulationResult.dailyExpectedGold).toLocaleString('ko-KR')}
-            <CoinIcon size={12} className="inline-block mb-0.5" />
-          </span>
-        </div>
-        <div className="mt-4 pt-4 border-t border-white/20 grid grid-cols-4 gap-2 text-center">
-          <div>
-            <div className="text-[10px] text-white/60 mb-1">가공 주괴 수익</div>
-            <div className="font-mono text-sm">{simulationResult.evOreTotal.toLocaleString(undefined, { maximumFractionDigits: 0 })}</div>
+        {gemMode === 'include' ? (
+          <div className="pt-4 border-t border-white/20 grid grid-cols-5 gap-2 text-center">
+            <div className="space-y-1">
+              <div className="text-[10px] text-white/50">가공 주괴 수익</div>
+              <div className="font-mono text-sm font-bold">{(simulationResult.evOreTotal + simulationResult.evRouletteTotal).toLocaleString(undefined, { maximumFractionDigits: 0 })}</div>
+            </div>
+            <div className="space-y-1">
+              <div className="text-[10px] text-white/50">정동석 가치</div>
+              <div className="font-mono text-sm font-bold">{simulationResult.evRawGeodeTotal.toLocaleString(undefined, { maximumFractionDigits: 0 })}</div>
+            </div>
+            <div className="space-y-1">
+              <div className="text-[10px] text-white/50">세공품 가치</div>
+              <div className="font-mono text-sm font-bold">{simulationResult.evPolishedTotal.toLocaleString(undefined, { maximumFractionDigits: 0 })}</div>
+            </div>
+            <div className="space-y-1">
+              <div className="text-[10px] text-white/50">추가 주괴</div>
+              <div className="font-mono text-sm font-bold">{simulationResult.evFieryTotal.toLocaleString(undefined, { maximumFractionDigits: 0 })}</div>
+            </div>
+            <div className="space-y-1">
+              <div className="text-[10px] text-white/50">항해 포인트</div>
+              <div className="font-mono text-sm font-bold">{(simulationResult.evNavTotal + simulationResult.evMineCartTotal).toLocaleString(undefined, { maximumFractionDigits: 0 })}</div>
+            </div>
           </div>
-          <div>
-            <div className="text-[10px] text-white/60 mb-1">{simulationResult.currentOre.gemName} 가치</div>
-            <div className="font-mono text-sm">{simulationResult.evGemTotal.toLocaleString(undefined, { maximumFractionDigits: 0 })}</div>
+        ) : (
+          <div className="pt-4 border-t border-white/20 grid grid-cols-4 gap-2 text-center">
+            <div className="space-y-1">
+              <div className="text-[10px] text-white/50">가공 주괴 수익</div>
+              <div className="font-mono text-sm font-bold">{(simulationResult.evOreTotal + simulationResult.evRouletteTotal).toLocaleString(undefined, { maximumFractionDigits: 0 })}</div>
+            </div>
+            <div className="space-y-1">
+              <div className="text-[10px] text-white/50">정동석 가치</div>
+              <div className="font-mono text-sm font-bold">{simulationResult.evAllGeodeRaw.toLocaleString(undefined, { maximumFractionDigits: 0 })}</div>
+            </div>
+            <div className="space-y-1">
+              <div className="text-[10px] text-white/50">추가 주괴</div>
+              <div className="font-mono text-sm font-bold">{simulationResult.evFieryTotal.toLocaleString(undefined, { maximumFractionDigits: 0 })}</div>
+            </div>
+            <div className="space-y-1">
+              <div className="text-[10px] text-white/50">항해 포인트</div>
+              <div className="font-mono text-sm font-bold">{(simulationResult.evNavTotal + simulationResult.evMineCartTotal).toLocaleString(undefined, { maximumFractionDigits: 0 })}</div>
+            </div>
           </div>
-          <div>
-            <div className="text-[10px] text-white/60 mb-1">추가 주괴</div>
-            <div className="font-mono text-sm">{simulationResult.evFieryTotal.toLocaleString(undefined, { maximumFractionDigits: 0 })}</div>
-          </div>
-          <div>
-            <div className="text-[10px] text-white/60 mb-1">항해 포인트</div>
-            <div className="font-mono text-sm">{simulationResult.evNavTotal.toLocaleString(undefined, { maximumFractionDigits: 0 })}</div>
-          </div>
-        </div>
-        <p className="text-[10px] text-white/50 mt-2">
+        )}
+        <p className="text-[10px] text-white/50">
           * 횃불 소모값이 이미 차감된 순수익입니다.{' '}
           <span className="font-bold">
             {isTorchSelfMade ? '(자체 제작 0G 적용됨)' : '(상점 구입가 적용됨)'}
           </span>
+          * 세공품은 부재료 비용 차감 전 금액입니다.
         </p>
       </div>
     </section>
@@ -288,9 +340,10 @@ interface ExpectedItemsCardProps {
   targetOre: OreType;
   isTorchSelfMade: boolean;
   simulationResult: any;
+  gemMode: 'include' | 'exclude';
 }
 
-function ExpectedItemsCard({ targetOre, isTorchSelfMade, simulationResult }: ExpectedItemsCardProps) {
+function ExpectedItemsCard({ targetOre, isTorchSelfMade, simulationResult, gemMode }: ExpectedItemsCardProps) {
   return (
     <section className="bg-card p-6 rounded-2xl border border-border shadow-sm">
       <div className="flex items-center justify-between mb-4">
@@ -357,7 +410,10 @@ function ExpectedItemsCard({ targetOre, isTorchSelfMade, simulationResult }: Exp
             <div className="text-left flex flex-col gap-0.5">
               <div className="text-[10px] text-muted-foreground">{simulationResult.currentOre.gemName}</div>
               <div className="font-bold text-foreground font-mono text-sm leading-tight">
-                {(simulationResult.expectedDailyGems + simulationResult.expectedDailyGemKobis).toLocaleString(undefined, { maximumFractionDigits: 1 })}개
+                {(gemMode === 'include'
+                  ? simulationResult.rawGeodeCount
+                  : simulationResult.rawGeodeCount + simulationResult.refinedGeodeCount
+                ).toLocaleString(undefined, { maximumFractionDigits: 1 })}개
               </div>
               {simulationResult.expectedDailyGemKobis > 0 && (
                 <div className="text-[9px] text-amber-600 dark:text-amber-400 whitespace-nowrap">
@@ -381,7 +437,27 @@ function ExpectedItemsCard({ targetOre, isTorchSelfMade, simulationResult }: Exp
           </div>
         </div>
 
-        {/* 5. Nav Points */}
+        {/* 5. Polished Gems (세공품) */}
+        {gemMode === 'include' && simulationResult.refinedGeodeCount > 0 && (
+          <div className="bg-muted p-3 rounded-xl border border-violet-300/40 dark:border-violet-700/40 flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <Image src={ORE_COLORS[targetOre].luxuryImg} alt="세공품" width={28} height={28} unoptimized className="object-contain [image-rendering:pixelated] shrink-0" />
+              <div className="text-left flex flex-col gap-0.5">
+                <div className="text-[10px] text-muted-foreground">세공품</div>
+                <div className="font-bold text-violet-600 dark:text-violet-400 font-mono text-sm leading-tight">
+                  {simulationResult.refinedGeodeCount.toLocaleString(undefined, { maximumFractionDigits: 1 })}개
+                </div>
+                {simulationResult.rawGeodeCount > 0 && (
+                  <div className="text-[9px] text-muted-foreground whitespace-nowrap">
+                    미세공 {simulationResult.rawGeodeCount.toLocaleString(undefined, { maximumFractionDigits: 1 })}개
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* 6. Nav Points */}
         {(simulationResult.navDropRate > 0 || simulationResult.mineCartRate > 0) && (
           <div className="bg-muted p-3 rounded-xl border border-border flex items-center justify-between">
             <div className="flex items-center gap-2">
@@ -406,7 +482,7 @@ function ExpectedItemsCard({ targetOre, isTorchSelfMade, simulationResult }: Exp
           </div>
         )}
 
-        {/* 6. Skill Pulse (Kobi) */}
+        {/* 7. Skill Pulse (Kobi) */}
         {simulationResult.kobiSpawnRate > 0 && (
           <div className="bg-muted p-3 rounded-xl border border-border flex items-center justify-between">
             <div className="flex items-center gap-2">
@@ -454,39 +530,39 @@ function RecommendedSpecialists({
 }: RecommendedSpecialistsProps) {
   return (
     <section className="bg-card p-6 rounded-2xl border border-border shadow-sm">
-      <div className="flex flex-col mb-4 gap-2">
-        <div className="flex justify-between items-center">
+      <div className="flex justify-between items-center mb-4 gap-3 flex-wrap">
+        <div className="flex items-baseline gap-2 flex-wrap">
           <h3 className="text-base font-semibold text-foreground">추천 전문가 & 각인</h3>
-          <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => setExcludeStoneValue(!excludeStoneValue)}
-              title={`어빌리티 스톤 1개 = ${abilityStonePrice.toLocaleString()}G`}
-              className={cn(
-                "flex items-center gap-1 text-[10px] font-medium px-2 py-1 rounded-full border transition-colors",
-                excludeStoneValue
-                  ? "bg-foreground text-background border-foreground"
-                  : "bg-card text-muted-foreground border-border hover:border-muted-foreground"
-              )}
-            >
-              <img src="/img/shared/ability_stone.png" alt="" className="w-3 h-3 object-contain [image-rendering:pixelated]" />
-              어빌값 제외
-            </button>
-            <button
-              type="button"
-              onClick={() => setExcludeSpValue(!excludeSpValue)}
-              title={`스킬포인트 1개 = ${skillPointPrice.toLocaleString()}G`}
-              className={cn(
-                "flex items-center gap-1 text-[10px] font-medium px-2 py-1 rounded-full border transition-colors",
-                excludeSpValue
-                  ? "bg-foreground text-background border-foreground"
-                  : "bg-card text-muted-foreground border-border hover:border-muted-foreground"
-              )}
-            >
-              <img src="/img/shared/skill_arc.png" alt="" className="w-3 h-3 object-contain [image-rendering:pixelated]" />
-              스포값 제외
-            </button>
-          </div>
+        </div>
+        <div className="flex items-center gap-2 ml-auto">
+          <button
+            type="button"
+            onClick={() => setExcludeStoneValue(!excludeStoneValue)}
+            title={`어빌리티 스톤 1개 = ${abilityStonePrice.toLocaleString()}G`}
+            className={cn(
+              "inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1 rounded-full border transition-colors",
+              excludeStoneValue
+                ? "bg-blue-50 dark:bg-blue-950/40 border-blue-300 dark:border-blue-700 text-blue-700 dark:text-blue-300"
+                : "bg-muted border-border text-muted-foreground hover:border-muted-foreground"
+            )}
+          >
+            <span className={cn("w-2 h-2 rounded-full", excludeStoneValue ? "bg-blue-500" : "bg-muted-foreground/40")} />
+            어빌 값 제외
+          </button>
+          <button
+            type="button"
+            onClick={() => setExcludeSpValue(!excludeSpValue)}
+            title={`스킬포인트 1개 = ${skillPointPrice.toLocaleString()}G`}
+            className={cn(
+              "inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1 rounded-full border transition-colors",
+              excludeSpValue
+                ? "bg-blue-50 dark:bg-blue-950/40 border-blue-300 dark:border-blue-700 text-blue-700 dark:text-blue-300"
+                : "bg-muted border-border text-muted-foreground hover:border-muted-foreground"
+            )}
+          >
+            <span className={cn("w-2 h-2 rounded-full", excludeSpValue ? "bg-blue-500" : "bg-muted-foreground/40")} />
+            스킬포인트 값 제외
+          </button>
         </div>
         <span className="text-[10px] text-muted-foreground">
           * 각인은 각인 페이지에서 영혼 계약서 가격 입력 시 표시됩니다. 도구 최소 레벨은 고려되지 않습니다.
@@ -546,7 +622,7 @@ function RecommendedSpecialists({
                 </div>
 
                 {/* Right: Numbers & Costs */}
-                <div className="flex items-center gap-6 justify-between md:justify-end border-t md:border-t-0 pt-3 md:pt-0 border-border/50">
+                <div className="flex flex-wrap items-center gap-x-6 gap-y-2 justify-between md:justify-end border-t md:border-t-0 pt-3 md:pt-0 border-border/50">
                   <div className="flex flex-col md:items-end gap-0.5">
                     <span className="text-[10px] text-muted-foreground">투자 비용</span>
                     <div className="flex items-center gap-2 text-[11px] font-mono text-foreground font-bold">
@@ -573,17 +649,17 @@ function RecommendedSpecialists({
                       )}
                     </div>
                   </div>
-                  <div className="flex flex-col md:items-end gap-0.5 min-w-[56px]">
-                    <span className="text-[10px] text-muted-foreground">본전 회수</span>
-                    <span className="text-xs font-bold text-foreground font-mono">
-                      {Math.ceil(item.daysToRecover)}일
+                  <div className="flex flex-col md:items-end gap-0.5 min-w-[100px]">
+                    <span className="text-[10px] text-muted-foreground font-medium">일일 추가 수익</span>
+                    <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 font-mono flex items-center gap-0.5">
+                      +{Math.round(item.profitIncr).toLocaleString()}
+                      <CoinIcon size={12} className="inline-block" />
                     </span>
                   </div>
                   <div className="flex flex-col md:items-end gap-0.5">
-                    <span className="text-[10px] text-muted-foreground">일일 추가 수익</span>
-                    <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 font-mono flex items-center gap-0.5">
-                      +{Math.round(item.profitIncr).toLocaleString()}
-                      <CoinIcon size={11} className="inline-block" />
+                    <span className="text-[10px] text-muted-foreground font-medium">본전 회수</span>
+                    <span className="text-xs font-bold text-foreground font-mono">
+                      {Math.ceil(item.daysToRecover)}일
                     </span>
                   </div>
                 </div>
@@ -604,15 +680,18 @@ function RecommendedSpecialists({
 // MAIN COMPONENT EXPORTS
 // ============================================================================
 
+const GENERATOR_TIERS = ['하급', '중급', '상급'] as const;
+
 export function MiningGuideClient() {
   const {
     targetOre, isTorchSelfMade,
     torchStackPrice,
     sparkle, dazzle, lucky,
-    fiery, pickaxeStage,
+    fiery, preciousPrice, gemGod, pickaxeStage,
     stamina,
     ingotPrice, navPointPrice, skillPointPrice,
     gamePrices,
+    generatorTier, setGeneratorTier,
     engraving, updateConfig, updateExpertConfig, updateEngraving,
     excludeStoneValue, setExcludeStoneValue,
     excludeSpValue, setExcludeSpValue,
@@ -622,6 +701,7 @@ export function MiningGuideClient() {
   } = useMiningSimulator();
 
   const [isEngravingExpanded, setIsEngravingExpanded] = useState(true);
+  const [gemMode, setGemMode] = useState<'include' | 'exclude'>('include');
 
   const inactiveEngravings = (() => {
     const items: { label: string; minEnhance: number }[] = [];
@@ -678,6 +758,30 @@ export function MiningGuideClient() {
                     navPointPrice={navPointPrice}
                     updateConfig={updateConfig}
                   />
+
+                  <div className="pt-4 border-t border-border">
+                    <label className="block text-sm font-bold text-foreground mb-2">광채 생성기</label>
+                    <div className="grid grid-cols-3 gap-2">
+                      {GENERATOR_TIERS.map((tier) => (
+                        <button
+                          key={tier}
+                          type="button"
+                          onClick={() => setGeneratorTier(tier)}
+                          className={cn(
+                            "py-2 px-1 rounded-lg text-sm font-bold transition-all border",
+                            generatorTier === tier
+                              ? 'bg-foreground text-background border-foreground'
+                              : 'bg-card text-muted-foreground border-border hover:border-muted-foreground'
+                          )}
+                        >
+                          {tier}
+                        </button>
+                      ))}
+                    </div>
+                    {pickaxeStage < 7 && (
+                      <p className="text-[10px] text-muted-foreground/70 mt-1.5">7강 이상 필요 (현재 미적용)</p>
+                    )}
+                  </div>
                 </Accordion>
 
                 {/* 3. Stats & Equipment Accordion */}
@@ -710,6 +814,12 @@ export function MiningGuideClient() {
                     />
                     <SliderInput label="불붙은 곡괭이" value={fiery} setter={(v) => updateExpertConfig('fiery', v)} max={10}
                       icon={<Image src={SKILL_IMGS['불붙은 곡괭이']} alt="fiery" width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />}
+                    />
+                    <SliderInput label="귀하신 몸값" value={preciousPrice} setter={(v) => updateExpertConfig('preciousPrice', v)} max={6}
+                      icon={<Image src={SKILL_IMGS['귀하신 몸값']} alt="귀하신 몸값" width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />}
+                    />
+                    <SliderInput label="세공의 신" value={gemGod} setter={(v) => updateExpertConfig('gemGod', v)} max={4}
+                      icon={<Image src={SKILL_IMGS['세공의 신']} alt="세공의 신" width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />}
                     />
                   </div>
                   <p className="text-[10px] text-muted-foreground/70 mt-2">
@@ -837,6 +947,8 @@ export function MiningGuideClient() {
               targetOre={targetOre}
               isTorchSelfMade={isTorchSelfMade}
               simulationResult={simulationResult}
+              gemMode={gemMode}
+              setGemMode={setGemMode}
             />
 
             {/* 2. Expected Items Card */}
@@ -844,6 +956,7 @@ export function MiningGuideClient() {
               targetOre={targetOre}
               isTorchSelfMade={isTorchSelfMade}
               simulationResult={simulationResult}
+              gemMode={gemMode}
             />
 
             {/* 3. Recommended Upgrades Card */}

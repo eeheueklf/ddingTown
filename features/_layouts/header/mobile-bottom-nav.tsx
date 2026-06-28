@@ -6,6 +6,7 @@ import Link from "next/link"
 import { cn } from "@/lib/utils/format"
 import { jobCategories, secondaryMenus, groupMenuItems, type JobCategory } from "@/lib/config/menu"
 import { useRecordVisit } from "@/features/(home)/home/quick-access/use-quick-access"
+import { trackEvent } from "@/lib/analytics/amplitude"
 import {
   Drawer,
   DrawerClose,
@@ -38,7 +39,7 @@ export function MobileBottomNav() {
               <button
                 key={id}
                 disabled={!available}
-                onClick={() => available && setOpenJob(id as JobCategory)}
+                onClick={() => { if (!available) return; trackEvent('job_tab_click', { job_id: id, platform: 'mobile' }); setOpenJob(id as JobCategory) }}
                 className={cn(
                   "flex-1 flex flex-col items-center justify-center gap-1 text-[10px] font-medium transition-colors",
                   !available

@@ -1,5 +1,7 @@
 // @/features/auth/hooks/useUser.ts
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query"
+import { useEffect } from "react"
+import { identifyUser, resetUser } from "@/lib/analytics/amplitude"
 import { toast } from "sonner"
 import * as authService from "../service/authService"
 import { getDiscordAvatarUrl } from "@/lib/utils/userUtils"
@@ -18,6 +20,14 @@ export function useUser() {
     ...query.data,
     avatarUrl: getDiscordAvatarUrl(query.data),
   } : null;
+
+  useEffect(() => {
+    if (query.data?.id) {
+      identifyUser(query.data.id, { primary_job: query.data.primary_job ?? null })
+    } else if (query.isFetched && !query.data) {
+      resetUser()
+    }
+  }, [query.data?.id, query.isFetched])
 
   // 마인크래프트 ID 업데이트 뮤테이션
   const updateMinecraftIdMutation = useMutation({
@@ -46,7 +56,11 @@ export function useUser() {
       toast.success("한글닉네임이 저장되었습니다!")
     },
     onError: (error: any) => {
-      toast.error("저장 실패: " + error.message)
+      if (error.code === '23505') {
+        toast.error("중복된 닉네임입니다.")
+      } else {
+        toast.error("저장 실패: " + error.message)
+      }
     }
   })
 

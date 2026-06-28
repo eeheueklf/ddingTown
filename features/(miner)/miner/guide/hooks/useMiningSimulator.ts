@@ -2,6 +2,7 @@
 
 import { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import { ORE_TYPES, OreType } from '@/lib/data/miner';
+import type { GeneratorTier } from '@/lib/data/miner_gem';
 import { useLocalStorage } from '@/shared/hooks/use-local-storage';
 import { STORAGE_KEYS } from '@/lib/config/storage-keys';
 import { useGamePrices } from '@/shared/hooks/use-game-prices';
@@ -26,6 +27,7 @@ interface ExpertFields {
   luckyHit: number;
   fiery: number;
   preciousPrice: number;
+  gemGod: number;
 }
 
 export interface MinerEngravingConfig {
@@ -48,7 +50,7 @@ const DEFAULT_CONFIG: MiningConfig = {
 };
 
 const DEFAULT_EXPERT: ExpertFields = {
-  sparkle: 0, dazzle: 0, luckyHit: 0, fiery: 0, preciousPrice: 0,
+  sparkle: 0, dazzle: 0, luckyHit: 0, fiery: 0, preciousPrice: 0, gemGod: 0,
 };
 
 export function useMiningSimulator() {
@@ -82,12 +84,14 @@ export function useMiningSimulator() {
         luckyHit: dbConfig.luckyHit,
         fiery: dbConfig.fiery,
         preciousPrice: dbConfig.preciousPrice,
+        gemGod: dbConfig.gemGod,
       }));
       dbLoadedRef.current = true;
     }).catch(() => { dbLoadedRef.current = true; });
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user, isUserLoading]);
 
+  const [generatorTier, setGeneratorTier] = useLocalStorage<GeneratorTier>(STORAGE_KEYS.MINER_GEM_GENERATOR, '중급');
   const [excludeStoneValue, setExcludeStoneValue] = useLocalStorage<boolean>(STORAGE_KEYS.MINING_EXCLUDE_STONE_VALUE, false);
   const [excludeSpValue, setExcludeSpValue] = useLocalStorage<boolean>(STORAGE_KEYS.MINING_EXCLUDE_SP_VALUE, false);
   const { skillPointPrice, setSkillPointPrice, ...restGamePrices } = useGamePrices();
@@ -119,6 +123,8 @@ export function useMiningSimulator() {
       lucky: expertConfig.luckyHit ?? 0,
       fiery: expertConfig.fiery ?? 0,
       preciousPrice: expertConfig.preciousPrice ?? 0,
+      gemGod: expertConfig.gemGod ?? 0,
+      generatorTier,
       targetOre: validTargetOre,
       skillPointPrice,
       gamePrices,
@@ -131,7 +137,7 @@ export function useMiningSimulator() {
       },
     });
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [config, expertConfig, engraving, validTargetOre, skillPointPrice, excludeStoneValue, excludeSpValue,
+  }, [config, expertConfig, engraving, validTargetOre, skillPointPrice, generatorTier, excludeStoneValue, excludeSpValue,
       restGamePrices.abilityStonePrice, restGamePrices.lifestoneLow, restGamePrices.lifestoneMid, restGamePrices.lifestoneHigh,
       contractPrice, stonePrices]);
 
@@ -144,6 +150,7 @@ export function useMiningSimulator() {
     lucky: expertConfig.luckyHit ?? 0,
     fiery: expertConfig.fiery ?? 0,
     preciousPrice: expertConfig.preciousPrice ?? 0,
+    gemGod: expertConfig.gemGod ?? 0,
     pickaxeStage: config.pickaxeStage,
     stamina: config.stamina,
     ingotPrice: config.ingotPrice ?? 6000,
@@ -158,6 +165,7 @@ export function useMiningSimulator() {
     updateEngraving,
     setConfig,
 
+    generatorTier, setGeneratorTier,
     excludeStoneValue, setExcludeStoneValue,
     excludeSpValue, setExcludeSpValue,
 
