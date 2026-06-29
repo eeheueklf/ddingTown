@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import Image from "next/image";
 import { Fish, RotateCcw, ExternalLink, Check } from "lucide-react";
 import { useLocalStorage } from "@/shared/hooks/use-local-storage";
@@ -66,6 +66,20 @@ export function HarvestClient() {
   const [result, setResult] = useState<HarvestResult | null>(null);
   const [isCalculating, setIsCalculating] = useState(false);
 
+  // useLocalStorage는 비동기로 hydration되므로, 초기 렌더 시 draft가 {}로 고정된다.
+  // localStorage 로드 후 inventory/intermediateInventory가 변경되면 draft를 동기화한다.
+  // 사용자가 이미 수정한 경우에는 덮어쓰지 않는다.
+  const inventoryModifiedRef = useRef(false);
+  const intermediateModifiedRef = useRef(false);
+
+  useEffect(() => {
+    if (!inventoryModifiedRef.current) setDraftInventory(inventory);
+  }, [inventory]);
+
+  useEffect(() => {
+    if (!intermediateModifiedRef.current) setDraftIntermediate(intermediateInventory);
+  }, [intermediateInventory]);
+
   const isDirty = useMemo(() => {
     const invKeys = new Set([...Object.keys(draftInventory), ...Object.keys(inventory)]);
     for (const k of invKeys) {
@@ -110,6 +124,7 @@ export function HarvestClient() {
   }, [input]);
 
   const setDraftInv = (type: string, star: number, value: number) => {
+    inventoryModifiedRef.current = true;
     setDraftInventory(prev => ({ ...prev, [`${type}${star}`]: Math.max(0, value) }));
   };
 
@@ -124,6 +139,7 @@ export function HarvestClient() {
   };
 
   const updateDraftIntermediate = (name: string, val: number) => {
+    intermediateModifiedRef.current = true;
     setDraftIntermediate(prev => ({ ...prev, [name]: Math.max(0, val) }));
   };
 
