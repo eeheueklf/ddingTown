@@ -241,7 +241,7 @@ export function GoalListSetting() {
           onChange={e => setNewTitle(e.target.value)}
           onKeyDown={e => { if (e.key === "Enter") addGoal(newTitle) }}
           placeholder="목표를 입력하고 Enter"
-          className="w-full h-9 px-3.5 rounded-xl border border-dashed border-border/60 bg-background/40 text-xs font-semibold text-foreground placeholder:text-muted-foreground/35 outline-none focus:border-border/80 focus:bg-background/60 transition-all duration-200"
+          className="w-full h-9 px-3.5 rounded-xl border border-dashed border-border/60 bg-background/40 text-[16px] sm:text-xs font-semibold text-foreground placeholder:text-muted-foreground/35 outline-none focus:border-border/80 focus:bg-background/60 transition-all duration-200"
         />
       </div>
     </div>
@@ -318,7 +318,7 @@ function GoalItem({
         onChange={(e) => onUpdate({ title: e.target.value })}
         placeholder="목표를 입력하세요"
         className={cn(
-          "flex-1 min-w-0 text-xs bg-transparent border-none outline-none p-0 focus:ring-0 font-semibold text-foreground/90 transition-all",
+          "flex-1 min-w-0 text-[16px] sm:text-xs bg-transparent border-none outline-none p-0 focus:ring-0 font-semibold text-foreground/90 transition-all",
           "placeholder:text-muted-foreground/30",
           isDone && "line-through text-muted-foreground/45 font-medium"
         )}

@@ -297,13 +297,27 @@ export function calculateMiningSimulation(params: MiningSimulationParams) {
 
     // expectedDailyGemKobis는 고정 (보석 코비 각인은 후보군에 미포함)
     const sTotalDailyGeodes = totalDestroys * (sSparkleEff / 100) * sSparkleAmt + expectedDailyGemKobis;
+
+    let sGemsPerDay = 0;
+    if (generatorTier && sStage >= 7) {
+      const sGenerator = BRILLIANCE_GENERATORS.find(g => g.tier === generatorTier);
+      if (sGenerator) {
+        const sPickaxeBonus = SAGE_PICKAXE_BONUSES[sStage];
+        const sOreRateBonus = sPickaxeBonus?.oreRateBonus ?? 0;
+        const sEffectiveOreRatePct = Number(sGenerator.oreRatePct) + sOreRateBonus;
+        const sEffectiveOresPerDay = Number(sGenerator.dailyCapacity) * sEffectiveOreRatePct / 100;
+        const sGemsForOre = GEM_TYPES.filter(g => g.oreType === targetOre);
+        const sAvgOresPerGeode = sGemsForOre.reduce((sum, g) => sum + g.dropRate * oresPerGem(g.startGrade), 0);
+        if (sAvgOresPerGeode > 0) sGemsPerDay = sEffectiveOresPerDay / sAvgOresPerGeode;
+      }
+    }
+
     let hEvGeode: number;
-    if (gemsPerDay > 0) {
-      const sRefined = Math.min(sTotalDailyGeodes, gemsPerDay);
-      const sRaw = Math.max(0, sTotalDailyGeodes - gemsPerDay);
+    if (sGemsPerDay > 0) {
+      const sRefined = Math.min(sTotalDailyGeodes, sGemsPerDay);
+      const sRaw = Math.max(0, sTotalDailyGeodes - sGemsPerDay);
       hEvGeode = sRefined * sGemSalePrice + sRaw * sRawGeodeSalePrice;
     } else {
-      // 생성기 미사용 시 전량 원석 판매 — 귀하신 몸값·세공의 신은 세공 가격에만 영향하므로 수익 증분 없음
       hEvGeode = sTotalDailyGeodes * sRawGeodeSalePrice;
     }
 

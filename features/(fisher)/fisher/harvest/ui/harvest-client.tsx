@@ -61,6 +61,7 @@ export function HarvestClient() {
   );
   const [mode, setMode] = useLocalStorage<HarvestMode>(STORAGE_KEYS.FISHER_HARVEST_MODE, "profit");
 
+  const [draftStamina, setDraftStamina] = useState<number>(stamina);
   const [draftInventory, setDraftInventory] = useState<Record<string, number>>(inventory);
   const [draftIntermediate, setDraftIntermediate] = useState<Record<string, number>>(intermediateInventory);
   const [result, setResult] = useState<HarvestResult | null>(null);
@@ -69,8 +70,13 @@ export function HarvestClient() {
   // useLocalStorage는 비동기로 hydration되므로, 초기 렌더 시 draft가 {}로 고정된다.
   // localStorage 로드 후 inventory/intermediateInventory가 변경되면 draft를 동기화한다.
   // 사용자가 이미 수정한 경우에는 덮어쓰지 않는다.
+  const staminaModifiedRef = useRef(false);
   const inventoryModifiedRef = useRef(false);
   const intermediateModifiedRef = useRef(false);
+
+  useEffect(() => {
+    if (!staminaModifiedRef.current) setDraftStamina(stamina);
+  }, [stamina]);
 
   useEffect(() => {
     if (!inventoryModifiedRef.current) setDraftInventory(inventory);
@@ -81,6 +87,7 @@ export function HarvestClient() {
   }, [intermediateInventory]);
 
   const isDirty = useMemo(() => {
+    if (draftStamina !== stamina) return true;
     const invKeys = new Set([...Object.keys(draftInventory), ...Object.keys(inventory)]);
     for (const k of invKeys) {
       if ((draftInventory[k] || 0) !== (inventory[k] || 0)) return true;
@@ -90,7 +97,7 @@ export function HarvestClient() {
       if ((draftIntermediate[k] || 0) !== (intermediateInventory[k] || 0)) return true;
     }
     return false;
-  }, [draftInventory, inventory, draftIntermediate, intermediateInventory]);
+  }, [draftStamina, stamina, draftInventory, inventory, draftIntermediate, intermediateInventory]);
 
   const alchemyBonus = (config.alchemyPrice ?? 0) > 0
     ? FISHER_SKILL_DATA.ALCHEMY_PRICE[(config.alchemyPrice ?? 1) - 1].effect / 100
@@ -129,6 +136,7 @@ export function HarvestClient() {
   };
 
   const applyAll = () => {
+    setStamina(draftStamina);
     setInventory(draftInventory);
     setIntermediateInventory(draftIntermediate);
   };
@@ -410,20 +418,19 @@ export function HarvestClient() {
               <div className="space-y-3">
                 <input
                   type="number"
-                  min={15}
-                  max={12000}
-                  value={stamina}
-                  onChange={e => setStamina(Math.max(15, Number(e.target.value) || 3000))}
+                  min={0}
+                  value={draftStamina}
+                  onChange={e => { staminaModifiedRef.current = true; setDraftStamina(Number(e.target.value) || 0); }}
                   className="w-full h-10 px-3 rounded-md text-sm font-mono bg-card border border-border text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
                 />
                 <div className="flex gap-1.5 flex-wrap">
                   {[3000, 4500, 6000, 12000].map(v => (
                     <button
                       key={v}
-                      onClick={() => setStamina(v)}
+                      onClick={() => { staminaModifiedRef.current = true; setDraftStamina(v); }}
                       className={cn(
                         "text-[11px] font-semibold px-2.5 py-1 rounded-full border transition-colors",
-                        stamina === v
+                        draftStamina === v
                           ? "bg-blue-600 text-white border-blue-600"
                           : "bg-card text-muted-foreground border-border hover:border-muted-foreground",
                       )}
@@ -433,7 +440,7 @@ export function HarvestClient() {
                   ))}
                 </div>
                 <p className="text-[10px] text-muted-foreground">
-                  총 {Math.floor(stamina / STAMINA_PER_CATCH).toLocaleString()}회 채집
+                  총 {Math.floor(draftStamina / STAMINA_PER_CATCH).toLocaleString()}회 채집
                 </p>
               </div>
             </section>
