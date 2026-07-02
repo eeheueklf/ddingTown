@@ -34,7 +34,7 @@ export function HeaderNavigation({ activeJob, onJobChange, className }: HeaderNa
   return (
     <header className={cn("w-full bg-background/85 backdrop-blur supports-[backdrop-filter]:bg-background/70", className)}>
       <div className="mx-auto max-w-7xl px-4">
-        <div className="flex h-16 items-center gap-6">
+        <div className="flex h-16 items-center justify-between gap-6">
 
           {/* 왼쪽: 로고 + 뱃지 */}
           <div className="flex items-center gap-3 shrink-0">
@@ -77,7 +77,7 @@ export function HeaderNavigation({ activeJob, onJobChange, className }: HeaderNa
           </div>
 
           {/* 가운데: 직업 선택 nav */}
-          <nav className="hidden xs:flex flex-1 items-center justify-center gap-2">
+          <nav className="hidden md:flex flex-1 items-center justify-center gap-2">
             {jobCategories.map((item) => (
               <PrimaryNavItem
                 key={item.id}

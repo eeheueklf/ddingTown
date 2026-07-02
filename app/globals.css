@@ -104,8 +104,8 @@ html {
   --sidebar-ring: #EF4444;
 }
 
-@theme inline {
-  --breakpoint-xs: 480px;
+@theme {
+  --breakpoint-xs: 30rem;
   --font-sans: 'Pretendard', 'Geist', 'Geist Fallback', sans-serif;
   --font-a2z: 'A2zR', sans-serif;
   --font-a2z-bold: 'A2z', sans-serif;
