@@ -44,7 +44,7 @@ const sortByOrder = <T extends [string, unknown]>(entries: T[]) =>
   });
 
 const SUB_MATERIAL_ORDER: Record<string, number> = {
-  "해초": -2, "켈프": -2, "불우렁쉥이": -2, "유리병": -2, "발광열매": -2,
+  "해초": -2, "켈프 더미": -2, "불우렁쉥이": -2, "유리병": -2, "발광열매": -2,
   "점토": 0, "깐새우": 0, "참나무잎": 0, "청금석블록": 0, "네더랙": 0, "죽은관산호블록": 0,
   "모래": 10, "도미회": 10, "가문비나무잎": 10, "레드스톤블록": 10, "마그마블록": 10, "죽은사방산호블록": 10,
   "흙": 20, "청어회": 20, "자작나무잎": 20, "철주괴": 20, "영혼흙": 20, "죽은거품산호블록": 20,
@@ -91,7 +91,8 @@ function getItemTimeSec(name: string, qty: number, isFinal: boolean, tier: numbe
 
 function getSlotSize(name: string): number {
   if (name.endsWith("핵")) return 50;
-  if (name.endsWith("결정")) return 24;
+  if (name === "방어 오염의 결정") return 33;
+  if (name.endsWith("결정")) return 49;
   if (name.endsWith("영약")) return 24;
   return 0;
 }
