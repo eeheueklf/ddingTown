@@ -18,7 +18,7 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
         />
       </div>
 
-      <div className="flex flex-col flex-1 min-w-0">
+      <div className="flex flex-col flex-1 min-w-0 overflow-x-clip">
         <main className="flex-1 p-4 pb-24 xs:p-6 xs:pb-6 lg:p-10">
           <div className="max-w-[1200px] mx-auto w-full">
             {children}
