@@ -123,7 +123,7 @@ export function StaminaCalcClient() {
       }));
       dbLoadedRef.current = true;
     }).catch(() => { dbLoadedRef.current = true; });
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user, isUserLoading]);
 
   const [fisherInscription, setFisherInscription] = useLocalStorage<Record<string, number>>("ddingTown_fisher_inscription", {});
@@ -611,7 +611,7 @@ export function StaminaCalcClient() {
                     <>
                       <span className="text-emerald-200">어패류 판매 {formatNum(seafoodSaleRevenue)}G<span className="text-emerald-300/60 text-[10px] ml-1">(수수료 5% 차감)</span></span>
                       {whaleRevenue95 > 0 && (
-                        <span className="text-cyan-200">+ 정령 고래 {formatNum(whaleRevenue95)}G<span className="text-cyan-300/60 text-[10px] ml-1">(수수료 5% 차감)</span></span>
+                        <span className="text-cyan-200">+ 정령 고래 {formatNum(whaleRevenue95)}G<span className="text-cyan-300/60 text-[10px] ml-1">(×95%)</span></span>
                       )}
                       {craftRevenue > 0 && (
                         <span className="text-violet-200">
