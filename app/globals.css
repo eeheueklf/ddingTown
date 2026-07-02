@@ -6,27 +6,30 @@
 html {
   scrollbar-gutter: stable;
 }
+
 @font-face {
-    font-family: 'Pretendard';
-    src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/pretendard@1.0/Pretendard-Light.woff2') format('woff2');
-    font-weight: 300;
-    font-display: swap;
+  font-family: 'Pretendard';
+  src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/pretendard@1.0/Pretendard-Light.woff2') format('woff2');
+  font-weight: 300;
+  font-display: swap;
 }
 
 @font-face {
-    font-family: 'A2zR';
-    src: url('/fonts/A2Z-4Regular.woff2') format('woff2');
-    font-display: swap;
+  font-family: 'A2zR';
+  src: url('/fonts/A2Z-4Regular.woff2') format('woff2');
+  font-display: swap;
 }
+
 @font-face {
-    font-family: 'A2z';
-    src: url('/fonts/A2Z-7Bold.woff2') format('woff2');
-    font-display: swap;
+  font-family: 'A2z';
+  src: url('/fonts/A2Z-7Bold.woff2') format('woff2');
+  font-display: swap;
 }
 
 .pixel-art {
   image-rendering: pixelated;
 }
+
 :root {
   --background: #ffffff;
   --foreground: oklch(0.15 0.01 260);
@@ -49,7 +52,7 @@ html {
   --border: oklch(0.94 0.005 260);
   --input: oklch(0.96 0.005 260);
   --ring: oklch(0.55 0.01 260);
-  --gold: #F59E0B ;
+  --gold: #F59E0B;
   --chart-1: oklch(0.55 0.18 145);
   --chart-2: oklch(0.55 0.18 45);
   --chart-3: oklch(0.5 0.15 200);
@@ -58,8 +61,8 @@ html {
   --radius: 0.75rem;
   --sidebar: oklch(0.99 0 0);
   --sidebar-foreground: oklch(0.15 0.01 260);
-  --sidebar-primary:  #ffffff;
-  --sidebar-secondary:  #ffffff;
+  --sidebar-primary: #ffffff;
+  --sidebar-secondary: #ffffff;
   --sidebar-primary-foreground: oklch(1 0 0);
   --sidebar-accent: oklch(0.97 0.005 260);
   --sidebar-accent-foreground: oklch(0.25 0.01 260);
@@ -155,9 +158,11 @@ html {
   * {
     @apply border-border outline-ring/50;
   }
+
   html {
     scrollbar-gutter: stable;
   }
+
   body {
     @apply bg-background text-foreground;
   }
@@ -167,25 +172,32 @@ html {
   .glass-card {
     @apply bg-card/80 backdrop-blur-xl border border-border shadow-lg shadow-black/10;
   }
+
   .glass-card-solid {
     @apply bg-card border border-border shadow-lg shadow-black/10;
   }
+
   .glass-ticker {
     @apply bg-card/90 backdrop-blur-md border-b border-border;
   }
+
   .profit-badge {
     @apply bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/30 dark:text-emerald-400 dark:border-emerald-800/50;
   }
+
   .loss-badge {
     @apply bg-red-50 text-red-700 border border-red-200 dark:bg-red-950/30 dark:text-red-400 dark:border-red-800/50;
   }
+
   .sold-stamp {
     @apply relative after:content-['SOLD'] after:absolute after:inset-0 after:flex after:items-center after:justify-center after:text-4xl after:font-black after:text-red-500/30 after:-rotate-12;
   }
+
   .scrollbar-none {
     scrollbar-width: none;
     -ms-overflow-style: none;
   }
+
   .scrollbar-none::-webkit-scrollbar {
     display: none;
   }
@@ -195,26 +207,33 @@ html {
 .custom-scrollbar {
   /* Firefox 대응 */
   scrollbar-width: thin;
-  scrollbar-color: rgba(161, 161, 170, 0.3) transparent; /* thumb, track */
+  scrollbar-color: rgba(161, 161, 170, 0.3) transparent;
+  /* thumb, track */
 }
 
 /* Webkit (Chrome, Safari, Edge) 대응 */
 .custom-scrollbar::-webkit-scrollbar {
-  width: 6px; /* 스크롤바 너비 */
+  width: 6px;
+  /* 스크롤바 너비 */
 }
 
 .custom-scrollbar::-webkit-scrollbar-track {
-  background: transparent; /* 트랙 배경 (투명하게 처리하여 디자인 일관성 유지) */
+  background: transparent;
+  /* 트랙 배경 (투명하게 처리하여 디자인 일관성 유지) */
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background-color: rgba(161, 161, 170, 0.3); /* zinc-400 컬러에 투명도 적용 */
-  border-radius: 20px; /* 둥근 모서리 */
-  border: 1px solid transparent; /* 트랙과의 간격 효과 */
+  background-color: rgba(161, 161, 170, 0.3);
+  /* zinc-400 컬러에 투명도 적용 */
+  border-radius: 20px;
+  /* 둥근 모서리 */
+  border: 1px solid transparent;
+  /* 트랙과의 간격 효과 */
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(161, 161, 170, 0.5); /* 호버 시 조금 더 진하게 */
+  background-color: rgba(161, 161, 170, 0.5);
+  /* 호버 시 조금 더 진하게 */
 }
 
 /* 모달 내부의 긴 댓글 영역 등을 위해 부드러운 스크롤 적용 */
@@ -243,29 +262,57 @@ html {
 }
 
 @keyframes float-spark {
-  0%   { transform: translateY(0)     scale(1);   opacity: 0; }
-  15%  { opacity: 1; }
-  85%  { opacity: 0.6; }
-  100% { transform: translateY(-65px) scale(0.2); opacity: 0; }
+  0% {
+    transform: translateY(0) scale(1);
+    opacity: 0;
+  }
+
+  15% {
+    opacity: 1;
+  }
+
+  85% {
+    opacity: 0.6;
+  }
+
+  100% {
+    transform: translateY(-65px) scale(0.2);
+    opacity: 0;
+  }
 }
 
 @keyframes float-spark-drift {
-  0%   { transform: translateY(0)     translateX(0)   scale(1);    opacity: 0; }
-  12%  { opacity: 1; }
-  50%  { transform: translateY(-30px) translateX(7px) scale(1.15); }
-  88%  { opacity: 0.5; }
-  100% { transform: translateY(-68px) translateX(-4px) scale(0.15); opacity: 0; }
+  0% {
+    transform: translateY(0) translateX(0) scale(1);
+    opacity: 0;
+  }
+
+  12% {
+    opacity: 1;
+  }
+
+  50% {
+    transform: translateY(-30px) translateX(7px) scale(1.15);
+  }
+
+  88% {
+    opacity: 0.5;
+  }
+
+  100% {
+    transform: translateY(-68px) translateX(-4px) scale(0.15);
+    opacity: 0;
+  }
 }
 
 /* ─── Pokémon-style holographic card (최강 달성자) ─── */
 .holo-card {
   transform:
-    perspective(500px)
-    rotateX(var(--tilt-x, 0deg))
-    rotateY(var(--tilt-y, 0deg));
+    perspective(500px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
   transition: transform 0.08s linear;
   will-change: transform;
 }
+
 .holo-card.is-snapping {
   transition: transform 0.55s cubic-bezier(0.23, 1, 0.32, 1);
 }
@@ -277,16 +324,14 @@ html {
   z-index: 3;
   pointer-events: none;
   clip-path: inset(0 round 1rem);
-  background-image: repeating-linear-gradient(
-    0deg,
-    hsl(2deg   100% 73%),
-    hsl(54deg  100% 62%) 14.3%,
-    hsl(89deg  100% 57%) 28.6%,
-    hsl(180deg 100% 57%) 42.9%,
-    hsl(220deg 100% 73%) 57.2%,
-    hsl(280deg 100% 72%) 71.5%,
-    hsl(2deg   100% 73%) 85.8%
-  );
+  background-image: repeating-linear-gradient(0deg,
+      hsl(2deg 100% 73%),
+      hsl(54deg 100% 62%) 14.3%,
+      hsl(89deg 100% 57%) 28.6%,
+      hsl(180deg 100% 57%) 42.9%,
+      hsl(220deg 100% 73%) 57.2%,
+      hsl(280deg 100% 72%) 71.5%,
+      hsl(2deg 100% 73%) 85.8%);
   background-size: 200% 700%;
   background-position: 50% calc(var(--gy, 50) * 3.5%);
   mix-blend-mode: overlay;
@@ -294,7 +339,10 @@ html {
   opacity: 0;
   transition: opacity 0.35s ease;
 }
-.holo-card.interacting .holo-card-shine { opacity: 0.38; }
+
+.holo-card.interacting .holo-card-shine {
+  opacity: 0.38;
+}
 
 /* 마우스 따라 이동하는 글레어 */
 .holo-card-glare {
@@ -303,29 +351,50 @@ html {
   z-index: 4;
   pointer-events: none;
   clip-path: inset(0 round 1rem);
-  background: radial-gradient(
-    farthest-corner circle at var(--px, 50%) var(--py, 50%),
-    rgba(255,255,255,0.65) 5%,
-    rgba(255,255,255,0.35) 25%,
-    rgba(0,0,0,0.3) 80%
-  );
+  background: radial-gradient(farthest-corner circle at var(--px, 50%) var(--py, 50%),
+      rgba(255, 255, 255, 0.65) 5%,
+      rgba(255, 255, 255, 0.35) 25%,
+      rgba(0, 0, 0, 0.3) 80%);
   mix-blend-mode: overlay;
   opacity: 0;
   transition: opacity 0.35s ease;
 }
-.holo-card.interacting .holo-card-glare { opacity: 0.55; }
+
+.holo-card.interacting .holo-card-glare {
+  opacity: 0.55;
+}
 
 @keyframes twinkle-star {
-  0%, 100% { transform: scale(0) rotate(0deg);   opacity: 0; }
-  40%, 60% { transform: scale(1) rotate(180deg); opacity: 1; }
+
+  0%,
+  100% {
+    transform: scale(0) rotate(0deg);
+    opacity: 0;
+  }
+
+  40%,
+  60% {
+    transform: scale(1) rotate(180deg);
+    opacity: 1;
+  }
 }
 
 @keyframes banner-shine {
-  0%   { transform: translateX(-120%) skewX(-15deg); }
-  100% { transform: translateX(240%)  skewX(-15deg); }
+  0% {
+    transform: translateX(-120%) skewX(-15deg);
+  }
+
+  100% {
+    transform: translateX(240%) skewX(-15deg);
+  }
 }
 
 @keyframes marquee {
-  from { transform: translateX(0); }
-  to   { transform: translateX(-50%); }
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(-50%);
+  }
 }
