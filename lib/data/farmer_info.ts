@@ -217,4 +217,19 @@ export const FARMER_SKILL_DATA = {
     { lv: 2, point: 15, gold: 2000000, stone: 30, effect: 60 },
     { lv: 3, point: 30, gold: 4000000, stone: 60, effect: 80 },
   ],
+
+  // [마을] 인간 트랙터 (경작 범위 y칸)
+  HUMAN_TRACTOR: [
+    { lv: 1, point: 10, gold: 1000000, stone: 20, effect: 3 },
+    { lv: 2, point: 30, gold: 3000000, stone: 60, effect: 5 },
+    { lv: 3, point: 50, gold: 5000000, stone: 100, effect: 10 },
+    { lv: 4, point: 100, gold: 10000000, stone: 200, effect: 20 },
+  ],
+
+  // [세레니티] 빠르고 따뜻하게 (우유 스티머 모듈 제작 시간 감소 %)
+  FAST_WARM: [
+    { lv: 1, point: 10, gold: 1000000, stone: 20, effect: 40 },
+    { lv: 2, point: 15, gold: 2000000, stone: 30, effect: 60 },
+    { lv: 3, point: 30, gold: 4000000, stone: 60, effect: 80 },
+  ],
 };

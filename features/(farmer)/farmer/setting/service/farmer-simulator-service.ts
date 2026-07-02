@@ -15,6 +15,7 @@ export interface FarmerConfig {
   kitchenSlot: number;
   baseDrop: number;
   harvestRange: number;
+  humanTractor: number;
   processSlot: number;
   seedPlant: number;
   freshKeep: number;
@@ -23,6 +24,7 @@ export interface FarmerConfig {
   coffeeTray: number;
   barista: number;
   coffeeKeep: number;
+  fastWarm: number;
   coffeeClick: number;
 }
 
@@ -42,6 +44,7 @@ export function calculateFarmerSimulation(params: FarmerConfig) {
     [params.kitchenSlot, FARMER_SKILL_DATA.KITCHEN_SLOT],
     [params.baseDrop, FARMER_SKILL_DATA.BASE_DROP],
     [params.harvestRange, FARMER_SKILL_DATA.HARVEST_RANGE],
+    [params.humanTractor, FARMER_SKILL_DATA.HUMAN_TRACTOR],
     [params.processSlot, FARMER_SKILL_DATA.PROCESS_SLOT],
     [params.seedPlant, FARMER_SKILL_DATA.SEED_PLANT],
     [params.freshKeep, FARMER_SKILL_DATA.FRESH_KEEP],
@@ -50,6 +53,7 @@ export function calculateFarmerSimulation(params: FarmerConfig) {
     [params.coffeeTray, FARMER_SKILL_DATA.COFFEE_TRAY],
     [params.barista, FARMER_SKILL_DATA.BARISTA],
     [params.coffeeKeep, FARMER_SKILL_DATA.COFFEE_KEEP],
+    [params.fastWarm, FARMER_SKILL_DATA.FAST_WARM],
     [params.coffeeClick, FARMER_SKILL_DATA.COFFEE_CLICK],
   ];
 

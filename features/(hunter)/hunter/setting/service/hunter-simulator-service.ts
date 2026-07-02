@@ -16,6 +16,7 @@ export interface HunterConfig {
   engraveSuccess: number;
   capturePrice: number;
   trapSuccess: number;
+  delicateHandling: number;
   paymentTime: number;
   wraithPrice: number;
   instaKill: number;
@@ -38,6 +39,7 @@ export function calculateHunterSimulation(params: HunterConfig) {
     [params.engraveSuccess, HUNTER_SKILL_DATA.ENGRAVE_SUCCESS],
     [params.capturePrice, HUNTER_SKILL_DATA.CAPTURE_PRICE],
     [params.trapSuccess, HUNTER_SKILL_DATA.TRAP_SUCCESS],
+    [params.delicateHandling, HUNTER_SKILL_DATA.DELICATE_HANDLING],
     [params.paymentTime, HUNTER_SKILL_DATA.PAYMENT_TIME],
     [params.wraithPrice, HUNTER_SKILL_DATA.WRAITH_PRICE],
     [params.instaKill, HUNTER_SKILL_DATA.INSTA_KILL],

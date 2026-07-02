@@ -33,6 +33,7 @@ export const SKILL: Record<number, NodeDef> = {
   12: { key: 'kitchenSlot', name: '5성급 주방', data: FARMER_SKILL_DATA.KITCHEN_SLOT, unit: '개', max: 5, category: 'kitchen' },
   13: { key: 'baseDrop', name: '불붙은 괭이', data: FARMER_SKILL_DATA.BASE_DROP, unit: '%', max: 10, category: 'harvest' },
   14: { key: 'harvestRange', name: '수확은 한방에!', data: FARMER_SKILL_DATA.HARVEST_RANGE, unit: '칸', max: 2, category: 'harvest' },
+  25: { key: 'humanTractor', name: '인간 트랙터', data: FARMER_SKILL_DATA.HUMAN_TRACTOR, unit: '칸', max: 4, category: 'harvest' },
   15: { key: 'processSlot', name: '가공의 신', data: FARMER_SKILL_DATA.PROCESS_SLOT, unit: '개', max: 5, category: 'kitchen' },
   16: { key: 'seedPlant', name: '씨앗 장전 완료!', data: FARMER_SKILL_DATA.SEED_PLANT, unit: '칸', max: 2, category: 'harvest' },
   17: { key: 'freshKeep', name: '신선함 유지 기술', data: FARMER_SKILL_DATA.FRESH_KEEP, unit: '일', max: 3, category: 'kitchen' },
@@ -41,6 +42,7 @@ export const SKILL: Record<number, NodeDef> = {
   20: { key: 'coffeeTray', name: '오늘 좀 한가하네?', data: FARMER_SKILL_DATA.COFFEE_TRAY, unit: '개', max: 5, category: 'coffee' },
   21: { key: 'barista', name: '프로 바리스타', data: FARMER_SKILL_DATA.BARISTA, unit: 'Lv', max: 3, category: 'coffee' },
   22: { key: 'coffeeKeep', name: '풍미 유지 기술', data: FARMER_SKILL_DATA.COFFEE_KEEP, unit: '일', max: 3, category: 'coffee' },
+  24: { key: 'fastWarm', name: '빠르고 따뜻하게', data: FARMER_SKILL_DATA.FAST_WARM, unit: '%', max: 3, category: 'coffee' },
   23: { key: 'coffeeClick', name: '식은 커피 먹기지', data: FARMER_SKILL_DATA.COFFEE_CLICK, unit: '%', max: 3, category: 'coffee' },
 };
 
@@ -73,12 +75,14 @@ const LAYOUT: Record<number, { row: number; cx: number }> = {
   10: { row: 5, cx: C4[0] }, 11: { row: 5, cx: C4[2] },
   12: { row: 6, cx: C4[1] }, 13: { row: 6, cx: C4[3] },
   14: { row: 7, cx: C4[0] }, 15: { row: 7, cx: C4[2] },
+  25: { row: 9, cx: C4[0] },
   16: { row: 8, cx: C4[1] }, 17: { row: 8, cx: C4[3] },
   18: { row: 9, cx: C4[2] }, 19: { row: 9, cx: C4[3] },
   20: { row: 10, cx: C4[2] },
   22: { row: 11, cx: C4[3] },
   21: { row: 11, cx: C4[1] },
   23: { row: 12, cx: C4[1] },
+  24: { row: 12, cx: C4[3] },
 };
 
 const EDGES: [number, number][] = [
@@ -88,10 +92,11 @@ const EDGES: [number, number][] = [
   [4, 8], [5, 9],
   [6, 10], [8, 12], [7, 11], [9, 13],
   [10, 14], [12, 16], [11, 15], [13, 17],
+  [14, 25],
   [15, 18], [15, 19],
   [18, 20],
   [20, 21], [20, 22],
-  [21, 23],
+  [21, 23], [22, 24],
 ];
 
 const CONTAINER_W = 490;

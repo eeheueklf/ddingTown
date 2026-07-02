@@ -18,32 +18,32 @@ const m = (key: keyof FisherConfig, desc: string) => {
 
 export const SKILL_META = [
   // 아일랜드
-  m('oceanStudy', '낚시 및 수중 컨텐츠 획득 경험치 증가'),
+  m('oceanStudy', '세레니티에서 낚시 및 수중 어획 시 오르는 경험치가 x% 증가합니다.'),
   // 낚시 공통
-  m('oceanOrder', '오션오더 일일 횟수 증가'),
-  m('bait', '찌를 던진 후 물고기의 입질 대기 시간 감소'),
-  m('tropicalFish', '해양 탐사 구역 낚시 시 열대어 낚시 확률 증가'),
+  m('oceanOrder', '오션오더 일일 횟수가 x회로 증가합니다.'),
+  m('bait', '찌를 던진 후 물고기의 입질 대기 시간 및 낚싯대 접근 시간이 x% 감소합니다.'),
+  m('tropicalFish', '해양 탐사 구역 낚시 시 열대어 낚시 확률이 x% 증가합니다.'),
   // 아일랜드 낚시
-  m('doubleCatch', '물고기 낚시 시 두 마리가 동시에 잡힐 확률 증가'),
-  m('nightLegend', '오후 8시 ~ 오전 6시 사이 전설 물고기 낚시 확률 증가'),
-  m('fishPrice', '물고기 상점 판매 시 기본 판매가 증가'),
-  m('keyFragment', '낚시 성공 시 열쇠 조각 낚시 확률 증가'),
-  m('stormFisher', '날씨가 비 / 뇌우 일 때 신화 등급 물고기 낚시 확률 증가'),
-  m('treasureHunter', '낚시 성공 시 녹슨 상자 낚을 확률 증가'),
-  m('shipRepair', '낚시 어선 일일 수리 제한 횟수 증가'),
+  m('doubleCatch', '낚시 성공 시 x% 확률로 물고기 두 마리가 동시에 잡힙니다.'),
+  m('nightLegend', '오후 8시 ~ 오전 6시 사이 전설 등급 물고기 낚시 확률이 x% 증가합니다.'),
+  m('fishPrice', '물고기 상점 판매 시 기본 판매가가 x% 증가합니다.'),
+  m('keyFragment', '낚시 성공 시 열쇠 조각 낚시 확률이 x% 증가합니다.'),
+  m('stormFisher', '날씨가 비/뇌우일 때 신화 등급 물고기 낚시 확률이 x% 증가합니다.'),
+  m('treasureHunter', '낚시 성공 시 녹슨 상자 낚을 확률이 x% 증가합니다.'),
+  m('shipRepair', '낚시 어선 일일 수리 제한 횟수가 x회로 증가합니다.'),
   // 연금/공예
-  m('deepSea', '어패류 채집 시 어패류 추가 드롭 확률 증가'),
-  m('starStar', '어패류 채집 시 3성 어패류 등장 확률 증가'),
-  m('clamRefill', '수중 탐사 구역 채집 시 조개 등장 확률 증가'),
-  m('craftPrice', '해양 제작 시설 공예품 제작 시 상점 판매가 증가'),
-  m('craftSlot', '해양 제작 시설 공예 작업대 대기 슬롯 개수 증가'),
-  m('alchemyPrice', '해양 제작 시설 연금품 제작 시 상점 판매가 증가'),
-  m('timeReduction', '해양 제작 시설 제작 시간 단축'),
-  m('alchemySlot', '해양 제작 시설 연금 증류기 대기 슬롯 개수 증가'),
-  m('precisionAlchemySlot', '해양 제작 시설 정밀 연금 증류기 대기 슬롯 개수 증가'),
+  m('deepSea', '어패류 채집 시 x% 확률로 어패류를 추가로 드롭합니다.'),
+  m('starStar', '어패류 채집 시 3성 어패류 등장 확률이 x% 증가합니다.'),
+  m('clamRefill', '수중 탐사 구역 채집 시 조개 등장 확률이 x% 증가합니다.'),
+  m('craftPrice', '해양 제작 시설 공예품 제작 시 상점 판매가가 x% 증가합니다.'),
+  m('craftSlot', '해양 제작 시설 공예 작업대 대기 슬롯이 x개로 증가합니다.'),
+  m('alchemyPrice', '해양 제작 시설 연금품 제작 시 상점 판매가가 x% 증가합니다.'),
+  m('timeReduction', '해양 제작 시설 제작 시간이 x% 단축됩니다.'),
+  m('alchemySlot', '해양 제작 시설 연금 증류기 대기 슬롯이 x개로 증가합니다.'),
+  m('precisionAlchemySlot', '해양 제작 시설 정밀 연금 증류기 대기 슬롯이 x개로 증가합니다.'),
   // 탐사
-  m('shipGrade', '탐사선 출항 관리 시 높은 등급의 탐사선 등장 확률 증가'),
-  m('shipCount', '보유 가능한 탐사선 최대 개수 증가'),
+  m('shipGrade', '고급 등급의 해양 탐사선이 x% 확률로 항구에 도착하기 시작합니다.'),
+  m('shipCount', '해양 탐사선의 수가 x개로 증가합니다. 해금 이후부터 고대 주화가 등장합니다.'),
 ];
 
 export type FisherSkillMeta = typeof SKILL_META[number];

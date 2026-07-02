@@ -13,9 +13,9 @@ const DEFAULT_CONFIG: FarmerConfig = {
   farmStudy: 0, woodcutting: 0, fruitParty: 0, fireUp: 0,
   natureGift: 0, harvestBonus: 0, sweep: 0, bulkCook: 0,
   foodPrice: 0, kingCrop: 0, seedBonus: 0, kitchenSlot: 0,
-  baseDrop: 0, harvestRange: 0, processSlot: 0, seedPlant: 0,
+  baseDrop: 0, harvestRange: 0, humanTractor: 0, processSlot: 0, seedPlant: 0,
   freshKeep: 0, milkSlot: 0, coffeePrice: 0, coffeeTray: 0,
-  barista: 0, coffeeKeep: 0, coffeeClick: 0,
+  barista: 0, coffeeKeep: 0, fastWarm: 0, coffeeClick: 0,
 };
 
 const DEBOUNCE_MS = 1500;

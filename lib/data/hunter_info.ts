@@ -177,6 +177,15 @@ export const HUNTER_SKILL_DATA = {
     { lv: 10, point: 50, gold: 7000000, stone: 100, effect: 50 },
   ],
 
+  // [세레니티] 섬세한 손질 (육실 동물 공격 시 동물이 죽지 않는 확률 %)
+  DELICATE_HANDLING: [
+    { lv: 1, point: 1, gold: 5000, stone: 2, effect: 20 },
+    { lv: 2, point: 5, gold: 300000, stone: 10, effect: 40 },
+    { lv: 3, point: 30, gold: 3000000, stone: 60, effect: 60 },
+    { lv: 4, point: 70, gold: 5000000, stone: 140, effect: 80 },
+    { lv: 5, point: 90, gold: 7000000, stone: 180, effect: 100 },
+  ],
+
   // [아일랜드] 일격필살 (세레니티 공룡 즉시 처형 확률 %)
   INSTA_KILL: [
     { lv: 1, point: 10, gold: 1000000, stone: 20, effect: 1 },
