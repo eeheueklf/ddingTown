@@ -20,9 +20,11 @@ export default function Home() {
 
       <div className="space-y-6 order-1 lg:order-1 min-w-0">
         <AnimatedWebBanner />
-        <Suspense>
-          <ProfileMarquee />
-        </Suspense>
+        <div className="hidden sm:block">
+          <Suspense>
+            <ProfileMarquee />
+          </Suspense>
+        </div>
         <QuickAccessPanel />
         <Contributors />
       </div>
