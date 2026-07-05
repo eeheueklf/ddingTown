@@ -55,7 +55,10 @@
       "Bash(Select-Object -First 350)",
       "Bash(Out-String)",
       "Bash(git show *)",
-      "Read(//tmp/**)"
+      "Read(//tmp/**)",
+      "Skill(schedule)",
+      "Bash(node *)",
+      "Bash(git reset *)"
     ]
   }
 }

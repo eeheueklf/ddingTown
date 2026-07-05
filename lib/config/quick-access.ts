@@ -18,6 +18,7 @@ export const NEW_IDS = new Set<string>([
 ])
 
 export const IMAGE_OVERRIDES: Record<string, string> = {
+  map: '/img/map.png',
   hof: '/img/quick-access/hof.png',
   calculator: '/img/quick-access/sage.png',
   'villages': '/img/quick-access/role_owner.png',
@@ -77,4 +78,5 @@ export const BLOCKED_IDS = new Set<string>([
   "f-harvest",
   "m-calc",
   "villages",
+  "map"
 ])
