@@ -15,11 +15,11 @@ export const CardService = {
 
   /** 아이콘 경로 반환 */
   getPickaxeIcon: (item: PickaxeSellPosts): string => {
-    return item.is_netherite ? '/img/Enchanted_Netherite_Pickaxe.gif' : '/img/Enchanted_Diamond_Pickaxe.gif';
+    return item.is_netherite ? '/img/shared/Enchanted_Netherite_Pickaxe.gif' : '/img/shared/Enchanted_Diamond_Pickaxe.gif';
   },
 
   /** 강화 수치에 따른 아이콘 경로 반환 */
   getIconPath: (item: PickaxeBuyPosts): string => {
-    return '/img/Enchanted_Netherite_Pickaxe.gif';
+    return '/img/shared/Enchanted_Netherite_Pickaxe.gif';
   },
 };

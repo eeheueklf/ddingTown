@@ -1,7 +1,8 @@
 "use client"
 
-import { Shell, Calculator, Loader2, RotateCcw, Save, FolderDown, Wand2, Share2, Download, Copy, PackagePlus } from "lucide-react"
+import { Shell, Calculator, Loader2, RotateCcw, Save, FolderDown, Wand2, Share2, Download, Copy, PackagePlus, ArrowUpRight } from "lucide-react"
 import { useState, useEffect, useRef, useCallback } from "react"
+import { useRouter } from "next/navigation"
 import { toPng, toBlob } from "html-to-image"
 import { useLocalStorage } from "@/shared/hooks/use-local-storage"
 import { STORAGE_KEYS } from "@/lib/config/storage-keys"
@@ -113,8 +114,10 @@ export function SeafoodCraftingClient() {
     isStale, markStale,
     hasLeftovers, saveLeftovers, applyLeftoverToInventory,
     saveBackup, loadBackup, hasBackup, resetInventory,
+    dailyInput, updateDailyInput, applyDailyInputToInventory,
   } = useSeafoodCalculator();
 
+  const router = useRouter();
   const profitCardRef = useRef<HTMLDivElement>(null);
   const [isSavingImage, setIsSavingImage] = useState(false);
   const [isCopyingImage, setIsCopyingImage] = useState(false);
@@ -196,13 +199,14 @@ export function SeafoodCraftingClient() {
   };
 
   const [isInventoryExpanded, setIsInventoryExpanded] = useState(true);
+  const [isDailyExpanded, setIsDailyExpanded] = useState(false);
   const [isT1Expanded, setIsT1Expanded] = useState(true);
   const [isT2Expanded, setIsT2Expanded] = useState(true);
   const [isPricesExpanded, setIsPricesExpanded] = useState(true);
   const [isBuyPriceExpanded, setIsBuyPriceExpanded] = useState(true);
   const [sectionVisibility, setSectionVisibility] = useLocalStorage(
     STORAGE_KEYS.SEAFOOD_SECTION_VISIBILITY,
-    { seafood: true, t1: true, t2: true, subPrices: true, buyPrice: true }
+    { seafood: true, t1: true, t2: true, subPrices: true, buyPrice: true, dailyInput: true }
   );
   const toggleSection = (key: keyof typeof sectionVisibility) =>
     setSectionVisibility(prev => ({ ...prev, [key]: !prev[key] }));
@@ -223,6 +227,8 @@ export function SeafoodCraftingClient() {
     STORAGE_KEYS.FISHER_SEAFOOD_BUY_PRICES,
     { star1: 0, star2: 0, star3: 0 },
   );
+  const [, setHarvestInventory] = useLocalStorage<Record<string, number>>(STORAGE_KEYS.FISHER_HARVEST_INVENTORY, {});
+  const [, setHarvestIntermediateInventory] = useLocalStorage<Record<string, number>>(STORAGE_KEYS.FISHER_HARVEST_INTERMEDIATE_INVENTORY, {});
 
   const updateSeafoodBuyPrice = (star: 1 | 2 | 3, val: number) => {
     setSeafoodBuyPrices(prev => ({ ...prev, [`star${star}`]: Math.max(0, val) }));
@@ -265,6 +271,12 @@ export function SeafoodCraftingClient() {
     filled.forEach(([name, setPrice]) => updatePrice(name, setPrice / 64));
     toast.success(`${filled.length}개 부재료 시세를 채웠습니다.`);
     setIsPricesExpanded(true);
+  };
+
+  const handleGoToStamina = () => {
+    setHarvestInventory(inventory);
+    setHarvestIntermediateInventory(intermediateInventory);
+    router.push("/fisher/harvest");
   };
 
   const handleShareValues = () => {
@@ -339,31 +351,16 @@ export function SeafoodCraftingClient() {
   // 닫혀 있을 때 표시할 요약 정보 생성 함수들
   const getSeafoodInventorySummary = () => {
     if (isInventoryExpanded) return null;
-    const summary = { star1: 0, star2: 0, star3: 0 };
+    let total = 0;
     SEAFOOD_TYPES.forEach(type => {
-      summary.star1 += inventory[`${type}1`] || 0;
-      summary.star2 += inventory[`${type}2`] || 0;
-      summary.star3 += inventory[`${type}3`] || 0;
+      [1, 2, 3].forEach(star => { total += inventory[`${type}${star}`] || 0; });
     });
-
-    const formatSummaryQty = (qty: number) => {
-      if (qty === 0) return null;
-      const sets = qty / 64;
-      if (Number.isInteger(sets)) return `${sets}셋`;
-      return `${sets.toFixed(1)}셋`;
-    };
-
-    const parts = [];
-    const s1 = formatSummaryQty(summary.star1);
-    const s2 = formatSummaryQty(summary.star2);
-    const s3 = formatSummaryQty(summary.star3);
-
-    if (s1) parts.push(<span key="s1" className="text-slate-400 font-semibold">1성:{s1}</span>);
-    if (s2) parts.push(<span key="s2" className="text-blue-500 font-semibold">2성:{s2}</span>);
-    if (s3) parts.push(<span key="s3" className="text-amber-500 font-semibold">3성:{s3}</span>);
-
-    if (parts.length === 0) return null;
-    return <div className="flex items-center gap-1.5 text-[11px] bg-muted px-2 py-0.5 rounded border border-border/50">{parts}</div>;
+    if (total === 0) return null;
+    return (
+      <div className="flex items-center gap-1.5 text-[11px] font-semibold bg-muted px-2 py-0.5 rounded border border-border/50">
+        <span className="text-foreground">{total.toLocaleString()}개</span>
+      </div>
+    );
   };
 
   const getT1Summary = () => {
@@ -409,83 +406,93 @@ export function SeafoodCraftingClient() {
           {/* Left Column */}
           <div className="lg:col-span-5 space-y-4">
             <section className="bg-card p-6 rounded-2xl shadow-sm border border-border">
-              <div className="flex items-center justify-between mb-6">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
                 <h2 className="text-lg font-bold text-foreground">입력창</h2>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1.5 flex-wrap">
                   <button
                     type="button"
                     onClick={handleShareValues}
                     className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 hover:bg-emerald-500/20 transition-all cursor-pointer shadow-sm"
                   >
                     <Share2 className="w-3 h-3" />
-                    값 공유
+                    공유
                   </button>
-                <Dialog>
-                  <DialogTrigger asChild>
-                    <button
-                      type="button"
-                      className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 hover:bg-blue-500/20 transition-all cursor-pointer shadow-sm"
-                    >
-                      입력창 편집
-                    </button>
-                  </DialogTrigger>
-                  <DialogContent className="sm:max-w-md bg-background border border-border rounded-2xl shadow-xl p-0 overflow-hidden">
-                    <DialogHeader className="p-6 pb-4 border-b border-border/50">
-                      <DialogTitle className="text-base font-bold text-foreground">입력창 편집</DialogTitle>
-                      <DialogDescription className="text-xs text-muted-foreground mt-0.5">
-                        표시할 항목을 선택합니다. 체크 해제한 보유 어패류/1단계/2단계 재료는 계산에서 제외됩니다.
-                      </DialogDescription>
-                    </DialogHeader>
+                  <button
+                    type="button"
+                    onClick={handleGoToStamina}
+                    className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-violet-500/10 text-violet-600 dark:text-violet-400 border border-violet-500/20 hover:bg-violet-500/20 transition-all cursor-pointer shadow-sm"
+                    title="입력된 어패류와 T1/T2 수량을 스태 배분 계산기로 보냅니다"
+                  >
+                    <ArrowUpRight className="w-3 h-3" />
+                    어획 추천
+                  </button>
+                  <Dialog>
+                    <DialogTrigger asChild>
+                      <button
+                        type="button"
+                        className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 hover:bg-blue-500/20 transition-all cursor-pointer shadow-sm"
+                      >
+                        입력창 편집
+                      </button>
+                    </DialogTrigger>
+                    <DialogContent className="sm:max-w-md bg-background border border-border rounded-2xl shadow-xl p-0 overflow-hidden">
+                      <DialogHeader className="p-6 pb-4 border-b border-border/50">
+                        <DialogTitle className="text-base font-bold text-foreground">입력창 편집</DialogTitle>
+                        <DialogDescription className="text-xs text-muted-foreground mt-0.5">
+                          표시할 항목을 선택합니다. 체크 해제한 보유 어패류/1단계/2단계 재료는 계산에서 제외됩니다. 일일 어패류 추가는 계산에 영향을 주지 않습니다.
+                        </DialogDescription>
+                      </DialogHeader>
 
-                    <div className="p-6">
-                      <div className="grid grid-cols-5 gap-2">
-                        {([
-                          { key: "seafood", label: "보유 어패류", imgSrc: "/img/fisher/seafood/1star_oyster.png" },
-                          { key: "t1", label: "1단계 재료", imgSrc: "/img/fisher/intermeditate/t1_1star_blue.png" },
-                          { key: "t2", label: "2단계 재료", imgSrc: "/img/fisher/intermeditate/t2_1star_blue.png" },
-                          { key: "subPrices", label: "부재료 시세", imgSrc: "/img/fisher/sub/oak_leaves.png" },
-                          { key: "buyPrice", label: "매입가", imgSrc: "/img/coin.png" },
-                        ] as const).map(({ key, label, imgSrc }) => {
-                          const isVisible = sectionVisibility[key];
-                          return (
-                            <button
-                              key={key}
-                              type="button"
-                              onClick={() => toggleSection(key)}
-                              className={`py-2 px-1 rounded-lg text-[10px] font-bold transition-all border flex flex-col items-center gap-1 cursor-pointer ${isVisible
-                                ? "bg-blue-800/75 text-white border-blue-400 shadow-md"
-                                : "bg-card text-muted-foreground border-border hover:border-indigo-500"
-                                }`}
-                            >
-                              <div className="relative mb-0.5">
-                                <Image
-                                  src={imgSrc}
-                                  alt={label}
-                                  width={24}
-                                  height={24}
-                                  unoptimized
-                                  className="object-contain [image-rendering:pixelated]"
-                                />
-                                {isVisible && (
-                                  <span className="absolute -bottom-1 -right-1 text-[9px] font-black text-white leading-none w-3.5 h-3.5 flex items-center justify-center rounded-full bg-emerald-500">
-                                    ✓
-                                  </span>
-                                )}
-                              </div>
-                              {label}
-                            </button>
-                          );
-                        })}
+                      <div className="p-6">
+                        <div className="flex gap-2">
+                          {([
+                            { key: "dailyInput", label: "일일 어패류 추가", imgSrc: "/img/fisher/seafood/3star_oyster.png" },
+                            { key: "seafood", label: "보유 어패류", imgSrc: "/img/fisher/seafood/1star_oyster.png" },
+                            { key: "t1", label: "1단계 재료", imgSrc: "/img/fisher/intermediate/t1_1star_blue.png" },
+                            { key: "t2", label: "2단계 재료", imgSrc: "/img/fisher/intermediate/t2_1star_blue.png" },
+                            { key: "subPrices", label: "부재료 시세", imgSrc: "/img/fisher/sub/oak_leaves.png" },
+                            { key: "buyPrice", label: "매입가", imgSrc: "/img/shared/coin.png" },
+                          ] as const).map(({ key, label, imgSrc }) => {
+                            const isVisible = sectionVisibility[key] ?? true;
+                            return (
+                              <button
+                                key={key}
+                                type="button"
+                                onClick={() => toggleSection(key)}
+                                className={`flex-1 py-2 px-1 rounded-lg text-[10px] font-bold transition-all border flex flex-col items-center gap-1 cursor-pointer ${isVisible
+                                  ? "bg-blue-800/75 text-white border-blue-400 shadow-md"
+                                  : "bg-card text-muted-foreground border-border hover:border-indigo-500"
+                                  }`}
+                              >
+                                <div className="relative mb-0.5">
+                                  <Image
+                                    src={imgSrc}
+                                    alt={label}
+                                    width={24}
+                                    height={24}
+                                    unoptimized
+                                    className="object-contain [image-rendering:pixelated]"
+                                  />
+                                  {isVisible && (
+                                    <span className="absolute -bottom-1 -right-1 text-[9px] font-black text-white leading-none w-3.5 h-3.5 flex items-center justify-center rounded-full bg-emerald-500">
+                                      ✓
+                                    </span>
+                                  )}
+                                </div>
+                                {label}
+                              </button>
+                            );
+                          })}
+                        </div>
                       </div>
-                    </div>
 
-                    <div className="bg-muted/25 px-6 py-3.5 border-t border-border/40 text-center">
-                      <p className="text-[10px] text-muted-foreground/70 font-medium">
-                        ※ 설정하신 입력창 항목들은 브라우저에 저장됩니다.
-                      </p>
-                    </div>
-                  </DialogContent>
-                </Dialog>
+                      <div className="bg-muted/25 px-6 py-3.5 border-t border-border/40 text-center">
+                        <p className="text-[10px] text-muted-foreground/70 font-medium">
+                          ※ 설정하신 입력창 항목들은 브라우저에 저장됩니다.
+                        </p>
+                      </div>
+                    </DialogContent>
+                  </Dialog>
                 </div>
               </div>
               <div className="space-y-4">
@@ -535,7 +542,60 @@ export function SeafoodCraftingClient() {
                     잉여 재료 인벤토리에 합산
                   </button>
                 )}
-                {sectionVisibility.seafood && <Accordion
+                {(sectionVisibility.dailyInput ?? true) && <Accordion
+                  title="일일 어패류 추가"
+                  isExpanded={isDailyExpanded}
+                  onToggle={() => setIsDailyExpanded(v => !v)}
+                  headerClassName="bg-emerald-500/5"
+                  contentClassName="py-4 px-6 border-t border-emerald-500/20 space-y-4"
+                >
+                  <p className="text-[10px] text-muted-foreground/80">오늘 채집하거나 매입한 어패류를 입력하고 보유 재고에 합산합니다.</p>
+                  {([
+                    { star: 1, color: "text-slate-400", stars: "★" },
+                    { star: 2, color: "text-blue-500", stars: "★★" },
+                    { star: 3, color: "text-amber-400", stars: "★★★" },
+                  ] as const).map(({ star, color, stars }) => (
+                    <div key={`daily-star-${star}`} className="space-y-2">
+                      <div className={`text-xs font-bold flex items-center gap-1 ${color}`}>
+                        {stars} {star}성 어패류
+                      </div>
+                      <div className="grid grid-cols-5 gap-2">
+                        {SEAFOOD_TYPES.map(type => (
+                          <div key={`daily-${type}${star}`} className="flex flex-col gap-1 items-center">
+                            <Image
+                              src={`/img/fisher/seafood/${star}star_${SEAFOOD_SLUG[type]}.png`}
+                              alt={type}
+                              width={32}
+                              height={32}
+                              unoptimized
+                              className="[image-rendering:pixelated] w-8 h-8 object-contain"
+                            />
+                            <span className="text-[10px] text-muted-foreground font-medium">{type}</span>
+                            <StackInput
+                              value={dailyInput[`${type}${star}`] || 0}
+                              onChange={(val) => updateDailyInput(type, star, val)}
+                            />
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const hasAny = Object.values(dailyInput).some(v => v > 0);
+                      if (!hasAny) { toast.error("추가할 수량을 입력해주세요."); return; }
+                      applyDailyInputToInventory();
+                      toast.success("일일 어패류를 재고에 추가했습니다.");
+                    }}
+                    className="w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-sm font-bold border border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/20 transition-colors cursor-pointer"
+                  >
+                    <PackagePlus className="w-4 h-4" />
+                    재고에 추가
+                  </button>
+                </Accordion>}
+
+                {(sectionVisibility.seafood ?? true) && <Accordion
                   title="보유 어패류 입력"
                   titleRight={getSeafoodInventorySummary()}
                   isExpanded={isInventoryExpanded}
@@ -576,9 +636,12 @@ export function SeafoodCraftingClient() {
                       <div className="grid grid-cols-5 gap-2">
                         {SEAFOOD_TYPES.map(type => (
                           <div key={`${type}${star}`} className="flex flex-col gap-1 items-center">
-                            <img
+                            <Image
                               src={`/img/fisher/seafood/${star}star_${SEAFOOD_SLUG[type]}.png`}
                               alt={type}
+                              width={32}
+                              height={32}
+                              unoptimized
                               className="[image-rendering:pixelated] w-8 h-8 object-contain"
                             />
                             <span className="text-[10px] text-muted-foreground font-medium">{type}</span>
@@ -593,7 +656,7 @@ export function SeafoodCraftingClient() {
                   ))}
                 </Accordion>}
 
-                {sectionVisibility.t1 && <Accordion
+                {(sectionVisibility.t1 ?? true) && <Accordion
                   title="보유 T1 입력"
                   titleRight={getT1Summary()}
                   isExpanded={isT1Expanded}
@@ -641,7 +704,7 @@ export function SeafoodCraftingClient() {
                             <div key={name} className="flex flex-col gap-1 items-center">
                               {meta?.id && (
                                 <img
-                                  src={`/img/fisher/intermeditate/${meta.id}.png`}
+                                  src={`/img/fisher/intermediate/${meta.id}.png`}
                                   alt={name}
                                   className="[image-rendering:pixelated] w-8 h-8 object-contain"
                                 />
@@ -656,7 +719,7 @@ export function SeafoodCraftingClient() {
                   ))}
                 </Accordion>}
 
-                {sectionVisibility.t2 && <Accordion
+                {(sectionVisibility.t2 ?? true) && <Accordion
                   title="보유 T2 입력"
                   titleRight={getT2Summary()}
                   isExpanded={isT2Expanded}
@@ -704,7 +767,7 @@ export function SeafoodCraftingClient() {
                             <div key={name} className="flex flex-col gap-1 items-center">
                               {meta?.id && (
                                 <img
-                                  src={`/img/fisher/intermeditate/${meta.id}.png`}
+                                  src={`/img/fisher/intermediate/${meta.id}.png`}
                                   alt={name}
                                   className="[image-rendering:pixelated] w-8 h-8 object-contain"
                                 />
@@ -719,7 +782,7 @@ export function SeafoodCraftingClient() {
                   ))}
                 </Accordion>}
 
-                {sectionVisibility.subPrices && <Accordion
+                {(sectionVisibility.subPrices ?? true) && <Accordion
                   title={<><span className="flex h-2 w-2 rounded-full bg-amber-500" />주요 부재료 시세 (세트당)</>}
                   titleRight={getPricesSummary()}
                   isExpanded={isPricesExpanded}
@@ -790,7 +853,7 @@ export function SeafoodCraftingClient() {
                   )}
                 </Accordion>}
 
-                {sectionVisibility.buyPrice && <Accordion
+                {(sectionVisibility.buyPrice ?? true) && <Accordion
                   title={<><span className="flex h-2 w-2 rounded-full bg-rose-500" />어패류 매입가 (개당)</>}
                   isExpanded={isBuyPriceExpanded}
                   onToggle={() => setIsBuyPriceExpanded(v => !v)}
@@ -835,23 +898,25 @@ export function SeafoodCraftingClient() {
               </div>
 
             </section>
-            <button
-              onClick={() => runCalculation(sectionVisibility)}
-              disabled={isCalculating}
-              className="w-full mb-4 py-3 px-4 bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 hover:from-blue-700 hover:via-indigo-700 hover:to-violet-700 disabled:from-blue-800/75 disabled:to-blue-800/75 disabled:opacity-60 disabled:cursor-not-allowed disabled:scale-100 disabled:shadow-none text-white font-bold rounded-xl flex items-center justify-center gap-2 transition-all duration-200 active:duration-75 shadow-lg shadow-indigo-500/20 hover:shadow-indigo-500/35 cursor-pointer"
-            >
-              {isCalculating ? (
-                <>
-                  <Loader2 className="w-5 h-5 animate-spin" />
-                  계산 중...
-                </>
-              ) : (
-                <>
-                  <Calculator className="w-5 h-5" />
-                  최적 조합 계산하기
-                </>
-              )}
-            </button>
+            <div className="mb-4">
+              <button
+                onClick={() => runCalculation(sectionVisibility)}
+                disabled={isCalculating}
+                className="w-full py-3 px-4 bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 hover:from-blue-700 hover:via-indigo-700 hover:to-violet-700 disabled:from-blue-800/75 disabled:to-blue-800/75 disabled:opacity-60 disabled:cursor-not-allowed disabled:scale-100 disabled:shadow-none text-white font-bold rounded-xl flex items-center justify-center gap-2 transition-all duration-200 active:duration-75 shadow-lg shadow-indigo-500/20 hover:shadow-indigo-500/35 cursor-pointer"
+              >
+                {isCalculating ? (
+                  <>
+                    <Loader2 className="w-5 h-5 animate-spin" />
+                    계산 중...
+                  </>
+                ) : (
+                  <>
+                    <Calculator className="w-5 h-5" />
+                    최적 조합 계산하기
+                  </>
+                )}
+              </button>
+            </div>
           </div>
 
           {/* Right Column */}

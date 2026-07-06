@@ -21,6 +21,7 @@ export const STORAGE_KEYS = {
   SEAFOOD_T2_INVENTORY_SAVED: "seafood_t2_inventory_saved",
   SEAFOOD_LEFTOVER_SAVED: "seafood_leftover_saved",
   SEAFOOD_LEFTOVER_SEAFOOD_SAVED: "seafood_leftover_seafood_saved",
+  SEAFOOD_DAILY_INPUT: "seafood_daily_input",
   FISHER_USE_STACK: "fisher-use-stack",
   FISHER_USE_SLOT: "fisher-use-slot",
   SEAFOOD_SUB_PRICES_SAVED: "seafood_sub_prices_saved",
@@ -62,6 +63,18 @@ export const STORAGE_KEYS = {
 
   // 재배 - 일일 수익 계산
   FARMER_GUIDE_CONFIG: "farmer-guide-config",
+
+  // 재배 - 수익 계산기
+  FARMER_FOOD_PRICES: "farmer-food-prices",
+  FARMER_REVENUE_SELECTED_FOODS: "farmer-revenue-selected-foods",
+  FARMER_REVENUE_FOOD_COUNTS: "farmer-revenue-food-counts",
+  FARMER_REVENUE_FOOD_BOX_COUNTS: "farmer-revenue-food-box-counts",
+  FARMER_REVENUE_FOOD_SET_COUNTS: "farmer-revenue-food-set-counts",
+  FARMER_REVENUE_GRADE_PRICES: "farmer-revenue-grade-prices",
+  FARMER_REVENUE_CROP_BUNDLE_COUNTS: "farmer-revenue-crop-bundle-counts",
+  FARMER_REVENUE_CROP_BUNDLE_BOX_COUNTS: "farmer-revenue-crop-bundle-box-counts",
+  FARMER_REVENUE_CROP_BUNDLE_SET_COUNTS: "farmer-revenue-crop-bundle-set-counts",
+  FARMER_REVENUE_CROP_BUNDLE_PRICES: "farmer-revenue-crop-bundle-prices",
 
   // 재배 - 전문가 설정
   FARMER_EXPERT_CONFIG: "farmer-expert-config",

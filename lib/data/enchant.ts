@@ -7,13 +7,13 @@ export const ENCHANT_CONFIG: Array<{
   max: number
   tier: EnchantBookTier
 }> = [
-  { key: 'Mending',    label: '수선',        icon: '/img/enchant_icon/mending.png',       max: 1, tier: 'mythic'            },
-  { key: 'Fortune',    label: '행운',        icon: '/img/enchant_icon/fortune.png',       max: 5, tier: 'rare'              },
-  { key: 'Efficiency', label: '효율',        icon: '/img/enchant_icon/efficiency.png',    max: 8, tier: 'rare'              },
-  { key: 'Reforged',   label: '견고함',      icon: '/img/enchant_icon/lucky_miner.png',   max: 5, tier: 'legendary'         },
-  { key: 'Haste',      label: '서두름',      icon: '/img/enchant_icon/sweeping_edge.png', max: 3, tier: 'mythic_special'    },
-  { key: 'Vein Miner', label: '노련한 손길',  icon: '/img/enchant_icon/veinminer.png',     max: 3, tier: 'mythic_special'    },
-  { key: 'Hasten',     label: '조급함',      icon: '/img/enchant_icon/haste.png',         max: 3, tier: 'legendary_special' },
+  { key: 'Mending',    label: '수선',        icon: '/img/shared/enchant_icon/mending.png',       max: 1, tier: 'mythic'            },
+  { key: 'Fortune',    label: '행운',        icon: '/img/shared/enchant_icon/fortune.png',       max: 5, tier: 'rare'              },
+  { key: 'Efficiency', label: '효율',        icon: '/img/shared/enchant_icon/efficiency.png',    max: 8, tier: 'rare'              },
+  { key: 'Reforged',   label: '견고함',      icon: '/img/shared/enchant_icon/lucky_miner.png',   max: 5, tier: 'legendary'         },
+  { key: 'Haste',      label: '서두름',      icon: '/img/shared/enchant_icon/sweeping_edge.png', max: 3, tier: 'mythic_special'    },
+  { key: 'Vein Miner', label: '노련한 손길',  icon: '/img/shared/enchant_icon/veinminer.png',     max: 3, tier: 'mythic_special'    },
+  { key: 'Hasten',     label: '조급함',      icon: '/img/shared/enchant_icon/haste.png',         max: 3, tier: 'legendary_special' },
 ]
 
 export const MINER_BOOKS: EnchantBookTemplate[] = [

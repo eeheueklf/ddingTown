@@ -110,7 +110,7 @@ export function FisherSkillTree({ levels, selectedSkillKey, onSelectSkill, highl
       <div className="overflow-x-auto select-none rounded-xl border border-blue-500/40 custom-scrollbar">
         <div
           className="w-full min-w-max p-4 flex justify-center relative"
-          style={{ backgroundImage: 'url(/img/background/expert.jpeg)', backgroundSize: 'cover', backgroundPosition: 'center' }}
+          style={{ backgroundImage: 'url(/img/shared/background/expert.jpeg)', backgroundSize: 'cover', backgroundPosition: 'center' }}
         >
           {/* Dark oceanic overlay layer to ensure maximum node/text contrast on the background image */}
           <div className="absolute inset-0 bg-gradient-to-b from-slate-950/50 via-blue-950/25 to-slate-950/60 pointer-events-none" />

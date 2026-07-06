@@ -122,7 +122,7 @@ export function ProfileCard() {
                 )}
                 {!user.is_profile_public && (
                   <span className="flex items-center gap-0.5 text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-zinc-800 text-zinc-400 border border-zinc-700 select-none">
-                    <Image src="/img/profile/chest_lock.png" width={10} height={10} alt="locked" className="pixel-art shrink-0 grayscale opacity-70" />
+                    <Image src="/img/shared/profile/chest_lock.png" width={10} height={10} alt="locked" className="pixel-art shrink-0 grayscale opacity-70" />
                     비공개
                   </span>
                 )}

@@ -201,7 +201,7 @@ export function InscriptionSettingLayout({ storageKey, soulContract, engraving, 
       neat: 'medium',
       precise: 'high',
     }[grade] || 'low';
-    return `/img/engraving_stone/${gradePrefix}_${colorSuffix}_engraving_stone.png`;
+    return `/img/hunter/engraving_stone/${gradePrefix}_${colorSuffix}_engraving_stone.png`;
   };
 
   const getExpectedCost = (stoneGrade: 'rough' | 'neat' | 'precise') => {

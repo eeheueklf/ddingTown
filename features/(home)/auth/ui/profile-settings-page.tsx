@@ -180,7 +180,7 @@ export function ProfileSettingsPage() {
             </div>
             <div className="flex items-center justify-between text-xs">
               <span className="text-muted-foreground/70 flex items-center gap-1.5">
-                <Image src="/img/profile/chest_lock.png" width={12} height={12} alt="chest lock" className="pixel-art shrink-0" />
+                <Image src="/img/shared/profile/chest_lock.png" width={12} height={12} alt="chest lock" className="pixel-art shrink-0" />
                 프로필 공개
               </span>
               <span className={cn(
@@ -300,7 +300,7 @@ export function ProfileSettingsPage() {
           {/* 공개 설정 */}
           <div className="flex flex-col gap-2.5 border-t border-border/30 pt-5">
             <label className="text-[11px] font-extrabold text-muted-foreground/90 flex items-center gap-1.5 select-none">
-              <Image src="/img/profile/chest_lock.png" width={14} height={14} alt="chest lock" className="pixel-art shrink-0" />
+              <Image src="/img/shared/profile/chest_lock.png" width={14} height={14} alt="chest lock" className="pixel-art shrink-0" />
               프로필 공개 설정
             </label>
             <button
@@ -320,7 +320,7 @@ export function ProfileSettingsPage() {
                     className="relative w-5 h-5 flex items-center justify-center shrink-0"
                   >
                     <Image
-                      src="/img/profile/chest_lock.png"
+                      src="/img/shared/profile/chest_lock.png"
                       width={20}
                       height={20}
                       alt="lock status"

@@ -48,6 +48,8 @@ export const secondaryMenus: Record<JobCategory, MenuItem[]> = {
     { id: 'fa-setting', label: '전문가 세팅', href: '/farmer/setting', icon: Settings, group: '세팅' },
     { id: 'fa-inscription', label: '각인 세팅', href: '/farmer/inscription', icon: Sparkles, group: '세팅' },
     { id: 'fa-guide', label: '일일 수익 계산', href: '/farmer/guide', icon: Calculator, group: '계산기' },
+    { id: 'fa-revenue', label: '오늘의 수익', href: '/farmer/revenue', icon: ReceiptIcon, group: '계산기' },
+    { id: 'fa-food-price', label: '요리 시세', href: '/farmer/cook/price', icon: ChartArea, group: '시세' },
   ],
   fisher: [
     { id: 'f-setting', label: '전문가 세팅', href: '/fisher/setting', icon: Settings, group: '세팅' },

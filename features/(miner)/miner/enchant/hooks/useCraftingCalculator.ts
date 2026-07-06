@@ -27,13 +27,13 @@ const DEFAULT_ENCHANTS: EnchantValues = {
 
 export function getEnchantBookImage(tier: string): string {
   switch (tier) {
-    case "rare": return "/img/enchant_book/rare_general_enchant_book.png";
-    case "legendary": return "/img/enchant_book/legendary_general_enchant_book.png";
-    case "legendary_special": return "/img/enchant_book/legendary_special_enchant_book.png";
-    case "mythic": return "/img/enchant_book/mythic_general_enchant_book.png";
-    case "mythic_special": return "/img/enchant_book/mythic_special_enchant_book.png";
+    case "rare": return "/img/shared/enchant_book/rare_general_enchant_book.png";
+    case "legendary": return "/img/shared/enchant_book/legendary_general_enchant_book.png";
+    case "legendary_special": return "/img/shared/enchant_book/legendary_special_enchant_book.png";
+    case "mythic": return "/img/shared/enchant_book/mythic_general_enchant_book.png";
+    case "mythic_special": return "/img/shared/enchant_book/mythic_special_enchant_book.png";
   }
-  return "/img/enchant_book/mythic_special_enchant_book.png";
+  return "/img/shared/enchant_book/mythic_special_enchant_book.png";
 }
 
 export function useCraftingCalculator() {

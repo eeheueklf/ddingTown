@@ -270,7 +270,7 @@ export function MinerInfoClient() {
         {facilityTab === 'processing' && (
           <section className="space-y-6">
             <div className="flex flex-col md:flex-row md:items-start justify-between gap-6 border-b border-border/40 pb-4">
-              <FacilityShowcase src="/img/facilities/채광물가공시설.png" alt="채광물 가공 시설 전경" />
+              <FacilityShowcase src="/img/shared/facilities/채광물가공시설.png" alt="채광물 가공 시설 전경" />
               <div className="flex flex-col gap-1.5 self-end md:self-auto">
                 <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wide">목표 광석 선택</span>
                 <div className="grid grid-cols-3 gap-2 w-full md:w-80">
@@ -303,7 +303,7 @@ export function MinerInfoClient() {
         {facilityTab === 'tools' && (
           <section className="space-y-6">
             <div className="border-b border-border/40 pb-4">
-              <FacilityShowcase src="/img/facilities/도구무기제작시설.png" alt="도구무기제작시설 전경" />
+              <FacilityShowcase src="/img/shared/facilities/도구무기제작시설.png" alt="도구무기제작시설 전경" />
             </div>
             <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
               {TOOL_RECIPES.map((recipe) => (

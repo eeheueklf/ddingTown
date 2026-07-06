@@ -882,42 +882,42 @@ export function MiningGuideClient() {
                       value={engraving.mineralLuck}
                       setter={(v) => updateEngraving('MINERAL_LUCK', v)}
                       max={4}
-                      icon={<Image src="/img/enchant_icon/engraving/lucky_miner.png" alt="광물 행운" width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />}
+                      icon={<Image src="/img/shared/enchant_icon/engraving/lucky_miner.png" alt="광물 행운" width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />}
                     />
                     <SliderInput
                       label="광산 수레"
                       value={engraving.mineCart}
                       setter={(v) => updateEngraving('MINE_CART', v)}
                       max={5}
-                      icon={<Image src="/img/enchant_icon/engraving/tunnel.png" alt="광산 수레" width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />}
+                      icon={<Image src="/img/shared/enchant_icon/engraving/tunnel.png" alt="광산 수레" width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />}
                     />
                     <SliderInput
                       label="광부 룰렛"
                       value={engraving.minerRoulette}
                       setter={(v) => updateEngraving('MINER_ROULETTE', v)}
                       max={5}
-                      icon={<Image src="/img/enchant_icon/engraving/surprise.png" alt="광부 룰렛" width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />}
+                      icon={<Image src="/img/shared/enchant_icon/engraving/surprise.png" alt="광부 룰렛" width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />}
                     />
                     <SliderInput
                       label="보석 코비"
                       value={engraving.gemKobi}
                       setter={(v) => updateEngraving('GEM_KOBI', v)}
                       max={5}
-                      icon={<Image src="/img/enchant_icon/engraving/flare.png" alt="보석 코비" width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />}
+                      icon={<Image src="/img/shared/enchant_icon/engraving/flare.png" alt="보석 코비" width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />}
                     />
                     <SliderInput
                       label="코비 탐색"
                       value={engraving.kobiSearch}
                       setter={(v) => updateEngraving('KOBI_SEARCH', v)}
                       max={3}
-                      icon={<Image src="/img/enchant_icon/engraving/scavenger.png" alt="코비 탐색" width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />}
+                      icon={<Image src="/img/shared/enchant_icon/engraving/scavenger.png" alt="코비 탐색" width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />}
                     />
                     <SliderInput
                       label="유물 탐색"
                       value={engraving.relicSearch}
                       setter={(v) => updateEngraving('RELIC_SEARCH', v)}
                       max={3}
-                      icon={<Image src="/img/enchant_icon/engraving/treasure_hunter.png" alt="유물 탐색" width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />}
+                      icon={<Image src="/img/shared/enchant_icon/engraving/treasure_hunter.png" alt="유물 탐색" width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />}
                     />
                   </div>
                   <p className="text-[10px] text-muted-foreground/70">

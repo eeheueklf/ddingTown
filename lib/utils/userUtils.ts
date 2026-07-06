@@ -7,7 +7,7 @@ export const getDiscordAvatarUrl = (user: any) => {
   if (!user) return null;
   return user.avatar_url?.startsWith('http') 
     ? user.avatar_url 
-    : `/img/discord.png`;
+    : `/img/shared/discord.png`;
 };
 
 interface UserProfile {

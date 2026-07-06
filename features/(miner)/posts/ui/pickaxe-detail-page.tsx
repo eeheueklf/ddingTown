@@ -46,8 +46,8 @@ function PickaxeSellDetail({ id }: { id: string }) {
   const isOwner = user?.id === post.user_id
   const itemName = post.is_netherite ? '네더라이트 곡괭이' : '다이아몬드 곡괭이'
   const icon = post.is_netherite
-    ? '/img/Enchanted_Netherite_Pickaxe.gif'
-    : '/img/Enchanted_Diamond_Pickaxe.gif'
+    ? '/img/shared/Enchanted_Netherite_Pickaxe.gif'
+    : '/img/shared/Enchanted_Diamond_Pickaxe.gif'
 
   return (
     <div className="max-w-lg mx-auto space-y-4">
@@ -115,7 +115,7 @@ function PickaxeBuyDetail({ id }: { id: string }) {
       <div className="rounded-xl border bg-card p-5 space-y-4">
         <div className="flex items-center gap-4">
           <Image
-            src="/img/Enchanted_Diamond_Pickaxe.gif"
+            src="/img/shared/Enchanted_Diamond_Pickaxe.gif"
             alt="곡괭이"
             width={64}
             height={64}

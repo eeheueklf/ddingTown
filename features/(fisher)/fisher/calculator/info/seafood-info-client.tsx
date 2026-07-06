@@ -254,7 +254,7 @@ function IntermediateItemCard({ item }: { item: IntermediateItem }) {
     <div className="bg-card p-4 rounded-2xl border border-border space-y-3 hover:border-blue-300 transition-colors">
       <div className="flex items-center gap-3">
         <img
-          src={`/img/fisher/intermeditate/${item.id}.png`}
+          src={`/img/fisher/intermediate/${item.id}.png`}
           alt={item.name}
           className="w-10 h-10 [image-rendering:pixelated] shrink-0"
         />
@@ -286,7 +286,7 @@ function IntermediateItemCard({ item }: { item: IntermediateItem }) {
             const meta = ITEM_METADATA[ing.name];
             return (
               <div key={i} className="flex items-center gap-1.5 text-xs">
-                {meta?.id && <img src={`/img/fisher/intermeditate/${meta.id}.png`} alt={ing.name} className="w-5 h-5 [image-rendering:pixelated]" />}
+                {meta?.id && <img src={`/img/fisher/intermediate/${meta.id}.png`} alt={ing.name} className="w-5 h-5 [image-rendering:pixelated]" />}
                 <span className="text-muted-foreground truncate">{ing.name}</span>
                 <span className="ml-auto font-bold text-violet-600 shrink-0">{ing.amount}개</span>
               </div>

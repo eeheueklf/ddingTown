@@ -122,7 +122,7 @@ function ItemBadge({ item, qty, variant, useStack, useSlot = false, fullName, ti
       : "bg-sky-50/50 dark:bg-sky-900/10 border border-sky-200 dark:border-sky-800/50 text-sky-700 dark:text-sky-300"
       } cursor-help transition-colors hover:bg-opacity-80`}>
       {meta?.id && (
-        <img src={`/img/fisher/intermeditate/${meta.id}.png`} alt={item} className="w-6 h-6 [image-rendering:pixelated] shrink-0" />
+        <img src={`/img/fisher/intermediate/${meta.id}.png`} alt={item} className="w-6 h-6 [image-rendering:pixelated] shrink-0" />
       )}
       <span className="font-medium text-foreground">{fullName ? item : item.slice(0, 2)}</span>
       <span className="font-bold">{fmtQty(qty, useStack, useSlot, getSlotSize(item))}</span>
@@ -140,7 +140,7 @@ function ItemBadge({ item, qty, variant, useStack, useSlot = false, fullName, ti
                 {ing.type === "seafood" ? (
                   <img src={`/img/fisher/seafood/${ing.star}star_${SEAFOOD_SLUG[ing.name as SeafoodType]}.png`} alt={ing.name} className="w-4 h-4 [image-rendering:pixelated]" />
                 ) : ing.type === "item" ? (
-                  <img src={`/img/fisher/intermeditate/${ITEM_METADATA[ing.name]?.id}.png`} alt={ing.name} className="w-4 h-4 [image-rendering:pixelated]" />
+                  <img src={`/img/fisher/intermediate/${ITEM_METADATA[ing.name]?.id}.png`} alt={ing.name} className="w-4 h-4 [image-rendering:pixelated]" />
                 ) : (
                   <img src={`/img/fisher/sub/${SUB_MATERIAL_SLUG[ing.name as SubMaterial]}.png`} alt={ing.name} className="w-4 h-4 [image-rendering:pixelated]" />
                 )}
@@ -507,7 +507,7 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
                                       {recipeIngredients.map((ing, i) => (
                                         <div key={i} className="flex items-center gap-1.5 text-[11px] text-zinc-200 dark:text-zinc-700">
                                           {ing.type === "item" ? (
-                                            <img src={`/img/fisher/intermeditate/${ITEM_METADATA[ing.name]?.id}.png`} alt={ing.name} className="w-4 h-4 [image-rendering:pixelated]" />
+                                            <img src={`/img/fisher/intermediate/${ITEM_METADATA[ing.name]?.id}.png`} alt={ing.name} className="w-4 h-4 [image-rendering:pixelated]" />
                                           ) : ing.type === "sub" ? (
                                             <img src={`/img/fisher/sub/${SUB_MATERIAL_SLUG[ing.name as SubMaterial]}.png`} alt={ing.name} className="w-4 h-4 [image-rendering:pixelated]" />
                                           ) : null}

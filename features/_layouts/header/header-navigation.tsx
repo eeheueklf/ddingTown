@@ -41,7 +41,7 @@ export function HeaderNavigation({ activeJob, onJobChange, className }: HeaderNa
             {/* 💡 priority 속성 추가로 LCP 최적화 */}
             <Link href="/" className="block">
               <Image
-                src='/img/icon.png'
+                src='/img/shared/icon.png'
                 alt="logo"
                 width={34}
                 height={34}

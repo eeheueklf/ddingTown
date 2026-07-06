@@ -58,7 +58,24 @@
       "Read(//tmp/**)",
       "Skill(schedule)",
       "Bash(node *)",
-      "Bash(git reset *)"
+      "Bash(git reset *)",
+      "Bash(xargs grep -l \"stamina\")",
+      "Bash(dir \"C:\\\\Users\\\\eeheu\\\\Documents\\\\GitHub\\\\ddingTown\\\\public\\\\img\\\\farmer\")",
+      "Bash(cp *)",
+      "Bash(cp -r /c/Users/eeheu/Documents/GitHub/ddingTown/public/img/banner /c/Users/eeheu/Documents/GitHub/ddingTown/public/img/home/banner)",
+      "Bash(cp -r /c/Users/eeheu/Documents/GitHub/ddingTown/public/img/quick-access /c/Users/eeheu/Documents/GitHub/ddingTown/public/img/home/quick-access)",
+      "Bash(cp -r /c/Users/eeheu/Documents/GitHub/ddingTown/public/img/whats-new /c/Users/eeheu/Documents/GitHub/ddingTown/public/img/home/whats-new)",
+      "Bash(sed -i \"s|/img/whats-new/|/img/home/whats-new/|g\" /c/Users/eeheu/Documents/GitHub/ddingTown/lib/config/whats-new.ts)",
+      "Bash(sed -i \"s|/img/quick-access/|/img/home/quick-access/|g\" /c/Users/eeheu/Documents/GitHub/ddingTown/lib/config/quick-access.ts)",
+      "Bash(sed -i \"s|/img/quick-access/|/img/home/quick-access/|g\" \"/c/Users/eeheu/Documents/GitHub/ddingTown/features/\\(home\\)/home/calculator/calculator-nav.tsx\")",
+      "Bash(sed -i \"s|/img/quick-access/|/img/home/quick-access/|g\" \"/c/Users/eeheu/Documents/GitHub/ddingTown/features/\\(home\\)/home/quick-access/use-quick-access.ts\")",
+      "Bash(sed -i \"s|/img/banner/|/img/home/banner/|g\" \"/c/Users/eeheu/Documents/GitHub/ddingTown/features/\\(home\\)/home/animated-banner.tsx\")",
+      "Bash(cp -r /c/Users/eeheu/Documents/GitHub/ddingTown/public/img/background /c/Users/eeheu/Documents/GitHub/ddingTown/public/img/shared/background)",
+      "Bash(cp -r /c/Users/eeheu/Documents/GitHub/ddingTown/public/img/engraving_stone /c/Users/eeheu/Documents/GitHub/ddingTown/public/img/hunter/engraving_stone)",
+      "Bash(cp -r /c/Users/eeheu/Documents/GitHub/ddingTown/public/img/enhance /c/Users/eeheu/Documents/GitHub/ddingTown/public/img/miner/enhance)",
+      "Bash(sed -i 's|/img/background/|/img/shared/background/|g' '/c/Users/eeheu/Documents/GitHub/ddingTown/features/\\(farmer\\)/farmer/setting/ui/FarmerSkillTree.tsx' '/c/Users/eeheu/Documents/GitHub/ddingTown/features/\\(miner\\)/miner/setting/ui/MinerSkillTree.tsx' '/c/Users/eeheu/Documents/GitHub/ddingTown/features/\\(fisher\\)/fisher/setting/ui/FisherSkillTree.tsx' '/c/Users/eeheu/Documents/GitHub/ddingTown/features/\\(hunter\\)/hunter/setting/ui/HunterSkillTree.tsx')",
+      "Bash(sed -i 's|/img/engraving_stone/|/img/hunter/engraving_stone/|g' /c/Users/eeheu/Documents/GitHub/ddingTown/shared/components/inscription-setting-layout.tsx)",
+      "Bash(sed -i 's|/img/enhance/|/img/miner/enhance/|g' '/c/Users/eeheu/Documents/GitHub/ddingTown/features/\\(home\\)/settings/GamePricesClient.tsx' '/c/Users/eeheu/Documents/GitHub/ddingTown/features/\\(miner\\)/miner/revenue/lib/calculate-mining-revenue.ts')"
     ]
   }
 }

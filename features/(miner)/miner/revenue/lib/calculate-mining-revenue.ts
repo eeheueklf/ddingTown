@@ -9,9 +9,9 @@ export type GemCraftPrice = { normal: number; mythic: number };
 export type IngotProcId = "lifestoneLow" | "lifestoneMid" | "lifestoneHigh" | "abilityStone";
 
 export const INGOT_PROC_ITEMS: { id: IngotProcId; name: string; image: string }[] = [
-  { id: "lifestoneLow", name: "하급 라이프스톤", image: "/img/enhance/low.png" },
-  { id: "lifestoneMid", name: "중급 라이프스톤", image: "/img/enhance/mid.png" },
-  { id: "lifestoneHigh", name: "상급 라이프스톤", image: "/img/enhance/high.png" },
+  { id: "lifestoneLow", name: "하급 라이프스톤", image: "/img/miner/enhance/low.png" },
+  { id: "lifestoneMid", name: "중급 라이프스톤", image: "/img/miner/enhance/mid.png" },
+  { id: "lifestoneHigh", name: "상급 라이프스톤", image: "/img/miner/enhance/high.png" },
   { id: "abilityStone", name: "어빌리티 스톤", image: "/img/shared/ability_stone.png" },
 ];
 

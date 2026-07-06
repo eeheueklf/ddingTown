@@ -2,9 +2,9 @@ import { FlaskConical, Coins, Calculator, LayoutGrid, type LucideIcon } from "lu
 import type { JobCategory } from "./menu"
 
 export const DAILY_PROFIT_BY_JOB: Partial<Record<JobCategory, { href: string; image?: string }>> = {
-  miner: { href: '/miner/guide', image: '/img/quick-access/stamina_drink.png' },
-  farmer: { href: '/farmer/guide', image: '/img/quick-access/stamina_drink.png' },
-  fisher: { href: '/fisher/stamina', image: '/img/quick-access/stamina_drink.png' },
+  miner: { href: '/miner/guide', image: '/img/home/quick-access/stamina_drink.png' },
+  farmer: { href: '/farmer/guide', image: '/img/home/quick-access/stamina_drink.png' },
+  fisher: { href: '/fisher/stamina', image: '/img/home/quick-access/stamina_drink.png' },
 }
 
 export interface ExtraTool {
@@ -18,23 +18,23 @@ export const NEW_IDS = new Set<string>([
 ])
 
 export const IMAGE_OVERRIDES: Record<string, string> = {
-  map: '/img/map.png',
-  hof: '/img/quick-access/hof.png',
-  calculator: '/img/quick-access/sage.png',
-  'villages': '/img/quick-access/role_owner.png',
-  'm-guide': '/img/quick-access/miner-guide.png',
-  'm-enchant': '/img/quick-access/enchant.png',
-  'f-calc': '/img/quick-access/fisher-calc.png',
-  'f-calc-lite': '/img/quick-access/fisher-calc-lite.png',
-  'f-craft-price': '/img/quick-access/fisher-craft.png',
-  'f-craft': '/img/quick-access/black_pearl_watch.png',
-  'f-stamina': '/img/quick-access/stamina_drink.png',
-  'calc-hub': '/img/quick-access/prefix_scroll.png',
-  'm-calc': '/img/quick-access/random_badge18.png',
-  'seafood-purchase': '/img/quick-access/random_badge9.png',
-  'm-market': '/img/Enchanted_Netherite_Pickaxe.gif',
-  'm-gem-product': '/img/quick-access/luxury9_3.png',
-  'f-revenue': '/img/quick-access/bill.png',
+  map: '/img/shared/map.png',
+  hof: '/img/home/quick-access/hof.png',
+  calculator: '/img/home/quick-access/sage.png',
+  'villages': '/img/home/quick-access/role_owner.png',
+  'm-guide': '/img/home/quick-access/miner-guide.png',
+  'm-enchant': '/img/home/quick-access/enchant.png',
+  'f-calc': '/img/home/quick-access/fisher-calc.png',
+  'f-calc-lite': '/img/home/quick-access/fisher-calc-lite.png',
+  'f-craft-price': '/img/home/quick-access/fisher-craft.png',
+  'f-craft': '/img/home/quick-access/black_pearl_watch.png',
+  'f-stamina': '/img/home/quick-access/stamina_drink.png',
+  'calc-hub': '/img/home/quick-access/prefix_scroll.png',
+  'm-calc': '/img/home/quick-access/random_badge18.png',
+  'seafood-purchase': '/img/home/quick-access/random_badge9.png',
+  'm-market': '/img/shared/Enchanted_Netherite_Pickaxe.gif',
+  'm-gem-product': '/img/home/quick-access/luxury9_3.png',
+  'f-revenue': '/img/home/quick-access/bill.png',
 }
 
 export const EXTRA_TOOLS: ExtraTool[] = [
@@ -78,5 +78,6 @@ export const BLOCKED_IDS = new Set<string>([
   "f-harvest",
   "m-calc",
   "villages",
-  "map"
+  "map",
+  "fa-food-price",
 ])

@@ -31,7 +31,7 @@ export function AnimatedWebBanner() {
     <div className="relative overflow-hidden">
       <Link href="/home/hof" className="block">
         <Image
-          src="/img/banner/WEBBANNER.png"
+          src="/img/home/banner/WEBBANNER.png"
           alt="명예의 전당 배너"
           width={900}
           height={300}

@@ -340,7 +340,7 @@ export function HarvestClient() {
                     <div className="flex items-center gap-1.5">
                       {ITEM_METADATA[list[0] as keyof typeof ITEM_METADATA]?.id && (
                         <img
-                          src={`/img/fisher/intermeditate/${ITEM_METADATA[list[0] as keyof typeof ITEM_METADATA].id}.png`}
+                          src={`/img/fisher/intermediate/${ITEM_METADATA[list[0] as keyof typeof ITEM_METADATA].id}.png`}
                           alt={tier}
                           className="[image-rendering:pixelated] w-5 h-5 object-contain shrink-0"
                         />
@@ -393,7 +393,7 @@ export function HarvestClient() {
                     <div className="flex items-center gap-1.5">
                       {ITEM_METADATA[list[0] as keyof typeof ITEM_METADATA]?.id && (
                         <img
-                          src={`/img/fisher/intermeditate/${ITEM_METADATA[list[0] as keyof typeof ITEM_METADATA].id}.png`}
+                          src={`/img/fisher/intermediate/${ITEM_METADATA[list[0] as keyof typeof ITEM_METADATA].id}.png`}
                           alt={tier}
                           className="[image-rendering:pixelated] w-5 h-5 object-contain shrink-0"
                         />

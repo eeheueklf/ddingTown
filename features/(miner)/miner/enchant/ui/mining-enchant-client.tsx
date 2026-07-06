@@ -123,7 +123,7 @@ function CraftingCalculatorHeader() {
       <div className="flex items-center gap-4">
         <div className="flex -space-x-2">
           <Image
-            src="/img/enchant_book/rare_general_enchant_book.png"
+            src="/img/shared/enchant_book/rare_general_enchant_book.png"
             alt="rare book"
             width={36}
             height={36}
@@ -131,7 +131,7 @@ function CraftingCalculatorHeader() {
             className="object-contain [image-rendering:pixelated]"
           />
           <Image
-            src="/img/enchant_book/legendary_general_enchant_book.png"
+            src="/img/shared/enchant_book/legendary_general_enchant_book.png"
             alt="legendary book"
             width={36}
             height={36}
@@ -139,7 +139,7 @@ function CraftingCalculatorHeader() {
             className="object-contain [image-rendering:pixelated]"
           />
           <Image
-            src="/img/enchant_book/mythic_special_enchant_book.png"
+            src="/img/shared/enchant_book/mythic_special_enchant_book.png"
             alt="mythic book"
             width={36}
             height={36}

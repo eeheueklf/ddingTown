@@ -219,7 +219,7 @@ export function CraftingSummary({ calculation, resultEnchants, bookList }: Craft
               {/* 아이템 헤더 */}
               <div className="flex items-center gap-2.5">
                 <Image
-                  src="/img/Enchanted_Netherite_Pickaxe.gif"
+                  src="/img/shared/Enchanted_Netherite_Pickaxe.gif"
                   alt="네더라이트 곡괭이"
                   width={32}
                   height={32}

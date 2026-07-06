@@ -57,6 +57,24 @@ export function useSeafoodCalculator() {
   const [savedLeftovers, setSavedLeftovers] = useLocalStorage<Record<string, number> | null>(STORAGE_KEYS.SEAFOOD_LEFTOVER_SAVED, null);
   const [savedSeafoodLeftovers, setSavedSeafoodLeftovers] = useLocalStorage<Record<string, number> | null>(STORAGE_KEYS.SEAFOOD_LEFTOVER_SEAFOOD_SAVED, null);
 
+  const [dailyInput, setDailyInput] = useLocalStorage<Record<string, number>>(STORAGE_KEYS.SEAFOOD_DAILY_INPUT, {});
+
+  const updateDailyInput = (type: SeafoodType, star: number, val: number) => {
+    setDailyInput(prev => ({ ...prev, [`${type}${star}`]: Math.max(0, val) }));
+  };
+
+  const applyDailyInputToInventory = () => {
+    const toAdd = Object.entries(dailyInput).filter(([, qty]) => qty > 0);
+    if (toAdd.length === 0) return;
+    setInventory(prev => {
+      const next = { ...prev };
+      toAdd.forEach(([key, qty]) => { next[key] = (next[key] || 0) + qty; });
+      return next;
+    });
+    setDailyInput({});
+    setIsStale(true);
+  };
+
   const saveBackup = () => {
     setSavedInventory(inventory);
   };
@@ -157,7 +175,7 @@ export function useSeafoodCalculator() {
   };
 
 
-  const runCalculation = (sectionVisibility?: { seafood: boolean; t1: boolean; t2: boolean }) => {
+  const runCalculation = (sectionVisibility?: { seafood: boolean; t1: boolean; t2: boolean; subPrices: boolean; buyPrice: boolean; dailyInput: boolean }) => {
     setIsCalculating(true);
     setTimeout(() => {
       const fisherConfig = loadStorage<{ alchemyPrice: number }>(
@@ -208,6 +226,7 @@ export function useSeafoodCalculator() {
     isStale, markStale: () => setIsStale(true),
     hasLeftovers, saveLeftovers, applyLeftoverToInventory,
     saveBackup, loadBackup, hasBackup, resetInventory,
+    dailyInput, updateDailyInput, applyDailyInputToInventory,
   };
 }
 

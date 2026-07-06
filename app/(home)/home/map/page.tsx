@@ -12,7 +12,7 @@ export default function MapPage() {
       <h1 className="text-2xl font-bold mb-4">띵타이쿤 지도</h1>
       <div className="rounded-2xl overflow-hidden border border-border">
         <Image
-          src="/img/map.png"
+          src="/img/shared/map.png"
           alt="띵타이쿤 서버 지도"
           width={1200}
           height={1200}

@@ -91,7 +91,7 @@ export function useQuickAccess(isExpanded: boolean = false) {
     const match = primaryJob ? DAILY_PROFIT_BY_JOB[primaryJob] : undefined
     const resolvedJobId: JobCategory = match ? primaryJob! : 'fisher'
     const href = match?.href ?? '/fisher/stamina'
-    const image = match?.image ?? '/img/quick-access/stamina_drink.png'
+    const image = match?.image ?? '/img/home/quick-access/stamina_drink.png'
     const cat = jobCategories.find(c => c.id === resolvedJobId)!
     const dailyProfit: ToolEntry = {
       id: 'daily-profit',

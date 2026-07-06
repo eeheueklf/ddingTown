@@ -94,19 +94,19 @@ export function GamePricesClient() {
             label="하급 라이프스톤"
             value={lifestoneLow}
             onChange={setLifestoneLow}
-            icon={<img src="/img/enhance/low.png" alt="하급" className="w-5 h-5 object-contain [image-rendering:pixelated]" />}
+            icon={<img src="/img/miner/enhance/low.png" alt="하급" className="w-5 h-5 object-contain [image-rendering:pixelated]" />}
           />
           <PriceRow
             label="중급 라이프스톤"
             value={lifestoneMid}
             onChange={setLifestoneMid}
-            icon={<img src="/img/enhance/mid.png" alt="중급" className="w-5 h-5 object-contain [image-rendering:pixelated]" />}
+            icon={<img src="/img/miner/enhance/mid.png" alt="중급" className="w-5 h-5 object-contain [image-rendering:pixelated]" />}
           />
           <PriceRow
             label="상급 라이프스톤"
             value={lifestoneHigh}
             onChange={setLifestoneHigh}
-            icon={<img src="/img/enhance/high.png" alt="상급" className="w-5 h-5 object-contain [image-rendering:pixelated]" />}
+            icon={<img src="/img/miner/enhance/high.png" alt="상급" className="w-5 h-5 object-contain [image-rendering:pixelated]" />}
           />
         </section>
 

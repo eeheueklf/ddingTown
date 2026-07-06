@@ -65,10 +65,10 @@ const EXPERT_IMG = {
 } as const;
 
 const ENGRAVING_IMG: Record<string, string> = {
-  CLAM_SEARCH: "/img/enchant_icon/engraving/river_master.png",
-  SEAFOOD_LUCK: "/img/enchant_icon/engraving/double_catch.png",
-  SPIRIT_WHALE: "/img/enchant_icon/engraving/aquaman.png",
-  FISHERMAN_ROULETTE: "/img/enchant_icon/engraving/surprise.png",
+  CLAM_SEARCH: "/img/shared/enchant_icon/engraving/river_master.png",
+  SEAFOOD_LUCK: "/img/shared/enchant_icon/engraving/double_catch.png",
+  SPIRIT_WHALE: "/img/shared/enchant_icon/engraving/aquaman.png",
+  FISHERMAN_ROULETTE: "/img/shared/enchant_icon/engraving/surprise.png",
 };
 
 function ExpertIcon({ src, alt }: { src: string; alt: string }) {
@@ -446,28 +446,28 @@ export function StaminaCalcClient() {
                       value={engraving.clamSearch}
                       setter={(v) => updateEngraving("CLAM_SEARCH", v)}
                       max={3}
-                      icon={<Image src="/img/enchant_icon/engraving/river_master.png" alt="조개 탐색" width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />}
+                      icon={<Image src="/img/shared/enchant_icon/engraving/river_master.png" alt="조개 탐색" width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />}
                     />
                     <SliderInput
                       label="어패 행운"
                       value={engraving.seafoodLuck}
                       setter={(v) => updateEngraving("SEAFOOD_LUCK", v)}
                       max={4}
-                      icon={<Image src="/img/enchant_icon/engraving/double_catch.png" alt="어패 행운" width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />}
+                      icon={<Image src="/img/shared/enchant_icon/engraving/double_catch.png" alt="어패 행운" width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />}
                     />
                     <SliderInput
                       label="정령 고래"
                       value={engraving.spiritWhale}
                       setter={(v) => updateEngraving("SPIRIT_WHALE", v)}
                       max={5}
-                      icon={<Image src="/img/enchant_icon/engraving/respiration.png" alt="정령 고래" width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />}
+                      icon={<Image src="/img/shared/enchant_icon/engraving/respiration.png" alt="정령 고래" width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />}
                     />
                     <SliderInput
                       label="어부 룰렛"
                       value={engraving.fishermanRoulette}
                       setter={(v) => updateEngraving("FISHERMAN_ROULETTE", v)}
                       max={5}
-                      icon={<Image src="/img/enchant_icon/engraving/wind_burst.png" alt="어부 룰렛" width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />}
+                      icon={<Image src="/img/shared/enchant_icon/engraving/wind_burst.png" alt="어부 룰렛" width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />}
                     />
                   </div>
                   <p className="text-[10px] text-muted-foreground/70 mt-2">
@@ -754,7 +754,7 @@ export function StaminaCalcClient() {
                 {engraving.spiritWhale > 0 && (
                   <div className="bg-cyan-500/10 p-3 rounded-xl border border-cyan-500/30 flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <Image src="/img/enchant_icon/engraving/aquaman.png" alt="정령 고래" width={28} height={28} unoptimized className="object-contain [image-rendering:pixelated] shrink-0" />
+                      <Image src="/img/shared/enchant_icon/engraving/aquaman.png" alt="정령 고래" width={28} height={28} unoptimized className="object-contain [image-rendering:pixelated] shrink-0" />
                       <div className="text-left flex flex-col gap-0.5">
                         <div className="text-[10px] text-cyan-700 dark:text-cyan-300">정령 고래</div>
                         <div className="font-bold text-cyan-700 dark:text-cyan-300 font-mono text-sm leading-tight">
@@ -778,7 +778,7 @@ export function StaminaCalcClient() {
                 {engraving.fishermanRoulette > 0 && (
                   <div className="bg-violet-500/10 p-3 rounded-xl border border-violet-500/30 flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <Image src="/img/enchant_icon/engraving/surprise.png" alt="어부 룰렛" width={28} height={28} unoptimized className="object-contain [image-rendering:pixelated] shrink-0" />
+                      <Image src="/img/shared/enchant_icon/engraving/surprise.png" alt="어부 룰렛" width={28} height={28} unoptimized className="object-contain [image-rendering:pixelated] shrink-0" />
                       <div className="text-left flex flex-col gap-0.5">
                         <div className="text-[10px] text-violet-700 dark:text-violet-300">어부 룰렛</div>
                         <div className="font-bold text-violet-700 dark:text-violet-300 font-mono text-sm leading-tight">
@@ -1050,7 +1050,7 @@ export function StaminaCalcClient() {
                     <div key={potion.id} className="grid grid-cols-[80px_1fr_1fr_1fr] sm:grid-cols-[110px_1.4fr_1fr_1fr] items-center gap-2 sm:gap-2.5 px-3 py-2 rounded-xl bg-muted border border-border">
                       <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
                         <Image
-                          src={`/img/stamina/stamina_drink_${potion.id}.png`}
+                          src={`/img/shared/stamina/stamina_drink_${potion.id}.png`}
                           alt={potion.label}
                           width={24}
                           height={24}

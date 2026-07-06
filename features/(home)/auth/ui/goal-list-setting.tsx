@@ -170,7 +170,7 @@ export function GoalListSetting() {
       {/* 카드 헤더 */}
       <div className="relative z-10 flex items-center justify-between pb-1 select-none">
         <h3 className="text-sm font-bold flex items-center gap-2 text-foreground">
-          <Image src="/img/profile/heart_icon.png" width={16} height={16} alt="heart" className="pixel-art shrink-0" />
+          <Image src="/img/shared/profile/heart_icon.png" width={16} height={16} alt="heart" className="pixel-art shrink-0" />
           내 목표
         </h3>
         {(isSaving || isDirty) && (
