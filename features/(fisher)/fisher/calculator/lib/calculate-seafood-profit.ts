@@ -330,8 +330,7 @@ export function calculateSeafoodProfit(input: CalcInput): CalculationResult {
       rawSeafoodPool[RES_INDEX[`${type}${star}`]] = star === 3 ? raw : Math.floor(raw / 2) * 2;
     });
   });
-  const consumed = availablePool.map((avail, k) => avail - finalPool[k]);
-  const rawFinalPool = rawSeafoodPool.map((rp, k) => Math.max(0, rp - consumed[k]));
+  const rawFinalPool = rawSeafoodPool.map((rp, k) => Math.min(rp, finalPool[k]));
 
   const leftovers: Record<string, number> = {};
   let pIdx = 0;
