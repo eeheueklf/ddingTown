@@ -1,0 +1,345 @@
+"use client"
+
+import { useState, useRef, useCallback } from "react"
+import Image from "next/image"
+import { Pencil, Download, Copy } from "lucide-react"
+import { toPng, toBlob } from "html-to-image"
+import { toast } from "sonner"
+import { cn } from "@/lib/utils/format"
+import { FOOD_ITEMS, FOOD_GRADES, type FoodGrade } from "@/lib/data/farmer_cooking"
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/shared/ui/dialog"
+import { Button } from "@/shared/ui/button"
+import { CoinIcon } from "@/shared/components/coin-icon"
+import { MinecraftProfile } from "@/shared/components/minecraft-preview"
+import { useFoodPrices } from "../hooks/use-food-price"
+
+const GRADE_COLORS: Record<FoodGrade, { label: string; box: string }> = {
+  커먼: {
+    label: 'text-slate-500 dark:text-slate-400',
+    box: 'from-slate-500/10 to-slate-500/5 dark:from-slate-500/20 dark:to-slate-500/10 border-slate-300/50 dark:border-slate-600/35',
+  },
+  노멀: {
+    label: 'text-green-600 dark:text-green-400',
+    box: 'from-green-500/10 to-green-500/5 dark:from-green-500/20 dark:to-green-500/10 border-green-200/50 dark:border-green-500/35',
+  },
+  레어: {
+    label: 'text-blue-600 dark:text-blue-400',
+    box: 'from-blue-500/10 to-blue-500/5 dark:from-blue-500/20 dark:to-blue-500/10 border-blue-200/50 dark:border-blue-500/35',
+  },
+  에픽: {
+    label: 'text-purple-600 dark:text-purple-400',
+    box: 'from-purple-500/10 to-purple-500/5 dark:from-purple-500/20 dark:to-purple-500/10 border-purple-200/50 dark:border-purple-500/35',
+  },
+}
+
+function formatCyclePeriod(): string {
+  const now = new Date()
+  const ref = now.getHours() < 3 ? new Date(now.getTime() - 86400000) : now
+  const year = ref.getFullYear()
+  const month = ref.getMonth()
+  const day = ref.getDate()
+
+  let startDay: number
+  let endDay: number
+
+  if (day < 3) {
+    startDay = 1
+    endDay = 3
+  } else {
+    const periodIndex = Math.floor((day - 3) / 3)
+    startDay = 3 + periodIndex * 3
+    endDay = startDay + 3
+  }
+
+  const daysInMonth = new Date(year, month + 1, 0).getDate()
+  let endMonth = month
+  if (endDay > daysInMonth) {
+    endMonth = (month + 1) % 12
+    endDay = 1
+  }
+
+  return `${month + 1}월 ${startDay}일 ~ ${endMonth + 1}월 ${endDay}일 오전 3시까지`
+}
+
+
+export function FoodPriceClient() {
+  const { prices, reporters, savePrices } = useFoodPrices()
+
+  const [draft, setDraft] = useState<Record<string, number>>({})
+  const [open, setOpen] = useState(false)
+  const cardRef = useRef<HTMLElement>(null)
+  const [isSavingImage, setIsSavingImage] = useState(false)
+  const [isCopyingImage, setIsCopyingImage] = useState(false)
+
+  const handleSaveImage = useCallback(async () => {
+    if (!cardRef.current || isSavingImage) return
+    setIsSavingImage(true)
+    try {
+      const now = new Date()
+      const dateStr = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, "0")}${String(now.getDate()).padStart(2, "0")}`
+      const dataUrl = await toPng(cardRef.current, {
+        cacheBust: true,
+        pixelRatio: 2.5,
+        style: { transform: "scale(1)", transformOrigin: "top left" },
+      })
+      const a = document.createElement("a")
+      a.download = `요리시세_${dateStr}.png`
+      a.href = dataUrl
+      a.click()
+      toast.success("이미지가 성공적으로 저장되었습니다!")
+    } catch (e) {
+      console.error("이미지 저장 실패:", e)
+      toast.error("이미지 저장에 실패했습니다. 다시 시도해 주세요.")
+    } finally {
+      setIsSavingImage(false)
+    }
+  }, [isSavingImage])
+
+  const handleCopyImage = useCallback(async () => {
+    if (!cardRef.current || isCopyingImage) return
+    if (typeof ClipboardItem === "undefined") {
+      toast.error("이 브라우저에서는 클립보드 복사가 지원되지 않습니다.")
+      return
+    }
+    setIsCopyingImage(true)
+    try {
+      const blob = await toBlob(cardRef.current, {
+        cacheBust: true,
+        pixelRatio: 2.5,
+        style: { transform: "scale(1)", transformOrigin: "top left" },
+      })
+      if (!blob) throw new Error("Blob 생성 실패")
+      await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })])
+      toast.success("이미지가 클립보드에 복사되었습니다!")
+    } catch (e) {
+      console.error("이미지 복사 실패:", e)
+      toast.error("이미지 복사에 실패했습니다. 다시 시도해 주세요.")
+    } finally {
+      setIsCopyingImage(false)
+    }
+  }, [isCopyingImage])
+
+  const openDialog = () => {
+    setDraft({})
+    setOpen(true)
+  }
+
+  const handleDraftChange = (name: string, value: string) => {
+    const num = parseInt(value.replace(/[^0-9]/g, "")) || 0
+    setDraft(prev => ({ ...prev, [name]: num }))
+  }
+
+  const handleSave = async () => {
+    const success = await savePrices(draft)
+    if (success) setOpen(false)
+  }
+
+  return (
+    <div className="text-foreground font-sans">
+      <div className="max-w-4xl mx-auto space-y-6">
+
+        <div className="grid grid-cols-1 md:grid-cols-[1fr_280px] gap-6 items-start">
+
+          <div className="relative w-full">
+            <div className="absolute -top-2 -right-2 z-10 flex gap-1.5">
+              <button
+                onClick={handleSaveImage}
+                disabled={isSavingImage || isCopyingImage}
+                title="이미지 저장"
+                aria-label="이미지 저장"
+                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-card hover:bg-muted border border-border shadow-sm transition-all disabled:opacity-50 cursor-pointer text-[11px] font-semibold"
+              >
+                {isSavingImage ? (
+                  <span className="w-3.5 h-3.5 border-2 border-foreground border-t-transparent rounded-full animate-spin" />
+                ) : (
+                  <Download className="w-3.5 h-3.5" />
+                )}
+                이미지 저장
+              </button>
+              <button
+                onClick={handleCopyImage}
+                disabled={isSavingImage || isCopyingImage}
+                title="이미지 복사"
+                aria-label="이미지 복사"
+                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-card hover:bg-muted border border-border shadow-sm transition-all disabled:opacity-50 cursor-pointer text-[11px] font-semibold"
+              >
+                {isCopyingImage ? (
+                  <span className="w-3.5 h-3.5 border-2 border-foreground border-t-transparent rounded-full animate-spin" />
+                ) : (
+                  <Copy className="w-3.5 h-3.5" />
+                )}
+                이미지 복사
+              </button>
+            </div>
+
+            <div className="bg-gradient-to-br from-emerald-500/10 via-green-500/5 to-lime-500/10 dark:from-emerald-950/30 dark:to-green-950/20 p-4 sm:p-6 rounded-3xl border border-border/80 shadow-md">
+              <section ref={cardRef} className="bg-[#FAF9F5] dark:bg-[#242432] text-slate-800 dark:text-slate-100 p-4 sm:p-6 rounded-2xl shadow-xl border border-slate-200/50 dark:border-slate-700/50">
+
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                  <div className="space-y-0.5">
+                    <h2 className="text-xl font-bold text-slate-900 dark:text-white">요리 시세</h2>
+                    <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                      {formatCyclePeriod()}
+                    </p>
+                  </div>
+                  <Button
+                    onClick={openDialog}
+                    className="gap-2 shrink-0 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:bg-emerald-500/20 dark:hover:bg-emerald-500/30 dark:text-emerald-300 border border-emerald-200/30 dark:border-emerald-500/20 rounded-xl transition-all duration-200 font-semibold shadow-xs"
+                  >
+                    <Pencil className="w-4 h-4" />
+                    시세 수정
+                  </Button>
+                </div>
+
+                <div className="space-y-4">
+                  {FOOD_GRADES.map((grade, gi) => (
+                    <div key={grade}>
+                      {gi > 0 && <div className="border-t border-slate-200/60 dark:border-slate-700/40 mb-3" />}
+                      <div className={cn("text-[10px] font-bold tracking-wider mb-2 px-0.5", GRADE_COLORS[grade].label)}>[{grade}]</div>
+                      <div className="grid grid-cols-2 gap-2">
+                        {FOOD_ITEMS.filter(f => f.grade === grade).map(item => {
+                          const price = prices[item.name] || 0
+                          const percentage = price > 0 && item.maxPrice > 0
+                            ? Math.floor((price / item.maxPrice) * 100)
+                            : 0
+                          return (
+                            <div
+                              key={item.name}
+                              className={cn(
+                                "group flex items-center gap-2.5 p-2 rounded-xl border transition-colors duration-150",
+                                percentage >= 90
+                                  ? "bg-emerald-500/[0.06] dark:bg-emerald-500/[0.10] border-emerald-200/50 dark:border-emerald-500/20"
+                                  : "bg-slate-500/[0.02] dark:bg-white/[0.01] border-slate-200/50 dark:border-slate-700/30 hover:bg-slate-500/[0.04] dark:hover:bg-white/[0.03]"
+                              )}
+                            >
+                              <div className={cn(
+                                "w-8 h-8 bg-gradient-to-br rounded-lg flex items-center justify-center shrink-0 border group-hover:scale-105 transition-transform duration-200",
+                                GRADE_COLORS[item.grade].box,
+                              )}>
+                                <Image
+                                  src={item.image}
+                                  alt={item.name}
+                                  width={24}
+                                  height={24}
+                                  unoptimized
+                                  className="[image-rendering:pixelated]"
+                                />
+                              </div>
+                              <div className="flex flex-col gap-1 min-w-0">
+                                <span className="text-xs font-bold text-slate-800 dark:text-slate-100 leading-none truncate">{item.name}</span>
+                                <div className="flex items-center gap-1 font-mono tabular-nums">
+                                  {price > 0 ? (
+                                    <>
+                                      <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400">{price.toLocaleString()}</span>
+                                      <CoinIcon size={11} />
+                                      <span className="text-[10px] text-slate-400 dark:text-slate-500">·</span>
+                                      <span className={`text-[10px] font-bold ${percentage >= 90 ? "text-emerald-600 dark:text-emerald-400"
+                                        : percentage >= 75 ? "text-green-600 dark:text-green-400"
+                                          : percentage >= 55 ? "text-amber-600 dark:text-amber-400"
+                                            : percentage >= 30 ? "text-orange-600 dark:text-orange-400"
+                                              : "text-red-600 dark:text-red-400"
+                                        }`}>{percentage}%</span>
+                                    </>
+                                  ) : (
+                                    <span className="text-xs text-muted-foreground/40">—</span>
+                                  )}
+                                </div>
+                              </div>
+                            </div>
+                          )
+                        })}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            </div>
+          </div>
+
+          {reporters.length > 0 && (
+            <section className="bg-card p-4 sm:p-6 rounded-3xl border border-border/60 sticky top-6">
+              <h2 className="text-sm font-extrabold text-foreground mb-5 flex items-center gap-2">
+                💚 최근 시세 입력
+              </h2>
+              <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-3 gap-y-5 gap-x-2">
+                {reporters.map((r) => (
+                  <div key={r.reporter_id} className="flex flex-col items-center gap-2 group">
+                    <div className="relative">
+                      <MinecraftProfile avatarId={r.minecraft_id ?? undefined} id={r.reporter_id} />
+                      <span className="absolute -top-2 -right-2 z-10 min-w-[20px] h-[20px] text-[11px] font-black bg-emerald-500 text-white rounded-full flex items-center justify-center leading-none shadow-sm border-2 border-card">
+                        {r.count || 1}
+                      </span>
+                    </div>
+                    <p className="text-[11px] font-semibold text-muted-foreground dark:text-zinc-400 text-center truncate w-full px-1">
+                      {r.nickname || r.minecraft_id || "익명"}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+
+        </div>
+
+        <p className="text-[11px] text-muted-foreground/60 dark:text-muted-foreground/80 text-center leading-relaxed">
+          퍼센트(%)는 최고가 대비 현재 시세의 비율입니다. 저장한 시세는 수익 계산기에 반영됩니다.
+        </p>
+
+      </div>
+
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="sm:max-w-[400px] max-h-[80vh] overflow-y-auto">
+          <DialogTitle>요리 시세 입력</DialogTitle>
+          <DialogDescription className="text-xs text-muted-foreground">
+            서버에 업데이트됩니다. (로그인 필요)
+          </DialogDescription>
+
+          <div className="py-2">
+            {FOOD_GRADES.map(grade => (
+              <div key={grade} className="mb-3">
+                <div className={cn("text-[10px] font-bold tracking-wider mb-1 px-1", GRADE_COLORS[grade].label)}>
+                  [{grade}]
+                </div>
+                {FOOD_ITEMS.filter(f => f.grade === grade).map(item => (
+                  <div key={item.name} className="flex items-center justify-between py-2 px-1 rounded-lg hover:bg-muted/30 transition-colors">
+                    <label className="flex items-center gap-3 text-sm font-bold text-foreground">
+                      <div className="w-8 h-8 bg-muted/50 rounded-lg flex items-center justify-center shrink-0 border border-border">
+                        <Image
+                          src={item.image}
+                          alt={item.name}
+                          width={24}
+                          height={24}
+                          unoptimized
+                          className="[image-rendering:pixelated]"
+                        />
+                      </div>
+                      {item.name}
+                    </label>
+                    <div className="relative w-28 shrink-0">
+                      <input
+                        type="text"
+                        inputMode="numeric"
+                        className="w-full text-right text-sm p-1.5 pr-7 bg-muted/50 border border-border rounded-md focus:ring-2 focus:ring-emerald-500 outline-none font-mono"
+                        placeholder={`${item.minPrice}`}
+                        value={draft[item.name] ? draft[item.name].toLocaleString() : ""}
+                        onChange={e => handleDraftChange(item.name, e.target.value)}
+                      />
+                      <span className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground/50 pointer-events-none">
+                        <CoinIcon size={14} />
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ))}
+          </div>
+
+          <div className="flex justify-end gap-2 pt-2">
+            <Button variant="outline" onClick={() => setOpen(false)}>취소</Button>
+            <Button onClick={handleSave}>저장</Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </div>
+  )
+}

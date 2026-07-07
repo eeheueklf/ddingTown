@@ -40,7 +40,7 @@ export default function Home() {
 
 import { MinecraftProfile } from "@/shared/components/minecraft-preview";
 import { CONTRIBUTORS } from "@/lib/config/contributors";
-import { Sparkles, Fish, Pickaxe, Paintbrush, Heart, Plus, MessageCircle, type LucideIcon, Link } from 'lucide-react';
+import { Sparkles, Fish, Pickaxe, Paintbrush, Heart, Plus, type LucideIcon, Link } from 'lucide-react';
 import { createBrowserClient } from "@supabase/ssr";
 
 const ROLE_CONFIG: Record<string, { icon: LucideIcon; color: string; border: string }> = {
@@ -63,6 +63,11 @@ const ROLE_CONFIG: Record<string, { icon: LucideIcon; color: string; border: str
     icon: Heart,
     color: "fill-amber-400 text-amber-400",
     border: "border-amber-400/20",
+  },
+  "farmer-feedback": {
+    icon: Heart,
+    color: "fill-emerald-400 text-emerald-400",
+    border: "border-emerald-400/20",
   },
   mining: {
     icon: Pickaxe,

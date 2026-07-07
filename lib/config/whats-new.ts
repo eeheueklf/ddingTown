@@ -1,6 +1,20 @@
 
 export const NEWFEATURES = [
   {
+    version: "v2.16.0",
+    date: "2026.07.07",
+    title: "요리 오늘의 수익",
+    description: `보유 요리 수량을 입력하면 재배 전문가 스킬을 반영한 일일 요리 수익을 계산할 수 있습니다!(의견:@to_cho님)`,
+    img: "/img/home/whats-new/v2.16.0.png",
+  },
+  {
+    version: "v2.15.0",
+    date: "2026.07.07",
+    title: "요리 시세 추가",
+    description: `재배 요리 시세를 확인할 수 있습니다! 시세를 입력하시면 서버에 업로드됩니다.(의견:@to_cho님)`,
+    img: "/img/home/whats-new/v2.15.0.png",
+  },
+  {
     version: "v2.14.0",
     date: "2026.07.06",
     title: "일일 어패류 추가",

@@ -15,6 +15,8 @@ export interface ExtraTool {
 }
 
 export const NEW_IDS = new Set<string>([
+  'fa-food-price',
+  'fa-revenue'
 ])
 
 export const IMAGE_OVERRIDES: Record<string, string> = {
@@ -35,6 +37,9 @@ export const IMAGE_OVERRIDES: Record<string, string> = {
   'm-market': '/img/shared/Enchanted_Netherite_Pickaxe.gif',
   'm-gem-product': '/img/home/quick-access/luxury9_3.png',
   'f-revenue': '/img/home/quick-access/bill.png',
+  'm-revenue': '/img/home/quick-access/bill.png',
+  'fa-revenue': '/img/home/quick-access/bill.png',
+  'fa-food-price': '/img/home/quick-access/hamburger_food.png',
 }
 
 export const EXTRA_TOOLS: ExtraTool[] = [
@@ -48,6 +53,8 @@ export const FALLBACK_IDS: string[] = [
   "f-calc-lite",
   "f-craft",
   "f-revenue",
+  "m-revenue",
+  "fa-revenue",
   "f-craft-price",
   "seafood-purchase",
   "calc-hub",
@@ -56,6 +63,7 @@ export const FALLBACK_IDS: string[] = [
   "m-gem-product",
   "m-calc",
   "m-market",
+  "fa-food-price",
 ]
 
 export const BLOCKED_IDS = new Set<string>([
@@ -79,5 +87,4 @@ export const BLOCKED_IDS = new Set<string>([
   "m-calc",
   "villages",
   "map",
-  "fa-food-price",
 ])
