@@ -417,7 +417,7 @@ function ExpectedItemsCard({ targetOre, isTorchSelfMade, simulationResult, gemMo
               </div>
               {simulationResult.expectedDailyGemKobis > 0 && (
                 <div className="text-[9px] text-amber-600 dark:text-amber-400 whitespace-nowrap">
-                  (보석 코비 +{simulationResult.expectedDailyGemKobis.toLocaleString(undefined, { maximumFractionDigits: 1 })}개)
+                  (정동석 코비 +{simulationResult.expectedDailyGemKobis.toLocaleString(undefined, { maximumFractionDigits: 1 })}개)
                 </div>
               )}
             </div>
@@ -642,11 +642,6 @@ function RecommendedSpecialists({
                           <img src="/img/shared/skill_arc.png" alt="" className="w-3 h-3 object-contain [image-rendering:pixelated]" />
                         </span>
                       )}
-                      {item.contractCount != null && item.contractCount > 0 && (
-                        <span className="flex items-center gap-0.5 text-purple-600 dark:text-purple-400">
-                          계약서 {item.contractCount}개
-                        </span>
-                      )}
                     </div>
                   </div>
                   <div className="flex flex-col md:items-end gap-0.5 min-w-[100px]">
@@ -712,7 +707,7 @@ export function MiningGuideClient() {
     if (engraving.kobiSearch > 0 && !simulationResult.engravingActive.kobiSearch)
       items.push({ label: '코비 탐색', minEnhance: MINER_ENGRAVING.KOBI_SEARCH[engraving.kobiSearch - 1].minEnhance });
     if (engraving.gemKobi > 0 && !simulationResult.engravingActive.gemKobi)
-      items.push({ label: '보석 코비', minEnhance: MINER_ENGRAVING.GEM_KOBI[engraving.gemKobi - 1].minEnhance });
+      items.push({ label: '정동석 코비', minEnhance: MINER_ENGRAVING.GEM_KOBI[engraving.gemKobi - 1].minEnhance });
     if (engraving.mineCart > 0 && !simulationResult.engravingActive.mineCart)
       items.push({ label: '광산 수레', minEnhance: MINER_ENGRAVING.MINE_CART[engraving.mineCart - 1].minEnhance });
     if (engraving.minerRoulette > 0 && !simulationResult.engravingActive.minerRoulette)
@@ -899,11 +894,11 @@ export function MiningGuideClient() {
                       icon={<Image src="/img/shared/enchant_icon/engraving/surprise.png" alt="광부 룰렛" width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />}
                     />
                     <SliderInput
-                      label="보석 코비"
+                      label="정동석 코비"
                       value={engraving.gemKobi}
                       setter={(v) => updateEngraving('GEM_KOBI', v)}
                       max={5}
-                      icon={<Image src="/img/shared/enchant_icon/engraving/flare.png" alt="보석 코비" width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />}
+                      icon={<Image src="/img/shared/enchant_icon/engraving/flare.png" alt="정동석 코비" width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />}
                     />
                     <SliderInput
                       label="코비 탐색"

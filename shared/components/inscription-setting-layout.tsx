@@ -208,8 +208,9 @@ export function InscriptionSettingLayout({ storageKey, soulContract, engraving, 
     if (!selectedMeta) return null;
     const stonePrice = (activePrices[stoneGrade] || 0) * 10000;
     const inscriptionGold = INSCRIPTION_GOLD[selectedMeta.grade][stoneGrade];
+    const contractCost = (CONTRACT_REQUIRED[selectedLevel + 1] ?? 0) * contractPrice * 10000;
     const successRate = STONE_STATS[stoneGrade].successRate;
-    return Math.round((stonePrice + inscriptionGold) / successRate);
+    return Math.round((stonePrice + inscriptionGold + contractCost) / successRate);
   };
 
   return (

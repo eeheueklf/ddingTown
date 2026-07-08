@@ -189,7 +189,7 @@ export const MINER_ENGRAVING = {
     { lv: 4, effect: 4, minEnhance: 11 },
     { lv: 5, effect: 5, minEnhance: 13 },
   ],
-  // 💎 보석 코비 — 코비 등장 시 effect% 확률로 보석 코비 변신
+  // 💎 정동석 코비 — 코비 등장 시 effect% 확률로 정동석 코비 변신
   GEM_KOBI: [
     { lv: 1, effect: 5, minEnhance: 9 },
     { lv: 2, effect: 10, minEnhance: 9 },
@@ -222,7 +222,7 @@ export const MINER_INSCRIPTION_META: Record<keyof typeof MINER_ENGRAVING, Inscri
   RELIC_SEARCH: { name: '유물 탐색', icon: '🗿', image: '/img/shared/enchant_icon/engraving/treasure_hunter.png', grade: 'Legendary', desc: '도구의 유물 획득 확률이 증가합니다.' },
   KOBI_SEARCH: { name: '코비 탐색', icon: '💫', image: '/img/shared/enchant_icon/engraving/treasure_hunter.png', grade: 'Normal', desc: '도구의 코비 소환 확률이 증가합니다.' },
   SWIFT_MINER: { name: '빠른 광부', icon: '👟', image: '/img/shared/enchant_icon/engraving/sonic.png', grade: 'Rare', desc: '도구를 들면 신속이 부여됩니다.' },
-  GEM_KOBI: { name: '보석 코비', icon: '💎', image: '/img/shared/enchant_icon/engraving/restore.png', grade: 'Legendary', desc: '일정 확률로 코비가 보석 코비로 변신합니다.' },
+  GEM_KOBI: { name: '정동석 코비', icon: '💎', image: '/img/shared/enchant_icon/engraving/restore.png', grade: 'Legendary', desc: '일정 확률로 코비가 정동석 코비로 변신합니다.' },
   MINE_CART: { name: '광산 수레', icon: '⛏️', image: '/img/shared/enchant_icon/engraving/darkness_cloak.png', grade: 'Mythic', desc: '일정 확률로 광산 수레가 등장합니다.' },
   MINER_ROULETTE: { name: '광부 룰렛', icon: '🎲', image: '/img/shared/enchant_icon/engraving/wind_burst.png', grade: 'Legendary', desc: '일정 확률로 주사위가 등장합니다.' },
 };

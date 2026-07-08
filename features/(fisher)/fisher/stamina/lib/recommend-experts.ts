@@ -160,7 +160,7 @@ const ENGRAVING_CANDIDATES = [
 ];
 
 // 각인석 기대 비용 계산 (각인 페이지의 getExpectedCost와 동일 로직)
-// 계약서(고정) + 각인석 성공 기대비용(확률 반영) 합산
+// (각인석 가격 + 골드 + 계약서 비용) / 성공률 을 레벨별로 누산
 function calcEngravingCostBetween(
   engravingKey: keyof typeof FISHER_INSCRIPTION_ENGRAVING,
   fromLv: number,
@@ -169,32 +169,31 @@ function calcEngravingCostBetween(
 ): { total: number; contracts: number } {
   const grade = FISHER_INSCRIPTION_META[engravingKey].grade;
   const stonesByKey = engravingCost.stonePrices[engravingKey];
-
-  // 각인석 등급 중 가장 저렴한 기대 비용 선택
-  let minStoneExpected = 0;
   const pricedGrades = (['rough', 'neat', 'precise'] as const).filter(sg => (stonesByKey?.[sg] ?? 0) > 0);
-
-  if (pricedGrades.length > 0) {
-    // 가격이 입력된 등급만 고려
-    for (const sg of pricedGrades) {
-      const stonePrice = stonesByKey?.[sg] ?? 0;
-      const expected = (stonePrice * 10000 + INSCRIPTION_GOLD[grade][sg]) / STONE_STATS[sg].successRate;
-      if (minStoneExpected === 0 || expected < minStoneExpected) minStoneExpected = expected;
-    }
-  } else {
-    // 모든 가격이 0이거나 미입력된 경우, 각인석 가격을 0으로 가정하고 기본 골드 비용 및 성공률로 기댓값 계산
-    for (const sg of ['rough', 'neat', 'precise'] as const) {
-      const expected = INSCRIPTION_GOLD[grade][sg] / STONE_STATS[sg].successRate;
-      if (minStoneExpected === 0 || expected < minStoneExpected) minStoneExpected = expected;
-    }
-  }
 
   let totalCost = 0;
   let totalContracts = 0;
   for (let lv = fromLv + 1; lv <= toLv; lv++) {
     const contracts = CONTRACT_REQUIRED[lv] ?? 0;
     totalContracts += contracts;
-    totalCost += contracts * engravingCost.contractPrice * 10000 + minStoneExpected;
+    const contractCostPerAttempt = contracts * engravingCost.contractPrice * 10000;
+
+    // 각인석 등급 중 가장 저렴한 기대 비용 선택 (계약서 포함)
+    let minExpected = 0;
+    if (pricedGrades.length > 0) {
+      for (const sg of pricedGrades) {
+        const stonePrice = stonesByKey?.[sg] ?? 0;
+        const expected = (stonePrice * 10000 + INSCRIPTION_GOLD[grade][sg] + contractCostPerAttempt) / STONE_STATS[sg].successRate;
+        if (minExpected === 0 || expected < minExpected) minExpected = expected;
+      }
+    } else {
+      for (const sg of ['rough', 'neat', 'precise'] as const) {
+        const expected = (INSCRIPTION_GOLD[grade][sg] + contractCostPerAttempt) / STONE_STATS[sg].successRate;
+        if (minExpected === 0 || expected < minExpected) minExpected = expected;
+      }
+    }
+
+    totalCost += minExpected;
   }
   return { total: totalCost, contracts: totalContracts };
 }

@@ -985,11 +985,6 @@ export function StaminaCalcClient() {
                                   <img src="/img/shared/skill_arc.png" alt="" className="w-3 h-3 object-contain [image-rendering:pixelated]" />
                                 </span>
                               )}
-                              {item.contractCount != null && item.contractCount > 0 && (
-                                <span className="flex items-center gap-0.5 text-purple-600 dark:text-purple-400">
-                                  계약서 {item.contractCount}개
-                                </span>
-                              )}
                             </div>
                           </div>
 
