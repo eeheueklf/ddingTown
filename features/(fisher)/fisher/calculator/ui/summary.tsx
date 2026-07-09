@@ -84,7 +84,6 @@ function getItemTimeSec(name: string, qty: number, isFinal: boolean, tier: numbe
 
 function getSlotSize(name: string): number {
   if (name.endsWith("핵")) return 50;
-  if (name === "방어 오염의 결정") return 33;
   if (name.endsWith("결정")) return 49;
   if (name.endsWith("영약")) return 24;
   return 0;
