@@ -27,6 +27,7 @@ interface RecommendedSpecialistsProps {
   abilityStonePrice: number;
   skillPointPrice: number;
   gemMode: 'include' | 'exclude';
+  kobiSearch: number;
 }
 
 function formatGold(g: number) {
@@ -44,11 +45,12 @@ export function RecommendedSpecialists({
   abilityStonePrice,
   skillPointPrice,
   gemMode,
+  kobiSearch,
 }: RecommendedSpecialistsProps) {
   const candidates = gemMode === 'exclude'
     ? simulationResult.futureCandidates.filter(
-        (item: any) => !GEM_RELATED_PREFIXES.some((prefix) => item.name.startsWith(prefix))
-      )
+      (item: any) => !GEM_RELATED_PREFIXES.some((prefix) => item.name.startsWith(prefix))
+    )
     : simulationResult.futureCandidates;
   return (
     <section className="bg-card p-6 rounded-2xl border border-border shadow-sm">
@@ -212,6 +214,67 @@ export function RecommendedSpecialists({
           모든 핵심 내실과 종결 장비를 달성했습니다.
         </div>
       )}
+
+      {(() => {
+        const gemExcluded = gemMode === 'exclude'
+          ? GEM_RELATED_PREFIXES.map(
+            (prefix) => simulationResult.futureCandidates.find((item: any) => item.name.startsWith(prefix))
+          ).filter(Boolean)
+          : [];
+        const showKobi = kobiSearch < 3;
+        if (gemExcluded.length === 0 && !showKobi) return null;
+
+        return (
+          <div className="mt-4 pt-4 border-t border-border/50">
+            <div className="flex items-center gap-1.5 mb-2">
+              <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wide">순위 미포함</span>
+            </div>
+            <div className="space-y-2">
+              {gemExcluded.map((item: any, i: number) => {
+                const displayName = item.name.replace(/\s\d+(레벨|강)$/, '');
+                const levelMatch = item.name.match(/(\d+)(레벨|강)$/);
+                const levelText = levelMatch ? `Lv.${levelMatch[1]}` : '';
+                const skillImg = getSkillImg(item.name);
+                return (
+                  <div key={i} className="flex items-center justify-between p-3 rounded-xl border border-dashed border-border bg-muted/20">
+                    <div className="flex items-center gap-2">
+                      {skillImg ? (
+                        <Image src={skillImg} alt={displayName} width={20} height={20} unoptimized className="object-contain [image-rendering:pixelated] opacity-70" />
+                      ) : (
+                        <PickaxeIcon className="w-5 h-5 text-muted-foreground/50" />
+                      )}
+                      <span className="text-sm font-medium text-foreground">{displayName}</span>
+                      {levelText && (
+                        <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-muted text-muted-foreground border border-border/50">
+                          {levelText}
+                        </span>
+                      )}
+                    </div>
+                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-orange-100 dark:bg-orange-950/40 border border-orange-300 dark:border-orange-700 text-orange-700 dark:text-orange-300 font-medium shrink-0">
+                      제외됨
+                    </span>
+                  </div>
+                );
+              })}
+
+              {showKobi && (
+                <div className="flex items-center justify-between p-3 rounded-xl border border-dashed border-border bg-muted/20">
+                  <div className="flex items-center gap-2">
+                    <Image src="/img/shared/enchant_icon/engraving/scavenger.png" alt="코비 탐색" width={20} height={20} unoptimized className="object-contain [image-rendering:pixelated] opacity-70" />
+                    <span className="text-sm font-medium text-foreground">코비 탐색</span>
+                    <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-muted text-muted-foreground border border-border/50">
+                      Lv.{kobiSearch} → 3
+                    </span>
+                  </div>
+                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-orange-100 dark:bg-orange-950/40 border border-orange-300 dark:border-orange-700 text-orange-700 dark:text-orange-300 font-medium shrink-0">
+                    제외됨
+                  </span>
+                </div>
+              )}
+            </div>
+          </div>
+        );
+      })()}
     </section>
   );
 }

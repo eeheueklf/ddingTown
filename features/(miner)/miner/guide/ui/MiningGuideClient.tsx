@@ -308,6 +308,7 @@ export function MiningGuideClient() {
               abilityStonePrice={gamePrices.abilityStonePrice}
               skillPointPrice={skillPointPrice}
               gemMode={gemMode}
+              kobiSearch={engraving.kobiSearch}
             />
 
           </div>

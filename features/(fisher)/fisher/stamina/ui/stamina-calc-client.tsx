@@ -77,11 +77,11 @@ const FISHER_ENGRAVING_KEYS: Array<{
   simKey: keyof EngravingConfig;
   max: number;
 }> = [
-  { key: 'CLAM_SEARCH', simKey: 'clamSearch', max: 3 },
-  { key: 'SEAFOOD_LUCK', simKey: 'seafoodLuck', max: 4 },
-  { key: 'SPIRIT_WHALE', simKey: 'spiritWhale', max: 5 },
-  { key: 'FISHERMAN_ROULETTE', simKey: 'fishermanRoulette', max: 5 },
-];
+    { key: 'CLAM_SEARCH', simKey: 'clamSearch', max: 3 },
+    { key: 'SEAFOOD_LUCK', simKey: 'seafoodLuck', max: 4 },
+    { key: 'SPIRIT_WHALE', simKey: 'spiritWhale', max: 5 },
+    { key: 'FISHERMAN_ROULETTE', simKey: 'fishermanRoulette', max: 5 },
+  ];
 
 function getFisherEffectText(key: keyof typeof FISHER_INSCRIPTION_ENGRAVING, value: number): string {
   if (value === 0) return '효과 없음';
@@ -300,235 +300,235 @@ export function StaminaCalcClient() {
 
             <div className="lg:sticky lg:top-20 space-y-4">
 
-            <section className="bg-card rounded-2xl shadow-sm border border-border overflow-hidden">
+              <section className="bg-card rounded-2xl shadow-sm border border-border overflow-hidden">
 
-              <ConfigTabBar tabs={CONFIG_TABS} activeTab={activeConfigTab} onTabChange={setActiveConfigTab} />
+                <ConfigTabBar tabs={CONFIG_TABS} activeTab={activeConfigTab} onTabChange={setActiveConfigTab} />
 
-              {/* Tab: 스태미나 */}
-              {activeConfigTab === 'basic' && (
-                <div className="p-6 space-y-5">
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between">
-                      <Label className="text-xs text-muted-foreground">오늘 소모할 스태미나</Label>
-                      <span className="text-xs font-bold font-mono bg-muted text-foreground px-2 py-0.5 rounded-md">
-                        {stamina.toLocaleString()} / {MAX_STAMINA.toLocaleString()}
-                      </span>
+                {/* Tab: 스태미나 */}
+                {activeConfigTab === 'basic' && (
+                  <div className="p-6 space-y-5">
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between">
+                        <Label className="text-xs text-muted-foreground">오늘 소모할 스태미나</Label>
+                        <span className="text-xs font-bold font-mono bg-muted text-foreground px-2 py-0.5 rounded-md">
+                          {stamina.toLocaleString()} / {MAX_STAMINA.toLocaleString()}
+                        </span>
+                      </div>
+                      <input
+                        type="range"
+                        min={3000}
+                        max={MAX_STAMINA}
+                        step={100}
+                        value={stamina}
+                        onChange={(e) => setStamina(Number(e.target.value))}
+                        className="w-full h-1.5 rounded-lg appearance-none cursor-pointer accent-blue-600 bg-muted"
+                      />
+                      <div className="flex justify-between text-[10px] text-muted-foreground font-mono">
+                        <span>최소 3000</span>
+                        <span>Max {MAX_STAMINA.toLocaleString()}</span>
+                      </div>
                     </div>
-                    <input
-                      type="range"
-                      min={3000}
-                      max={MAX_STAMINA}
-                      step={100}
-                      value={stamina}
-                      onChange={(e) => setStamina(Number(e.target.value))}
-                      className="w-full h-1.5 rounded-lg appearance-none cursor-pointer accent-blue-600 bg-muted"
-                    />
-                    <div className="flex justify-between text-[10px] text-muted-foreground font-mono">
-                      <span>최소 3000</span>
-                      <span>Max {MAX_STAMINA.toLocaleString()}</span>
-                    </div>
-                  </div>
 
-                  <div className="flex gap-1.5 flex-wrap">
-                    {[3000, 4500, 6000].map(v => (
-                      <button
-                        key={v}
-                        onClick={() => setStamina(v)}
-                        className={`text-[11px] font-semibold px-2.5 py-1 rounded-full border transition-colors ${stamina === v
-                          ? "bg-blue-600 text-white border-blue-600"
-                          : "bg-card text-muted-foreground border-border hover:border-muted-foreground"
-                          }`}
-                      >
-                        {v.toLocaleString()}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* Tab: 스탯 & 장비 */}
-              {activeConfigTab === 'stat' && (
-                <div className="p-6 space-y-5">
-                  <div className="space-y-1.5">
-                    <Label className="text-xs text-muted-foreground">세이지 낚싯대 강화 단계</Label>
-                    <select
-                      value={config.rodStage}
-                      onChange={(e) => updateConfig("rodStage", Number(e.target.value))}
-                      className="w-full h-9 px-3 rounded-md text-sm bg-card border border-border text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
-                    >
-                      <option value={0}>장착 안함</option>
-                      {ALL_DATA.fishing.map((t: any) => (
-                        <option key={t.lv} value={t.lv}>
-                          {t.lv}강 (어패류 {t.shellDrop}개 · 조개 {t.clam}%)
-                        </option>
+                    <div className="flex gap-1.5 flex-wrap">
+                      {[3000, 4500, 6000].map(v => (
+                        <button
+                          key={v}
+                          onClick={() => setStamina(v)}
+                          className={`text-[11px] font-semibold px-2.5 py-1 rounded-full border transition-colors ${stamina === v
+                            ? "bg-blue-600 text-white border-blue-600"
+                            : "bg-card text-muted-foreground border-border hover:border-muted-foreground"
+                            }`}
+                        >
+                          {v.toLocaleString()}
+                        </button>
                       ))}
-                    </select>
+                    </div>
                   </div>
+                )}
 
-                  <div>
-                    <div className="flex items-center justify-between">
-                      <label className="text-xs text-muted-foreground">현재 전문가 레벨</label>
-                      <Link
-                        href="/fisher/setting"
-                        className="flex items-center gap-1 text-[10px] text-primary hover:underline font-medium"
+                {/* Tab: 스탯 & 장비 */}
+                {activeConfigTab === 'stat' && (
+                  <div className="p-6 space-y-5">
+                    <div className="space-y-1.5">
+                      <Label className="text-xs text-muted-foreground">세이지 낚싯대 강화 단계</Label>
+                      <select
+                        value={config.rodStage}
+                        onChange={(e) => updateConfig("rodStage", Number(e.target.value))}
+                        className="w-full h-9 px-3 rounded-md text-sm bg-card border border-border text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
                       >
+                        <option value={0}>장착 안함</option>
+                        {ALL_DATA.fishing.map((t: any) => (
+                          <option key={t.lv} value={t.lv}>
+                            {t.lv}강 (어패류 {t.shellDrop}개 · 조개 {t.clam}%)
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div>
+                      <div className="flex items-center justify-between">
+                        <label className="text-xs text-muted-foreground">현재 전문가 레벨</label>
+                        <Link
+                          href="/fisher/setting"
+                          className="flex items-center gap-1 text-[10px] text-primary hover:underline font-medium"
+                        >
+                          <ExternalLink className="w-2.5 h-2.5" />
+                          전문가 세팅에서 변경
+                        </Link>
+                      </div>
+                      <div className="mt-3 space-y-4 p-3 rounded-lg bg-muted border border-border">
+                        <SliderInput
+                          label="심해 채집꾼"
+                          value={config.deepSea}
+                          setter={(v) => updateConfig("deepSea", v)}
+                          max={5}
+                          icon={<ExpertIcon src={EXPERT_IMG.deepSea} alt="심해 채집꾼" />}
+                        />
+                        <SliderInput
+                          label="별별별!"
+                          value={config.starStar}
+                          setter={(v) => updateConfig("starStar", v)}
+                          max={6}
+                          icon={<ExpertIcon src={EXPERT_IMG.starStar} alt="별별별!" />}
+                        />
+                        <SliderInput
+                          label="프리미엄 한정가"
+                          value={config.alchemyPrice}
+                          setter={(v) => updateConfig("alchemyPrice", v)}
+                          max={8}
+                          icon={<ExpertIcon src={EXPERT_IMG.alchemyPrice} alt="프리미엄 한정가" />}
+                        />
+                        <SliderInput
+                          label="조개 무한리필"
+                          value={config.clamRefill}
+                          setter={(v) => updateConfig("clamRefill", v)}
+                          max={10}
+                          icon={<ExpertIcon src={EXPERT_IMG.clamRefill} alt="조개 무한리필" />}
+                        />
+                        <SliderInput
+                          label="조개 좀 사조개"
+                          value={config.craftPrice}
+                          setter={(v) => updateConfig("craftPrice", v)}
+                          max={8}
+                          icon={<ExpertIcon src={EXPERT_IMG.craftPrice} alt="조개 좀 사조개" />}
+                        />
+                        <SliderInput
+                          label="물 흐르듯 술술"
+                          value={config.timeReduction}
+                          setter={(v) => updateConfig("timeReduction", v)}
+                          max={5}
+                          icon={<ExpertIcon src={EXPERT_IMG.timeReduction} alt="물 흐르듯 술술" />}
+                        />
+                        <SliderInput
+                          label='다다익 "선"'
+                          value={config.shipCount ?? 0}
+                          setter={(v) => updateConfig("shipCount", v)}
+                          max={3}
+                          icon={<ExpertIcon src={EXPERT_IMG.shipCount} alt='다다익 "선"' />}
+                        />
+                      </div>
+                      <p className="text-[10px] text-muted-foreground/70 mt-2">
+                        스펙은 전문가 세팅 페이지에 저장된 값을 사용합니다.
+                      </p>
+                    </div>
+
+                    {rodUnequipped && (
+                      <div className="bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-300 rounded-xl p-3 text-xs font-medium">
+                        낚싯대를 장착해야 어패류가 드롭됩니다. 강수를 선택해주세요.
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* Tab: 각인 */}
+                {activeConfigTab === 'engraving' && (
+                  <div className="p-4 space-y-3">
+                    <div className="flex items-center justify-between">
+                      <label className="text-xs text-muted-foreground">현재 각인 레벨</label>
+                      <Link href="/fisher/inscription" className="flex items-center gap-1 text-[10px] text-primary hover:underline font-medium">
                         <ExternalLink className="w-2.5 h-2.5" />
-                        전문가 세팅에서 변경
+                        각인 페이지
                       </Link>
                     </div>
-                    <div className="mt-3 space-y-4 p-3 rounded-lg bg-muted border border-border">
-                      <SliderInput
-                        label="심해 채집꾼"
-                        value={config.deepSea}
-                        setter={(v) => updateConfig("deepSea", v)}
-                        max={5}
-                        icon={<ExpertIcon src={EXPERT_IMG.deepSea} alt="심해 채집꾼" />}
+                    {FISHER_ENGRAVING_KEYS.map((item) => (
+                      <EngravingCard
+                        key={item.key}
+                        meta={FISHER_INSCRIPTION_META[item.key]}
+                        engravingData={FISHER_INSCRIPTION_ENGRAVING[item.key]}
+                        value={engraving[item.simKey]}
+                        max={item.max}
+                        isActive={forward.engravingActive[item.simKey]}
+                        onValueChange={(v) => updateEngraving(item.key, v)}
+                        getEffectText={(v) => getFisherEffectText(item.key, v)}
+                        toolLabel="낚싯대"
+                        customIcon={ENGRAVING_IMG[item.key]}
                       />
-                      <SliderInput
-                        label="별별별!"
-                        value={config.starStar}
-                        setter={(v) => updateConfig("starStar", v)}
-                        max={6}
-                        icon={<ExpertIcon src={EXPERT_IMG.starStar} alt="별별별!" />}
-                      />
-                      <SliderInput
-                        label="프리미엄 한정가"
-                        value={config.alchemyPrice}
-                        setter={(v) => updateConfig("alchemyPrice", v)}
-                        max={8}
-                        icon={<ExpertIcon src={EXPERT_IMG.alchemyPrice} alt="프리미엄 한정가" />}
-                      />
-                      <SliderInput
-                        label="조개 무한리필"
-                        value={config.clamRefill}
-                        setter={(v) => updateConfig("clamRefill", v)}
-                        max={10}
-                        icon={<ExpertIcon src={EXPERT_IMG.clamRefill} alt="조개 무한리필" />}
-                      />
-                      <SliderInput
-                        label="조개 좀 사조개"
-                        value={config.craftPrice}
-                        setter={(v) => updateConfig("craftPrice", v)}
-                        max={8}
-                        icon={<ExpertIcon src={EXPERT_IMG.craftPrice} alt="조개 좀 사조개" />}
-                      />
-                      <SliderInput
-                        label="물 흐르듯 술술"
-                        value={config.timeReduction}
-                        setter={(v) => updateConfig("timeReduction", v)}
-                        max={5}
-                        icon={<ExpertIcon src={EXPERT_IMG.timeReduction} alt="물 흐르듯 술술" />}
-                      />
-                      <SliderInput
-                        label='다다익 "선"'
-                        value={config.shipCount ?? 0}
-                        setter={(v) => updateConfig("shipCount", v)}
-                        max={3}
-                        icon={<ExpertIcon src={EXPERT_IMG.shipCount} alt='다다익 "선"' />}
-                      />
-                    </div>
-                    <p className="text-[10px] text-muted-foreground/70 mt-2">
-                      스펙은 전문가 세팅 페이지에 저장된 값을 사용합니다.
+                    ))}
+                    <p className="text-[10px] text-muted-foreground/70">
+                      정령 고래 / 어부 룰렛 / 어패 행운 효과는 평균 기대값으로 반영됩니다.
                     </p>
                   </div>
+                )}
 
-                  {rodUnequipped && (
-                    <div className="bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-300 rounded-xl p-3 text-xs font-medium">
-                      낚싯대를 장착해야 어패류가 드롭됩니다. 강수를 선택해주세요.
-                    </div>
-                  )}
-                </div>
-              )}
+              </section>
 
-              {/* Tab: 각인 */}
-              {activeConfigTab === 'engraving' && (
-                <div className="p-4 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <label className="text-xs text-muted-foreground">현재 각인 레벨</label>
-                    <Link href="/fisher/inscription" className="flex items-center gap-1 text-[10px] text-primary hover:underline font-medium">
-                      <ExternalLink className="w-2.5 h-2.5" />
-                      각인 페이지
-                    </Link>
-                  </div>
-                  {FISHER_ENGRAVING_KEYS.map((item) => (
-                    <EngravingCard
-                      key={item.key}
-                      meta={FISHER_INSCRIPTION_META[item.key]}
-                      engravingData={FISHER_INSCRIPTION_ENGRAVING[item.key]}
-                      value={engraving[item.simKey]}
-                      max={item.max}
-                      isActive={forward.engravingActive[item.simKey]}
-                      onValueChange={(v) => updateEngraving(item.key, v)}
-                      getEffectText={(v) => getFisherEffectText(item.key, v)}
-                      toolLabel="낚싯대"
-                      customIcon={ENGRAVING_IMG[item.key]}
-                    />
-                  ))}
-                  <p className="text-[10px] text-muted-foreground/70">
-                    정령 고래 / 어부 룰렛 / 어패 행운 효과는 평균 기대값으로 반영됩니다.
-                  </p>
-                </div>
-              )}
-
-            </section>
-
-            {engraving.spiritWhale > 0 && (
-              <section className="bg-card p-6 rounded-2xl border border-cyan-500/40 shadow-sm">
-                <div className="flex items-center justify-between mb-4">
-                  <div className="flex items-center gap-2">
-                    <span className="text-base">🐋</span>
-                    <h3 className="text-base font-semibold text-foreground">정령 고래</h3>
-                    <span className="text-xs text-cyan-600 dark:text-cyan-400 font-medium bg-cyan-500/10 px-2 py-0.5 rounded-full">
-                      {forward.effects.spiritWhale}% 확률
-                    </span>
-                  </div>
-                  {!forward.engravingActive.spiritWhale && (
-                    <span className="text-[10px] text-muted-foreground">
-                      낚싯대 {FISHER_INSCRIPTION_ENGRAVING.SPIRIT_WHALE[engraving.spiritWhale - 1].minEnhance}강 이상 필요
-                    </span>
-                  )}
-                </div>
-
-                <div className="space-y-1">
-                  <div className="text-[10px] text-muted-foreground mb-2">드롭 테이블 (1회당 기대값 {formatNum(Math.floor(WHALE_EXPECTED_VALUE * 0.95))}G)</div>
-                  {WHALE_DROPS.map((drop, i) => (
-                    <div key={i} className="flex items-center justify-between text-xs py-1 border-b border-border/50 last:border-0">
-                      <div className="flex items-center gap-2">
-                        <span className="w-8 text-right font-mono text-muted-foreground">{(drop.chance * 100).toFixed(0)}%</span>
-                        <span className="text-foreground">{drop.name}{drop.qty > 1 ? ` ×${drop.qty}` : ""}</span>
-                      </div>
-                      <span className="font-mono text-muted-foreground">
-                        {drop.price > 0 ? `${(drop.price / 10000).toFixed(0)}만G` : "-"}
+              {engraving.spiritWhale > 0 && (
+                <section className="bg-card p-6 rounded-2xl border border-cyan-500/40 shadow-sm">
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="flex items-center gap-2">
+                      <span className="text-base">🐋</span>
+                      <h3 className="text-base font-semibold text-foreground">정령 고래</h3>
+                      <span className="text-xs text-cyan-600 dark:text-cyan-400 font-medium bg-cyan-500/10 px-2 py-0.5 rounded-full">
+                        {forward.effects.spiritWhale}% 확률
                       </span>
                     </div>
-                  ))}
-                </div>
-              </section>
-            )}
-
-            {engraving.fishermanRoulette > 0 && (
-              <section className="bg-card p-6 rounded-2xl border border-violet-500/40 shadow-sm">
-                <div className="flex items-center justify-between mb-4">
-                  <div className="flex items-center gap-2">
-                    <span className="text-base">🎲</span>
-                    <h3 className="text-base font-semibold text-foreground">어부 룰렛</h3>
-                    <span className="text-xs text-violet-600 dark:text-violet-400 font-medium bg-violet-500/10 px-2 py-0.5 rounded-full">
-                      {forward.effects.fishermanRoulette}% 확률
-                    </span>
+                    {!forward.engravingActive.spiritWhale && (
+                      <span className="text-[10px] text-muted-foreground">
+                        낚싯대 {FISHER_INSCRIPTION_ENGRAVING.SPIRIT_WHALE[engraving.spiritWhale - 1].minEnhance}강 이상 필요
+                      </span>
+                    )}
                   </div>
-                  {!forward.engravingActive.fishermanRoulette && (
-                    <span className="text-[10px] text-muted-foreground">
-                      낚싯대 {FISHER_INSCRIPTION_ENGRAVING.FISHERMAN_ROULETTE[engraving.fishermanRoulette - 1].minEnhance}강 이상 필요
-                    </span>
-                  )}
-                </div>
 
-                <div className="text-[10px] text-muted-foreground space-y-0.5">
-                  <div>주사위 눈 1~6 (평균 3.5)</div>
-                  <div>90% ×5 | 10% ×10</div>
-                </div>
-              </section>
-            )}
+                  <div className="space-y-1">
+                    <div className="text-[10px] text-muted-foreground mb-2">드롭 테이블 (1회당 기대값 {formatNum(Math.floor(WHALE_EXPECTED_VALUE * 0.95))}G)</div>
+                    {WHALE_DROPS.map((drop, i) => (
+                      <div key={i} className="flex items-center justify-between text-xs py-1 border-b border-border/50 last:border-0">
+                        <div className="flex items-center gap-2">
+                          <span className="w-8 text-right font-mono text-muted-foreground">{(drop.chance * 100).toFixed(0)}%</span>
+                          <span className="text-foreground">{drop.name}{drop.qty > 1 ? ` ×${drop.qty}` : ""}</span>
+                        </div>
+                        <span className="font-mono text-muted-foreground">
+                          {drop.price > 0 ? `${(drop.price / 10000).toFixed(0)}만G` : "-"}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              )}
+
+              {engraving.fishermanRoulette > 0 && (
+                <section className="bg-card p-6 rounded-2xl border border-violet-500/40 shadow-sm">
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="flex items-center gap-2">
+                      <span className="text-base">🎲</span>
+                      <h3 className="text-base font-semibold text-foreground">어부 룰렛</h3>
+                      <span className="text-xs text-violet-600 dark:text-violet-400 font-medium bg-violet-500/10 px-2 py-0.5 rounded-full">
+                        {forward.effects.fishermanRoulette}% 확률
+                      </span>
+                    </div>
+                    {!forward.engravingActive.fishermanRoulette && (
+                      <span className="text-[10px] text-muted-foreground">
+                        낚싯대 {FISHER_INSCRIPTION_ENGRAVING.FISHERMAN_ROULETTE[engraving.fishermanRoulette - 1].minEnhance}강 이상 필요
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="text-[10px] text-muted-foreground space-y-0.5">
+                    <div>주사위 눈 1~6 (평균 3.5)</div>
+                    <div>90% ×5 | 10% ×10</div>
+                  </div>
+                </section>
+              )}
 
             </div>
           </div>
@@ -998,6 +998,48 @@ export function StaminaCalcClient() {
                     : "모든 핵심 전문가와 종결 낚싯대를 달성했습니다."}
                 </div>
               )}
+
+              {(() => {
+                const excluded: { name: string; icon: string; currentLevel: number; maxLevel: number }[] = [];
+                if (revenueMode === "alchemy") {
+                  const maxCraftPrice = FISHER_SKILL_DATA.CRAFT_PRICE.length;
+                  const maxTimeReduction = FISHER_SKILL_DATA.TIME_REDUCTION.length;
+                  const maxClamSearch = FISHER_INSCRIPTION_ENGRAVING.CLAM_SEARCH.length;
+                  const maxSpiritWhale = FISHER_INSCRIPTION_ENGRAVING.SPIRIT_WHALE.length;
+                  if (config.craftPrice < maxCraftPrice)
+                    excluded.push({ name: "조개 좀 사조개", icon: EXPERT_IMG.craftPrice, currentLevel: config.craftPrice, maxLevel: maxCraftPrice });
+                  if (config.timeReduction < maxTimeReduction)
+                    excluded.push({ name: "물 흐르듯 술술", icon: EXPERT_IMG.timeReduction, currentLevel: config.timeReduction, maxLevel: maxTimeReduction });
+                  if (engraving.clamSearch < maxClamSearch)
+                    excluded.push({ name: "조개 탐색", icon: ENGRAVING_IMG.CLAM_SEARCH, currentLevel: engraving.clamSearch, maxLevel: maxClamSearch });
+                  if (engraving.spiritWhale < maxSpiritWhale)
+                    excluded.push({ name: "정령 고래", icon: ENGRAVING_IMG.SPIRIT_WHALE, currentLevel: engraving.spiritWhale, maxLevel: maxSpiritWhale });
+                }
+                if (excluded.length === 0) return null;
+                return (
+                  <div className="mt-4 pt-4 border-t border-border/50">
+                    <div className="flex items-center gap-1.5 mb-2">
+                      <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wide">순위 미포함</span>
+                    </div>
+                    <div className="space-y-2">
+                      {excluded.map((item, i) => (
+                        <div key={i} className="flex items-center justify-between p-3 rounded-xl border border-dashed border-border bg-muted/20">
+                          <div className="flex items-center gap-2">
+                            <Image src={item.icon} alt={item.name} width={20} height={20} unoptimized className="object-contain [image-rendering:pixelated] opacity-70" />
+                            <span className="text-sm font-medium text-foreground">{item.name}</span>
+                            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-muted text-muted-foreground border border-border/50">
+                              Lv.{item.currentLevel} → {item.maxLevel}
+                            </span>
+                          </div>
+                          <span className="text-[10px] px-2 py-0.5 rounded-full bg-orange-100 dark:bg-orange-950/40 border border-orange-300 dark:border-orange-700 text-orange-700 dark:text-orange-300 font-medium shrink-0">
+                            제외됨
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })()}
             </section>
 
             <section id="potion-section" className="bg-card p-6 rounded-2xl border border-border shadow-sm">
