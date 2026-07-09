@@ -10,7 +10,7 @@ export const ENGRAVING_KEYS = [
   { key: 'GEM_KOBI', simKey: 'gemKobi', max: 5, customIcon: '/img/shared/enchant_icon/engraving/flare.png' },
   { key: 'KOBI_SEARCH', simKey: 'kobiSearch', max: 3, customIcon: '/img/shared/enchant_icon/engraving/scavenger.png' },
   { key: 'RELIC_SEARCH', simKey: 'relicSearch', max: 3, customIcon: '/img/shared/enchant_icon/engraving/treasure_hunter.png' },
-  // { key: 'RADIANCE_SEARCH', simKey: 'radianceSearch', max: 4, customIcon: '/img/shared/enchant_icon/engraving/treasure_hunter.png' },
+  { key: 'RADIANCE_SEARCH', simKey: 'radianceSearch', max: 4, customIcon: '/img/shared/enchant_icon/engraving/treasure_hunter.png' },
 ] as const;
 
 interface EngravingCardProps {

@@ -42,7 +42,7 @@ export function ExpectedItemsCard({
             <div className="text-left flex flex-col gap-0.5">
               <div className="text-[10px] text-muted-foreground">{simulationResult.currentOre.name} 광석</div>
               <div className="font-bold text-foreground font-mono text-sm leading-tight">
-                {simulationResult.expectedDailyOres.toLocaleString(undefined, { maximumFractionDigits: 0 })}개
+                {(simulationResult.expectedDailyOres + simulationResult.rouletteMinerals).toLocaleString(undefined, { maximumFractionDigits: 0 })}개
               </div>
               {simulationResult.bonusDailyOres > 0 && (
                 <div className="text-[9px] text-muted-foreground whitespace-nowrap">
