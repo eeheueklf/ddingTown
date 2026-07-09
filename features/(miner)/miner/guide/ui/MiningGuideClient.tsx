@@ -245,7 +245,7 @@ export function MiningGuideClient() {
                       if (activeEngravingTab === 'revenue') {
                         return item.key === 'MINERAL_LUCK' || item.key === 'RELIC_SEARCH' || item.key === 'MINE_CART' || item.key === 'MINER_ROULETTE';
                       } else {
-                        return item.key === 'KOBI_SEARCH' || item.key === 'GEM_KOBI' || item.key === 'RADIANCE_SEARCH';
+                        return item.key === 'KOBI_SEARCH' || item.key === 'GEM_KOBI';
                       }
                     }).map((item) => (
                       <EngravingCard

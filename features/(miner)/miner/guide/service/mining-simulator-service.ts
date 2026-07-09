@@ -188,7 +188,8 @@ export function calculateMiningSimulation(params: MiningSimulationParams) {
   const totalDestroys = Math.floor(stamina / 10);
 
   // 수익 산출 로직
-  const expectedDailyGems = totalDestroys * ((currentSparkleEffect + radianceSearchEffect) / 100) * currentSparkleAmt;
+  const expectedDailyGems = totalDestroys * (currentSparkleEffect / 100) * currentSparkleAmt;
+  const radianceExtraGems = sparkle > 0 ? totalDestroys * (radianceSearchEffect / 100) * currentSparkleAmt : 0;
   const gemProfMult = 1 + currentPreciousEffect / 100;
   const gemSalePrice = calcExpectedGemRevenue(targetOre, gemProfMult, gemGod);
 
@@ -220,7 +221,8 @@ export function calculateMiningSimulation(params: MiningSimulationParams) {
 
   // 광채 생성기 용량 기반 세공 가능 수량 계산
   const rawGeodeSalePrice = currentOre.gemPrice * (1 + currentDazzle / 100);
-  const totalDailyGeodes = expectedDailyGems + expectedDailyGemKobis;
+  const baseGeodes = expectedDailyGems + expectedDailyGemKobis;
+  const totalDailyGeodes = baseGeodes + radianceExtraGems;
 
   let gemsPerDay = 0;
   if (generatorTier && pickaxeStage >= 7) {
@@ -236,8 +238,9 @@ export function calculateMiningSimulation(params: MiningSimulationParams) {
     }
   }
 
-  const refinedGeodeCount = Math.min(totalDailyGeodes, gemsPerDay);
-  const rawGeodeCount = Math.max(0, totalDailyGeodes - gemsPerDay);
+  // 광채 탐색분은 정동석에서 뽑아 세공품으로 직행 (raw 풀에 포함 안 됨)
+  const refinedGeodeCount = Math.min(baseGeodes, gemsPerDay) + radianceExtraGems;
+  const rawGeodeCount = Math.max(0, baseGeodes - gemsPerDay);
   const evPolishedTotal = refinedGeodeCount * gemSalePrice;
   const evRawGeodeTotal = rawGeodeCount * rawGeodeSalePrice;
   const evAllGeodeRaw = totalDailyGeodes * rawGeodeSalePrice;
@@ -300,7 +303,8 @@ export function calculateMiningSimulation(params: MiningSimulationParams) {
     const sGemSalePrice = calcExpectedGemRevenue(targetOre, hGemProfMult, sGemGod);
     const sRawGeodeSalePrice = currentOre.gemPrice * (1 + sDazzleEff / 100);
 
-    const sTotalDailyGeodes = totalDestroys * ((sSparkleEff + sRadianceSearchEff) / 100) * sSparkleAmt + expectedDailyGemKobis;
+    const sBaseGeodes = totalDestroys * (sSparkleEff / 100) * sSparkleAmt + expectedDailyGemKobis;
+    const sRadianceExtraGems = sSparkle > 0 ? totalDestroys * (sRadianceSearchEff / 100) * sSparkleAmt : 0;
 
     let sGemsPerDay = 0;
     if (generatorTier && sStage >= 7) {
@@ -318,11 +322,11 @@ export function calculateMiningSimulation(params: MiningSimulationParams) {
 
     let hEvGeode: number;
     if (sGemsPerDay > 0) {
-      const sRefined = Math.min(sTotalDailyGeodes, sGemsPerDay);
-      const sRaw = Math.max(0, sTotalDailyGeodes - sGemsPerDay);
+      const sRefined = Math.min(sBaseGeodes, sGemsPerDay) + sRadianceExtraGems;
+      const sRaw = Math.max(0, sBaseGeodes - sGemsPerDay);
       hEvGeode = sRefined * sGemSalePrice + sRaw * sRawGeodeSalePrice;
     } else {
-      hEvGeode = sTotalDailyGeodes * sRawGeodeSalePrice;
+      hEvGeode = (sBaseGeodes + sRadianceExtraGems) * sRawGeodeSalePrice;
     }
 
     const hOres = totalDestroys * (sTool.drop + (sLuckyEff / 100) * sLuckyAmt + sMinLuckEff / 100);
@@ -397,7 +401,7 @@ export function calculateMiningSimulation(params: MiningSimulationParams) {
     const ENGRAVING_CANDIDATES = [
       { key: "MINERAL_LUCK" as const, label: "광물 행운", simKey: "mineralLuck" as const },
       { key: "RELIC_SEARCH" as const, label: "유물 탐색", simKey: "relicSearch" as const },
-      { key: "RADIANCE_SEARCH" as const, label: "광채 탐색", simKey: "radianceSearch" as const },
+      // { key: "RADIANCE_SEARCH" as const, label: "광채 탐색", simKey: "radianceSearch" as const },
     ];
 
     for (const eng of ENGRAVING_CANDIDATES) {
@@ -409,7 +413,7 @@ export function calculateMiningSimulation(params: MiningSimulationParams) {
         const hMineralLuck = eng.simKey === 'mineralLuck' ? lv : mineralLuck;
         const hRelicSearch = eng.simKey === 'relicSearch' ? lv : relicSearch;
         const hKobiSearch = kobiSearch;
-        const hRadianceSearch = eng.simKey === 'radianceSearch' ? lv : radianceSearch;
+        const hRadianceSearch = radianceSearch;
 
         const profit = computeProfit(
           sparkle, dazzle, lucky, fiery, preciousPrice, pickaxeStage,
