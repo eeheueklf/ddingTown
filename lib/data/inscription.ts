@@ -213,6 +213,13 @@ export const MINER_ENGRAVING = {
     { lv: 4, effect: 4, minEnhance: 7 },
     { lv: 5, effect: 5, minEnhance: 9 },
   ],
+  // ✨ 광채 탐색 — 광채 원석 생성 확률 +effect%
+  RADIANCE_SEARCH: [
+    { lv: 1, effect: 1, minEnhance: 7 },
+    { lv: 2, effect: 3, minEnhance: 9 },
+    { lv: 3, effect: 5, minEnhance: 11 },
+    { lv: 4, effect: 7, minEnhance: 13 },
+  ],
 } as const;
 
 export const MINER_INSCRIPTION_META: Record<keyof typeof MINER_ENGRAVING, InscriptionMeta> = {
@@ -225,6 +232,7 @@ export const MINER_INSCRIPTION_META: Record<keyof typeof MINER_ENGRAVING, Inscri
   GEM_KOBI: { name: '정동석 코비', icon: '💎', image: '/img/shared/enchant_icon/engraving/restore.png', grade: 'Legendary', desc: '일정 확률로 코비가 정동석 코비로 변신합니다.' },
   MINE_CART: { name: '광산 수레', icon: '⛏️', image: '/img/shared/enchant_icon/engraving/darkness_cloak.png', grade: 'Mythic', desc: '일정 확률로 광산 수레가 등장합니다.' },
   MINER_ROULETTE: { name: '광부 룰렛', icon: '🎲', image: '/img/shared/enchant_icon/engraving/wind_burst.png', grade: 'Legendary', desc: '일정 확률로 주사위가 등장합니다.' },
+  RADIANCE_SEARCH: { name: '광채 탐색', icon: '✨', image: '/img/shared/enchant_icon/engraving/treasure_hunter.png', grade: 'Mythic', desc: '세이지 곡괭이의 광채 원석 생성 확률이 증가합니다.' },
 };
 
 // ── 세이지 낚싯대 (Fisher) ────────────────────────────────────────────────
@@ -293,6 +301,20 @@ export const FISHER_INSCRIPTION_ENGRAVING = {
     { lv: 4, effect: 4, minEnhance: 7 },
     { lv: 5, effect: 5, minEnhance: 9 },
   ],
+  // 🪙 주화 탐색 — 수중 어획 시 고대 주화 획득 확률 +effect%
+  COIN_SEARCH: [
+    { lv: 1, effect: 1, minEnhance: 3 },
+    { lv: 2, effect: 2, minEnhance: 5 },
+    { lv: 3, effect: 3, minEnhance: 7 },
+  ],
+  // ⛵ 어선 보호 — 낚시 시 effect% 확률로 어선의 내구도 감소 무효
+  BOAT_PROTECTION: [
+    { lv: 1, effect: 1, minEnhance: 9 },
+    { lv: 2, effect: 3, minEnhance: 11 },
+    { lv: 3, effect: 5, minEnhance: 11 },
+    { lv: 4, effect: 7, minEnhance: 11 },
+    { lv: 5, effect: 10, minEnhance: 13 },
+  ],
 } as const;
 
 export const FISHER_INSCRIPTION_META: Record<keyof typeof FISHER_INSCRIPTION_ENGRAVING, InscriptionMeta> = {
@@ -305,6 +327,8 @@ export const FISHER_INSCRIPTION_META: Record<keyof typeof FISHER_INSCRIPTION_ENG
   SPIRIT_WHALE: { name: '정령 고래', icon: '🐋', image: '/img/shared/enchant_icon/engraving/respiration.png', grade: 'Mythic', desc: '일정 확률로 정령 고래가 등장합니다.' },
   RAY_GUIDE: { name: '가오리 인도', icon: '🐡', image: '/img/shared/enchant_icon/engraving/depth_strider.png', grade: 'Epic', desc: '일정 확률로 가오리가 등장합니다.' },
   FISHERMAN_ROULETTE: { name: '어부 룰렛', icon: '🎲', image: '/img/shared/enchant_icon/engraving/wind_burst.png', grade: 'Legendary', desc: '일정 확률로 주사위가 등장합니다.' },
+  COIN_SEARCH: { name: '주화 탐색', icon: '🪙', image: '/img/shared/enchant_icon/engraving/treasure_hunter.png', grade: 'Epic', desc: '세이지 낚싯대로 수중 어획 시 고대 주화를 획득할 확률이 증가합니다.' },
+  BOAT_PROTECTION: { name: '어선 보호', icon: '⛵', image: '/img/shared/enchant_icon/engraving/restore.png', grade: 'Mythic', desc: '세이지 낚싯대로 낚시 시 확률적으로 어선의 내구도가 감소하지 않습니다.' },
 };
 
 // ── 세이지 대검 (Hunter) ──────────────────────────────────────────────────
@@ -376,6 +400,12 @@ export const HUNTER_ENGRAVING = {
     { lv: 4, effect: 4, minEnhance: 7 },
     { lv: 5, effect: 5, minEnhance: 9 },
   ],
+  // 🏜️ 모래 탐색 — 세이지 대검의 모래 획득 확률 +effect%
+  SAND_SEARCH: [
+    { lv: 1, effect: 1, minEnhance: 9 },
+    { lv: 2, effect: 2, minEnhance: 11 },
+    { lv: 3, effect: 3, minEnhance: 13 },
+  ],
 } as const;
 
 export const HUNTER_INSCRIPTION_META: Record<keyof typeof HUNTER_ENGRAVING, InscriptionMeta> = {
@@ -388,4 +418,5 @@ export const HUNTER_INSCRIPTION_META: Record<keyof typeof HUNTER_ENGRAVING, Insc
   FRAGMENT_RESONANCE: { name: '조각 공명', icon: '✨', image: '/img/shared/enchant_icon/engraving/restore.png', grade: 'Mythic', desc: '일정 확률로 각인석이 공명합니다.' },
   GRAVITY_HUNT: { name: '흡인 사냥', icon: '💥', image: '/img/shared/enchant_icon/engraving/thunder.png', grade: 'Epic', desc: '일정 확률로 중력 폭탄을 발사합니다.' },
   HUNTER_ROULETTE: { name: '사냥꾼 룰렛', icon: '🎲', image: '/img/shared/enchant_icon/engraving/wind_burst.png', grade: 'Rare', desc: '일정 확률로 주사위가 등장합니다.' },
+  SAND_SEARCH: { name: '모래 탐색', icon: '🏜️', image: '/img/shared/enchant_icon/engraving/treasure_hunter.png', grade: 'Mythic', desc: '세이지 대검의 모래 획득 확률이 증가합니다.' },
 };

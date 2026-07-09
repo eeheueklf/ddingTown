@@ -37,6 +37,7 @@ export interface MinerEngravingConfig {
   gemKobi: number;
   mineCart: number;
   minerRoulette: number;
+  radianceSearch: number;
 }
 
 const DEFAULT_CONFIG: MiningConfig = {
@@ -69,6 +70,7 @@ export function useMiningSimulator() {
     gemKobi: inscriptionRaw.GEM_KOBI ?? 0,
     mineCart: inscriptionRaw.MINE_CART ?? 0,
     minerRoulette: inscriptionRaw.MINER_ROULETTE ?? 0,
+    radianceSearch: inscriptionRaw.RADIANCE_SEARCH ?? 0,
   };
 
   const { user, isLoading: isUserLoading } = useUser();
@@ -109,9 +111,6 @@ export function useMiningSimulator() {
   const updateEngraving = useCallback((key: string, value: number) => {
     setInscriptionRaw((prev) => ({ ...prev, [key]: value }));
   }, [setInscriptionRaw]);
-
-  const [isEnvExpanded, setIsEnvExpanded] = useState(true);
-  const [isStatExpanded, setIsStatExpanded] = useState(true);
 
   const gamePrices = { skillPointPrice, ...restGamePrices };
 
@@ -168,9 +167,6 @@ export function useMiningSimulator() {
     generatorTier, setGeneratorTier,
     excludeStoneValue, setExcludeStoneValue,
     excludeSpValue, setExcludeSpValue,
-
-    isEnvExpanded, setIsEnvExpanded,
-    isStatExpanded, setIsStatExpanded,
 
     simulationResult,
   };

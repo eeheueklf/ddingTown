@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useCallback, useEffect, useRef } from 'react';
+import { useMemo, useCallback, useEffect, useRef } from 'react';
 import { useLocalStorage } from '@/shared/hooks/use-local-storage';
 import { STORAGE_KEYS } from '@/lib/config/storage-keys';
 import { calculateFarmerGuide } from '../service/farmer-guide-service';
@@ -62,9 +62,6 @@ export function useFarmerGuide() {
     setInscriptionRaw(prev => ({ ...prev, [key]: value }));
   }, [setInscriptionRaw]);
 
-  const [isBasicExpanded, setIsBasicExpanded] = useState(true);
-  const [isStatExpanded, setIsStatExpanded] = useState(true);
-
   const seedLuck = inscriptionRaw.SEED_LUCK ?? 0;
   const beanLuck = inscriptionRaw.BEAN_LUCK ?? 0;
   const cropBox = inscriptionRaw.CROP_BOX ?? 0;
@@ -89,8 +86,6 @@ export function useFarmerGuide() {
     baseDrop: expertConfig.baseDrop ?? 0,
     seedLuck, beanLuck, cropBox, farmerRoulette,
     updateConfig, updateExpertConfig, updateEngraving,
-    isBasicExpanded, setIsBasicExpanded,
-    isStatExpanded, setIsStatExpanded,
     simulationResult,
   };
 }

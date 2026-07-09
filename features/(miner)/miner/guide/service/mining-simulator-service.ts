@@ -146,6 +146,7 @@ export function calculateMiningSimulation(params: MiningSimulationParams) {
   const gemKobi = engraving?.gemKobi ?? 0;
   const mineCart = engraving?.mineCart ?? 0;
   const minerRoulette = engraving?.minerRoulette ?? 0;
+  const radianceSearch = engraving?.radianceSearch ?? 0;
 
   // 각인 활성 조건: pickaxeStage >= minEnhance (0강은 비활성)
   const engravingActive = {
@@ -155,6 +156,7 @@ export function calculateMiningSimulation(params: MiningSimulationParams) {
     gemKobi: pickaxeStage > 0 && gemKobi > 0 && pickaxeStage >= MINER_ENGRAVING.GEM_KOBI[gemKobi - 1].minEnhance,
     mineCart: pickaxeStage > 0 && mineCart > 0 && pickaxeStage >= MINER_ENGRAVING.MINE_CART[mineCart - 1].minEnhance,
     minerRoulette: pickaxeStage > 0 && minerRoulette > 0 && pickaxeStage >= MINER_ENGRAVING.MINER_ROULETTE[minerRoulette - 1].minEnhance,
+    radianceSearch: pickaxeStage > 0 && radianceSearch > 0 && pickaxeStage >= MINER_ENGRAVING.RADIANCE_SEARCH[radianceSearch - 1].minEnhance,
   };
 
   const mineralLuckEffect = engravingActive.mineralLuck ? MINER_ENGRAVING.MINERAL_LUCK[mineralLuck - 1].effect : 0;
@@ -163,6 +165,7 @@ export function calculateMiningSimulation(params: MiningSimulationParams) {
   const gemKobiEffect = engravingActive.gemKobi ? MINER_ENGRAVING.GEM_KOBI[gemKobi - 1].effect : 0;
   const mineCartEffect = engravingActive.mineCart ? MINER_ENGRAVING.MINE_CART[mineCart - 1].effect : 0;
   const minerRouletteEffect = engravingActive.minerRoulette ? MINER_ENGRAVING.MINER_ROULETTE[minerRoulette - 1].effect : 0;
+  const radianceSearchEffect = engravingActive.radianceSearch ? MINER_ENGRAVING.RADIANCE_SEARCH[radianceSearch - 1].effect : 0;
 
   const abilityStonePrice = gamePrices?.abilityStonePrice ?? 18000;
   const lifestoneLow = gamePrices?.lifestoneLow ?? 12000;
@@ -185,7 +188,7 @@ export function calculateMiningSimulation(params: MiningSimulationParams) {
   const totalDestroys = Math.floor(stamina / 10);
 
   // 수익 산출 로직
-  const expectedDailyGems = totalDestroys * (currentSparkleEffect / 100) * currentSparkleAmt;
+  const expectedDailyGems = totalDestroys * ((currentSparkleEffect + radianceSearchEffect) / 100) * currentSparkleAmt;
   const gemProfMult = 1 + currentPreciousEffect / 100;
   const gemSalePrice = calcExpectedGemRevenue(targetOre, gemProfMult, gemGod);
 
@@ -269,7 +272,8 @@ export function calculateMiningSimulation(params: MiningSimulationParams) {
     sMineralLuck: number,
     sRelicSearch: number,
     sKobiSearch: number,
-    sGemGod: number = gemGod
+    sGemGod: number = gemGod,
+    sRadianceSearch: number = radianceSearch
   ) => {
     const sTool = sStage > 0 ? MINING_TOOL_DATA[sStage - 1] : MINING_TOOL_DATA[0];
 
@@ -277,10 +281,12 @@ export function calculateMiningSimulation(params: MiningSimulationParams) {
       mineralLuck: sStage > 0 && sMineralLuck > 0 && sStage >= MINER_ENGRAVING.MINERAL_LUCK[sMineralLuck - 1].minEnhance,
       relicSearch: sStage > 0 && sRelicSearch > 0 && sStage >= MINER_ENGRAVING.RELIC_SEARCH[sRelicSearch - 1].minEnhance,
       kobiSearch: sStage > 0 && sKobiSearch > 0 && sStage >= MINER_ENGRAVING.KOBI_SEARCH[sKobiSearch - 1].minEnhance,
+      radianceSearch: sStage > 0 && sRadianceSearch > 0 && sStage >= MINER_ENGRAVING.RADIANCE_SEARCH[sRadianceSearch - 1].minEnhance,
     };
 
     const sMinLuckEff = sEngActive.mineralLuck ? MINER_ENGRAVING.MINERAL_LUCK[sMineralLuck - 1].effect : 0;
     const sRelicSearchEff = sEngActive.relicSearch ? MINER_ENGRAVING.RELIC_SEARCH[sRelicSearch - 1].effect : 0;
+    const sRadianceSearchEff = sEngActive.radianceSearch ? MINER_ENGRAVING.RADIANCE_SEARCH[sRadianceSearch - 1].effect : 0;
 
     const sSparkleEff = sSparkle > 0 ? SKILL_DATA.SPARKLE[sSparkle - 1].effect : 0;
     const sSparkleAmt = sSparkle > 0 ? SKILL_DATA.SPARKLE[sSparkle - 1].amt : 1;
@@ -294,8 +300,7 @@ export function calculateMiningSimulation(params: MiningSimulationParams) {
     const sGemSalePrice = calcExpectedGemRevenue(targetOre, hGemProfMult, sGemGod);
     const sRawGeodeSalePrice = currentOre.gemPrice * (1 + sDazzleEff / 100);
 
-    // expectedDailyGemKobis는 고정 (정동석 코비 각인은 후보군에 미포함)
-    const sTotalDailyGeodes = totalDestroys * (sSparkleEff / 100) * sSparkleAmt + expectedDailyGemKobis;
+    const sTotalDailyGeodes = totalDestroys * ((sSparkleEff + sRadianceSearchEff) / 100) * sSparkleAmt + expectedDailyGemKobis;
 
     let sGemsPerDay = 0;
     if (generatorTier && sStage >= 7) {
@@ -392,6 +397,7 @@ export function calculateMiningSimulation(params: MiningSimulationParams) {
     const ENGRAVING_CANDIDATES = [
       { key: "MINERAL_LUCK" as const, label: "광물 행운", simKey: "mineralLuck" as const },
       { key: "RELIC_SEARCH" as const, label: "유물 탐색", simKey: "relicSearch" as const },
+      { key: "RADIANCE_SEARCH" as const, label: "광채 탐색", simKey: "radianceSearch" as const },
     ];
 
     for (const eng of ENGRAVING_CANDIDATES) {
@@ -403,10 +409,11 @@ export function calculateMiningSimulation(params: MiningSimulationParams) {
         const hMineralLuck = eng.simKey === 'mineralLuck' ? lv : mineralLuck;
         const hRelicSearch = eng.simKey === 'relicSearch' ? lv : relicSearch;
         const hKobiSearch = kobiSearch;
+        const hRadianceSearch = eng.simKey === 'radianceSearch' ? lv : radianceSearch;
 
         const profit = computeProfit(
           sparkle, dazzle, lucky, fiery, preciousPrice, pickaxeStage,
-          hMineralLuck, hRelicSearch, hKobiSearch
+          hMineralLuck, hRelicSearch, hKobiSearch, gemGod, hRadianceSearch
         );
 
         const profitIncr = profit - dailyExpectedGold;

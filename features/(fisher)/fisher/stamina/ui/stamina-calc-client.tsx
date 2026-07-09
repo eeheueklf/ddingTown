@@ -2,8 +2,8 @@
 
 import { useMemo, useState, useEffect, useRef } from "react";
 import Image from "next/image";
-import { Sparkles, Fish, FlaskConical, ChevronDown, ChevronUp, SlidersHorizontal, ExternalLink } from "lucide-react";
-import { Accordion } from "@/shared/components/accordion";
+import { Fish, FlaskConical, SlidersHorizontal, ExternalLink } from "lucide-react";
+import { ConfigTabBar } from "@/shared/components/config-tab-bar";
 import { Label } from "@/shared/ui/label";
 import { SliderInput } from "@/shared/components/slider-input";
 import { useLocalStorage } from "@/shared/hooks/use-local-storage";
@@ -20,7 +20,8 @@ import { recommendExperts, type EngravingConfig, type EngravingCostConfig } from
 import { useGamePrices } from "@/shared/hooks/use-game-prices";
 import { CLAM_DROP_RATES, CRAFT_RECIPES, BASE_PRICES } from "@/lib/data/fisher_crafts";
 import { WHALE_DROPS, WHALE_EXPECTED_VALUE, ROULETTE_EXPECTED_FISH } from "@/lib/data/fisher_engraving";
-import { FISHER_INSCRIPTION_ENGRAVING } from "@/lib/data/inscription";
+import { FISHER_INSCRIPTION_ENGRAVING, FISHER_INSCRIPTION_META } from "@/lib/data/inscription";
+import { EngravingCard } from "@/shared/components/engraving-card";
 import Link from "next/link";
 import { useUser } from "@/features/_layouts/hooks/useUser";
 import { getJobConfig } from "@/shared/service/job-config-service";
@@ -70,6 +71,33 @@ const ENGRAVING_IMG: Record<string, string> = {
   SPIRIT_WHALE: "/img/shared/enchant_icon/engraving/aquaman.png",
   FISHERMAN_ROULETTE: "/img/shared/enchant_icon/engraving/surprise.png",
 };
+
+const FISHER_ENGRAVING_KEYS: Array<{
+  key: keyof typeof FISHER_INSCRIPTION_ENGRAVING;
+  simKey: keyof EngravingConfig;
+  max: number;
+}> = [
+  { key: 'CLAM_SEARCH', simKey: 'clamSearch', max: 3 },
+  { key: 'SEAFOOD_LUCK', simKey: 'seafoodLuck', max: 4 },
+  { key: 'SPIRIT_WHALE', simKey: 'spiritWhale', max: 5 },
+  { key: 'FISHERMAN_ROULETTE', simKey: 'fishermanRoulette', max: 5 },
+];
+
+function getFisherEffectText(key: keyof typeof FISHER_INSCRIPTION_ENGRAVING, value: number): string {
+  if (value === 0) return '효과 없음';
+  const effect = FISHER_INSCRIPTION_ENGRAVING[key][value - 1]?.effect ?? 0;
+  if (key === 'CLAM_SEARCH') return `조개 등장 확률 +${effect}%`;
+  if (key === 'SEAFOOD_LUCK') return `추가 어패류 획득 +${effect}%`;
+  if (key === 'SPIRIT_WHALE') return `정령 고래 등장 +${effect}%`;
+  if (key === 'FISHERMAN_ROULETTE') return `룰렛 주사위 확률 +${effect}%`;
+  return `효과 +${effect}%`;
+}
+
+const CONFIG_TABS = [
+  { key: 'basic', label: '스태미나' },
+  { key: 'stat', label: '스탯 & 장비' },
+  { key: 'engraving', label: '각인' },
+];
 
 function ExpertIcon({ src, alt }: { src: string; alt: string }) {
   return (
@@ -150,11 +178,8 @@ export function StaminaCalcClient() {
   const [excludeSpValue, setExcludeSpValue] = useLocalStorage<boolean>(STORAGE_KEYS.FISHER_EXCLUDE_SP_VALUE, false);
 
   const [potionX5, setPotionX5] = useState(false);
-  const [isPotionExpanded, setIsPotionExpanded] = useState(true);
 
-  const [isStaminaExpanded, setIsStaminaExpanded] = useState(true);
-  const [isStatExpanded, setIsStatExpanded] = useState(true);
-  const [isEngravingExpanded, setIsEngravingExpanded] = useState(true);
+  const [activeConfigTab, setActiveConfigTab] = useState('basic');
   const [revenueMode, setRevenueMode] = useState<"all" | "alchemy" | "seafood">("all");
   const [rawSalePrice, setRawSalePrice] = useLocalStorage<{ star1: number; star2: number; star3: number }>(
     STORAGE_KEYS.FISHER_SEAFOOD_SALE_PRICES, { star1: 0, star2: 0, star3: 0 }
@@ -263,19 +288,6 @@ export function StaminaCalcClient() {
 
   const rodUnequipped = config.rodStage === 0;
 
-  const inactiveEngravings = useMemo(() => {
-    const items: { label: string; minEnhance: number }[] = [];
-    if (engraving.clamSearch > 0 && !forward.engravingActive.clamSearch)
-      items.push({ label: "조개 탐색", minEnhance: FISHER_INSCRIPTION_ENGRAVING.CLAM_SEARCH[engraving.clamSearch - 1].minEnhance });
-    if (engraving.seafoodLuck > 0 && !forward.engravingActive.seafoodLuck)
-      items.push({ label: "어패 행운", minEnhance: FISHER_INSCRIPTION_ENGRAVING.SEAFOOD_LUCK[engraving.seafoodLuck - 1].minEnhance });
-    if (engraving.spiritWhale > 0 && !forward.engravingActive.spiritWhale)
-      items.push({ label: "정령 고래", minEnhance: FISHER_INSCRIPTION_ENGRAVING.SPIRIT_WHALE[engraving.spiritWhale - 1].minEnhance });
-    if (engraving.fishermanRoulette > 0 && !forward.engravingActive.fishermanRoulette)
-      items.push({ label: "어부 룰렛", minEnhance: FISHER_INSCRIPTION_ENGRAVING.FISHERMAN_ROULETTE[engraving.fishermanRoulette - 1].minEnhance });
-    return items;
-  }, [engraving, forward.engravingActive]);
-
   return (
     <div className="min-h-screen text-foreground p-4 md:p-8 font-sans">
       <div className="max-w-7xl mx-auto space-y-6">
@@ -286,17 +298,15 @@ export function StaminaCalcClient() {
 
           <div className="lg:col-span-5 space-y-4">
 
-            <section className="bg-card p-6 rounded-2xl shadow-sm border border-border">
-              <h2 className="text-lg font-bold text-foreground mb-5">개인 설정</h2>
+            <div className="lg:sticky lg:top-20 space-y-4">
 
-              <div className="space-y-4">
+            <section className="bg-card rounded-2xl shadow-sm border border-border overflow-hidden">
 
-                <Accordion
-                  title="스태미나 설정"
-                  isExpanded={isStaminaExpanded}
-                  onToggle={() => setIsStaminaExpanded(!isStaminaExpanded)}
-                  contentClassName="py-4 px-6 space-y-5 border-t border-border"
-                >
+              <ConfigTabBar tabs={CONFIG_TABS} activeTab={activeConfigTab} onTabChange={setActiveConfigTab} />
+
+              {/* Tab: 스태미나 */}
+              {activeConfigTab === 'basic' && (
+                <div className="p-6 space-y-5">
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">
                       <Label className="text-xs text-muted-foreground">오늘 소모할 스태미나</Label>
@@ -333,15 +343,12 @@ export function StaminaCalcClient() {
                       </button>
                     ))}
                   </div>
-                </Accordion>
+                </div>
+              )}
 
-                <Accordion
-                  title={<><Sparkles className="h-4 w-4 text-muted-foreground" />내 스탯 & 장비 세팅</>}
-                  isExpanded={isStatExpanded}
-                  onToggle={() => setIsStatExpanded(!isStatExpanded)}
-                  headerClassName="bg-muted/50"
-                  contentClassName="py-4 px-6 space-y-5"
-                >
+              {/* Tab: 스탯 & 장비 */}
+              {activeConfigTab === 'stat' && (
+                <div className="p-6 space-y-5">
                   <div className="space-y-1.5">
                     <Label className="text-xs text-muted-foreground">세이지 낚싯대 강화 단계</Label>
                     <select
@@ -424,15 +431,18 @@ export function StaminaCalcClient() {
                       스펙은 전문가 세팅 페이지에 저장된 값을 사용합니다.
                     </p>
                   </div>
-                </Accordion>
 
-                <Accordion
-                  title={'각인'}
-                  isExpanded={isEngravingExpanded}
-                  onToggle={() => setIsEngravingExpanded(!isEngravingExpanded)}
-                  headerClassName="bg-muted/50"
-                  contentClassName="py-4 px-6 space-y-5"
-                >
+                  {rodUnequipped && (
+                    <div className="bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-300 rounded-xl p-3 text-xs font-medium">
+                      낚싯대를 장착해야 어패류가 드롭됩니다. 강수를 선택해주세요.
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Tab: 각인 */}
+              {activeConfigTab === 'engraving' && (
+                <div className="p-4 space-y-3">
                   <div className="flex items-center justify-between">
                     <label className="text-xs text-muted-foreground">현재 각인 레벨</label>
                     <Link href="/fisher/inscription" className="flex items-center gap-1 text-[10px] text-primary hover:underline font-medium">
@@ -440,56 +450,26 @@ export function StaminaCalcClient() {
                       각인 페이지
                     </Link>
                   </div>
-                  <div className="space-y-4 p-3 rounded-lg bg-muted border border-border">
-                    <SliderInput
-                      label="조개 탐색"
-                      value={engraving.clamSearch}
-                      setter={(v) => updateEngraving("CLAM_SEARCH", v)}
-                      max={3}
-                      icon={<Image src="/img/shared/enchant_icon/engraving/river_master.png" alt="조개 탐색" width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />}
+                  {FISHER_ENGRAVING_KEYS.map((item) => (
+                    <EngravingCard
+                      key={item.key}
+                      meta={FISHER_INSCRIPTION_META[item.key]}
+                      engravingData={FISHER_INSCRIPTION_ENGRAVING[item.key]}
+                      value={engraving[item.simKey]}
+                      max={item.max}
+                      isActive={forward.engravingActive[item.simKey]}
+                      onValueChange={(v) => updateEngraving(item.key, v)}
+                      getEffectText={(v) => getFisherEffectText(item.key, v)}
+                      toolLabel="낚싯대"
+                      customIcon={ENGRAVING_IMG[item.key]}
                     />
-                    <SliderInput
-                      label="어패 행운"
-                      value={engraving.seafoodLuck}
-                      setter={(v) => updateEngraving("SEAFOOD_LUCK", v)}
-                      max={4}
-                      icon={<Image src="/img/shared/enchant_icon/engraving/double_catch.png" alt="어패 행운" width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />}
-                    />
-                    <SliderInput
-                      label="정령 고래"
-                      value={engraving.spiritWhale}
-                      setter={(v) => updateEngraving("SPIRIT_WHALE", v)}
-                      max={5}
-                      icon={<Image src="/img/shared/enchant_icon/engraving/respiration.png" alt="정령 고래" width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />}
-                    />
-                    <SliderInput
-                      label="어부 룰렛"
-                      value={engraving.fishermanRoulette}
-                      setter={(v) => updateEngraving("FISHERMAN_ROULETTE", v)}
-                      max={5}
-                      icon={<Image src="/img/shared/enchant_icon/engraving/wind_burst.png" alt="어부 룰렛" width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />}
-                    />
-                  </div>
-                  <p className="text-[10px] text-muted-foreground/70 mt-2">
+                  ))}
+                  <p className="text-[10px] text-muted-foreground/70">
                     정령 고래 / 어부 룰렛 / 어패 행운 효과는 평균 기대값으로 반영됩니다.
                   </p>
-                </Accordion>
+                </div>
+              )}
 
-                {rodUnequipped && (
-                  <div className="bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-300 rounded-xl p-3 text-xs font-medium">
-                    낚싯대를 장착해야 어패류가 드롭됩니다. 강수를 선택해주세요.
-                  </div>
-                )}
-                {inactiveEngravings.length > 0 && (
-                  <div className="bg-cyan-500/10 border border-cyan-500/30 text-cyan-700 dark:text-cyan-300 rounded-xl p-3 text-xs font-medium space-y-0.5">
-                    {inactiveEngravings.map(({ label, minEnhance }) => (
-                      <div key={label}>
-                        {label}: 낚싯대 {minEnhance}강 이상 필요 (현재 미적용)
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
             </section>
 
             {engraving.spiritWhale > 0 && (
@@ -549,6 +529,8 @@ export function StaminaCalcClient() {
                 </div>
               </section>
             )}
+
+            </div>
           </div>
 
           <div className="lg:col-span-7 space-y-4">
@@ -1175,23 +1157,3 @@ function StaminaHeader() {
   );
 }
 
-function ProfitCard({ label, value, tone, bold, negative }: { label: string; value: number; tone: "blue" | "rose" | "emerald"; bold?: boolean; negative?: boolean }) {
-  const toneClass =
-    tone === "blue" ? "from-blue-500/10 to-cyan-500/5 border-blue-500/20" :
-      tone === "rose" ? "from-rose-500/10 to-pink-500/5 border-rose-500/20" :
-        "from-emerald-500/10 to-green-500/5 border-emerald-500/20";
-  const textTone =
-    tone === "blue" ? "text-blue-700 dark:text-blue-300" :
-      tone === "rose" ? "text-rose-700 dark:text-rose-300" :
-        "text-emerald-700 dark:text-emerald-300";
-  return (
-    <div className={`p-3 rounded-xl bg-gradient-to-br border ${toneClass}`}>
-      <div className={`text-[11px] font-semibold mb-1 ${textTone}`}>{label}</div>
-      <div className={`font-mono tabular-nums flex items-center gap-1 ${bold ? "font-bold text-xl" : "font-semibold text-base"}`}>
-        {negative && value > 0 ? "-" : ""}
-        {Math.round(value).toLocaleString()}
-        <CoinIcon size={bold ? 14 : 12} />
-      </div>
-    </div>
-  );
-}

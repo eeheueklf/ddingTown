@@ -3,8 +3,8 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useState } from 'react';
-import { Sparkles, SlidersHorizontal, ExternalLink, Gem } from 'lucide-react';
-import { Accordion } from '@/shared/components/accordion';
+import { SlidersHorizontal, ExternalLink } from 'lucide-react';
+import { ConfigTabBar } from '@/shared/components/config-tab-bar';
 import { Label } from '@/shared/ui/label';
 import { SliderInput } from '@/shared/components/slider-input';
 import { CoinIcon } from '@/shared/components/coin-icon';
@@ -14,18 +14,22 @@ import { FARMER_ENGRAVING, FARMER_INSCRIPTION_META } from '@/lib/data/inscriptio
 
 const HOE_DATA = ALL_DATA.hoe;
 
+const CONFIG_TABS = [
+  { key: 'basic', label: '기본 세팅' },
+  { key: 'stat', label: '스탯 세팅' },
+  { key: 'engraving', label: '각인' },
+];
+
 export function FarmerGuideClient() {
   const {
     hoeStage, stamina, seedPrice,
-    harvestBonus, natureGift, baseDrop,
+    natureGift, baseDrop,
     seedLuck, beanLuck, cropBox, farmerRoulette,
     updateConfig, updateExpertConfig, updateEngraving,
-    isBasicExpanded, setIsBasicExpanded,
-    isStatExpanded, setIsStatExpanded,
     simulationResult,
   } = useFarmerGuide();
 
-  const [isEngravingExpanded, setIsEngravingExpanded] = useState(true);
+  const [activeConfigTab, setActiveConfigTab] = useState('basic');
 
   const inactiveEngravings: { label: string; minEnhance: number }[] = [];
   if (seedLuck > 0 && !simulationResult.inscriptionActive.seedLuck)
@@ -45,21 +49,15 @@ export function FarmerGuideClient() {
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
 
-          {/* ── Left: Config ── */}
-          <div className="lg:col-span-5 space-y-4">
-            <section className="bg-card p-6 rounded-2xl shadow-sm border border-border">
-              <h2 className="text-lg font-bold text-foreground mb-5">개인 설정</h2>
+          {/* ── Left: Config (sticky) ── */}
+          <div className="lg:col-span-5 space-y-4 lg:sticky lg:top-20 lg:self-start">
+            <section className="bg-card rounded-2xl shadow-sm border border-border overflow-hidden">
 
-              <div className="space-y-4">
+              <ConfigTabBar tabs={CONFIG_TABS} activeTab={activeConfigTab} onTabChange={setActiveConfigTab} />
 
-                {/* 기본 세팅 */}
-                <Accordion
-                  title="기본 세팅"
-                  isExpanded={isBasicExpanded}
-                  onToggle={() => setIsBasicExpanded(!isBasicExpanded)}
-                  contentClassName="py-4 px-6 space-y-5 border-t border-border"
-                >
-                  {/* 괭이 단계 */}
+              {/* Tab: 기본 세팅 */}
+              {activeConfigTab === 'basic' && (
+                <div className="p-6 space-y-5">
                   <div className="space-y-1.5">
                     <Label className="text-xs text-muted-foreground">세이지 괭이 강화 단계</Label>
                     <select
@@ -76,7 +74,6 @@ export function FarmerGuideClient() {
                     </select>
                   </div>
 
-                  {/* 스태미너 */}
                   <div className="space-y-2 pt-4 border-t border-border">
                     <div className="flex items-center justify-between">
                       <Label className="text-xs text-muted-foreground">오늘 소모할 총 스태미너</Label>
@@ -95,7 +92,6 @@ export function FarmerGuideClient() {
                     </div>
                   </div>
 
-                  {/* 시세 */}
                   <div className="pt-4 border-t border-border space-y-3">
                     <label className="block text-sm font-bold text-foreground">시세</label>
                     <div>
@@ -106,23 +102,19 @@ export function FarmerGuideClient() {
                       />
                     </div>
                   </div>
-                </Accordion>
+                </div>
+              )}
 
-                {/* 스탯 세팅 */}
-                <Accordion
-                  title={<><Sparkles className="h-4 w-4 text-muted-foreground" />내 스탯 세팅</>}
-                  isExpanded={isStatExpanded}
-                  onToggle={() => setIsStatExpanded(!isStatExpanded)}
-                  headerClassName="bg-muted/50"
-                  contentClassName="py-4 px-6 space-y-5"
-                >
+              {/* Tab: 스탯 세팅 */}
+              {activeConfigTab === 'stat' && (
+                <div className="p-6 space-y-5">
                   <div className="flex items-center justify-between">
                     <label className="text-xs text-muted-foreground">현재 전문가 레벨</label>
                     <Link href="/farmer/setting" className="flex items-center gap-1 text-[10px] text-primary hover:underline font-medium">
                       <ExternalLink className="w-2.5 h-2.5" />전문가 세팅에서 변경
                     </Link>
                   </div>
-                  <div className="mt-3 space-y-4 p-3 rounded-lg bg-muted border border-border">
+                  <div className="space-y-4 p-3 rounded-lg bg-muted border border-border">
                     <SliderInput
                       label="자연이 주는 선물"
                       value={natureGift}
@@ -138,19 +130,15 @@ export function FarmerGuideClient() {
                       icon={<Image src="/img/farmer/expert/skill_cultivation_13.png" alt="" width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />}
                     />
                   </div>
-                  <p className="text-[10px] text-muted-foreground/70 mt-2">
+                  <p className="text-[10px] text-muted-foreground/70">
                     스펙은 전문가 세팅 페이지에 저장된 값을 사용합니다.
                   </p>
-                </Accordion>
+                </div>
+              )}
 
-                {/* 각인 Accordion */}
-                <Accordion
-                  title={<><Gem className="h-4 w-4 text-muted-foreground" />각인</>}
-                  isExpanded={isEngravingExpanded}
-                  onToggle={() => setIsEngravingExpanded(!isEngravingExpanded)}
-                  headerClassName="bg-muted/50"
-                  contentClassName="py-4 px-6 space-y-5"
-                >
+              {/* Tab: 각인 */}
+              {activeConfigTab === 'engraving' && (
+                <div className="p-6 space-y-5">
                   <div className="flex items-center justify-between">
                     <label className="text-xs text-muted-foreground">현재 각인 레벨</label>
                     <Link href="/farmer/inscription" className="flex items-center gap-1 text-[10px] text-primary hover:underline font-medium">
@@ -191,17 +179,16 @@ export function FarmerGuideClient() {
                   <p className="text-[10px] text-muted-foreground/70">
                     씨앗 행운 · 원두 행운 · 작물 상자 · 농부 룰렛 효과는 모두 수익에 반영됩니다.
                   </p>
-                </Accordion>
+                  {inactiveEngravings.length > 0 && (
+                    <div className="bg-cyan-500/10 border border-cyan-500/30 text-cyan-700 dark:text-cyan-300 rounded-xl p-3 text-xs font-medium space-y-0.5">
+                      {inactiveEngravings.map(({ label, minEnhance }) => (
+                        <div key={label}>{label}: 괭이 {minEnhance}강 이상 필요 (현재 미적용)</div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
 
-                {inactiveEngravings.length > 0 && (
-                  <div className="bg-cyan-500/10 border border-cyan-500/30 text-cyan-700 dark:text-cyan-300 rounded-xl p-3 text-xs font-medium space-y-0.5">
-                    {inactiveEngravings.map(({ label, minEnhance }) => (
-                      <div key={label}>{label}: 괭이 {minEnhance}강 이상 필요 (현재 미적용)</div>
-                    ))}
-                  </div>
-                )}
-
-              </div>
             </section>
           </div>
 
@@ -380,10 +367,8 @@ export function FarmerGuideClient() {
                   </div>
                 )}
 
-
               </div>
             </section>
-
 
           </div>
         </div>
