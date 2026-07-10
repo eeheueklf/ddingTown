@@ -20,6 +20,8 @@ export type FarmerRevenueResult = {
   foodRevenue: number;
   cropBundleRevenue: number;
   totalRevenue: number;
+  ingredientCost: number;
+  netRevenue: number;
   foodBreakdown: FoodBreakdownRow[];
   cropBundleBreakdown: CropBundleBreakdownRow[];
   foodPriceBonus: number;
@@ -33,6 +35,8 @@ export function calculateFarmerRevenue(
   cropBundlePrices: Record<string, number>,
   foodPriceEffect = 0,
   bulkCookEffect = 0,
+  ingredientCounts: Record<string, number> = {},
+  ingredientPrices: Record<string, number> = {},
 ): FarmerRevenueResult {
   const THREE_SETS = 3 * 64;
   const totalFoodUnits = Object.values(foodCounts).reduce((sum, v) => sum + v, 0);
@@ -67,15 +71,24 @@ export function calculateFarmerRevenue(
     const count = cropBundleCounts[crop] ?? 0;
     if (count === 0) continue;
     const unitPrice = cropBundlePrices[crop] ?? 0;
-    const revenue = Math.floor(count * unitPrice * 0.95);
+    const revenue = Math.floor(count * unitPrice / 64 * 0.95);
     cropBundleRevenue += revenue;
     cropBundleBreakdown.push({ crop, count, unitPrice, revenue });
   }
 
+  let ingredientCost = 0;
+  for (const [ingredient, count] of Object.entries(ingredientCounts)) {
+    if (count === 0) continue;
+    ingredientCost += (ingredientPrices[ingredient] ?? 0) * count / 64;
+  }
+
+  const totalRevenue = foodRevenue + cropBundleRevenue;
   return {
     foodRevenue,
     cropBundleRevenue,
-    totalRevenue: foodRevenue + cropBundleRevenue,
+    totalRevenue,
+    ingredientCost,
+    netRevenue: totalRevenue - ingredientCost,
     foodBreakdown,
     cropBundleBreakdown,
     foodPriceBonus,

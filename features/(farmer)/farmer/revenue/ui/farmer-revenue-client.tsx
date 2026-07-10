@@ -9,9 +9,13 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils/format";
 import {
   FOOD_ITEMS, FOOD_GRADES, CROP_BUNDLE_TYPES, CROP_IMAGE,
-  type FoodGrade,
+  COOKING_INGREDIENTS, FOOD_RECIPES, INGREDIENT_CATEGORY_LABELS,
+  type FoodGrade, type IngredientCategory,
 } from "@/lib/data/farmer_cooking";
 import { useFarmerRevenueCalculator } from "../hooks/use-farmer-revenue-calculator";
+
+const INGREDIENT_CATEGORIES: IngredientCategory[] = ['작물묶음', '기타', '익힌고기'];
+const EXCLUDED_INGREDIENTS = new Set(['요리용 소금', '요리용 우유', '오일']);
 
 const GRADE_COLORS: Record<FoodGrade, { text: string; receipt: string }> = {
   커먼: { text: 'text-slate-500 dark:text-slate-400', receipt: 'text-slate-500 dark:text-slate-400' },
@@ -35,6 +39,10 @@ export function FarmerRevenueClient() {
     cropBundleBoxCounts,
     cropBundleSetCounts,
     cropBundlePrices,
+    ingredientPrices,
+    ingredientCounts,
+    ingredientBoxCounts,
+    ingredientSetCounts,
     result,
     updateFoodCount,
     updateFoodBoxCount,
@@ -43,6 +51,10 @@ export function FarmerRevenueClient() {
     updateCropBundleBoxCount,
     updateCropBundleSetCount,
     updateCropBundlePrice,
+    updateIngredientPrice,
+    updateIngredientCount,
+    updateIngredientBoxCount,
+    updateIngredientSetCount,
     resetAll,
     toggleFood,
     selectAllFoods,
@@ -134,6 +146,21 @@ export function FarmerRevenueClient() {
       })).filter(g => g.items.length > 0),
     [result.foodBreakdown],
   );
+
+  const activeIngredientsByCategory = useMemo(() => {
+    const activeNames = new Set<string>();
+    for (const foodName of selectedFoods) {
+      for (const name of Object.keys(FOOD_RECIPES[foodName] ?? {})) {
+        activeNames.add(name);
+      }
+    }
+    return INGREDIENT_CATEGORIES.map(category => ({
+      category,
+      ingredients: COOKING_INGREDIENTS.filter(
+        ing => ing.category === category && activeNames.has(ing.name) && !EXCLUDED_INGREDIENTS.has(ing.name),
+      ),
+    })).filter(g => g.ingredients.length > 0);
+  }, [selectedFoods]);
 
   const hasAnyData = result.foodBreakdown.length > 0 || result.cropBundleBreakdown.length > 0;
 
@@ -367,7 +394,91 @@ export function FarmerRevenueClient() {
                   </div>
                 ))}
               </div>
-              <p className="text-[10px] text-muted-foreground/70">※ 가격: 묶음 1개당 판매가 기준</p>
+              <p className="text-[10px] text-muted-foreground/70">※ 가격: 세트(64개)당 판매가 기준</p>
+            </div>
+
+            {/* Ingredient purchase costs */}
+            <div className="border-t border-border pt-5 space-y-4">
+              <div className="flex items-center justify-between flex-wrap gap-2">
+                <h2 className="text-sm font-bold text-foreground">요리 재료 매입 비용</h2>
+              </div>
+              {selectedFoods.length === 0 ? (
+                <p className="text-center py-4 text-[12px] text-muted-foreground">
+                  판매할 요리를 선택하면 재료가 표시됩니다.
+                </p>
+              ) : (
+                <div className="space-y-4">
+                  <div className="grid grid-cols-[16px_1fr_72px_56px_56px_56px] gap-2 px-0.5">
+                    <div /><div />
+                    <span className="text-[9px] text-center text-muted-foreground">가격</span>
+                    <span className="text-[9px] text-center text-muted-foreground">상자</span>
+                    <span className="text-[9px] text-center text-muted-foreground">세트</span>
+                    <span className="text-[9px] text-center text-muted-foreground">개</span>
+                  </div>
+                  {activeIngredientsByCategory.map(({ category, ingredients }) => (
+                    <div key={category} className="space-y-2">
+                      <div className="text-[10px] font-bold text-muted-foreground tracking-wider">
+                        [{INGREDIENT_CATEGORY_LABELS[category]}]
+                        {category === '작물묶음' && (
+                          <span className="ml-1.5 font-normal text-muted-foreground/60">판매가와 별도 입력</span>
+                        )}
+                      </div>
+                      <div className="space-y-1.5">
+                        {ingredients.map(ing => (
+                          <div key={ing.name} className="grid grid-cols-[16px_1fr_72px_56px_56px_56px] gap-2 items-center">
+                            {ing.image ? (
+                              <Image
+                                src={ing.image}
+                                alt={ing.name}
+                                width={16}
+                                height={16}
+                                unoptimized
+                                className="object-contain [image-rendering:pixelated]"
+                              />
+                            ) : (
+                              <div />
+                            )}
+                            <span className="text-xs font-medium text-foreground">{ing.name}</span>
+                            <input
+                              type="number"
+                              min={0}
+                              placeholder="0"
+                              value={ingredientPrices[ing.name] || ""}
+                              onChange={e => updateIngredientPrice(ing.name, Math.max(0, Number(e.target.value)))}
+                              className="w-full h-9 px-1 rounded-md text-sm font-mono text-center bg-background border border-border text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                            />
+                            <input
+                              type="number"
+                              min={0}
+                              placeholder="0"
+                              value={ingredientBoxCounts[ing.name] || ""}
+                              onChange={e => updateIngredientBoxCount(ing.name, Math.max(0, Number(e.target.value)))}
+                              className="w-full h-9 px-1 rounded-md text-sm font-mono text-center bg-background border border-border text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                            />
+                            <input
+                              type="number"
+                              min={0}
+                              placeholder="0"
+                              value={ingredientSetCounts[ing.name] || ""}
+                              onChange={e => updateIngredientSetCount(ing.name, Math.max(0, Number(e.target.value)))}
+                              className="w-full h-9 px-1 rounded-md text-sm font-mono text-center bg-background border border-border text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                            />
+                            <input
+                              type="number"
+                              min={0}
+                              placeholder="0"
+                              value={ingredientCounts[ing.name] || ""}
+                              onChange={e => updateIngredientCount(ing.name, Math.max(0, Number(e.target.value)))}
+                              className="w-full h-9 px-1 rounded-md text-sm font-mono text-center bg-background border border-border text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                            />
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                  <p className="text-[10px] text-muted-foreground/70">※ 가격: 세트(64개)당 매입 단가 기준</p>
+                </div>
+              )}
             </div>
           </section>
         </div>
@@ -521,10 +632,18 @@ export function FarmerRevenueClient() {
                       <span className="font-bold dark:text-slate-100">{formatNum(result.cropBundleRevenue)} G</span>
                     </div>
                   )}
+                  {result.ingredientCost > 0 && (
+                    <div className="flex justify-between text-slate-500 dark:text-slate-400">
+                      <span>재료 매입 비용</span>
+                      <span className="font-bold text-red-500 dark:text-red-400">-{formatNum(result.ingredientCost)} G</span>
+                    </div>
+                  )}
                   <div className="border-t border-double border-slate-400 dark:border-slate-500 pt-4 mt-3 flex justify-between items-baseline">
-                    <span className="font-black text-slate-900 dark:text-white text-sm">최종 수익</span>
+                    <span className="font-black text-slate-900 dark:text-white text-sm">
+                      {result.ingredientCost > 0 ? '순수익' : '최종 수익'}
+                    </span>
                     <span className="font-mono text-2xl md:text-3xl font-black tracking-tight text-emerald-600 dark:text-emerald-400">
-                      {formatNum(result.totalRevenue)}
+                      {formatNum(result.netRevenue)}
                       <span className="text-xs ml-1 font-bold">G</span>
                     </span>
                   </div>

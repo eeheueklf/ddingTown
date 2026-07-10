@@ -12,6 +12,7 @@ import { CRAFT_RECIPES, ITEM_IMAGES } from "@/lib/data/fisher_crafts";
 import { StackInput } from "@/shared/components/stack-input";
 import { cn } from "@/lib/utils/format";
 import { STORAGE_KEYS } from "@/lib/config/storage-keys";
+import { useLocalStorage } from "@/shared/hooks/use-local-storage";
 import { useRevenueCalculator } from "../hooks/use-revenue-calculator";
 
 const STAR_KEYS = [1, 2, 3] as const;
@@ -70,8 +71,8 @@ export function RevenueClient() {
   const [isCopyingImage, setIsCopyingImage] = useState(false);
   const [receiptDate, setReceiptDate] = useState("");
   const [receiptNo, setReceiptNo] = useState("");
-  const [staminaUsed, setStaminaUsed] = useState("");
-  const [staminaCost, setStaminaCost] = useState("");
+  const [staminaUsed, setStaminaUsed] = useLocalStorage<string>(STORAGE_KEYS.FISHER_REVENUE_STAMINA_USED, "");
+  const [staminaCost, setStaminaCost] = useLocalStorage<string>(STORAGE_KEYS.FISHER_REVENUE_STAMINA_COST, "");
   const [boatRevenue, setBoatRevenue] = useState("");
   const [showCraftBonus, setShowCraftBonus] = useState(true);
   const [showAlchemyBonus, setShowAlchemyBonus] = useState(true);

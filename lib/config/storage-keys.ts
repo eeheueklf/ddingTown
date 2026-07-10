@@ -75,6 +75,10 @@ export const STORAGE_KEYS = {
   FARMER_REVENUE_CROP_BUNDLE_BOX_COUNTS: "farmer-revenue-crop-bundle-box-counts",
   FARMER_REVENUE_CROP_BUNDLE_SET_COUNTS: "farmer-revenue-crop-bundle-set-counts",
   FARMER_REVENUE_CROP_BUNDLE_PRICES: "farmer-revenue-crop-bundle-prices",
+  FARMER_REVENUE_INGREDIENT_PRICES: "farmer-revenue-ingredient-prices",
+  FARMER_REVENUE_INGREDIENT_COUNTS: "farmer-revenue-ingredient-counts",
+  FARMER_REVENUE_INGREDIENT_BOX_COUNTS: "farmer-revenue-ingredient-box-counts",
+  FARMER_REVENUE_INGREDIENT_SET_COUNTS: "farmer-revenue-ingredient-set-counts",
 
   // 재배 - 전문가 설정
   FARMER_EXPERT_CONFIG: "farmer-expert-config",
