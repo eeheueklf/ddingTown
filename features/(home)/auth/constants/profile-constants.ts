@@ -1,5 +1,5 @@
 export const MINECRAFT_AVATAR_API = (id: string) =>
-  `https://minotar.net/avatar/${id || 'Steve'}`;
+  `https://minotar.net/helm/${id || 'Steve'}/100.png`;
 
 export const DEFAULT_DISCORD_AVATAR = '/img/shared/discord.png';
 
