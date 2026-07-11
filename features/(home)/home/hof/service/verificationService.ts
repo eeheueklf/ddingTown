@@ -138,7 +138,7 @@ export async function submitVerification(payload: VerificationPayload): Promise<
       .getPublicUrl(filePath);
 
     const [{ data: profile }, { data: prevVerifications }] = await Promise.all([
-      supabase.from('profiles').select('name, minecraft_id').eq('id', user.id).single(),
+      supabase.from('profiles').select('name, minecraft_id, nickname, discord_id').eq('id', user.id).single(),
       supabase.from('item_verifications').select('status').eq('profile_id', user.id)
     ]);
 
@@ -167,7 +167,7 @@ export async function submitVerification(payload: VerificationPayload): Promise<
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        content: `🔔 **새로운 인증 신청 도착!**\n**유저**: ${profile?.name || '알 수 없음'} (${profile?.minecraft_id || 'ID 없음'}) — ${userTag}\n**아이템**: ${payload.itemType}\n**강화 수치**: +${payload.level}\n**코멘트**: ${payload.comment || '없음'}\n[이미지 확인하기](${publicUrl})`
+        content: `🔔 **새로운 인증 신청 도착!**\n**유저**: ${profile?.name || '알 수 없음'} (${profile?.minecraft_id || 'ID 없음'}) — ${userTag}\n**mc_id**: ${profile?.minecraft_id || '없음'}\n**한글닉**: ${profile?.nickname || '없음'}\n**discord_id**: ${profile?.discord_id || '없음'}\n**아이템**: ${payload.itemType}\n**강화 수치**: +${payload.level}\n**코멘트**: ${payload.comment || '없음'}\n[이미지 확인하기](${publicUrl})`
       })
     });
 
