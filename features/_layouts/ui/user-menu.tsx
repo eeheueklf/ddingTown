@@ -42,7 +42,7 @@ export function UserMenu({ user, onLogout }: { user: any; onLogout: () => void }
           <p className="text-xs text-muted-foreground">{user.email}</p>
         </div>
         <DropdownMenuItem asChild>
-          <Link href={`/profile/${user.id}`} className="flex items-center gap-2">
+          <Link href={`/profile/${user.id}`} prefetch={false} className="flex items-center gap-2">
             <UserRound className="w-3.5 h-3.5" />
             내 프로필
           </Link>

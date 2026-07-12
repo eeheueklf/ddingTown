@@ -8,7 +8,6 @@ export function CoinIcon({ size = 12, className }: { size?: number; className?: 
       alt="coin"
       width={size}
       height={size}
-      unoptimized
       className={cn("[image-rendering:pixelated]", className)}
     />
   );

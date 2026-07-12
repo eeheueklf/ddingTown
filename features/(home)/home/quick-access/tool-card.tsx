@@ -38,7 +38,7 @@ export function ToolCard({ tool, pinned, isFallback, onVisit, onTogglePin, onRem
               "bg-card/40 border border-border/40 group-hover:bg-card/80 group-hover:border-primary/40 group-hover:shadow-[0_8px_20px_-10px_rgba(0,0,0,0.15)]"
             )}
           >
-            <Link href={tool.href} onClick={onVisit} className="absolute inset-0 z-10 rounded-xl" aria-label={tool.label} />
+            <Link href={tool.href} prefetch={false} onClick={onVisit} className="absolute inset-0 z-10 rounded-xl" aria-label={tool.label} />
             {tool.isNew && (
               <div className="absolute -top-1.5 -right-1.5 px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[8px] font-black tracking-wider leading-none shadow-sm z-20 pointer-events-none ring-2 ring-background">
                 NEW
