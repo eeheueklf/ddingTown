@@ -29,7 +29,7 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
           <div className="max-w-[1200px] mx-auto flex flex-col gap-1.5">
             <p className="text-[13px] font-medium text-muted-foreground">© 2026 띵타운. All rights reserved.</p>
             <p className="text-[12px] text-muted-foreground/60">본 웹사이트는 유저가 제작한 비공식 팬사이트이며, 저작권은 원작자에게 있습니다.</p>
-            <Link href="/privacy" className="text-[12px] text-muted-foreground/60 underline underline-offset-2 hover:text-muted-foreground transition-colors w-fit">
+            <Link href="/privacy" prefetch={false} className="text-[12px] text-muted-foreground/60 underline underline-offset-2 hover:text-muted-foreground transition-colors w-fit">
               개인정보처리방침
             </Link>
           </div>
