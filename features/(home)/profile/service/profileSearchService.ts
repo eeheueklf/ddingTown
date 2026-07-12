@@ -26,7 +26,7 @@ export async function searchUsers(query: string): Promise<UserSearchResult[]> {
 
   const { data, error } = await supabase
     .from('profiles')
-    .select('id, name, minecraft_id, nickname, avatar_url, primary_job')
+    .select('id, name, minecraft_id, nickname, avatar_url, primary_job, village_name')
     .eq('is_profile_public', true)
     .or(`minecraft_id.ilike.%${query}%,nickname.ilike.%${query}%`)
     .limit(10)
@@ -44,53 +44,3 @@ export interface VerificationHistoryEntry {
   date: string
 }
 
-export async function getUserVerificationHistory(userId: string): Promise<VerificationHistoryEntry[]> {
-  const { data, error } = await supabase
-    .from('item_verifications')
-    .select('id, item_type, level, image_url, comment, created_at')
-    .eq('profile_id', userId)
-    .eq('status', 'approved')
-    .order('created_at', { ascending: true })
-
-  if (error) throw error
-
-  return (data ?? []).map((v: any) => ({
-    id: v.id,
-    itemType: v.item_type,
-    level: v.level,
-    imageUrl: v.image_url ?? '',
-    comment: v.comment ?? '',
-    date: new Date(v.created_at).toLocaleDateString('ko-KR', { year: 'numeric', month: '2-digit', day: '2-digit' }),
-  }))
-}
-
-export async function getUserProfileDetail(userId: string): Promise<UserProfileDetail | null | 'private'> {
-  const [profileRes, verifyRes] = await Promise.all([
-    supabase
-      .from('profiles')
-      .select('id, name, minecraft_id, nickname, avatar_url, primary_job, village_name, is_profile_public')
-      .eq('id', userId)
-      .single(),
-    supabase
-      .from('item_verifications')
-      .select('level, item_type')
-      .eq('profile_id', userId)
-      .eq('status', 'approved'),
-  ])
-
-  if (profileRes.error || !profileRes.data) return null
-
-  const profile = profileRes.data as UserSearchResult & { is_profile_public: boolean }
-  if (!profile.is_profile_public) return 'private'
-
-  const verifications = verifyRes.data ?? []
-  const levels = verifications.map((v: any) => v.level as number)
-  const itemTypes = [...new Set(verifications.map((v: any) => v.item_type as string))]
-
-  return {
-    ...(profile as UserSearchResult),
-    hofApprovedCount: verifications.length,
-    hofItemTypes: itemTypes,
-    hofMaxLevel: levels.length > 0 ? Math.max(...levels) : null,
-  }
-}

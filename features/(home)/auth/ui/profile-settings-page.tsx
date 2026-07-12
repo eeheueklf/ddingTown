@@ -194,6 +194,7 @@ export function ProfileSettingsPage() {
             </div>
             <Link
               href={`/profile/${user.id}`}
+              prefetch={false}
               className="group mt-1 flex items-center justify-center gap-1 text-[11px] text-muted-foreground/60 hover:text-foreground transition-colors"
             >
               <UserRound className="size-3" />

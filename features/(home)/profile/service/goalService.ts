@@ -21,16 +21,6 @@ export async function getMyGoals(profileId: string): Promise<GoalRow[]> {
   return data ?? []
 }
 
-export async function getPublicGoals(profileId: string): Promise<GoalRow[]> {
-  const { data, error } = await supabase
-    .from('goals')
-    .select('id, title, done_at')
-    .eq('profile_id', profileId)
-    .order('position', { ascending: true })
-  if (error) throw error
-  return data ?? []
-}
-
 export async function saveGoals(
   profileId: string,
   goals: GoalRow[],

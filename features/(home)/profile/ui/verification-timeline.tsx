@@ -4,7 +4,7 @@ import { useState } from "react"
 import Image from "next/image"
 import { Pickaxe, Fish, Sword, Wheat, Trophy, Hammer, X } from "lucide-react"
 import { cn } from "@/lib/utils/format"
-import { useVerificationHistory } from "../hooks/useUserSearch"
+import type { VerificationHistoryEntry } from "../service/profileSearchService"
 
 const ITEM_CONFIG: Record<string, { label: string; icon: React.ElementType; color: string; bg: string }> = {
   pickaxe: { label: '곡괭이', icon: Pickaxe, color: 'text-zinc-400', bg: 'bg-zinc-500/15' },
@@ -15,20 +15,8 @@ const ITEM_CONFIG: Record<string, { label: string; icon: React.ElementType; colo
 
 const FALLBACK = { label: '아이템', icon: Hammer, color: 'text-muted-foreground', bg: 'bg-muted/40' }
 
-export function VerificationTimeline({ userId }: { userId: string }) {
-  const { history, isLoading } = useVerificationHistory(userId)
+export function VerificationTimeline({ history }: { history: VerificationHistoryEntry[] }) {
   const [lightbox, setLightbox] = useState<string | null>(null)
-
-  if (isLoading) {
-    return (
-      <div className="bg-card border border-border/50 rounded-2xl p-5 space-y-3">
-        <div className="h-4 w-32 rounded bg-muted/60 animate-pulse" />
-        <div className="space-y-3">
-          {[1, 2].map(i => <div key={i} className="h-16 rounded-xl bg-muted/40 animate-pulse" />)}
-        </div>
-      </div>
-    )
-  }
 
   if (history.length === 0) return null
 

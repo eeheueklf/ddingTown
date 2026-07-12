@@ -787,6 +787,7 @@ export default function RankBoard() {
                 <div className="flex gap-2">
                   <Link
                     href={`/profile/${selectedUser.profileId}`}
+                    prefetch={false}
                     onClick={() => setSelectedUser(null)}
                     className="flex-1 py-2.5 bg-secondary text-foreground rounded-xl text-sm font-bold hover:opacity-80 active:scale-[0.98] transition-all text-center"
                   >

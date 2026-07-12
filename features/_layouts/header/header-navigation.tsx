@@ -166,6 +166,7 @@ function PrimaryNavItem({ item, isActive, pathname, onClick }: {
                     <Link
                       key={sub.id}
                       href={sub.href}
+                      prefetch={false}
                       onClick={() => recordVisit(sub.id)}
                       className={cn(
                         "flex items-center gap-2.5 px-3 py-2.5 text-sm rounded-lg transition-all whitespace-nowrap",

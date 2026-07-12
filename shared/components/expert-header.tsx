@@ -76,6 +76,7 @@ export function ExpertHeader({ title, images, themeColor, userId, onReset, showU
         {userId && (
           <Link
             href={`/profile/${userId}`}
+            prefetch={false}
             className={`flex items-center gap-1.5 text-[11px] font-bold text-muted-foreground border border-border px-2.5 py-1.5 rounded-full transition-colors ${colors.hoverLink}`}
           >
             <User className="w-3 h-3" />

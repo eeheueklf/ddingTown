@@ -155,6 +155,7 @@ export function ProfileCard() {
             <div className="flex gap-2">
               <Link
                 href={`/profile/${user.id}`}
+                prefetch={false}
                 className="group/btn flex flex-1 items-center justify-center gap-1.5 h-9 rounded-xl text-xs font-bold bg-foreground/90 text-background hover:bg-foreground shadow-sm transition-all duration-200"
               >
                 <UserRound className="size-3.5" />

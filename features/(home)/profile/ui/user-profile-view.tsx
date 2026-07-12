@@ -1,20 +1,15 @@
-"use client"
-
-import { useState, useEffect } from "react"
 import Image from "next/image"
-import { BadgeCheck, Pickaxe, Fish, Sword, Wheat, Trophy, User, Lock, Heart, Home } from "lucide-react"
+import { BadgeCheck, Pickaxe, Fish, Sword, Wheat, Trophy, Heart, Home } from "lucide-react"
 import { MINECRAFT_BODY_API } from "@/features/(home)/auth/constants/profile-constants"
-import { useUserProfile, usePublicFisherConfig, usePublicMinerConfig, usePublicFarmerConfig, usePublicHunterConfig, usePublicGoals } from "../hooks/useUserSearch"
 import { GoalListView } from "./goal-list-view"
 import { CONTRIBUTOR_MAP } from "@/lib/config/contributors"
 import { VerificationTimeline } from "./verification-timeline"
-import { FisherSkillTree } from "@/features/(fisher)/fisher/setting/ui/FisherSkillTree"
+import { SkillTreeSection } from "./skill-tree-section"
+import type { UserProfileDetail, VerificationHistoryEntry } from "../service/profileSearchService"
+import type { GoalRow } from "../service/goalService"
 import type { FisherConfig } from "@/features/(fisher)/fisher/setting/service/fisher-simulator-service"
-import { MinerSkillTree } from "@/features/(miner)/miner/setting/ui/MinerSkillTree"
 import type { MinerExpertConfig } from "@/features/(miner)/miner/setting/hooks/useMinerSimulator"
-import { FarmerSkillTree } from "@/features/(farmer)/farmer/setting/ui/FarmerSkillTree"
 import type { FarmerConfig } from "@/features/(farmer)/farmer/setting/hooks/useFarmerSimulator"
-import { HunterSkillTree } from "@/features/(hunter)/hunter/setting/ui/HunterSkillTree"
 import type { HunterConfig } from "@/features/(hunter)/hunter/setting/hooks/useHunterSimulator"
 
 const JOB_INFO: Record<string, { label: string; color: string }> = {
@@ -38,54 +33,30 @@ const ITEM_TYPE_ICON: Record<string, React.ReactNode> = {
   sword: <Sword className="w-3.5 h-3.5" />,
 }
 
-export function UserProfileView({ userId }: { userId: string }) {
-  const { profile, isLoading, notFound, isPrivate } = useUserProfile(userId)
-  const { config: fisherConfig } = usePublicFisherConfig(userId)
-  const { config: minerConfig } = usePublicMinerConfig(userId)
-  const { config: farmerConfig } = usePublicFarmerConfig(userId)
-  const { config: hunterConfig } = usePublicHunterConfig(userId)
-  const { goals } = usePublicGoals(userId)
-  const [skillTab, setSkillTab] = useState<'fisher' | 'miner' | 'farmer' | 'hunter'>('fisher')
+const JOB_GRADIENT: Record<string, string> = {
+  miner: 'from-zinc-500 to-slate-600',
+  farmer: 'from-green-400 to-green-600',
+  fisher: 'from-blue-400 to-blue-600',
+  hunter: 'from-rose-400 to-rose-600',
+}
 
-  useEffect(() => {
-    if (!profile?.primary_job) return
-    const job = profile.primary_job
-    if (job === 'miner' || job === 'farmer' || job === 'fisher' || job === 'hunter') setSkillTab(job)
-  }, [profile?.primary_job])
-
-  if (isLoading) {
-    return (
-      <div className="flex items-center justify-center py-24 text-muted-foreground text-sm">
-        불러오는 중...
-      </div>
-    )
-  }
-
-  if (isPrivate) {
-    return (
-      <div className="flex flex-col items-center justify-center py-24 gap-3 text-muted-foreground">
-        <Lock className="w-10 h-10 opacity-30" />
-        <p className="text-sm">비공개 프로필이에요.</p>
-      </div>
-    )
-  }
-
-  if (notFound || !profile) {
-    return (
-      <div className="flex flex-col items-center justify-center py-24 gap-3 text-muted-foreground">
-        <User className="w-10 h-10 opacity-30" />
-        <p className="text-sm">존재하지 않는 유저예요.</p>
-      </div>
-    )
-  }
-
-  const JOB_GRADIENT: Record<string, string> = {
-    miner: 'from-zinc-500 to-slate-600',
-    farmer: 'from-green-400 to-green-600',
-    fisher: 'from-blue-400 to-blue-600',
-    hunter: 'from-rose-400 to-rose-600',
-  }
-
+export function UserProfileView({
+  profile,
+  goals,
+  history,
+  fisherConfig,
+  minerConfig,
+  farmerConfig,
+  hunterConfig,
+}: {
+  profile: UserProfileDetail
+  goals: GoalRow[]
+  history: VerificationHistoryEntry[]
+  fisherConfig: FisherConfig | null
+  minerConfig: MinerExpertConfig | null
+  farmerConfig: FarmerConfig | null
+  hunterConfig: HunterConfig | null
+}) {
   const job = profile.primary_job ? JOB_INFO[profile.primary_job] : null
   const hasHof = profile.hofApprovedCount > 0
   const accentGradient = profile.primary_job
@@ -104,7 +75,6 @@ export function UserProfileView({ userId }: { userId: string }) {
         )}
 
         <div className="p-6 flex gap-5">
-          {/* 전신 스킨 */}
           <div className="relative shrink-0 flex flex-col items-center">
             <div className="relative w-[72px] h-[120px]">
               <Image
@@ -117,7 +87,6 @@ export function UserProfileView({ userId }: { userId: string }) {
             </div>
           </div>
 
-          {/* 이름 + 정보 */}
           <div className="flex-1 min-w-0 flex flex-col justify-center gap-1.5">
             <div className="flex items-center gap-1.5 flex-wrap">
               <h1 className="text-lg font-black text-foreground">
@@ -187,7 +156,6 @@ export function UserProfileView({ userId }: { userId: string }) {
         </div>
       </div>
 
-
       {hasHof && (
         <div className="bg-card border border-border/50 rounded-2xl p-5 shadow-sm space-y-3">
           <div className="flex items-center gap-2 text-muted-foreground">
@@ -220,11 +188,10 @@ export function UserProfileView({ userId }: { userId: string }) {
         minerConfig={minerConfig}
         farmerConfig={farmerConfig}
         hunterConfig={hunterConfig}
-        skillTab={skillTab}
-        setSkillTab={setSkillTab}
+        primaryJob={profile.primary_job}
       />
 
-      <VerificationTimeline userId={userId} />
+      <VerificationTimeline history={history} />
     </div>
   )
 }
@@ -234,88 +201,6 @@ function InfoRow({ label, children }: { label: string; children: React.ReactNode
     <div className="flex items-center justify-between px-1">
       <span className="text-xs text-muted-foreground/80 font-medium">{label}</span>
       {children}
-    </div>
-  )
-}
-
-const TAB_META = {
-  fisher: { label: '해양', icon: Fish, color: 'text-blue-400', activeBg: 'bg-blue-500/15', title: '해양 전문가 스킬트리' },
-  miner: { label: '채광', icon: Pickaxe, color: 'text-zinc-400', activeBg: 'bg-zinc-500/15', title: '채광 전문가 스킬트리' },
-  farmer: { label: '재배', icon: Wheat, color: 'text-green-400', activeBg: 'bg-green-500/15', title: '재배 전문가 스킬트리' },
-  hunter: { label: '사냥', icon: Sword, color: 'text-rose-400', activeBg: 'bg-rose-500/15', title: '사냥 전문가 스킬트리' },
-} as const
-
-function SkillTreeSection({
-  fisherConfig,
-  minerConfig,
-  farmerConfig,
-  hunterConfig,
-  skillTab,
-  setSkillTab,
-}: {
-  fisherConfig: FisherConfig | null
-  minerConfig: MinerExpertConfig | null
-  farmerConfig: FarmerConfig | null
-  hunterConfig: HunterConfig | null
-  skillTab: 'fisher' | 'miner' | 'farmer' | 'hunter'
-  setSkillTab: (tab: 'fisher' | 'miner' | 'farmer' | 'hunter') => void
-}) {
-  const hasFisher = fisherConfig && Object.values(fisherConfig).some(v => v > 0)
-  const hasMiner = minerConfig && Object.values(minerConfig).some(v => v > 0)
-  const hasFarmer = farmerConfig && Object.values(farmerConfig).some(v => v > 0)
-  const hasHunter = hunterConfig && Object.values(hunterConfig).some(v => v > 0)
-
-  const availableTabs = (
-    [hasFisher && 'fisher', hasMiner && 'miner', hasFarmer && 'farmer', hasHunter && 'hunter'] as const
-  ).filter(Boolean) as ('fisher' | 'miner' | 'farmer' | 'hunter')[]
-
-  if (availableTabs.length === 0) return null
-
-  const activeTab = availableTabs.includes(skillTab) ? skillTab : availableTabs[0]
-  const meta = TAB_META[activeTab]
-  const IconComp = meta.icon
-
-  return (
-    <div className="bg-card border border-border/50 rounded-2xl p-5 shadow-sm space-y-3">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2 text-muted-foreground">
-          <IconComp className={`w-4 h-4 ${meta.color}`} />
-          <span className="text-xs font-bold uppercase tracking-widest">{meta.title}</span>
-        </div>
-        {availableTabs.length > 1 && (
-          <div className="flex items-center gap-1 bg-muted/40 rounded-lg p-0.5">
-            {availableTabs.map((tab) => {
-              const m = TAB_META[tab]
-              const Icon = m.icon
-              return (
-                <button
-                  key={tab}
-                  onClick={() => setSkillTab(tab)}
-                  className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold transition-all ${activeTab === tab
-                      ? `${m.activeBg} ${m.color} shadow-sm`
-                      : 'text-muted-foreground hover:text-foreground'
-                    }`}
-                >
-                  <Icon className="w-3 h-3" />
-                  {m.label}
-                </button>
-              )
-            })}
-          </div>
-        )}
-      </div>
-      {activeTab === 'fisher' && hasFisher && (
-        <FisherSkillTree levels={fisherConfig as unknown as Record<string, number>} />
-      )}
-      {activeTab === 'miner' && hasMiner && (
-        <MinerSkillTree levels={minerConfig as unknown as Record<string, number>} />
-      )}
-      {activeTab === 'farmer' && hasFarmer && (
-        <FarmerSkillTree levels={farmerConfig as unknown as Record<string, number>} />
-      )}
-      {activeTab === 'hunter' && hasHunter && (
-        <HunterSkillTree levels={hunterConfig as unknown as Record<string, number>} />
-      )}
     </div>
   )
 }

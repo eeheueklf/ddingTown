@@ -58,7 +58,7 @@ export function MinecraftProfile({ avatarId, className, href, id }: MinecraftPre
     </div>
   );
 
-  if (resolvedHref) return <Link href={resolvedHref}>{inner}</Link>;
+  if (resolvedHref) return <Link href={resolvedHref} prefetch={false}>{inner}</Link>;
   return inner;
 }
 
@@ -103,6 +103,6 @@ export function MinecraftBody({ avatarId, className, href, id }: MinecraftPrevie
     </div>
   );
 
-  if (resolvedHref) return <Link href={resolvedHref}>{inner}</Link>;
+  if (resolvedHref) return <Link href={resolvedHref} prefetch={false}>{inner}</Link>;
   return inner;
 }

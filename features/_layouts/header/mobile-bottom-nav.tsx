@@ -97,6 +97,7 @@ export function MobileBottomNav() {
                         <DrawerClose key={sub.id} asChild>
                           <Link
                             href={sub.href}
+                            prefetch={false}
                             onClick={() => recordVisit(sub.id)}
                             className={cn(
                               "flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all",
