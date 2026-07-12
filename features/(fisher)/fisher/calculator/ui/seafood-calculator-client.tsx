@@ -727,6 +727,14 @@ export function SeafoodCraftingClient() {
                   headerClassName="bg-muted/50"
                   contentClassName="py-4 px-6 border-t border-border space-y-5"
                 >
+                  {INTERMEDIATE_GROUPS[1].items.some(g => g.list.some(name => (intermediateInventory[name] || 0) > 0)) && (
+                    <div className="flex items-start gap-1.5 rounded-lg bg-amber-500/10 border border-amber-500/20 px-3 py-2">
+                      <span className="text-amber-500 shrink-0">⚠</span>
+                      <p className="text-[11px] text-amber-600 dark:text-amber-400">
+                        T2 재료는 어패류로 환산하여 계산하므로 일부 입력 상황에서 실제와 다를 수 있습니다.
+                      </p>
+                    </div>
+                  )}
                   <div className="flex items-center justify-between">
                     <p className="text-[10px] text-muted-foreground/80">Tab으로 칸 이동</p>
                     <div className="flex items-center gap-3">
