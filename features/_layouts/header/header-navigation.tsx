@@ -62,7 +62,7 @@ export function HeaderNavigation({ activeJob, onJobChange, className }: HeaderNa
                 비공식 팬사이트
               </div>
             </div>
-            <Link href="/home/whats-new" className="hidden lg:block shrink-0">
+            <Link href="/home/whats-new" prefetch={false} className="hidden lg:block shrink-0">
               <div className={cn(
                 "relative flex items-center gap-1.5 px-3 h-8 rounded-full text-xs font-semibold transition-all",
                 pathname === '/home/whats-new'

@@ -261,7 +261,7 @@ export function CraftsPrice() {
           {reporters.length > 0 && (
             <section className="bg-card p-4 sm:p-6 rounded-3xl border border-border/60 sticky top-6">
               <h2 className="text-sm font-extrabold text-foreground mb-5 flex items-center gap-2">
-                💜 최근 시세 입력
+                💜 최근 30일 시세 입력
               </h2>
               {/* 수정된 부분: grid 사용 및 예쁜 프로필 카드 레이아웃 */}
               <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-3 gap-y-5 gap-x-2">
