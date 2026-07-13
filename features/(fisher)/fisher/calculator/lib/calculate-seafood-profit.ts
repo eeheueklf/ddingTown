@@ -40,6 +40,17 @@ let _ri = 0;
 const INDEX_TO_KEY: string[] = Object.entries(RES_INDEX)
   .reduce<string[]>((arr, [k, v]) => { arr[v] = k; return arr; }, new Array(15));
 
+// 각 seafood 슬롯(굴1 등) → 그 어패류를 재료로 쓰는 T1 아이템 매핑
+// (레시피 상 seafood는 T1을 통해서만 소비되므로 1:1)
+const SEAFOOD_TO_T1: Record<string, CraftingItemName> = {};
+for (const name of Object.keys(MASTER_DATA) as CraftingItemName[]) {
+  const def = MASTER_DATA[name];
+  const seafoodIng = def.ingredients.find(ing => ing.type === "seafood");
+  if (seafoodIng?.type === "seafood") {
+    SEAFOOD_TO_T1[`${seafoodIng.name}${seafoodIng.star}`] = name;
+  }
+}
+
 // 1/2성 seafood is produced in pairs (produces: 2) so sub usage rounds up to even
 const SUB_MAP: Record<string, { name: string; ratio: number }[]> = {
   "굴1": [{ name: "점토", ratio: 1 }],
@@ -322,29 +333,6 @@ export function calculateSeafoodProfit(input: CalcInput): CalculationResult {
     totalNet += count * adjV - cCost;
   }
 
-  // Leftover seafood — attribute only to raw user seafood (T1-derived leftovers show as leftoverIntermediates)
-  const rawSeafoodPool = new Array(15).fill(0);
-  SEAFOOD_TYPES.forEach(type => {
-    [1, 2, 3].forEach(star => {
-      const raw = input.inventory[`${type}${star}`] || 0;
-      rawSeafoodPool[RES_INDEX[`${type}${star}`]] = star === 3 ? raw : Math.floor(raw / 2) * 2;
-    });
-  });
-  const rawFinalPool = rawSeafoodPool.map((rp, k) => Math.min(rp, finalPool[k]));
-
-  const leftovers: Record<string, number> = {};
-  let pIdx = 0;
-  [1, 2, 3].forEach(star => {
-    SEAFOOD_TYPES.forEach(type => {
-      const key = `${type}${star}`;
-      const userRaw = input.inventory[key] || 0;
-      const remainder = star !== 3 ? userRaw % 2 : 0;
-      const total = rawFinalPool[pIdx] + remainder;
-      if (total > 0) leftovers[key] = total;
-      pIdx++;
-    });
-  });
-
   // 완성품 제작에 필요한 중간재료 수량 계산
   const intermediateNeeds: Record<string, number> = {};
   const calcNeeds = (itemName: string, count: number) => {
@@ -408,6 +396,44 @@ export function calculateSeafoodProfit(input: CalcInput): CalculationResult {
       if (remaining <= 0) return;
       applyIntermediateSavings(name, remaining);
     });
+
+  // ── 잉여 어패류 계산 (하이브리드: 재료 트리 우선, pool fallback) ──
+  // 배경: pool 기반 min(raw, finalPool)은 combined-floor 유실과 aggregate 파리티 왜곡을
+  //   raw 소비로 잘못 귀속시켜, T1 존재 시 raw 잉여를 최대 -2까지 과소 보고함.
+  // 트리 기반: 각 T1의 부족분 → 배치 생산량 → 실제 소비되는 raw 어패류를 역산.
+  // Fallback: intermediateNeeds 계산에 대응 T1이 존재하지 않는 슬롯은 기존 pool로직 사용.
+  const leftovers: Record<string, number> = {};
+  [1, 2, 3].forEach(star => {
+    SEAFOOD_TYPES.forEach(type => {
+      const key = `${type}${star}`;
+      const slotIdx = RES_INDEX[key];
+      const userRaw = input.inventory[key] || 0;
+      const remainder = star !== 3 ? userRaw % 2 : 0;
+      const rawAvailable = star !== 3 ? Math.floor(userRaw / 2) * 2 : userRaw;
+
+      const t1Name = SEAFOOD_TO_T1[key];
+      const def = t1Name ? MASTER_DATA[t1Name] : null;
+      const seafoodIng = def?.ingredients.find(ing => ing.type === "seafood");
+
+      let rawLeftover: number;
+      if (t1Name && def && seafoodIng?.type === "seafood") {
+        // 트리 기반
+        const produces = def.produces ?? 1;
+        const needed = intermediateNeeds[t1Name] || 0;
+        const have = intermediateInventory[t1Name] || 0;
+        const extraToProduce = Math.max(0, needed - have);
+        const extraBatches = Math.ceil(extraToProduce / produces);
+        const rawUsedForT1 = extraBatches * seafoodIng.amount;
+        rawLeftover = Math.max(0, rawAvailable - rawUsedForT1);
+      } else {
+        // Pool 기반 fallback (레시피 구조상 정상 케이스에서는 도달하지 않음)
+        rawLeftover = Math.min(rawAvailable, finalPool[slotIdx]);
+      }
+
+      const total = rawLeftover + remainder;
+      if (total > 0) leftovers[key] = total;
+    });
+  });
 
   // 배치 생산 잉여 + 보유 초과분 계산
   const leftoverIntermediates: Record<string, number> = {};
