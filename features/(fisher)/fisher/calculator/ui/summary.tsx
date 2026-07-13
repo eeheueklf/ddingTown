@@ -188,6 +188,16 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
 
     if (hasResults) {
       const remainingInvForTime = { ...intermediateInventory };
+      const isT2 = (name: string) => {
+        const ings = ITEM_DIRECT_RECIPE[name];
+        return !!ings && ings.every(ing => ing.type !== "seafood");
+      };
+      const sortedTimeKeys = Object.keys(remainingInvForTime).sort((a, b) => {
+        const aIsT2 = isT2(a) ? 0 : 1;
+        const bIsT2 = isT2(b) ? 0 : 1;
+        if (aIsT2 !== bIsT2) return aIsT2 - bIsT2;
+        return (ITEM_METADATA[b]?.tier ?? 0) - (ITEM_METADATA[a]?.tier ?? 0);
+      });
       for (const { tier } of TIER_CONFIG) {
         const tierCrafts = sortByOrder(Object.entries(craftResults).filter(([id]) => RECIPES.find(r => r.id === id)?.tier === tier) as [string, number][]);
         let finalTime = 0;
@@ -207,7 +217,7 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
           for (const [item, count] of Object.entries(steps.level2)) l2[item] = (l2[item] || 0) + count * qty;
         }
 
-        for (const item of Object.keys(remainingInvForTime)) {
+        for (const item of sortedTimeKeys) {
           const have = remainingInvForTime[item];
           if (have <= 0) continue;
           if (l1[item] !== undefined) {
@@ -270,6 +280,17 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
   // 0성->1성->2성->3성 순으로 보유 중간재료를 순차 차감
   const tierInventoryData = useMemo(() => {
     const remainingInvForRender = { ...intermediateInventory };
+    // T2(핵/결정/영약) 먼저 처리해야 재귀로 l1이 감산되어 T1 재고가 낭비되지 않음
+    const isT2 = (name: string) => {
+      const ings = ITEM_DIRECT_RECIPE[name];
+      return !!ings && ings.every(ing => ing.type !== "seafood");
+    };
+    const sortedInvKeys = Object.keys(remainingInvForRender).sort((a, b) => {
+      const aIsT2 = isT2(a) ? 0 : 1;
+      const bIsT2 = isT2(b) ? 0 : 1;
+      if (aIsT2 !== bIsT2) return aIsT2 - bIsT2;
+      return (ITEM_METADATA[b]?.tier ?? 0) - (ITEM_METADATA[a]?.tier ?? 0);
+    });
     const result: Record<number, {
       l1: Record<string, number>;
       l2: Record<string, number>;
@@ -290,7 +311,7 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
       }
       const l1Inv: Record<string, number> = {};
       const l2Inv: Record<string, number> = {};
-      for (const item of Object.keys(remainingInvForRender)) {
+      for (const item of sortedInvKeys) {
         const have = remainingInvForRender[item];
         if (have <= 0) continue;
         if (l1[item] !== undefined) {
