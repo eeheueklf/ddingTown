@@ -17,6 +17,7 @@ export interface StaminaSimInput {
   seafoodLuck?: number;       // 0~4
   spiritWhale?: number;       // 0~5
   fishermanRoulette?: number; // 0~5
+  coinSearch?: number;        // 0~3
 }
 
 export interface StaminaSimResult {
@@ -34,6 +35,7 @@ export interface StaminaSimResult {
     seafoodLuck: boolean;
     spiritWhale: boolean;
     fishermanRoulette: boolean;
+    coinSearch: boolean;
   };
   perCatch: {
     baseDrops: number;
@@ -51,6 +53,7 @@ export interface StaminaSimResult {
     seafoodLuck: number;
     spiritWhale: number;
     fishermanRoulette: number;
+    coinSearch: number;
   };
 }
 
@@ -81,12 +84,14 @@ export function simulateStamina(input: StaminaSimInput): StaminaSimResult {
   const seafoodLuckEff = effect(FISHER_INSCRIPTION_ENGRAVING.SEAFOOD_LUCK, input.seafoodLuck ?? 0);
   const spiritWhaleEff = effect(FISHER_INSCRIPTION_ENGRAVING.SPIRIT_WHALE, input.spiritWhale ?? 0);
   const rouletteEff = effect(FISHER_INSCRIPTION_ENGRAVING.FISHERMAN_ROULETTE, input.fishermanRoulette ?? 0);
+  const coinSearchEff = effect(FISHER_INSCRIPTION_ENGRAVING.COIN_SEARCH, input.coinSearch ?? 0);
 
   const engravingActive = {
     clamSearch: isRodMet(FISHER_INSCRIPTION_ENGRAVING.CLAM_SEARCH, input.clamSearch ?? 0, input.rodStage),
     seafoodLuck: isRodMet(FISHER_INSCRIPTION_ENGRAVING.SEAFOOD_LUCK, input.seafoodLuck ?? 0, input.rodStage),
     spiritWhale: isRodMet(FISHER_INSCRIPTION_ENGRAVING.SPIRIT_WHALE, input.spiritWhale ?? 0, input.rodStage),
     fishermanRoulette: isRodMet(FISHER_INSCRIPTION_ENGRAVING.FISHERMAN_ROULETTE, input.fishermanRoulette ?? 0, input.rodStage),
+    coinSearch: isRodMet(FISHER_INSCRIPTION_ENGRAVING.COIN_SEARCH, input.coinSearch ?? 0, input.rodStage),
   };
 
   // 드롭 계산
@@ -147,6 +152,7 @@ export function simulateStamina(input: StaminaSimInput): StaminaSimResult {
       seafoodLuck: seafoodLuckEff,
       spiritWhale: spiritWhaleEff,
       fishermanRoulette: rouletteEff,
+      coinSearch: coinSearchEff,
     },
   };
 }

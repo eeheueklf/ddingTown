@@ -19,6 +19,7 @@ import { ExpectedItemsCard } from './components/ExpectedItemsCard';
 import { RecommendedSpecialists } from './components/RecommendedSpecialists';
 import { EngravingCard, ENGRAVING_KEYS } from './components/EngravingCard';
 import { MiningGuideHeader } from './components/MiningGuideHeader';
+import { GeodePolishCard } from './components/GeodePolishCard';
 
 import { SKILL_IMGS } from './components/skill-imgs';
 
@@ -35,7 +36,7 @@ export function MiningGuideClient() {
     targetOre, isTorchSelfMade,
     torchStackPrice,
     sparkle, dazzle, lucky,
-    fiery, preciousPrice, gemGod, pickaxeStage,
+    fiery, preciousPrice, gemGod, kobiTime, pickaxeStage,
     stamina,
     ingotPrice, navPointPrice, skillPointPrice,
     gamePrices,
@@ -194,6 +195,9 @@ export function MiningGuideClient() {
                       <SliderInput label="세공의 신" value={gemGod} setter={(v) => updateExpertConfig('gemGod', v)} max={4}
                         icon={<Image src={SKILL_IMGS['세공의 신']} alt="세공의 신" width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />}
                       />
+                      <SliderInput label="코비 타임" value={kobiTime} setter={(v) => updateExpertConfig('kobiTime', v)} max={7}
+                        icon={<Image src={SKILL_IMGS['코비 타임']} alt="코비 타임" width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />}
+                      />
                     </div>
                     <p className="text-[10px] text-muted-foreground/70">
                       스펙은 전문가 세팅 페이지에 저장된 값을 사용합니다.
@@ -295,10 +299,15 @@ export function MiningGuideClient() {
               targetOre={targetOre}
               isTorchSelfMade={isTorchSelfMade}
               simulationResult={simulationResult}
-              gemMode={gemMode}
             />
 
-            {/* 3. Recommended Upgrades Card */}
+            {/* 3. Geode Polish Card */}
+            <GeodePolishCard
+              targetOre={targetOre}
+              simulationResult={simulationResult}
+            />
+
+            {/* 4. Recommended Upgrades Card */}
             <RecommendedSpecialists
               simulationResult={simulationResult}
               excludeStoneValue={excludeStoneValue}
@@ -309,6 +318,7 @@ export function MiningGuideClient() {
               skillPointPrice={skillPointPrice}
               gemMode={gemMode}
               kobiSearch={engraving.kobiSearch}
+              kobiTime={kobiTime}
             />
 
           </div>

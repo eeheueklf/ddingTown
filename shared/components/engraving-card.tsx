@@ -4,35 +4,35 @@ import type { InscriptionMeta } from '@/lib/data/inscription';
 
 export const GRADE_STYLES = {
   Mythic: {
-    label: '신화',
+    label: 'MYTHIC',
     badge: 'bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20',
     iconBg: 'bg-purple-500/10 border border-purple-500/20',
     card: 'border-purple-500/20 hover:border-purple-500/40 shadow-[0_0_12px_-3px_rgba(168,85,247,0.15)] bg-gradient-to-br from-purple-500/[0.03] via-transparent to-transparent',
     activeBtn: 'bg-purple-600 text-white shadow-sm hover:bg-purple-700 font-bold',
   },
   Legendary: {
-    label: '전설',
+    label: 'LEGENDARY',
     badge: 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20',
     iconBg: 'bg-amber-500/10 border border-amber-500/20',
     card: 'border-amber-500/20 hover:border-amber-500/40 shadow-[0_0_12px_-3px_rgba(245,158,11,0.15)] bg-gradient-to-br from-amber-500/[0.03] via-transparent to-transparent',
     activeBtn: 'bg-amber-500 text-white shadow-sm hover:bg-amber-600 font-bold',
   },
   Epic: {
-    label: '영웅',
+    label: 'EPIC',
     badge: 'bg-pink-500/10 text-pink-600 dark:text-pink-400 border border-pink-500/20',
     iconBg: 'bg-pink-500/10 border border-pink-500/20',
     card: 'border-pink-500/20 hover:border-pink-500/40 shadow-[0_0_12px_-3px_rgba(236,72,153,0.15)] bg-gradient-to-br from-pink-500/[0.03] via-transparent to-transparent',
     activeBtn: 'bg-pink-500 text-white shadow-sm hover:bg-pink-600 font-bold',
   },
   Rare: {
-    label: '희귀',
+    label: 'RARE',
     badge: 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20',
     iconBg: 'bg-blue-500/10 border border-blue-500/20',
     card: 'border-blue-500/20 hover:border-blue-500/40 shadow-[0_0_12px_-3px_rgba(59,130,246,0.15)] bg-gradient-to-br from-blue-500/[0.03] via-transparent to-transparent',
     activeBtn: 'bg-blue-500 text-white shadow-sm hover:bg-blue-600 font-bold',
   },
   Normal: {
-    label: '일반',
+    label: 'NORMAL',
     badge: 'bg-slate-500/10 text-slate-600 dark:text-slate-400 border border-slate-500/20',
     iconBg: 'bg-slate-500/10 border border-slate-500/20',
     card: 'border-border hover:border-muted-foreground/30 bg-muted/10',

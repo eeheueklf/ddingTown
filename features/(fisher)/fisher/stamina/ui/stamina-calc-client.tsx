@@ -70,17 +70,20 @@ const ENGRAVING_IMG: Record<string, string> = {
   SEAFOOD_LUCK: "/img/shared/enchant_icon/engraving/double_catch.png",
   SPIRIT_WHALE: "/img/shared/enchant_icon/engraving/aquaman.png",
   FISHERMAN_ROULETTE: "/img/shared/enchant_icon/engraving/surprise.png",
+  COIN_SEARCH: "/img/shared/enchant_icon/engraving/treasure_hunter.png",
 };
 
 const FISHER_ENGRAVING_KEYS: Array<{
   key: keyof typeof FISHER_INSCRIPTION_ENGRAVING;
   simKey: keyof EngravingConfig;
   max: number;
+  tab: 'seafood' | 'other';
 }> = [
-    { key: 'CLAM_SEARCH', simKey: 'clamSearch', max: 3 },
-    { key: 'SEAFOOD_LUCK', simKey: 'seafoodLuck', max: 4 },
-    { key: 'SPIRIT_WHALE', simKey: 'spiritWhale', max: 5 },
-    { key: 'FISHERMAN_ROULETTE', simKey: 'fishermanRoulette', max: 5 },
+    { key: 'CLAM_SEARCH', simKey: 'clamSearch', max: 3, tab: 'seafood' },
+    { key: 'SEAFOOD_LUCK', simKey: 'seafoodLuck', max: 4, tab: 'seafood' },
+    { key: 'SPIRIT_WHALE', simKey: 'spiritWhale', max: 5, tab: 'seafood' },
+    { key: 'FISHERMAN_ROULETTE', simKey: 'fishermanRoulette', max: 5, tab: 'seafood' },
+    { key: 'COIN_SEARCH', simKey: 'coinSearch', max: 3, tab: 'other' },
   ];
 
 function getFisherEffectText(key: keyof typeof FISHER_INSCRIPTION_ENGRAVING, value: number): string {
@@ -90,6 +93,7 @@ function getFisherEffectText(key: keyof typeof FISHER_INSCRIPTION_ENGRAVING, val
   if (key === 'SEAFOOD_LUCK') return `추가 어패류 획득 +${effect}%`;
   if (key === 'SPIRIT_WHALE') return `정령 고래 등장 +${effect}%`;
   if (key === 'FISHERMAN_ROULETTE') return `룰렛 주사위 확률 +${effect}%`;
+  if (key === 'COIN_SEARCH') return `고대 주화 획득 확률 +${effect}%`;
   return `효과 +${effect}%`;
 }
 
@@ -164,6 +168,7 @@ export function StaminaCalcClient() {
     seafoodLuck: fisherInscription.SEAFOOD_LUCK ?? 0,
     spiritWhale: fisherInscription.SPIRIT_WHALE ?? 0,
     fishermanRoulette: fisherInscription.FISHERMAN_ROULETTE ?? 0,
+    coinSearch: fisherInscription.COIN_SEARCH ?? 0,
   };
   const [stamina, setStamina] = useLocalStorage<number>(STORAGE_KEYS.FISHER_STAMINA_INPUT, 3000);
   const [seafoodPrices] = useLocalStorage<Record<string, number>>(STORAGE_KEYS.SEAFOOD_PRICES, {});
@@ -180,6 +185,7 @@ export function StaminaCalcClient() {
   const [potionX5, setPotionX5] = useState(false);
 
   const [activeConfigTab, setActiveConfigTab] = useState('basic');
+  const [activeEngravingTab, setActiveEngravingTab] = useState<'seafood' | 'other'>('seafood');
   const [revenueMode, setRevenueMode] = useState<"all" | "alchemy" | "seafood">("all");
   const [rawSalePrice, setRawSalePrice] = useLocalStorage<{ star1: number; star2: number; star3: number }>(
     STORAGE_KEYS.FISHER_SEAFOOD_SALE_PRICES, { star1: 0, star2: 0, star3: 0 }
@@ -282,7 +288,7 @@ export function StaminaCalcClient() {
     [config, stamina, seafoodPrices, revenueMode, excludeStoneValue, excludeSpValue,
       gamePrices.skillPointPrice, gamePrices.abilityStonePrice,
       gamePrices.lifestoneLow, gamePrices.lifestoneMid, gamePrices.lifestoneHigh,
-      engraving.clamSearch, engraving.seafoodLuck, engraving.spiritWhale, engraving.fishermanRoulette,
+      engraving.clamSearch, engraving.seafoodLuck, engraving.spiritWhale, engraving.fishermanRoulette, engraving.coinSearch,
       contractPrice, inscriptionStonePrices],
   );
 
@@ -450,7 +456,35 @@ export function StaminaCalcClient() {
                         각인 페이지
                       </Link>
                     </div>
-                    {FISHER_ENGRAVING_KEYS.map((item) => (
+
+                    <div className="flex p-0.5 bg-muted/40 rounded-lg">
+                      <button
+                        type="button"
+                        onClick={() => setActiveEngravingTab('seafood')}
+                        className={cn(
+                          "flex-1 py-1.5 text-xs font-semibold rounded-md transition-all",
+                          activeEngravingTab === 'seafood'
+                            ? "bg-card text-foreground shadow-sm"
+                            : "text-muted-foreground hover:text-foreground"
+                        )}
+                      >
+                        어패류 & 조개
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setActiveEngravingTab('other')}
+                        className={cn(
+                          "flex-1 py-1.5 text-xs font-semibold rounded-md transition-all",
+                          activeEngravingTab === 'other'
+                            ? "bg-card text-foreground shadow-sm"
+                            : "text-muted-foreground hover:text-foreground"
+                        )}
+                      >
+                        기타
+                      </button>
+                    </div>
+
+                    {FISHER_ENGRAVING_KEYS.filter((item) => item.tab === activeEngravingTab).map((item) => (
                       <EngravingCard
                         key={item.key}
                         meta={FISHER_INSCRIPTION_META[item.key]}
@@ -812,11 +846,11 @@ export function StaminaCalcClient() {
                         (config.shipCount ?? 0) > 0 ? "text-blue-600 dark:text-blue-400" : "text-muted-foreground"
                       )}>
                         {(config.shipCount ?? 0) > 0
-                          ? `${(forward.catches * 0.05).toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 1 })}개`
+                          ? `${(forward.catches * (0.05 + (forward.engravingActive.coinSearch ? forward.effects.coinSearch / 100 : 0))).toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 1 })}개`
                           : "0개"
                         }
                       </div>
-                      <div className="text-[9px] text-muted-foreground">(5%)</div>
+                      <div className="text-[9px] text-muted-foreground">({5 + (forward.engravingActive.coinSearch ? forward.effects.coinSearch : 0)}%)</div>
                     </div>
                   </div>
                 </div>
@@ -1015,6 +1049,9 @@ export function StaminaCalcClient() {
                   if (engraving.spiritWhale < maxSpiritWhale)
                     excluded.push({ name: "정령 고래", icon: ENGRAVING_IMG.SPIRIT_WHALE, currentLevel: engraving.spiritWhale, maxLevel: maxSpiritWhale });
                 }
+                const maxCoinSearch = FISHER_INSCRIPTION_ENGRAVING.COIN_SEARCH.length;
+                if (engraving.coinSearch < maxCoinSearch)
+                  excluded.push({ name: "주화 탐색", icon: ENGRAVING_IMG.COIN_SEARCH, currentLevel: engraving.coinSearch, maxLevel: maxCoinSearch });
                 if (excluded.length === 0) return null;
                 return (
                   <div className="mt-4 pt-4 border-t border-border/50">

@@ -22,6 +22,7 @@ export interface MiningSimulationParams {
   navPointPrice: number;
   skillPointPrice: number;
   gemGod?: number;
+  kobiTime?: number;
   generatorTier?: GeneratorTier;
   gamePrices?: GamePrices;
   excludeStoneValue?: boolean;
@@ -132,6 +133,7 @@ export function calculateMiningSimulation(params: MiningSimulationParams) {
     stamina,
     ingotPrice, navPointPrice, skillPointPrice,
     gemGod = 0,
+    kobiTime = 0,
     generatorTier,
     gamePrices,
     excludeStoneValue = false,
@@ -209,8 +211,9 @@ export function calculateMiningSimulation(params: MiningSimulationParams) {
   const expectedDailyNavPoints = totalDestroys * navDropRate * NAV_CARGO_EV;
   const evNavTotal = expectedDailyNavPoints * (navPointPrice / 100);
 
-  // 코비 탐색: 곡괭이 kobi% + 각인 effect% → kobiSpawnRate
-  const kobiSpawnRate = (currentTool.kobi + kobiSearchEffect) / 100;
+  // 코비 탐색: 곡괭이 kobi% + 코비타임 스킬 effect% + 각인 effect% → kobiSpawnRate
+  const kobiTimeEffect = kobiTime > 0 ? SKILL_DATA.KOBI_TIME[kobiTime - 1].effect : 0;
+  const kobiSpawnRate = (currentTool.kobi + kobiSearchEffect + kobiTimeEffect) / 100;
   const expectedDailyKobis = totalDestroys * kobiSpawnRate;
   const expectedDailySkillPulses = expectedDailyKobis * 0.5;
 
@@ -241,6 +244,7 @@ export function calculateMiningSimulation(params: MiningSimulationParams) {
   const evPolishedTotal = refinedGeodeCount * gemSalePrice;
   const evRawGeodeTotal = rawGeodeCount * rawGeodeSalePrice;
   const evAllGeodeRaw = totalDailyGeodes * rawGeodeSalePrice;
+  const evAllGeodePolished = totalDailyGeodes * gemSalePrice;
 
   // 광산 수레: (effect÷10)% 확률로 등장 → 유물 1~3개 획득 (평균 2개)
   const MINE_CART_AVG_RELICS = 2;
@@ -276,7 +280,8 @@ export function calculateMiningSimulation(params: MiningSimulationParams) {
     sRadianceSearch: number = radianceSearch,
     sMineCart: number = mineCart,
     sMinerRoulette: number = minerRoulette,
-    sGemKobi: number = gemKobi
+    sGemKobi: number = gemKobi,
+    sKobiTime: number = kobiTime
   ) => {
     const sTool = sStage > 0 ? MINING_TOOL_DATA[sStage - 1] : MINING_TOOL_DATA[0];
 
@@ -310,7 +315,8 @@ export function calculateMiningSimulation(params: MiningSimulationParams) {
     const sGemSalePrice = calcExpectedGemRevenue(targetOre, hGemProfMult, sGemGod);
     const sRawGeodeSalePrice = currentOre.gemPrice * (1 + sDazzleEff / 100);
 
-    const sExpectedDailyGemKobis = totalDestroys * ((sTool.kobi + sKobiSearchEff) / 100) * (sGemKobiEffect / 100);
+    const sKobiTimeEff = sKobiTime > 0 ? SKILL_DATA.KOBI_TIME[sKobiTime - 1].effect : 0;
+    const sExpectedDailyGemKobis = totalDestroys * ((sTool.kobi + sKobiSearchEff + sKobiTimeEff) / 100) * (sGemKobiEffect / 100);
     const sBaseGeodes = totalDestroys * (sSparkleEff / 100) * sSparkleAmt + sExpectedDailyGemKobis;
 
     let sGemsPerDay = 0;
@@ -461,7 +467,7 @@ export function calculateMiningSimulation(params: MiningSimulationParams) {
     currentOre, currentTorchPrice,
     expectedDailyGems, expectedDailyOres, bonusDailyOres, mineralLuckBonusOres,
     expectedProcessedIngots, expectedDailyTorches, expectedDailyFieryIngots, totalExpectedIngots,
-    evPolishedTotal, evRawGeodeTotal, evAllGeodeRaw,
+    evPolishedTotal, evRawGeodeTotal, evAllGeodeRaw, evAllGeodePolished,
     refinedGeodeCount, rawGeodeCount, gemsPerDay,
     evOreTotal, evFieryTotal, dailyExpectedGold,
     expectedDailyNavPoints, evNavTotal, navDropRate,

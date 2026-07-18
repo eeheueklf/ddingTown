@@ -6,14 +6,12 @@ interface ExpectedItemsCardProps {
   targetOre: OreType;
   isTorchSelfMade: boolean;
   simulationResult: any;
-  gemMode: 'include' | 'exclude';
 }
 
 export function ExpectedItemsCard({
   targetOre,
   isTorchSelfMade,
   simulationResult,
-  gemMode,
 }: ExpectedItemsCardProps) {
   return (
     <section className="bg-card p-6 rounded-2xl border border-border shadow-sm">
@@ -105,36 +103,7 @@ export function ExpectedItemsCard({
           </div>
         </div>
 
-        {/* 3. Gems */}
-        <div className="bg-muted p-3 rounded-xl border border-border flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Image
-              src={ORE_COLORS[targetOre].gemImg}
-              alt={simulationResult.currentOre.gemName}
-              width={28}
-              height={28}
-              unoptimized
-              className="object-contain [image-rendering:pixelated] shrink-0"
-            />
-            <div className="text-left flex flex-col gap-0.5">
-              <div className="text-[10px] text-muted-foreground">{simulationResult.currentOre.gemName}</div>
-              <div className="font-bold text-foreground font-mono text-sm leading-tight">
-                {(gemMode === 'include'
-                  ? simulationResult.rawGeodeCount
-                  : simulationResult.rawGeodeCount + simulationResult.refinedGeodeCount
-                ).toLocaleString(undefined, { maximumFractionDigits: 1 })}개
-              </div>
-              {simulationResult.expectedDailyGemKobis > 0 && (
-                <div className="text-[9px] text-amber-600 dark:text-amber-400 whitespace-nowrap">
-                  (정동석 코비 +
-                  {simulationResult.expectedDailyGemKobis.toLocaleString(undefined, { maximumFractionDigits: 1 })}개)
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-
-        {/* 4. Torches */}
+        {/* 3. Torches */}
         <div className="bg-muted p-3 rounded-xl border border-border flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Image
@@ -158,34 +127,7 @@ export function ExpectedItemsCard({
           </div>
         </div>
 
-        {/* 5. Polished Gems (세공품) */}
-        {gemMode === 'include' && simulationResult.refinedGeodeCount > 0 && (
-          <div className="bg-muted p-3 rounded-xl border border-violet-300/40 dark:border-violet-700/40 flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Image
-                src={ORE_COLORS[targetOre].luxuryImg}
-                alt="세공품"
-                width={28}
-                height={28}
-                unoptimized
-                className="object-contain [image-rendering:pixelated] shrink-0"
-              />
-              <div className="text-left flex flex-col gap-0.5">
-                <div className="text-[10px] text-muted-foreground">세공품</div>
-                <div className="font-bold text-violet-600 dark:text-violet-400 font-mono text-sm leading-tight">
-                  {simulationResult.refinedGeodeCount.toLocaleString(undefined, { maximumFractionDigits: 1 })}개
-                </div>
-                {simulationResult.rawGeodeCount > 0 && (
-                  <div className="text-[9px] text-muted-foreground whitespace-nowrap">
-                    미세공 {simulationResult.rawGeodeCount.toLocaleString(undefined, { maximumFractionDigits: 1 })}개
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* 6. Nav Points */}
+        {/* 4. Nav Points */}
         {(simulationResult.navDropRate > 0 || simulationResult.mineCartRate > 0) && (
           <div className="bg-muted p-3 rounded-xl border border-border flex items-center justify-between">
             <div className="flex items-center gap-2">

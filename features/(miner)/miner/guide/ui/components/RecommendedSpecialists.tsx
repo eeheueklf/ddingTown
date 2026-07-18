@@ -28,6 +28,7 @@ interface RecommendedSpecialistsProps {
   skillPointPrice: number;
   gemMode: 'include' | 'exclude';
   kobiSearch: number;
+  kobiTime: number;
 }
 
 function formatGold(g: number) {
@@ -46,6 +47,7 @@ export function RecommendedSpecialists({
   skillPointPrice,
   gemMode,
   kobiSearch,
+  kobiTime,
 }: RecommendedSpecialistsProps) {
   const candidates = gemMode === 'exclude'
     ? simulationResult.futureCandidates.filter(
@@ -222,7 +224,8 @@ export function RecommendedSpecialists({
           ).filter(Boolean)
           : [];
         const showKobi = kobiSearch < 3;
-        if (gemExcluded.length === 0 && !showKobi) return null;
+        const showKobiTime = kobiTime < 7;
+        if (gemExcluded.length === 0 && !showKobi && !showKobiTime) return null;
 
         return (
           <div className="mt-4 pt-4 border-t border-border/50">
@@ -256,6 +259,21 @@ export function RecommendedSpecialists({
                   </div>
                 );
               })}
+
+              {showKobiTime && (
+                <div className="flex items-center justify-between p-3 rounded-xl border border-dashed border-border bg-muted/20">
+                  <div className="flex items-center gap-2">
+                    <Image src={SKILL_IMGS['코비 타임']} alt="코비 타임" width={20} height={20} unoptimized className="object-contain [image-rendering:pixelated] opacity-70" />
+                    <span className="text-sm font-medium text-foreground">코비 타임</span>
+                    <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-muted text-muted-foreground border border-border/50">
+                      Lv.{kobiTime} → 7
+                    </span>
+                  </div>
+                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-orange-100 dark:bg-orange-950/40 border border-orange-300 dark:border-orange-700 text-orange-700 dark:text-orange-300 font-medium shrink-0">
+                    제외됨
+                  </span>
+                </div>
+              )}
 
               {showKobi && (
                 <div className="flex items-center justify-between p-3 rounded-xl border border-dashed border-border bg-muted/20">

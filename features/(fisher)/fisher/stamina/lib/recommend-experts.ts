@@ -23,6 +23,7 @@ export interface EngravingConfig {
   seafoodLuck: number;
   spiritWhale: number;
   fishermanRoulette: number;
+  coinSearch: number;
 }
 
 export interface EngravingCostConfig {

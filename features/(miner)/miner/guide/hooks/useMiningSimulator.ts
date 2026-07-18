@@ -28,6 +28,7 @@ interface ExpertFields {
   fiery: number;
   preciousPrice: number;
   gemGod: number;
+  kobiTime: number;
 }
 
 export interface MinerEngravingConfig {
@@ -51,7 +52,7 @@ const DEFAULT_CONFIG: MiningConfig = {
 };
 
 const DEFAULT_EXPERT: ExpertFields = {
-  sparkle: 0, dazzle: 0, luckyHit: 0, fiery: 0, preciousPrice: 0, gemGod: 0,
+  sparkle: 0, dazzle: 0, luckyHit: 0, fiery: 0, preciousPrice: 0, gemGod: 0, kobiTime: 0,
 };
 
 export function useMiningSimulator() {
@@ -87,6 +88,7 @@ export function useMiningSimulator() {
         fiery: dbConfig.fiery,
         preciousPrice: dbConfig.preciousPrice,
         gemGod: dbConfig.gemGod,
+        kobiTime: dbConfig.kobiTime,
       }));
       dbLoadedRef.current = true;
     }).catch(() => { dbLoadedRef.current = true; });
@@ -123,6 +125,7 @@ export function useMiningSimulator() {
       fiery: expertConfig.fiery ?? 0,
       preciousPrice: expertConfig.preciousPrice ?? 0,
       gemGod: expertConfig.gemGod ?? 0,
+      kobiTime: expertConfig.kobiTime ?? 0,
       generatorTier,
       targetOre: validTargetOre,
       skillPointPrice,
@@ -150,6 +153,7 @@ export function useMiningSimulator() {
     fiery: expertConfig.fiery ?? 0,
     preciousPrice: expertConfig.preciousPrice ?? 0,
     gemGod: expertConfig.gemGod ?? 0,
+    kobiTime: expertConfig.kobiTime ?? 0,
     pickaxeStage: config.pickaxeStage,
     stamina: config.stamina,
     ingotPrice: config.ingotPrice ?? 6000,
