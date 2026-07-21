@@ -15,8 +15,6 @@ export interface ExtraTool {
 }
 
 export const NEW_IDS = new Set<string>([
-  'fa-food-price',
-  'fa-revenue'
 ])
 
 export const IMAGE_OVERRIDES: Record<string, string> = {
@@ -40,6 +38,7 @@ export const IMAGE_OVERRIDES: Record<string, string> = {
   'm-revenue': '/img/home/quick-access/bill.png',
   'fa-revenue': '/img/home/quick-access/bill.png',
   'fa-food-price': '/img/home/quick-access/hamburger_food.png',
+  'fa-barista': '/img/home/quick-access/cocoa_macchiato.png',
 }
 
 export const EXTRA_TOOLS: ExtraTool[] = [
@@ -47,7 +46,6 @@ export const EXTRA_TOOLS: ExtraTool[] = [
 ]
 
 export const FALLBACK_IDS: string[] = [
-  "hof",
   "daily-profit",
   "f-calc",
   "f-calc-lite",
@@ -67,6 +65,7 @@ export const FALLBACK_IDS: string[] = [
 ]
 
 export const BLOCKED_IDS = new Set<string>([
+  "hof",
   "dashboard",
   "f-setting",
   "fa-setting",
