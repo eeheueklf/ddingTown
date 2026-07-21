@@ -14,6 +14,9 @@ import {
   NPCS,
   NPC_GRADE_COLORS,
   NPC_GRADE_LABEL,
+  GRADE_CUBE,
+  GRADE_MILK,
+  CUP_CUBE,
   type NpcGrade,
 } from "@/lib/data/farmer_barista";
 
@@ -21,35 +24,52 @@ type Orders = Record<NpcGrade, Record<string, number>>;
 
 const DEFAULT_ORDERS: Orders = { C: {}, B: {}, A: {}, S: {} };
 
-const COFFEE_IMAGES = [
-  "/img/farmer/barista/americano.png",
-  "/img/farmer/barista/aurora_einspanner.png",
-  "/img/farmer/barista/black_coffee.png",
-  "/img/farmer/barista/cafe_mocha.png",
-  "/img/farmer/barista/cherryblossom_frappe.png",
-  "/img/farmer/barista/cocoa_macchiato.png",
-  "/img/farmer/barista/cold_brew.png",
-  "/img/farmer/barista/cookie_blended.png",
-  "/img/farmer/barista/dark_blended.png",
-  "/img/farmer/barista/dolce_latte.png",
-  "/img/farmer/barista/drip_coffee.png",
-  "/img/farmer/barista/flat_macchiato.png",
-  "/img/farmer/barista/flower_cappuccino.png",
-  "/img/farmer/barista/frozensnow_frappe.png",
-  "/img/farmer/barista/garden_cappuccino.png",
-  "/img/farmer/barista/golden_einspanner.png",
-  "/img/farmer/barista/greentea_latte.png",
-  "/img/farmer/barista/greentree_frappe.png",
-  "/img/farmer/barista/mushroom_macchiato.png",
-  "/img/farmer/barista/silvermoon_einspanner.png",
-  "/img/farmer/barista/stone_blended.png",
-  "/img/farmer/barista/thunder_cappuccino.png",
-  "/img/farmer/barista/white_mocha.png",
-  "/img/farmer/barista/wood_latte.png",
+const MATERIAL_CATEGORIES: { label: string; keys: string[] }[] = [
+  { label: '컵', keys: ['머그컵', '유리컵'] },
+  { label: '기본 재료', keys: ['커피 가루', '뜨거운 큐브', '차가운 큐브', '스팀 우유'] },
+  { label: '분말', keys: ['검정 분말', '초코 분말', '순백 분말', '눈꽃 분말', '숯 분말', '버섯 분말', '돌 분말', '녹색 분말'] },
+  { label: '특수 재료', keys: ['양귀비', '피뢰침', '짙은 참나무 잎', '심층암', '쿠키', '흑요석', '키 작은 잔디', '벚나무 원목', '섬록암', '철 문', '자수정 블록', '황금 당근'] },
 ];
+
+const MATERIAL_IMAGE: Record<string, string> = {
+  '머그컵': '/img/farmer/barista/mug_cup.png',
+  '유리컵': '/img/farmer/barista/glass_cup.png',
+  '커피 가루': '/img/farmer/barista/coffee_powder.png',
+  '뜨거운 큐브': '/img/farmer/barista/hot_cube.png',
+  '차가운 큐브': '/img/farmer/barista/cold_cube.png',
+  '스팀 우유': '/img/farmer/barista/steamed_milk.png',
+  '검정 분말': '/img/farmer/barista/black_powder.png',
+  '초코 분말': '/img/farmer/barista/choco_powder.png',
+  '순백 분말': '/img/farmer/barista/purewhite_powder.png',
+  '눈꽃 분말': '/img/farmer/barista/snow_powder.png',
+  '숯 분말': '/img/farmer/barista/charcoal_powder.png',
+  '버섯 분말': '/img/farmer/barista/mushroom_powder.png',
+  '돌 분말': '/img/farmer/barista/stone_powder.png',
+  '녹색 분말': '/img/farmer/barista/green_powder.png',
+  '양귀비': '/img/farmer/barista/Invicon_Poppy.png',
+  '피뢰침': '/img/farmer/barista/Lightning_Rod.png',
+  '심층암': '/img/farmer/barista/deepslate.png',
+  '쿠키': '/img/farmer/barista/cookie.png',
+  '흑요석': '/img/farmer/barista/Invicon_Obsidian.png',
+  '키 작은 잔디': '/img/farmer/barista/Invicon_Short_Grass.png',
+  '벚나무 원목': '/img/farmer/barista/Invicon_Cherry_Log.png',
+  '철 문': '/img/farmer/barista/Invicon_Iron_Door.png',
+  '자수정 블록': '/img/farmer/barista/Invicon_Block_of_Amethyst.png',
+  '황금 당근': '/img/farmer/barista/Invicon_Golden_Carrot.png',
+  '짙은 참나무 잎': '/img/farmer/barista/Dark_Oak_Leaves.webp',
+  '섬록암': '/img/farmer/barista/Polished_Diorite.webp',
+};
+
 
 function formatNum(n: number) {
   return Math.round(n).toLocaleString();
+}
+
+function fmtQty(qty: number) {
+  if (qty < 64) return `${qty}개`;
+  const sets = Math.floor(qty / 64);
+  const rem = qty % 64;
+  return rem > 0 ? `${sets}셋 ${rem}개` : `${sets}셋`;
 }
 
 export function BaristaReceiptClient() {
@@ -79,7 +99,6 @@ export function BaristaReceiptClient() {
   const [isSavingImage, setIsSavingImage] = useState(false);
   const [isCopyingImage, setIsCopyingImage] = useState(false);
   const [receiptDate, setReceiptDate] = useState("");
-  const [randomCoffeeImg, setRandomCoffeeImg] = useState("");
 
   useEffect(() => {
     const now = new Date();
@@ -89,7 +108,6 @@ export function BaristaReceiptClient() {
     const h = now.getHours();
     const min = now.getMinutes();
     setReceiptDate(`${String(y).slice(2)}년 ${m}월 ${d}일 ${h}시 ${min}분`);
-    setRandomCoffeeImg(COFFEE_IMAGES[Math.floor(Math.random() * COFFEE_IMAGES.length)]);
   }, []);
 
 
@@ -149,6 +167,28 @@ export function BaristaReceiptClient() {
 
     return { totalRevenue, npcResults };
   }, [orders, unlockedNpcs, coffeePriceBonus]);
+
+  const materialTotals = useMemo(() => {
+    const totals: Record<string, number> = {};
+    const add = (name: string, amount: number) => { totals[name] = (totals[name] ?? 0) + amount; };
+
+    NPCS.filter(npc => unlockedNpcs.includes(npc.grade)).forEach(npc => {
+      const npcOrders = orders[npc.grade] ?? {};
+      npc.coffees.forEach(coffee => {
+        const qty = npcOrders[coffee.name] ?? 0;
+        if (qty <= 0) return;
+        add(coffee.cup, qty);
+        add('커피 가루', coffee.powderCount * qty);
+        add(CUP_CUBE[coffee.cup], GRADE_CUBE[coffee.grade] * qty);
+        const milk = GRADE_MILK[coffee.grade];
+        if (milk > 0) add('스팀 우유', milk * qty);
+        add(coffee.powderName, coffee.powderCount * qty);
+        if (coffee.specialIngredient) add(coffee.specialIngredient.name, coffee.specialIngredient.amount * qty);
+      });
+    });
+
+    return totals;
+  }, [orders, unlockedNpcs]);
 
   const handleSaveImage = useCallback(async () => {
     if (!receiptRef.current || isSavingImage) return;
@@ -395,12 +435,6 @@ export function BaristaReceiptClient() {
                 className="w-full bg-[#FDF8ED] dark:bg-[#1E1A10] shadow-[4px_4px_0_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.8)] dark:shadow-[4px_4px_0_rgba(0,0,0,0.4)] relative flex flex-col"
                 style={{ clipPath, fontFamily: "'Courier New', Courier, monospace" }}
               >
-                {/* Coffee watermark */}
-                <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none opacity-[0.035] dark:opacity-[0.05]">
-                  {randomCoffeeImg && (
-                    <img src={randomCoffeeImg} alt="" className="w-[130px] h-[130px] object-contain" />
-                  )}
-                </div>
 
                 <div className="relative z-10 p-6 md:p-8 flex flex-col">
                   {/* Receipt header */}
@@ -504,6 +538,44 @@ export function BaristaReceiptClient() {
           </div>
         </div>
       </div>
+
+      {hasAnyData && Object.keys(materialTotals).length > 0 && (
+        <section className="bg-card p-5 rounded-2xl shadow-sm border border-border space-y-5">
+          <h2 className="text-sm font-bold text-foreground">총 필요 재료</h2>
+          <div className="space-y-4">
+            {MATERIAL_CATEGORIES.map(({ label, keys }) => {
+              const items = keys.filter(k => materialTotals[k]);
+              if (items.length === 0) return null;
+              return (
+                <div key={label} className="space-y-2">
+                  <p className="text-[11px] font-semibold text-muted-foreground tracking-wide">{label}</p>
+                  <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-1.5">
+                    {items.map(name => (
+                      <div
+                        key={name}
+                        className="flex flex-col items-center gap-1 bg-muted/40 border border-border rounded-lg p-2"
+                      >
+                        {MATERIAL_IMAGE[name] ? (
+                          <img
+                            src={MATERIAL_IMAGE[name]}
+                            alt={name}
+                            className="w-6 h-6 object-contain [image-rendering:pixelated]"
+                          />
+                        ) : (
+                          <span className="w-6 h-6" />
+                        )}
+                        <span className="text-[9px] text-muted-foreground text-center leading-tight">{name}</span>
+                        <span className="text-[10px] font-bold tabular-nums text-foreground text-center">{fmtQty(materialTotals[name])}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
       <div className="bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800/50 rounded-xl px-4 py-3 flex items-start justify-between gap-3">
         <div className="flex items-start gap-2.5">
           <AlertCircle className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
@@ -530,7 +602,7 @@ export function BaristaReceiptClient() {
 function ReceiptDivider({ char }: { char: "-" | "=" }) {
   return (
     <div
-      className="text-[10px] text-center text-stone-300 dark:text-stone-700 select-none overflow-hidden whitespace-nowrap"
+      className="font-mono text-[10px] text-center text-stone-300 dark:text-stone-700 select-none overflow-hidden whitespace-nowrap"
       aria-hidden
     >
       {(char + " ").repeat(30)}
