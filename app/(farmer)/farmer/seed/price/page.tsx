@@ -1,5 +1,5 @@
 import { type Metadata } from "next";
-import { FoodPriceClient } from "@/features/(farmer)/farmer/cook/price/ui/food-price-client";
+import { FoodPriceClient } from "@/features/(farmer)/farmer/seed/price/ui/food-price-client";
 
 export const metadata: Metadata = {
   title: "요리 시세 | 띵타운",

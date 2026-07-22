@@ -1,4 +1,4 @@
-import { CookPlotCalculatorClient } from "@/features/(farmer)/farmer/cook/ui/cook-plot-calculator-client";
+import { CookPlotCalculatorClient } from "@/features/(farmer)/farmer/seed/ui/cook-plot-calculator-client";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {

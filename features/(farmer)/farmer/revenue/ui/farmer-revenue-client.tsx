@@ -240,7 +240,7 @@ export function FarmerRevenueClient() {
 
             {/* Food price link */}
             <Link
-              href="/farmer/cook/price"
+              href="/farmer/seed/price"
               className="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-muted/50 border border-border hover:bg-muted transition-colors"
             >
               <div className="flex items-center gap-2">
