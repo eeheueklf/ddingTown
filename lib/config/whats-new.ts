@@ -1,6 +1,27 @@
 
 export const NEWFEATURES = [
   {
+    version: "v2.19.0",
+    date: "2026.07.22",
+    title: "경작지 계산기",
+    description: `만들 요리와 보유 경작지를 입력하면 최적 경작지 배분을 계산할 수 있습니다!(제안:@등교님)`,
+    img: "/img/home/whats-new/v2.19.0.png",
+  },
+  {
+    version: "v2.18.1",
+    date: "2026.07.21",
+    title: "커피 제작 재료 계산기",
+    description: `바리스타 영수증에서 주문한 커피 제작에 필요한 재료를 확인할 수 있습니다!(제안:@등교님)`,
+    img: "/img/home/whats-new/v2.18.1.png",
+  },
+  {
+    version: "v2.18.0",
+    date: "2026.07.20",
+    title: "바리스타 영수증",
+    description: `커피 주문 수익 영수증이 추가되었습니다!(제안:@등교님)`,
+    img: "/img/home/whats-new/v2.18.0.png",
+  },
+  {
     version: "v2.16.0",
     date: "2026.07.07",
     title: "요리 오늘의 수익",

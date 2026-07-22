@@ -80,6 +80,10 @@ export const STORAGE_KEYS = {
   FARMER_REVENUE_INGREDIENT_BOX_COUNTS: "farmer-revenue-ingredient-box-counts",
   FARMER_REVENUE_INGREDIENT_SET_COUNTS: "farmer-revenue-ingredient-set-counts",
 
+  // 재배 - 씨앗 배분 계산기
+  FARMER_COOK_PLOT_PLOTS: "farmer-cook-plot-plots",
+  FARMER_COOK_PLOT_RECIPE: "farmer-cook-plot-recipe",
+
   // 재배 - 바리스타 영수증
   FARMER_BARISTA_UNLOCKED_NPCS: "farmer-barista-unlocked-npcs",
   FARMER_BARISTA_ORDERS: "farmer-barista-orders",
