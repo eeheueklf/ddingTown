@@ -313,9 +313,6 @@ export function CookPlotCalculatorClient() {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <h2 className="text-sm font-bold text-foreground">만들 요리 선택</h2>
-                <p className="text-[11px] text-muted-foreground mt-0.5">
-                  경작지 배분이 필요한 2개 이상 베이스 요구 요리 목록
-                </p>
               </div>
 
               {/* 검색창 */}
