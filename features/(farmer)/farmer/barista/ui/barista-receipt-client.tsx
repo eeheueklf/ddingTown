@@ -433,7 +433,7 @@ export function BaristaReceiptClient() {
               <div
                 ref={receiptRef}
                 className="w-full bg-[#FDF8ED] dark:bg-[#1E1A10] shadow-[4px_4px_0_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.8)] dark:shadow-[4px_4px_0_rgba(0,0,0,0.4)] relative flex flex-col"
-                style={{ clipPath, fontFamily: "'Courier New', Courier, monospace" }}
+                style={{ clipPath }}
               >
 
                 <div className="relative z-10 p-6 md:p-8 flex flex-col">
@@ -489,7 +489,7 @@ export function BaristaReceiptClient() {
                                       </span>
                                       <span className="truncate">{coffee.name}</span>
                                     </span>
-                                    <span className="text-xs font-bold text-amber-700 dark:text-amber-500 text-right tabular-nums shrink-0">
+                                    <span className="text-xs font-mono font-bold text-amber-700 dark:text-amber-500 text-right tabular-nums shrink-0">
                                       {formatNum(coffee.revenue)} G
                                     </span>
                                   </div>
@@ -510,7 +510,7 @@ export function BaristaReceiptClient() {
                       <span className="font-black text-stone-900 dark:text-stone-100 text-[11px] tracking-[0.25em] uppercase">
                         합  계
                       </span>
-                      <span className="text-2xl font-black tracking-tight text-amber-800 dark:text-amber-500">
+                      <span className="font-mono text-2xl font-black tracking-tight text-amber-800 dark:text-amber-500">
                         {formatNum(result.totalRevenue)}
                         <span className="text-xs ml-1 font-bold">G</span>
                       </span>
@@ -602,11 +602,9 @@ export function BaristaReceiptClient() {
 function ReceiptDivider({ char }: { char: "-" | "=" }) {
   return (
     <div
-      className="font-mono text-[10px] text-center text-stone-300 dark:text-stone-700 select-none overflow-hidden whitespace-nowrap"
+      className={char === "=" ? "border-t-2 border-stone-200 dark:border-stone-700 my-0.5" : "border-t border-dashed border-stone-200 dark:border-stone-700"}
       aria-hidden
-    >
-      {(char + " ").repeat(30)}
-    </div>
+    />
   );
 }
 
