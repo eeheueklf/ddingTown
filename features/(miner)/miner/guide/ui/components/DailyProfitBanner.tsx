@@ -9,6 +9,7 @@ interface DailyProfitBannerProps {
   simulationResult: any;
   gemMode: 'include' | 'exclude';
   setGemMode: (v: 'include' | 'exclude') => void;
+  showLifestoneProfit: boolean;
 }
 
 export function DailyProfitBanner({
@@ -17,11 +18,16 @@ export function DailyProfitBanner({
   simulationResult,
   gemMode,
   setGemMode,
+  showLifestoneProfit,
 }: DailyProfitBannerProps) {
+  const baseTotal = showLifestoneProfit
+    ? simulationResult.dailyExpectedGold - simulationResult.evOreTotal - simulationResult.evRouletteTotal - simulationResult.evFieryTotal + simulationResult.evLifestoneTotal
+    : simulationResult.dailyExpectedGold;
+
   const displayTotal = gemMode === 'include'
-    ? simulationResult.dailyExpectedGold
+    ? baseTotal
     : Math.floor(
-        simulationResult.dailyExpectedGold -
+        baseTotal -
           simulationResult.evPolishedTotal -
           simulationResult.evRawGeodeTotal +
           simulationResult.evAllGeodeRaw
@@ -79,13 +85,13 @@ export function DailyProfitBanner({
           </div>
         </div>
         {gemMode === 'include' ? (
-          <div className="pt-4 border-t border-white/20 grid grid-cols-5 gap-2 text-center">
+          <div className="pt-4 border-t border-white/20 grid grid-cols-4 gap-2 text-center">
             <div className="space-y-1">
-              <div className="text-[10px] text-white/50">가공 주괴 수익</div>
+              <div className="text-[10px] text-white/50">{showLifestoneProfit ? '라이프스톤 수익' : '가공 주괴 수익'}</div>
               <div className="font-mono text-sm font-bold">
-                {(simulationResult.evOreTotal + simulationResult.evRouletteTotal).toLocaleString(undefined, {
-                  maximumFractionDigits: 0,
-                })}
+                {showLifestoneProfit
+                  ? Math.floor(simulationResult.evLifestoneTotal).toLocaleString(undefined, { maximumFractionDigits: 0 })
+                  : Math.floor(simulationResult.evOreTotal + simulationResult.evRouletteTotal + simulationResult.evFieryTotal).toLocaleString(undefined, { maximumFractionDigits: 0 })}
               </div>
             </div>
             <div className="space-y-1">
@@ -101,12 +107,6 @@ export function DailyProfitBanner({
               </div>
             </div>
             <div className="space-y-1">
-              <div className="text-[10px] text-white/50">추가 주괴</div>
-              <div className="font-mono text-sm font-bold">
-                {simulationResult.evFieryTotal.toLocaleString(undefined, { maximumFractionDigits: 0 })}
-              </div>
-            </div>
-            <div className="space-y-1">
               <div className="text-[10px] text-white/50">항해 포인트</div>
               <div className="font-mono text-sm font-bold">
                 {(simulationResult.evNavTotal + simulationResult.evMineCartTotal).toLocaleString(undefined, {
@@ -116,25 +116,19 @@ export function DailyProfitBanner({
             </div>
           </div>
         ) : (
-          <div className="pt-4 border-t border-white/20 grid grid-cols-4 gap-2 text-center">
+          <div className="pt-4 border-t border-white/20 grid grid-cols-3 gap-2 text-center">
             <div className="space-y-1">
-              <div className="text-[10px] text-white/50">가공 주괴 수익</div>
+              <div className="text-[10px] text-white/50">{showLifestoneProfit ? '라이프스톤 수익' : '가공 주괴 수익'}</div>
               <div className="font-mono text-sm font-bold">
-                {(simulationResult.evOreTotal + simulationResult.evRouletteTotal).toLocaleString(undefined, {
-                  maximumFractionDigits: 0,
-                })}
+                {showLifestoneProfit
+                  ? Math.floor(simulationResult.evLifestoneTotal).toLocaleString(undefined, { maximumFractionDigits: 0 })
+                  : Math.floor(simulationResult.evOreTotal + simulationResult.evRouletteTotal + simulationResult.evFieryTotal).toLocaleString(undefined, { maximumFractionDigits: 0 })}
               </div>
             </div>
             <div className="space-y-1">
               <div className="text-[10px] text-white/50">정동석 가치</div>
               <div className="font-mono text-sm font-bold">
                 {simulationResult.evAllGeodeRaw.toLocaleString(undefined, { maximumFractionDigits: 0 })}
-              </div>
-            </div>
-            <div className="space-y-1">
-              <div className="text-[10px] text-white/50">추가 주괴</div>
-              <div className="font-mono text-sm font-bold">
-                {simulationResult.evFieryTotal.toLocaleString(undefined, { maximumFractionDigits: 0 })}
               </div>
             </div>
             <div className="space-y-1">
@@ -151,6 +145,7 @@ export function DailyProfitBanner({
           * 횃불 소모값이 이미 차감된 순수익입니다.{' '}
           <span className="font-bold">{isTorchSelfMade ? '(자체 제작 0G 적용됨)' : '(상점 구입가 적용됨)'}</span>*
           세공품은 부재료 비용 차감 전 금액입니다.
+          {showLifestoneProfit && ' * 라이프스톤 수익은 레시피 블록 재료 비용이 미반영된 금액입니다.'}
         </p>
       </div>
     </section>

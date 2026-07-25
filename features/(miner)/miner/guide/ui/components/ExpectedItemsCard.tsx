@@ -1,18 +1,29 @@
 import { OreType } from '@/lib/data/miner';
 import Image from 'next/image';
 import { ORE_COLORS } from './ore-colors';
+import { cn } from '@/lib/utils/format';
+
+const LIFESTONE_CONFIG: Record<OreType, { img: string; name: string; ratio: number }> = {
+  corum:    { img: '/img/miner/enhance/low.png',  name: '하급 라이프스톤', ratio: 1 },
+  leaftone: { img: '/img/miner/enhance/mid.png',  name: '중급 라이프스톤', ratio: 2 },
+  serent:   { img: '/img/miner/enhance/high.png', name: '상급 라이프스톤', ratio: 3 },
+};
 
 interface ExpectedItemsCardProps {
   targetOre: OreType;
   isTorchSelfMade: boolean;
   simulationResult: any;
+  showLifestoneProfit: boolean;
 }
 
 export function ExpectedItemsCard({
   targetOre,
   isTorchSelfMade,
   simulationResult,
+  showLifestoneProfit,
 }: ExpectedItemsCardProps) {
+  const lifestone = LIFESTONE_CONFIG[targetOre];
+  const lifestoneCount = simulationResult.totalExpectedIngots / lifestone.ratio;
   return (
     <section className="bg-card p-6 rounded-2xl border border-border shadow-sm">
       <div className="flex items-center justify-between mb-4">
@@ -27,7 +38,7 @@ export function ExpectedItemsCard({
 
       <div className="grid grid-cols-2 gap-3">
         {/* 1. Ores */}
-        <div className="bg-muted p-3 rounded-xl border border-border flex items-center justify-between">
+        <div className={cn("bg-muted p-3 rounded-xl border border-border flex items-center justify-between", showLifestoneProfit && "opacity-40")}>
           <div className="flex items-center gap-2">
             <Image
               src={ORE_COLORS[targetOre].oreImg}
@@ -38,8 +49,8 @@ export function ExpectedItemsCard({
               className="object-contain [image-rendering:pixelated] shrink-0"
             />
             <div className="text-left flex flex-col gap-0.5">
-              <div className="text-[10px] text-muted-foreground">{simulationResult.currentOre.name} 광석</div>
-              <div className="font-bold text-foreground font-mono text-sm leading-tight">
+              <div className={cn("text-[10px] text-muted-foreground", showLifestoneProfit && "line-through")}>{simulationResult.currentOre.name} 광석</div>
+              <div className={cn("font-bold text-foreground font-mono text-sm leading-tight", showLifestoneProfit && "line-through")}>
                 {(simulationResult.expectedDailyOres + simulationResult.rouletteMinerals).toLocaleString(undefined, { maximumFractionDigits: 0 })}개
               </div>
               {simulationResult.bonusDailyOres > 0 && (
@@ -65,7 +76,7 @@ export function ExpectedItemsCard({
 
         {/* 2. Ingots */}
         <div
-          className="p-3 rounded-xl border flex items-center justify-between transition-colors"
+          className={cn("p-3 rounded-xl border flex items-center justify-between transition-colors", showLifestoneProfit && "opacity-40")}
           style={{
             backgroundColor: `${ORE_COLORS[targetOre].hex}18`,
             borderColor: `${ORE_COLORS[targetOre].hex}40`,
@@ -81,11 +92,11 @@ export function ExpectedItemsCard({
               className="object-contain [image-rendering:pixelated] shrink-0"
             />
             <div className="text-left flex flex-col gap-0.5">
-              <div className="text-[10px]" style={{ color: ORE_COLORS[targetOre].hex }}>
+              <div className={cn("text-[10px]", showLifestoneProfit && "line-through")} style={{ color: ORE_COLORS[targetOre].hex }}>
                 {simulationResult.currentOre.name} 주괴
               </div>
               <div
-                className="font-bold font-mono text-sm leading-tight"
+                className={cn("font-bold font-mono text-sm leading-tight", showLifestoneProfit && "line-through")}
                 style={{ color: ORE_COLORS[targetOre].hex }}
               >
                 {simulationResult.expectedDailyFieryIngots.toLocaleString(undefined, { maximumFractionDigits: 1 })}개
@@ -162,7 +173,6 @@ export function ExpectedItemsCard({
           </div>
         )}
 
-        {/* 7. Skill Pulse (Kobi) */}
         {simulationResult.kobiSpawnRate > 0 && (
           <div className="bg-muted p-3 rounded-xl border border-border flex items-center justify-between">
             <div className="flex items-center gap-2">
@@ -185,6 +195,29 @@ export function ExpectedItemsCard({
                 <div className="text-[9px] text-muted-foreground whitespace-nowrap">
                   (코비 소환 확률 {(simulationResult.kobiSpawnRate * 100).toFixed(1)}%)
                 </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Lifestone (라이프스톤 가공 수익 모드, 스킬 펄스 오른쪽) */}
+        {showLifestoneProfit && (
+          <div className="bg-amber-50 dark:bg-amber-950/30 p-3 rounded-xl border border-amber-200 dark:border-amber-800 flex items-center gap-2">
+            <Image
+              src={lifestone.img}
+              alt={lifestone.name}
+              width={28}
+              height={28}
+              unoptimized
+              className="object-contain [image-rendering:pixelated] shrink-0"
+            />
+            <div className="flex flex-col gap-0.5">
+              <div className="text-[10px] text-amber-700 dark:text-amber-400">{lifestone.name}</div>
+              <div className="font-bold font-mono text-sm leading-tight text-amber-800 dark:text-amber-300">
+                {Math.floor(lifestoneCount).toLocaleString()}개
+              </div>
+              <div className="text-[9px] text-amber-600/70 dark:text-amber-500/70 whitespace-nowrap">
+                (주괴 {lifestone.ratio}개 → 1개)
               </div>
             </div>
           </div>

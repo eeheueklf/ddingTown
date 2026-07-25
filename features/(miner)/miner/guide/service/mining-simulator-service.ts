@@ -171,8 +171,8 @@ export function calculateMiningSimulation(params: MiningSimulationParams) {
 
   const abilityStonePrice = gamePrices?.abilityStonePrice ?? 18000;
   const lifestoneLow = gamePrices?.lifestoneLow ?? 12000;
-  const lifestoneMid = gamePrices?.lifestoneMid ?? 36000;
-  const lifestoneHigh = gamePrices?.lifestoneHigh ?? 70000;
+  const lifestoneMid = gamePrices?.lifestoneMid ?? 38000;
+  const lifestoneHigh = gamePrices?.lifestoneHigh ?? 80000;
 
   const currentOre = ORE_TYPES[targetOre] ?? ORE_TYPES.corum;
   const currentTorchPrice = isTorchSelfMade ? 0 : torchStackPrice / 64;
@@ -262,8 +262,14 @@ export function calculateMiningSimulation(params: MiningSimulationParams) {
   const rouletteIngots = ROULETTE_AVG_MINERALS / 16;
   const evRouletteTotal = expectedDailyRoulettes * (rouletteIngots * ingotPrice - rouletteIngots * currentOre.torches * currentTorchPrice);
 
-  const dailyExpectedGold = Math.floor(evPolishedTotal + evRawGeodeTotal + evOreTotal + evFieryTotal + evNavTotal + evMineCartTotal + evRouletteTotal);
   const totalExpectedIngots = expectedProcessedIngots + expectedDailyFieryIngots + expectedDailyRoulettes * rouletteIngots;
+
+  const lifestoneUnitPrice = targetOre === 'corum' ? lifestoneLow : targetOre === 'leaftone' ? lifestoneMid : lifestoneHigh;
+  const lifestoneIngotRatio = targetOre === 'corum' ? 1 : targetOre === 'leaftone' ? 2 : 3;
+  const totalConvertibleIngots = expectedProcessedIngots + expectedDailyRoulettes * rouletteIngots;
+  const evLifestoneTotal = Math.floor(totalExpectedIngots / lifestoneIngotRatio) * lifestoneUnitPrice - totalConvertibleIngots * currentOre.torches * currentTorchPrice;
+
+  const dailyExpectedGold = Math.floor(evPolishedTotal + evRawGeodeTotal + evOreTotal + evFieryTotal + evNavTotal + evMineCartTotal + evRouletteTotal);
 
   // 가상 수익 계산 (미래 스펙업 후보군 용도)
   const computeProfit = (
@@ -469,7 +475,7 @@ export function calculateMiningSimulation(params: MiningSimulationParams) {
     expectedProcessedIngots, expectedDailyTorches, expectedDailyFieryIngots, totalExpectedIngots,
     evPolishedTotal, evRawGeodeTotal, evAllGeodeRaw, evAllGeodePolished,
     refinedGeodeCount, rawGeodeCount, gemsPerDay,
-    evOreTotal, evFieryTotal, dailyExpectedGold,
+    evOreTotal, evFieryTotal, evLifestoneTotal, dailyExpectedGold,
     expectedDailyNavPoints, evNavTotal, navDropRate,
     expectedDailyKobis, expectedDailySkillPulses, kobiSpawnRate,
     expectedDailyGemKobis, gemKobiRate,

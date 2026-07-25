@@ -44,6 +44,7 @@ export function MiningGuideClient() {
     engraving, updateConfig, updateExpertConfig, updateEngraving,
     excludeStoneValue, setExcludeStoneValue,
     excludeSpValue, setExcludeSpValue,
+    showLifestoneProfit, setShowLifestoneProfit,
     simulationResult,
   } = useMiningSimulator();
 
@@ -124,6 +125,30 @@ export function MiningGuideClient() {
                     {pickaxeStage < 7 && (
                       <p className="text-[10px] text-muted-foreground/70 mt-1.5">7강 이상 필요 (현재 미적용)</p>
                     )}
+                  </div>
+
+                  <div className="pt-4 border-t border-border flex items-center justify-between gap-3">
+                    <div>
+                      <label className="block text-sm font-bold text-foreground">라이프스톤 가공 수익</label>
+                      <p className="text-[10px] text-muted-foreground/70 mt-0.5">주괴 수익 대신 라이프스톤 가공 수익으로 표시</p>
+                    </div>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={showLifestoneProfit}
+                      onClick={() => setShowLifestoneProfit(!showLifestoneProfit)}
+                      className={cn(
+                        'relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2',
+                        showLifestoneProfit ? 'bg-foreground' : 'bg-muted'
+                      )}
+                    >
+                      <span
+                        className={cn(
+                          'pointer-events-none inline-block h-5 w-5 rounded-full bg-background shadow-lg ring-0 transition-transform',
+                          showLifestoneProfit ? 'translate-x-5' : 'translate-x-0'
+                        )}
+                      />
+                    </button>
                   </div>
                 </div>
               )}
@@ -292,6 +317,7 @@ export function MiningGuideClient() {
               simulationResult={simulationResult}
               gemMode={gemMode}
               setGemMode={setGemMode}
+              showLifestoneProfit={showLifestoneProfit}
             />
 
             {/* 2. Expected Items Card */}
@@ -299,6 +325,7 @@ export function MiningGuideClient() {
               targetOre={targetOre}
               isTorchSelfMade={isTorchSelfMade}
               simulationResult={simulationResult}
+              showLifestoneProfit={showLifestoneProfit}
             />
 
             {/* 3. Geode Polish Card */}

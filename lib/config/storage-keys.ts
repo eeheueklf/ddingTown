@@ -103,6 +103,7 @@ export const STORAGE_KEYS = {
   MINING_SIMULATED: "mining-simulator-simulated",
   MINING_EXCLUDE_STONE_VALUE: "mining-exclude-stone-value",
   MINING_EXCLUDE_SP_VALUE: "mining-exclude-sp-value",
+  MINER_SHOW_LIFESTONE_PROFIT: "miner-show-lifestone-profit",
 
   // 채광 - 오늘의 수익
   MINER_REVENUE_TARGET_ORE: "miner-revenue-target-ore",

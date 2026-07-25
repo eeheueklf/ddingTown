@@ -17,6 +17,7 @@ export function useGamePrices() {
   const [lifestoneLow, setLifestoneLow] = useLocalStorage<number>(STORAGE_KEYS.SHARED_LIFESTONE_LOW, 12000);
   const [lifestoneMid, setLifestoneMid] = useLocalStorage<number>(STORAGE_KEYS.SHARED_LIFESTONE_MID, 38000);
   const [lifestoneHigh, setLifestoneHigh] = useLocalStorage<number>(STORAGE_KEYS.SHARED_LIFESTONE_HIGH, 80000);
+  const [showLifestoneProfit, setShowLifestoneProfit] = useLocalStorage<boolean>(STORAGE_KEYS.MINER_SHOW_LIFESTONE_PROFIT, false);
 
   return {
     skillPointPrice, setSkillPointPrice,
@@ -24,5 +25,6 @@ export function useGamePrices() {
     lifestoneLow, setLifestoneLow,
     lifestoneMid, setLifestoneMid,
     lifestoneHigh, setLifestoneHigh,
+    showLifestoneProfit, setShowLifestoneProfit,
   };
 }

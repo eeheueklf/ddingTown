@@ -98,7 +98,7 @@ export function useMiningSimulator() {
   const [generatorTier, setGeneratorTier] = useLocalStorage<GeneratorTier>(STORAGE_KEYS.MINER_GEM_GENERATOR, '중급');
   const [excludeStoneValue, setExcludeStoneValue] = useLocalStorage<boolean>(STORAGE_KEYS.MINING_EXCLUDE_STONE_VALUE, false);
   const [excludeSpValue, setExcludeSpValue] = useLocalStorage<boolean>(STORAGE_KEYS.MINING_EXCLUDE_SP_VALUE, false);
-  const { skillPointPrice, setSkillPointPrice, ...restGamePrices } = useGamePrices();
+  const { skillPointPrice, setSkillPointPrice, showLifestoneProfit, setShowLifestoneProfit, ...restGamePrices } = useGamePrices();
 
   const validTargetOre: OreType = config.targetOre in ORE_TYPES ? config.targetOre : 'corum';
 
@@ -171,6 +171,7 @@ export function useMiningSimulator() {
     generatorTier, setGeneratorTier,
     excludeStoneValue, setExcludeStoneValue,
     excludeSpValue, setExcludeSpValue,
+    showLifestoneProfit, setShowLifestoneProfit,
 
     simulationResult,
   };
