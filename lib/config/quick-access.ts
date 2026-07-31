@@ -39,6 +39,7 @@ export const IMAGE_OVERRIDES: Record<string, string> = {
   'fa-revenue': '/img/home/quick-access/bill.png',
   'fa-food-price': '/img/home/quick-access/hamburger_food.png',
   'fa-barista': '/img/home/quick-access/cocoa_macchiato.png',
+  'm-lifestone': '/img/home/quick-access/mid.png',
 }
 
 export const EXTRA_TOOLS: ExtraTool[] = [

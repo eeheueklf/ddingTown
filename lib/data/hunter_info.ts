@@ -144,7 +144,7 @@ export const HUNTER_SKILL_DATA = {
     { lv: 6, point: 100, gold: 10000000, stone: 200, effect: 50 },
   ],
 
-  // [아일랜드] 넌 이제 내 거야! (육식 동물 덫 포획 성공 확률 %)
+  // [아일랜드] 넌 내 거야! (육식 동물 덫 포획 성공 확률 %)
   TRAP_SUCCESS: [
     { lv: 1, point: 1, gold: 5000, stone: 2, effect: 12 },
     { lv: 2, point: 35, gold: 300000, stone: 10, effect: 15 },

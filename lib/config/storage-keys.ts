@@ -147,6 +147,10 @@ export const STORAGE_KEYS = {
   MINER_GEM_PRODUCT_PRICES: "miner-gem-product-prices",
   MINER_GEM_PRODUCT_ATTRS: "miner-gem-product-attrs",
 
+  // 채광 - 라이프스톤 계산기
+  MINER_LIFESTONE_PRICES: "miner-lifestone-prices",
+  MINER_LIFESTONE_SELF_SUPPLIED: "miner-lifestone-self-supplied",
+
   // 채광 - 인챈트
   ENCHANT_BOOK_LIST: "enchant-book-list",
   ENCHANT_IS_REMITTANCE: "enchant-is-remittance",

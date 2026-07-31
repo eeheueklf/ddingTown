@@ -33,7 +33,7 @@ export const SKILL: Record<number, NodeDef> = {
   12: { key: 'predatorSpawn', name: '피 냄새가 나', data: HUNTER_SKILL_DATA.PREDATOR_SPAWN, unit: '%', max: 3, category: 'hunt' },
   13: { key: 'engraveSuccess', name: '검증된 방식', data: HUNTER_SKILL_DATA.ENGRAVE_SUCCESS, unit: '%', max: 4, category: 'capture' },
   14: { key: 'capturePrice', name: '상태 좋네!', data: HUNTER_SKILL_DATA.CAPTURE_PRICE, unit: '%', max: 6, category: 'capture' },
-  15: { key: 'trapSuccess', name: '넌 이제 내 거야!', data: HUNTER_SKILL_DATA.TRAP_SUCCESS, unit: '%', max: 6, category: 'capture' },
+  15: { key: 'trapSuccess', name: '넌 내 거야!', data: HUNTER_SKILL_DATA.TRAP_SUCCESS, unit: '%', max: 6, category: 'capture' },
   19: { key: 'delicateHandling', name: '섬세한 손질', data: HUNTER_SKILL_DATA.DELICATE_HANDLING, unit: '%', max: 5, category: 'capture' },
   16: { key: 'paymentTime', name: '언제까지 기다려?', data: HUNTER_SKILL_DATA.PAYMENT_TIME, unit: '%', max: 5, category: 'capture' },
   17: { key: 'wraithPrice', name: '원혼 사냥꾼', data: HUNTER_SKILL_DATA.WRAITH_PRICE, unit: '%', max: 10, category: 'soul' },
@@ -62,7 +62,7 @@ const LAYOUT: Record<number, { top: number; cx: number }> = {
   12: { top: ROW(4), cx: C4[0] }, // 피 냄새가 나
   13: { top: ROW(4), cx: C4[3] }, // 검증된 방식
   14: { top: ROW(4), cx: C4[1] }, // 상태 좋네!
-  15: { top: ROW(4), cx: C4[2] }, // 넌 이제 내 거야!
+  15: { top: ROW(4), cx: C4[2] }, // 넌 내 거야!
   19: { top: ROW(5), cx: C4[2] }, // 섬세한 손질
   16: { top: ROW(5), cx: C4[3] }, // 언제까지 기다려?
   17: { top: ROW(5), cx: C4[0] }, // 원혼 사냥꾼

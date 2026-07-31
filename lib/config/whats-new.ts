@@ -1,6 +1,13 @@
 
 export const NEWFEATURES = [
   {
+    version: "v2.20.0",
+    date: "2026.07.31",
+    title: "라이프스톤 계산기 출시",
+    description: `재료 시세와 완제품 시세를 입력하면 라이프스톤 제작 비용과 차익을 계산할 수 있습니다!(제안:@김혁준님)`,
+    img: "/img/home/whats-new/v2.20.0.png",
+  },
+  {
     version: "v2.19.0",
     date: "2026.07.22",
     title: "경작지 계산기",
