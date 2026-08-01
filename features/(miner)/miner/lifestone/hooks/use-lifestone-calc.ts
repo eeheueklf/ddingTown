@@ -70,7 +70,7 @@ export function useLifestoneCalc() {
       });
       const totalCost = materialCosts.reduce((s, m) => s + m.cost, 0);
       const marketPrice = sharedMarketPrices[recipe.output] ?? 0;
-      const profit = marketPrice - totalCost;
+      const profit = marketPrice * 0.95 - totalCost;
       return { recipe, materialCosts, totalCost, marketPrice, profit };
     });
   }, [prices, selfSuppliedList, lifestoneLow, lifestoneMid, lifestoneHigh, abilityStonePrice]);

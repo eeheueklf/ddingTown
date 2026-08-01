@@ -264,7 +264,7 @@ function ResultCard({
                 </span>
               </div>
               <div className="flex items-center justify-between text-sm">
-                <span className="text-muted-foreground">차익 (개당)</span>
+                <span className="text-muted-foreground">차익 (개당, 5% 수수료 반영)</span>
                 <span className={`font-mono font-semibold inline-flex items-center gap-1 ${isProfit ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400"}`}>
                   {isProfit ? "+" : ""}{Math.round(profit).toLocaleString()} <CoinIcon size={11} />
                 </span>

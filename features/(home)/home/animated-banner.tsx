@@ -1,5 +1,13 @@
+'use client';
+
 import Link from "next/link";
 import Image from "next/image";
+import { useState, useEffect } from "react";
+
+const BANNERS = [
+  "/img/home/banner/WEBBANNER.png",
+  "/img/home/banner/WEBBANNER2.png",
+];
 
 const SPARKS = [
   { left: "4%", bottom: "0%", size: 3, color: "rgba(255,210,60,0.95)", glow: "rgba(255,180,0,0.7)", dur: "2.9s", delay: "0.0s", anim: "float-spark-drift" },
@@ -27,17 +35,33 @@ const STARS = [
 ];
 
 export function AnimatedWebBanner() {
+  const [index, setIndex] = useState(0);
+  const [visible, setVisible] = useState(true);
+
+  useEffect(() => {
+    const id = setInterval(() => {
+      setVisible(false);
+      setTimeout(() => {
+        setIndex(prev => (prev + 1) % BANNERS.length);
+        setVisible(true);
+      }, 800);
+    }, 10000);
+    return () => clearInterval(id);
+  }, []);
+
   return (
-    <div className="relative overflow-hidden">
-      <Link href="/home/hof" className="block">
-        <Image
-          src="/img/home/banner/WEBBANNER.png"
-          alt="명예의 전당 배너"
-          width={900}
-          height={300}
-          className="w-full h-auto rounded-lg"
-        />
-      </Link>
+    <div className="relative overflow-hidden rounded-lg">
+      {/* Link 오버레이 */}
+      <Link href="/home/hof" className="absolute inset-0 z-10" aria-label="명예의 전당" />
+
+      <Image
+        src={BANNERS[index]}
+        alt="명예의 전당 배너"
+        width={900}
+        height={300}
+        className="w-full h-auto transition-opacity duration-[800ms] ease-in-out"
+        style={{ opacity: visible ? 1 : 0 }}
+      />
 
       {/* 광택 스윕 */}
       <div
