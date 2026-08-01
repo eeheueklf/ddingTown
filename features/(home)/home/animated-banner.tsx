@@ -5,8 +5,8 @@ import Image from "next/image";
 import { useState, useEffect } from "react";
 
 const BANNERS = [
-  "/img/home/banner/WEBBANNER.png",
   "/img/home/banner/WEBBANNER2.png",
+  "/img/home/banner/WEBBANNER.png",
 ];
 
 const SPARKS = [

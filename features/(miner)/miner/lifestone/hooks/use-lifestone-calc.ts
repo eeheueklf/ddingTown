@@ -21,6 +21,7 @@ export interface RecipeResult {
   totalCost: number;
   marketPrice: number;
   profit: number;
+  goldPerHour: number;
 }
 
 export function useLifestoneCalc() {
@@ -71,7 +72,8 @@ export function useLifestoneCalc() {
       const totalCost = materialCosts.reduce((s, m) => s + m.cost, 0);
       const marketPrice = sharedMarketPrices[recipe.output] ?? 0;
       const profit = marketPrice * 0.95 - totalCost;
-      return { recipe, materialCosts, totalCost, marketPrice, profit };
+      const goldPerHour = (marketPrice * 0.95 / recipe.craftMinutes) * 60;
+      return { recipe, materialCosts, totalCost, marketPrice, profit, goldPerHour };
     });
   }, [prices, selfSuppliedList, lifestoneLow, lifestoneMid, lifestoneHigh, abilityStonePrice]);
 

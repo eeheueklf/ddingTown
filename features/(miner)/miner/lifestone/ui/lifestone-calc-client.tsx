@@ -209,7 +209,7 @@ function ResultCard({
   isBestProfit?: boolean;
 }) {
   const [materialsOpen, setMaterialsOpen] = useState(false);
-  const { recipe, materialCosts, totalCost, marketPrice, profit } = result;
+  const { recipe, materialCosts, totalCost, marketPrice, profit, goldPerHour } = result;
   const isProfit = profit >= 0;
   const hasMarketPrice = marketPrice > 0;
 
@@ -258,15 +258,21 @@ function ResultCard({
           {hasMarketPrice && (
             <>
               <div className="flex items-center justify-between text-sm">
-                <span className="text-muted-foreground">시세 (개당)</span>
-                <span className="font-mono font-semibold inline-flex items-center gap-1">
-                  {Math.round(marketPrice).toLocaleString()} <CoinIcon size={11} />
+                <span className="text-muted-foreground">차익 (개당)</span>
+                <span className={`font-mono font-semibold inline-flex items-center gap-1 ${isProfit ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400"}`}>
+                  {isProfit ? "+" : ""}{Math.round(profit).toLocaleString()} <CoinIcon size={11} />
                 </span>
               </div>
               <div className="flex items-center justify-between text-sm">
-                <span className="text-muted-foreground">차익 (개당, 5% 수수료 반영)</span>
+                <span className="text-muted-foreground">수익 (개당, 5% 수수료)</span>
+                <span className="font-mono font-semibold inline-flex items-center gap-1">
+                  {Math.round(marketPrice * 0.95).toLocaleString()} <CoinIcon size={11} />
+                </span>
+              </div>
+              <div className="flex items-center justify-between text-sm">
+                <span className="text-muted-foreground">1시간 제작 시 수익 (5% 수수료)</span>
                 <span className={`font-mono font-semibold inline-flex items-center gap-1 ${isProfit ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400"}`}>
-                  {isProfit ? "+" : ""}{Math.round(profit).toLocaleString()} <CoinIcon size={11} />
+                  {isProfit ? "+" : ""}{Math.round(goldPerHour).toLocaleString()} <CoinIcon size={11} />
                 </span>
               </div>
             </>

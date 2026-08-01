@@ -62,6 +62,7 @@ export interface LifestoneRecipe {
   output: LifestoneMaterialId;
   label: string;
   image: string;
+  craftMinutes: number;
   materials: LifestoneRecipeMaterial[];
 }
 
@@ -70,6 +71,7 @@ export const LIFESTONE_RECIPES: LifestoneRecipe[] = [
     output: 'lifestone_low',
     label: '하급 라이프스톤',
     image: '/img/miner/enhance/low.png',
+    craftMinutes: 1,
     materials: [
       { id: 'cobble_bundle', amount: 2 },
       { id: 'copper', amount: 8 },
@@ -81,6 +83,7 @@ export const LIFESTONE_RECIPES: LifestoneRecipe[] = [
     output: 'lifestone_mid',
     label: '중급 라이프스톤',
     image: '/img/miner/enhance/mid.png',
+    craftMinutes: 2,
     materials: [
       { id: 'deep_bundle', amount: 2 },
       { id: 'lapis', amount: 5 },
@@ -93,6 +96,7 @@ export const LIFESTONE_RECIPES: LifestoneRecipe[] = [
     output: 'lifestone_high',
     label: '상급 라이프스톤',
     image: '/img/miner/enhance/high.png',
+    craftMinutes: 5,
     materials: [
       { id: 'copper', amount: 30 },
       { id: 'amethyst', amount: 20 },
@@ -106,6 +110,7 @@ export const LIFESTONE_RECIPES: LifestoneRecipe[] = [
     output: 'ability_stone',
     label: '어빌리티스톤',
     image: '/img/shared/ability_stone.png',
+    craftMinutes: 2,
     materials: [
       { id: 'corum', amount: 1 },
       { id: 'leaftone', amount: 1 },
