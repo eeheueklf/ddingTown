@@ -34,8 +34,8 @@ const STARS = [
   { left: "92%", top: "17%", color: "rgba(255,255,220,0.85)", dur: "3.5s", delay: "1.6s", char: "✧", size: "14px" },
 ];
 
-export function AnimatedWebBanner() {
-  const [index, setIndex] = useState(0);
+export function AnimatedWebBanner({ initialIndex = 0 }: { initialIndex?: number }) {
+  const [index, setIndex] = useState(initialIndex);
   const [visible, setVisible] = useState(true);
 
   useEffect(() => {
