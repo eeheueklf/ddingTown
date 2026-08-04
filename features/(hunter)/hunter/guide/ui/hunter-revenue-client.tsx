@@ -537,7 +537,7 @@ export function HunterRevenueClient() {
                         <div className="flex flex-col gap-0.5">
                           <div className="text-[10px] text-purple-700 dark:text-purple-300">수상한 각인석</div>
                           <div className="font-bold font-mono text-sm leading-tight text-purple-700 dark:text-purple-300">
-                            {result.investigationsPerDay.toFixed(1)}개
+                            {(result.fragmentsPerDay / 5).toFixed(1)}개
                           </div>
                         </div>
                       </div>
