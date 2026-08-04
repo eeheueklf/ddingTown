@@ -5,6 +5,7 @@ export const DAILY_PROFIT_BY_JOB: Partial<Record<JobCategory, { href: string; im
   miner: { href: '/miner/guide', image: '/img/home/quick-access/stamina_drink.png' },
   farmer: { href: '/farmer/guide', image: '/img/home/quick-access/stamina_drink.png' },
   fisher: { href: '/fisher/stamina', image: '/img/home/quick-access/stamina_drink.png' },
+  hunter: { href: '/hunter/guide', image: '/img/home/quick-access/stamina_drink.png' },
 }
 
 export interface ExtraTool {
