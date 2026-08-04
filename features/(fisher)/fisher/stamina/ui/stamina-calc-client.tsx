@@ -987,7 +987,6 @@ export function StaminaCalcClient() {
                             <div className="flex items-center gap-2 text-[11px] font-mono text-foreground font-bold">
                               <span className="flex items-center gap-0.5">
                                 {formatGold(item.goldCost)}
-                                <CoinIcon size={11} className="shrink-0" />
                               </span>
                               {item.stoneCost > 0 && (
                                 <span className="flex items-center gap-0.5">
@@ -1009,7 +1008,6 @@ export function StaminaCalcClient() {
                             <span className="text-[10px] text-muted-foreground font-medium">일일 추가 수익</span>
                             <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 font-mono flex items-center gap-0.5">
                               +{Math.round(item.profitIncr).toLocaleString()}
-                              <CoinIcon size={12} className="inline-block" />
                             </span>
                           </div>
 

@@ -1,0 +1,77 @@
+"use client";
+
+import { useMemo, useCallback, useEffect, useRef } from 'react';
+import { useLocalStorage } from '@/shared/hooks/use-local-storage';
+import { STORAGE_KEYS } from '@/lib/config/storage-keys';
+import { calculateHunterRevenue, type HunterRevenueConfig } from '../lib/calculate-hunter-revenue';
+import { useUser } from '@/features/_layouts/hooks/useUser';
+import { getJobConfig } from '@/shared/service/job-config-service';
+import type { HunterConfig } from '@/features/(hunter)/hunter/setting/service/hunter-simulator-service';
+
+const DEFAULT_CONFIG: HunterRevenueConfig = {
+  stamina: 3000,
+  swordLevel: 10,
+
+  contractEnabled: true,
+  contractPrice: 19500,
+  contractMaterialCost: 512000,
+
+  inscriptionEnabled: true,
+  engraveLevel: 0,
+  fragmentSearchLevel: 0,
+  fragmentResonanceLevel: 0,
+  engraveSuccessValue: 383410,
+  roughStonePrice: 150000,
+  neatStonePrice: 300000,
+  preciseStonePrice: 450000,
+
+  predatorEnabled: true,
+  predatorSpawnLevel: 0,
+  trailTrackLevel: 0,
+  capturePriceLevel: 0,
+  trapSuccessLevel: 0,
+  variantLevel: 0,
+  trapPrice: 352000,
+  bargainingEnabled: false,
+
+  dinoEnabled: true,
+  wraithLevel: 0,
+  sandSearchLevel: 0,
+};
+
+export function useHunterRevenue() {
+  const [config, setConfig] = useLocalStorage<HunterRevenueConfig>(
+    STORAGE_KEYS.HUNTER_REVENUE_CONFIG,
+    DEFAULT_CONFIG,
+  );
+  const { user, isLoading: isUserLoading } = useUser();
+  const dbLoadedRef = useRef(false);
+
+  useEffect(() => {
+    if (isUserLoading || dbLoadedRef.current) return;
+    if (!user) { dbLoadedRef.current = true; return; }
+    getJobConfig<HunterConfig>(user.id, 'hunter').then((dbConfig) => {
+      if (dbConfig && !dbLoadedRef.current) {
+        setConfig(prev => ({
+          ...prev,
+          predatorSpawnLevel: dbConfig.predatorSpawn,
+          capturePriceLevel: dbConfig.capturePrice,
+          trapSuccessLevel: dbConfig.trapSuccess,
+          engraveLevel: dbConfig.engraveSuccess,
+          wraithLevel: dbConfig.wraithPrice,
+          variantLevel: dbConfig.soulDrop,
+        }));
+      }
+      dbLoadedRef.current = true;
+    }).catch(() => { dbLoadedRef.current = true; });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user, isUserLoading]);
+
+  const update = useCallback(<K extends keyof HunterRevenueConfig>(key: K, value: HunterRevenueConfig[K]) => {
+    setConfig(prev => ({ ...prev, [key]: value }));
+  }, [setConfig]);
+
+  const result = useMemo(() => calculateHunterRevenue(config), [config]);
+
+  return { config, update, result, isLoggedIn: !!user && !isUserLoading };
+}

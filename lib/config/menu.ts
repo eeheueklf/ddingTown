@@ -49,9 +49,9 @@ export const secondaryMenus: Record<JobCategory, MenuItem[]> = {
   farmer: [
     { id: 'fa-setting', label: '전문가 세팅', href: '/farmer/setting', icon: Settings, group: '세팅' },
     { id: 'fa-inscription', label: '각인 세팅', href: '/farmer/inscription', icon: Sparkles, group: '세팅' },
-    { id: 'fa-guide', label: '일일 수익 계산', href: '/farmer/guide', icon: Calculator, group: '계산기' },
+    { id: 'fa-guide', label: '일일 수익 계산', href: '/farmer/guide', icon: Compass, group: '시뮬레이션' },
+    { id: 'fa-cook-plot', label: '경작지 계산기', href: '/farmer/seed', icon: Wheat, group: '시뮬레이션' },
     { id: 'fa-revenue', label: '오늘의 수익', href: '/farmer/revenue', icon: ReceiptIcon, group: '계산기' },
-    { id: 'fa-cook-plot', label: '경작지 계산기', href: '/farmer/seed', icon: Wheat, group: '계산기' },
     { id: 'fa-barista', label: '바리스타 영수증', href: '/farmer/barista', icon: Coffee, group: '계산기' },
     { id: 'fa-food-price', label: '요리 시세', href: '/farmer/seed/price', icon: ChartArea, group: '시세' },
   ],
@@ -66,8 +66,9 @@ export const secondaryMenus: Record<JobCategory, MenuItem[]> = {
     { id: 'f-craft-price', label: '공예품 시세', href: '/fisher/craft/price', icon: ChartArea, group: '시세' },
   ],
   hunter: [
-    { id: 'hu-setting', label: '전문가 세팅', href: '/hunter/setting', icon: Settings },
-    { id: 'hu-inscription', label: '각인 세팅', href: '/hunter/inscription', icon: Sparkles },
+    { id: 'hu-setting', label: '전문가 세팅', href: '/hunter/setting', icon: Settings, group: '세팅' },
+    { id: 'hu-inscription', label: '각인 세팅', href: '/hunter/inscription', icon: Sparkles, group: '세팅' },
+    { id: 'hu-calculator', label: '일일 수익 계산', href: '/hunter/guide', icon: Calculator, group: '계산기' },
   ],
 }
 

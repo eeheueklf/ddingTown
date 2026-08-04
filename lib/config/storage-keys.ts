@@ -98,6 +98,9 @@ export const STORAGE_KEYS = {
   // 사냥 - 전문가 설정
   HUNTER_EXPERT_CONFIG: "hunter-expert-config",
 
+  // 사냥 - 일일 수익 계산
+  HUNTER_REVENUE_CONFIG: "hunter-revenue-config",
+
   // 채광 - 수익 계산
   MINING_SIMULATOR_CONFIG: "mining-simulator-config",
   MINING_SIMULATED: "mining-simulator-simulated",
