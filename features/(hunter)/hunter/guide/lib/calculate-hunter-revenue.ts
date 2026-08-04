@@ -34,6 +34,8 @@ export const WRAITH_PRICE_BONUSES = [0, 1, 2, 3, 4, 5, 6, 10, 15, 30, 50];
 // 공룡 복원: 등급 확률 × 판매가, 모래 5개 = 복원 1회
 // 일반종 70% × 250,000 + 희귀종 25% × 500,000 + 환상종 5% × 1,000,000 = 350,000 → ÷5
 const DINO_BASE_VALUE_PER_SAND = (0.70 * 250000 + 0.25 * 500000 + 0.05 * 1000000) / 5; // 70,000
+// 복원당 필요 영혼 계약서: 일반종 4개, 희귀종 8개, 환상종 12개 → 기대값 5.4개
+const DINO_CONTRACTS_PER_RESTORATION = 0.70 * 4 + 0.25 * 8 + 0.05 * 12; // 5.4
 // 변종 개체: soul drop chance % per level (index = level)
 export const VARIANT_SOUL_RATES = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 15];
 // 넌 내거야!: base capture rate % per level (index = level). 기본 10%, 쇠약 시 +60% 보너스
@@ -44,6 +46,12 @@ const FRAGMENT_SEARCH_BONUSES = [0, 1, 3, 5];
 const FRAGMENT_RESONANCE_RATES = [0, 0.5, 1.0, 1.5, 2.0, 3.0];
 // 모래 탐색: sand drop chance bonus % per level
 const SAND_SEARCH_BONUSES = [0, 1, 2, 3];
+// 전리품 행운: additional loot drop chance % per level
+export const LOOT_LUCK_RATES = [0, 25, 50, 75, 100];
+// 사냥꾼 룰렛: dice appear chance % per level
+export const HUNTER_ROULETTE_RATES = [0, 1, 2, 3, 4, 5];
+// 주사위 눈 평균 3.5, 일반 주사위 ×5, 골드 주사위(10%) ×10
+const ROULETTE_EXPECTED_LOOT_PER_EVENT = 0.9 * 3.5 * 5 + 0.1 * 3.5 * 10; // 19.25
 
 export interface HunterRevenueConfig {
   stamina: number;
@@ -74,15 +82,22 @@ export interface HunterRevenueConfig {
   dinoEnabled: boolean;
   wraithLevel: number;
   sandSearchLevel: number;
+
+  hunterRouletteLevel: number;
+  lootLuckLevel: number;
 }
 
 export interface HunterRevenueResult {
   kills: number;
   contractsPerDay: number;
   contractRevenue: number;
+  contractMaterialCostPerDay: number;
   inscriptionRevenue: number;
   predatorRevenue: number;
+  trapCostPerDay: number;
+  investigationCostPerDay: number;
   dinoRevenue: number;
+  dinoContractCost: number;
   totalRevenue: number;
   // Breakdown details
   predatorsPerDay: number;
@@ -110,6 +125,8 @@ export interface HunterRevenueResult {
   captureRate: number;
   capturedPredatorsPerDay: number;
   wraithBonus: number;
+  rouletteLootPerDay: number;
+  lootLuckPerDay: number;
 }
 
 export function calculateHunterRevenue(cfg: HunterRevenueConfig): HunterRevenueResult {
@@ -120,8 +137,17 @@ export function calculateHunterRevenue(cfg: HunterRevenueConfig): HunterRevenueR
   const soulRate = VARIANT_SOUL_RATES[Math.min(10, cfg.variantLevel ?? 0)];
   const soulsPerDay = kills * (soulRate / 100);
 
+  // 전리품 행운: 일정 확률로 전리품 1개 추가
+  const lootLuckRate = LOOT_LUCK_RATES[Math.min(4, cfg.lootLuckLevel ?? 0)] / 100;
+  const lootLuckPerDay = kills * lootLuckRate;
+
+  // 사냥꾼 룰렛: 주사위 등장 확률에 따른 추가 전리품
+  const rouletteRate = HUNTER_ROULETTE_RATES[Math.min(5, cfg.hunterRouletteLevel ?? 0)] / 100;
+  const rouletteLootPerDay = kills * rouletteRate * ROULETTE_EXPECTED_LOOT_PER_EVENT;
+
   // Contract (전리품 30개 = 계약서 1장, 영혼 1개 = 전리품 15개)
-  const contractsPerDay = Math.floor((kills * sword.lootDrops + soulsPerDay * 15) / 30);
+  const contractsPerDay = Math.floor((kills * sword.lootDrops + soulsPerDay * 15 + lootLuckPerDay + rouletteLootPerDay) / 30);
+  const contractMaterialCostPerDay = contractsPerDay * (cfg.contractMaterialCost / 64);
   const contractRevenue = cfg.contractEnabled
     ? contractsPerDay * (cfg.contractPrice - cfg.contractMaterialCost / 64)
     : 0;
@@ -150,6 +176,7 @@ export function calculateHunterRevenue(cfg: HunterRevenueConfig): HunterRevenueR
   const captureRate = Math.min(1, captureBaseRate + 0.60);
   const capturedPredatorsPerDay = predatorsPerDay;
   const trapsPerPredator = 1 / captureRate;
+  const trapCostPerDay = predatorsPerDay * (cfg.trapPrice / 64) * trapsPerPredator;
   const predatorRevenue = cfg.predatorEnabled
     ? predatorsPerDay * (predatorSellValue - (cfg.trapPrice / 64) * trapsPerPredator)
     : 0;
@@ -165,6 +192,7 @@ export function calculateHunterRevenue(cfg: HunterRevenueConfig): HunterRevenueR
   const roughStonesPerDay = suspiciousStonesPerDay * 0.7;
   const neatStonesPerDay = suspiciousStonesPerDay * 0.2;
   const preciseStonesPerDay = suspiciousStonesPerDay * 0.1;
+  const investigationCostPerDay = investigationsPerDay * 30000;
   const inscriptionRevenue = cfg.inscriptionEnabled
     ? expectedPerInvestigation * investigationsPerDay
     : 0;
@@ -177,17 +205,24 @@ export function calculateHunterRevenue(cfg: HunterRevenueConfig): HunterRevenueR
   const dinoRarePerDay = restorationsPerDay * 0.25;
   const dinoLegendaryPerDay = restorationsPerDay * 0.05;
   const wraithBonus = WRAITH_PRICE_BONUSES[Math.min(10, cfg.wraithLevel)];
+  const dinoContractCost = cfg.dinoEnabled
+    ? restorationsPerDay * DINO_CONTRACTS_PER_RESTORATION * cfg.contractPrice
+    : 0;
   const dinoRevenue = cfg.dinoEnabled
-    ? sandPerDay * DINO_BASE_VALUE_PER_SAND * (1 + wraithBonus / 100)
+    ? sandPerDay * DINO_BASE_VALUE_PER_SAND * (1 + wraithBonus / 100) - dinoContractCost
     : 0;
 
   return {
     kills,
     contractsPerDay,
     contractRevenue,
+    contractMaterialCostPerDay,
     inscriptionRevenue,
     predatorRevenue,
+    trapCostPerDay,
+    investigationCostPerDay,
     dinoRevenue,
+    dinoContractCost,
     totalRevenue: contractRevenue + inscriptionRevenue + predatorRevenue + dinoRevenue,
     predatorsPerDay,
     predatorWeakPerDay,
@@ -214,5 +249,7 @@ export function calculateHunterRevenue(cfg: HunterRevenueConfig): HunterRevenueR
     captureRate,
     capturedPredatorsPerDay,
     wraithBonus,
+    rouletteLootPerDay,
+    lootLuckPerDay,
   };
 }

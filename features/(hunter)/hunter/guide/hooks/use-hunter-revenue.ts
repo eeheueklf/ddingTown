@@ -37,6 +37,9 @@ const DEFAULT_CONFIG: HunterRevenueConfig = {
   dinoEnabled: true,
   wraithLevel: 0,
   sandSearchLevel: 0,
+
+  hunterRouletteLevel: 0,
+  lootLuckLevel: 0,
 };
 
 export function useHunterRevenue() {

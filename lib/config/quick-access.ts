@@ -88,4 +88,5 @@ export const BLOCKED_IDS = new Set<string>([
   "m-calc",
   "villages",
   "map",
+  "hu-guide",
 ])

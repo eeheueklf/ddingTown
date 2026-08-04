@@ -8,7 +8,7 @@ import { ConfigTabBar } from '@/shared/components/config-tab-bar';
 import { CoinIcon } from '@/shared/components/coin-icon';
 import { EngravingCard } from '@/shared/components/engraving-card';
 import { useHunterRevenue } from '../hooks/use-hunter-revenue';
-import { SWORD_DATA, VARIANT_SOUL_RATES, TRAP_SUCCESS_RATES, PREDATOR_SPAWN_RATES, CAPTURE_PRICE_BONUSES, ENGRAVE_SUCCESS_RATES, WRAITH_PRICE_BONUSES } from '../lib/calculate-hunter-revenue';
+import { SWORD_DATA, VARIANT_SOUL_RATES, TRAP_SUCCESS_RATES, PREDATOR_SPAWN_RATES, CAPTURE_PRICE_BONUSES, ENGRAVE_SUCCESS_RATES, WRAITH_PRICE_BONUSES, HUNTER_ROULETTE_RATES, LOOT_LUCK_RATES } from '../lib/calculate-hunter-revenue';
 import { Label } from '@/shared/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select';
 import { HUNTER_ENGRAVING, HUNTER_INSCRIPTION_META } from '@/lib/data/inscription';
@@ -48,6 +48,8 @@ const ENGRAVING_IMG: Record<string, string> = {
   FRAGMENT_SEARCH: HUNTER_INSCRIPTION_META.FRAGMENT_SEARCH.image,
   FRAGMENT_RESONANCE: HUNTER_INSCRIPTION_META.FRAGMENT_RESONANCE.image,
   SAND_SEARCH: HUNTER_INSCRIPTION_META.SAND_SEARCH.image,
+  HUNTER_ROULETTE: HUNTER_INSCRIPTION_META.HUNTER_ROULETTE.image,
+  LOOT_LUCK: HUNTER_INSCRIPTION_META.LOOT_LUCK.image,
 };
 
 const CONFIG_TABS = [
@@ -138,6 +140,7 @@ function SectionToggle({
 export function HunterRevenueClient() {
   const { config, update, result, isLoggedIn } = useHunterRevenue();
   const [activeTab, setActiveTab] = useState('basic');
+  const [activeEngravingTab, setActiveEngravingTab] = useState<'herbivore' | 'inscription'>('herbivore');
   const [itemsCollapsed, setItemsCollapsed] = useState(false);
   const gamePrices = useGamePrices();
   const [excludeStoneValue, setExcludeStoneValue] = useLocalStorage<boolean>('ddingTown_hunter_recommend_exclude_stone', false);
@@ -327,46 +330,98 @@ export function HunterRevenueClient() {
                       각인 페이지
                     </Link>
                   </div>
-                  <EngravingCard
-                    meta={HUNTER_INSCRIPTION_META.TRAIL_TRACK}
-                    engravingData={HUNTER_ENGRAVING.TRAIL_TRACK}
-                    value={config.trailTrackLevel}
-                    max={HUNTER_ENGRAVING.TRAIL_TRACK.length}
-                    isActive={config.trailTrackLevel > 0 && config.swordLevel >= HUNTER_ENGRAVING.TRAIL_TRACK[config.trailTrackLevel - 1].minEnhance}
-                    onValueChange={v => update('trailTrackLevel', v)}
-                    getEffectText={v => v === 0 ? '효과 없음' : `흔적 추적 확률 +${HUNTER_ENGRAVING.TRAIL_TRACK[v - 1].effect}%`}
-                    toolLabel="대검"
-                  />
-                  <EngravingCard
-                    meta={HUNTER_INSCRIPTION_META.FRAGMENT_SEARCH}
-                    engravingData={HUNTER_ENGRAVING.FRAGMENT_SEARCH}
-                    value={config.fragmentSearchLevel}
-                    max={HUNTER_ENGRAVING.FRAGMENT_SEARCH.length}
-                    isActive={config.fragmentSearchLevel > 0 && config.swordLevel >= HUNTER_ENGRAVING.FRAGMENT_SEARCH[config.fragmentSearchLevel - 1].minEnhance}
-                    onValueChange={v => update('fragmentSearchLevel', v)}
-                    getEffectText={v => v === 0 ? '효과 없음' : `조각 획득 확률 +${HUNTER_ENGRAVING.FRAGMENT_SEARCH[v - 1].effect}%`}
-                    toolLabel="대검"
-                  />
-                  <EngravingCard
-                    meta={HUNTER_INSCRIPTION_META.FRAGMENT_RESONANCE}
-                    engravingData={HUNTER_ENGRAVING.FRAGMENT_RESONANCE}
-                    value={config.fragmentResonanceLevel}
-                    max={HUNTER_ENGRAVING.FRAGMENT_RESONANCE.length}
-                    isActive={config.fragmentResonanceLevel > 0 && config.swordLevel >= HUNTER_ENGRAVING.FRAGMENT_RESONANCE[config.fragmentResonanceLevel - 1].minEnhance}
-                    onValueChange={v => update('fragmentResonanceLevel', v)}
-                    getEffectText={v => v === 0 ? '효과 없음' : `각인석 공명 확률 ${HUNTER_ENGRAVING.FRAGMENT_RESONANCE[v - 1].effect * 0.1}%`}
-                    toolLabel="대검"
-                  />
-                  <EngravingCard
-                    meta={HUNTER_INSCRIPTION_META.SAND_SEARCH}
-                    engravingData={HUNTER_ENGRAVING.SAND_SEARCH}
-                    value={config.sandSearchLevel}
-                    max={HUNTER_ENGRAVING.SAND_SEARCH.length}
-                    isActive={config.sandSearchLevel > 0 && config.swordLevel >= HUNTER_ENGRAVING.SAND_SEARCH[config.sandSearchLevel - 1].minEnhance}
-                    onValueChange={v => update('sandSearchLevel', v)}
-                    getEffectText={v => v === 0 ? '효과 없음' : `모래 획득 확률 +${HUNTER_ENGRAVING.SAND_SEARCH[v - 1].effect}%`}
-                    toolLabel="대검"
-                  />
+
+                  <div className="flex p-0.5 bg-muted/40 rounded-lg">
+                    {([
+                      { key: 'herbivore', label: '초식&육식' },
+                      { key: 'inscription', label: '각인석&공룡' },
+                    ] as const).map(({ key, label }) => (
+                      <button
+                        key={key}
+                        type="button"
+                        onClick={() => setActiveEngravingTab(key)}
+                        className={cn(
+                          "flex-1 py-1.5 text-xs font-semibold rounded-md transition-all",
+                          activeEngravingTab === key
+                            ? "bg-card text-foreground shadow-sm"
+                            : "text-muted-foreground hover:text-foreground"
+                        )}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+
+                  {activeEngravingTab === 'herbivore' && (
+                    <>
+                      <EngravingCard
+                        meta={HUNTER_INSCRIPTION_META.LOOT_LUCK}
+                        engravingData={HUNTER_ENGRAVING.LOOT_LUCK}
+                        value={config.lootLuckLevel}
+                        max={HUNTER_ENGRAVING.LOOT_LUCK.length}
+                        isActive={config.lootLuckLevel > 0 && config.swordLevel >= HUNTER_ENGRAVING.LOOT_LUCK[config.lootLuckLevel - 1].minEnhance}
+                        onValueChange={v => update('lootLuckLevel', v)}
+                        getEffectText={v => v === 0 ? '효과 없음' : `${LOOT_LUCK_RATES[v]}% 확률로 전리품 +1개`}
+                        toolLabel="대검"
+                      />
+                      <EngravingCard
+                        meta={HUNTER_INSCRIPTION_META.TRAIL_TRACK}
+                        engravingData={HUNTER_ENGRAVING.TRAIL_TRACK}
+                        value={config.trailTrackLevel}
+                        max={HUNTER_ENGRAVING.TRAIL_TRACK.length}
+                        isActive={config.trailTrackLevel > 0 && config.swordLevel >= HUNTER_ENGRAVING.TRAIL_TRACK[config.trailTrackLevel - 1].minEnhance}
+                        onValueChange={v => update('trailTrackLevel', v)}
+                        getEffectText={v => v === 0 ? '효과 없음' : `흔적 추적 확률 +${HUNTER_ENGRAVING.TRAIL_TRACK[v - 1].effect}%`}
+                        toolLabel="대검"
+                      />
+                      <EngravingCard
+                        meta={HUNTER_INSCRIPTION_META.HUNTER_ROULETTE}
+                        engravingData={HUNTER_ENGRAVING.HUNTER_ROULETTE}
+                        value={config.hunterRouletteLevel}
+                        max={HUNTER_ENGRAVING.HUNTER_ROULETTE.length}
+                        isActive={config.hunterRouletteLevel > 0 && config.swordLevel >= HUNTER_ENGRAVING.HUNTER_ROULETTE[config.hunterRouletteLevel - 1].minEnhance}
+                        onValueChange={v => update('hunterRouletteLevel', v)}
+                        getEffectText={v => v === 0 ? '효과 없음' : `주사위 등장 ${HUNTER_ROULETTE_RATES[v]}% · 기대 전리품 +${(HUNTER_ROULETTE_RATES[v] / 100 * 19.25).toFixed(2)}개`}
+                        toolLabel="대검"
+                      />
+                    </>
+                  )}
+
+                  {activeEngravingTab === 'inscription' && (
+                    <>
+                      <EngravingCard
+                        meta={HUNTER_INSCRIPTION_META.FRAGMENT_SEARCH}
+                        engravingData={HUNTER_ENGRAVING.FRAGMENT_SEARCH}
+                        value={config.fragmentSearchLevel}
+                        max={HUNTER_ENGRAVING.FRAGMENT_SEARCH.length}
+                        isActive={config.fragmentSearchLevel > 0 && config.swordLevel >= HUNTER_ENGRAVING.FRAGMENT_SEARCH[config.fragmentSearchLevel - 1].minEnhance}
+                        onValueChange={v => update('fragmentSearchLevel', v)}
+                        getEffectText={v => v === 0 ? '효과 없음' : `조각 획득 확률 +${HUNTER_ENGRAVING.FRAGMENT_SEARCH[v - 1].effect}%`}
+                        toolLabel="대검"
+                      />
+                      <EngravingCard
+                        meta={HUNTER_INSCRIPTION_META.FRAGMENT_RESONANCE}
+                        engravingData={HUNTER_ENGRAVING.FRAGMENT_RESONANCE}
+                        value={config.fragmentResonanceLevel}
+                        max={HUNTER_ENGRAVING.FRAGMENT_RESONANCE.length}
+                        isActive={config.fragmentResonanceLevel > 0 && config.swordLevel >= HUNTER_ENGRAVING.FRAGMENT_RESONANCE[config.fragmentResonanceLevel - 1].minEnhance}
+                        onValueChange={v => update('fragmentResonanceLevel', v)}
+                        getEffectText={v => v === 0 ? '효과 없음' : `각인석 공명 확률 ${HUNTER_ENGRAVING.FRAGMENT_RESONANCE[v - 1].effect * 0.1}%`}
+                        toolLabel="대검"
+                      />
+                      <EngravingCard
+                        meta={HUNTER_INSCRIPTION_META.SAND_SEARCH}
+                        engravingData={HUNTER_ENGRAVING.SAND_SEARCH}
+                        value={config.sandSearchLevel}
+                        max={HUNTER_ENGRAVING.SAND_SEARCH.length}
+                        isActive={config.sandSearchLevel > 0 && config.swordLevel >= HUNTER_ENGRAVING.SAND_SEARCH[config.sandSearchLevel - 1].minEnhance}
+                        onValueChange={v => update('sandSearchLevel', v)}
+                        getEffectText={v => v === 0 ? '효과 없음' : `모래 획득 확률 +${HUNTER_ENGRAVING.SAND_SEARCH[v - 1].effect}%`}
+                        toolLabel="대검"
+                      />
+                    </>
+                  )}
+
                   <p className="text-[10px] text-muted-foreground/70">
                     각인 효과는 평균 기대값으로 반영됩니다.
                   </p>
@@ -395,20 +450,21 @@ export function HunterRevenueClient() {
                   </span>
                   <CoinIcon size={14} className="mb-0.5" />
                 </div>
-
+                <p className="text-[9px] text-white/30">* 육식동물 최저 체력 포획 · 각인석 조사비용 ·  공룡 계약서 비용 반영 · 비용 차감 후 금액입니다</p>
                 <div className="pt-3 border-t border-white/20 space-y-1.5">
                   {[
-                    { label: '계약서', img: '/img/hunter/island/soul_contract_blue.png', revenue: result.contractRevenue, enabled: config.contractEnabled },
-                    { label: '각인석', img: '/img/hunter/island/suspicious_engraving_stone.png', revenue: result.inscriptionRevenue, enabled: config.inscriptionEnabled },
-                    { label: '육식동물', img: '/img/hunter/island/leopard_egg.png', revenue: result.predatorRevenue, enabled: config.predatorEnabled },
-                    { label: '공룡', img: '/img/hunter/island/fossil_sand_1.png', revenue: result.dinoRevenue, enabled: config.dinoEnabled },
-                  ].map(({ label, img, revenue, enabled }) => (
+                    { label: '계약서', img: '/img/hunter/island/soul_contract_blue.png', revenue: result.contractRevenue, enabled: config.contractEnabled, sub: config.contractEnabled && result.contractMaterialCostPerDay > 0 ? `영혼불꽃 ${Math.round(result.contractMaterialCostPerDay).toLocaleString()}` : undefined },
+                    { label: '각인석', img: '/img/hunter/island/suspicious_engraving_stone.png', revenue: result.inscriptionRevenue, enabled: config.inscriptionEnabled, sub: config.inscriptionEnabled && result.investigationCostPerDay > 0 ? `조사 비용 ${Math.round(result.investigationCostPerDay).toLocaleString()}` : undefined },
+                    { label: '육식동물', img: '/img/hunter/island/leopard_egg.png', revenue: result.predatorRevenue, enabled: config.predatorEnabled, sub: config.predatorEnabled && result.trapCostPerDay > 0 ? `덫 비용 ${Math.round(result.trapCostPerDay).toLocaleString()}` : undefined },
+                    { label: '공룡', img: '/img/hunter/island/fossil_sand_1.png', revenue: result.dinoRevenue, enabled: config.dinoEnabled, sub: config.dinoEnabled && result.dinoContractCost > 0 ? `계약서 ${Math.round(result.dinoContractCost).toLocaleString()}` : undefined },
+                  ].map(({ label, img, revenue, enabled, sub }) => (
                     <div key={label} className={`flex items-center justify-between text-[11px] ${enabled ? '' : 'opacity-40'}`}>
                       <span className="flex items-center gap-1.5 text-white/70">
                         <Image src={img} alt={label} width={14} height={14} unoptimized className="object-contain [image-rendering:pixelated]" />
                         {label}
                       </span>
                       <span className="flex items-center gap-1.5 font-mono text-white">
+                        {sub && <span className="text-[9px] text-white/40 mr-2">{sub}</span>}
                         {Math.round(revenue).toLocaleString()}
                         <CoinIcon size={9} />
                         <span className="text-white/40 text-[10px] w-8 text-right">
@@ -449,10 +505,10 @@ export function HunterRevenueClient() {
                         <div className="flex flex-col gap-0.5">
                           <div className="text-[10px] text-muted-foreground">전리품</div>
                           <div className="font-bold text-foreground font-mono text-sm leading-tight">
-                            {formatSets(result.kills * SWORD_DATA[config.swordLevel - 1].lootDrops)}
+                            {formatSets(result.kills * SWORD_DATA[config.swordLevel - 1].lootDrops + result.lootLuckPerDay + result.rouletteLootPerDay)}
                           </div>
                           <div className="text-[9px] text-muted-foreground">
-                            ({formatNum(result.kills * SWORD_DATA[config.swordLevel - 1].lootDrops)}개)
+                            ({formatNum(result.kills * SWORD_DATA[config.swordLevel - 1].lootDrops + result.lootLuckPerDay + result.rouletteLootPerDay)}개)
                           </div>
                         </div>
                       </div>
@@ -537,7 +593,7 @@ export function HunterRevenueClient() {
                         <div className="flex flex-col gap-0.5">
                           <div className="text-[10px] text-purple-700 dark:text-purple-300">수상한 각인석</div>
                           <div className="font-bold font-mono text-sm leading-tight text-purple-700 dark:text-purple-300">
-                            {(result.fragmentsPerDay / 5).toFixed(1)}개
+                            {result.investigationsPerDay.toFixed(1)}개
                           </div>
                         </div>
                       </div>

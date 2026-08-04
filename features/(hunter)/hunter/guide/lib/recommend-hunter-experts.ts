@@ -37,6 +37,8 @@ const REVENUE_ENGRAVINGS = [
   { key: 'FRAGMENT_SEARCH' as const, simKey: 'fragmentSearchLevel' as const },
   { key: 'FRAGMENT_RESONANCE' as const, simKey: 'fragmentResonanceLevel' as const },
   { key: 'SAND_SEARCH' as const, simKey: 'sandSearchLevel' as const },
+  { key: 'HUNTER_ROULETTE' as const, simKey: 'hunterRouletteLevel' as const },
+  { key: 'LOOT_LUCK' as const, simKey: 'lootLuckLevel' as const },
 ] as const;
 
 const DEFAULT_GAME_PRICES: GamePrices = {
