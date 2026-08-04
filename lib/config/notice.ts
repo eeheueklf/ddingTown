@@ -9,6 +9,14 @@ export interface Notice {
 
 export const NOTICES: Notice[] = [
   {
+    id: 'u-2026-08-04-v2.21.0',
+    type: 'update',
+    title: 'v2.21.0 사냥 일일 수익 계산기 출시',
+    date: '2026-08-04',
+    content: `사냥 탭에 일일 수익 계산기가 추가되었습니다.
+- 사냥 전문가 세팅 페이지에서 일일 사냥 수익을 계산할 수 있습니다.`,
+  },
+  {
     id: 'u-2026-07-31-v2.20.0',
     type: 'update',
     title: 'v2.20.0 라이프스톤 계산기 출시',

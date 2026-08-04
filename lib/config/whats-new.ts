@@ -1,6 +1,13 @@
 
 export const NEWFEATURES = [
   {
+    version: "v2.21.0",
+    date: "2026.08.04",
+    title: "사냥 일일 수익 계산기 출시",
+    description: `사냥 전문가 세팅 페이지에서 일일 수익을 계산할 수 있습니다!`,
+    img: "/img/home/whats-new/v2.21.0.png",
+  },
+  {
     version: "v2.20.0",
     date: "2026.07.31",
     title: "라이프스톤 계산기 출시",
