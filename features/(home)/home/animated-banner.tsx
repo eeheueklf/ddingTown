@@ -45,7 +45,7 @@ export function AnimatedWebBanner({ initialIndex = 0 }: { initialIndex?: number 
         setIndex(prev => (prev + 1) % BANNERS.length);
         setVisible(true);
       }, 800);
-    }, 10000);
+    }, 7000);
     return () => clearInterval(id);
   }, []);
 
