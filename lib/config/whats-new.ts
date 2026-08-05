@@ -1,6 +1,13 @@
 
 export const NEWFEATURES = [
   {
+    version: "v2.21.1",
+    date: "2026.08.05",
+    title: "연금 계산기 완성품 필터링",
+    description: `완성품 클릭 시 해당 완성품의 필요 재료를 확인할 수 있습니다.(제안:@다루님)`,
+    img: "/img/home/whats-new/v2.21.1.png",
+  },
+  {
     version: "v2.21.0",
     date: "2026.08.04",
     title: "사냥 일일 수익 계산기 출시",

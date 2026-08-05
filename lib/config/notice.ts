@@ -9,6 +9,13 @@ export interface Notice {
 
 export const NOTICES: Notice[] = [
   {
+    id: 'u-2026-08-05-v2.21.1',
+    type: 'update',
+    title: 'v2.21.1 연금 계산기 완성품 필터링 기능 추가',
+    date: '2026-08-05',
+    content: `연금 계산기 완성품 클릭 필터 추가`,
+  },
+  {
     id: 'u-2026-08-04-v2.21.0',
     type: 'update',
     title: 'v2.21.0 사냥 일일 수익 계산기 출시',
