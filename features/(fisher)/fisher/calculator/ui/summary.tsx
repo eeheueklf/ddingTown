@@ -102,6 +102,11 @@ function fmtQty(qty: number, useStack: boolean, useSlot: boolean = false, slotSi
   return rem > 0 ? `${sets}셋 ${rem}개` : `${sets}셋`;
 }
 
+function isT2(name: string) {
+  const ings = ITEM_DIRECT_RECIPE[name];
+  return !!ings && ings.every(ing => ing.type !== "seafood");
+}
+
 function ItemBadge({ item, qty, variant, useStack, useSlot = false, fullName, timeSec, fromInventory = 0, tonicExtra = 0 }: { item: string; qty: number; variant: "l1" | "l2"; useStack: boolean; useSlot?: boolean; fullName: boolean; timeSec: number; fromInventory?: number; tonicExtra?: number }) {
   const meta = ITEM_METADATA[item];
   const ingredients = ITEM_DIRECT_RECIPE[item] || [];
@@ -160,6 +165,7 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
   const [openTiers, setOpenTiers] = useState<Record<number, boolean>>({ 0: true, 1: true, 2: true, 3: true });
   const [showTonicMaterials, setShowTonicMaterials] = useState(false);
   const [activeTab, setActiveTab] = useState<"list" | "timeline">("list");
+  const [selectedRecipeId, setSelectedRecipeId] = useState<string | null>(null);
 
   const toggleTier = (tier: number) => setOpenTiers(prev => ({ ...prev, [tier]: !prev[tier] }));
 
@@ -188,10 +194,6 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
 
     if (hasResults) {
       const remainingInvForTime = { ...intermediateInventory };
-      const isT2 = (name: string) => {
-        const ings = ITEM_DIRECT_RECIPE[name];
-        return !!ings && ings.every(ing => ing.type !== "seafood");
-      };
       const sortedTimeKeys = Object.keys(remainingInvForTime).sort((a, b) => {
         const aIsT2 = isT2(a) ? 0 : 1;
         const bIsT2 = isT2(b) ? 0 : 1;
@@ -280,11 +282,6 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
   // 0성->1성->2성->3성 순으로 보유 중간재료를 순차 차감
   const tierInventoryData = useMemo(() => {
     const remainingInvForRender = { ...intermediateInventory };
-    // T2(핵/결정/영약) 먼저 처리해야 재귀로 l1이 감산되어 T1 재고가 낭비되지 않음
-    const isT2 = (name: string) => {
-      const ings = ITEM_DIRECT_RECIPE[name];
-      return !!ings && ings.every(ing => ing.type !== "seafood");
-    };
     const sortedInvKeys = Object.keys(remainingInvForRender).sort((a, b) => {
       const aIsT2 = isT2(a) ? 0 : 1;
       const bIsT2 = isT2(b) ? 0 : 1;
@@ -337,6 +334,100 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
     }
     return result;
   }, [craftResults, intermediateInventory]);
+
+  useEffect(() => {
+    if (selectedRecipeId && !craftResults[selectedRecipeId]) {
+      setSelectedRecipeId(null);
+    }
+  }, [craftResults, selectedRecipeId]);
+
+  const selectedRecipeData = useMemo(() => {
+    if (!selectedRecipeId) return null;
+    const selQty = craftResults[selectedRecipeId] || 0;
+    const steps = RECIPE_STEPS[selectedRecipeId];
+    const selL1: Record<string, number> = {};
+    const selL2: Record<string, number> = {};
+    if (steps) {
+      for (const [item, count] of Object.entries(steps.level1)) selL1[item] = count * selQty;
+      for (const [item, count] of Object.entries(steps.level2)) selL2[item] = count * selQty;
+    }
+    const selInv = { ...intermediateInventory };
+    const selSortedKeys = Object.keys(selInv).sort((a, b) => {
+      const aIsT2 = isT2(a) ? 0 : 1;
+      const bIsT2 = isT2(b) ? 0 : 1;
+      if (aIsT2 !== bIsT2) return aIsT2 - bIsT2;
+      return (ITEM_METADATA[b]?.tier ?? 0) - (ITEM_METADATA[a]?.tier ?? 0);
+    });
+    for (const item of selSortedKeys) {
+      const have = selInv[item];
+      if (have <= 0) continue;
+      if (selL1[item] !== undefined) {
+        const d = Math.min(have, selL1[item]);
+        selL1[item] = Math.max(0, selL1[item] - d);
+        selInv[item] -= d;
+      }
+      const haveNow = selInv[item];
+      if (haveNow > 0 && selL2[item] !== undefined) {
+        const deducted = Math.min(haveNow, selL2[item]);
+        selL2[item] = Math.max(0, selL2[item] - deducted);
+        selInv[item] -= deducted;
+        for (const ing of (ITEM_DIRECT_RECIPE[item] || []) as Component[]) {
+          if (ing.type === "item" && selL1[ing.name] !== undefined)
+            selL1[ing.name] = Math.max(0, selL1[ing.name] - deducted * ing.amount);
+        }
+      }
+    }
+    const l1Entries = sortByOrder(
+      Object.entries(selL1)
+        .map(([item, qty]) => {
+          const itemTier = ITEM_METADATA[item]?.tier;
+          const isPairCraft = itemTier === 1 || itemTier === 2;
+          return [item, isPairCraft ? Math.ceil(qty / 2) * 2 : qty];
+        })
+        .filter(([, qty]) => (qty as number) > 0) as [string, number][]
+    );
+    const l2Entries = sortByOrder(
+      (Object.entries(selL2) as [string, number][]).filter(([, qty]) => qty > 0)
+    );
+    const seafoodMap: Record<string, number> = {};
+    const l1Subs: Record<string, number> = {};
+    const l2Subs: Record<string, number> = {};
+    for (const [itemName, qty] of Object.entries(selL1)) {
+      const itemTier = ITEM_METADATA[itemName]?.tier;
+      const isPairCraft = itemTier === 1 || itemTier === 2;
+      const craftRuns = isPairCraft ? Math.ceil(qty / 2) : qty;
+      for (const ing of (ITEM_DIRECT_RECIPE[itemName] || []) as Component[]) {
+        if (ing.type === "seafood") {
+          const key = `${ing.name}${ing.star}`;
+          seafoodMap[key] = (seafoodMap[key] || 0) + craftRuns * ing.amount;
+        } else if (ing.type === "sub") {
+          l1Subs[ing.name] = (l1Subs[ing.name] || 0) + craftRuns * ing.amount;
+        }
+      }
+    }
+    for (const [itemName, qty] of Object.entries(selL2)) {
+      for (const ing of (ITEM_DIRECT_RECIPE[itemName] || []) as Component[]) {
+        if (ing.type === "sub") {
+          l2Subs[ing.name] = (l2Subs[ing.name] || 0) + qty * ing.amount;
+        }
+      }
+    }
+    const seafoodEntries = (Object.entries(seafoodMap) as [string, number][])
+      .filter(([, qty]) => qty > 0)
+      .sort(([a], [b]) => {
+        const starA = Number(a.slice(-1)), starB = Number(b.slice(-1));
+        if (starA !== starB) return starA - starB;
+        const ORDER = ["굴", "소라", "문어", "미역", "성게"];
+        return ORDER.indexOf(a.slice(0, -1)) - ORDER.indexOf(b.slice(0, -1));
+      });
+    return {
+      l1Entries,
+      l2Entries,
+      seafoodEntries,
+      l1SubEntries: sortBySub((Object.entries(l1Subs) as [string, number][]).filter(([, qty]) => qty > 0)),
+      l2SubEntries: sortBySub((Object.entries(l2Subs) as [string, number][]).filter(([, qty]) => qty > 0)),
+    };
+  }, [selectedRecipeId, craftResults, intermediateInventory]);
 
   // 희석액 중간재료/어패류/부재료를 1-3성 섹션에 편입 표시
   const tonicCount = craftResults["t3_0star_tonic"] || 0;
@@ -639,8 +730,6 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
                   const ORDER = ["굴", "소라", "문어", "미역", "성게"];
                   return ORDER.indexOf(a.slice(0, -1)) - ORDER.indexOf(b.slice(0, -1));
                 });
-              const hasSeafood = seafoodEntries.length > 0;
-
               const l1Entries = sortByOrder(
                 Object.entries(l1)
                   .map(([item, qty]) => {
@@ -657,8 +746,18 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
               const l1SubEntries = sortBySub((Object.entries(l1Subs) as [string, number][]).filter(([, qty]) => qty > 0));
               const l2SubEntries = sortBySub((Object.entries(l2Subs) as [string, number][]).filter(([, qty]) => qty > 0));
 
-              const hasIntermediates = l1Entries.length > 0 || l2Entries.length > 0;
-              const hasSubs = l1SubEntries.length > 0 || l2SubEntries.length > 0;
+              const tierContainsSelected = selectedRecipeId !== null && tierCrafts.some(([id]) => id === selectedRecipeId);
+              const sel = tierContainsSelected ? selectedRecipeData : null;
+
+              const displayL1Entries = sel ? sel.l1Entries : l1Entries;
+              const displayL2Entries = sel ? sel.l2Entries : l2Entries;
+              const displaySeafoodEntries = sel ? sel.seafoodEntries : seafoodEntries;
+              const displayL1SubEntries = sel ? sel.l1SubEntries : l1SubEntries;
+              const displayL2SubEntries = sel ? sel.l2SubEntries : l2SubEntries;
+
+              const hasIntermediates = displayL1Entries.length > 0 || displayL2Entries.length > 0;
+              const hasSeafood = displaySeafoodEntries.length > 0;
+              const hasSubs = displayL1SubEntries.length > 0 || displayL2SubEntries.length > 0;
               // 0성: 편입 ON이면 하위 섹션 숨김 (해당 내용이 1-3성에 표시됨)
               const hideSubSections = tier === 0 && showTonicMaterials && tonicCount > 0;
 
@@ -700,7 +799,7 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
                           const recipeIngredients = recipe ? (ITEM_DIRECT_RECIPE[recipe.name] as Component[] | undefined) : undefined;
 
                           return (
-                            <div key={id} className={`relative group flex items-center justify-between p-3 rounded-xl border ${border} ${bg} gap-3 cursor-help`}>
+                            <div key={id} onClick={() => setSelectedRecipeId(prev => prev === id ? null : id)} className={`relative group flex items-center justify-between p-3 rounded-xl border ${selectedRecipeId === id ? 'border-indigo-500/60 shadow-sm shadow-indigo-500/20' : border} ${bg} gap-3 cursor-pointer select-none transition-all`}>
                               {recipeIngredients && recipeIngredients.length > 0 && (
                                 <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-3 py-2 bg-zinc-800 dark:bg-zinc-100 border border-zinc-700 dark:border-zinc-300 rounded-lg shadow-xl opacity-0 group-hover:opacity-100 transition-all duration-200 pointer-events-none z-50 flex flex-col gap-2 w-max scale-95 group-hover:scale-100 origin-bottom">
                                   <div className="flex flex-col gap-1">
@@ -751,23 +850,30 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
 
                     {hasIntermediates && !hideSubSections && (
                       <div className="p-3 space-y-2">
-                        <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wide">제작할 중간 재료</p>
-                        {l1Entries.length > 0 && (
+                        <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wide flex items-center gap-1.5 flex-wrap">
+                          제작할 중간 재료
+                          {tierContainsSelected && (
+                            <button onClick={() => setSelectedRecipeId(null)} className="normal-case font-semibold text-[10px] text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/30 border border-indigo-300 dark:border-indigo-700/50 rounded px-1.5 py-0.5 hover:opacity-70 cursor-pointer transition-opacity">
+                              {RECIPES.find(r => r.id === selectedRecipeId)?.name} · 해제
+                            </button>
+                          )}
+                        </p>
+                        {displayL1Entries.length > 0 && (
                           <div className="space-y-1">
                             <p className="text-[11px] text-muted-foreground pl-0.5">▸ 1단계</p>
                             <div className="flex flex-wrap gap-1.5">
-                              {l1Entries.map(([item, qty]) => (
-                                <ItemBadge key={item} item={item} qty={qty} variant="l1" useStack={useStack} fullName={fullName} timeSec={Math.floor(getItemTimeSec(item, qty, false, tier) * (1 - timeReductionRate))} fromInventory={l1Inv[item] || 0} tonicExtra={l1TonicExtras[item] || 0} />
+                              {displayL1Entries.map(([item, qty]) => (
+                                <ItemBadge key={item} item={item} qty={qty} variant="l1" useStack={useStack} fullName={fullName} timeSec={Math.floor(getItemTimeSec(item, qty, false, tier) * (1 - timeReductionRate))} fromInventory={tierContainsSelected ? 0 : (l1Inv[item] || 0)} tonicExtra={tierContainsSelected ? 0 : (l1TonicExtras[item] || 0)} />
                               ))}
                             </div>
                           </div>
                         )}
-                        {l2Entries.length > 0 && (
+                        {displayL2Entries.length > 0 && (
                           <div className="space-y-1">
                             <p className="text-[11px] text-muted-foreground pl-0.5">▸ 2단계</p>
                             <div className="flex flex-wrap gap-1.5">
-                              {l2Entries.map(([item, qty]) => (
-                                <ItemBadge key={item} item={item} qty={qty} variant="l2" useStack={useStack} useSlot={useSlot} fullName={fullName} timeSec={Math.floor(getItemTimeSec(item, qty, false, tier) * (1 - timeReductionRate))} fromInventory={l2Inv[item] || 0} tonicExtra={l2TonicExtras[item] || 0} />
+                              {displayL2Entries.map(([item, qty]) => (
+                                <ItemBadge key={item} item={item} qty={qty} variant="l2" useStack={useStack} useSlot={useSlot} fullName={fullName} timeSec={Math.floor(getItemTimeSec(item, qty, false, tier) * (1 - timeReductionRate))} fromInventory={tierContainsSelected ? 0 : (l2Inv[item] || 0)} tonicExtra={tierContainsSelected ? 0 : (l2TonicExtras[item] || 0)} />
                               ))}
                             </div>
                           </div>
@@ -779,7 +885,7 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
                       <div className="p-3 space-y-2">
                         <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wide">필요 어패류 </p>
                         <div className="flex flex-wrap gap-1.5">
-                          {seafoodEntries.map(([key, qty]) => {
+                          {displaySeafoodEntries.map(([key, qty]) => {
                             const star = key.slice(-1);
                             const name = key.slice(0, -1) as SeafoodType;
                             return (
@@ -797,11 +903,11 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
                     {hasSubs && !hideSubSections && (
                       <div className="p-3 space-y-2">
                         <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wide">필요 부재료</p>
-                        {l1SubEntries.length > 0 && (
+                        {displayL1SubEntries.length > 0 && (
                           <div className="space-y-1">
                             <p className="text-[11px] text-muted-foreground pl-0.5">▸ 1단계</p>
                             <div className="flex flex-wrap gap-1.5">
-                              {l1SubEntries.map(([sub, qty]: [string, number]) => (
+                              {displayL1SubEntries.map(([sub, qty]: [string, number]) => (
                                 <div key={sub} className="text-xs px-2.5 py-1.5 rounded-md bg-muted/50 border border-border text-foreground flex items-center gap-1.5">
                                   <img src={`/img/fisher/sub/${SUB_MATERIAL_SLUG[sub as SubMaterial]}.png`} alt={sub} className="w-4 h-4 [image-rendering:pixelated]" />
                                   <span>{sub}</span>
@@ -811,14 +917,14 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
                             </div>
                           </div>
                         )}
-                        {l1SubEntries.length > 0 && l2SubEntries.length > 0 && (
+                        {displayL1SubEntries.length > 0 && displayL2SubEntries.length > 0 && (
                           <div className="border-t border-border/60" />
                         )}
-                        {l2SubEntries.length > 0 && (
+                        {displayL2SubEntries.length > 0 && (
                           <div className="space-y-1">
                             <p className="text-[11px] text-muted-foreground pl-0.5">▸ 2단계</p>
                             <div className="flex flex-wrap gap-1.5">
-                              {l2SubEntries.map(([sub, qty]: [string, number]) => (
+                              {displayL2SubEntries.map(([sub, qty]: [string, number]) => (
                                 <div key={sub} className="text-xs px-2.5 py-1.5 rounded-md bg-muted/50 border border-border text-foreground flex items-center gap-1.5">
                                   <img src={`/img/fisher/sub/${SUB_MATERIAL_SLUG[sub as SubMaterial]}.png`} alt={sub} className="w-4 h-4 [image-rendering:pixelated]" />
                                   <span>{sub}</span>
