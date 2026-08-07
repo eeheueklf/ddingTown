@@ -26,7 +26,20 @@ export interface FarmerConfig {
   coffeeKeep: number;
   fastWarm: number;
   coffeeClick: number;
+  floristIntro: number;
+  fragranceHandler: number;
+  beautyPeak: number;
 }
+
+export const DEFAULT_FARMER_CONFIG: FarmerConfig = {
+  farmStudy: 0, woodcutting: 0, fruitParty: 0, fireUp: 0,
+  natureGift: 0, harvestBonus: 0, sweep: 0, bulkCook: 0,
+  foodPrice: 0, kingCrop: 0, seedBonus: 0, kitchenSlot: 0,
+  baseDrop: 0, harvestRange: 0, humanTractor: 0, processSlot: 0, seedPlant: 0,
+  freshKeep: 0, milkSlot: 0, coffeePrice: 0, coffeeTray: 0,
+  barista: 0, coffeeKeep: 0, fastWarm: 0, coffeeClick: 0,
+  floristIntro: 0, fragranceHandler: 0, beautyPeak: 0,
+};
 
 export function calculateFarmerSimulation(params: FarmerConfig) {
   const skillEntries: [number, { lv: number; point: number; gold: number; stone: number; effect: number }[]][] = [
@@ -55,6 +68,9 @@ export function calculateFarmerSimulation(params: FarmerConfig) {
     [params.coffeeKeep, FARMER_SKILL_DATA.COFFEE_KEEP],
     [params.fastWarm, FARMER_SKILL_DATA.FAST_WARM],
     [params.coffeeClick, FARMER_SKILL_DATA.COFFEE_CLICK],
+    [params.floristIntro, FARMER_SKILL_DATA.FLORIST_INTRO],
+    [params.fragranceHandler, FARMER_SKILL_DATA.FRAGRANCE_HANDLER],
+    [params.beautyPeak, FARMER_SKILL_DATA.BEAUTY_PEAK],
   ];
 
   let totalSkillGold = 0;

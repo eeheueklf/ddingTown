@@ -2,24 +2,27 @@
 
 import React, { useState } from 'react';
 import { useFarmerSimulator, FarmerConfig } from '../hooks/useFarmerSimulator';
+import { DEFAULT_FARMER_CONFIG } from '../service/farmer-simulator-service';
 import { FarmerSkillTree } from './FarmerSkillTree';
 import { SKILL_META } from './skill-meta';
 import { useUser } from '@/features/_layouts/hooks/useUser';
 import { ExpertSettingLayout } from '@/shared/components/expert-setting-layout';
 
-const CATEGORIES = ['all', 'harvest', 'kitchen', 'coffee'] as const;
+const CATEGORIES = ['all', 'harvest', 'kitchen', 'coffee', 'serenity'] as const;
 
 const CATEGORY_NAMES = {
   all: '전체',
   harvest: '수확',
   kitchen: '가공/요리',
   coffee: '커피',
+  serenity: '꽃 채집',
 };
 
 const CATEGORY_STYLES = {
   harvest: 'bg-green-500/10 text-green-400 border border-green-500/20',
   kitchen: 'bg-orange-500/10 text-orange-400 border border-orange-500/20',
   coffee: 'bg-yellow-700/10 text-yellow-600 border border-yellow-700/20',
+  serenity: 'bg-purple-500/10 text-purple-400 border border-purple-500/20',
 };
 
 const CATEGORY_FILTER_ACTIVE = {
@@ -27,6 +30,7 @@ const CATEGORY_FILTER_ACTIVE = {
   harvest: 'bg-green-500/10 shadow-sm text-green-500 border border-green-500/25',
   kitchen: 'bg-orange-500/10 shadow-sm text-orange-500 border border-orange-500/25',
   coffee: 'bg-yellow-700/10 shadow-sm text-yellow-700 dark:text-yellow-400 border border-yellow-700/25',
+  serenity: 'bg-purple-500/10 shadow-sm text-purple-500 border border-purple-500/25',
 };
 
 const CATEGORY_DOT = {
@@ -34,15 +38,7 @@ const CATEGORY_DOT = {
   harvest: 'bg-green-500',
   kitchen: 'bg-orange-500',
   coffee: 'bg-yellow-600',
-};
-
-const DEFAULT_CONFIG: FarmerConfig = {
-  farmStudy: 0, woodcutting: 0, fruitParty: 0, fireUp: 0,
-  natureGift: 0, harvestBonus: 0, sweep: 0, bulkCook: 0,
-  foodPrice: 0, kingCrop: 0, seedBonus: 0, kitchenSlot: 0,
-  baseDrop: 0, harvestRange: 0, humanTractor: 0, processSlot: 0, seedPlant: 0,
-  freshKeep: 0, milkSlot: 0, coffeePrice: 0, coffeeTray: 0,
-  barista: 0, coffeeKeep: 0, fastWarm: 0, coffeeClick: 0,
+  serenity: 'bg-purple-500',
 };
 
 export function FarmerSettingClient() {
@@ -75,12 +71,15 @@ export function FarmerSettingClient() {
     coffeeKeep: simulator.coffeeKeep,
     fastWarm: simulator.fastWarm,
     coffeeClick: simulator.coffeeClick,
+    floristIntro: simulator.floristIntro,
+    fragranceHandler: simulator.fragranceHandler,
+    beautyPeak: simulator.beautyPeak,
   };
 
   const [selectedSkillKey, setSelectedSkillKey] = useState<keyof FarmerConfig>('farmStudy');
   const [treeCategory, setTreeCategory] = useState<typeof CATEGORIES[number]>('all');
 
-  const handleResetAll = () => simulator.setConfig({ ...DEFAULT_CONFIG });
+  const handleResetAll = () => simulator.setConfig({ ...DEFAULT_FARMER_CONFIG });
 
   return (
     <ExpertSettingLayout

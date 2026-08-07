@@ -11,7 +11,7 @@ interface NodeDef {
   data: { lv: number; point: number; gold: number; stone: number; effect: number }[];
   unit: string;
   max: number;
-  category: 'harvest' | 'kitchen' | 'coffee';
+  category: 'harvest' | 'kitchen' | 'coffee' | 'serenity';
 }
 
 export function skillImg(num: number) {
@@ -44,11 +44,14 @@ export const SKILL: Record<number, NodeDef> = {
   22: { key: 'coffeeKeep', name: '풍미 유지 기술', data: FARMER_SKILL_DATA.COFFEE_KEEP, unit: '일', max: 3, category: 'coffee' },
   24: { key: 'fastWarm', name: '빠르고 따뜻하게', data: FARMER_SKILL_DATA.FAST_WARM, unit: '%', max: 3, category: 'coffee' },
   23: { key: 'coffeeClick', name: '식은 커피 먹기지', data: FARMER_SKILL_DATA.COFFEE_CLICK, unit: '%', max: 3, category: 'coffee' },
+  26: { key: 'floristIntro', name: '플로리스트 입문', data: FARMER_SKILL_DATA.FLORIST_INTRO, unit: '%', max: 4, category: 'serenity' },
+  27: { key: 'fragranceHandler', name: '향기를 다루는 사람', data: FARMER_SKILL_DATA.FRAGRANCE_HANDLER, unit: '회', max: 5, category: 'serenity' },
+  28: { key: 'beautyPeak', name: '아름다움의 극치', data: FARMER_SKILL_DATA.BEAUTY_PEAK, unit: '%', max: 10, category: 'serenity' },
 };
 
 const NW = 72;
-const NH = 60;
-const GAP_Y = 24;
+const NH = 50;
+const GAP_Y = 20;
 const ROWS = 13;
 
 const ROW_TOP: readonly number[] = (() => {
@@ -76,13 +79,16 @@ const LAYOUT: Record<number, { row: number; cx: number }> = {
   12: { row: 6, cx: C4[1] }, 13: { row: 6, cx: C4[3] },
   14: { row: 7, cx: C4[0] }, 15: { row: 7, cx: C4[2] },
   25: { row: 9, cx: C4[0] },
+  26: { row: 10, cx: C4[0] },
+  27: { row: 11, cx: C4[0] },
+  28: { row: 12, cx: C4[0] },
   16: { row: 8, cx: C4[1] }, 17: { row: 8, cx: C4[3] },
-  18: { row: 9, cx: C4[2] }, 19: { row: 9, cx: C4[3] },
-  20: { row: 10, cx: C4[2] },
-  22: { row: 11, cx: C4[3] },
+  18: { row: 9, cx: C1[0] }, 19: { row: 9, cx: C2[1] },
+  20: { row: 10, cx: C1[0] },
+  22: { row: 11, cx: C4[2] },
   21: { row: 11, cx: C4[1] },
   23: { row: 12, cx: C4[1] },
-  24: { row: 12, cx: C4[3] },
+  24: { row: 12, cx: C4[2] },
 };
 
 const EDGES: [number, number][] = [
@@ -93,6 +99,7 @@ const EDGES: [number, number][] = [
   [6, 10], [8, 12], [7, 11], [9, 13],
   [10, 14], [12, 16], [11, 15], [13, 17],
   [14, 25],
+  [25, 26], [26, 27], [27, 28],
   [15, 18], [15, 19],
   [18, 20],
   [20, 21], [20, 22],
@@ -120,7 +127,7 @@ interface Props {
   selectedSkillKey?: keyof FarmerConfig;
   onSelectSkill?: (key: keyof FarmerConfig) => void;
   onUpdate?: (key: keyof FarmerConfig, value: number) => void;
-  highlightCategory?: 'all' | 'harvest' | 'kitchen' | 'coffee';
+  highlightCategory?: 'all' | 'harvest' | 'kitchen' | 'coffee' | 'serenity';
 }
 
 export function FarmerSkillTree({ levels, selectedSkillKey, onSelectSkill, highlightCategory = 'all' }: Props) {
@@ -153,7 +160,7 @@ export function FarmerSkillTree({ levels, selectedSkillKey, onSelectSkill, highl
                 const cLv = levels[SKILL[cn].key] ?? 0;
                 const style = edgeStyle(pLv, cLv);
 
-                const pY = rowTop(p.row) + 54;
+                const pY = rowTop(p.row) + NH - 6;
                 const cY = rowTop(c.row) + 4;
                 const pathD = bezier(p.cx, pY, c.cx, cY);
 

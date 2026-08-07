@@ -223,7 +223,38 @@ export const FARMER_SKILL_DATA = {
     { lv: 1, point: 10, gold: 1000000, stone: 20, effect: 3 },
     { lv: 2, point: 30, gold: 3000000, stone: 60, effect: 5 },
     { lv: 3, point: 50, gold: 5000000, stone: 100, effect: 10 },
-    { lv: 4, point: 100, gold: 10000000, stone: 200, effect: 20 },
+    { lv: 4, point: 70, gold: 6000000, stone: 140, effect: 20 },
+  ],
+
+  // [세레니티] 플로리스트 입문 (향기로운 이슬 드롭 확률 %)
+  FLORIST_INTRO: [
+    { lv: 1, point: 1, gold: 5000, stone: 2, effect: 1 },
+    { lv: 2, point: 20, gold: 1000000, stone: 40, effect: 2 },
+    { lv: 3, point: 30, gold: 2500000, stone: 60, effect: 3 },
+    { lv: 4, point: 50, gold: 5000000, stone: 100, effect: 4 },
+  ],
+
+  // [세레니티] 향기를 다루는 사람 (향기로운 이슬 주입 횟수)
+  FRAGRANCE_HANDLER: [
+    { lv: 1, point: 1, gold: 5000, stone: 2, effect: 9 },
+    { lv: 2, point: 10, gold: 1000000, stone: 40, effect: 8 },
+    { lv: 3, point: 30, gold: 3000000, stone: 60, effect: 7 },
+    { lv: 4, point: 50, gold: 5000000, stone: 100, effect: 6 },
+    { lv: 5, point: 70, gold: 7000000, stone: 140, effect: 5 },
+  ],
+
+  // [세레니티] 아름다움의 극치 (향장품 판매가 증가 %)
+  BEAUTY_PEAK: [
+    { lv: 1, point: 1, gold: 10000, stone: 2, effect: 1 },
+    { lv: 2, point: 3, gold: 30000, stone: 6, effect: 2 },
+    { lv: 3, point: 5, gold: 50000, stone: 10, effect: 3 },
+    { lv: 4, point: 7, gold: 300000, stone: 14, effect: 4 },
+    { lv: 5, point: 10, gold: 500000, stone: 20, effect: 5 },
+    { lv: 6, point: 15, gold: 1000000, stone: 30, effect: 6 },
+    { lv: 7, point: 20, gold: 2000000, stone: 40, effect: 10 },
+    { lv: 8, point: 30, gold: 3000000, stone: 60, effect: 15 },
+    { lv: 9, point: 50, gold: 5000000, stone: 100, effect: 30 },
+    { lv: 10, point: 90, gold: 9000000, stone: 180, effect: 50 },
   ],
 
   // [세레니티] 빠르고 따뜻하게 (우유 스티머 모듈 제작 시간 감소 %)
