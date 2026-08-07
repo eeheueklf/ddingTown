@@ -2,6 +2,8 @@ import { useMemo } from "react";
 import { useLocalStorage } from "@/shared/hooks/use-local-storage";
 import { useGamePrices } from "@/shared/hooks/use-game-prices";
 import { STORAGE_KEYS } from "@/lib/config/storage-keys";
+import { SKILL_DATA } from "@/lib/data/miner";
+import type { MinerExpertConfig } from "../../setting/hooks/useMinerSimulator";
 import {
   LIFESTONE_RECIPES,
   LIFESTONE_MATERIAL_GROUPS,
@@ -22,17 +24,29 @@ export interface RecipeResult {
   marketPrice: number;
   profit: number;
   goldPerHour: number;
+  revenuePerHour: number;
 }
 
 export function useLifestoneCalc() {
   const [prices, setPrices] = useLocalStorage<InputPrices>(STORAGE_KEYS.MINER_LIFESTONE_PRICES, {});
   const [selfSuppliedList, setSelfSuppliedList] = useLocalStorage<LifestoneMaterialId[]>(STORAGE_KEYS.MINER_LIFESTONE_SELF_SUPPLIED, []);
+  const [minerConfig] = useLocalStorage<Pick<MinerExpertConfig, "furnaceSpeed">>(
+    STORAGE_KEYS.MINER_EXPERT_CONFIG,
+    { furnaceSpeed: 0 }
+  );
   const {
     lifestoneLow,
     lifestoneMid,
     lifestoneHigh,
     abilityStonePrice,
   } = useGamePrices();
+
+  const furnaceSpeedPercent = useMemo(() => {
+    const lv = minerConfig.furnaceSpeed ?? 0;
+    return lv > 0 ? (SKILL_DATA.FURNACE_SPEED[lv - 1]?.effect ?? 0) : 0;
+  }, [minerConfig.furnaceSpeed]);
+
+  const furnaceSpeedReduction = furnaceSpeedPercent / 100;
 
   function updatePrice(id: LifestoneMaterialId, value: number) {
     setPrices(prev => ({ ...prev, [id]: value }));
@@ -72,14 +86,22 @@ export function useLifestoneCalc() {
       const totalCost = materialCosts.reduce((s, m) => s + m.cost, 0);
       const marketPrice = sharedMarketPrices[recipe.output] ?? 0;
       const profit = marketPrice * 0.95 - totalCost;
-      const goldPerHour = (marketPrice * 0.95 / recipe.craftMinutes) * 60;
-      return { recipe, materialCosts, totalCost, marketPrice, profit, goldPerHour };
+      const effectiveMinutes = recipe.craftMinutes * (1 - furnaceSpeedReduction);
+      const goldPerHour = (profit / effectiveMinutes) * 60;
+      const revenuePerHour = (marketPrice * 0.95 / effectiveMinutes) * 60;
+      return { recipe, materialCosts, totalCost, marketPrice, profit, goldPerHour, revenuePerHour };
     });
-  }, [prices, selfSuppliedList, lifestoneLow, lifestoneMid, lifestoneHigh, abilityStonePrice]);
+  }, [prices, selfSuppliedList, lifestoneLow, lifestoneMid, lifestoneHigh, abilityStonePrice, furnaceSpeedReduction]);
 
   function loadPrices(newPrices: InputPrices) {
     setPrices(newPrices);
   }
 
-  return { prices, updatePrice, getPrice, isSelfSupplied, toggleSelfSupply, results, loadPrices };
+  return {
+    prices, updatePrice, getPrice,
+    isSelfSupplied, toggleSelfSupply,
+    results, loadPrices,
+    furnaceSpeedLevel: minerConfig.furnaceSpeed ?? 0,
+    furnaceSpeedPercent,
+  };
 }

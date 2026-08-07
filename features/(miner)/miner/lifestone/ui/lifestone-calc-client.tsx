@@ -209,7 +209,7 @@ function ResultCard({
   isBestProfit?: boolean;
 }) {
   const [materialsOpen, setMaterialsOpen] = useState(false);
-  const { recipe, materialCosts, totalCost, marketPrice, profit, goldPerHour } = result;
+  const { recipe, materialCosts, totalCost, marketPrice, profit, goldPerHour, revenuePerHour } = result;
   const isProfit = profit >= 0;
   const hasMarketPrice = marketPrice > 0;
 
@@ -270,7 +270,13 @@ function ResultCard({
                 </span>
               </div>
               <div className="flex items-center justify-between text-sm">
-                <span className="text-muted-foreground">1시간 제작 시 수익 (5% 수수료)</span>
+                <span className="text-muted-foreground">1시간 제작 시 수익 (재료비 미포함)</span>
+                <span className="font-mono font-semibold text-muted-foreground inline-flex items-center gap-1">
+                  {Math.round(revenuePerHour).toLocaleString()} <CoinIcon size={11} />
+                </span>
+              </div>
+              <div className="flex items-center justify-between text-sm">
+                <span className="text-muted-foreground">1시간 제작 시 순수익 (재료비 포함)</span>
                 <span className={`font-mono font-semibold inline-flex items-center gap-1 ${isProfit ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400"}`}>
                   {isProfit ? "+" : ""}{Math.round(goldPerHour).toLocaleString()} <CoinIcon size={11} />
                 </span>
@@ -354,7 +360,7 @@ function BestRecommendCard({ results }: { results: RecipeResult[] }) {
 }
 
 export function LifestoneCalcClient() {
-  const { prices, updatePrice, getPrice, isSelfSupplied, toggleSelfSupply, results, loadPrices } = useLifestoneCalc();
+  const { prices, updatePrice, getPrice, isSelfSupplied, toggleSelfSupply, results, loadPrices, furnaceSpeedLevel, furnaceSpeedPercent } = useLifestoneCalc();
   const {
     lifestoneLow, setLifestoneLow,
     lifestoneMid, setLifestoneMid,
@@ -515,9 +521,20 @@ export function LifestoneCalcClient() {
             <BestRecommendCard results={results} />
 
             <div className="flex items-center justify-between px-1 pt-1">
-              <span className="text-xs font-semibold text-muted-foreground">
-                레시피 결과 ({sortedResults.length})
-              </span>
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-semibold text-muted-foreground">
+                  레시피 결과 ({sortedResults.length})
+                </span>
+                {furnaceSpeedLevel > 0 ? (
+                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
+                    초고속 용광로 Lv.{furnaceSpeedLevel} ({furnaceSpeedPercent}% 감소)
+                  </span>
+                ) : (
+                  <Link href="/miner/setting" className="text-[10px] text-muted-foreground/60 hover:text-muted-foreground transition-colors underline underline-offset-2">
+                    초고속 용광로 미적용
+                  </Link>
+                )}
+              </div>
               <div className="flex items-center gap-1 bg-muted/60 p-1 rounded-xl text-xs">
                 <button
                   onClick={() => setSortBy('default')}
