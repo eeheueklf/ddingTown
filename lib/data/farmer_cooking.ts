@@ -49,7 +49,7 @@ export const CROP_IMAGE: Record<CropBundleType, string> = {
   '달콤한 열매 묶음': '/img/farmer/ingredient/sweet_berries_bundle.png',
 };
 
-export type IngredientCategory = '베이스' | '작물묶음' | '기타' | '익힌고기';
+export type IngredientCategory = '베이스' | '씨앗' | '작물묶음' | '기타' | '익힌고기';
 
 export type CookingIngredient = {
   name: string;
@@ -57,10 +57,19 @@ export type CookingIngredient = {
   image?: string;
 };
 
+export const SEED_FROM_BASE: Record<string, string> = {
+  '토마토 베이스': '토마토 씨앗',
+  '양파 베이스': '양파 씨앗',
+  '마늘 베이스': '마늘 씨앗',
+};
+
 export const COOKING_INGREDIENTS: CookingIngredient[] = [
   { name: '토마토 베이스', category: '베이스' },
   { name: '양파 베이스', category: '베이스' },
   { name: '마늘 베이스', category: '베이스' },
+  { name: '토마토 씨앗', category: '씨앗', image: '/img/farmer/island/tomato_seed.png' },
+  { name: '양파 씨앗', category: '씨앗', image: '/img/farmer/island/onion_seed.png' },
+  { name: '마늘 씨앗', category: '씨앗', image: '/img/farmer/island/garlic_seed.png' },
   { name: '호박 묶음', category: '작물묶음', image: '/img/farmer/ingredient/pumpkin_bundle.png' },
   { name: '감자 묶음', category: '작물묶음', image: '/img/farmer/ingredient/potato_bundle.png' },
   { name: '당근 묶음', category: '작물묶음', image: '/img/farmer/ingredient/carrot_bundle.png' },
@@ -92,6 +101,7 @@ export const COOKING_INGREDIENTS: CookingIngredient[] = [
 
 export const INGREDIENT_CATEGORY_LABELS: Record<IngredientCategory, string> = {
   베이스: '베이스',
+  씨앗: '씨앗',
   작물묶음: '작물 묶음',
   기타: '기타',
   익힌고기: '익힌 고기',

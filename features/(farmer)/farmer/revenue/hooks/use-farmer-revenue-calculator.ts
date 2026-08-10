@@ -60,6 +60,18 @@ export function useFarmerRevenueCalculator() {
   const [ingredientSetCounts, setIngredientSetCounts] = useLocalStorage<Record<string, number>>(
     STORAGE_KEYS.FARMER_REVENUE_INGREDIENT_SET_COUNTS, {},
   );
+  const [seedPrices, setSeedPrices] = useLocalStorage<Record<string, number>>(
+    STORAGE_KEYS.FARMER_REVENUE_SEED_PRICES, {},
+  );
+  const [seedCounts, setSeedCounts] = useLocalStorage<Record<string, number>>(
+    STORAGE_KEYS.FARMER_REVENUE_SEED_COUNTS, {},
+  );
+  const [seedBoxCounts, setSeedBoxCounts] = useLocalStorage<Record<string, number>>(
+    STORAGE_KEYS.FARMER_REVENUE_SEED_BOX_COUNTS, {},
+  );
+  const [seedSetCounts, setSeedSetCounts] = useLocalStorage<Record<string, number>>(
+    STORAGE_KEYS.FARMER_REVENUE_SEED_SET_COUNTS, {},
+  );
   const [expertConfig] = useLocalStorage<FarmerConfig>(
     STORAGE_KEYS.FARMER_EXPERT_CONFIG, DEFAULT_EXPERT,
   );
@@ -89,14 +101,22 @@ export function useFarmerRevenueCalculator() {
       const total = boxes * BOX_TO_INDIVIDUAL + sets * SET_TO_INDIVIDUAL + units;
       if (total > 0) totalIngredientCounts[name] = total;
     }
+    for (const name of Object.keys({ ...seedCounts, ...seedBoxCounts, ...seedSetCounts })) {
+      const boxes = seedBoxCounts[name] ?? 0;
+      const sets = seedSetCounts[name] ?? 0;
+      const units = seedCounts[name] ?? 0;
+      const total = boxes * BOX_TO_INDIVIDUAL + sets * SET_TO_INDIVIDUAL + units;
+      if (total > 0) totalIngredientCounts[name] = total;
+    }
+    const mergedIngredientPrices = { ...ingredientPrices, ...seedPrices };
     const foodPriceEffect = expertConfig.foodPrice > 0
       ? FARMER_SKILL_DATA.FOOD_PRICE[expertConfig.foodPrice - 1].effect
       : 0;
     const bulkCookEffect = expertConfig.bulkCook > 0
       ? FARMER_SKILL_DATA.BULK_COOK[expertConfig.bulkCook - 1].effect
       : 0;
-    return calculateFarmerRevenue(totalFoodCounts, foodPrices, totalCropBundleCounts, cropBundlePrices, foodPriceEffect, bulkCookEffect, totalIngredientCounts, ingredientPrices);
-  }, [foodCounts, foodBoxCounts, foodSetCounts, selectedFoods, foodPrices, cropBundleCounts, cropBundleBoxCounts, cropBundleSetCounts, cropBundlePrices, expertConfig, ingredientPrices, ingredientCounts, ingredientBoxCounts, ingredientSetCounts]);
+    return calculateFarmerRevenue(totalFoodCounts, foodPrices, totalCropBundleCounts, cropBundlePrices, foodPriceEffect, bulkCookEffect, totalIngredientCounts, mergedIngredientPrices);
+  }, [foodCounts, foodBoxCounts, foodSetCounts, selectedFoods, foodPrices, cropBundleCounts, cropBundleBoxCounts, cropBundleSetCounts, cropBundlePrices, expertConfig, ingredientPrices, ingredientCounts, ingredientBoxCounts, ingredientSetCounts, seedPrices, seedCounts, seedBoxCounts, seedSetCounts]);
 
   const updateFoodCount = (name: string, value: number) =>
     setFoodCounts(prev => ({ ...prev, [name]: Math.max(0, value) }));
@@ -131,6 +151,18 @@ export function useFarmerRevenueCalculator() {
   const updateIngredientSetCount = (name: string, value: number) =>
     setIngredientSetCounts(prev => ({ ...prev, [name]: Math.max(0, value) }));
 
+  const updateSeedPrice = (name: string, value: number) =>
+    setSeedPrices(prev => ({ ...prev, [name]: Math.max(0, value) }));
+
+  const updateSeedCount = (name: string, value: number) =>
+    setSeedCounts(prev => ({ ...prev, [name]: Math.max(0, value) }));
+
+  const updateSeedBoxCount = (name: string, value: number) =>
+    setSeedBoxCounts(prev => ({ ...prev, [name]: Math.max(0, value) }));
+
+  const updateSeedSetCount = (name: string, value: number) =>
+    setSeedSetCounts(prev => ({ ...prev, [name]: Math.max(0, value) }));
+
   const resetAll = () => {
     setFoodCounts({});
     setFoodBoxCounts({});
@@ -141,6 +173,9 @@ export function useFarmerRevenueCalculator() {
     setIngredientCounts({});
     setIngredientBoxCounts({});
     setIngredientSetCounts({});
+    setSeedCounts({});
+    setSeedBoxCounts({});
+    setSeedSetCounts({});
   };
 
   const toggleFood = (name: string) =>
@@ -165,6 +200,10 @@ export function useFarmerRevenueCalculator() {
     ingredientCounts,
     ingredientBoxCounts,
     ingredientSetCounts,
+    seedPrices,
+    seedCounts,
+    seedBoxCounts,
+    seedSetCounts,
     result,
     updateFoodCount,
     updateFoodBoxCount,
@@ -177,6 +216,10 @@ export function useFarmerRevenueCalculator() {
     updateIngredientCount,
     updateIngredientBoxCount,
     updateIngredientSetCount,
+    updateSeedPrice,
+    updateSeedCount,
+    updateSeedBoxCount,
+    updateSeedSetCount,
     resetAll,
     toggleFood,
     selectAllFoods,

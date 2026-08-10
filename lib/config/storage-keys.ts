@@ -79,6 +79,10 @@ export const STORAGE_KEYS = {
   FARMER_REVENUE_INGREDIENT_COUNTS: "farmer-revenue-ingredient-counts",
   FARMER_REVENUE_INGREDIENT_BOX_COUNTS: "farmer-revenue-ingredient-box-counts",
   FARMER_REVENUE_INGREDIENT_SET_COUNTS: "farmer-revenue-ingredient-set-counts",
+  FARMER_REVENUE_SEED_PRICES: "farmer-revenue-seed-prices",
+  FARMER_REVENUE_SEED_COUNTS: "farmer-revenue-seed-counts",
+  FARMER_REVENUE_SEED_BOX_COUNTS: "farmer-revenue-seed-box-counts",
+  FARMER_REVENUE_SEED_SET_COUNTS: "farmer-revenue-seed-set-counts",
 
   // 재배 - 씨앗 배분 계산기
   FARMER_COOK_PLOT_PLOTS: "farmer-cook-plot-plots",

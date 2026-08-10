@@ -16,6 +16,13 @@ export type CropBundleBreakdownRow = {
   revenue: number;
 };
 
+export type IngredientBreakdownRow = {
+  name: string;
+  count: number;
+  unitPrice: number;
+  cost: number;
+};
+
 export type FarmerRevenueResult = {
   foodRevenue: number;
   cropBundleRevenue: number;
@@ -24,6 +31,7 @@ export type FarmerRevenueResult = {
   netRevenue: number;
   foodBreakdown: FoodBreakdownRow[];
   cropBundleBreakdown: CropBundleBreakdownRow[];
+  ingredientBreakdown: IngredientBreakdownRow[];
   foodPriceBonus: number;
   bulkCookBonus: number;
 };
@@ -77,9 +85,13 @@ export function calculateFarmerRevenue(
   }
 
   let ingredientCost = 0;
+  const ingredientBreakdown: IngredientBreakdownRow[] = [];
   for (const [ingredient, count] of Object.entries(ingredientCounts)) {
     if (count === 0) continue;
-    ingredientCost += (ingredientPrices[ingredient] ?? 0) * count / 64;
+    const unitPrice = ingredientPrices[ingredient] ?? 0;
+    const cost = unitPrice * count / 64;
+    ingredientCost += cost;
+    if (unitPrice > 0) ingredientBreakdown.push({ name: ingredient, count, unitPrice, cost });
   }
 
   const totalRevenue = foodRevenue + cropBundleRevenue;
@@ -91,6 +103,7 @@ export function calculateFarmerRevenue(
     netRevenue: totalRevenue - ingredientCost,
     foodBreakdown,
     cropBundleBreakdown,
+    ingredientBreakdown,
     foodPriceBonus,
     bulkCookBonus,
   };
