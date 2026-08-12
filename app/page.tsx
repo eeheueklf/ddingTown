@@ -1,12 +1,10 @@
 
 import type { Metadata } from 'next'
-import { Suspense } from 'react'
 import { ProfileCard } from "@/features/(home)/auth/ui/profile-card"
 import { GoalListSetting } from "@/features/(home)/auth/ui/goal-list-setting"
 import { QuickAccessPanel } from '@/features/(home)/home/quick-access/quick-access-panel';
 import { AnimatedWebBanner } from '@/features/(home)/home/animated-banner';
 import { SummerEventBanner } from '@/features/(home)/home/summer-event-banner';
-import { ProfileMarquee } from '@/features/(home)/home/profile-marquee';
 
 export const metadata: Metadata = {
   title: {
@@ -22,12 +20,7 @@ export default function Home() {
       <div className="space-y-6 order-1 lg:order-1 min-w-0">
         <SummerEventBanner />
         <AnimatedWebBanner />
-        <div className="hidden sm:block">
-          <Suspense>
-            <ProfileMarquee />
-          </Suspense>
-        </div>
-        <QuickAccessPanel />
+<QuickAccessPanel />
         <Contributors />
       </div>
 
