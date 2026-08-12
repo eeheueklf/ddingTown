@@ -36,9 +36,12 @@ const STARS = [
 
 export function AnimatedWebBanner() {
   const [index, setIndex] = useState(0);
-  const [visible, setVisible] = useState(true);
+  const [visible, setVisible] = useState(false);
 
   useEffect(() => {
+    setIndex(Math.floor(Math.random() * BANNERS.length));
+    setVisible(true);
+
     const id = setInterval(() => {
       setVisible(false);
       setTimeout(() => {
