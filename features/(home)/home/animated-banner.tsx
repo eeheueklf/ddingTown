@@ -35,7 +35,7 @@ const STARS = [
 ];
 
 export function AnimatedWebBanner() {
-  const [index, setIndex] = useState(() => Math.floor(Math.random() * BANNERS.length));
+  const [index, setIndex] = useState(0);
   const [visible, setVisible] = useState(true);
 
   useEffect(() => {
@@ -59,6 +59,7 @@ export function AnimatedWebBanner() {
         alt="명예의 전당 배너"
         width={900}
         height={300}
+        priority
         className="w-full h-auto transition-opacity duration-[800ms] ease-in-out"
         style={{ opacity: visible ? 1 : 0 }}
       />
