@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from 'next/font/google'
 import { ThemeProvider } from '@/features/theme-provider'
 import { Toaster } from '@/shared/ui/sonner'
 import { Analytics } from '@vercel/analytics/react'
+import { SpeedInsights } from '@vercel/speed-insights/next'
 import './globals.css'
 import { MainLayout } from '@/app/_layouts/main-layout'
 import QueryProvider from '@/features/query-provider'
@@ -72,6 +73,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </AmplitudeProvider>
             <Toaster />
             <Analytics />
+            <SpeedInsights />
           </ThemeProvider>
         </QueryProvider>
       </body>
