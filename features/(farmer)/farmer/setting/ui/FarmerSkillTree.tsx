@@ -68,20 +68,21 @@ function rowTop(r: number) { return ROW_TOP[r] ?? 0; }
 const C4 = [55, 165, 275, 385];
 const C2 = [(C4[0] + C4[1]) / 2, (C4[2] + C4[3]) / 2];
 const C1 = [(C2[0] + C2[1]) / 2];
+const C5 = C4[3] + (C4[1] - C4[0]);
 
 const LAYOUT: Record<number, { row: number; cx: number }> = {
-  1: { row: 0, cx: C1[0] },
-  2: { row: 1, cx: C2[0] }, 3: { row: 1, cx: C2[1] },
+  1: { row: 0, cx: C4[2] },
+  2: { row: 1, cx: C2[0] }, 3: { row: 1, cx: C4[3] },
   4: { row: 2, cx: C4[1] }, 5: { row: 2, cx: C4[3] },
   6: { row: 3, cx: C4[0] }, 7: { row: 3, cx: C4[2] },
+  26: { row: 3, cx: C5 },
   8: { row: 4, cx: C4[1] }, 9: { row: 4, cx: C4[3] },
   10: { row: 5, cx: C4[0] }, 11: { row: 5, cx: C4[2] },
+  27: { row: 5, cx: C5 },
   12: { row: 6, cx: C4[1] }, 13: { row: 6, cx: C4[3] },
   14: { row: 7, cx: C4[0] }, 15: { row: 7, cx: C4[2] },
+  28: { row: 7, cx: C5 },
   25: { row: 9, cx: C4[0] },
-  26: { row: 10, cx: C4[0] },
-  27: { row: 11, cx: C4[0] },
-  28: { row: 12, cx: C4[0] },
   16: { row: 8, cx: C4[1] }, 17: { row: 8, cx: C4[3] },
   18: { row: 9, cx: C1[0] }, 19: { row: 9, cx: C2[1] },
   20: { row: 10, cx: C1[0] },
@@ -94,19 +95,19 @@ const LAYOUT: Record<number, { row: number; cx: number }> = {
 const EDGES: [number, number][] = [
   [1, 2], [1, 3],
   [2, 4], [2, 6],
-  [3, 5], [3, 7],
+  [3, 5], [3, 7], [3, 26],
   [4, 8], [5, 9],
   [6, 10], [8, 12], [7, 11], [9, 13],
   [10, 14], [12, 16], [11, 15], [13, 17],
   [14, 25],
-  [25, 26], [26, 27], [27, 28],
+  [26, 27], [27, 28],
   [15, 18], [15, 19],
   [18, 20],
   [20, 21], [20, 22],
   [21, 23], [22, 24],
 ];
 
-const CONTAINER_W = 490;
+const CONTAINER_W = 600;
 const CONTAINER_H = rowTop(ROWS - 1) + NH + 10;
 
 // ── Helpers ────────────────────────────────────────────────────────────────
