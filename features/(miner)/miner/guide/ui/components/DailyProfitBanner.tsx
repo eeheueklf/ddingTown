@@ -3,6 +3,12 @@ import { ORE_TYPES, OreType } from '@/lib/data/miner';
 import Image from 'next/image';
 import { ORE_COLORS } from './ore-colors';
 
+const ORE_GRADIENTS: Record<OreType, { from: string; to: string }> = {
+  corum:    { from: '#C9A03D', to: '#C46A3A' },
+  leaftone: { from: '#8FB63B', to: '#3E8F5A' },
+  serent:   { from: '#6A87C1', to: '#3D5C8F' },
+};
+
 interface DailyProfitBannerProps {
   targetOre: OreType;
   isTorchSelfMade: boolean;
@@ -35,11 +41,12 @@ export function DailyProfitBanner({
 
   return (
     <section
-      className="relative overflow-hidden p-6 rounded-3xl shadow-sm border text-white"
-      style={{ backgroundColor: ORE_COLORS[targetOre].hex, borderColor: ORE_COLORS[targetOre].hex }}
+      className="relative overflow-hidden p-6 rounded-3xl shadow-sm border border-white/40 text-white"
+      style={{
+        backgroundImage: `linear-gradient(135deg, ${ORE_GRADIENTS[targetOre].from} 0%, ${ORE_GRADIENTS[targetOre].to} 100%)`,
+      }}
     >
-      <div className="absolute inset-0 bg-black/40" />
-      <div className="relative space-y-4">
+      <div className="relative space-y-4 [text-shadow:0_1px_2px_rgba(0,0,0,0.25)]">
         <div className="space-y-1">
           <div className="flex items-center justify-between gap-3 flex-wrap">
             <h3 className="text-[11px] text-white/50 uppercase tracking-widest font-semibold">하루 예상 총수익</h3>

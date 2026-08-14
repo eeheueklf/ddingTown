@@ -58,7 +58,7 @@ export const MATERIAL_IMAGES: Record<string, string> = {
   '다이아몬드': '/img/miner/material/diamond.webp',
   '에메랄드': '/img/miner/material/emerald.webp',
   '금 주괴': '/img/miner/material/gold_ingot.webp',
-  '스킬 펄스': '/img/miner/material/skill_pulse.png',
+  '스킬 펄스': '/img/miner/material/skill_pulse.webp',
 };
 
 export const PROCESSING_RECIPES: ProcessingRecipe[] = [

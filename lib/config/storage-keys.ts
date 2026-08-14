@@ -153,6 +153,7 @@ export const STORAGE_KEYS = {
   MINER_GEM_PRODUCT_INGOTS: "miner-gem-product-ingots",
   MINER_GEM_PRODUCT_PRICES: "miner-gem-product-prices",
   MINER_GEM_PRODUCT_ATTRS: "miner-gem-product-attrs",
+  MINER_GEM_PRODUCT_INCLUDE_ORE_COST: "miner-gem-product-include-ore-cost",
 
   // 채광 - 라이프스톤 계산기
   MINER_LIFESTONE_PRICES: "miner-lifestone-prices",

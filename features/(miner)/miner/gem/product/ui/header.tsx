@@ -38,7 +38,6 @@ export function Header() {
                     <h1 className="text-xl md:text-2xl font-black tracking-tight leading-tight text-foreground">
                         세공 순이익 계산
                     </h1>
-                    <p className="text-muted-foreground text-xs mt-0.5">세공품에서 매입 가격을 제외한 순이익을 계산합니다</p>
                 </div>
             </div>
             <div className="flex flex-wrap items-center gap-2">

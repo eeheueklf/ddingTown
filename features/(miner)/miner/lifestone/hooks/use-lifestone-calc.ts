@@ -97,10 +97,15 @@ export function useLifestoneCalc() {
     setPrices(newPrices);
   }
 
+  function resetPrices() {
+    setPrices({});
+    setSelfSuppliedList([]);
+  }
+
   return {
     prices, updatePrice, getPrice,
     isSelfSupplied, toggleSelfSupply,
-    results, loadPrices,
+    results, loadPrices, resetPrices,
     furnaceSpeedLevel: minerConfig.furnaceSpeed ?? 0,
     furnaceSpeedPercent,
   };

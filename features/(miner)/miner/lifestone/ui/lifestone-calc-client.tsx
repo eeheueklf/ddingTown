@@ -3,7 +3,7 @@
 import { useState, useMemo, useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ChevronDown, TrendingUp, Sparkles, Upload, Download } from "lucide-react";
+import { ChevronDown, TrendingUp, Sparkles, Upload, Download, RotateCcw } from "lucide-react";
 import { toast } from "sonner";
 import { CoinIcon } from "@/shared/components/coin-icon";
 import {
@@ -360,7 +360,7 @@ function BestRecommendCard({ results }: { results: RecipeResult[] }) {
 }
 
 export function LifestoneCalcClient() {
-  const { prices, updatePrice, getPrice, isSelfSupplied, toggleSelfSupply, results, loadPrices, furnaceSpeedLevel, furnaceSpeedPercent } = useLifestoneCalc();
+  const { prices, updatePrice, getPrice, isSelfSupplied, toggleSelfSupply, results, loadPrices, resetPrices, furnaceSpeedLevel, furnaceSpeedPercent } = useLifestoneCalc();
   const {
     lifestoneLow, setLifestoneLow,
     lifestoneMid, setLifestoneMid,
@@ -407,6 +407,7 @@ export function LifestoneCalcClient() {
 
   function handleUpload() {
     if (!user || cooldownSec > 0) return;
+    if (!confirm("현재 입력된 시세를 업로드할까요?")) return;
     submitMutation.mutate({
       userId: user.id,
       materialPrices: prices as Record<string, number>,
@@ -421,6 +422,12 @@ export function LifestoneCalcClient() {
       submitterAvatar: user.avatarUrl ?? null,
       submitterMinecraftId: user.minecraft_id ?? null,
     }, { onSuccess: startCooldown });
+  }
+
+  function handleReset() {
+    if (!confirm("재료 시세와 직접 수급 체크를 모두 초기화할까요?\n(완제품 시세는 유지됩니다)")) return;
+    resetPrices();
+    toast.success("재료 시세를 초기화했어요");
   }
 
   function handleApply(submission: PriceSubmission) {
@@ -497,6 +504,16 @@ export function LifestoneCalcClient() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
 
           <div className="order-2 lg:order-1 lg:sticky lg:top-4 space-y-3">
+            <div className="flex items-center justify-between px-1">
+              <span className="text-xs font-semibold text-muted-foreground">재료 시세 입력</span>
+              <button
+                onClick={handleReset}
+                className="flex items-center gap-1 text-[11px] font-medium px-2.5 py-1 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+              >
+                <RotateCcw className="w-3 h-3" />
+                초기화
+              </button>
+            </div>
             {LIFESTONE_MATERIAL_GROUPS.map(group => (
               <PriceGroupSection
                 key={group.label}

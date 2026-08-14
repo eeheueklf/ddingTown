@@ -117,6 +117,9 @@ export function useGemProduct() {
   const [miningConfig] = useLocalStorage<Pick<MinerExpertConfig, "preciousPrice" | "dazzle">>(
     STORAGE_KEYS.MINER_EXPERT_CONFIG, { preciousPrice: 0, dazzle: 0 }
   );
+  const [includeOreCost, setIncludeOreCost] = useLocalStorage<boolean>(
+    STORAGE_KEYS.MINER_GEM_PRODUCT_INCLUDE_ORE_COST, true
+  );
 
   const preciousPriceLv = miningConfig.preciousPrice ?? 0;
   const preciousBonus = useMemo(() => {
@@ -143,7 +146,7 @@ export function useGemProduct() {
     const groups: GemMaterialGroup[] = [];
     GEM_TYPES.forEach(gem => {
       const counts = safeGetCounts(gemCounts[gem.id]);
-      const totalCount = counts[0] + counts[1] + counts[2];
+      const totalCount = counts.reduce((a, b) => a + b, 0);
       if (totalCount === 0) return;
 
       const polishBreakdown: GemPolishEntry[] = [];
@@ -264,7 +267,7 @@ export function useGemProduct() {
     [gemCounts, dazzleBonus]
   );
 
-  const netProfit = revenue - totalCost - totalOreCost;
+  const netProfit = revenue - totalCost - (includeOreCost ? totalOreCost : 0);
 
   const updateGemCount = (id: GemId, polish: PolishCount, v: number) => {
     setGemCounts(prev => {
@@ -297,6 +300,8 @@ export function useGemProduct() {
     totalCost,
     totalOreCost,
     netProfit,
+    includeOreCost,
+    setIncludeOreCost,
     updateGemCount,
     resetGemCounts,
     updateInventory,

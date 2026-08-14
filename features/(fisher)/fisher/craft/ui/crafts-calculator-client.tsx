@@ -104,9 +104,20 @@ export function CraftsCalculator() {
 
           <div className="lg:col-span-7 space-y-4">
 
-            <section className="relative overflow-hidden p-6 rounded-3xl shadow-sm border border-violet-500/30 bg-gradient-to-br from-violet-400 to-purple-700 text-white">
-              <div className="absolute inset-0 bg-black/40" />
-              <div className="relative space-y-4">
+            <section
+              className="relative overflow-hidden p-6 rounded-3xl shadow-sm border border-white/40 text-white"
+              style={{
+                backgroundColor: "#c8d9ea",
+                backgroundImage: [
+                  "radial-gradient(circle at 15% 85%, #ff698cff 0%, transparent 45%)",
+                  "radial-gradient(circle at 85% 15%, #d1a7b0ff 0%, transparent 45%)",
+                  "radial-gradient(circle at 75% 75%, #d997a9ff 0%, transparent 40%)",
+                  "radial-gradient(circle at 30% 25%, #9fd2ffff 0%, transparent 55%)",
+                  "linear-gradient(135deg, #7fbaf5ff 0%, #bba8acff 100%)",
+                ].join(", "),
+              }}
+            >
+              <div className="relative space-y-4 [text-shadow:0_1px_2px_rgba(0,0,0,0.25)]">
                 <div>
                   <p className="text-[11px] text-white/50 uppercase tracking-widest font-semibold mb-2">
                     예상 순이익 · {craftCount >= 64 ? formatSets(craftCount) : `${craftCount}개`} 제작
@@ -117,27 +128,24 @@ export function CraftsCalculator() {
                     </span>
                     <CoinIcon size={15} />
                   </div>
-                  <div className="flex flex-wrap items-center gap-2 text-xs">
-                    <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/10 backdrop-blur-sm">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
+                    <span className="inline-flex items-baseline gap-1">
                       <span className="text-white/60">판매가</span>
                       <span className="font-mono font-bold">{revenue.toLocaleString()}</span>
-                      <span className="text-white/50">G</span>
                     </span>
                     {craftBonusRevenue > 0 && (
                       <>
-                        <span className="text-white/30 text-base">+</span>
-                        <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/20 backdrop-blur-sm">
+                        <span className="text-white/40">+</span>
+                        <span className="inline-flex items-baseline gap-1">
                           <span className="text-white/60">조개 좀 사조개</span>
-                          <span className="font-mono font-bold text-orange-300">+{craftBonusRevenue.toLocaleString()}</span>
-                          <span className="text-white/50">G</span>
+                          <span className="font-mono font-bold text-orange-300">{craftBonusRevenue.toLocaleString()}</span>
                         </span>
                       </>
                     )}
-                    <span className="text-white/30 text-base">−</span>
-                    <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-red-500/20 backdrop-blur-sm">
+                    <span className="text-white/40">−</span>
+                    <span className="inline-flex items-baseline gap-1">
                       <span className="text-white/60">구매 비용</span>
                       <span className="font-mono font-bold text-red-300">{totalCost.toLocaleString()}</span>
-                      <span className="text-white/50">G</span>
                     </span>
                   </div>
                 </div>
