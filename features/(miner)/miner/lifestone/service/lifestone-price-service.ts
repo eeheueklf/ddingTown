@@ -44,7 +44,7 @@ export const LifestonePriceService = {
       .from("lifestone_price_submissions")
       .select("*")
       .order("submitted_at", { ascending: false })
-      .limit(5);
+      .limit(10);
     if (error) throw error;
     return data ?? [];
   },

@@ -3,7 +3,7 @@
 import { useState, useMemo, useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ChevronDown, TrendingUp, Sparkles, Upload, Download, RotateCcw } from "lucide-react";
+import { ChevronDown, TrendingUp, Sparkles, Upload, Download, RotateCcw, Users, Inbox } from "lucide-react";
 import { toast } from "sonner";
 import { CoinIcon } from "@/shared/components/coin-icon";
 import {
@@ -175,24 +175,31 @@ function ProductPriceSection({
 function SubmissionItem({
   submission,
   onApply,
+  isLatest,
 }: {
   submission: PriceSubmission;
   onApply: () => void;
+  isLatest?: boolean;
 }) {
   return (
-    <div className="flex items-center gap-3 px-2 py-2 rounded-xl hover:bg-muted/40 transition-colors group">
-      <MinecraftProfile avatarId={submission.submitter_minecraft_id ?? undefined} className="w-9 h-9 shrink-0" />
-      <div className="flex-1 min-w-0">
-        <p className="text-sm font-bold text-foreground truncate leading-tight">
+    <div className="flex items-center gap-2.5 px-2.5 py-2 rounded-xl hover:bg-muted/50 transition-all group">
+      <div className="relative shrink-0">
+        <MinecraftProfile avatarId={submission.submitter_minecraft_id ?? undefined} className="w-8 h-8 rounded-md border-0 group-hover:border-0 group-hover:ring-0 ring-1 ring-border/50" />
+        {isLatest && (
+          <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-card animate-pulse" />
+        )}
+      </div>
+      <div className="flex-1 min-w-0 flex flex-col leading-tight">
+        <p className="text-xs font-bold text-foreground truncate">
           {submission.submitter_nickname || submission.submitter_minecraft_id || "익명"}
         </p>
-        <p className="text-[11px] text-muted-foreground/70 mt-0.5">
+        <p className="text-[10px] text-muted-foreground/80 mt-0.5">
           {formatRelativeTime(submission.submitted_at)}
         </p>
       </div>
       <button
         onClick={onApply}
-        className="shrink-0 flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-lg bg-primary/10 text-primary hover:bg-primary/20 active:scale-95 transition-all"
+        className="shrink-0 flex items-center gap-1 text-[11px] font-bold px-2.5 py-1.5 rounded-lg bg-primary/10 text-primary hover:bg-primary hover:text-primary-foreground hover:shadow-sm active:scale-95 transition-all"
       >
         <Download className="w-3 h-3" />
         적용
@@ -460,51 +467,76 @@ export function LifestoneCalcClient() {
           </div>
         </header>
 
-        {/* 시세 공유 */}
-        <section className="bg-card border border-border rounded-2xl shadow-sm overflow-hidden">
-          <div className="px-5 py-3.5 flex items-center justify-between border-b border-border">
-            <div>
-              <span className="text-sm font-semibold">시세 공유</span>
-              <span className="text-[11px] text-muted-foreground ml-2">다른 유저가 공유한 시세를 내 계산기에 바로 적용할 수 있어요</span>
-            </div>
-            <button
-              onClick={handleUpload}
-              disabled={!isLoggedIn || submitMutation.isPending || cooldownSec > 0}
-              title={!isLoggedIn ? "로그인이 필요해요" : undefined}
-              className="shrink-0 flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-            >
-              <Upload className="w-3 h-3" />
-              {submitMutation.isPending
-                ? "업로드 중..."
-                : cooldownSec > 0
-                  ? `${cooldownSec}초 후 가능`
-                  : isLoggedIn
-                    ? "내 시세 업로드"
-                    : "로그인 필요"}
-            </button>
-          </div>
-
-          <div className="px-5 pb-4 pt-3">
-            {submissionsLoading ? (
-              <div className="py-4 text-center text-xs text-muted-foreground">불러오는 중...</div>
-            ) : !submissions || submissions.length === 0 ? (
-              <div className="py-6 text-center text-xs text-muted-foreground">
-                아직 공유된 시세가 없어요. 내 시세를 처음으로 공유해보세요!
-              </div>
-            ) : (
-              <div className="flex flex-col divide-y divide-border/60">
-                {submissions.map(s => (
-                  <SubmissionItem key={s.id} submission={s} onApply={() => handleApply(s)} />
-                ))}
-              </div>
-            )}
-          </div>
-        </section>
-
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
 
           <div className="order-2 lg:order-1 lg:sticky lg:top-4 space-y-3">
-            <div className="flex items-center justify-between px-1">
+            {/* 시세 공유 */}
+            <section className="bg-card border border-border rounded-2xl shadow-sm overflow-hidden">
+              <div className="px-4 py-3.5 border-b border-border">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="w-9 h-9 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center shrink-0 shadow-sm">
+                      <Users className="w-4 h-4 text-primary" />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5">
+                        <p className="text-sm font-bold">시세 공유</p>
+                        {submissions && submissions.length > 0 && (
+                          <span className="text-[10px] font-bold text-primary bg-primary/10 px-1.5 py-0.5 rounded-full leading-none">
+                            {submissions.length}
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-[11px] text-muted-foreground leading-tight mt-0.5">
+                        다른 유저의 시세를 바로 적용해보세요
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    onClick={handleUpload}
+                    disabled={!isLoggedIn || submitMutation.isPending || cooldownSec > 0}
+                    title={!isLoggedIn ? "로그인이 필요해요" : undefined}
+                    className="shrink-0 flex items-center gap-1.5 text-xs font-bold px-3 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 hover:shadow-md active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:shadow-none disabled:active:scale-100 transition-all"
+                  >
+                    <Upload className="w-3 h-3" />
+                    {submitMutation.isPending
+                      ? "업로드 중"
+                      : cooldownSec > 0
+                        ? `${cooldownSec}s`
+                        : isLoggedIn
+                          ? "업로드"
+                          : "로그인 필요"}
+                  </button>
+                </div>
+              </div>
+
+              <div className="px-2 pb-2 pt-1.5">
+                {submissionsLoading ? (
+                  <div className="py-6 flex items-center justify-center gap-2 text-xs text-muted-foreground">
+                    <span className="w-3 h-3 rounded-full border-2 border-primary/30 border-t-primary animate-spin" />
+                    불러오는 중...
+                  </div>
+                ) : !submissions || submissions.length === 0 ? (
+                  <div className="py-6 flex flex-col items-center gap-2 text-center">
+                    <div className="w-10 h-10 rounded-full bg-muted/60 flex items-center justify-center">
+                      <Inbox className="w-4 h-4 text-muted-foreground/60" />
+                    </div>
+                    <div>
+                      <p className="text-xs font-semibold text-muted-foreground">아직 공유된 시세가 없어요</p>
+                      <p className="text-[10px] text-muted-foreground/70 mt-0.5">첫 업로드의 주인공이 되어보세요!</p>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="flex flex-col max-h-[220px] overflow-y-auto pr-0.5 [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-thumb]:bg-border [&::-webkit-scrollbar-thumb]:rounded-full">
+                    {submissions.map((s, idx) => (
+                      <SubmissionItem key={s.id} submission={s} onApply={() => handleApply(s)} isLatest={idx === 0} />
+                    ))}
+                  </div>
+                )}
+              </div>
+            </section>
+
+            <div className="flex items-center justify-between px-1 pt-2">
               <span className="text-xs font-semibold text-muted-foreground">재료 시세 입력</span>
               <button
                 onClick={handleReset}
