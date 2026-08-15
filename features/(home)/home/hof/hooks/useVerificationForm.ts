@@ -1,9 +1,9 @@
 'use client';
 
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { getMyLatestVerification, submitVerification } from '../service/verificationService';
+import { submitVerification } from '../service/verificationService';
 import { toast } from 'sonner';
-import { useQuery } from '@tanstack/react-query';
+import { useUser } from '@/features/_layouts/hooks/useUser';
 
 interface FormState {
   itemType: string;
@@ -21,10 +21,12 @@ const INITIAL_FORM: FormState = {
 
 export function useVerificationForm() {
   const [open, setOpen] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [form, setForm] = useState<FormState>(INITIAL_FORM);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const { user } = useUser();
 
   const resetForm = () => {
     setForm(INITIAL_FORM);
@@ -36,12 +38,6 @@ export function useVerificationForm() {
     if (!v) resetForm();
   };
 
-  const { data: lastStatus, refetch } = useQuery({
-    queryKey: ['my-verification-status', form.itemType],
-    queryFn: () => getMyLatestVerification(form.itemType),
-    enabled: open,
-  });
-  
   const applyFile = useCallback((file: File) => {
     if (file.size > 5 * 1024 * 1024) {
       toast.error("파일 크기는 5MB를 초과할 수 없습니다.");
@@ -74,8 +70,14 @@ export function useVerificationForm() {
     return () => document.removeEventListener('paste', handlePaste);
   }, [open, applyFile]);
 
-  const handleSubmit = async () => {
+  const handleSubmit = () => {
     if (!form.imageFile) return;
+    setShowConfirm(true);
+  };
+
+  const handleConfirm = async () => {
+    if (!form.imageFile) return;
+    setShowConfirm(false);
     setIsSubmitting(true);
     try {
       await submitVerification({ ...form, imageFile: form.imageFile });
@@ -83,6 +85,7 @@ export function useVerificationForm() {
       resetForm();
     } catch (error) {
       console.error(error);
+      toast.error("인증 신청에 실패했습니다. 다시 시도해주세요.");
     } finally {
       setIsSubmitting(false);
     }
@@ -90,6 +93,8 @@ export function useVerificationForm() {
 
   return {
     open,
+    showConfirm,
+    setShowConfirm,
     isSubmitting,
     previewUrl,
     form,
@@ -98,6 +103,7 @@ export function useVerificationForm() {
     handleOpenChange,
     handleImageChange,
     handleSubmit,
-    lastStatus,
+    handleConfirm,
+    user,
   };
 }

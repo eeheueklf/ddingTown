@@ -205,23 +205,6 @@ export async function getMyHofStatus(userId: string): Promise<MyHofStatus> {
   }
 }
 
-export async function getMyLatestVerification(itemType: string) { // 💡 파라미터 추가
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return null;
-
-  const { data, error } = await supabase
-    .from('item_verifications')
-    .select('status, rejection_reason, created_at')
-    .eq('profile_id', user.id)
-    .eq('item_type', itemType) // 💡 해당 아이템 종류만 필터링!
-    .order('created_at', { ascending: false })
-    .limit(1)
-    .single();
-
-  if (error && error.code !== 'PGRST116') throw error;
-  return data;
-}
-
 export async function addVerificationComment(verificationId: string, content: string): Promise<void> {
   const { data: { user }, error: userError } = await supabase.auth.getUser();
   

@@ -9,6 +9,13 @@ export interface Notice {
 
 export const NOTICES: Notice[] = [
   {
+    id: 'u-2026-08-15-v2.21.5',
+    type: 'update',
+    title: 'v2.21.5 명예의 전당 인증 신청 확인 단계 추가',
+    date: '2026-08-15',
+    content: `- 명예의 전당 인증 신청 시 내용 확인 단계가 추가되었습니다.`,
+  },
+  {
     id: 'u-2026-08-14-v2.21.4',
     type: 'update',
     title: 'v2.21.4 세공 순이익 계산기 개편',
