@@ -95,7 +95,7 @@ function NavCard({ item, isActive }: { item: CalcNavItem; isActive: boolean }) {
     <Tooltip>
       <TooltipTrigger asChild>
         {item.available ? (
-          <Link href={item.href} aria-label={item.label}>{card}</Link>
+          <Link href={item.href} prefetch={false} aria-label={item.label}>{card}</Link>
         ) : (
           <div aria-disabled="true">{card}</div>
         )}

@@ -1,4 +1,4 @@
-import { Sparkles, Hammer, BookOpen } from "lucide-react"
+import { Sparkles, Hammer, BookOpen, Pickaxe } from "lucide-react"
 import { CraftingCalculation } from "../service/crafting-calculator-service"
 import { EnchantValues } from "../hooks/useCraftingCalculator"
 import { EnchantBook, EnchantBookTier } from "@/lib/types/enchant"
@@ -218,14 +218,7 @@ export function CraftingSummary({ calculation, resultEnchants, bookList }: Craft
 
               {/* 아이템 헤더 */}
               <div className="flex items-center gap-2.5">
-                <Image
-                  src="/img/shared/Enchanted_Netherite_Pickaxe.gif"
-                  alt="네더라이트 곡괭이"
-                  width={32}
-                  height={32}
-                  className="[image-rendering:pixelated] shrink-0"
-                  unoptimized
-                />
+                <Pickaxe className="w-6 h-6 text-[#55FFFF] shrink-0" />
                 <span className="font-mono text-[#55FFFF] text-[11px] leading-tight tracking-wide font-semibold">
                   네더라이트 곡괭이
                 </span>

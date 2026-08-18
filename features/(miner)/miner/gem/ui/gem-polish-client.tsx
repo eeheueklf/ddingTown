@@ -123,7 +123,7 @@ export function GemPolishClient() {
                 <Sparkles className="w-3 h-3" />세공의 신 Lv.{gemGodLv}
               </span>
             )}
-            <Link href="/miner/setting"
+            <Link href="/miner/setting" prefetch={false}
               className="flex items-center gap-1.5 text-[11px] font-bold text-muted-foreground border border-border px-2.5 py-1.5 rounded-full hover:border-amber-400 hover:text-amber-500 transition-colors">
               <Settings className="w-3 h-3" />전문가 세팅
             </Link>
@@ -646,7 +646,7 @@ export function GemPolishClient() {
                       </div>
                       {isMythic && !row.isReachable && (
                         <p className="mt-2 text-[10px] text-muted-foreground">
-                          <Link href="/miner/setting" className="text-amber-500 hover:underline">세공의 신 스킬</Link>을 배우면 활성화됩니다
+                          <Link href="/miner/setting" prefetch={false} className="text-amber-500 hover:underline">세공의 신 스킬</Link>을 배우면 활성화됩니다
                         </p>
                       )}
                     </div>

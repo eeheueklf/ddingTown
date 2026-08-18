@@ -110,7 +110,7 @@ export function FarmerGuideClient() {
                 <div className="p-6 space-y-5">
                   <div className="flex items-center justify-between">
                     <label className="text-xs text-muted-foreground">현재 전문가 레벨</label>
-                    <Link href="/farmer/setting" className="flex items-center gap-1 text-[10px] text-primary hover:underline font-medium">
+                    <Link href="/farmer/setting" prefetch={false} className="flex items-center gap-1 text-[10px] text-primary hover:underline font-medium">
                       <ExternalLink className="w-2.5 h-2.5" />전문가 세팅에서 변경
                     </Link>
                   </div>
@@ -141,7 +141,7 @@ export function FarmerGuideClient() {
                 <div className="p-6 space-y-5">
                   <div className="flex items-center justify-between">
                     <label className="text-xs text-muted-foreground">현재 각인 레벨</label>
-                    <Link href="/farmer/inscription" className="flex items-center gap-1 text-[10px] text-primary hover:underline font-medium">
+                    <Link href="/farmer/inscription" prefetch={false} className="flex items-center gap-1 text-[10px] text-primary hover:underline font-medium">
                       <ExternalLink className="w-2.5 h-2.5" />
                       각인 페이지
                     </Link>

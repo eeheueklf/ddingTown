@@ -322,7 +322,7 @@ export function HunterRevenueClient() {
                 <div className="p-4 space-y-3">
                   <div className="flex items-center justify-between">
                     <label className="text-xs text-muted-foreground">현재 각인 레벨</label>
-                    <Link href="/hunter/inscription" className="flex items-center gap-1 text-[10px] text-primary hover:underline font-medium">
+                    <Link href="/hunter/inscription" prefetch={false} className="flex items-center gap-1 text-[10px] text-primary hover:underline font-medium">
                       <ExternalLink className="w-2.5 h-2.5" />
                       각인 페이지
                     </Link>

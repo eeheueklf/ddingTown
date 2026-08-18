@@ -49,12 +49,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     // 채굴꾼
     {
-      url: `${BASE_URL}/miner/dashboard`,
-      lastModified: new Date(),
-      changeFrequency: 'hourly',
-      priority: 0.9,
-    },
-    {
       url: `${BASE_URL}/miner/enchant`,
       lastModified: new Date(),
       changeFrequency: 'weekly',

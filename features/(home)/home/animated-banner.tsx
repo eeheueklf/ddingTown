@@ -29,7 +29,7 @@ const STARS = [
 export function AnimatedWebBanner() {
   return (
     <div className="relative overflow-hidden rounded-lg">
-      <Link href="/home/hof" className="absolute inset-0 z-10" aria-label="명예의 전당" />
+      <Link href="/home/hof" prefetch={false} className="absolute inset-0 z-10" aria-label="명예의 전당" />
 
       <Image
         src="/img/home/banner/WEBBANNER.png"

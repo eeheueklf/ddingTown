@@ -40,7 +40,7 @@ export function HeaderNavigation({ activeJob, onJobChange, className }: HeaderNa
           {/* 왼쪽: 로고 + 뱃지 */}
           <div className="flex items-center gap-3 shrink-0">
             {/* 💡 priority 속성 추가로 LCP 최적화 */}
-            <Link href="/" className="block">
+            <Link href="/" prefetch={false} className="block">
               <Image
                 src='/img/shared/icon.png'
                 alt="logo"

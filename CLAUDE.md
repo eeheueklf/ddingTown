@@ -20,7 +20,6 @@ app/               # Next.js 페이지 (라우트 그룹이 features/와 대응)
     (admin)/       # 관리자 전용 (인증 심사, 개인정보처리방침)
     home/          # 홈, hof, notice, villages, whats-new
     home/calculator/           # 세이지 계산기 (fee, seafood-sales 서브페이지)
-    home/map/                  # 지도
     home/revenue/              # 수익 계산기
     profile/[id]/  # 유저 프로필 페이지
     profile/settings/          # 프로필 설정
@@ -28,7 +27,6 @@ app/               # Next.js 페이지 (라우트 그룹이 features/와 대응)
   (miner)/         # 채광 관련 전체 페이지
     miner/calculator/          # 채광 계산기
     miner/craft/               # 제작 계산기
-    miner/dashboard/           # 곡괭이 거래소 대시보드
     miner/enchant/             # 인챈트 계산기
     miner/gem/                 # 보석 거래소
     miner/gem/product/         # 보석 가공품
@@ -38,11 +36,9 @@ app/               # Next.js 페이지 (라우트 그룹이 features/와 대응)
     miner/lifestone/           # 생명석 계산기
     miner/revenue/             # 채광 수익 계산기
     miner/setting/             # 채광 세팅
-    posts/[type]/[id]/         # 게시글 상세
   (fisher)/        # 해양 관련 전체 페이지
     fisher/calculator/         # 연금 계산기 (full)
     fisher/calculator/info/    # 연금 정보
-    fisher/calculator/lite/    # 연금 계산기 (기본 계산기로 통합된 리다이렉트 페이지)
     fisher/craft/              # 공예품 계산기
     fisher/craft/price/        # 공예품 시세
     fisher/harvest/            # 수확 계산기
@@ -83,7 +79,6 @@ features/          # 기능 로직, app/ 라우트 그룹과 동일한 구조
     settings/      # 앱 설정 UI
   (miner)/
     miner/craft/       # 제작 계산기 (hooks, ui)
-    miner/dashboard/   # 곡괭이 거래소 (hooks, service, ui)
     miner/enchant/     # 인챈트 계산기 (hooks, service, ui)
     miner/gem/         # 보석 거래소 (hooks, service, ui)
     miner/gem/product/ # 보석 가공품 (hooks, ui)
@@ -93,10 +88,8 @@ features/          # 기능 로직, app/ 라우트 그룹과 동일한 구조
     miner/lifestone/   # 생명석 계산기 (hooks, service, ui)
     miner/revenue/     # 채광 수익 계산기 (hooks, lib, ui)
     miner/setting/     # 채광 세팅 (hooks, ui)
-    posts/             # 게시글 (hooks, service, ui)
   (fisher)/
     fisher/calculator/       # 연금 계산기 (hooks, lib, ui)
-    fisher/calculator/lite/  # 리다이렉트 전용 (hooks, ui — 데드 코드)
     fisher/craft/            # 공예품 계산기 (hooks, ui)
     fisher/craft/price/      # 공예품 시세 (hooks, service, ui)
     fisher/harvest/          # 수확 계산기 (lib, ui)
@@ -120,7 +113,7 @@ features/          # 기능 로직, app/ 라우트 그룹과 동일한 구조
 
 shared/
   ui/              # shadcn/ui 컴포넌트 래퍼 (button, card, dialog 등)
-  components/      # 공유 도메인 컴포넌트 (base-card, base-marketplace, skill-node, post-detail 등)
+  components/      # 공유 도메인 컴포넌트 (skill-node, minecraft-preview 등)
   hooks/           # 공유 훅 (use-mobile, use-local-storage, use-game-prices, useUserPosts)
   service/         # 공유 서비스 (price-service, daily-limit-service, job-config-service)
 
@@ -136,7 +129,7 @@ lib/
 
 네비게이션은 `lib/config/menu.ts`에 정의된 직업 카테고리를 기반으로 구성됩니다:
 - **home** — 홈 허브
-- **miner** (채광) — 곡괭이 거래소, 인챈트/보석/채광/생명석/수익 계산기, 가이드 (활성화)
+- **miner** (채광) — 인챈트/보석/채광/생명석/수익 계산기, 가이드 (활성화)
 - **farmer** (재배) — 바리스타/씨앗/수익 계산기, 재배 세팅, 가이드, 각인 (라우트 존재, 네비 비활성화)
 - **fisher** (해양) — 연금/공예품/수확/스태미나/수익 계산기, 세팅 (활성화)
 - **hunter** (사냥) — 사냥 계산기, 가이드, 세팅, 각인 (라우트 존재, 네비 비활성화)

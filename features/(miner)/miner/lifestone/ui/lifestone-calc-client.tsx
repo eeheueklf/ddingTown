@@ -579,7 +579,7 @@ export function LifestoneCalcClient() {
                     초고속 용광로 Lv.{furnaceSpeedLevel} ({furnaceSpeedPercent}% 감소)
                   </span>
                 ) : (
-                  <Link href="/miner/setting" className="text-[10px] text-muted-foreground/60 hover:text-muted-foreground transition-colors underline underline-offset-2">
+                  <Link href="/miner/setting" prefetch={false} className="text-[10px] text-muted-foreground/60 hover:text-muted-foreground transition-colors underline underline-offset-2">
                     초고속 용광로 미적용
                   </Link>
                 )}

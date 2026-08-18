@@ -10,7 +10,6 @@ import {
   ChartArea,
   Target,
   ReceiptIcon,
-  Map,
   Coffee,
 } from "lucide-react"
 
@@ -31,7 +30,6 @@ export const secondaryMenus: Record<JobCategory, MenuItem[]> = {
     { id: 'dashboard', label: '홈', href: '/', icon: LayoutDashboard },
     { id: 'hof', label: '명예의 전당', href: '/home/hof', icon: Trophy },
     { id: 'notice', label: '공지사항', href: '/home/notice', icon: Bell },
-    { id: 'map', label: '지도', href: '/home/map', icon: Map },
     // { id: 'villages', label: '마을', href: '/home/villages', icon: Home },
     { id: 'settings', label: '공통 시세 설정', href: '/settings', icon: Coins },
   ],

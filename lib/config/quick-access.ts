@@ -19,21 +19,18 @@ export const NEW_IDS = new Set<string>([
 ])
 
 export const IMAGE_OVERRIDES: Record<string, string> = {
-  map: '/img/shared/map.png',
   hof: '/img/home/quick-access/hof.png',
   calculator: '/img/home/quick-access/sage.png',
   'villages': '/img/home/quick-access/role_owner.png',
   'm-guide': '/img/home/quick-access/miner-guide.png',
   'm-enchant': '/img/home/quick-access/enchant.png',
   'f-calc': '/img/home/quick-access/fisher-calc.png',
-  'f-calc-lite': '/img/home/quick-access/fisher-calc-lite.png',
   'f-craft-price': '/img/home/quick-access/fisher-craft.png',
   'f-craft': '/img/home/quick-access/black_pearl_watch.png',
   'f-stamina': '/img/home/quick-access/stamina_drink.png',
   'calc-hub': '/img/home/quick-access/prefix_scroll.png',
   'm-calc': '/img/home/quick-access/random_badge18.png',
   'seafood-purchase': '/img/home/quick-access/random_badge9.png',
-  'm-market': '/img/shared/Enchanted_Netherite_Pickaxe.gif',
   'm-gem-product': '/img/home/quick-access/luxury9_3.png',
   'f-revenue': '/img/home/quick-access/bill.png',
   'm-revenue': '/img/home/quick-access/bill.png',
@@ -50,7 +47,6 @@ export const EXTRA_TOOLS: ExtraTool[] = [
 export const FALLBACK_IDS: string[] = [
   "daily-profit",
   "f-calc",
-  "f-calc-lite",
   "f-craft",
   "f-revenue",
   "m-revenue",
@@ -62,13 +58,11 @@ export const FALLBACK_IDS: string[] = [
   "m-enchant",
   "m-gem-product",
   "m-calc",
-  "m-market",
   "fa-food-price",
 ]
 
 export const BLOCKED_IDS = new Set<string>([
   "hof",
-  "dashboard",
   "f-setting",
   "fa-setting",
   "hu-setting",
@@ -87,6 +81,5 @@ export const BLOCKED_IDS = new Set<string>([
   "f-harvest",
   "m-calc",
   "villages",
-  "map",
   "hu-guide",
 ])
