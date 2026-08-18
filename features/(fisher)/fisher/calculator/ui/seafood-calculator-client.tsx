@@ -211,7 +211,7 @@ export function SeafoodCraftingClient() {
   const toggleSection = (key: keyof typeof sectionVisibility) =>
     setSectionVisibility(prev => ({ ...prev, [key]: !prev[key] }));
 
-  const [useStack, setUseStack] = useLocalStorage(STORAGE_KEYS.FISHER_USE_STACK, true);
+  const useStack = true;
   const [useSlot, setUseSlot] = useLocalStorage(STORAGE_KEYS.FISHER_USE_SLOT, false);
   const selectedSubs = new Set<SubMaterial>(selectedSubsRaw);
   const setSelectedSubs = (updater: Set<SubMaterial> | ((prev: Set<SubMaterial>) => Set<SubMaterial>)) => {
@@ -1026,7 +1026,6 @@ export function SeafoodCraftingClient() {
                 <Summary
                   result={result}
                   useStack={useStack}
-                  onToggleStack={() => setUseStack(v => !v)}
                   useSlot={useSlot}
                   onToggleSlot={() => setUseSlot(v => !v)}
                   intermediateInventory={intermediateInventory}

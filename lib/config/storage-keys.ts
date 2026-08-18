@@ -22,7 +22,6 @@ export const STORAGE_KEYS = {
   SEAFOOD_LEFTOVER_SAVED: "seafood_leftover_saved",
   SEAFOOD_LEFTOVER_SEAFOOD_SAVED: "seafood_leftover_seafood_saved",
   SEAFOOD_DAILY_INPUT: "seafood_daily_input",
-  FISHER_USE_STACK: "fisher-use-stack",
   FISHER_USE_SLOT: "fisher-use-slot",
   SEAFOOD_SUB_PRICES_SAVED: "seafood_sub_prices_saved",
   SEAFOOD_SELECTED_SUBS: "seafood_selected_subs",

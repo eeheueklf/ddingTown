@@ -1,6 +1,6 @@
 "use client"
 
-import { Coins, Save, ArrowRightLeft, Maximize2, Clock, ChevronDown, FlaskConical, Type, Boxes, LayoutGrid } from "lucide-react"
+import { Coins, Save, ArrowRightLeft, Maximize2, Clock, ChevronDown, FlaskConical, Type, LayoutGrid } from "lucide-react"
 import { useState, useEffect, useMemo } from "react"
 import {
   RECIPES, ITEM_METADATA, RECIPE_STEPS, SUB_MATERIAL_SLUG,
@@ -14,7 +14,6 @@ import { STORAGE_KEYS } from "@/lib/config/storage-keys"
 type SummaryProps = {
   result: CalculationResult;
   useStack: boolean;
-  onToggleStack: () => void;
   useSlot: boolean;
   onToggleSlot: () => void;
   intermediateInventory?: Record<string, number>;
@@ -97,9 +96,15 @@ function fmtQty(qty: number, useStack: boolean, useSlot: boolean = false, slotSi
     return rem > 0 ? `${slots}칸 ${rem}개` : `${slots}칸`;
   }
   if (!useStack || qty < 64) return `${qty}개`;
-  const sets = Math.floor(qty / 64);
+  const totalSets = Math.floor(qty / 64);
   const rem = qty % 64;
-  return rem > 0 ? `${sets}셋 ${rem}개` : `${sets}셋`;
+  const boxes = Math.floor(totalSets / 54);
+  const sets = totalSets % 54;
+  const parts: string[] = [];
+  if (boxes > 0) parts.push(`${boxes}상자`);
+  if (sets > 0) parts.push(`${sets}셋`);
+  if (rem > 0) parts.push(`${rem}개`);
+  return parts.join(" ");
 }
 
 function isT2(name: string) {
@@ -158,7 +163,7 @@ function ItemBadge({ item, qty, variant, useStack, useSlot = false, fullName, ti
   );
 }
 
-export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot, intermediateInventory = {}, onSaveLeftovers }: SummaryProps) {
+export function Summary({ result, useStack, useSlot, onToggleSlot, intermediateInventory = {}, onSaveLeftovers }: SummaryProps) {
   const { craftResults, totalRevenue, totalCost, netProfit, leftovers, leftoverIntermediates = {} } = result;
   const hasResults = Object.keys(craftResults).length > 0;
   const [fullName, setFullName] = useState(false);
@@ -608,16 +613,6 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
           >
             <Type className="w-3.5 h-3.5 shrink-0" />
             풀네임
-          </button>
-          <button
-            onClick={onToggleStack}
-            className={`text-[11px] font-bold px-2.5 py-1 rounded-md border transition-all cursor-pointer flex items-center gap-1 ${useStack
-              ? "bg-background border-blue-400 dark:border-blue-500 text-blue-700 dark:text-blue-300"
-              : "bg-background text-muted-foreground border-border hover:border-indigo-600 hover:text-indigo-600"
-              }`}
-          >
-            <Boxes className="w-3.5 h-3.5 shrink-0" />
-            세트
           </button>
           <button
             onClick={onToggleSlot}

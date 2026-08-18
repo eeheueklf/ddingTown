@@ -20,6 +20,8 @@ app/               # Next.js 페이지 (라우트 그룹이 features/와 대응)
     (admin)/       # 관리자 전용 (인증 심사, 개인정보처리방침)
     home/          # 홈, hof, notice, villages, whats-new
     home/calculator/           # 세이지 계산기 (fee, seafood-sales 서브페이지)
+    home/map/                  # 지도
+    home/revenue/              # 수익 계산기
     profile/[id]/  # 유저 프로필 페이지
     profile/settings/          # 프로필 설정
     settings/      # 앱 설정
@@ -33,26 +35,35 @@ app/               # Next.js 페이지 (라우트 그룹이 features/와 대응)
     miner/guide/               # 채광 가이드
     miner/info/                # 채광 정보
     miner/inscription/         # 각인 설정
+    miner/lifestone/           # 생명석 계산기
+    miner/revenue/             # 채광 수익 계산기
     miner/setting/             # 채광 세팅
     posts/[type]/[id]/         # 게시글 상세
   (fisher)/        # 해양 관련 전체 페이지
     fisher/calculator/         # 연금 계산기 (full)
     fisher/calculator/info/    # 연금 정보
-    fisher/calculator/lite/    # 연금 계산기 (간소화)
+    fisher/calculator/lite/    # 연금 계산기 (기본 계산기로 통합된 리다이렉트 페이지)
     fisher/craft/              # 공예품 계산기
     fisher/craft/price/        # 공예품 시세
     fisher/harvest/            # 수확 계산기
     fisher/inscription/        # 각인 설정
+    fisher/revenue/            # 해양 수익 계산기
     fisher/setting/            # 해양 세팅
     fisher/stamina/            # 스태미나 계산기
   (farmer)/        # 재배 관련 전체 페이지
+    farmer/barista/            # 바리스타 계산기
     farmer/guide/              # 재배 가이드
     farmer/inscription/        # 각인 설정
+    farmer/revenue/            # 재배 수익 계산기
+    farmer/seed/               # 씨앗 계산기
+    farmer/seed/price/         # 씨앗 시세
     farmer/setting/            # 재배 세팅
   (hunter)/        # 사냥 관련 전체 페이지
+    hunter/guide/              # 사냥 가이드
     hunter/inscription/        # 각인 설정
     hunter/setting/            # 사냥 세팅
   _layouts/        # 루트 레이아웃 래퍼 (MainLayout)
+  api/notices/     # 공지사항 API 라우트
   auth/callback/   # Supabase OAuth 콜백 라우트
 
 features/          # 기능 로직, app/ 라우트 그룹과 동일한 구조
@@ -65,6 +76,7 @@ features/          # 기능 로직, app/ 라우트 그룹과 동일한 구조
       hof/         # 명예의 전당 (hooks, service, ui)
       notice/      # 공지사항 UI
       quick-access/# 빠른 접근 패널
+      revenue/     # 수익 계산기 UI
       villages/    # 마을 목록/상세 (hooks, service, ui)
       whats-new/   # 신기능 소개 UI
     profile/       # 유저 프로필 페이지 (hooks, service, ui)
@@ -78,22 +90,31 @@ features/          # 기능 로직, app/ 라우트 그룹과 동일한 구조
     miner/guide/       # 채광 가이드 (hooks, service, ui)
     miner/info/        # 채광 정보 UI
     miner/inscription/ # 각인 설정 UI
+    miner/lifestone/   # 생명석 계산기 (hooks, service, ui)
+    miner/revenue/     # 채광 수익 계산기 (hooks, lib, ui)
     miner/setting/     # 채광 세팅 (hooks, ui)
     posts/             # 게시글 (hooks, service, ui)
   (fisher)/
     fisher/calculator/       # 연금 계산기 (hooks, lib, ui)
-    fisher/calculator/lite/  # 간소화 계산기 (hooks, ui)
+    fisher/calculator/lite/  # 리다이렉트 전용 (hooks, ui — 데드 코드)
     fisher/craft/            # 공예품 계산기 (hooks, ui)
     fisher/craft/price/      # 공예품 시세 (hooks, service, ui)
     fisher/harvest/          # 수확 계산기 (lib, ui)
     fisher/inscription/      # 각인 설정 UI
+    fisher/revenue/          # 해양 수익 계산기 (hooks, lib, ui)
     fisher/setting/          # 해양 세팅 (hooks, service, ui)
     fisher/stamina/          # 스태미나 계산기 (lib, ui)
   (farmer)/
+    farmer/barista/    # 바리스타 계산기 UI
     farmer/guide/      # 재배 가이드 (hooks, service, ui)
     farmer/inscription/# 각인 설정 UI
+    farmer/revenue/    # 재배 수익 계산기 (hooks, lib, ui)
+    farmer/seed/       # 씨앗 계산기 UI
+    farmer/seed/price/ # 씨앗 시세 (hooks, service, ui)
     farmer/setting/    # 재배 세팅 (hooks, service, ui)
   (hunter)/
+    hunter/calculator/ # 사냥 계산기 UI
+    hunter/guide/      # 사냥 가이드 (hooks, lib, ui)
     hunter/inscription/# 각인 설정 UI
     hunter/setting/    # 사냥 세팅 (hooks, service, ui)
 
@@ -115,10 +136,10 @@ lib/
 
 네비게이션은 `lib/config/menu.ts`에 정의된 직업 카테고리를 기반으로 구성됩니다:
 - **home** — 홈 허브
-- **miner** (채광) — 곡괭이 거래소, 인챈트/보석/채광 계산기, 가이드 (활성화)
-- **farmer** (재배) — 재배 세팅, 가이드, 각인 (라우트 존재, 네비 비활성화)
-- **fisher** (해양) — 연금/공예품/수확/스태미나 계산기, 세팅 (활성화)
-- **hunter** (사냥) — 사냥 세팅, 각인 (라우트 존재, 네비 비활성화)
+- **miner** (채광) — 곡괭이 거래소, 인챈트/보석/채광/생명석/수익 계산기, 가이드 (활성화)
+- **farmer** (재배) — 바리스타/씨앗/수익 계산기, 재배 세팅, 가이드, 각인 (라우트 존재, 네비 비활성화)
+- **fisher** (해양) — 연금/공예품/수확/스태미나/수익 계산기, 세팅 (활성화)
+- **hunter** (사냥) — 사냥 계산기, 가이드, 세팅, 각인 (라우트 존재, 네비 비활성화)
 
 각 직업은 `app/(job)/` 라우트 그룹과 `features/(job)/` 디렉토리에 대응됩니다.
 
