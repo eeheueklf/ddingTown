@@ -127,7 +127,7 @@ function PrimaryNavItem({ item, isActive, pathname, onClick }: {
 
   return (
     <div className="relative group shrink-0">
-      <Link href={href} onClick={() => { trackEvent('job_tab_click', { job_id: id }); onClick() }} className="shrink-0">
+      <Link href={href} prefetch={false} onClick={() => { trackEvent('job_tab_click', { job_id: id }); onClick() }} className="shrink-0">
         <div className={cn(
           "flex items-center gap-2 px-4 h-9 rounded-full text-sm font-medium transition-all shrink-0 whitespace-nowrap",
           isActive

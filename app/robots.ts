@@ -5,7 +5,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: '*',
       allow: '/',
-      disallow: ['/auth/'],
+      disallow: ['/api/', '/auth/', '/profile/settings'],
     },
     sitemap: 'https://ddingtown.vercel.app/sitemap.xml',
   }

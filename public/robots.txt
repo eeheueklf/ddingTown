@@ -1,7 +1,0 @@
-User-agent: *
-Allow: /
-Disallow: /api/
-Disallow: /auth/
-Disallow: /profile/settings
-
-Sitemap: https://ddingtown.vercel.app/sitemap.xml
