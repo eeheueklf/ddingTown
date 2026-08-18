@@ -295,7 +295,7 @@ export function StaminaCalcClient() {
   const rodUnequipped = config.rodStage === 0;
 
   return (
-    <div className="min-h-screen text-foreground p-4 md:p-8 font-sans">
+    <div className="text-foreground font-sans">
       <div className="max-w-7xl mx-auto space-y-6">
 
         <StaminaHeader />

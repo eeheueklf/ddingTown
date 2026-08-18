@@ -9,6 +9,14 @@ export interface Notice {
 
 export const NOTICES: Notice[] = [
   {
+    id: 'u-2026-08-18-v2.21.6',
+    type: 'update',
+    title: 'v2.21.6 공예품 시세 상점가 초과 입력 방지',
+    date: '2026-08-18',
+    content: `공예품 시세 입력 시 상점가를 초과한 가격은 저장되지 않습니다.
+- 상점가를 초과한 품목이 있으면 저장이 차단되고 해당 품목명이 안내됩니다.`,
+  },
+  {
     id: 'u-2026-08-15-v2.21.5',
     type: 'update',
     title: 'v2.21.5 명예의 전당 인증 신청 확인 단계 추가',

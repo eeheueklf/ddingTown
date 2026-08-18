@@ -42,7 +42,7 @@ export function FarmerGuideClient() {
     inactiveEngravings.push({ label: '농부 룰렛', minEnhance: FARMER_ENGRAVING.FARMER_ROULETTE[farmerRoulette - 1].minEnhance });
 
   return (
-    <div className="min-h-screen text-foreground p-4 md:p-8 font-sans">
+    <div className="text-foreground font-sans">
       <div className="max-w-7xl mx-auto space-y-6">
 
         <FarmerGuideHeader />

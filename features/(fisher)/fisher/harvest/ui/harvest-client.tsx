@@ -167,7 +167,7 @@ export function HarvestClient() {
   const rodUnequipped = (config.rodStage ?? 0) === 0;
 
   return (
-    <div className="min-h-screen text-foreground p-4 md:p-8 font-sans">
+    <div className="text-foreground font-sans">
       <div className="max-w-5xl mx-auto space-y-6">
 
         {/* Header */}

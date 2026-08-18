@@ -63,7 +63,7 @@ export function MinerCraftClient() {
   const oreColor = ORE_COLORS[recipe.ore];
 
   return (
-    <div className="min-h-screen text-foreground p-4 md:p-8 font-sans">
+    <div className="text-foreground font-sans">
       <div className="max-w-7xl mx-auto space-y-6">
 
         <header className="bg-card border border-border rounded-2xl shadow-sm px-6 py-5 flex items-center justify-between gap-4">

@@ -29,7 +29,7 @@ export function SeafoodInfoClient() {
 
   // 검색 필터링 로직
   return (
-    <div className="min-h-screen bg-background text-foreground p-4 md:p-8 space-y-8">
+    <div className="bg-background text-foreground space-y-8">
       {/* 상단 헤더 */}
       <section className="max-w-6xl mx-auto space-y-4">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">

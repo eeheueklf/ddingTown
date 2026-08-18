@@ -398,7 +398,7 @@ export function SeafoodCraftingClient() {
 
 
   return (
-    <div className="min-h-screen text-foreground p-4 md:p-8 font-sans bg-background">
+    <div className="text-foreground font-sans bg-background">
       <div className="max-w-7xl mx-auto space-y-6">
         <Header />
 

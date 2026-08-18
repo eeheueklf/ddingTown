@@ -112,6 +112,13 @@ export function CraftsPrice() {
   };
 
   const handleSave = async () => {
+    const overpriced = CRAFTED_ITEMS.filter(
+      (item: string) => draft[item] !== undefined && draft[item] > BASE_PRICES[item]
+    );
+    if (overpriced.length > 0) {
+      toast.error(`상점가를 초과한 품목이 있습니다: ${overpriced.join(", ")}`);
+      return;
+    }
     const success = await savePrices(draft);
     if (success) {
       setOpen(false);

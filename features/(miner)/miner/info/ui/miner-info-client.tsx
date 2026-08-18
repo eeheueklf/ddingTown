@@ -230,7 +230,7 @@ export function MinerInfoClient() {
     .sort((a, b) => INGOT_ORDER[a.ingotType] - INGOT_ORDER[b.ingotType]);
 
   return (
-    <div className="min-h-screen text-foreground p-4 md:p-8 font-sans bg-background/30">
+    <div className="text-foreground font-sans bg-background/30">
       <div className="max-w-7xl mx-auto space-y-8">
 
         <header className="relative bg-card border border-border rounded-2xl shadow-sm px-6 py-5 flex items-center gap-4 overflow-hidden">
