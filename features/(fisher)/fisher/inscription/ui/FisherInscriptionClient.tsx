@@ -1,5 +1,7 @@
 "use client";
 
+
+import { cdn } from '@/lib/utils/cdn'
 import { InscriptionSettingLayout } from '@/shared/components/inscription-setting-layout';
 import { FISHER_INSCRIPTION_ENGRAVING, FISHER_INSCRIPTION_META, SOUL_CONTRACT } from '@/lib/data/inscription';
 
@@ -13,9 +15,9 @@ export function FisherInscriptionClient() {
       title="해양 각인"
       themeColor="blue"
       headerImages={[
-        "/img/fisher/expert/skill_ocean_4.png",
-        "/img/fisher/expert/skill_ocean_10.png",
-        "/img/fisher/expert/skill_ocean_22.png",
+        cdn("/img/fisher/expert/skill_ocean_4.png"),
+        cdn("/img/fisher/expert/skill_ocean_10.png"),
+        cdn("/img/fisher/expert/skill_ocean_22.png"),
       ]}
     />
   );

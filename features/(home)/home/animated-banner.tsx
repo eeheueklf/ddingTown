@@ -1,6 +1,6 @@
 import Link from "next/link";
-import Image from "next/image";
 
+import { cdn } from '@/lib/utils/cdn'
 const SPARKS = [
   { left: "4%", bottom: "0%", size: 3, color: "rgba(255,210,60,0.95)", glow: "rgba(255,180,0,0.7)", dur: "2.9s", delay: "0.0s", anim: "float-spark-drift" },
   { left: "10%", bottom: "6%", size: 2, color: "rgba(255,255,190,0.9)", glow: "rgba(255,255,120,0.5)", dur: "3.5s", delay: "2.3s", anim: "float-spark" },
@@ -31,12 +31,12 @@ export function AnimatedWebBanner() {
     <div className="relative overflow-hidden rounded-lg">
       <Link href="/home/hof" prefetch={false} className="absolute inset-0 z-10" aria-label="명예의 전당" />
 
-      <Image
-        src="/img/home/banner/WEBBANNER.png"
+      <img
+        src={cdn("/img/home/banner/WEBBANNER.png")}
         alt="명예의 전당 배너"
         width={900}
         height={300}
-        priority
+        fetchPriority="high"
         className="w-full h-auto"
       />
 

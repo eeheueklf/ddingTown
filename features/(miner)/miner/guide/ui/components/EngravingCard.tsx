@@ -1,16 +1,17 @@
 import { MINER_ENGRAVING, MINER_INSCRIPTION_META } from '@/lib/data/inscription';
 import { EngravingCard as SharedEngravingCard, GRADE_STYLES } from '@/shared/components/engraving-card';
 
+import { cdn } from '@/lib/utils/cdn'
 export { GRADE_STYLES };
 
 export const ENGRAVING_KEYS = [
-  { key: 'MINERAL_LUCK', simKey: 'mineralLuck', max: 4, customIcon: '/img/shared/enchant_icon/engraving/lucky_miner.png' },
-  { key: 'MINE_CART', simKey: 'mineCart', max: 5, customIcon: '/img/shared/enchant_icon/engraving/tunnel.png' },
-  { key: 'MINER_ROULETTE', simKey: 'minerRoulette', max: 5, customIcon: '/img/shared/enchant_icon/engraving/surprise.png' },
-  { key: 'GEM_KOBI', simKey: 'gemKobi', max: 5, customIcon: '/img/shared/enchant_icon/engraving/flare.png' },
-  { key: 'KOBI_SEARCH', simKey: 'kobiSearch', max: 3, customIcon: '/img/shared/enchant_icon/engraving/scavenger.png' },
-  { key: 'RELIC_SEARCH', simKey: 'relicSearch', max: 3, customIcon: '/img/shared/enchant_icon/engraving/treasure_hunter.png' },
-  { key: 'RADIANCE_SEARCH', simKey: 'radianceSearch', max: 4, customIcon: '/img/shared/enchant_icon/engraving/treasure_hunter.png' },
+  { key: 'MINERAL_LUCK', simKey: 'mineralLuck', max: 4, customIcon: cdn('/img/shared/enchant_icon/engraving/lucky_miner.png') },
+  { key: 'MINE_CART', simKey: 'mineCart', max: 5, customIcon: cdn('/img/shared/enchant_icon/engraving/tunnel.png') },
+  { key: 'MINER_ROULETTE', simKey: 'minerRoulette', max: 5, customIcon: cdn('/img/shared/enchant_icon/engraving/surprise.png') },
+  { key: 'GEM_KOBI', simKey: 'gemKobi', max: 5, customIcon: cdn('/img/shared/enchant_icon/engraving/flare.png') },
+  { key: 'KOBI_SEARCH', simKey: 'kobiSearch', max: 3, customIcon: cdn('/img/shared/enchant_icon/engraving/scavenger.png') },
+  { key: 'RELIC_SEARCH', simKey: 'relicSearch', max: 3, customIcon: cdn('/img/shared/enchant_icon/engraving/treasure_hunter.png') },
+  { key: 'RADIANCE_SEARCH', simKey: 'radianceSearch', max: 4, customIcon: cdn('/img/shared/enchant_icon/engraving/treasure_hunter.png') },
 ] as const;
 
 interface EngravingCardProps {

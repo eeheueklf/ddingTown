@@ -1,34 +1,31 @@
-import Image from 'next/image';
 import Link from 'next/link';
 import { SlidersHorizontal } from 'lucide-react';
 
+import { cdn } from '@/lib/utils/cdn'
 export function MiningGuideHeader() {
   return (
     <header className="bg-card border border-border rounded-2xl shadow-sm px-6 py-5 flex items-center justify-between gap-4">
       <div className="flex items-center gap-4">
         <div className="flex -space-x-2">
-          <Image
-            src="/img/miner/island/corum_ingot.png"
+          <img
+            src={cdn("/img/miner/island/corum_ingot.png")}
             alt="corum"
             width={36}
             height={36}
-            unoptimized
             className="object-contain [image-rendering:pixelated]"
           />
-          <Image
-            src="/img/miner/island/leaftone_ingot.png"
+          <img
+            src={cdn("/img/miner/island/leaftone_ingot.png")}
             alt="leaftone"
             width={36}
             height={36}
-            unoptimized
             className="object-contain [image-rendering:pixelated]"
           />
-          <Image
-            src="/img/miner/island/serent_ingot.png"
+          <img
+            src={cdn("/img/miner/island/serent_ingot.png")}
             alt="serent"
             width={36}
             height={36}
-            unoptimized
             className="object-contain [image-rendering:pixelated]"
           />
         </div>
@@ -43,6 +40,7 @@ export function MiningGuideHeader() {
       <div className="flex items-center gap-2">
         <Link
           href="/settings"
+          prefetch={false}
           className="hidden md:inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1.5 rounded-full border border-border text-muted-foreground hover:border-muted-foreground hover:text-foreground transition-colors"
         >
           <SlidersHorizontal className="w-3 h-3" />

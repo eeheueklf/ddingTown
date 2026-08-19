@@ -35,8 +35,7 @@ export default function Home() {
 
 import { MinecraftProfile } from "@/shared/components/minecraft-preview";
 import { CONTRIBUTORS } from "@/lib/config/contributors";
-import { Sparkles, Fish, Pickaxe, Paintbrush, Heart, Plus, type LucideIcon, Link } from 'lucide-react';
-import { createBrowserClient } from "@supabase/ssr";
+import { Sparkles, Fish, Pickaxe, Paintbrush, Heart, Plus, type LucideIcon } from 'lucide-react';
 
 const ROLE_CONFIG: Record<string, { icon: LucideIcon; color: string; border: string }> = {
   vice: {
@@ -82,24 +81,7 @@ const ROLE_CONFIG: Record<string, { icon: LucideIcon; color: string; border: str
 };
 
 
-async function fetchContributorProfileIds(mcIds: string[]): Promise<Map<string, string>> {
-  const supabase = createBrowserClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-  )
-  const { data } = await supabase
-    .from('profiles')
-    .select('id, minecraft_id')
-    .in('minecraft_id', mcIds)
-  const map = new Map<string, string>()
-  data?.forEach((p) => { if (p.minecraft_id) map.set(p.minecraft_id.toLowerCase(), p.id) })
-  return map
-}
-
-export async function Contributors() {
-  const mcIds = CONTRIBUTORS.filter(c => c.mcId).map(c => c.mcId!)
-  const profileIdMap = await fetchContributorProfileIds(mcIds)
-
+export function Contributors() {
   return (
     <section className="mt-10 p-6 rounded-2xl bg-card border border-slate-100 dark:border-slate-800">
       <div className="flex items-center gap-2 mb-6">
@@ -115,13 +97,12 @@ export async function Contributors() {
         {CONTRIBUTORS.map((c) => {
           const config = ROLE_CONFIG[c.type] || ROLE_CONFIG.default;
           const Icon = config.icon;
-          const profileId = c.mcId ? profileIdMap.get(c.mcId.toLowerCase()) : undefined
           return (
             <div key={c.name} className="relative pt-2 group hover:z-50 w-13">
               <Icon
                 className={`absolute -top-3 left-1/2 -translate-x-1/2 size-6 ${config.color} drop-shadow transition-transform group-hover:scale-110`}
               />
-              <MinecraftProfile avatarId={c.mcId} className={config.border} id={profileId} />
+              <MinecraftProfile avatarId={c.mcId} className={config.border} />
               <p className="mt-1 text-xs font-medium text-muted-foreground text-center line-clamp-2 leading-tight">
                 {c.name.split(' ').map((word, i) => (
                   <span key={i} className="block break-keep">{word}</span>

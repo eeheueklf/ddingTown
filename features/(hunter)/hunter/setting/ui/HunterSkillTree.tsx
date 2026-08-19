@@ -1,5 +1,7 @@
 "use client";
 
+
+import { cdn } from '@/lib/utils/cdn'
 import React from 'react';
 import { HUNTER_SKILL_DATA } from '@/lib/data/hunter_info';
 import { SkillNode, HUNTER_NODE_THEME } from '@/shared/components/skill-node';
@@ -15,7 +17,7 @@ interface NodeDef {
 }
 
 export function skillImg(num: number) {
-  return `/img/hunter/expert/skill_hunting_${num}.png`;
+  return cdn(`/img/hunter/expert/skill_hunting_${num}.png`);
 }
 
 export const SKILL: Record<number, NodeDef> = {
@@ -107,7 +109,7 @@ export function HunterSkillTree({ levels, selectedSkillKey, onSelectSkill, onUpd
     <div className="overflow-x-auto select-none rounded-xl border border-rose-500/40 custom-scrollbar">
       <div
         className="w-full min-w-max p-4 flex justify-center relative"
-        style={{ backgroundImage: 'url(/img/shared/background/expert.jpeg)', backgroundSize: 'cover', backgroundPosition: 'center' }}
+        style={{ backgroundImage: `url(${cdn('/img/shared/background/expert.jpeg')})`, backgroundSize: 'cover', backgroundPosition: 'center' }}
       >
         <div className="absolute inset-0 bg-gradient-to-b from-stone-950/65 via-rose-950/30 to-stone-950/75 pointer-events-none" />
 

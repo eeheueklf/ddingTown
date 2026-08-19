@@ -1,7 +1,8 @@
 "use client";
 
+
+import { cdn } from '@/lib/utils/cdn'
 import { useState, useMemo, useEffect, useRef } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { ChevronDown, TrendingUp, Sparkles, Upload, Download, RotateCcw, Users, Inbox } from "lucide-react";
 import { toast } from "sonner";
@@ -55,12 +56,11 @@ function PriceInput({
     <div className={`flex items-center gap-2 py-2.5 border-b border-border last:border-0 ${selfSupplied ? "opacity-50" : ""}`}>
       <div className="w-5 h-5 shrink-0 flex items-center justify-center">
         {mat.image ? (
-          <Image
+          <img
             src={mat.image}
             alt={mat.name}
             width={20}
             height={20}
-            unoptimized
             className="object-contain [image-rendering:pixelated]"
           />
         ) : (
@@ -158,6 +158,7 @@ function ProductPriceSection({
         <span className="text-[10px] text-muted-foreground bg-muted px-1.5 py-0.5 rounded-full">개당</span>
         <Link
           href="/settings"
+          prefetch={false}
           className="ml-auto text-[10px] text-muted-foreground hover:text-foreground transition-colors underline underline-offset-2"
         >
           공통 설정 연동
@@ -223,12 +224,11 @@ function ResultCard({
   return (
     <div className={`rounded-2xl border shadow-sm overflow-hidden bg-card transition-all ${hasMarketPrice ? (isProfit ? "border-emerald-500/40" : "border-rose-500/40") : "border-border"}`}>
       <div className="px-5 py-4 border-b border-border flex items-center gap-3">
-        <Image
+        <img
           src={recipe.image}
           alt={recipe.label}
           width={28}
           height={28}
-          unoptimized
           className="object-contain [image-rendering:pixelated]"
         />
         <div className="flex-1 min-w-0">
@@ -304,12 +304,11 @@ function ResultCard({
                 return (
                   <div key={mat.id} className="flex items-center gap-1.5 text-xs">
                     {def.image && (
-                      <Image
+                      <img
                         src={def.image}
                         alt={def.name}
                         width={14}
                         height={14}
-                        unoptimized
                         className="object-contain [image-rendering:pixelated] shrink-0"
                       />
                     )}
@@ -343,12 +342,11 @@ function BestRecommendCard({ results }: { results: RecipeResult[] }) {
   return (
     <div className={`rounded-2xl border shadow-sm px-5 py-4 flex items-center gap-4 ${isProfit ? "bg-emerald-500/10 border-emerald-500/30" : "bg-rose-500/10 border-rose-500/30"}`}>
       <div className="shrink-0 relative">
-        <Image
+        <img
           src={best.recipe.image}
           alt={best.recipe.label}
           width={38}
           height={38}
-          unoptimized
           className="object-contain [image-rendering:pixelated]"
         />
         <Sparkles className="w-4 h-4 text-amber-500 absolute -top-1 -right-1 animate-pulse" />
@@ -454,9 +452,9 @@ export function LifestoneCalcClient() {
         <header className="bg-card border border-border rounded-2xl shadow-sm px-6 py-5 flex flex-col gap-3">
           <div className="flex items-center gap-4">
             <div className="flex -space-x-1">
-              <Image src="/img/miner/enhance/low.png" alt="하급" width={32} height={32} unoptimized className="object-contain [image-rendering:pixelated]" />
-              <Image src="/img/miner/enhance/mid.png" alt="중급" width={32} height={32} unoptimized className="object-contain [image-rendering:pixelated]" />
-              <Image src="/img/miner/enhance/high.png" alt="상급" width={32} height={32} unoptimized className="object-contain [image-rendering:pixelated]" />
+              <img src={cdn("/img/miner/enhance/low.png")} alt="하급" width={32} height={32} className="object-contain [image-rendering:pixelated]" />
+              <img src={cdn("/img/miner/enhance/mid.png")} alt="중급" width={32} height={32} className="object-contain [image-rendering:pixelated]" />
+              <img src={cdn("/img/miner/enhance/high.png")} alt="상급" width={32} height={32} className="object-contain [image-rendering:pixelated]" />
             </div>
             <div>
               <span className="text-[10px] font-semibold tracking-widest text-muted-foreground uppercase">Lifestone Calculator</span>

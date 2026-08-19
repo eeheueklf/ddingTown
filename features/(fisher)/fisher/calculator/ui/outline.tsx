@@ -1,5 +1,7 @@
 "use client"
 
+
+import { cdn } from '@/lib/utils/cdn'
 import { RECIPES } from "@/lib/data/fisher"
 
 type OutlineProps = {
@@ -58,7 +60,7 @@ export function Outline({ result, useStack, useSlot }: OutlineProps) {
                             className="relative w-11 h-11 flex items-center justify-center cursor-default dark:bg-white/20 order border-border/80 rounded-sm overflow-hidden"
                         >
                             <img
-                                src={`/img/fisher/t/${id}.png`}
+                                src={cdn(`/img/fisher/t/${id}.png`)}
                                 alt={recipe.name}
                                 className="w-8 h-8 object-contain [image-rendering:pixelated]"
                             />

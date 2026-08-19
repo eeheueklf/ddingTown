@@ -3,7 +3,6 @@ import { CraftingCalculation } from "../service/crafting-calculator-service"
 import { EnchantValues } from "../hooks/useCraftingCalculator"
 import { EnchantBook, EnchantBookTier } from "@/lib/types/enchant"
 import { ENCHANT_CONFIG } from "@/lib/data/enchant"
-import Image from "next/image";
 import { CoinIcon } from "@/shared/components/coin-icon";
 
 const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX']
@@ -173,13 +172,12 @@ export function CraftingSummary({ calculation, resultEnchants, bookList }: Craft
           <div className="space-y-2.5">
             {enchantBreakdown.map(({ key, label, icon, tier, cost }) => (
               <div key={key} className="flex items-center gap-3">
-                <Image
+                <img
                   src={icon}
                   alt={label}
                   width={13}
                   height={13}
                   className="[image-rendering:pixelated] opacity-70 shrink-0"
-                  unoptimized
                 />
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between mb-1">
@@ -243,13 +241,12 @@ export function CraftingSummary({ calculation, resultEnchants, bookList }: Craft
                       const isMax = value >= ENCHANT_MAX[key]
                       return (
                         <div key={key} className="flex items-center gap-2">
-                          <Image
+                          <img
                             src={icon}
                             alt={label}
                             width={13}
                             height={13}
                             className="[image-rendering:pixelated] opacity-75 shrink-0"
-                            unoptimized
                           />
                           <span className={`font-mono text-[11px] tracking-wide ${TIER_TEXT[tier]}`}>
                             {key} <span className="opacity-60 text-[9px]">({label})</span>
@@ -285,13 +282,12 @@ export function CraftingSummary({ calculation, resultEnchants, bookList }: Craft
                       const isMax = value >= ENCHANT_MAX[key]
                       return (
                         <div key={key} className="flex items-center gap-2">
-                          <Image
+                          <img
                             src={icon}
                             alt={label}
                             width={13}
                             height={13}
                             className="[image-rendering:pixelated] opacity-75 shrink-0"
-                            unoptimized
                           />
                           <span className={`font-mono text-[11px] tracking-wide ${TIER_TEXT[tier]}`}>
                             {key} <span className="opacity-60 text-[9px]">({label})</span>

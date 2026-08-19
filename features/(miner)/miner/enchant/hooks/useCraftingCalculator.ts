@@ -5,6 +5,7 @@ import { STORAGE_KEYS } from "@/lib/config/storage-keys"
 import { EnchantBook, EnchantBookTemplate } from "@/lib/types/enchant"
 import { ENCHANT_CONFIG } from "@/lib/data/enchant"
 
+import { cdn } from '@/lib/utils/cdn'
 export interface EnchantValues {
   Mending: number
   Fortune: number
@@ -27,13 +28,13 @@ const DEFAULT_ENCHANTS: EnchantValues = {
 
 export function getEnchantBookImage(tier: string): string {
   switch (tier) {
-    case "rare": return "/img/shared/enchant_book/rare_general_enchant_book.png";
-    case "legendary": return "/img/shared/enchant_book/legendary_general_enchant_book.png";
-    case "legendary_special": return "/img/shared/enchant_book/legendary_special_enchant_book.png";
-    case "mythic": return "/img/shared/enchant_book/mythic_general_enchant_book.png";
-    case "mythic_special": return "/img/shared/enchant_book/mythic_special_enchant_book.png";
+    case "rare": return cdn("/img/shared/enchant_book/rare_general_enchant_book.png");
+    case "legendary": return cdn("/img/shared/enchant_book/legendary_general_enchant_book.png");
+    case "legendary_special": return cdn("/img/shared/enchant_book/legendary_special_enchant_book.png");
+    case "mythic": return cdn("/img/shared/enchant_book/mythic_general_enchant_book.png");
+    case "mythic_special": return cdn("/img/shared/enchant_book/mythic_special_enchant_book.png");
   }
-  return "/img/shared/enchant_book/mythic_special_enchant_book.png";
+  return cdn("/img/shared/enchant_book/mythic_special_enchant_book.png");
 }
 
 export function useCraftingCalculator() {

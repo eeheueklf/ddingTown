@@ -16,9 +16,9 @@
 
 ```
 app/               # Next.js 페이지 (라우트 그룹이 features/와 대응)
-  (home)/          # 홈, 명예의 전당, 공지사항, 마을, 신기능
+  (home)/          # 홈, 명예의 전당, 공지사항, 신기능
     (admin)/       # 관리자 전용 (인증 심사, 개인정보처리방침)
-    home/          # 홈, hof, notice, villages, whats-new
+    home/          # 홈, hof, notice, whats-new
     home/calculator/           # 세이지 계산기 (fee, seafood-sales 서브페이지)
     home/revenue/              # 수익 계산기
     profile/[id]/  # 유저 프로필 페이지
@@ -73,7 +73,6 @@ features/          # 기능 로직, app/ 라우트 그룹과 동일한 구조
       notice/      # 공지사항 UI
       quick-access/# 빠른 접근 패널
       revenue/     # 수익 계산기 UI
-      villages/    # 마을 목록/상세 (hooks, service, ui)
       whats-new/   # 신기능 소개 UI
     profile/       # 유저 프로필 페이지 (hooks, service, ui)
     settings/      # 앱 설정 UI
@@ -153,7 +152,6 @@ lib/
 
 - `quick-access/` — 자주 쓰는 도구 패널. `useQuickAccess`가 favorites + recent + fallback 우선순위로 슬롯을 채움. fallback은 `user.primary_job`에 따라 직업별 목록 적용 (미설정 시 공통 기본값). 헤더 네비게이션 클릭 시 `useRecordVisit`으로 방문 기록 저장.
 - `hof/` — 명예의 전당. `useMyHofStatus`로 본인 인증 상태(승인/대기 개수) 조회.
-- `villages/` — 마을 목록 및 상세. hooks + service + ui 구성.
 - `whats-new/` — 신기능 소개 UI.
 - `calculator/` — 세이지 계산기 UI (강화 계산, 세이지 정보).
 - `notice/` — 공지사항 UI.

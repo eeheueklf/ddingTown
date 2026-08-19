@@ -1,5 +1,7 @@
 "use client";
 
+
+import { cdn } from '@/lib/utils/cdn'
 import React, { useState } from 'react';
 import { useFarmerSimulator, FarmerConfig } from '../hooks/useFarmerSimulator';
 import { DEFAULT_FARMER_CONFIG } from '../service/farmer-simulator-service';
@@ -85,12 +87,11 @@ export function FarmerSettingClient() {
     <ExpertSettingLayout
       title="재배 전문가"
       headerImages={[
-        "/img/farmer/expert/skill_cultivation_1.png",
-        "/img/farmer/expert/skill_cultivation_9.png",
-        "/img/farmer/expert/skill_cultivation_23.png",
+        cdn("/img/farmer/expert/skill_cultivation_1.png"),
+        cdn("/img/farmer/expert/skill_cultivation_9.png"),
+        cdn("/img/farmer/expert/skill_cultivation_23.png"),
       ]}
       themeColor="green"
-      userId={user?.id}
       onReset={handleResetAll}
       categories={CATEGORIES}
       categoryNames={CATEGORY_NAMES}

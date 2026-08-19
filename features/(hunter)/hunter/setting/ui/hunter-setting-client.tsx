@@ -1,5 +1,7 @@
 "use client";
 
+
+import { cdn } from '@/lib/utils/cdn'
 import React, { useState } from 'react';
 import { useHunterSimulator, HunterConfig } from '../hooks/useHunterSimulator';
 import { HunterSkillTree } from './HunterSkillTree';
@@ -83,12 +85,11 @@ export function HunterSettingClient() {
     <ExpertSettingLayout
       title="사냥 전문가"
       headerImages={[
-        "/img/hunter/expert/skill_hunting_3.png",
-        "/img/hunter/expert/skill_hunting_12.png",
-        "/img/hunter/expert/skill_hunting_13.png",
+        cdn("/img/hunter/expert/skill_hunting_3.png"),
+        cdn("/img/hunter/expert/skill_hunting_12.png"),
+        cdn("/img/hunter/expert/skill_hunting_13.png"),
       ]}
       themeColor="rose"
-      userId={user?.id}
       onReset={handleResetAll}
       categories={CATEGORIES}
       categoryNames={CATEGORY_NAMES}

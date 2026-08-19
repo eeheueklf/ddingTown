@@ -1,7 +1,6 @@
 "use client"
 
 import { useState, useRef, useCallback } from "react"
-import Image from "next/image"
 import { Pencil, Download, Copy } from "lucide-react"
 import { toPng, toBlob } from "html-to-image"
 import { toast } from "sonner"
@@ -216,12 +215,11 @@ export function FoodPriceClient() {
                                 "w-8 h-8 bg-gradient-to-br rounded-lg flex items-center justify-center shrink-0 border group-hover:scale-105 transition-transform duration-200",
                                 GRADE_COLORS[item.grade].box,
                               )}>
-                                <Image
+                                <img
                                   src={item.image}
                                   alt={item.name}
                                   width={24}
                                   height={24}
-                                  unoptimized
                                   className="[image-rendering:pixelated]"
                                 />
                               </div>
@@ -265,7 +263,7 @@ export function FoodPriceClient() {
                 {reporters.map((r) => (
                   <div key={r.reporter_id} className="flex flex-col items-center gap-2 group">
                     <div className="relative">
-                      <MinecraftProfile avatarId={r.minecraft_id ?? undefined} id={r.reporter_id} />
+                      <MinecraftProfile avatarId={r.minecraft_id ?? undefined} />
                       <span className="absolute -top-2 -right-2 z-10 min-w-[20px] h-[20px] text-[11px] font-black bg-emerald-500 text-white rounded-full flex items-center justify-center leading-none shadow-sm border-2 border-card">
                         {r.count || 1}
                       </span>
@@ -304,12 +302,11 @@ export function FoodPriceClient() {
                   <div key={item.name} className="flex items-center justify-between py-2 px-1 rounded-lg hover:bg-muted/30 transition-colors">
                     <label className="flex items-center gap-3 text-sm font-bold text-foreground">
                       <div className="w-8 h-8 bg-muted/50 rounded-lg flex items-center justify-center shrink-0 border border-border">
-                        <Image
+                        <img
                           src={item.image}
                           alt={item.name}
                           width={24}
                           height={24}
-                          unoptimized
                           className="[image-rendering:pixelated]"
                         />
                       </div>

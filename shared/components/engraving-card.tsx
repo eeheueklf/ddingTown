@@ -1,5 +1,4 @@
-import { cn } from '@/lib/utils/format';
-import Image from 'next/image';
+﻿import { cn } from '@/lib/utils/format';
 import type { InscriptionMeta } from '@/lib/data/inscription';
 
 export const GRADE_STYLES = {
@@ -76,12 +75,11 @@ export function EngravingCard({
           "w-12 h-12 rounded-lg flex items-center justify-center shrink-0 overflow-hidden",
           style.iconBg
         )}>
-          <Image
+          <img
             src={customIcon || meta.image}
             alt={meta.name}
             width={28}
             height={28}
-            unoptimized
             className="object-contain"
           />
         </div>

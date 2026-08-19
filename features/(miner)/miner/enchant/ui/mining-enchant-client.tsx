@@ -1,5 +1,7 @@
 "use client"
 
+
+import { cdn } from '@/lib/utils/cdn'
 import { AlertCircle, ChevronDown, ChevronUp, Sparkles } from "lucide-react"
 import { useState, type ReactNode } from "react"
 import { useCraftingCalculator } from "../hooks/useCraftingCalculator"
@@ -7,7 +9,6 @@ import { BookInputRow } from "./book-input-row"
 import { CraftingSummary } from "./crafting-summary"
 import { BookCatalog } from "./book-catalog"
 import { EnchantSettings } from "./setting"
-import Image from "next/image";
 import { Accordion } from "@/shared/components/accordion"
 
 export function MiningEnchantClient() {
@@ -122,28 +123,25 @@ function CraftingCalculatorHeader() {
     <header className="bg-card border border-border rounded-2xl shadow-sm px-6 py-5 flex items-center justify-between gap-4">
       <div className="flex items-center gap-4">
         <div className="flex -space-x-2">
-          <Image
-            src="/img/shared/enchant_book/rare_general_enchant_book.png"
+          <img
+            src={cdn("/img/shared/enchant_book/rare_general_enchant_book.png")}
             alt="rare book"
             width={36}
             height={36}
-            unoptimized
             className="object-contain [image-rendering:pixelated]"
           />
-          <Image
-            src="/img/shared/enchant_book/legendary_general_enchant_book.png"
+          <img
+            src={cdn("/img/shared/enchant_book/legendary_general_enchant_book.png")}
             alt="legendary book"
             width={36}
             height={36}
-            unoptimized
             className="object-contain [image-rendering:pixelated]"
           />
-          <Image
-            src="/img/shared/enchant_book/mythic_special_enchant_book.png"
+          <img
+            src={cdn("/img/shared/enchant_book/mythic_special_enchant_book.png")}
             alt="mythic book"
             width={36}
             height={36}
-            unoptimized
             className="object-contain [image-rendering:pixelated]"
           />
         </div>

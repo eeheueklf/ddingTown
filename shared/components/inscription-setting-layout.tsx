@@ -1,5 +1,7 @@
 "use client";
 
+
+import { cdn } from '@/lib/utils/cdn'
 import React, { useState, useMemo, useEffect } from 'react';
 import { useLocalStorage } from '@/shared/hooks/use-local-storage';
 import { useUser } from '@/features/_layouts/hooks/useUser';
@@ -201,7 +203,7 @@ export function InscriptionSettingLayout({ storageKey, soulContract, engraving, 
       neat: 'medium',
       precise: 'high',
     }[grade] || 'low';
-    return `/img/hunter/engraving_stone/${gradePrefix}_${colorSuffix}_engraving_stone.png`;
+    return cdn(`/img/hunter/engraving_stone/${gradePrefix}_${colorSuffix}_engraving_stone.png`);
   };
 
   const getExpectedCost = (stoneGrade: 'rough' | 'neat' | 'precise') => {

@@ -1,6 +1,7 @@
 "use client";
 
-import Image from "next/image";
+
+import { cdn } from '@/lib/utils/cdn'
 import { RotateCcw, Download, Copy } from "lucide-react";
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { toPng, toBlob } from "html-to-image";
@@ -152,8 +153,8 @@ export function MiningRevenueClient() {
 
   const oreInfo = ORE_TYPES[targetOre];
   const gemsForOre = useMemo(() => getGemsByOre(targetOre), [targetOre]);
-  const headerGemImage = gemsForOre[0]?.gemImage ?? "/img/miner/geode_gem/gem1_1.png";
-  const headerProductImage = gemsForOre[0]?.productImage ?? "/img/miner/luxury/luxury1_3.png";
+  const headerGemImage = gemsForOre[0]?.gemImage ?? cdn("/img/miner/geode_gem/gem1_1.png");
+  const headerProductImage = gemsForOre[0]?.productImage ?? cdn("/img/miner/luxury/luxury1_3.png");
 
   const gemCraftMismatch =
     gemCraftEnabled && geodeCount > 0 && result.gemCraftTotalCount > 0 && result.gemCraftTotalCount !== geodeCount;
@@ -226,12 +227,11 @@ export function MiningRevenueClient() {
                     )}
                   >
                     <div className="relative mb-0.5">
-                      <Image
+                      <img
                         src={imgSrc}
                         alt={label}
                         width={24}
                         height={24}
-                        unoptimized
                         className="object-contain [image-rendering:pixelated]"
                       />
                       {checked && (
@@ -315,12 +315,11 @@ export function MiningRevenueClient() {
                         className="bg-background border border-border rounded-lg p-3 space-y-2"
                       >
                         <div className="flex items-center gap-2">
-                          <Image
+                          <img
                             src={gem.productImage}
                             alt={gem.productName}
                             width={24}
                             height={24}
-                            unoptimized
                             className="object-contain [image-rendering:pixelated]"
                           />
                           <div className="flex-1 min-w-0">
@@ -654,20 +653,18 @@ function MiningRevenueHeader({ gemImage, productImage }: { gemImage: string; pro
     <header className="bg-card border border-border rounded-2xl shadow-sm px-6 py-5 flex items-center justify-between gap-4">
       <div className="flex items-center gap-4">
         <div className="flex -space-x-2">
-          <Image
+          <img
             src={gemImage}
             alt="geode"
             width={36}
             height={36}
-            unoptimized
             className="object-contain [image-rendering:pixelated]"
           />
-          <Image
+          <img
             src={productImage}
             alt="luxury"
             width={36}
             height={36}
-            unoptimized
             className="object-contain [image-rendering:pixelated]"
           />
         </div>
@@ -737,12 +734,11 @@ function NumberInputRow({
             <span className="text-muted-foreground font-mono shrink-0">{prefix}</span>
           )}
           {image && (
-            <Image
+            <img
               src={image}
               alt={label}
               width={18}
               height={18}
-              unoptimized
               className="object-contain [image-rendering:pixelated] shrink-0"
             />
           )}
@@ -840,12 +836,11 @@ function BreakdownRow({
           <span className="text-slate-400 dark:text-slate-500 font-mono shrink-0">{prefix}</span>
         )}
         {image && (
-          <Image
+          <img
             src={image}
             alt={label}
             width={16}
             height={16}
-            unoptimized
             className="object-contain [image-rendering:pixelated] shrink-0 mt-0.5"
           />
         )}

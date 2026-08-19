@@ -1,3 +1,4 @@
+import { cdn } from '@/lib/utils/cdn'
 export type FoodGrade = '커먼' | '노멀' | '레어' | '에픽';
 
 export type FoodItem = {
@@ -8,7 +9,7 @@ export type FoodItem = {
   image: string;
 };
 
-const BASE = '/img/farmer/cook_item';
+const BASE = cdn('/img/farmer/cook_item');
 
 export const FOOD_ITEMS: FoodItem[] = [
   { grade: '커먼', name: '토마토 스파게티', minPrice: 259, maxPrice: 864, image: `${BASE}/spaghetti_and_meatballs.png` },
@@ -41,12 +42,12 @@ export const CROP_BUNDLE_TYPES = ['비트 묶음', '당근 묶음', '수박 묶�
 export type CropBundleType = (typeof CROP_BUNDLE_TYPES)[number];
 
 export const CROP_IMAGE: Record<CropBundleType, string> = {
-  '비트 묶음': '/img/farmer/ingredient/beetroot_bundle.png',
-  '당근 묶음': '/img/farmer/ingredient/carrot_bundle.png',
-  '수박 묶음': '/img/farmer/ingredient/melon_bundle.png',
-  '감자 묶음': '/img/farmer/ingredient/potato_bundle.png',
-  '호박 묶음': '/img/farmer/ingredient/pumpkin_bundle.png',
-  '달콤한 열매 묶음': '/img/farmer/ingredient/sweet_berries_bundle.png',
+  '비트 묶음': cdn('/img/farmer/ingredient/beetroot_bundle.png'),
+  '당근 묶음': cdn('/img/farmer/ingredient/carrot_bundle.png'),
+  '수박 묶음': cdn('/img/farmer/ingredient/melon_bundle.png'),
+  '감자 묶음': cdn('/img/farmer/ingredient/potato_bundle.png'),
+  '호박 묶음': cdn('/img/farmer/ingredient/pumpkin_bundle.png'),
+  '달콤한 열매 묶음': cdn('/img/farmer/ingredient/sweet_berries_bundle.png'),
 };
 
 export type IngredientCategory = '베이스' | '씨앗' | '작물묶음' | '기타' | '익힌고기';
@@ -67,36 +68,36 @@ export const COOKING_INGREDIENTS: CookingIngredient[] = [
   { name: '토마토 베이스', category: '베이스' },
   { name: '양파 베이스', category: '베이스' },
   { name: '마늘 베이스', category: '베이스' },
-  { name: '토마토 씨앗', category: '씨앗', image: '/img/farmer/island/tomato_seed.png' },
-  { name: '양파 씨앗', category: '씨앗', image: '/img/farmer/island/onion_seed.png' },
-  { name: '마늘 씨앗', category: '씨앗', image: '/img/farmer/island/garlic_seed.png' },
-  { name: '호박 묶음', category: '작물묶음', image: '/img/farmer/ingredient/pumpkin_bundle.png' },
-  { name: '감자 묶음', category: '작물묶음', image: '/img/farmer/ingredient/potato_bundle.png' },
-  { name: '당근 묶음', category: '작물묶음', image: '/img/farmer/ingredient/carrot_bundle.png' },
-  { name: '비트 묶음', category: '작물묶음', image: '/img/farmer/ingredient/beetroot_bundle.png' },
-  { name: '수박 묶음', category: '작물묶음', image: '/img/farmer/ingredient/melon_bundle.png' },
-  { name: '달콤한 열매 묶음', category: '작물묶음', image: '/img/farmer/ingredient/sweet_berries_bundle.png' },
-  { name: '요리용 소금', category: '기타', image: '/img/farmer/ingredient/salt.png' },
-  { name: '요리용 우유', category: '기타', image: '/img/farmer/ingredient/milk.png' },
-  { name: '코코넛', category: '기타', image: '/img/farmer/ingredient/coconut.png' },
-  { name: '설탕 큐브', category: '기타', image: '/img/farmer/ingredient/sugar_cube.png' },
-  { name: '오일', category: '기타', image: '/img/farmer/ingredient/lemon_olive_oil.png' },
-  { name: '파인애플', category: '기타', image: '/img/farmer/ingredient/pineapple.png' },
-  { name: '밀가루 반죽', category: '기타', image: '/img/farmer/ingredient/white_cheesecake.png' },
-  { name: '버터 조각', category: '기타', image: '/img/farmer/ingredient/butter.png' },
-  { name: '치즈 조각', category: '기타', image: '/img/farmer/ingredient/cheese_slice.png' },
-  { name: '익힌 돼지고기', category: '익힌고기', image: '/img/farmer/cooked_meat/Cooked_Porkchop.webp' },
-  { name: '익힌 돼지 삼겹살', category: '익힌고기', image: '/img/farmer/cooked_meat/cooked_pork_belly.webp' },
-  { name: '익힌 돼지 앞다리살', category: '익힌고기', image: '/img/farmer/cooked_meat/cooked_pork_picnic.webp' },
-  { name: '익힌 양고기', category: '익힌고기', image: '/img/farmer/cooked_meat/Cooked_Sheep.webp' },
-  { name: '익힌 양 갈비살', category: '익힌고기', image: '/img/farmer/cooked_meat/cooked_french_rack.webp' },
-  { name: '익힌 양 다리살', category: '익힌고기', image: '/img/farmer/cooked_meat/cooked_sheep_cube_meat.webp' },
-  { name: '익힌 닭고기', category: '익힌고기', image: '/img/farmer/cooked_meat/Cooked_Chicken.webp' },
-  { name: '익힌 닭 가슴살', category: '익힌고기', image: '/img/farmer/cooked_meat/cooked_chicken_chest.webp' },
-  { name: '익힌 닭 다리살', category: '익힌고기', image: '/img/farmer/cooked_meat/cooked_chicken_leg.webp' },
-  { name: '스테이크', category: '익힌고기', image: '/img/farmer/cooked_meat/Steak.webp' },
-  { name: '익힌 소 등심', category: '익힌고기', image: '/img/farmer/cooked_meat/cooked_cow_loin.webp' },
-  { name: '익힌 소 갈비살', category: '익힌고기', image: '/img/farmer/cooked_meat/cooked_cow_rib.webp' },
+  { name: '토마토 씨앗', category: '씨앗', image: cdn('/img/farmer/island/tomato_seed.png') },
+  { name: '양파 씨앗', category: '씨앗', image: cdn('/img/farmer/island/onion_seed.png') },
+  { name: '마늘 씨앗', category: '씨앗', image: cdn('/img/farmer/island/garlic_seed.png') },
+  { name: '호박 묶음', category: '작물묶음', image: cdn('/img/farmer/ingredient/pumpkin_bundle.png') },
+  { name: '감자 묶음', category: '작물묶음', image: cdn('/img/farmer/ingredient/potato_bundle.png') },
+  { name: '당근 묶음', category: '작물묶음', image: cdn('/img/farmer/ingredient/carrot_bundle.png') },
+  { name: '비트 묶음', category: '작물묶음', image: cdn('/img/farmer/ingredient/beetroot_bundle.png') },
+  { name: '수박 묶음', category: '작물묶음', image: cdn('/img/farmer/ingredient/melon_bundle.png') },
+  { name: '달콤한 열매 묶음', category: '작물묶음', image: cdn('/img/farmer/ingredient/sweet_berries_bundle.png') },
+  { name: '요리용 소금', category: '기타', image: cdn('/img/farmer/ingredient/salt.png') },
+  { name: '요리용 우유', category: '기타', image: cdn('/img/farmer/ingredient/milk.png') },
+  { name: '코코넛', category: '기타', image: cdn('/img/farmer/ingredient/coconut.png') },
+  { name: '설탕 큐브', category: '기타', image: cdn('/img/farmer/ingredient/sugar_cube.png') },
+  { name: '오일', category: '기타', image: cdn('/img/farmer/ingredient/lemon_olive_oil.png') },
+  { name: '파인애플', category: '기타', image: cdn('/img/farmer/ingredient/pineapple.png') },
+  { name: '밀가루 반죽', category: '기타', image: cdn('/img/farmer/ingredient/white_cheesecake.png') },
+  { name: '버터 조각', category: '기타', image: cdn('/img/farmer/ingredient/butter.png') },
+  { name: '치즈 조각', category: '기타', image: cdn('/img/farmer/ingredient/cheese_slice.png') },
+  { name: '익힌 돼지고기', category: '익힌고기', image: cdn('/img/farmer/cooked_meat/Cooked_Porkchop.webp') },
+  { name: '익힌 돼지 삼겹살', category: '익힌고기', image: cdn('/img/farmer/cooked_meat/cooked_pork_belly.webp') },
+  { name: '익힌 돼지 앞다리살', category: '익힌고기', image: cdn('/img/farmer/cooked_meat/cooked_pork_picnic.webp') },
+  { name: '익힌 양고기', category: '익힌고기', image: cdn('/img/farmer/cooked_meat/Cooked_Sheep.webp') },
+  { name: '익힌 양 갈비살', category: '익힌고기', image: cdn('/img/farmer/cooked_meat/cooked_french_rack.webp') },
+  { name: '익힌 양 다리살', category: '익힌고기', image: cdn('/img/farmer/cooked_meat/cooked_sheep_cube_meat.webp') },
+  { name: '익힌 닭고기', category: '익힌고기', image: cdn('/img/farmer/cooked_meat/Cooked_Chicken.webp') },
+  { name: '익힌 닭 가슴살', category: '익힌고기', image: cdn('/img/farmer/cooked_meat/cooked_chicken_chest.webp') },
+  { name: '익힌 닭 다리살', category: '익힌고기', image: cdn('/img/farmer/cooked_meat/cooked_chicken_leg.webp') },
+  { name: '스테이크', category: '익힌고기', image: cdn('/img/farmer/cooked_meat/Steak.webp') },
+  { name: '익힌 소 등심', category: '익힌고기', image: cdn('/img/farmer/cooked_meat/cooked_cow_loin.webp') },
+  { name: '익힌 소 갈비살', category: '익힌고기', image: cdn('/img/farmer/cooked_meat/cooked_cow_rib.webp') },
 ];
 
 export const INGREDIENT_CATEGORY_LABELS: Record<IngredientCategory, string> = {

@@ -1,6 +1,4 @@
 "use client";
-
-import Image from "next/image";
 import Link from "next/link";
 import { RotateCcw, TrendingUp, Loader2 } from "lucide-react";
 import { CoinIcon } from "@/shared/components/coin-icon";
@@ -48,7 +46,7 @@ export function CraftsCalculator() {
                       : "border-border bg-card hover:border-muted-foreground"
                       }`}
                   >
-                    <Image src={ITEM_IMAGES[r.name]} alt={r.name} width={40} height={40} unoptimized className="[image-rendering:pixelated] object-contain" />
+                    <img src={ITEM_IMAGES[r.name]} alt={r.name} width={40} height={40} className="[image-rendering:pixelated] object-contain" />
                     <span className="text-[11px] font-semibold text-center leading-tight">{r.name}</span>
                     <span className="text-[9px] text-muted-foreground">{r.pearl}</span>
                   </button>
@@ -58,7 +56,7 @@ export function CraftsCalculator() {
 
             <section className="bg-card p-6 rounded-2xl border border-border shadow-sm">
               <h3 className="text-base font-semibold mb-4 flex items-center gap-2">
-                <Image src={ITEM_IMAGES[recipe.pearl]} alt={recipe.pearl} width={22} height={22} unoptimized className="[image-rendering:pixelated]" />
+                <img src={ITEM_IMAGES[recipe.pearl]} alt={recipe.pearl} width={22} height={22} className="[image-rendering:pixelated]" />
                 보유 {recipe.pearl}
               </h3>
               <StackInput value={ownedPearl} onChange={(v) => updateInv(recipe.pearl, v)} />
@@ -155,7 +153,7 @@ export function CraftsCalculator() {
             <section className="bg-card p-6 rounded-2xl border border-border shadow-sm">
               <div className="flex justify-between items-center mb-4">
                 <h3 className="text-base font-semibold flex items-center gap-2">
-                  <Image src={ITEM_IMAGES[recipe.name]} alt={recipe.name} width={28} height={28} unoptimized className="[image-rendering:pixelated]" />
+                  <img src={ITEM_IMAGES[recipe.name]} alt={recipe.name} width={28} height={28} className="[image-rendering:pixelated]" />
                   {recipe.name} 판매가
                 </h3>
                 <div className="flex bg-muted/50 p-1 rounded-lg border border-border">
@@ -212,6 +210,7 @@ export function CraftsCalculator() {
 
               <Link
                 href="/fisher/craft/price"
+                prefetch={false}
                 className="mt-3 w-full inline-flex items-center justify-center gap-1.5 text-xs font-medium px-3 py-2 rounded-lg border border-violet-500/30 bg-violet-500/5 text-violet-600 dark:text-violet-300 hover:bg-violet-500/10 transition-colors"
               >
                 <TrendingUp className="w-3.5 h-3.5" /> 시세 입력하러 가기
@@ -237,7 +236,7 @@ export function CraftsCalculator() {
                     >
                       <div className="flex items-center justify-between mb-2 gap-2 flex-wrap">
                         <div className="flex items-center gap-2 min-w-0">
-                          <Image src={ITEM_IMAGES[m.name]} alt={m.name} width={24} height={24} unoptimized className="[image-rendering:pixelated] shrink-0" />
+                          <img src={ITEM_IMAGES[m.name]} alt={m.name} width={24} height={24} className="[image-rendering:pixelated] shrink-0" />
                           <span className="text-sm font-semibold truncate">{m.name}</span>
                           <span className="text-[10px] text-muted-foreground whitespace-nowrap">({m.perCraft}/개)</span>
                         </div>
@@ -281,7 +280,7 @@ export function CraftsCalculator() {
 function MaterialInput({ name, value, onChange, subtitle }: { name: string; value: number; onChange: (v: number) => void; subtitle?: string }) {
   return (
     <div className="flex items-center gap-2">
-      <Image src={ITEM_IMAGES[name]} alt={name} width={26} height={26} unoptimized className="[image-rendering:pixelated] shrink-0" />
+      <img src={ITEM_IMAGES[name]} alt={name} width={26} height={26} className="[image-rendering:pixelated] shrink-0" />
       <div className="flex-1 min-w-0">
         <div className="text-xs font-semibold truncate">{name}</div>
         {subtitle && <div className="text-[9px] text-muted-foreground">{subtitle}</div>}

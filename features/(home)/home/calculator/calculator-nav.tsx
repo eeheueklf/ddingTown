@@ -1,7 +1,8 @@
 "use client"
 
+
+import { cdn } from '@/lib/utils/cdn'
 import Link from "next/link"
-import Image from "next/image"
 import { usePathname } from "next/navigation"
 import { cn } from "@/lib/utils/format"
 import { Tooltip, TooltipTrigger, TooltipContent } from "@/shared/ui/tooltip"
@@ -20,7 +21,7 @@ export const CALCULATOR_NAV: CalcNavItem[] = [
     id: 'sage',
     label: '세이지 계산기',
     href: '/home/calculator',
-    image: '/img/home/quick-access/sage.png',
+    image: cdn('/img/home/quick-access/sage.png'),
     colorActive: 'bg-violet-500/10 text-violet-400',
     available: true,
   },
@@ -28,7 +29,7 @@ export const CALCULATOR_NAV: CalcNavItem[] = [
     id: 'fee',
     label: '수수료 계산기',
     href: '/home/calculator/fee',
-    image: '/img/home/quick-access/random_badge18.png',
+    image: cdn('/img/home/quick-access/random_badge18.png'),
     colorActive: 'bg-amber-500/10 text-amber-400',
     available: true,
   },
@@ -36,7 +37,7 @@ export const CALCULATOR_NAV: CalcNavItem[] = [
     id: 'seafood-sales',
     label: '어패류 판매 계산기',
     href: '/home/calculator/seafood-sales',
-    image: '/img/fisher/seafood/oyster.png',
+    image: cdn('/img/fisher/seafood/oyster.png'),
     colorActive: 'bg-cyan-500/10 text-cyan-400',
     available: true,
   },
@@ -77,7 +78,7 @@ function NavCard({ item, isActive }: { item: CalcNavItem; isActive: boolean }) {
           "flex size-10 items-center justify-center rounded-lg transition-transform duration-300",
           item.available ? cn(item.colorActive, !isActive && "group-hover:scale-110") : "bg-muted/40 text-muted-foreground/50"
         )}>
-          {item.image && <Image src={item.image} alt={item.label} width={28} height={28} unoptimized />}
+          {item.image && <img src={item.image} alt={item.label} width={28} height={28} />}
         </div>
 
         {!item.available && (

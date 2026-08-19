@@ -13,7 +13,7 @@ export function useGoals() {
     queryKey: key,
     queryFn: () => getMyGoals(user!.id),
     enabled: !!user?.id,
-    staleTime: 1000 * 60,
+    staleTime: 1000 * 60 * 10,
   })
 
   const invalidate = () => qc.invalidateQueries({ queryKey: key })

@@ -1,7 +1,6 @@
 "use client"
 
 import { useState } from "react"
-import Image from "next/image"
 import { Pickaxe, Fish, Sword, Wheat, Trophy, Hammer, X } from "lucide-react"
 import { cn } from "@/lib/utils/format"
 import type { VerificationHistoryEntry } from "../service/profileSearchService"
@@ -80,13 +79,12 @@ export function VerificationTimeline({ history }: { history: VerificationHistory
                       onClick={() => setLightbox(entry.imageUrl)}
                       className="shrink-0 w-12 h-12 rounded-xl overflow-hidden border border-border/40 hover:border-border transition-colors hover:opacity-90"
                     >
-                      <Image
+                      <img
                         src={entry.imageUrl}
                         alt={`+${entry.level} 인증샷`}
                         width={48}
                         height={48}
                         className="w-full h-full object-cover"
-                        unoptimized
                       />
                     </button>
                   )}
@@ -110,13 +108,12 @@ export function VerificationTimeline({ history }: { history: VerificationHistory
             <X className="w-6 h-6" />
           </button>
           <div className="relative max-w-2xl max-h-[80vh] w-full" onClick={e => e.stopPropagation()}>
-            <Image
+            <img
               src={lightbox}
               alt="인증샷 원본"
               width={800}
               height={600}
               className="w-full h-auto max-h-[80vh] object-contain rounded-xl"
-              unoptimized
             />
           </div>
         </div>

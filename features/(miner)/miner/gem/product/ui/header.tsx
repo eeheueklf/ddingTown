@@ -1,34 +1,31 @@
-import Image from "next/image";
 import Link from "next/link";
 import { Book, Gem, GemIcon, Settings, Shell, Zap } from "lucide-react";
 
+import { cdn } from '@/lib/utils/cdn'
 export function Header() {
     return (
         <header className="bg-card border border-border rounded-2xl shadow-sm px-4 py-4 sm:px-6 sm:py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div className="flex items-center gap-4">
                 <div className="flex -space-x-2">
-                    <Image
-                        src="/img/miner/luxury/luxury6_3.png"
+                    <img
+                        src={cdn("/img/miner/luxury/luxury6_3.png")}
                         alt="pink_hairpin"
                         width={36}
                         height={36}
-                        unoptimized
                         className="object-contain [image-rendering:pixelated]"
                     />
-                    <Image
-                        src="/img/miner/luxury/luxury9_3.png"
+                    <img
+                        src={cdn("/img/miner/luxury/luxury9_3.png")}
                         alt="blue_perfume_bottle"
                         width={36}
                         height={36}
-                        unoptimized
                         className="object-contain [image-rendering:pixelated]"
                     />
-                    <Image
-                        src="/img/miner/luxury/luxury7_3.png"
+                    <img
+                        src={cdn("/img/miner/luxury/luxury7_3.png")}
                         alt="black_pearl_watch"
                         width={36}
                         height={36}
-                        unoptimized
                         className="object-contain [image-rendering:pixelated]"
                     />
                 </div>
@@ -43,6 +40,7 @@ export function Header() {
             <div className="flex flex-wrap items-center gap-2">
                 <Link
                     href="/miner/gem"
+                    prefetch={false}
                     className="flex items-center gap-1.5 text-[11px] font-bold text-muted-foreground border border-border px-2.5 py-1.5 rounded-full hover:border-violet-400 hover:text-violet-600 dark:hover:text-violet-400 transition-colors"
                 >
                     <GemIcon className="w-3 h-3" />
@@ -50,6 +48,7 @@ export function Header() {
                 </Link>
                 <Link
                     href="/miner/setting"
+                    prefetch={false}
                     className="flex items-center gap-1.5 text-[11px] font-bold text-muted-foreground border border-border px-2.5 py-1.5 rounded-full hover:border-violet-400 hover:text-violet-600 dark:hover:text-violet-400 transition-colors"
                 >
                     <Settings className="w-3 h-3" />

@@ -1,6 +1,8 @@
 "use client"
 
-import { Coins, Save, ArrowRightLeft, Maximize2, Clock, ChevronDown, FlaskConical, Type, LayoutGrid } from "lucide-react"
+
+import { cdn } from '@/lib/utils/cdn'
+import { Coins, Save, ArrowRightLeft, Maximize2, Clock, ChevronDown, FlaskConical, Type, Boxes, LayoutGrid } from "lucide-react"
 import { useState, useEffect, useMemo } from "react"
 import {
   RECIPES, ITEM_METADATA, RECIPE_STEPS, SUB_MATERIAL_SLUG,
@@ -14,6 +16,7 @@ import { STORAGE_KEYS } from "@/lib/config/storage-keys"
 type SummaryProps = {
   result: CalculationResult;
   useStack: boolean;
+  onToggleStack: () => void;
   useSlot: boolean;
   onToggleSlot: () => void;
   intermediateInventory?: Record<string, number>;
@@ -122,7 +125,7 @@ function ItemBadge({ item, qty, variant, useStack, useSlot = false, fullName, ti
       : "bg-sky-50/50 dark:bg-sky-900/10 border border-sky-200 dark:border-sky-800/50 text-sky-700 dark:text-sky-300"
       } cursor-help transition-colors hover:bg-opacity-80`}>
       {meta?.id && (
-        <img src={`/img/fisher/intermediate/${meta.id}.png`} alt={item} className="w-6 h-6 [image-rendering:pixelated] shrink-0" />
+        <img src={cdn(`/img/fisher/intermediate/${meta.id}.png`)} alt={item} className="w-6 h-6 [image-rendering:pixelated] shrink-0" />
       )}
       <span className="font-medium text-foreground">{fullName ? item : item.slice(0, 2)}</span>
       <span className="font-bold">{fmtQty(qty, useStack, useSlot, getSlotSize(item))}</span>
@@ -139,11 +142,11 @@ function ItemBadge({ item, qty, variant, useStack, useSlot = false, fullName, ti
             {(ingredients as Component[]).map((ing, i) => (
               <div key={i} className="flex items-center gap-1.5 text-[11px] text-zinc-200 dark:text-zinc-700">
                 {ing.type === "seafood" ? (
-                  <img src={`/img/fisher/seafood/${ing.star}star_${SEAFOOD_SLUG[ing.name as SeafoodType]}.png`} alt={ing.name} className="w-4 h-4 [image-rendering:pixelated]" />
+                  <img src={cdn(`/img/fisher/seafood/${ing.star}star_${SEAFOOD_SLUG[ing.name as SeafoodType]}.png`)} alt={ing.name} className="w-4 h-4 [image-rendering:pixelated]" />
                 ) : ing.type === "item" ? (
-                  <img src={`/img/fisher/intermediate/${ITEM_METADATA[ing.name]?.id}.png`} alt={ing.name} className="w-4 h-4 [image-rendering:pixelated]" />
+                  <img src={cdn(`/img/fisher/intermediate/${ITEM_METADATA[ing.name]?.id}.png`)} alt={ing.name} className="w-4 h-4 [image-rendering:pixelated]" />
                 ) : (
-                  <img src={`/img/fisher/sub/${SUB_MATERIAL_SLUG[ing.name as SubMaterial]}.png`} alt={ing.name} className="w-4 h-4 [image-rendering:pixelated]" />
+                  <img src={cdn(`/img/fisher/sub/${SUB_MATERIAL_SLUG[ing.name as SubMaterial]}.png`)} alt={ing.name} className="w-4 h-4 [image-rendering:pixelated]" />
                 )}
                 <span>{ing.name}</span>
                 <span className="font-bold ml-auto pl-2">{ing.amount}개</span>
@@ -163,7 +166,7 @@ function ItemBadge({ item, qty, variant, useStack, useSlot = false, fullName, ti
   );
 }
 
-export function Summary({ result, useStack, useSlot, onToggleSlot, intermediateInventory = {}, onSaveLeftovers }: SummaryProps) {
+export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot, intermediateInventory = {}, onSaveLeftovers }: SummaryProps) {
   const { craftResults, totalRevenue, totalCost, netProfit, leftovers, leftoverIntermediates = {} } = result;
   const hasResults = Object.keys(craftResults).length > 0;
   const [fullName, setFullName] = useState(false);
@@ -615,6 +618,16 @@ export function Summary({ result, useStack, useSlot, onToggleSlot, intermediateI
             풀네임
           </button>
           <button
+            onClick={onToggleStack}
+            className={`text-[11px] font-bold px-2.5 py-1 rounded-md border transition-all cursor-pointer flex items-center gap-1 ${useStack
+              ? "bg-background border-blue-400 dark:border-blue-500 text-blue-700 dark:text-blue-300"
+              : "bg-background text-muted-foreground border-border hover:border-indigo-600 hover:text-indigo-600"
+              }`}
+          >
+            <Boxes className="w-3.5 h-3.5 shrink-0" />
+            세트
+          </button>
+          <button
             onClick={onToggleSlot}
             className={`text-[11px] font-bold px-2.5 py-1 rounded-md border transition-all cursor-pointer flex items-center gap-1 ${useSlot
               ? "bg-background border-blue-400 dark:border-blue-500 text-blue-700 dark:text-blue-300"
@@ -801,9 +814,9 @@ export function Summary({ result, useStack, useSlot, onToggleSlot, intermediateI
                                     {recipeIngredients.map((ing, i) => (
                                       <div key={i} className="flex items-center gap-1.5 text-[11px] text-zinc-200 dark:text-zinc-700">
                                         {ing.type === "item" ? (
-                                          <img src={`/img/fisher/intermediate/${ITEM_METADATA[ing.name]?.id}.png`} alt={ing.name} className="w-4 h-4 [image-rendering:pixelated]" />
+                                          <img src={cdn(`/img/fisher/intermediate/${ITEM_METADATA[ing.name]?.id}.png`)} alt={ing.name} className="w-4 h-4 [image-rendering:pixelated]" />
                                         ) : ing.type === "sub" ? (
-                                          <img src={`/img/fisher/sub/${SUB_MATERIAL_SLUG[ing.name as SubMaterial]}.png`} alt={ing.name} className="w-4 h-4 [image-rendering:pixelated]" />
+                                          <img src={cdn(`/img/fisher/sub/${SUB_MATERIAL_SLUG[ing.name as SubMaterial]}.png`)} alt={ing.name} className="w-4 h-4 [image-rendering:pixelated]" />
                                         ) : null}
                                         <span>{ing.name.slice(0, 2)}</span>
                                         <span className="font-bold ml-auto pl-2">{fmtQty(ing.amount * qty, useStack)}</span>
@@ -814,7 +827,7 @@ export function Summary({ result, useStack, useSlot, onToggleSlot, intermediateI
                                 </div>
                               )}
                               <div className="flex items-center gap-2.5 min-w-0">
-                                <img src={`/img/fisher/t/${id}.png`} alt={recipe?.name} className="w-8 h-8 object-contain [image-rendering:pixelated] shrink-0" />
+                                <img src={cdn(`/img/fisher/t/${id}.png`)} alt={recipe?.name} className="w-8 h-8 object-contain [image-rendering:pixelated] shrink-0" />
                                 <div className="flex flex-col min-w-0">
                                   <div className="flex items-baseline gap-1.5 min-w-0">
                                     <span className="text-sm font-bold text-foreground truncate">{recipe?.name}</span>
@@ -885,7 +898,7 @@ export function Summary({ result, useStack, useSlot, onToggleSlot, intermediateI
                             const name = key.slice(0, -1) as SeafoodType;
                             return (
                               <div key={key} className="text-xs px-2.5 py-1.5 rounded-md bg-muted/50 border border-border text-foreground flex items-center gap-1.5">
-                                <img src={`/img/fisher/seafood/${star}star_${SEAFOOD_SLUG[name]}.png`} alt={key} className="w-4 h-4 [image-rendering:pixelated]" />
+                                <img src={cdn(`/img/fisher/seafood/${star}star_${SEAFOOD_SLUG[name]}.png`)} alt={key} className="w-4 h-4 [image-rendering:pixelated]" />
                                 <span>{name}</span>
                                 <span className="font-black text-[10px] px-1.5 py-0.5 bg-foreground/10 rounded text-foreground ml-1">{fmtQty(qty, useStack)}</span>
                               </div>
@@ -904,7 +917,7 @@ export function Summary({ result, useStack, useSlot, onToggleSlot, intermediateI
                             <div className="flex flex-wrap gap-1.5">
                               {displayL1SubEntries.map(([sub, qty]: [string, number]) => (
                                 <div key={sub} className="text-xs px-2.5 py-1.5 rounded-md bg-muted/50 border border-border text-foreground flex items-center gap-1.5">
-                                  <img src={`/img/fisher/sub/${SUB_MATERIAL_SLUG[sub as SubMaterial]}.png`} alt={sub} className="w-4 h-4 [image-rendering:pixelated]" />
+                                  <img src={cdn(`/img/fisher/sub/${SUB_MATERIAL_SLUG[sub as SubMaterial]}.png`)} alt={sub} className="w-4 h-4 [image-rendering:pixelated]" />
                                   <span>{sub}</span>
                                   <span className="font-black text-[10px] px-1.5 py-0.5 bg-foreground/10 rounded text-foreground ml-1">{fmtQty(qty, useStack)}</span>
                                 </div>
@@ -921,7 +934,7 @@ export function Summary({ result, useStack, useSlot, onToggleSlot, intermediateI
                             <div className="flex flex-wrap gap-1.5">
                               {displayL2SubEntries.map(([sub, qty]: [string, number]) => (
                                 <div key={sub} className="text-xs px-2.5 py-1.5 rounded-md bg-muted/50 border border-border text-foreground flex items-center gap-1.5">
-                                  <img src={`/img/fisher/sub/${SUB_MATERIAL_SLUG[sub as SubMaterial]}.png`} alt={sub} className="w-4 h-4 [image-rendering:pixelated]" />
+                                  <img src={cdn(`/img/fisher/sub/${SUB_MATERIAL_SLUG[sub as SubMaterial]}.png`)} alt={sub} className="w-4 h-4 [image-rendering:pixelated]" />
                                   <span>{sub}</span>
                                   <span className="font-black text-[10px] px-1.5 py-0.5 bg-foreground/10 rounded text-foreground ml-1">{fmtQty(qty, useStack)}</span>
                                 </div>
@@ -962,7 +975,7 @@ export function Summary({ result, useStack, useSlot, onToggleSlot, intermediateI
                                 const name = key.slice(0, -1) as SeafoodType;
                                 return (
                                   <div key={key} className="text-xs px-2.5 py-1 rounded-md bg-muted/40 border border-border/60 text-foreground flex items-center gap-1.5">
-                                    <img src={`/img/fisher/seafood/${sfStar}star_${SEAFOOD_SLUG[name]}.png`} alt={key} className="w-4 h-4 [image-rendering:pixelated]" />
+                                    <img src={cdn(`/img/fisher/seafood/${sfStar}star_${SEAFOOD_SLUG[name]}.png`)} alt={key} className="w-4 h-4 [image-rendering:pixelated]" />
                                     <span>{name}</span>
                                     <span className="font-bold text-[10px] px-1.5 py-0.5 bg-foreground/10 rounded text-foreground">{fmtQty(qty, useStack)}</span>
                                   </div>
@@ -984,7 +997,7 @@ export function Summary({ result, useStack, useSlot, onToggleSlot, intermediateI
                             <div className="flex flex-wrap gap-1.5">
                               {items.map(([sub, qty]) => (
                                 <div key={sub} className="text-xs px-2.5 py-1 rounded-md bg-muted/40 border border-border/60 text-foreground flex items-center gap-1.5">
-                                  <img src={`/img/fisher/sub/${SUB_MATERIAL_SLUG[sub as SubMaterial]}.png`} alt={sub} className="w-4 h-4 [image-rendering:pixelated]" />
+                                  <img src={cdn(`/img/fisher/sub/${SUB_MATERIAL_SLUG[sub as SubMaterial]}.png`)} alt={sub} className="w-4 h-4 [image-rendering:pixelated]" />
                                   <span>{sub}</span>
                                   <span className="font-bold text-[10px] px-1.5 py-0.5 bg-foreground/10 rounded text-foreground">{fmtQty(qty, useStack)}</span>
                                 </div>
@@ -1025,7 +1038,7 @@ export function Summary({ result, useStack, useSlot, onToggleSlot, intermediateI
                               const meta = ITEM_METADATA[item];
                               return (
                                 <div key={item} className="text-xs px-2.5 py-1.5 rounded-md bg-violet-50/50 dark:bg-violet-900/10 border border-violet-200 dark:border-violet-800/50 text-violet-700 dark:text-violet-300 flex items-center gap-1.5">
-                                  {meta?.id && <img src={`/img/fisher/intermediate/${meta.id}.png`} alt={item} className="w-4.5 h-4.5 [image-rendering:pixelated] shrink-0" />}
+                                  {meta?.id && <img src={cdn(`/img/fisher/intermediate/${meta.id}.png`)} alt={item} className="w-4.5 h-4.5 [image-rendering:pixelated] shrink-0" />}
                                   <span>{fullName ? item : item.slice(0, 2)}</span>
                                   <span className="font-bold">{fmtQty(qty, useStack)}</span>
                                 </div>
@@ -1066,7 +1079,7 @@ export function Summary({ result, useStack, useSlot, onToggleSlot, intermediateI
                               const meta = ITEM_METADATA[item];
                               return (
                                 <div key={item} className="text-xs px-2.5 py-1.5 rounded-md bg-fuchsia-50/50 dark:bg-fuchsia-900/10 border border-fuchsia-200 dark:border-fuchsia-800/50 text-fuchsia-700 dark:text-fuchsia-300 flex items-center gap-1.5">
-                                  {meta?.id && <img src={`/img/fisher/intermediate/${meta.id}.png`} alt={item} className="w-4.5 h-4.5 [image-rendering:pixelated] shrink-0" />}
+                                  {meta?.id && <img src={cdn(`/img/fisher/intermediate/${meta.id}.png`)} alt={item} className="w-4.5 h-4.5 [image-rendering:pixelated] shrink-0" />}
                                   <span>{fullName ? item : item.slice(0, 2)}</span>
                                   <span className="font-bold">{fmtQty(qty, useStack, useSlot, getSlotSize(item))}</span>
                                 </div>
@@ -1107,7 +1120,7 @@ export function Summary({ result, useStack, useSlot, onToggleSlot, intermediateI
                             return (
                               <div key={id} className="text-xs p-2.5 rounded-lg border border-border bg-card flex items-center justify-between gap-3">
                                 <div className="flex items-center gap-2">
-                                  <img src={`/img/fisher/t/${id}.png`} alt={recipe?.name} className="w-6 h-6 object-contain [image-rendering:pixelated]" />
+                                  <img src={cdn(`/img/fisher/t/${id}.png`)} alt={recipe?.name} className="w-6 h-6 object-contain [image-rendering:pixelated]" />
                                   <span className="font-bold text-foreground">{recipe?.name}</span>
                                 </div>
                                 <span className="font-black text-[10px] px-1.5 py-0.5 bg-foreground/10 rounded text-foreground">{fmtQty(qty, useStack, useSlot, recipe?.tier === 0 ? 33 : 50)}</span>
@@ -1153,7 +1166,7 @@ export function Summary({ result, useStack, useSlot, onToggleSlot, intermediateI
                     {allLeftovers.map(([k, v]) => (
                       <div key={k} className="text-[11px] px-2.5 py-1.5 rounded-md bg-blue-50/50 dark:bg-blue-900/10 border border-blue-200 dark:border-blue-800/50 text-foreground flex items-center gap-1.5">
                         <img
-                          src={`/img/fisher/seafood/${k.slice(-1)}star_${SEAFOOD_SLUG[k.slice(0, -1) as SeafoodType]}.png`}
+                          src={cdn(`/img/fisher/seafood/${k.slice(-1)}star_${SEAFOOD_SLUG[k.slice(0, -1) as SeafoodType]}.png`)}
                           alt={k}
                           className="w-5 h-5 [image-rendering:pixelated] shrink-0"
                         />
@@ -1176,7 +1189,7 @@ export function Summary({ result, useStack, useSlot, onToggleSlot, intermediateI
                         <div key={k} className="text-[11px] px-2.5 py-1.5 rounded-md bg-violet-50/50 dark:bg-violet-900/10 border border-violet-200 dark:border-violet-800/50 text-foreground flex items-center gap-1.5">
                           {meta?.id && (
                             <img
-                              src={`/img/fisher/intermediate/${meta.id}.png`}
+                              src={cdn(`/img/fisher/intermediate/${meta.id}.png`)}
                               alt={k}
                               className="w-5 h-5 [image-rendering:pixelated] shrink-0"
                             />

@@ -1,5 +1,7 @@
 "use client";
 
+
+import { cdn } from '@/lib/utils/cdn'
 import React from 'react';
 import { SKILL_DATA } from '@/lib/data/miner';
 import { SkillNode, MINER_NODE_THEME } from '@/shared/components/skill-node';
@@ -15,7 +17,7 @@ interface NodeDef {
 }
 
 export function skillImg(num: number) {
-  return `/img/miner/expert/skill_mining_${num}.png`;
+  return cdn(`/img/miner/expert/skill_mining_${num}.png`);
 }
 export const MINER_SKILL: Record<number, NodeDef> = {
   1: { key: 'miningStudy', name: '채광학개론', data: SKILL_DATA.MINING_STUDY, unit: '%', max: 7, category: 'island' },
@@ -115,7 +117,7 @@ export function MinerSkillTree({ levels, selectedSkillKey, onSelectSkill, highli
       <div className="overflow-x-auto select-none rounded-xl border border-amber-500/40 custom-scrollbar">
         <div
           className="w-full min-w-max p-4 flex justify-center relative"
-          style={{ backgroundImage: 'url(/img/shared/background/expert.jpeg)', backgroundSize: 'cover', backgroundPosition: 'center' }}
+          style={{ backgroundImage: `url(${cdn('/img/shared/background/expert.jpeg')})`, backgroundSize: 'cover', backgroundPosition: 'center' }}
         >
           <div className="absolute inset-0 bg-gradient-to-b from-stone-950/65 via-amber-950/30 to-stone-950/75 pointer-events-none" />
 

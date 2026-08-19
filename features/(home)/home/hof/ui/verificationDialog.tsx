@@ -15,8 +15,6 @@ import {
 } from "@/shared/ui/select";
 import { Camera, Clipboard, ImageUp, Info } from "lucide-react";
 import { useVerificationForm } from '../hooks/useVerificationForm';
-import Image from "next/image";
-
 const ITEM_LABELS: Record<string, string> = {
   pickaxe: '세이지 곡괭이',
   hoe: '세이지 괭이',
@@ -144,12 +142,10 @@ export default function VerificationDialog() {
               >
                 {previewUrl ? (
                   <>
-                    <Image
+                    <img
                       src={previewUrl}
                       alt="Preview"
-                      fill
-                      className="object-cover"
-                      unoptimized
+                      className="absolute inset-0 w-full h-full object-cover"
                     />
                     <div className="absolute inset-0 bg-black/40 opacity-0 hover:opacity-100 transition-opacity flex items-center justify-center">
                       <p className="text-white text-sm font-medium">이미지 교체</p>

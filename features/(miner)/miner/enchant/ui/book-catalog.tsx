@@ -1,8 +1,6 @@
 import { EnchantBookTemplate } from "@/lib/types/enchant";
 import { MINER_BOOKS, TIER_STYLES } from "@/lib/data/enchant"
 import { getEnchantBookImage } from "../hooks/useCraftingCalculator";
-import Image from "next/image";
-
 function formatPrice(price: number): string {
   if (price >= 10000) {
     const man = price / 10000
@@ -35,7 +33,7 @@ export function BookCatalog({ onSelectBook }: BookCatalogProps) {
               {book.rate}%
             </div>
 
-            <Image
+            <img
               src={getEnchantBookImage(book.tier)}
               alt={book.name}
               width={27}

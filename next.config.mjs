@@ -32,19 +32,9 @@ const nextConfig = {
   },
   experimental: {
     staleTimes: {
-      dynamic: 30,
-      static: 300,
+      dynamic: 180,
+      static: 600,
     },
-  },
-  async headers() {
-    return [
-      {
-        source: '/img/:path*',
-        headers: [
-          { key: 'Cache-Control', value: 'public, max-age=31536000, immutable' },
-        ],
-      },
-    ]
   },
 }
 

@@ -11,8 +11,11 @@ export default function QueryProvider({ children }: { children: React.ReactNode 
       new QueryClient({
         defaultOptions: {
           queries: {
-            // 전역 캐시 설정 (useUser에서 설정한 것과 별개로 기본값 지정 가능)
-            staleTime: 60 * 1000 * 5, 
+            staleTime: 1000 * 60 * 10,
+            gcTime: 1000 * 60 * 30,
+            refetchOnWindowFocus: false,
+            refetchOnReconnect: false,
+            retry: 1,
           },
         },
       })

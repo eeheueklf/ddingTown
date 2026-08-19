@@ -1,6 +1,5 @@
 import { cn } from '@/lib/utils/format';
 import { ORE_TYPES, OreType } from '@/lib/data/miner';
-import Image from 'next/image';
 import { ORE_COLORS } from './ore-colors';
 
 // 1. Target Ore Selector
@@ -26,12 +25,11 @@ export function TargetOreSelector({ targetOre, updateConfig }: TargetOreSelector
                 : `bg-card text-muted-foreground border-border ${ORE_COLORS[oreKey].unselected}`
             )}
           >
-            <Image
+            <img
               src={ORE_COLORS[oreKey].img}
               alt={ORE_TYPES[oreKey].name}
               width={24}
               height={24}
-              unoptimized
               className="mb-1 object-contain"
             />
             {ORE_TYPES[oreKey].name}

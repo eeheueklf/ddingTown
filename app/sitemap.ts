@@ -41,12 +41,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: 'weekly',
       priority: 0.6,
     },
-    {
-      url: `${BASE_URL}/home/villages`,
-      lastModified: new Date(),
-      changeFrequency: 'daily',
-      priority: 0.7,
-    },
     // 채굴꾼
     {
       url: `${BASE_URL}/miner/enchant`,

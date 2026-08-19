@@ -1,6 +1,7 @@
 "use client";
 
-import Image from "next/image";
+
+import { cdn } from '@/lib/utils/cdn'
 import { useMemo, useState, useEffect, useRef } from "react";
 import { RotateCcw, Search, Check, ChefHat, Info } from "lucide-react";
 import { cn } from "@/lib/utils/format";
@@ -106,7 +107,7 @@ const CROP_META = [
     key: "tomato" as const,
     label: "토마토",
     emoji: "🍅",
-    image: "/img/farmer/ingredient/tomato_base.png",
+    image: cdn("/img/farmer/ingredient/tomato_base.png"),
     bar: "bg-gradient-to-r from-red-500 to-rose-500",
     text: "text-red-400 dark:text-red-400",
     bg: "bg-red-500/10 dark:bg-red-500/10",
@@ -117,7 +118,7 @@ const CROP_META = [
     key: "onion" as const,
     label: "양파",
     emoji: "🧅",
-    image: "/img/farmer/ingredient/onion_base.png",
+    image: cdn("/img/farmer/ingredient/onion_base.png"),
     bar: "bg-gradient-to-r from-amber-500 to-yellow-500",
     text: "text-amber-400 dark:text-amber-400",
     bg: "bg-amber-500/10 dark:bg-amber-500/10",
@@ -128,7 +129,7 @@ const CROP_META = [
     key: "garlic" as const,
     label: "마늘",
     emoji: "🧄",
-    image: "/img/farmer/ingredient/garlic_base.png",
+    image: cdn("/img/farmer/ingredient/garlic_base.png"),
     bar: "bg-gradient-to-r from-emerald-500 to-green-500",
     text: "text-emerald-400 dark:text-emerald-400",
     bg: "bg-emerald-500/10 dark:bg-emerald-500/10",
@@ -350,12 +351,11 @@ export function CookPlotCalculatorClient() {
                       )}
                     >
                       <div className="w-9 h-9 rounded-lg bg-muted/50 p-1 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-                        <Image
+                        <img
                           src={food.image}
                           alt={food.name}
                           width={32}
                           height={32}
-                          unoptimized
                           className="object-contain [image-rendering:pixelated]"
                         />
                       </div>
@@ -447,12 +447,11 @@ export function CookPlotCalculatorClient() {
                       <div key={c.key} className={cn("rounded-xl border p-3.5 transition-all", c.bg, c.border)}>
                         <div className="flex items-center justify-between mb-1.5">
                           <div className="flex items-center gap-2">
-                            <Image
+                            <img
                               src={c.image}
                               alt={c.label}
                               width={22}
                               height={22}
-                              unoptimized
                               className="object-contain [image-rendering:pixelated]"
                             />
                             <span className={cn("text-xs font-bold", c.text)}>
@@ -581,12 +580,11 @@ export function CookPlotCalculatorClient() {
             <div className="flex items-center gap-2 min-w-0">
               {selectedItem && (
                 <>
-                  <Image
+                  <img
                     src={selectedItem.image}
                     alt={selectedItem.name}
                     width={24}
                     height={24}
-                    unoptimized
                     className="object-contain [image-rendering:pixelated] shrink-0"
                   />
                   <div className="truncate">
@@ -626,13 +624,12 @@ function Header() {
       <div className="flex items-center gap-4">
         <div className="flex -space-x-2">
           {(["tomato_base", "onion_base", "garlic_base"] as const).map((slug) => (
-            <Image
+            <img
               key={slug}
-              src={`/img/farmer/ingredient/${slug}.png`}
+              src={cdn(`/img/farmer/ingredient/${slug}.png`)}
               alt={slug}
               width={36}
               height={36}
-              unoptimized
               className="object-contain [image-rendering:pixelated]"
             />
           ))}

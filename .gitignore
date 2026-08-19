@@ -16,6 +16,8 @@ node_modules
 .next/
 .DS_Store
 .vercel
+*.tsbuildinfo
 
 .claude
 CLAUDE.md
+/MARS-release

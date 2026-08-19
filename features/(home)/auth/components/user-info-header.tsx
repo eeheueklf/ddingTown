@@ -1,11 +1,10 @@
 import { DEFAULT_DISCORD_AVATAR } from "@/features/(home)/auth/constants/profile-constants";
-import Image from "next/image";
 
 export function UserInfoHeader({ user, isLoggedIn }: { user: any; isLoggedIn: boolean }) {
   return (
     <div className="flex items-center gap-3">
-      <Image 
-        src={user?.avatar_url || DEFAULT_DISCORD_AVATAR} 
+      <img
+        src={user?.avatar_url || DEFAULT_DISCORD_AVATAR}
         width={36}
         height={36}
         className="rounded-full"

@@ -1,6 +1,7 @@
 "use client";
 
-import Image from "next/image";
+
+import { cdn } from '@/lib/utils/cdn'
 import Link from "next/link";
 import { RotateCcw, Download, Copy, ChartArea } from "lucide-react";
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
@@ -236,12 +237,11 @@ export function FarmerRevenueClient() {
                               : "bg-muted/50 border-border text-muted-foreground hover:bg-muted",
                           )}
                         >
-                          <Image
+                          <img
                             src={item.image}
                             alt={item.name}
                             width={16}
                             height={16}
-                            unoptimized
                             className="object-contain [image-rendering:pixelated]"
                           />
                           {item.name}
@@ -256,6 +256,7 @@ export function FarmerRevenueClient() {
             {/* Food price link */}
             <Link
               href="/farmer/seed/price"
+              prefetch={false}
               className="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-muted/50 border border-border hover:bg-muted transition-colors"
             >
               <div className="flex items-center gap-2">
@@ -295,12 +296,11 @@ export function FarmerRevenueClient() {
                         <div className="space-y-1.5">
                           {items.map(item => (
                             <div key={item.name} className="grid grid-cols-[24px_1fr_auto_56px_56px_56px] gap-2 items-center">
-                              <Image
+                              <img
                                 src={item.image}
                                 alt={item.name}
                                 width={22}
                                 height={22}
-                                unoptimized
                                 className="object-contain [image-rendering:pixelated]"
                               />
                               <div>
@@ -365,12 +365,11 @@ export function FarmerRevenueClient() {
                 </div>
                 {CROP_BUNDLE_TYPES.map(crop => (
                   <div key={crop} className="grid grid-cols-[20px_1fr_72px_56px_56px_56px] gap-2 items-center">
-                    <Image
+                    <img
                       src={CROP_IMAGE[crop]}
                       alt={crop}
                       width={20}
                       height={20}
-                      unoptimized
                       className="object-contain [image-rendering:pixelated]"
                     />
                     <span className="text-xs font-medium text-foreground">{crop}</span>
@@ -450,12 +449,11 @@ export function FarmerRevenueClient() {
                           {ingredients.map(ing => (
                             <div key={ing.name} className="grid grid-cols-[16px_1fr_72px_56px_56px_56px] gap-2 items-center">
                               {ing.image ? (
-                                <Image
+                                <img
                                   src={ing.image}
                                   alt={ing.name}
                                   width={16}
                                   height={16}
-                                  unoptimized
                                   className="object-contain [image-rendering:pixelated]"
                                 />
                               ) : (
@@ -579,12 +577,11 @@ export function FarmerRevenueClient() {
                               {items.map(row => (
                                 <div key={row.name} className="grid grid-cols-[1fr_60px_90px] gap-2 items-center text-slate-700 dark:text-slate-200">
                                   <span className="truncate font-sans text-[11px] font-medium flex items-center gap-1">
-                                    <Image
+                                    <img
                                       src={row.image}
                                       alt={row.name}
                                       width={14}
                                       height={14}
-                                      unoptimized
                                       className="object-contain [image-rendering:pixelated] shrink-0"
                                     />
                                     {row.name}
@@ -608,12 +605,11 @@ export function FarmerRevenueClient() {
                           {result.cropBundleBreakdown.map(row => (
                             <div key={row.crop} className="grid grid-cols-[1fr_60px_90px] gap-2 items-center text-slate-700 dark:text-slate-200">
                               <span className="font-sans text-[11px] font-medium flex items-center gap-1">
-                                <Image
+                                <img
                                   src={CROP_IMAGE[row.crop]}
                                   alt={row.crop}
                                   width={12}
                                   height={12}
-                                  unoptimized
                                   className="object-contain [image-rendering:pixelated] shrink-0"
                                 />
                                 {row.crop}
@@ -636,12 +632,11 @@ export function FarmerRevenueClient() {
                             <div key={row.name} className="grid grid-cols-[1fr_60px_90px] gap-2 items-center text-slate-700 dark:text-slate-200">
                               <span className="font-sans text-[11px] font-medium flex items-center gap-1 truncate">
                                 {ingredientImageMap[row.name] && (
-                                  <Image
+                                  <img
                                     src={ingredientImageMap[row.name]}
                                     alt={row.name}
                                     width={12}
                                     height={12}
-                                    unoptimized
                                     className="object-contain [image-rendering:pixelated] shrink-0"
                                   />
                                 )}
@@ -715,28 +710,25 @@ function FarmerRevenueHeader() {
     <header className="bg-card border border-border rounded-2xl shadow-sm px-6 py-5 flex items-center justify-between gap-4">
       <div className="flex items-center gap-4">
         <div className="flex -space-x-2">
-          <Image
-            src="/img/farmer/island/tomato_seed.png"
+          <img
+            src={cdn("/img/farmer/island/tomato_seed.png")}
             alt="tomato"
             width={36}
             height={36}
-            unoptimized
             className="object-contain [image-rendering:pixelated]"
           />
-          <Image
-            src="/img/farmer/island/onion_seed.png"
+          <img
+            src={cdn("/img/farmer/island/onion_seed.png")}
             alt="onion"
             width={36}
             height={36}
-            unoptimized
             className="object-contain [image-rendering:pixelated]"
           />
-          <Image
-            src="/img/farmer/island/garlic_seed.png"
+          <img
+            src={cdn("/img/farmer/island/garlic_seed.png")}
             alt="garlic"
             width={36}
             height={36}
-            unoptimized
             className="object-contain [image-rendering:pixelated]"
           />
         </div>

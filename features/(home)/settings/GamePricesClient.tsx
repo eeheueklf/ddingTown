@@ -1,5 +1,7 @@
 "use client";
 
+
+import { cdn } from '@/lib/utils/cdn'
 import { useGamePrices } from "@/shared/hooks/use-game-prices";
 import { CoinIcon } from "@/shared/components/coin-icon";
 
@@ -75,14 +77,14 @@ export function GamePricesClient() {
             value={skillPointPrice}
             onChange={setSkillPointPrice}
             placeholder="미설정 시 비용 미반영"
-            icon={<img src="/img/shared/skill_arc.png" alt="sp" className="w-5 h-5 object-contain [image-rendering:pixelated]" />}
+            icon={<img src={cdn("/img/shared/skill_arc.png")} alt="sp" className="w-5 h-5 object-contain [image-rendering:pixelated]" />}
           />
           <PriceRow
             label="어빌리티 스톤"
             sublabel="전문가 비용 계산에 사용"
             value={abilityStonePrice}
             onChange={setAbilityStonePrice}
-            icon={<img src="/img/shared/ability_stone.png" alt="stone" className="w-5 h-5 object-contain [image-rendering:pixelated]" />}
+            icon={<img src={cdn("/img/shared/ability_stone.png")} alt="stone" className="w-5 h-5 object-contain [image-rendering:pixelated]" />}
           />
         </section>
 
@@ -94,19 +96,19 @@ export function GamePricesClient() {
             label="하급 라이프스톤"
             value={lifestoneLow}
             onChange={setLifestoneLow}
-            icon={<img src="/img/miner/enhance/low.png" alt="하급" className="w-5 h-5 object-contain [image-rendering:pixelated]" />}
+            icon={<img src={cdn("/img/miner/enhance/low.png")} alt="하급" className="w-5 h-5 object-contain [image-rendering:pixelated]" />}
           />
           <PriceRow
             label="중급 라이프스톤"
             value={lifestoneMid}
             onChange={setLifestoneMid}
-            icon={<img src="/img/miner/enhance/mid.png" alt="중급" className="w-5 h-5 object-contain [image-rendering:pixelated]" />}
+            icon={<img src={cdn("/img/miner/enhance/mid.png")} alt="중급" className="w-5 h-5 object-contain [image-rendering:pixelated]" />}
           />
           <PriceRow
             label="상급 라이프스톤"
             value={lifestoneHigh}
             onChange={setLifestoneHigh}
-            icon={<img src="/img/miner/enhance/high.png" alt="상급" className="w-5 h-5 object-contain [image-rendering:pixelated]" />}
+            icon={<img src={cdn("/img/miner/enhance/high.png")} alt="상급" className="w-5 h-5 object-contain [image-rendering:pixelated]" />}
           />
         </section>
 

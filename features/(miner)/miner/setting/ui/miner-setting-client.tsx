@@ -1,5 +1,7 @@
 "use client";
 
+
+import { cdn } from '@/lib/utils/cdn'
 import React, { useState } from 'react';
 import { useMinerSimulator, MinerExpertConfig } from '../hooks/useMinerSimulator';
 import { MinerSkillTree } from './MinerSkillTree';
@@ -90,12 +92,11 @@ export function MinerSettingClient() {
     <ExpertSettingLayout
       title="채광 전문가"
       headerImages={[
-        "/img/miner/expert/skill_mining_3.png",
-        "/img/miner/expert/skill_mining_8.png",
-        "/img/miner/expert/skill_mining_11.png",
+        cdn("/img/miner/expert/skill_mining_3.png"),
+        cdn("/img/miner/expert/skill_mining_8.png"),
+        cdn("/img/miner/expert/skill_mining_11.png"),
       ]}
       themeColor="zinc"
-      userId={user?.id}
       onReset={handleResetAll}
       categories={CATEGORIES}
       categoryNames={CATEGORY_NAMES}

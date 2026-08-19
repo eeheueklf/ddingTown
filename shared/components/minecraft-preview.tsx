@@ -1,6 +1,5 @@
-import { cn } from "@/lib/utils/format"
+﻿import { cn } from "@/lib/utils/format"
 import { MINECRAFT_AVATAR_API, MINECRAFT_BODY_API } from "../../features/(home)/auth/constants/profile-constants"
-import Image from "next/image";
 import Link from "next/link";
 
 interface MinecraftPreviewProps {
@@ -25,12 +24,11 @@ export function MinecraftPreview({ avatarId, nickname }: MinecraftPreviewProps) 
       </p>
 
       <div className="size-16 rounded-lg overflow-hidden border-2 border-primary/20 bg-muted flex items-center justify-center">
-        <Image
+        <img
           src={avatarUrl}
           alt={`${avatarId} minecraft avatar`}
           width={64}
           height={64}
-          unoptimized
           className="object-cover dark:saturate-[0.8]"
         />
       </div>
@@ -38,21 +36,20 @@ export function MinecraftPreview({ avatarId, nickname }: MinecraftPreviewProps) 
   )
 }
 
-export function MinecraftProfile({ avatarId, className, href, id }: MinecraftPreviewProps) {
+export function MinecraftProfile({ avatarId, className, href }: MinecraftPreviewProps) {
   const avatarUrl = MINECRAFT_AVATAR_API(avatarId || "Steve");
-  const resolvedHref = href ?? (id ? `/profile/${id}` : undefined);
+  const resolvedHref = href;
 
   const inner = (
     <div className={cn(
       "w-13 h-13 rounded-lg overflow-hidden border-2 border-primary/20 bg-muted flex items-center justify-center group-hover:border-rose-400/10 group-hover:ring-2 group-hover:ring-rose-400/20 transition-all active:scale-95",
       className
     )}>
-      <Image
+      <img
         src={avatarUrl}
         alt={`${avatarId} minecraft avatar`}
         width={64}
         height={64}
-        unoptimized
         className="object-cover dark:saturate-[0.8]"
       />
     </div>
@@ -71,33 +68,31 @@ export function MinecraftProfileMini({ avatarId, className }: MinecraftPreviewPr
       "overflow-hidden border-2 border-primary/20 flex items-center justify-center",
       className
     )}>
-      <Image
+      <img
         src={avatarUrl}
         alt={`${avatarId} minecraft avatar`}
         width={64}
         height={64}
-        unoptimized
         className="object-cover dark:saturate-[0.8]"
       />
     </div>
   );
 }
 
-export function MinecraftBody({ avatarId, className, href, id }: MinecraftPreviewProps) {
+export function MinecraftBody({ avatarId, className, href }: MinecraftPreviewProps) {
   const avatarUrl = MINECRAFT_BODY_API(avatarId || "Steve");
-  const resolvedHref = href ?? (id ? `/profile/${id}` : undefined);
+  const resolvedHref = href;
 
   const inner = (
     <div className={cn(
       "w-13 h-26 flex items-center justify-center overflow-hidden",
       className
     )}>
-      <Image
+      <img
         src={avatarUrl}
         alt={`${avatarId} minecraft avatar`}
         width={40}
         height={80}
-        unoptimized
         className="w-full h-full object-cover object-top dark:saturate-[0.8]"
       />
     </div>

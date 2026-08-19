@@ -1,5 +1,7 @@
 "use client";
 
+
+import { cdn } from '@/lib/utils/cdn'
 import React, { useState } from 'react';
 import { useFisherSimulator, FisherConfig } from '../hooks/useFisherSimulator';
 import { FisherSkillTree } from './FisherSkillTree';
@@ -93,12 +95,11 @@ export function FisherSettingClient() {
     <ExpertSettingLayout
       title="해양 전문가"
       headerImages={[
-        "/img/fisher/expert/skill_ocean_4.png",
-        "/img/fisher/expert/skill_ocean_10.png",
-        "/img/fisher/expert/skill_ocean_22.png",
+        cdn("/img/fisher/expert/skill_ocean_4.png"),
+        cdn("/img/fisher/expert/skill_ocean_10.png"),
+        cdn("/img/fisher/expert/skill_ocean_22.png"),
       ]}
       themeColor="blue"
-      userId={user?.id}
       onReset={handleResetAll}
       categories={CATEGORIES}
       categoryNames={CATEGORY_NAMES}

@@ -1,11 +1,12 @@
 import { FlaskConical, Coins, Calculator, LayoutGrid, type LucideIcon } from "lucide-react"
 import type { JobCategory } from "./menu"
 
+import { cdn } from '@/lib/utils/cdn'
 export const DAILY_PROFIT_BY_JOB: Partial<Record<JobCategory, { href: string; image?: string }>> = {
-  miner: { href: '/miner/guide', image: '/img/home/quick-access/stamina_drink.png' },
-  farmer: { href: '/farmer/guide', image: '/img/home/quick-access/stamina_drink.png' },
-  fisher: { href: '/fisher/stamina', image: '/img/home/quick-access/stamina_drink.png' },
-  hunter: { href: '/hunter/guide', image: '/img/home/quick-access/stamina_drink.png' },
+  miner: { href: '/miner/guide', image: cdn('/img/home/quick-access/stamina_drink.png') },
+  farmer: { href: '/farmer/guide', image: cdn('/img/home/quick-access/stamina_drink.png') },
+  fisher: { href: '/fisher/stamina', image: cdn('/img/home/quick-access/stamina_drink.png') },
+  hunter: { href: '/hunter/guide', image: cdn('/img/home/quick-access/stamina_drink.png') },
 }
 
 export interface ExtraTool {
@@ -19,25 +20,24 @@ export const NEW_IDS = new Set<string>([
 ])
 
 export const IMAGE_OVERRIDES: Record<string, string> = {
-  hof: '/img/home/quick-access/hof.png',
-  calculator: '/img/home/quick-access/sage.png',
-  'villages': '/img/home/quick-access/role_owner.png',
-  'm-guide': '/img/home/quick-access/miner-guide.png',
-  'm-enchant': '/img/home/quick-access/enchant.png',
-  'f-calc': '/img/home/quick-access/fisher-calc.png',
-  'f-craft-price': '/img/home/quick-access/fisher-craft.png',
-  'f-craft': '/img/home/quick-access/black_pearl_watch.png',
-  'f-stamina': '/img/home/quick-access/stamina_drink.png',
-  'calc-hub': '/img/home/quick-access/prefix_scroll.png',
-  'm-calc': '/img/home/quick-access/random_badge18.png',
-  'seafood-purchase': '/img/home/quick-access/random_badge9.png',
-  'm-gem-product': '/img/home/quick-access/luxury9_3.png',
-  'f-revenue': '/img/home/quick-access/bill.png',
-  'm-revenue': '/img/home/quick-access/bill.png',
-  'fa-revenue': '/img/home/quick-access/bill.png',
-  'fa-food-price': '/img/home/quick-access/hamburger_food.png',
-  'fa-barista': '/img/home/quick-access/cocoa_macchiato.png',
-  'm-lifestone': '/img/home/quick-access/mid.png',
+  hof: cdn('/img/home/quick-access/hof.png'),
+  calculator: cdn('/img/home/quick-access/sage.png'),
+  'm-guide': cdn('/img/home/quick-access/miner-guide.png'),
+  'm-enchant': cdn('/img/home/quick-access/enchant.png'),
+  'f-calc': cdn('/img/home/quick-access/fisher-calc.png'),
+  'f-craft-price': cdn('/img/home/quick-access/fisher-craft.png'),
+  'f-craft': cdn('/img/home/quick-access/black_pearl_watch.png'),
+  'f-stamina': cdn('/img/home/quick-access/stamina_drink.png'),
+  'calc-hub': cdn('/img/home/quick-access/prefix_scroll.png'),
+  'm-calc': cdn('/img/home/quick-access/random_badge18.png'),
+  'seafood-purchase': cdn('/img/home/quick-access/random_badge9.png'),
+  'm-gem-product': cdn('/img/home/quick-access/luxury9_3.png'),
+  'f-revenue': cdn('/img/home/quick-access/bill.png'),
+  'm-revenue': cdn('/img/home/quick-access/bill.png'),
+  'fa-revenue': cdn('/img/home/quick-access/bill.png'),
+  'fa-food-price': cdn('/img/home/quick-access/hamburger_food.png'),
+  'fa-barista': cdn('/img/home/quick-access/cocoa_macchiato.png'),
+  'm-lifestone': cdn('/img/home/quick-access/mid.png'),
 }
 
 export const EXTRA_TOOLS: ExtraTool[] = [
@@ -80,6 +80,5 @@ export const BLOCKED_IDS = new Set<string>([
   "m-gem",
   "f-harvest",
   "m-calc",
-  "villages",
   "hu-guide",
 ])

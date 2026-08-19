@@ -2,8 +2,6 @@ import { type ReactNode } from "react"
 import { type EnchantValues } from "../hooks/useCraftingCalculator"
 import { Minus, Plus } from "lucide-react"
 import { ENCHANT_CONFIG } from "@/lib/data/enchant"
-import Image from "next/image";
-
 interface EnchantSettingsProps {
   enchants: EnchantValues
   setEnchant: (key: keyof EnchantValues, value: number) => void
@@ -74,12 +72,11 @@ export function EnchantSettings({ enchants, setEnchant }: EnchantSettingsProps) 
           key={key}
           label={label}
           icon={
-            <Image
+            <img
               src={icon}
               alt={label}
               width={16}
               height={16}
-              unoptimized
               className="object-contain [image-rendering:pixelated]"
             />
           }

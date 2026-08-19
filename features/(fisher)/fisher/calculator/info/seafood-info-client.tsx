@@ -1,5 +1,7 @@
 "use client"
 
+
+import { cdn } from '@/lib/utils/cdn'
 import { useState } from "react"
 import {
   Search, Box,
@@ -90,7 +92,7 @@ export function SeafoodInfoClient() {
             {SUB_MATERIALS.map(sub => (
               <div key={sub} className="bg-card p-3 rounded-2xl border border-border flex flex-col items-center gap-2 text-center group hover:border-blue-400 transition-colors">
                 <img
-                  src={`/img/fisher/sub/${SUB_MATERIAL_SLUG[sub]}.png`}
+                  src={cdn(`/img/fisher/sub/${SUB_MATERIAL_SLUG[sub]}.png`)}
                   alt={sub}
                   className="w-10 h-10 [image-rendering:pixelated] group-hover:scale-110 transition-transform"
                 />
@@ -157,7 +159,7 @@ function FinalItemCard({ recipe }: { recipe: Recipe }) {
             <div className="relative">
               <div className="absolute -inset-1 bg-gradient-to-tr from-blue-500 to-purple-500 rounded-2xl blur opacity-20 group-hover:opacity-40 transition-opacity" />
               <img 
-                src={`/img/fisher/t/${recipe.id}.png`} 
+                src={cdn(`/img/fisher/t/${recipe.id}.png`)} 
                 alt={recipe.name} 
                 className="relative w-16 h-16 [image-rendering:pixelated] object-contain"
               />
@@ -190,7 +192,7 @@ function FinalItemCard({ recipe }: { recipe: Recipe }) {
               {recipe.req.map((r, i) => (
                 <div key={i} className="flex items-center gap-2 bg-muted/50 p-1.5 pr-3 rounded-lg border border-border">
                   <img 
-                    src={`/img/fisher/seafood/${r.star}star_${SEAFOOD_SLUG[r.seafood]}.png`}
+                    src={cdn(`/img/fisher/seafood/${r.star}star_${SEAFOOD_SLUG[r.seafood]}.png`)}
                     className="w-6 h-6 [image-rendering:pixelated]"
                     alt={r.seafood}
                   />
@@ -212,7 +214,7 @@ function FinalItemCard({ recipe }: { recipe: Recipe }) {
               {Object.entries(recipe.subs).map(([name, amount]) => (
                 <div key={name} className="flex items-center gap-2 bg-muted/50 p-1.5 pr-3 rounded-lg border border-border">
                   <img
-                    src={`/img/fisher/sub/${SUB_MATERIAL_SLUG[name as SubMaterial]}.png`}
+                    src={cdn(`/img/fisher/sub/${SUB_MATERIAL_SLUG[name as SubMaterial]}.png`)}
                     className="w-6 h-6 [image-rendering:pixelated]"
                     alt={name}
                   />
@@ -237,7 +239,7 @@ function BaseSeafoodCard({ type, star }: { type: SeafoodType, star: 1 | 2 | 3 })
   return (
     <div className="bg-card p-4 rounded-2xl border border-border flex flex-col items-center gap-2 group hover:border-blue-400 transition-colors">
       <img
-        src={`/img/fisher/seafood/${star}star_${SEAFOOD_SLUG[type]}.png`}
+        src={cdn(`/img/fisher/seafood/${star}star_${SEAFOOD_SLUG[type]}.png`)}
         className="w-10 h-10 [image-rendering:pixelated] group-hover:scale-110 transition-transform"
         alt={type}
       />
@@ -254,7 +256,7 @@ function IntermediateItemCard({ item }: { item: IntermediateItem }) {
     <div className="bg-card p-4 rounded-2xl border border-border space-y-3 hover:border-blue-300 transition-colors">
       <div className="flex items-center gap-3">
         <img
-          src={`/img/fisher/intermediate/${item.id}.png`}
+          src={cdn(`/img/fisher/intermediate/${item.id}.png`)}
           alt={item.name}
           className="w-10 h-10 [image-rendering:pixelated] shrink-0"
         />
@@ -270,14 +272,14 @@ function IntermediateItemCard({ item }: { item: IntermediateItem }) {
         {item.ingredients.map((ing, i) => {
           if (ing.type === "seafood") return (
             <div key={i} className="flex items-center gap-1.5 text-xs">
-              <img src={`/img/fisher/seafood/${ing.star}star_${SEAFOOD_SLUG[ing.name]}.png`} alt={ing.name} className="w-5 h-5 [image-rendering:pixelated]" />
+              <img src={cdn(`/img/fisher/seafood/${ing.star}star_${SEAFOOD_SLUG[ing.name]}.png`)} alt={ing.name} className="w-5 h-5 [image-rendering:pixelated]" />
               <span className="text-muted-foreground truncate">{ing.name} {ing.star}성</span>
               <span className="ml-auto font-bold text-blue-600 shrink-0">{ing.amount}개</span>
             </div>
           );
           if (ing.type === "sub") return (
             <div key={i} className="flex items-center gap-1.5 text-xs">
-              <img src={`/img/fisher/sub/${SUB_MATERIAL_SLUG[ing.name]}.png`} alt={ing.name} className="w-5 h-5 [image-rendering:pixelated]" />
+              <img src={cdn(`/img/fisher/sub/${SUB_MATERIAL_SLUG[ing.name]}.png`)} alt={ing.name} className="w-5 h-5 [image-rendering:pixelated]" />
               <span className="text-muted-foreground truncate">{ing.name}</span>
               <span className="ml-auto font-bold shrink-0">{ing.amount}개</span>
             </div>
@@ -286,7 +288,7 @@ function IntermediateItemCard({ item }: { item: IntermediateItem }) {
             const meta = ITEM_METADATA[ing.name];
             return (
               <div key={i} className="flex items-center gap-1.5 text-xs">
-                {meta?.id && <img src={`/img/fisher/intermediate/${meta.id}.png`} alt={ing.name} className="w-5 h-5 [image-rendering:pixelated]" />}
+                {meta?.id && <img src={cdn(`/img/fisher/intermediate/${meta.id}.png`)} alt={ing.name} className="w-5 h-5 [image-rendering:pixelated]" />}
                 <span className="text-muted-foreground truncate">{ing.name}</span>
                 <span className="ml-auto font-bold text-violet-600 shrink-0">{ing.amount}개</span>
               </div>

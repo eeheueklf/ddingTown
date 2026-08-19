@@ -1,21 +1,22 @@
 "use client"
 
+
+import { cdn } from '@/lib/utils/cdn'
 import { useUser } from "@/features/_layouts/hooks/useUser"
 import Link from "next/link"
-import { UserRound, Globe, Lock, Calendar, MapPin, ArrowRight, Sparkles, Trophy, Settings, Briefcase, Home } from "lucide-react"
+import { Globe, Lock, Calendar, MapPin, Sparkles, Trophy, Settings, Briefcase, Home } from "lucide-react"
 import { cn } from "@/lib/utils/format"
 import { motion } from "framer-motion"
-import Image from "next/image"
 import { DEFAULT_DISCORD_AVATAR, MINECRAFT_BODY_API } from "@/features/(home)/auth/constants/profile-constants"
 import { createBrowserClient } from '@supabase/ssr'
 import { jobCategories } from "@/lib/config/menu"
 import { useMyHofStatus } from "@/features/(home)/home/hof/hooks/useMyHofStatus"
 
 const JOB_ICONS: Record<string, string> = {
-  miner: "/img/miner/expert/skill_mining_1.png",
-  farmer: "/img/farmer/expert/skill_cultivation_1.png",
-  fisher: "/img/fisher/expert/skill_ocean_1.png",
-  hunter: "/img/hunter/expert/skill_hunting_1.png",
+  miner: cdn("/img/miner/expert/skill_mining_1.png"),
+  farmer: cdn("/img/farmer/expert/skill_cultivation_1.png"),
+  fisher: cdn("/img/fisher/expert/skill_ocean_1.png"),
+  hunter: cdn("/img/hunter/expert/skill_hunting_1.png"),
 }
 
 
@@ -67,12 +68,10 @@ export function ProfileCard() {
                 transition={{ repeat: Infinity, duration: 4, ease: "easeInOut" }}
                 className="relative w-[90px] h-[155px]"
               >
-                <Image
+                <img
                   src={MINECRAFT_BODY_API(user.minecraft_id || "")}
                   alt="Minecraft full body preview"
-                  fill
-                  unoptimized
-                  className="object-contain filter drop-shadow-[0_10px_15px_rgba(0,0,0,0.3)] hover:scale-105 transition-transform duration-300 dark:saturate-[0.85]"
+                  className="absolute inset-0 w-full h-full object-contain filter drop-shadow-[0_10px_15px_rgba(0,0,0,0.3)] hover:scale-105 transition-transform duration-300 dark:saturate-[0.85]"
                 />
               </motion.div>
             </div>
@@ -83,7 +82,7 @@ export function ProfileCard() {
             {/* Discord 아바타 + 이름 */}
             <div className="flex items-center gap-2.5">
               <div className="relative shrink-0">
-                <Image
+                <img
                   src={user?.avatarUrl || DEFAULT_DISCORD_AVATAR}
                   width={36}
                   height={36}
@@ -122,7 +121,7 @@ export function ProfileCard() {
                 )}
                 {!user.is_profile_public && (
                   <span className="flex items-center gap-0.5 text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-zinc-800 text-zinc-400 border border-zinc-700 select-none">
-                    <Image src="/img/shared/profile/chest_lock.png" width={10} height={10} alt="locked" className="pixel-art shrink-0 grayscale opacity-70" />
+                    <img src={cdn("/img/shared/profile/chest_lock.png")} width={10} height={10} alt="locked" className="pixel-art shrink-0 grayscale opacity-70" />
                     비공개
                   </span>
                 )}
@@ -154,20 +153,12 @@ export function ProfileCard() {
             {/* 버튼 */}
             <div className="flex gap-2">
               <Link
-                href={`/profile/${user.id}`}
-                prefetch={false}
-                className="group/btn flex flex-1 items-center justify-center gap-1.5 h-9 rounded-xl text-xs font-bold bg-foreground/90 text-background hover:bg-foreground shadow-sm transition-all duration-200"
-              >
-                <UserRound className="size-3.5" />
-                내 프로필
-                <ArrowRight className="size-3 group-hover/btn:translate-x-0.5 transition-transform duration-200" />
-              </Link>
-              <Link
                 href="/profile/settings"
-                className="flex items-center justify-center gap-1.5 h-9 px-3 rounded-xl text-xs font-bold border border-border/50 bg-muted/30 hover:bg-muted/60 text-muted-foreground hover:text-foreground transition-all duration-200"
+                prefetch={false}
+                className="flex flex-1 items-center justify-center gap-1.5 h-9 rounded-xl text-xs font-bold bg-foreground/90 text-background hover:bg-foreground shadow-sm transition-all duration-200"
               >
                 <Settings className="size-3.5" />
-                설정
+                프로필 설정
               </Link>
             </div>
           </div>
@@ -176,7 +167,7 @@ export function ProfileCard() {
         <div className="flex flex-col items-center text-center p-5 gap-4">
           <div className="relative mt-2">
             <div className="absolute -inset-1 bg-gradient-to-tr from-muted-foreground/10 to-muted-foreground/25 rounded-full blur pointer-events-none animate-pulse" />
-            <Image
+            <img
               src={DEFAULT_DISCORD_AVATAR}
               width={52}
               height={52}

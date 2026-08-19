@@ -1,6 +1,7 @@
 "use client";
 
-import Image from "next/image";
+
+import { cdn } from '@/lib/utils/cdn'
 import Link from "next/link";
 import { RotateCcw, Download, Copy, FlaskRound, SlidersHorizontal, TestTube } from "lucide-react";
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
@@ -255,12 +256,11 @@ export function RevenueClient() {
               <div />
               {SEAFOOD_TYPES_SORT.map(type => (
                 <div key={type} className="flex flex-col items-center gap-0.5">
-                  <Image
-                    src={`/img/fisher/seafood/1star_${SEAFOOD_SLUG[type]}.png`}
+                  <img
+                    src={cdn(`/img/fisher/seafood/1star_${SEAFOOD_SLUG[type]}.png`)}
                     alt={type}
                     width={18}
                     height={18}
-                    unoptimized
                     className="object-contain [image-rendering:pixelated]"
                   />
                   <span className="text-[10px] font-semibold text-muted-foreground">{type}</span>
@@ -293,12 +293,11 @@ export function RevenueClient() {
               <div className="space-y-2">
                 {CRAFT_RECIPES.map(recipe => (
                   <div key={recipe.pearl} className="grid grid-cols-[20px_1fr_88px_20px] gap-3 items-center">
-                    <Image
+                    <img
                       src={ITEM_IMAGES[recipe.pearl]}
                       alt={recipe.pearl}
                       width={20}
                       height={20}
-                      unoptimized
                       className="object-contain [image-rendering:pixelated]"
                     />
                     <span className="text-xs font-medium text-foreground">{recipe.pearl}</span>
@@ -457,12 +456,11 @@ export function RevenueClient() {
                           {starTotals.map(({ star, count, revenue }) => (
                             <div key={star} className="grid grid-cols-[1fr_80px_100px] gap-2 items-center text-slate-700 dark:text-slate-200">
                               <span className="truncate font-sans font-medium flex items-center gap-1.5">
-                                <Image
-                                  src={`/img/fisher/seafood/${star}star_oyster.png`}
+                                <img
+                                  src={cdn(`/img/fisher/seafood/${star}star_oyster.png`)}
                                   alt={`${star}성 어패류`}
                                   width={16}
                                   height={16}
-                                  unoptimized
                                   className="object-contain [image-rendering:pixelated] shrink-0"
                                 />
                                 <span>{star}성 어패류</span>
@@ -482,12 +480,11 @@ export function RevenueClient() {
                           {result.pearlBreakdown.map(row => (
                             <div key={row.pearl} className="grid grid-cols-[1fr_80px_100px] gap-2 items-center text-slate-700 dark:text-slate-200">
                               <span className="truncate font-sans font-medium flex items-center gap-1.5">
-                                <Image
+                                <img
                                   src={ITEM_IMAGES[row.craftedItem]}
                                   alt={row.craftedItem}
                                   width={16}
                                   height={16}
-                                  unoptimized
                                   className="object-contain [image-rendering:pixelated] shrink-0"
                                 />
                                 <span>{row.craftedItem}</span>
@@ -567,20 +564,18 @@ function RevenueHeader() {
     <header className="bg-card border border-border rounded-2xl shadow-sm px-6 py-5 flex items-center justify-between gap-4">
       <div className="flex items-center gap-4">
         <div className="flex -space-x-2">
-          <Image
-            src="/img/fisher/seafood/3star_oyster.png"
+          <img
+            src={cdn("/img/fisher/seafood/3star_oyster.png")}
             alt="oyster"
             width={36}
             height={36}
-            unoptimized
             className="object-contain [image-rendering:pixelated]"
           />
-          <Image
-            src="/img/fisher/crafts/mystery_shell.png"
+          <img
+            src={cdn("/img/fisher/crafts/mystery_shell.png")}
             alt="shell"
             width={36}
             height={36}
-            unoptimized
             className="object-contain [image-rendering:pixelated]"
           />
         </div>

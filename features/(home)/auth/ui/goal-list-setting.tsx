@@ -1,8 +1,9 @@
 "use client"
 
+
+import { cdn } from '@/lib/utils/cdn'
 import { useState, useEffect, useRef } from "react"
 import { X, ChevronUp, ChevronDown, Check } from "lucide-react"
-import Image from "next/image"
 import { cn } from "@/lib/utils/format"
 import { useGoals } from "@/features/(home)/auth/hooks/useGoals"
 import type { GoalRow } from "@/features/(home)/profile/service/goalService"
@@ -170,7 +171,7 @@ export function GoalListSetting() {
       {/* 카드 헤더 */}
       <div className="relative z-10 flex items-center justify-between pb-1 select-none">
         <h3 className="text-sm font-bold flex items-center gap-2 text-foreground">
-          <Image src="/img/shared/profile/heart_icon.png" width={16} height={16} alt="heart" className="pixel-art shrink-0" />
+          <img src={cdn("/img/shared/profile/heart_icon.png")} width={16} height={16} alt="heart" className="pixel-art shrink-0" />
           내 목표
         </h3>
         {(isSaving || isDirty) && (

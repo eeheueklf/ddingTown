@@ -1,6 +1,7 @@
 "use client";
 
-import Image from "next/image";
+
+import { cdn } from '@/lib/utils/cdn'
 import Link from "next/link";
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { RotateCcw, Download, Copy, AlertCircle, ExternalLink } from "lucide-react";
@@ -32,32 +33,32 @@ const MATERIAL_CATEGORIES: { label: string; keys: string[] }[] = [
 ];
 
 const MATERIAL_IMAGE: Record<string, string> = {
-  '머그컵': '/img/farmer/barista/mug_cup.png',
-  '유리컵': '/img/farmer/barista/glass_cup.png',
-  '커피 가루': '/img/farmer/barista/coffee_powder.png',
-  '뜨거운 큐브': '/img/farmer/barista/hot_cube.png',
-  '차가운 큐브': '/img/farmer/barista/cold_cube.png',
-  '스팀 우유': '/img/farmer/barista/steamed_milk.png',
-  '검정 분말': '/img/farmer/barista/black_powder.png',
-  '초코 분말': '/img/farmer/barista/choco_powder.png',
-  '순백 분말': '/img/farmer/barista/purewhite_powder.png',
-  '눈꽃 분말': '/img/farmer/barista/snow_powder.png',
-  '숯 분말': '/img/farmer/barista/charcoal_powder.png',
-  '버섯 분말': '/img/farmer/barista/mushroom_powder.png',
-  '돌 분말': '/img/farmer/barista/stone_powder.png',
-  '녹색 분말': '/img/farmer/barista/green_powder.png',
-  '양귀비': '/img/farmer/barista/Invicon_Poppy.png',
-  '피뢰침': '/img/farmer/barista/Lightning_Rod.png',
-  '심층암': '/img/farmer/barista/deepslate.png',
-  '쿠키': '/img/farmer/barista/cookie.png',
-  '흑요석': '/img/farmer/barista/Invicon_Obsidian.png',
-  '키 작은 잔디': '/img/farmer/barista/Invicon_Short_Grass.png',
-  '벚나무 원목': '/img/farmer/barista/Invicon_Cherry_Log.png',
-  '철 문': '/img/farmer/barista/Invicon_Iron_Door.png',
-  '자수정 블록': '/img/farmer/barista/Invicon_Block_of_Amethyst.png',
-  '황금 당근': '/img/farmer/barista/Invicon_Golden_Carrot.png',
-  '짙은 참나무 잎': '/img/farmer/barista/Dark_Oak_Leaves.webp',
-  '섬록암': '/img/farmer/barista/Polished_Diorite.webp',
+  '머그컵': cdn('/img/farmer/barista/mug_cup.png'),
+  '유리컵': cdn('/img/farmer/barista/glass_cup.png'),
+  '커피 가루': cdn('/img/farmer/barista/coffee_powder.png'),
+  '뜨거운 큐브': cdn('/img/farmer/barista/hot_cube.png'),
+  '차가운 큐브': cdn('/img/farmer/barista/cold_cube.png'),
+  '스팀 우유': cdn('/img/farmer/barista/steamed_milk.png'),
+  '검정 분말': cdn('/img/farmer/barista/black_powder.png'),
+  '초코 분말': cdn('/img/farmer/barista/choco_powder.png'),
+  '순백 분말': cdn('/img/farmer/barista/purewhite_powder.png'),
+  '눈꽃 분말': cdn('/img/farmer/barista/snow_powder.png'),
+  '숯 분말': cdn('/img/farmer/barista/charcoal_powder.png'),
+  '버섯 분말': cdn('/img/farmer/barista/mushroom_powder.png'),
+  '돌 분말': cdn('/img/farmer/barista/stone_powder.png'),
+  '녹색 분말': cdn('/img/farmer/barista/green_powder.png'),
+  '양귀비': cdn('/img/farmer/barista/Invicon_Poppy.png'),
+  '피뢰침': cdn('/img/farmer/barista/Lightning_Rod.png'),
+  '심층암': cdn('/img/farmer/barista/deepslate.png'),
+  '쿠키': cdn('/img/farmer/barista/cookie.png'),
+  '흑요석': cdn('/img/farmer/barista/Invicon_Obsidian.png'),
+  '키 작은 잔디': cdn('/img/farmer/barista/Invicon_Short_Grass.png'),
+  '벚나무 원목': cdn('/img/farmer/barista/Invicon_Cherry_Log.png'),
+  '철 문': cdn('/img/farmer/barista/Invicon_Iron_Door.png'),
+  '자수정 블록': cdn('/img/farmer/barista/Invicon_Block_of_Amethyst.png'),
+  '황금 당근': cdn('/img/farmer/barista/Invicon_Golden_Carrot.png'),
+  '짙은 참나무 잎': cdn('/img/farmer/barista/Dark_Oak_Leaves.webp'),
+  '섬록암': cdn('/img/farmer/barista/Polished_Diorite.webp'),
 };
 
 
@@ -301,7 +302,7 @@ export function BaristaReceiptClient() {
             <div className="flex items-center justify-between pb-4 border-b border-border">
               <div className="flex items-center gap-2">
                 <img
-                  src="/img/farmer/expert/skill_cultivation_19.png"
+                  src={cdn("/img/farmer/expert/skill_cultivation_19.png")}
                   alt="커피값이 밥값"
                   className="w-5 h-5 object-contain [image-rendering:pixelated]"
                 />
@@ -317,6 +318,7 @@ export function BaristaReceiptClient() {
               </div>
               <Link
                 href="/farmer/setting"
+                prefetch={false}
                 className="flex items-center gap-1 text-[10px] text-primary hover:underline font-medium shrink-0"
               >
                 <ExternalLink className="w-2.5 h-2.5" />
@@ -347,12 +349,11 @@ export function BaristaReceiptClient() {
                           const qty = orders[npc.grade]?.[coffee.name] ?? 0;
                           return (
                             <div key={coffee.name} className="grid grid-cols-[20px_1fr_72px] gap-2 items-center">
-                              <Image
+                              <img
                                 src={coffee.image}
                                 alt={coffee.name}
                                 width={20}
                                 height={20}
-                                unoptimized
                                 className="object-contain [image-rendering:pixelated]"
                               />
                               <div className="flex items-baseline gap-1 min-w-0">

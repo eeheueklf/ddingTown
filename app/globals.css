@@ -16,13 +16,13 @@ html {
 
 @font-face {
   font-family: 'A2zR';
-  src: url('/fonts/A2Z-4Regular.woff2') format('woff2');
+  src: url('/font/A2Z-4Regular.woff2') format('woff2');
   font-display: swap;
 }
 
 @font-face {
   font-family: 'A2z';
-  src: url('/fonts/A2Z-7Bold.woff2') format('woff2');
+  src: url('/font/A2Z-7Bold.woff2') format('woff2');
   font-display: swap;
 }
 

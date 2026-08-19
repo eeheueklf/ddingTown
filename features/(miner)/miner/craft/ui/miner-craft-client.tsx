@@ -1,6 +1,7 @@
 "use client";
 
-import Image from "next/image";
+
+import { cdn } from '@/lib/utils/cdn'
 import Link from "next/link";
 import { Check, Gem, Settings } from "lucide-react";
 import { CoinIcon } from "@/shared/components/coin-icon";
@@ -23,21 +24,21 @@ const ORE_COLORS = {
     unselected: "hover:border-[#F5A42D]",
     gradient: "from-[#F5A42D] to-[#c97f10]",
     border: "border-[#F5A42D]/30",
-    img: "/img/miner/royal_item/topaz_gembox_0.png",
+    img: cdn("/img/miner/royal_item/topaz_gembox_0.png"),
   },
   leaftone: {
     selected: "bg-[#2D66CB] text-white border-[#2D66CB]",
     unselected: "hover:border-[#2D66CB]",
     gradient: "from-[#2D66CB] to-[#1a4a9e]",
     border: "border-[#2D66CB]/30",
-    img: "/img/miner/royal_item/sapphire_statue_0.png",
+    img: cdn("/img/miner/royal_item/sapphire_statue_0.png"),
   },
   serent: {
     selected: "bg-[#B3CBF1] text-white border-[#B3CBF1]",
     unselected: "hover:border-[#B3CBF1]",
     gradient: "from-[#B3CBF1] to-[#7aa3d8]",
     border: "border-[#B3CBF1]/30",
-    img: "/img/miner/royal_item/platinum_crown_0.png",
+    img: cdn("/img/miner/royal_item/platinum_crown_0.png"),
   },
 };
 
@@ -69,28 +70,25 @@ export function MinerCraftClient() {
         <header className="bg-card border border-border rounded-2xl shadow-sm px-6 py-5 flex items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             <div className="flex -space-x-2">
-              <Image
-                src="/img/miner/royal_item/topaz_gembox_3.png"
+              <img
+                src={cdn("/img/miner/royal_item/topaz_gembox_3.png")}
                 alt="topaz_gembox"
                 width={36}
                 height={36}
-                unoptimized
                 className="object-contain [image-rendering:pixelated]"
               />
-              <Image
-                src="/img/miner/royal_item/sapphire_statue_3.png"
+              <img
+                src={cdn("/img/miner/royal_item/sapphire_statue_3.png")}
                 alt="sapphire_statue"
                 width={36}
                 height={36}
-                unoptimized
                 className="object-contain [image-rendering:pixelated]"
               />
-              <Image
-                src="/img/miner/royal_item/platinum_crown_3.png"
+              <img
+                src={cdn("/img/miner/royal_item/platinum_crown_3.png")}
                 alt="platinum_crown"
                 width={36}
                 height={36}
-                unoptimized
                 className="object-contain [image-rendering:pixelated]"
               />
             </div>
@@ -105,6 +103,7 @@ export function MinerCraftClient() {
           <div className="flex items-center gap-2">
             <Link
               href="/miner/setting"
+              prefetch={false}
               className="flex items-center gap-1.5 text-[11px] font-bold text-muted-foreground border border-border px-2.5 py-1.5 rounded-full hover:border-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-400 transition-colors"
             >
               <Settings className="w-3 h-3" />
@@ -146,12 +145,11 @@ export function MinerCraftClient() {
                         : `border-border bg-card text-foreground ${color.unselected}`
                         }`}
                     >
-                      <Image
+                      <img
                         src={color.img}
                         alt={r.name}
                         width={40}
                         height={40}
-                        unoptimized
                         className="object-contain shrink-0 [image-rendering:pixelated]"
                       />
                       <span className="text-[11px] font-bold leading-tight">{r.name}</span>
@@ -231,12 +229,11 @@ export function MinerCraftClient() {
                         <div className="flex items-center justify-between gap-1 flex-wrap">
                           <div className="flex items-center gap-1.5">
                             {MATERIAL_IMAGES[mat.name] ? (
-                              <Image
+                              <img
                                 src={MATERIAL_IMAGES[mat.name]!}
                                 alt={mat.name}
                                 width={20}
                                 height={20}
-                                unoptimized
                                 className="object-contain shrink-0"
                               />
                             ) : (
@@ -338,17 +335,16 @@ export function MinerCraftClient() {
                   const s = TIER_STYLES[tier];
                   const tierRevenue = adjustedPrices[tier] * craftCount;
                   const tierProfit = tierRevenue - totalCost;
-                  const tierImg = `/img/miner/royal_item/${ORE_ITEM_BASE[recipe.ore]}_${TIER_IMAGE_SUFFIX[tier]}.png`;
+                  const tierImg = cdn(`/img/miner/royal_item/${ORE_ITEM_BASE[recipe.ore]}_${TIER_IMAGE_SUFFIX[tier]}.png`);
                   return (
                     <div key={tier} className={`p-4 rounded-xl border ${s.bg} ${s.border}`}>
                       <div className="flex items-center justify-between mb-2 flex-wrap gap-2">
                         <div className="flex items-center gap-2">
-                          <Image
+                          <img
                             src={tierImg}
                             alt={APPRAISAL_LABELS[tier]}
                             width={28}
                             height={28}
-                            unoptimized
                             className="object-contain shrink-0 [image-rendering:pixelated]"
                           />
                           <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${s.badge}`}>
@@ -385,12 +381,11 @@ export function MinerCraftClient() {
             {/* 왕실 납품 보증서 안내 */}
             <section className="bg-card p-5 rounded-2xl border border-border shadow-sm">
               <h3 className="text-sm font-semibold mb-3 flex items-center gap-2">
-                <Image
-                  src="/img/miner/royal_item/royal_token.png"
+                <img
+                  src={cdn("/img/miner/royal_item/royal_token.png")}
                   alt="왕실 납품 보증서"
                   width={20}
                   height={20}
-                  unoptimized
                   className="object-contain [image-rendering:pixelated]"
                 />
                 왕실 납품 보증서

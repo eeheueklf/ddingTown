@@ -1,5 +1,7 @@
 "use client";
 
+
+import { cdn } from '@/lib/utils/cdn'
 import React from 'react';
 import { FISHER_SKILL_DATA } from '@/lib/data/fisher_info';
 import { SkillNode, FISHER_NODE_THEME } from '@/shared/components/skill-node';
@@ -15,7 +17,7 @@ interface NodeDef {
 }
 
 export function skillImg(num: number) {
-  return `/img/fisher/expert/skill_ocean_${num}.png`;
+  return cdn(`/img/fisher/expert/skill_ocean_${num}.png`);
 }
 
 export const SKILL: Record<number, NodeDef> = {
@@ -110,7 +112,7 @@ export function FisherSkillTree({ levels, selectedSkillKey, onSelectSkill, highl
       <div className="overflow-x-auto select-none rounded-xl border border-blue-500/40 custom-scrollbar">
         <div
           className="w-full min-w-max p-4 flex justify-center relative"
-          style={{ backgroundImage: 'url(/img/shared/background/expert.jpeg)', backgroundSize: 'cover', backgroundPosition: 'center' }}
+          style={{ backgroundImage: `url(${cdn('/img/shared/background/expert.jpeg')})`, backgroundSize: 'cover', backgroundPosition: 'center' }}
         >
           {/* Dark oceanic overlay layer to ensure maximum node/text contrast on the background image */}
           <div className="absolute inset-0 bg-gradient-to-b from-slate-950/50 via-blue-950/25 to-slate-950/60 pointer-events-none" />

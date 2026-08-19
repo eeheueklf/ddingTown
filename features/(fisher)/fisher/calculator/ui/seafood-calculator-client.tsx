@@ -1,5 +1,7 @@
 "use client"
 
+
+import { cdn } from '@/lib/utils/cdn'
 import { Shell, Calculator, Loader2, RotateCcw, Save, FolderDown, Wand2, Share2, Download, Copy, PackagePlus, ArrowUpRight } from "lucide-react"
 import { useState, useEffect, useRef, useCallback } from "react"
 import { useRouter } from "next/navigation"
@@ -15,7 +17,6 @@ import { Header } from "./header"
 import { Accordion } from "@/shared/components/accordion"
 import { Summary } from "./summary"
 import { CoinIcon } from "@/shared/components/coin-icon"
-import Image from "next/image"
 import { Outline } from "./outline"
 import { toast } from "sonner"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/shared/ui/dialog"
@@ -211,7 +212,7 @@ export function SeafoodCraftingClient() {
   const toggleSection = (key: keyof typeof sectionVisibility) =>
     setSectionVisibility(prev => ({ ...prev, [key]: !prev[key] }));
 
-  const useStack = true;
+  const [useStack, setUseStack] = useLocalStorage(STORAGE_KEYS.FISHER_USE_STACK, true);
   const [useSlot, setUseSlot] = useLocalStorage(STORAGE_KEYS.FISHER_USE_SLOT, false);
   const selectedSubs = new Set<SubMaterial>(selectedSubsRaw);
   const setSelectedSubs = (updater: Set<SubMaterial> | ((prev: Set<SubMaterial>) => Set<SubMaterial>)) => {
@@ -446,12 +447,12 @@ export function SeafoodCraftingClient() {
                       <div className="p-6">
                         <div className="flex gap-2">
                           {([
-                            { key: "dailyInput", label: "일일 어패류 추가", imgSrc: "/img/fisher/seafood/3star_oyster.png" },
-                            { key: "seafood", label: "보유 어패류", imgSrc: "/img/fisher/seafood/1star_oyster.png" },
-                            { key: "t1", label: "1단계 재료", imgSrc: "/img/fisher/intermediate/t1_1star_blue.png" },
-                            { key: "t2", label: "2단계 재료", imgSrc: "/img/fisher/intermediate/t2_1star_blue.png" },
-                            { key: "subPrices", label: "부재료 시세", imgSrc: "/img/fisher/sub/oak_leaves.png" },
-                            { key: "buyPrice", label: "매입가", imgSrc: "/img/shared/coin.png" },
+                            { key: "dailyInput", label: "일일 어패류 추가", imgSrc: cdn("/img/fisher/seafood/3star_oyster.png") },
+                            { key: "seafood", label: "보유 어패류", imgSrc: cdn("/img/fisher/seafood/1star_oyster.png") },
+                            { key: "t1", label: "1단계 재료", imgSrc: cdn("/img/fisher/intermediate/t1_1star_blue.png") },
+                            { key: "t2", label: "2단계 재료", imgSrc: cdn("/img/fisher/intermediate/t2_1star_blue.png") },
+                            { key: "subPrices", label: "부재료 시세", imgSrc: cdn("/img/fisher/sub/oak_leaves.png") },
+                            { key: "buyPrice", label: "매입가", imgSrc: cdn("/img/shared/coin.png") },
                           ] as const).map(({ key, label, imgSrc }) => {
                             const isVisible = sectionVisibility[key] ?? true;
                             return (
@@ -465,12 +466,11 @@ export function SeafoodCraftingClient() {
                                   }`}
                               >
                                 <div className="relative mb-0.5">
-                                  <Image
+                                  <img
                                     src={imgSrc}
                                     alt={label}
                                     width={24}
                                     height={24}
-                                    unoptimized
                                     className="object-contain [image-rendering:pixelated]"
                                   />
                                   {isVisible && (
@@ -513,12 +513,11 @@ export function SeafoodCraftingClient() {
                           }`}
                       >
                         <div className="relative mb-1">
-                          <Image
-                            src="/img/fisher/t/t3_0star_tonic.png"
+                          <img
+                            src={cdn("/img/fisher/t/t3_0star_tonic.png")}
                             alt="희석액"
                             width={24}
                             height={24}
-                            unoptimized
                             className="object-contain [image-rendering:pixelated]"
                           />
                           {badge && (
@@ -562,12 +561,11 @@ export function SeafoodCraftingClient() {
                       <div className="grid grid-cols-5 gap-2">
                         {SEAFOOD_TYPES.map(type => (
                           <div key={`daily-${type}${star}`} className="flex flex-col gap-1 items-center">
-                            <Image
-                              src={`/img/fisher/seafood/${star}star_${SEAFOOD_SLUG[type]}.png`}
+                            <img
+                              src={cdn(`/img/fisher/seafood/${star}star_${SEAFOOD_SLUG[type]}.png`)}
                               alt={type}
                               width={32}
                               height={32}
-                              unoptimized
                               className="[image-rendering:pixelated] w-8 h-8 object-contain"
                             />
                             <span className="text-[10px] text-muted-foreground font-medium">{type}</span>
@@ -636,12 +634,11 @@ export function SeafoodCraftingClient() {
                       <div className="grid grid-cols-5 gap-2">
                         {SEAFOOD_TYPES.map(type => (
                           <div key={`${type}${star}`} className="flex flex-col gap-1 items-center">
-                            <Image
-                              src={`/img/fisher/seafood/${star}star_${SEAFOOD_SLUG[type]}.png`}
+                            <img
+                              src={cdn(`/img/fisher/seafood/${star}star_${SEAFOOD_SLUG[type]}.png`)}
                               alt={type}
                               width={32}
                               height={32}
-                              unoptimized
                               className="[image-rendering:pixelated] w-8 h-8 object-contain"
                             />
                             <span className="text-[10px] text-muted-foreground font-medium">{type}</span>
@@ -704,7 +701,7 @@ export function SeafoodCraftingClient() {
                             <div key={name} className="flex flex-col gap-1 items-center">
                               {meta?.id && (
                                 <img
-                                  src={`/img/fisher/intermediate/${meta.id}.png`}
+                                  src={cdn(`/img/fisher/intermediate/${meta.id}.png`)}
                                   alt={name}
                                   className="[image-rendering:pixelated] w-8 h-8 object-contain"
                                 />
@@ -775,7 +772,7 @@ export function SeafoodCraftingClient() {
                             <div key={name} className="flex flex-col gap-1 items-center">
                               {meta?.id && (
                                 <img
-                                  src={`/img/fisher/intermediate/${meta.id}.png`}
+                                  src={cdn(`/img/fisher/intermediate/${meta.id}.png`)}
                                   alt={name}
                                   className="[image-rendering:pixelated] w-8 h-8 object-contain"
                                 />
@@ -830,7 +827,7 @@ export function SeafoodCraftingClient() {
                           : "border-border bg-muted/30 hover:border-slate-400"
                           }`}
                       >
-                        <img src={`/img/fisher/sub/${SUB_MATERIAL_SLUG[sub]}.png`} alt={sub} className="w-6 h-6 [image-rendering:pixelated]" />
+                        <img src={cdn(`/img/fisher/sub/${SUB_MATERIAL_SLUG[sub]}.png`)} alt={sub} className="w-6 h-6 [image-rendering:pixelated]" />
                         <span className="text-[9px] text-center leading-tight text-muted-foreground">{sub}</span>
                       </button>
                     ))}
@@ -840,7 +837,7 @@ export function SeafoodCraftingClient() {
                       {SUB_MATERIALS.filter(sub => selectedSubs.has(sub as SubMaterial)).map(sub => (
                         <div key={sub} className="flex flex-col gap-1">
                           <div className="flex items-center gap-1">
-                            <img src={`/img/fisher/sub/${SUB_MATERIAL_SLUG[sub]}.png`} alt={sub} className="w-4 h-4 [image-rendering:pixelated]" />
+                            <img src={cdn(`/img/fisher/sub/${SUB_MATERIAL_SLUG[sub]}.png`)} alt={sub} className="w-4 h-4 [image-rendering:pixelated]" />
                             <span className="text-xs text-foreground font-medium">{sub}</span>
                           </div>
                           <div className="relative">
@@ -1026,6 +1023,7 @@ export function SeafoodCraftingClient() {
                 <Summary
                   result={result}
                   useStack={useStack}
+                  onToggleStack={() => setUseStack(v => !v)}
                   useSlot={useSlot}
                   onToggleSlot={() => setUseSlot(v => !v)}
                   intermediateInventory={intermediateInventory}

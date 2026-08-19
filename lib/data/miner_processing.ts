@@ -1,3 +1,4 @@
+import { cdn } from '@/lib/utils/cdn'
 
 export type CreatureGrade = 'COMMON' | 'NORMAL' | 'RARE' | 'EPIC' | 'LEGENDARY' | 'MYTHIC';
 export type IngotType = 'topaz' | 'sapphire' | 'platinum';
@@ -44,21 +45,21 @@ export const GRADE_STYLES: Record<CreatureGrade, { text: string; bg: string; bor
 };
 
 export const INGOT_INFO: Record<IngotType, { label: string; img: string; text: string; bg: string; border: string }> = {
-  topaz: { label: '토파즈 주괴', img: '/img/miner/ore_ingot/topaz_ingot.png', text: 'text-amber-600 dark:text-amber-300', bg: 'bg-amber-500/10 dark:bg-amber-500/15', border: 'border-amber-500/20 dark:border-amber-500/30' },
-  sapphire: { label: '사파이어 주괴', img: '/img/miner/ore_ingot/sapphire_ingot.png', text: 'text-blue-600 dark:text-blue-300', bg: 'bg-blue-500/10 dark:bg-blue-500/15', border: 'border-blue-500/20 dark:border-blue-500/30' },
-  platinum: { label: '플래티넘 주괴', img: '/img/miner/ore_ingot/platinum_ingot.png', text: 'text-slate-600 dark:text-slate-300', bg: 'bg-slate-500/10 dark:bg-slate-500/15', border: 'border-slate-500/20 dark:border-slate-500/30' },
+  topaz: { label: '토파즈 주괴', img: cdn('/img/miner/ore_ingot/topaz_ingot.png'), text: 'text-amber-600 dark:text-amber-300', bg: 'bg-amber-500/10 dark:bg-amber-500/15', border: 'border-amber-500/20 dark:border-amber-500/30' },
+  sapphire: { label: '사파이어 주괴', img: cdn('/img/miner/ore_ingot/sapphire_ingot.png'), text: 'text-blue-600 dark:text-blue-300', bg: 'bg-blue-500/10 dark:bg-blue-500/15', border: 'border-blue-500/20 dark:border-blue-500/30' },
+  platinum: { label: '플래티넘 주괴', img: cdn('/img/miner/ore_ingot/platinum_ingot.png'), text: 'text-slate-600 dark:text-slate-300', bg: 'bg-slate-500/10 dark:bg-slate-500/15', border: 'border-slate-500/20 dark:border-slate-500/30' },
 };
 
 export const MATERIAL_IMAGES: Record<string, string> = {
-  '구리 블록': '/img/miner/material/copper_block.webp',
-  '레드스톤 블록': '/img/miner/material/redstone_block.webp',
-  '청금석 블록': '/img/miner/material/lapis_block.webp',
-  '석탄 블록': '/img/miner/material/coal_block.webp',
-  '철 블록': '/img/miner/material/iron_block.webp',
-  '다이아몬드': '/img/miner/material/diamond.webp',
-  '에메랄드': '/img/miner/material/emerald.webp',
-  '금 주괴': '/img/miner/material/gold_ingot.webp',
-  '스킬 펄스': '/img/miner/material/skill_pulse.webp',
+  '구리 블록': cdn('/img/miner/material/copper_block.webp'),
+  '레드스톤 블록': cdn('/img/miner/material/redstone_block.webp'),
+  '청금석 블록': cdn('/img/miner/material/lapis_block.webp'),
+  '석탄 블록': cdn('/img/miner/material/coal_block.webp'),
+  '철 블록': cdn('/img/miner/material/iron_block.webp'),
+  '다이아몬드': cdn('/img/miner/material/diamond.webp'),
+  '에메랄드': cdn('/img/miner/material/emerald.webp'),
+  '금 주괴': cdn('/img/miner/material/gold_ingot.webp'),
+  '스킬 펄스': cdn('/img/miner/material/skill_pulse.webp'),
 };
 
 export const PROCESSING_RECIPES: ProcessingRecipe[] = [
@@ -66,7 +67,7 @@ export const PROCESSING_RECIPES: ProcessingRecipe[] = [
     name: '키론 오르골',
     oreType: 'corum',
     ingotType: 'topaz',
-    image: '/img/miner/royal/코룸_귀_1.png',
+    image: cdn('/img/miner/royal/코룸_귀_1.png'),
     variants: [
       {
         grade: 'COMMON', excellent: false, materials: [
@@ -105,7 +106,7 @@ export const PROCESSING_RECIPES: ProcessingRecipe[] = [
     name: '테라온 축음기',
     oreType: 'corum',
     ingotType: 'sapphire',
-    image: '/img/miner/royal/코룸_귀_2.png',
+    image: cdn('/img/miner/royal/코룸_귀_2.png'),
     variants: [
       {
         grade: 'NORMAL', excellent: false, materials: [
@@ -144,7 +145,7 @@ export const PROCESSING_RECIPES: ProcessingRecipe[] = [
     name: '실바니움 만년필',
     oreType: 'corum',
     ingotType: 'platinum',
-    image: '/img/miner/royal/코룸_귀_3.png',
+    image: cdn('/img/miner/royal/코룸_귀_3.png'),
     variants: [
       {
         grade: 'RARE', excellent: false, materials: [
@@ -183,7 +184,7 @@ export const PROCESSING_RECIPES: ProcessingRecipe[] = [
     name: '라온 만화경',
     oreType: 'leaftone',
     ingotType: 'sapphire',
-    image: '/img/miner/royal/리프톤_귀_1.png',
+    image: cdn('/img/miner/royal/리프톤_귀_1.png'),
     variants: [
       {
         grade: 'COMMON', excellent: false, materials: [
@@ -222,7 +223,7 @@ export const PROCESSING_RECIPES: ProcessingRecipe[] = [
     name: '제피르 라이터',
     oreType: 'leaftone',
     ingotType: 'platinum',
-    image: '/img/miner/royal/리프톤_귀_2.png',
+    image: cdn('/img/miner/royal/리프톤_귀_2.png'),
     variants: [
       {
         grade: 'NORMAL', excellent: false, materials: [
@@ -261,7 +262,7 @@ export const PROCESSING_RECIPES: ProcessingRecipe[] = [
     name: '아스트랄 이어커프',
     oreType: 'leaftone',
     ingotType: 'topaz',
-    image: '/img/miner/royal/리프톤_귀_3.png',
+    image: cdn('/img/miner/royal/리프톤_귀_3.png'),
     variants: [
       {
         grade: 'RARE', excellent: false, materials: [
@@ -300,7 +301,7 @@ export const PROCESSING_RECIPES: ProcessingRecipe[] = [
     name: '넬트 천체관측기',
     oreType: 'serent',
     ingotType: 'platinum',
-    image: '/img/miner/royal/세렌트_귀_1.png',
+    image: cdn('/img/miner/royal/세렌트_귀_1.png'),
     variants: [
       {
         grade: 'COMMON', excellent: false, materials: [
@@ -339,7 +340,7 @@ export const PROCESSING_RECIPES: ProcessingRecipe[] = [
     name: '세피아 회중시계',
     oreType: 'serent',
     ingotType: 'topaz',
-    image: '/img/miner/royal/세렌트_귀_2.png',
+    image: cdn('/img/miner/royal/세렌트_귀_2.png'),
     variants: [
       {
         grade: 'NORMAL', excellent: false, materials: [
@@ -378,7 +379,7 @@ export const PROCESSING_RECIPES: ProcessingRecipe[] = [
     name: '피로시아 단안경',
     oreType: 'serent',
     ingotType: 'sapphire',
-    image: '/img/miner/royal/세렌트_귀_3.png',
+    image: cdn('/img/miner/royal/세렌트_귀_3.png'),
     variants: [
       {
         grade: 'RARE', excellent: false, materials: [
@@ -418,7 +419,7 @@ export const PROCESSING_RECIPES: ProcessingRecipe[] = [
 export const TOOL_RECIPES: ToolRecipe[] = [
   {
     name: '광채 생성기',
-    image: '/img/miner/tool/광채생성기.png',
+    image: cdn('/img/miner/tool/광채생성기.png'),
     variants: [
       {
         tier: '하급', materials: [

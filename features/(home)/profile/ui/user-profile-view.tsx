@@ -1,4 +1,3 @@
-import Image from "next/image"
 import { BadgeCheck, Pickaxe, Fish, Sword, Wheat, Trophy, Heart, Home } from "lucide-react"
 import { MINECRAFT_BODY_API } from "@/features/(home)/auth/constants/profile-constants"
 import { GoalListView } from "./goal-list-view"
@@ -77,12 +76,10 @@ export function UserProfileView({
         <div className="p-6 flex gap-5">
           <div className="relative shrink-0 flex flex-col items-center">
             <div className="relative w-[72px] h-[120px]">
-              <Image
+              <img
                 src={MINECRAFT_BODY_API(profile.minecraft_id ?? "")}
                 alt="Minecraft skin"
-                fill
-                unoptimized
-                className="object-contain drop-shadow-md"
+                className="absolute inset-0 w-full h-full object-contain drop-shadow-md"
               />
             </div>
           </div>

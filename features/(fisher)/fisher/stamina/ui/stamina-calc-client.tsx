@@ -1,7 +1,8 @@
 "use client";
 
+
+import { cdn } from '@/lib/utils/cdn'
 import { useMemo, useState, useEffect, useRef } from "react";
-import Image from "next/image";
 import { Fish, FlaskConical, SlidersHorizontal, ExternalLink } from "lucide-react";
 import { ConfigTabBar } from "@/shared/components/config-tab-bar";
 import { Label } from "@/shared/ui/label";
@@ -56,21 +57,21 @@ const STAMINA_POTIONS = [
 ] as const;
 
 const EXPERT_IMG = {
-  deepSea: "/img/fisher/expert/skill_ocean_3.png",
-  starStar: "/img/fisher/expert/skill_ocean_11.png",
-  clamRefill: "/img/fisher/expert/skill_ocean_14.png",
-  alchemyPrice: "/img/fisher/expert/skill_ocean_7.png",
-  timeReduction: "/img/fisher/expert/skill_ocean_10.png",
-  craftPrice: "/img/fisher/expert/skill_ocean_6.png",
-  shipCount: "/img/fisher/expert/skill_ocean_22.png",
+  deepSea: cdn("/img/fisher/expert/skill_ocean_3.png"),
+  starStar: cdn("/img/fisher/expert/skill_ocean_11.png"),
+  clamRefill: cdn("/img/fisher/expert/skill_ocean_14.png"),
+  alchemyPrice: cdn("/img/fisher/expert/skill_ocean_7.png"),
+  timeReduction: cdn("/img/fisher/expert/skill_ocean_10.png"),
+  craftPrice: cdn("/img/fisher/expert/skill_ocean_6.png"),
+  shipCount: cdn("/img/fisher/expert/skill_ocean_22.png"),
 } as const;
 
 const ENGRAVING_IMG: Record<string, string> = {
-  CLAM_SEARCH: "/img/shared/enchant_icon/engraving/river_master.png",
-  SEAFOOD_LUCK: "/img/shared/enchant_icon/engraving/double_catch.png",
-  SPIRIT_WHALE: "/img/shared/enchant_icon/engraving/aquaman.png",
-  FISHERMAN_ROULETTE: "/img/shared/enchant_icon/engraving/surprise.png",
-  COIN_SEARCH: "/img/shared/enchant_icon/engraving/treasure_hunter.png",
+  CLAM_SEARCH: cdn("/img/shared/enchant_icon/engraving/river_master.png"),
+  SEAFOOD_LUCK: cdn("/img/shared/enchant_icon/engraving/double_catch.png"),
+  SPIRIT_WHALE: cdn("/img/shared/enchant_icon/engraving/aquaman.png"),
+  FISHERMAN_ROULETTE: cdn("/img/shared/enchant_icon/engraving/surprise.png"),
+  COIN_SEARCH: cdn("/img/shared/enchant_icon/engraving/treasure_hunter.png"),
 };
 
 const FISHER_ENGRAVING_KEYS: Array<{
@@ -105,12 +106,11 @@ const CONFIG_TABS = [
 
 function ExpertIcon({ src, alt }: { src: string; alt: string }) {
   return (
-    <Image
+    <img
       src={src}
       alt={alt}
       width={16}
       height={16}
-      unoptimized
       className="object-contain [image-rendering:pixelated]"
     />
   );
@@ -376,6 +376,7 @@ export function StaminaCalcClient() {
                         <label className="text-xs text-muted-foreground">현재 전문가 레벨</label>
                         <Link
                           href="/fisher/setting"
+                          prefetch={false}
                           className="flex items-center gap-1 text-[10px] text-primary hover:underline font-medium"
                         >
                           <ExternalLink className="w-2.5 h-2.5" />
@@ -693,6 +694,7 @@ export function StaminaCalcClient() {
             </section>
             <Link
               href="/home/calculator/seafood-sales"
+              prefetch={false}
               className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-xl border border-border bg-muted/50 py-2 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
             >
               <Fish className="h-3.5 w-3.5" />
@@ -709,7 +711,7 @@ export function StaminaCalcClient() {
               <div className="grid grid-cols-2 gap-3">
                 <div className="bg-muted p-3 rounded-xl border border-border flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <Image src="/img/fisher/seafood/1star_oyster.png" alt="1성 어패류" width={28} height={28} unoptimized className="object-contain [image-rendering:pixelated] shrink-0" />
+                    <img src={cdn("/img/fisher/seafood/1star_oyster.png")} alt="1성 어패류" width={28} height={28} className="object-contain [image-rendering:pixelated] shrink-0" />
                     <div className="text-left flex flex-col gap-0.5">
                       <div className="text-[10px] text-muted-foreground">1성 어패류</div>
                       <div className="font-bold text-foreground font-mono text-sm leading-tight">
@@ -724,7 +726,7 @@ export function StaminaCalcClient() {
 
                 <div className="bg-muted p-3 rounded-xl border border-border flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <Image src="/img/fisher/seafood/2star_oyster.png" alt="2성 어패류" width={28} height={28} unoptimized className="object-contain [image-rendering:pixelated] shrink-0" />
+                    <img src={cdn("/img/fisher/seafood/2star_oyster.png")} alt="2성 어패류" width={28} height={28} className="object-contain [image-rendering:pixelated] shrink-0" />
                     <div className="text-left flex flex-col gap-0.5">
                       <div className="text-[10px] text-muted-foreground">2성 어패류</div>
                       <div className="font-bold text-foreground font-mono text-sm leading-tight">
@@ -739,7 +741,7 @@ export function StaminaCalcClient() {
 
                 <div className="p-3 rounded-xl border flex items-center justify-between bg-amber-500/10 border-amber-500/30">
                   <div className="flex items-center gap-2">
-                    <Image src="/img/fisher/seafood/3star_oyster.png" alt="3성 어패류" width={28} height={28} unoptimized className="object-contain [image-rendering:pixelated] shrink-0" />
+                    <img src={cdn("/img/fisher/seafood/3star_oyster.png")} alt="3성 어패류" width={28} height={28} className="object-contain [image-rendering:pixelated] shrink-0" />
                     <div className="text-left flex flex-col gap-0.5">
                       <div className="text-[10px] text-amber-700 dark:text-amber-300">3성 어패류</div>
                       <div className="font-bold font-mono text-sm leading-tight text-amber-700 dark:text-amber-300">
@@ -754,7 +756,7 @@ export function StaminaCalcClient() {
 
                 <div className="bg-muted p-3 rounded-xl border border-border flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <Image src="/img/fisher/crafts/mystery_shell.png" alt="조개" width={28} height={28} unoptimized className="object-contain [image-rendering:pixelated] shrink-0" />
+                    <img src={cdn("/img/fisher/crafts/mystery_shell.png")} alt="조개" width={28} height={28} className="object-contain [image-rendering:pixelated] shrink-0" />
                     <div className="text-left flex flex-col gap-0.5">
                       <div className="text-[10px] text-muted-foreground">조개</div>
                       <div className="font-bold text-foreground font-mono text-sm leading-tight">
@@ -770,7 +772,7 @@ export function StaminaCalcClient() {
                 {engraving.spiritWhale > 0 && (
                   <div className="bg-cyan-500/10 p-3 rounded-xl border border-cyan-500/30 flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <Image src="/img/shared/enchant_icon/engraving/aquaman.png" alt="정령 고래" width={28} height={28} unoptimized className="object-contain [image-rendering:pixelated] shrink-0" />
+                      <img src={cdn("/img/shared/enchant_icon/engraving/aquaman.png")} alt="정령 고래" width={28} height={28} className="object-contain [image-rendering:pixelated] shrink-0" />
                       <div className="text-left flex flex-col gap-0.5">
                         <div className="text-[10px] text-cyan-700 dark:text-cyan-300">정령 고래</div>
                         <div className="font-bold text-cyan-700 dark:text-cyan-300 font-mono text-sm leading-tight">
@@ -794,7 +796,7 @@ export function StaminaCalcClient() {
                 {engraving.fishermanRoulette > 0 && (
                   <div className="bg-violet-500/10 p-3 rounded-xl border border-violet-500/30 flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <Image src="/img/shared/enchant_icon/engraving/surprise.png" alt="어부 룰렛" width={28} height={28} unoptimized className="object-contain [image-rendering:pixelated] shrink-0" />
+                      <img src={cdn("/img/shared/enchant_icon/engraving/surprise.png")} alt="어부 룰렛" width={28} height={28} className="object-contain [image-rendering:pixelated] shrink-0" />
                       <div className="text-left flex flex-col gap-0.5">
                         <div className="text-[10px] text-violet-700 dark:text-violet-300">어부 룰렛</div>
                         <div className="font-bold text-violet-700 dark:text-violet-300 font-mono text-sm leading-tight">
@@ -821,12 +823,11 @@ export function StaminaCalcClient() {
                 )}>
                   <div className="flex items-center gap-2">
                     <div className="relative shrink-0">
-                      <Image
-                        src="/img/fisher/ancient_coin.png"
+                      <img
+                        src={cdn("/img/fisher/ancient_coin.png")}
                         alt="고대 주화"
                         width={28}
                         height={28}
-                        unoptimized
                         className={cn(
                           "object-contain [image-rendering:pixelated]",
                           (config.shipCount ?? 0) === 0 && "grayscale opacity-40"
@@ -941,21 +942,19 @@ export function StaminaCalcClient() {
                           {/* 아이콘 */}
                           <div className="p-1.5 flex items-center justify-center w-9 h-9">
                             {item.category === "skill" && item.skillKey && EXPERT_IMG[item.skillKey as keyof typeof EXPERT_IMG] ? (
-                              <Image
+                              <img
                                 src={EXPERT_IMG[item.skillKey as keyof typeof EXPERT_IMG]}
                                 alt={item.name}
                                 width={22}
                                 height={22}
-                                unoptimized
                                 className="object-contain [image-rendering:pixelated]"
                               />
                             ) : item.category === "engraving" && item.engravingKey && ENGRAVING_IMG[item.engravingKey] ? (
-                              <Image
+                              <img
                                 src={ENGRAVING_IMG[item.engravingKey]}
                                 alt={item.name}
                                 width={22}
                                 height={22}
-                                unoptimized
                                 className="object-contain [image-rendering:pixelated]"
                               />
                             ) : (
@@ -991,13 +990,13 @@ export function StaminaCalcClient() {
                               {item.stoneCost > 0 && (
                                 <span className="flex items-center gap-0.5">
                                   {item.stoneCost.toLocaleString()}
-                                  <img src="/img/shared/ability_stone.png" alt="" className="w-3 h-3 object-contain [image-rendering:pixelated]" />
+                                  <img src={cdn("/img/shared/ability_stone.png")} alt="" className="w-3 h-3 object-contain [image-rendering:pixelated]" />
                                 </span>
                               )}
                               {item.pointCost > 0 && (
                                 <span className="flex items-center gap-0.5">
                                   {item.pointCost.toLocaleString()}
-                                  <img src="/img/shared/skill_arc.png" alt="" className="w-3 h-3 object-contain [image-rendering:pixelated]" />
+                                  <img src={cdn("/img/shared/skill_arc.png")} alt="" className="w-3 h-3 object-contain [image-rendering:pixelated]" />
                                 </span>
                               )}
                             </div>
@@ -1060,7 +1059,7 @@ export function StaminaCalcClient() {
                       {excluded.map((item, i) => (
                         <div key={i} className="flex items-center justify-between p-3 rounded-xl border border-dashed border-border bg-muted/20">
                           <div className="flex items-center gap-2">
-                            <Image src={item.icon} alt={item.name} width={20} height={20} unoptimized className="object-contain [image-rendering:pixelated] opacity-70" />
+                            <img src={item.icon} alt={item.name} width={20} height={20} className="object-contain [image-rendering:pixelated] opacity-70" />
                             <span className="text-sm font-medium text-foreground">{item.name}</span>
                             <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-muted text-muted-foreground border border-border/50">
                               Lv.{item.currentLevel} → {item.maxLevel}
@@ -1103,12 +1102,11 @@ export function StaminaCalcClient() {
                   return (
                     <div key={potion.id} className="grid grid-cols-[80px_1fr_1fr_1fr] sm:grid-cols-[110px_1.4fr_1fr_1fr] items-center gap-2 sm:gap-2.5 px-3 py-2 rounded-xl bg-muted border border-border">
                       <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
-                        <Image
-                          src={`/img/shared/stamina/stamina_drink_${potion.id}.png`}
+                        <img
+                          src={cdn(`/img/shared/stamina/stamina_drink_${potion.id}.png`)}
                           alt={potion.label}
                           width={24}
                           height={24}
-                          unoptimized
                           className="object-contain [image-rendering:pixelated] shrink-0"
                         />
                         <div className="text-xs font-semibold">
@@ -1181,28 +1179,25 @@ function StaminaHeader() {
     <header className="bg-card border border-border rounded-2xl shadow-sm px-6 py-5 flex items-center justify-between gap-4">
       <div className="flex items-center gap-4">
         <div className="flex -space-x-2">
-          <Image
-            src="/img/fisher/seafood/3star_oyster.png"
+          <img
+            src={cdn("/img/fisher/seafood/3star_oyster.png")}
             alt="oyster"
             width={36}
             height={36}
-            unoptimized
             className="object-contain [image-rendering:pixelated]"
           />
-          <Image
-            src="/img/fisher/seafood/3star_octopus.png"
+          <img
+            src={cdn("/img/fisher/seafood/3star_octopus.png")}
             alt="octopus"
             width={36}
             height={36}
-            unoptimized
             className="object-contain [image-rendering:pixelated]"
           />
-          <Image
-            src="/img/fisher/seafood/3star_seaweed.png"
+          <img
+            src={cdn("/img/fisher/seafood/3star_seaweed.png")}
             alt="seaweed"
             width={36}
             height={36}
-            unoptimized
             className="object-contain [image-rendering:pixelated]"
           />
         </div>
@@ -1217,6 +1212,7 @@ function StaminaHeader() {
       <div className="flex items-end gap-2">
         <Link
           href="/settings"
+          prefetch={false}
           className="hidden md:inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1.5 rounded-full border border-border text-muted-foreground hover:border-muted-foreground hover:text-foreground transition-colors"
         >
           <SlidersHorizontal className="w-3 h-3" />

@@ -3,8 +3,6 @@
 import { ChevronDown, MapPin } from "lucide-react"
 import { useState } from "react"
 import { NEWFEATURES } from "@/lib/config/whats-new";
-import Image from "next/image";
-
 function getMonthKey(date: string) {
   return date.slice(0, 7);
 }
@@ -72,7 +70,7 @@ export function WhatsNewTimeline() {
                         LATEST
                       </div>
                     )}
-                    <Image width={280} height={180} src={update.img} alt={update.title} className=" w-full h-full object-cover transition-transform duration-300 hover:scale-105" />
+                    <img width={280} height={180} src={update.img} alt={update.title} className=" w-full h-full object-cover transition-transform duration-300 hover:scale-105" />
                   </div>
 
                   {/* 콘텐츠 영역 */}

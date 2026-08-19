@@ -3,6 +3,7 @@ import { Award } from 'lucide-react';
 import { CoinIcon } from '@/shared/components/coin-icon';
 import { ExpertHeader } from './expert-header';
 
+import { cdn } from '@/lib/utils/cdn'
 export interface SkillMetaItem {
   key: string;
   name: string;
@@ -19,7 +20,6 @@ interface Props<TCat extends string> {
   title: string;
   headerImages: string[];
   themeColor: 'green' | 'rose' | 'amber' | 'blue' | 'zinc';
-  userId?: string;
   onReset: () => void;
 
   // Layout Category definitions
@@ -59,7 +59,6 @@ export function ExpertSettingLayout<TCat extends string>({
   title,
   headerImages,
   themeColor,
-  userId,
   onReset,
   categories,
   categoryNames,
@@ -136,7 +135,6 @@ export function ExpertSettingLayout<TCat extends string>({
           title={title}
           images={headerImages}
           themeColor={themeColor}
-          userId={userId}
           onReset={onReset}
           showUploadHint
           isSyncing={isSyncing}
@@ -255,14 +253,14 @@ export function ExpertSettingLayout<TCat extends string>({
                       </span>
                     </div>
                     <div className="flex flex-col items-center gap-1 p-2.5 rounded-xl border border-purple-500/10 bg-purple-500/[0.02] text-center">
-                      <img src="/img/shared/ability_stone.png" alt="스톤" className="w-3.5 h-3.5 object-contain" />
+                      <img src={cdn("/img/shared/ability_stone.png")} alt="스톤" className="w-3.5 h-3.5 object-contain" />
                       <span className="text-[9px] text-muted-foreground font-semibold">어빌리티스톤</span>
                       <span className="text-xs font-black font-mono text-purple-600 dark:text-purple-400 leading-none">
                         {selectedSkill.data[selectedLevel].stone.toLocaleString()}
                       </span>
                     </div>
                     <div className="flex flex-col items-center gap-1 p-2.5 rounded-xl border border-blue-500/10 bg-blue-500/[0.02] text-center">
-                      <img src="/img/shared/skill_arc.png" alt="스킬포인트" className="w-3.5 h-3.5 object-contain" />
+                      <img src={cdn("/img/shared/skill_arc.png")} alt="스킬포인트" className="w-3.5 h-3.5 object-contain" />
                       <span className="text-[9px] text-muted-foreground font-semibold">스킬포인트</span>
                       <span className="text-xs font-black font-mono text-blue-600 dark:text-blue-400 leading-none">
                         {selectedSkill.data[selectedLevel].point.toLocaleString()}
@@ -290,14 +288,14 @@ export function ExpertSettingLayout<TCat extends string>({
                       </span>
                     </div>
                     <div className="flex flex-col items-center gap-1 p-2.5 rounded-xl border border-purple-500/10 bg-purple-500/[0.02] text-center">
-                      <img src="/img/shared/ability_stone.png" alt="스톤" className="w-3.5 h-3.5 object-contain" />
+                      <img src={cdn("/img/shared/ability_stone.png")} alt="스톤" className="w-3.5 h-3.5 object-contain" />
                       <span className="text-[9px] text-muted-foreground font-semibold">어빌리티스톤</span>
                       <span className="text-xs font-black font-mono text-purple-600 dark:text-purple-400 leading-none">
                         {cumulativeCost.stone.toLocaleString()}
                       </span>
                     </div>
                     <div className="flex flex-col items-center gap-1 p-2.5 rounded-xl border border-blue-500/10 bg-blue-500/[0.02] text-center">
-                      <img src="/img/shared/skill_arc.png" alt="스킬포인트" className="w-3.5 h-3.5 object-contain" />
+                      <img src={cdn("/img/shared/skill_arc.png")} alt="스킬포인트" className="w-3.5 h-3.5 object-contain" />
                       <span className="text-[9px] text-muted-foreground font-semibold">스킬포인트</span>
                       <span className="text-xs font-black font-mono text-blue-600 dark:text-blue-400 leading-none">
                         {cumulativeCost.point.toLocaleString()}
@@ -351,7 +349,7 @@ export function ExpertSettingLayout<TCat extends string>({
               </div>
 
               <div className="flex flex-col items-center gap-1 p-2.5 rounded-xl border border-purple-500/10 bg-purple-500/[0.02] text-center">
-                <img src="/img/shared/ability_stone.png" alt="스톤" className="w-3.5 h-3.5 object-contain" />
+                <img src={cdn("/img/shared/ability_stone.png")} alt="스톤" className="w-3.5 h-3.5 object-contain" />
                 <span className="text-[9px] text-muted-foreground font-semibold">어빌리티스톤</span>
                 <span className="text-xs font-black font-mono text-purple-600 dark:text-purple-400 leading-none">
                   {simulationResult.totalSkillStone.toLocaleString()}
@@ -359,7 +357,7 @@ export function ExpertSettingLayout<TCat extends string>({
               </div>
 
               <div className="flex flex-col items-center gap-1 p-2.5 rounded-xl border border-blue-500/10 bg-blue-500/[0.02] text-center">
-                <img src="/img/shared/skill_arc.png" alt="스킬포인트" className="w-3.5 h-3.5 object-contain" />
+                <img src={cdn("/img/shared/skill_arc.png")} alt="스킬포인트" className="w-3.5 h-3.5 object-contain" />
                 <span className="text-[9px] text-muted-foreground font-semibold">스킬포인트</span>
                 <span className="text-xs font-black font-mono text-blue-600 dark:text-blue-400 leading-none">
                   {simulationResult.totalSkillPoint.toLocaleString()}

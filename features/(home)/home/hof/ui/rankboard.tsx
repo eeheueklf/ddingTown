@@ -8,10 +8,6 @@ import VerificationDialog from './verificationDialog';
 import { useRankBoard } from '../hooks/useRankBoard';
 import { RankBoardEntry } from '../service/verificationService';
 import { toast } from 'sonner';
-import Image from 'next/image';
-import Link from 'next/link';
-
-
 const ITEM_TYPE_ICON: Record<string, React.ReactNode> = {
   pickaxe: <Pickaxe className="w-3.5 h-3.5" />,
   hoe: <Wheat className="w-3.5 h-3.5" />,
@@ -507,7 +503,7 @@ export default function RankBoard() {
 
               {/* 헤더 */}
               <div className="p-5 pb-4 flex items-center gap-3.5 border-b border-border/50 shrink-0">
-                <MinecraftProfile avatarId={selectedUser.minecraftUsername} id={selectedUser.profileId} className="hover:opacity-80 transition-opacity" />
+                <MinecraftProfile avatarId={selectedUser.minecraftUsername} className="hover:opacity-80 transition-opacity" />
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-1.5 mb-0.5">
                     <h3 className="text-base font-bold text-foreground truncate">
@@ -538,7 +534,7 @@ export default function RankBoard() {
                 <div className="rounded-xl overflow-hidden border border-border/40 bg-secondary/30">
                   {selectedUser.imageUrl ? (
                     <div className="relative group cursor-zoom-in" onClick={() => setIsZoomed(true)}>
-                      <Image
+                      <img
                         src={selectedUser.imageUrl}
                         width={400}
                         height={260}
@@ -662,7 +658,6 @@ export default function RankBoard() {
                         <div key={comment.id} className="relative flex gap-3 p-3 rounded-xl hover:bg-secondary/30 transition-colors border border-transparent hover:border-border/30">
                           <MinecraftProfile
                             avatarId={comment.minecraftUsername}
-                            id={comment.userId}
                             className="w-10 h-10 shrink-0 hover:opacity-80 transition-opacity"
                           />
                           <div className="flex-1 space-y-1">
@@ -720,14 +715,6 @@ export default function RankBoard() {
                   <span className="text-[11px]">{selectedUser.date} 인증됨</span>
                 </div>
                 <div className="flex gap-2">
-                  <Link
-                    href={`/profile/${selectedUser.profileId}`}
-                    prefetch={false}
-                    onClick={() => setSelectedUser(null)}
-                    className="flex-1 py-2.5 bg-secondary text-foreground rounded-xl text-sm font-bold hover:opacity-80 active:scale-[0.98] transition-all text-center"
-                  >
-                    프로필 보기
-                  </Link>
                   <button
                     onClick={() => setSelectedUser(null)}
                     className="flex-1 py-2.5 bg-foreground text-background rounded-xl text-sm font-bold hover:opacity-90 active:scale-[0.98] transition-all"

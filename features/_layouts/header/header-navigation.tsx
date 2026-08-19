@@ -1,12 +1,12 @@
 "use client"
 
+
+import { cdn } from '@/lib/utils/cdn'
 import { cn } from "@/lib/utils/format"
 import { APP_VERSION } from "@/lib/config/version"
 import { AuthStatus } from "@/features/_layouts/ui/auth-status"
 import { ThemeToggle } from "./theme-toggle"
-import { UserSearchModal } from "./user-search-modal"
 import { AlertCircle, Sparkles } from "lucide-react"
-import Image from "next/image"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useEffect } from "react"
@@ -41,12 +41,12 @@ export function HeaderNavigation({ activeJob, onJobChange, className }: HeaderNa
           <div className="flex items-center gap-3 shrink-0">
             {/* 💡 priority 속성 추가로 LCP 최적화 */}
             <Link href="/" prefetch={false} className="block">
-              <Image
-                src='/img/shared/icon.png'
+              <img
+                src={cdn('/img/shared/icon.png')}
                 alt="logo"
                 width={34}
                 height={34}
-                priority
+                fetchPriority="high"
                 className="transition-transform duration-300 hover:scale-110 shrink-0"
               />
             </Link>
@@ -92,7 +92,6 @@ export function HeaderNavigation({ activeJob, onJobChange, className }: HeaderNa
 
           {/* 오른쪽: 검색 + 테마 + 로그인 */}
           <div className="flex items-center gap-3 shrink-0">
-            <UserSearchModal />
             <ThemeToggle />
             <div className="h-4 w-px bg-border/50 hidden sm:block" />
             <AuthStatus />

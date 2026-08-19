@@ -1,5 +1,4 @@
 import { OreType } from '@/lib/data/miner';
-import Image from 'next/image';
 import { CoinIcon } from '@/shared/components/coin-icon';
 import { ORE_COLORS } from './ore-colors';
 
@@ -21,12 +20,11 @@ export function GeodePolishCard({ targetOre, simulationResult }: GeodePolishCard
       <div className="grid grid-cols-2 gap-3">
         {/* 정동석 */}
         <div className="bg-muted p-3 rounded-xl border border-border flex items-center gap-2">
-          <Image
+          <img
             src={ORE_COLORS[targetOre].gemImg}
             alt={simulationResult.currentOre.gemName}
             width={28}
             height={28}
-            unoptimized
             className="object-contain [image-rendering:pixelated] shrink-0"
           />
           <div className="flex flex-col gap-0.5">
@@ -44,12 +42,11 @@ export function GeodePolishCard({ targetOre, simulationResult }: GeodePolishCard
 
         {/* 세공품 */}
         <div className="bg-muted p-3 rounded-xl border border-violet-300/40 dark:border-violet-700/40 flex items-center gap-2">
-          <Image
+          <img
             src={ORE_COLORS[targetOre].luxuryImg}
             alt="세공품"
             width={28}
             height={28}
-            unoptimized
             className="object-contain [image-rendering:pixelated] shrink-0"
           />
           <div className="flex flex-col gap-0.5">

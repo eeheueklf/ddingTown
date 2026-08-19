@@ -1,5 +1,7 @@
 "use client"
 
+
+import { cdn } from '@/lib/utils/cdn'
 import { useEffect } from "react"
 import { useForm } from "react-hook-form"
 import { Settings, Info, Gamepad2, User, Briefcase, Home, Sparkles, Check, Save, ShieldAlert } from "lucide-react"
@@ -8,7 +10,6 @@ import { cn } from "@/lib/utils/format"
 import { jobCategories } from "@/lib/config/menu"
 import type { PrimaryJob } from "@/lib/types/user"
 import { motion, AnimatePresence } from "framer-motion"
-import Image from "next/image"
 import { MINECRAFT_BODY_API } from "../constants/profile-constants"
 
 type FormValues = {
@@ -23,10 +24,10 @@ const SELECTABLE_JOBS = jobCategories.filter(j => j.id !== 'home') as Array<
 >
 
 const JOB_ICONS: Record<string, string> = {
-  miner: "/img/miner/expert/skill_mining_1.png",
-  farmer: "/img/farmer/expert/skill_cultivation_1.png",
-  fisher: "/img/fisher/expert/skill_ocean_1.png",
-  hunter: "/img/hunter/expert/skill_hunting_1.png",
+  miner: cdn("/img/miner/expert/skill_mining_1.png"),
+  farmer: cdn("/img/farmer/expert/skill_cultivation_1.png"),
+  fisher: cdn("/img/fisher/expert/skill_ocean_1.png"),
+  hunter: cdn("/img/hunter/expert/skill_hunting_1.png"),
 }
 
 export function ProfileSetting() {
@@ -193,12 +194,10 @@ export function ProfileSetting() {
             }}
             className="relative w-[120px] h-[220px]"
           >
-            <Image
+            <img
               src={MINECRAFT_BODY_API(watchedMinecraftId)}
               alt="Minecraft full body preview"
-              fill
-              unoptimized
-              className="object-contain filter drop-shadow-[0_10px_15px_rgba(0,0,0,0.3)] hover:scale-105 transition-transform duration-300 dark:saturate-[0.85]"
+              className="absolute inset-0 w-full h-full object-contain filter drop-shadow-[0_10px_15px_rgba(0,0,0,0.3)] hover:scale-105 transition-transform duration-300 dark:saturate-[0.85]"
             />
           </motion.div>
         </div>
@@ -226,7 +225,7 @@ export function ProfileSetting() {
             <span className="text-muted-foreground/70 flex items-center gap-1.5"><Briefcase className="size-3" /> 직업</span>
             <span className={cn("text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1", activeStyle.badge)}>
               {selectedJob && JOB_ICONS[selectedJob] && (
-                <Image src={JOB_ICONS[selectedJob]} width={12} height={12} alt="job icon" className="pixel-art shrink-0" />
+                <img src={JOB_ICONS[selectedJob]} width={12} height={12} alt="job icon" className="pixel-art shrink-0" />
               )}
               {activeStyle.name}
             </span>
@@ -335,7 +334,7 @@ export function ProfileSetting() {
 
                       <div className="flex items-center gap-3.5 z-10">
                         {JOB_ICONS[j.id] && (
-                          <Image
+                          <img
                             src={JOB_ICONS[j.id]}
                             width={28}
                             height={28}

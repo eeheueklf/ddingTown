@@ -1,7 +1,8 @@
 "use client";
 
+
+import { cdn } from '@/lib/utils/cdn'
 import { useState, useEffect, useMemo, useRef } from "react";
-import Image from "next/image";
 import { Fish, RotateCcw, ExternalLink, Check } from "lucide-react";
 import { useLocalStorage } from "@/shared/hooks/use-local-storage";
 import { STORAGE_KEYS } from "@/lib/config/storage-keys";
@@ -175,13 +176,12 @@ export function HarvestClient() {
           <div className="flex items-center gap-4">
             <div className="flex -space-x-2">
               {(["oyster", "octopus", "sea_urchin"] as const).map(slug => (
-                <Image
+                <img
                   key={slug}
-                  src={`/img/fisher/seafood/1star_${slug}.png`}
+                  src={cdn(`/img/fisher/seafood/1star_${slug}.png`)}
                   alt={slug}
                   width={36}
                   height={36}
-                  unoptimized
                   className="object-contain [image-rendering:pixelated]"
                 />
               ))}
@@ -271,12 +271,11 @@ export function HarvestClient() {
                 <div />
                 {SEAFOOD_TYPES.map(type => (
                   <div key={type} className="flex flex-col items-center gap-0.5">
-                    <Image
-                      src={`/img/fisher/seafood/1star_${SEAFOOD_SLUG[type]}.png`}
+                    <img
+                      src={cdn(`/img/fisher/seafood/1star_${SEAFOOD_SLUG[type]}.png`)}
                       alt={type}
                       width={18}
                       height={18}
-                      unoptimized
                       className="object-contain [image-rendering:pixelated]"
                     />
                     <span className="text-[10px] font-semibold text-muted-foreground">{type}</span>
@@ -322,12 +321,11 @@ export function HarvestClient() {
                 <div />
                 {SEAFOOD_TYPES.map(type => (
                   <div key={type} className="flex flex-col items-center gap-0.5">
-                    <Image
-                      src={`/img/fisher/seafood/1star_${SEAFOOD_SLUG[type]}.png`}
+                    <img
+                      src={cdn(`/img/fisher/seafood/1star_${SEAFOOD_SLUG[type]}.png`)}
                       alt={type}
                       width={18}
                       height={18}
-                      unoptimized
                       className="object-contain [image-rendering:pixelated]"
                     />
                     <span className="text-[10px] font-semibold text-muted-foreground">{type}</span>
@@ -340,7 +338,7 @@ export function HarvestClient() {
                     <div className="flex items-center gap-1.5">
                       {ITEM_METADATA[list[0] as keyof typeof ITEM_METADATA]?.id && (
                         <img
-                          src={`/img/fisher/intermediate/${ITEM_METADATA[list[0] as keyof typeof ITEM_METADATA].id}.png`}
+                          src={cdn(`/img/fisher/intermediate/${ITEM_METADATA[list[0] as keyof typeof ITEM_METADATA].id}.png`)}
                           alt={tier}
                           className="[image-rendering:pixelated] w-5 h-5 object-contain shrink-0"
                         />
@@ -375,12 +373,11 @@ export function HarvestClient() {
                 <div />
                 {SEAFOOD_TYPES.map(type => (
                   <div key={type} className="flex flex-col items-center gap-0.5">
-                    <Image
-                      src={`/img/fisher/seafood/1star_${SEAFOOD_SLUG[type]}.png`}
+                    <img
+                      src={cdn(`/img/fisher/seafood/1star_${SEAFOOD_SLUG[type]}.png`)}
                       alt={type}
                       width={18}
                       height={18}
-                      unoptimized
                       className="object-contain [image-rendering:pixelated]"
                     />
                     <span className="text-[10px] font-semibold text-muted-foreground">{type}</span>
@@ -393,7 +390,7 @@ export function HarvestClient() {
                     <div className="flex items-center gap-1.5">
                       {ITEM_METADATA[list[0] as keyof typeof ITEM_METADATA]?.id && (
                         <img
-                          src={`/img/fisher/intermediate/${ITEM_METADATA[list[0] as keyof typeof ITEM_METADATA].id}.png`}
+                          src={cdn(`/img/fisher/intermediate/${ITEM_METADATA[list[0] as keyof typeof ITEM_METADATA].id}.png`)}
                           alt={tier}
                           className="[image-rendering:pixelated] w-5 h-5 object-contain shrink-0"
                         />
@@ -548,12 +545,11 @@ function ResultView({ result, totalStamina }: { result: HarvestResult; totalStam
 
               {/* Icon + name */}
               <div className="flex items-center gap-1.5 w-14 shrink-0">
-                <Image
-                  src={`/img/fisher/seafood/1star_${SEAFOOD_SLUG[alloc.type]}.png`}
+                <img
+                  src={cdn(`/img/fisher/seafood/1star_${SEAFOOD_SLUG[alloc.type]}.png`)}
                   alt={alloc.type}
                   width={22}
                   height={22}
-                  unoptimized
                   className="object-contain [image-rendering:pixelated]"
                 />
                 <span className="text-xs font-semibold text-foreground">{alloc.type}</span>
@@ -619,12 +615,11 @@ function ResultView({ result, totalStamina }: { result: HarvestResult; totalStam
           {SEAFOOD_TYPES.map(type => (
             <div key={type} className="grid grid-cols-[72px_1fr_1fr_1fr] gap-1.5 items-center">
               <div className="flex items-center gap-1.5">
-                <Image
-                  src={`/img/fisher/seafood/1star_${SEAFOOD_SLUG[type]}.png`}
+                <img
+                  src={cdn(`/img/fisher/seafood/1star_${SEAFOOD_SLUG[type]}.png`)}
                   alt={type}
                   width={18}
                   height={18}
-                  unoptimized
                   className="object-contain [image-rendering:pixelated] shrink-0"
                 />
                 <span className="text-xs font-medium text-foreground">{type}</span>
@@ -673,12 +668,11 @@ function ResultView({ result, totalStamina }: { result: HarvestResult; totalStam
           {SEAFOOD_TYPES.map(type => (
             <div key={type} className="grid grid-cols-[72px_1fr_1fr_1fr] gap-1.5 items-center">
               <div className="flex items-center gap-1.5">
-                <Image
-                  src={`/img/fisher/seafood/1star_${SEAFOOD_SLUG[type]}.png`}
+                <img
+                  src={cdn(`/img/fisher/seafood/1star_${SEAFOOD_SLUG[type]}.png`)}
                   alt={type}
                   width={18}
                   height={18}
-                  unoptimized
                   className="object-contain [image-rendering:pixelated] shrink-0"
                 />
                 <span className="text-xs font-medium text-foreground">{type}</span>

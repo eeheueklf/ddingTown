@@ -13,7 +13,7 @@ export function useUser() {
   const query = useQuery({
     queryKey: ['authUser'],
     queryFn: authService.getCurrentUser,
-    staleTime: 1000 * 60 * 5,
+    staleTime: 1000 * 60 * 30,
   })
 
   const user = query.data ? {
@@ -149,7 +149,7 @@ export function useTradeCounts(userId: string | undefined) {
       return { selling, buying };
     },
     enabled: !!userId,
-    staleTime: 1000 * 60,
+    staleTime: 1000 * 60 * 5,
   });
 }
 

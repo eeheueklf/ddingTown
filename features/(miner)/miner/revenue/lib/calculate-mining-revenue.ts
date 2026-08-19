@@ -1,6 +1,7 @@
 import { ORE_TYPES, type OreType } from "@/lib/data/miner";
 import { GEM_TYPES, type GemId } from "@/lib/data/miner_gem";
 
+import { cdn } from '@/lib/utils/cdn'
 export const ORES_PER_INGOT = 16;
 
 export type GemCraftCount = { normal: number; mythic: number };
@@ -9,10 +10,10 @@ export type GemCraftPrice = { normal: number; mythic: number };
 export type IngotProcId = "lifestoneLow" | "lifestoneMid" | "lifestoneHigh" | "abilityStone";
 
 export const INGOT_PROC_ITEMS: { id: IngotProcId; name: string; image: string }[] = [
-  { id: "lifestoneLow", name: "하급 라이프스톤", image: "/img/miner/enhance/low.png" },
-  { id: "lifestoneMid", name: "중급 라이프스톤", image: "/img/miner/enhance/mid.png" },
-  { id: "lifestoneHigh", name: "상급 라이프스톤", image: "/img/miner/enhance/high.png" },
-  { id: "abilityStone", name: "어빌리티 스톤", image: "/img/shared/ability_stone.png" },
+  { id: "lifestoneLow", name: "하급 라이프스톤", image: cdn("/img/miner/enhance/low.png") },
+  { id: "lifestoneMid", name: "중급 라이프스톤", image: cdn("/img/miner/enhance/mid.png") },
+  { id: "lifestoneHigh", name: "상급 라이프스톤", image: cdn("/img/miner/enhance/high.png") },
+  { id: "abilityStone", name: "어빌리티 스톤", image: cdn("/img/shared/ability_stone.png") },
 ];
 
 export type IngotProcCounts = Partial<Record<IngotProcId, number>>;
@@ -152,22 +153,22 @@ export const ORE_LABEL: Record<OreType, string> = {
 };
 
 export const ORE_IMAGE: Record<OreType, string> = {
-  corum: "/img/miner/island/corum.png",
-  leaftone: "/img/miner/island/leaftone.png",
-  serent: "/img/miner/island/serent.png",
+  corum: cdn("/img/miner/island/corum.png"),
+  leaftone: cdn("/img/miner/island/leaftone.png"),
+  serent: cdn("/img/miner/island/serent.png"),
 };
 
 export const GEODE_IMAGE: Record<OreType, string> = {
-  corum: "/img/miner/island/geode_colom.png",
-  leaftone: "/img/miner/island/geode_leafton.png",
-  serent: "/img/miner/island/geode_serent.png",
+  corum: cdn("/img/miner/island/geode_colom.png"),
+  leaftone: cdn("/img/miner/island/geode_leafton.png"),
+  serent: cdn("/img/miner/island/geode_serent.png"),
 };
 
 export const INGOT_IMAGE: Record<OreType, string> = {
-  corum: "/img/miner/island/corum_ingot.png",
-  leaftone: "/img/miner/island/leaftone_ingot.png",
-  serent: "/img/miner/island/serent_ingot.png",
+  corum: cdn("/img/miner/island/corum_ingot.png"),
+  leaftone: cdn("/img/miner/island/leaftone_ingot.png"),
+  serent: cdn("/img/miner/island/serent_ingot.png"),
 };
 
-export const NAV_POINT_IMAGE = "/img/miner/mining_relic/mining_relic3.png";
-export const SKILL_PULSE_IMAGE = "/img/miner/mining_relic/skill_pulse.png";
+export const NAV_POINT_IMAGE = cdn("/img/miner/mining_relic/mining_relic3.png");
+export const SKILL_PULSE_IMAGE = cdn("/img/miner/mining_relic/skill_pulse.png");

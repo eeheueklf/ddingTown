@@ -1,11 +1,11 @@
 import { cn } from '@/lib/utils/format';
 import { PickaxeIcon } from 'lucide-react';
-import Image from 'next/image';
 import { CoinIcon } from '@/shared/components/coin-icon';
 import { MINER_INSCRIPTION_META } from '@/lib/data/inscription';
 
 import { SKILL_IMGS } from './skill-imgs';
 
+import { cdn } from '@/lib/utils/cdn'
 const getSkillImg = (name: string) => {
   const key = Object.keys(SKILL_IMGS).find((k) => name.startsWith(k));
   if (key) return SKILL_IMGS[key];
@@ -133,12 +133,11 @@ export function RecommendedSpecialists({
                   </span>
                   <div className="p-1.5 flex items-center justify-center w-9 h-9">
                     {skillImg ? (
-                      <Image
+                      <img
                         src={skillImg}
                         alt={displayName}
                         width={22}
                         height={22}
-                        unoptimized
                         className="object-contain [image-rendering:pixelated]"
                       />
                     ) : (
@@ -174,7 +173,7 @@ export function RecommendedSpecialists({
                         <span className="flex items-center gap-0.5">
                           {item.stoneCost.toLocaleString()}
                           <img
-                            src="/img/shared/ability_stone.png"
+                            src={cdn("/img/shared/ability_stone.png")}
                             alt=""
                             className="w-3 h-3 object-contain [image-rendering:pixelated]"
                           />
@@ -184,7 +183,7 @@ export function RecommendedSpecialists({
                         <span className="flex items-center gap-0.5">
                           {item.skillPointCost.toLocaleString()}
                           <img
-                            src="/img/shared/skill_arc.png"
+                            src={cdn("/img/shared/skill_arc.png")}
                             alt=""
                             className="w-3 h-3 object-contain [image-rendering:pixelated]"
                           />
@@ -240,7 +239,7 @@ export function RecommendedSpecialists({
                   <div key={i} className="flex items-center justify-between p-3 rounded-xl border border-dashed border-border bg-muted/20">
                     <div className="flex items-center gap-2">
                       {skillImg ? (
-                        <Image src={skillImg} alt={displayName} width={20} height={20} unoptimized className="object-contain [image-rendering:pixelated] opacity-70" />
+                        <img src={skillImg} alt={displayName} width={20} height={20} className="object-contain [image-rendering:pixelated] opacity-70" />
                       ) : (
                         <PickaxeIcon className="w-5 h-5 text-muted-foreground/50" />
                       )}
@@ -261,7 +260,7 @@ export function RecommendedSpecialists({
               {showKobiTime && (
                 <div className="flex items-center justify-between p-3 rounded-xl border border-dashed border-border bg-muted/20">
                   <div className="flex items-center gap-2">
-                    <Image src={SKILL_IMGS['코비 타임']} alt="코비 타임" width={20} height={20} unoptimized className="object-contain [image-rendering:pixelated] opacity-70" />
+                    <img src={SKILL_IMGS['코비 타임']} alt="코비 타임" width={20} height={20} className="object-contain [image-rendering:pixelated] opacity-70" />
                     <span className="text-sm font-medium text-foreground">코비 타임</span>
                     <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-muted text-muted-foreground border border-border/50">
                       Lv.{kobiTime} → 7
@@ -276,7 +275,7 @@ export function RecommendedSpecialists({
               {showKobi && (
                 <div className="flex items-center justify-between p-3 rounded-xl border border-dashed border-border bg-muted/20">
                   <div className="flex items-center gap-2">
-                    <Image src="/img/shared/enchant_icon/engraving/scavenger.png" alt="코비 탐색" width={20} height={20} unoptimized className="object-contain [image-rendering:pixelated] opacity-70" />
+                    <img src={cdn("/img/shared/enchant_icon/engraving/scavenger.png")} alt="코비 탐색" width={20} height={20} className="object-contain [image-rendering:pixelated] opacity-70" />
                     <span className="text-sm font-medium text-foreground">코비 탐색</span>
                     <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-muted text-muted-foreground border border-border/50">
                       Lv.{kobiSearch} → 3

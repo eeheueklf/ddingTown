@@ -1,12 +1,12 @@
 import { OreType } from '@/lib/data/miner';
-import Image from 'next/image';
 import { ORE_COLORS } from './ore-colors';
 import { cn } from '@/lib/utils/format';
 
+import { cdn } from '@/lib/utils/cdn'
 const LIFESTONE_CONFIG: Record<OreType, { img: string; name: string; ratio: number }> = {
-  corum:    { img: '/img/miner/enhance/low.png',  name: '하급 라이프스톤', ratio: 1 },
-  leaftone: { img: '/img/miner/enhance/mid.png',  name: '중급 라이프스톤', ratio: 2 },
-  serent:   { img: '/img/miner/enhance/high.png', name: '상급 라이프스톤', ratio: 3 },
+  corum:    { img: cdn('/img/miner/enhance/low.png'),  name: '하급 라이프스톤', ratio: 1 },
+  leaftone: { img: cdn('/img/miner/enhance/mid.png'),  name: '중급 라이프스톤', ratio: 2 },
+  serent:   { img: cdn('/img/miner/enhance/high.png'), name: '상급 라이프스톤', ratio: 3 },
 };
 
 interface ExpectedItemsCardProps {
@@ -40,12 +40,11 @@ export function ExpectedItemsCard({
         {/* 1. Ores */}
         <div className={cn("bg-muted p-3 rounded-xl border border-border flex items-center justify-between", showLifestoneProfit && "opacity-40")}>
           <div className="flex items-center gap-2">
-            <Image
+            <img
               src={ORE_COLORS[targetOre].oreImg}
               alt={simulationResult.currentOre.name}
               width={28}
               height={28}
-              unoptimized
               className="object-contain [image-rendering:pixelated] shrink-0"
             />
             <div className="text-left flex flex-col gap-0.5">
@@ -83,12 +82,11 @@ export function ExpectedItemsCard({
           }}
         >
           <div className="flex items-center gap-2">
-            <Image
+            <img
               src={ORE_COLORS[targetOre].img}
               alt={simulationResult.currentOre.name}
               width={28}
               height={28}
-              unoptimized
               className="object-contain [image-rendering:pixelated] shrink-0"
             />
             <div className="text-left flex flex-col gap-0.5">
@@ -117,12 +115,11 @@ export function ExpectedItemsCard({
         {/* 3. Torches */}
         <div className="bg-muted p-3 rounded-xl border border-border flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Image
-              src="/img/miner/reinforced_torch.png"
+            <img
+              src={cdn("/img/miner/reinforced_torch.png")}
               alt="torch"
               width={28}
               height={28}
-              unoptimized
               className="object-contain [image-rendering:pixelated] shrink-0"
             />
             <div className="text-left flex flex-col gap-0.5">
@@ -142,12 +139,11 @@ export function ExpectedItemsCard({
         {(simulationResult.navDropRate > 0 || simulationResult.mineCartRate > 0) && (
           <div className="bg-muted p-3 rounded-xl border border-border flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Image
-                src="/img/miner/mining_relic/mining_relic3.png"
+              <img
+                src={cdn("/img/miner/mining_relic/mining_relic3.png")}
                 alt="nav relic"
                 width={28}
                 height={28}
-                unoptimized
                 className="object-contain [image-rendering:pixelated] shrink-0"
               />
               <div className="text-left flex flex-col gap-0.5">
@@ -176,12 +172,11 @@ export function ExpectedItemsCard({
         {simulationResult.kobiSpawnRate > 0 && (
           <div className="bg-muted p-3 rounded-xl border border-border flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Image
-                src="/img/miner/mining_relic/skill_pulse.png"
+              <img
+                src={cdn("/img/miner/mining_relic/skill_pulse.png")}
                 alt="skill pulse"
                 width={28}
                 height={28}
-                unoptimized
                 className="object-contain [image-rendering:pixelated] shrink-0"
               />
               <div className="text-left flex flex-col gap-0.5">
@@ -203,12 +198,11 @@ export function ExpectedItemsCard({
         {/* Lifestone (라이프스톤 가공 수익 모드, 스킬 펄스 오른쪽) */}
         {showLifestoneProfit && (
           <div className="bg-amber-50 dark:bg-amber-950/30 p-3 rounded-xl border border-amber-200 dark:border-amber-800 flex items-center gap-2">
-            <Image
+            <img
               src={lifestone.img}
               alt={lifestone.name}
               width={28}
               height={28}
-              unoptimized
               className="object-contain [image-rendering:pixelated] shrink-0"
             />
             <div className="flex flex-col gap-0.5">

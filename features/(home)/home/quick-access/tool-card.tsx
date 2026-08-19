@@ -1,7 +1,6 @@
 "use client"
 
 import Link from "next/link"
-import Image from "next/image"
 import { Star, X } from "lucide-react"
 import { cn } from "@/lib/utils/format"
 import type { ToolEntry } from "./use-quick-access"
@@ -76,12 +75,11 @@ export function ToolCard({ tool, pinned, isFallback, onVisit, onTogglePin, onRem
               {tool.image ? (
                 <div className="relative flex items-center justify-center size-10">
                   <div className={cn("absolute inset-0 rounded-full blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500", tool.jobColor.active)} />
-                  <Image
+                  <img
                     src={tool.image}
                     alt={tool.label}
                     width={38}
                     height={38}
-                    unoptimized
                     className="object-contain [image-rendering:pixelated] drop-shadow-sm relative transition-transform duration-300 group-hover:scale-110"
                   />
                 </div>

@@ -34,8 +34,10 @@ export function useRankBoard() {
   // 2. 명예의 전당 데이터 쿼리
   const { data: entries = [], isLoading, refetch } = useQuery({
     queryKey: ['rankBoard'],
-    queryFn: () => getRankBoardData(), 
-    staleTime: 1000 * 60 * 5,
+    queryFn: () => getRankBoardData(),
+    staleTime: 1000 * 30,
+    refetchOnWindowFocus: true,
+    refetchOnReconnect: true,
   });
 
    // 3. 선택된 유저 정보 동기화 (댓글 실시간 반영용)

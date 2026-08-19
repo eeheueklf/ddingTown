@@ -1,7 +1,8 @@
 "use client";
 
+
+import { cdn } from '@/lib/utils/cdn'
 import { useState } from "react";
-import Image from "next/image";
 import { Wrench } from "lucide-react";
 import {
   PROCESSING_RECIPES,
@@ -27,7 +28,7 @@ const ORE_COLORS: Record<ProcessingOreType, {
   corum: {
     selected: 'bg-[#DE9C4F] text-white border-[#DE9C4F] shadow-md shadow-[#DE9C4F]/25',
     unselected: 'hover:border-[#DE9C4F] hover:bg-[#DE9C4F]/5 dark:hover:bg-[#DE9C4F]/10',
-    img: '/img/miner/island/geode_colom.png',
+    img: cdn('/img/miner/island/geode_colom.png'),
     accent: 'border-[#DE9C4F]/30 bg-[#DE9C4F]/5',
     glow: 'group-hover:border-[#DE9C4F]/50 group-hover:shadow-[#DE9C4F]/10',
     gradient: 'from-[#DE9C4F]/10 to-transparent',
@@ -35,7 +36,7 @@ const ORE_COLORS: Record<ProcessingOreType, {
   leaftone: {
     selected: 'bg-[#58CE69] text-white border-[#58CE69] shadow-md shadow-[#58CE69]/25',
     unselected: 'hover:border-[#58CE69] hover:bg-[#58CE69]/5 dark:hover:bg-[#58CE69]/10',
-    img: '/img/miner/island/geode_leafton.png',
+    img: cdn('/img/miner/island/geode_leafton.png'),
     accent: 'border-[#58CE69]/30 bg-[#58CE69]/5',
     glow: 'group-hover:border-[#58CE69]/50 group-hover:shadow-[#58CE69]/10',
     gradient: 'from-[#58CE69]/10 to-transparent',
@@ -43,7 +44,7 @@ const ORE_COLORS: Record<ProcessingOreType, {
   serent: {
     selected: 'bg-[#6B9FD4] text-white border-[#6B9FD4] shadow-md shadow-[#6B9FD4]/25',
     unselected: 'hover:border-[#6B9FD4] hover:bg-[#6B9FD4]/5 dark:hover:bg-[#6B9FD4]/10',
-    img: '/img/miner/island/geode_serent.png',
+    img: cdn('/img/miner/island/geode_serent.png'),
     accent: 'border-[#6B9FD4]/30 bg-[#6B9FD4]/5',
     glow: 'group-hover:border-[#6B9FD4]/50 group-hover:shadow-[#6B9FD4]/10',
     gradient: 'from-[#6B9FD4]/10 to-transparent',
@@ -78,7 +79,7 @@ function FacilityShowcase({ src, alt }: { src: string; alt: string }) {
 function RecipeImage({ src, name, height = 96 }: { src: string; name: string; height?: number }) {
   return (
     <div className="relative p-3 flex justify-center bg-[#f5f0e8] dark:bg-[#1a1a1a] rounded-xl border border-border/40 overflow-hidden shadow-inner">
-      <Image src={src} alt={`${name} 제작법`} width={490} height={height} unoptimized
+      <img src={src} alt={`${name} 제작법`} width={490} height={height}
         className="max-w-full h-auto object-contain [image-rendering:pixelated] transition-transform duration-300 group-hover:scale-[1.01]"
       />
     </div>
@@ -155,7 +156,7 @@ function ProcessingItemCard({ recipe, themeColor }: { recipe: ProcessingRecipe; 
         <div className="px-4 py-3.5 flex items-center justify-between border-b border-border bg-muted/10">
           <span className="font-bold text-sm text-foreground tracking-tight">{recipe.name}</span>
           <span className={cn("inline-flex items-center p-1 rounded-lg border shadow-sm", ingot.bg, ingot.border)} title={ingot.label}>
-            <Image src={ingot.img} alt={ingot.label} width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />
+            <img src={ingot.img} alt={ingot.label} width={16} height={16} className="object-contain [image-rendering:pixelated]" />
           </span>
         </div>
 
@@ -241,7 +242,7 @@ export function MinerInfoClient() {
           <div className="relative flex items-center gap-4 z-10">
             <div className="flex -space-x-2">
               {(['corum_ingot', 'leaftone_ingot', 'serent_ingot'] as const).map((name) => (
-                <Image key={name} src={`/img/miner/island/${name}.png`} alt={name} width={36} height={36} unoptimized className="object-contain [image-rendering:pixelated]" />
+                <img key={name} src={cdn(`/img/miner/island/${name}.png`)} alt={name} width={36} height={36} className="object-contain [image-rendering:pixelated]" />
               ))}
             </div>
             <div>
@@ -270,7 +271,7 @@ export function MinerInfoClient() {
         {facilityTab === 'processing' && (
           <section className="space-y-6">
             <div className="flex flex-col md:flex-row md:items-start justify-between gap-6 border-b border-border/40 pb-4">
-              <FacilityShowcase src="/img/shared/facilities/채광물가공시설.png" alt="채광물 가공 시설 전경" />
+              <FacilityShowcase src={cdn("/img/shared/facilities/채광물가공시설.png")} alt="채광물 가공 시설 전경" />
               <div className="flex flex-col gap-1.5 self-end md:self-auto">
                 <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wide">목표 광석 선택</span>
                 <div className="grid grid-cols-3 gap-2 w-full md:w-80">
@@ -283,7 +284,7 @@ export function MinerInfoClient() {
                           : `bg-card text-muted-foreground border-border ${ORE_COLORS[oreKey].unselected}`
                       )}
                     >
-                      <Image src={ORE_COLORS[oreKey].img} alt={ORE_TYPES[oreKey].name} width={24} height={24} unoptimized
+                      <img src={ORE_COLORS[oreKey].img} alt={ORE_TYPES[oreKey].name} width={24} height={24}
                         className="object-contain [image-rendering:pixelated] transition-transform duration-300 hover:scale-110"
                       />
                       {ORE_TYPES[oreKey].name}
@@ -303,7 +304,7 @@ export function MinerInfoClient() {
         {facilityTab === 'tools' && (
           <section className="space-y-6">
             <div className="border-b border-border/40 pb-4">
-              <FacilityShowcase src="/img/shared/facilities/도구무기제작시설.png" alt="도구무기제작시설 전경" />
+              <FacilityShowcase src={cdn("/img/shared/facilities/도구무기제작시설.png")} alt="도구무기제작시설 전경" />
             </div>
             <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
               {TOOL_RECIPES.map((recipe) => (

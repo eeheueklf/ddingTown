@@ -1,6 +1,5 @@
 import { CoinIcon } from '@/shared/components/coin-icon';
 import { ORE_TYPES, OreType } from '@/lib/data/miner';
-import Image from 'next/image';
 import { ORE_COLORS } from './ore-colors';
 
 const ORE_GRADIENTS: Record<OreType, { from: string; to: string }> = {
@@ -72,12 +71,11 @@ export function DailyProfitBanner({
                 </button>
               </div>
               <div className="flex items-center gap-1.5 text-white/50 text-xs">
-                <Image
+                <img
                   src={ORE_COLORS[targetOre].img}
                   alt="ore icon"
                   width={20}
                   height={20}
-                  unoptimized
                   className="object-contain opacity-80 [image-rendering:pixelated]"
                 />
                 <span>{ORE_TYPES[targetOre].name} 기준</span>

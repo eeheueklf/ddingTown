@@ -1,6 +1,7 @@
 "use client";
 
-import Image from 'next/image';
+
+import { cdn } from '@/lib/utils/cdn'
 import Link from 'next/link';
 import { useState } from 'react';
 import { SlidersHorizontal, ExternalLink } from 'lucide-react';
@@ -120,14 +121,14 @@ export function FarmerGuideClient() {
                       value={natureGift}
                       setter={v => updateExpertConfig('natureGift', v)}
                       max={10}
-                      icon={<Image src="/img/farmer/expert/skill_cultivation_5.png" alt="" width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />}
+                      icon={<img src={cdn("/img/farmer/expert/skill_cultivation_5.png")} alt="" width={16} height={16} className="object-contain [image-rendering:pixelated]" />}
                     />
                     <SliderInput
                       label="불붙은 괭이"
                       value={baseDrop}
                       setter={v => updateExpertConfig('baseDrop', v)}
                       max={10}
-                      icon={<Image src="/img/farmer/expert/skill_cultivation_13.png" alt="" width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />}
+                      icon={<img src={cdn("/img/farmer/expert/skill_cultivation_13.png")} alt="" width={16} height={16} className="object-contain [image-rendering:pixelated]" />}
                     />
                   </div>
                   <p className="text-[10px] text-muted-foreground/70">
@@ -152,28 +153,28 @@ export function FarmerGuideClient() {
                       value={seedLuck}
                       setter={v => updateEngraving('SEED_LUCK', v)}
                       max={4}
-                      icon={<Image src={FARMER_INSCRIPTION_META.SEED_LUCK.image} alt="씨앗 행운" width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />}
+                      icon={<img src={FARMER_INSCRIPTION_META.SEED_LUCK.image} alt="씨앗 행운" width={16} height={16} className="object-contain [image-rendering:pixelated]" />}
                     />
                     <SliderInput
                       label="원두 행운"
                       value={beanLuck}
                       setter={v => updateEngraving('BEAN_LUCK', v)}
                       max={4}
-                      icon={<Image src={FARMER_INSCRIPTION_META.BEAN_LUCK.image} alt="원두 행운" width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />}
+                      icon={<img src={FARMER_INSCRIPTION_META.BEAN_LUCK.image} alt="원두 행운" width={16} height={16} className="object-contain [image-rendering:pixelated]" />}
                     />
                     <SliderInput
                       label="작물 상자"
                       value={cropBox}
                       setter={v => updateEngraving('CROP_BOX', v)}
                       max={5}
-                      icon={<Image src={FARMER_INSCRIPTION_META.CROP_BOX.image} alt="작물 상자" width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />}
+                      icon={<img src={FARMER_INSCRIPTION_META.CROP_BOX.image} alt="작물 상자" width={16} height={16} className="object-contain [image-rendering:pixelated]" />}
                     />
                     <SliderInput
                       label="농부 룰렛"
                       value={farmerRoulette}
                       setter={v => updateEngraving('FARMER_ROULETTE', v)}
                       max={5}
-                      icon={<Image src={FARMER_INSCRIPTION_META.FARMER_ROULETTE.image} alt="농부 룰렛" width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />}
+                      icon={<img src={FARMER_INSCRIPTION_META.FARMER_ROULETTE.image} alt="농부 룰렛" width={16} height={16} className="object-contain [image-rendering:pixelated]" />}
                     />
                   </div>
                   <p className="text-[10px] text-muted-foreground/70">
@@ -272,7 +273,7 @@ export function FarmerGuideClient() {
                 {/* 씨앗 */}
                 <div className="bg-green-500/10 p-3 rounded-xl border border-green-500/30 flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <Image src="/img/farmer/island/tomato_seed.png" alt="씨앗" width={28} height={28} unoptimized className="object-contain [image-rendering:pixelated] shrink-0" />
+                    <img src={cdn("/img/farmer/island/tomato_seed.png")} alt="씨앗" width={28} height={28} className="object-contain [image-rendering:pixelated] shrink-0" />
                     <div className="text-left flex flex-col gap-0.5">
                       <div className="text-[10px] text-green-700 dark:text-green-300">씨앗</div>
                       <div className="font-bold text-green-700 dark:text-green-300 font-mono text-sm leading-tight">
@@ -291,7 +292,7 @@ export function FarmerGuideClient() {
                 {/* 원두 */}
                 <div className="bg-amber-500/10 p-3 rounded-xl border border-amber-500/30 flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <Image src="/img/farmer/island/coffee_beans.png" alt="원두" width={28} height={28} unoptimized className="object-contain [image-rendering:pixelated] shrink-0" />
+                    <img src={cdn("/img/farmer/island/coffee_beans.png")} alt="원두" width={28} height={28} className="object-contain [image-rendering:pixelated] shrink-0" />
                     <div className="text-left flex flex-col gap-0.5">
                       <div className="text-[10px] text-amber-700 dark:text-amber-300">원두</div>
                       <div className="font-bold text-amber-700 dark:text-amber-300 font-mono text-sm leading-tight">
@@ -309,7 +310,7 @@ export function FarmerGuideClient() {
                 {simulationResult.baseDailyBases > 0 && (
                   <div className="bg-muted p-3 rounded-xl border border-border flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <Image src="/img/farmer/island/tomato_base.png" alt="베이스" width={28} height={28} unoptimized className="object-contain [image-rendering:pixelated] shrink-0" />
+                      <img src={cdn("/img/farmer/island/tomato_base.png")} alt="베이스" width={28} height={28} className="object-contain [image-rendering:pixelated] shrink-0" />
                       <div className="text-left flex flex-col gap-0.5">
                         <div className="text-[10px] text-muted-foreground">베이스</div>
                         <div className="font-bold text-foreground font-mono text-sm leading-tight">
@@ -325,7 +326,7 @@ export function FarmerGuideClient() {
                 {simulationResult.dailyCropBoxes > 0 && (
                   <div className="bg-lime-500/10 p-3 rounded-xl border border-lime-500/30 flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <Image src={FARMER_INSCRIPTION_META.CROP_BOX.image} alt="작물 상자" width={28} height={28} unoptimized className="object-contain [image-rendering:pixelated] shrink-0" />
+                      <img src={FARMER_INSCRIPTION_META.CROP_BOX.image} alt="작물 상자" width={28} height={28} className="object-contain [image-rendering:pixelated] shrink-0" />
                       <div className="text-left flex flex-col gap-0.5">
                         <div className="text-[10px] text-lime-700 dark:text-lime-300">작물 상자</div>
                         <div className="font-bold text-lime-700 dark:text-lime-300 font-mono text-sm leading-tight">
@@ -348,7 +349,7 @@ export function FarmerGuideClient() {
                 {simulationResult.dailyRoulettes > 0 && (
                   <div className="bg-violet-500/10 p-3 rounded-xl border border-violet-500/30 flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <Image src={FARMER_INSCRIPTION_META.FARMER_ROULETTE.image} alt="농부 룰렛" width={28} height={28} unoptimized className="object-contain [image-rendering:pixelated] shrink-0" />
+                      <img src={FARMER_INSCRIPTION_META.FARMER_ROULETTE.image} alt="농부 룰렛" width={28} height={28} className="object-contain [image-rendering:pixelated] shrink-0" />
                       <div className="text-left flex flex-col gap-0.5">
                         <div className="text-[10px] text-violet-700 dark:text-violet-300">농부 룰렛</div>
                         <div className="font-bold text-violet-700 dark:text-violet-300 font-mono text-sm leading-tight">
@@ -382,9 +383,9 @@ function FarmerGuideHeader() {
     <header className="bg-card border border-border rounded-2xl shadow-sm px-6 py-5 flex items-center justify-between gap-4">
       <div className="flex items-center gap-4">
         <div className="flex -space-x-2">
-          <Image src="/img/farmer/expert/skill_cultivation_6.png" alt="" width={36} height={36} unoptimized className="object-contain [image-rendering:pixelated]" />
-          <Image src="/img/farmer/expert/skill_cultivation_5.png" alt="" width={36} height={36} unoptimized className="object-contain [image-rendering:pixelated]" />
-          <Image src="/img/farmer/expert/skill_cultivation_13.png" alt="" width={36} height={36} unoptimized className="object-contain [image-rendering:pixelated]" />
+          <img src={cdn("/img/farmer/expert/skill_cultivation_6.png")} alt="" width={36} height={36} className="object-contain [image-rendering:pixelated]" />
+          <img src={cdn("/img/farmer/expert/skill_cultivation_5.png")} alt="" width={36} height={36} className="object-contain [image-rendering:pixelated]" />
+          <img src={cdn("/img/farmer/expert/skill_cultivation_13.png")} alt="" width={36} height={36} className="object-contain [image-rendering:pixelated]" />
         </div>
         <div>
           <span className="text-[10px] font-semibold tracking-widest text-muted-foreground uppercase">Farmer Guide</span>
@@ -397,6 +398,7 @@ function FarmerGuideHeader() {
       <div className="flex items-center gap-2">
         <Link
           href="/settings"
+          prefetch={false}
           className="hidden md:inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1.5 rounded-full border border-border text-muted-foreground hover:border-muted-foreground hover:text-foreground transition-colors"
         >
           <SlidersHorizontal className="w-3 h-3" />

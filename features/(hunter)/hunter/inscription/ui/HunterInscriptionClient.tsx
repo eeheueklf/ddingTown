@@ -1,5 +1,7 @@
 "use client";
 
+
+import { cdn } from '@/lib/utils/cdn'
 import { InscriptionSettingLayout } from '@/shared/components/inscription-setting-layout';
 import { HUNTER_ENGRAVING, HUNTER_INSCRIPTION_META, SOUL_CONTRACT } from '@/lib/data/inscription';
 
@@ -13,9 +15,9 @@ export function HunterInscriptionClient() {
       title="사냥 각인"
       themeColor="rose"
       headerImages={[
-        "/img/hunter/expert/skill_hunting_3.png",
-        "/img/hunter/expert/skill_hunting_12.png",
-        "/img/hunter/expert/skill_hunting_13.png",
+        cdn("/img/hunter/expert/skill_hunting_3.png"),
+        cdn("/img/hunter/expert/skill_hunting_12.png"),
+        cdn("/img/hunter/expert/skill_hunting_13.png"),
       ]}
     />
   );

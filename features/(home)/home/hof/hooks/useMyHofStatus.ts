@@ -8,6 +8,8 @@ export function useMyHofStatus(userId: string | undefined) {
     queryKey: ['my-hof-status', userId],
     queryFn: () => getMyHofStatus(userId!),
     enabled: !!userId,
-    staleTime: 1000 * 60 * 5,
+    staleTime: 1000 * 30,
+    refetchOnWindowFocus: true,
+    refetchOnReconnect: true,
   })
 }

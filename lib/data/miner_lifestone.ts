@@ -1,3 +1,4 @@
+import { cdn } from '@/lib/utils/cdn'
 
 export type LifestoneMaterialId =
   | 'copper' | 'amethyst' | 'redstone' | 'lapis' | 'iron' | 'gold' | 'diamond'
@@ -31,22 +32,22 @@ export const LIFESTONE_MATERIAL_GROUPS: { label: string; ids: LifestoneMaterialI
 ];
 
 export const LIFESTONE_MATERIALS: LifestoneMaterialDef[] = [
-  { id: 'copper', name: '구리 블록', image: '/img/miner/material/copper_block.webp' },
-  { id: 'amethyst', name: '자수정 블록', image: '/img/miner/material/amethyst_block.webp' },
-  { id: 'redstone', name: '레드스톤 블록', image: '/img/miner/material/redstone_block.webp' },
-  { id: 'lapis', name: '청금석 블록', image: '/img/miner/material/lapis_block.webp' },
-  { id: 'iron', name: '철 블록', image: '/img/miner/material/iron_block.webp' },
-  { id: 'gold', name: '금 블록', image: '/img/miner/material/gold_block.webp' },
-  { id: 'diamond', name: '다이아몬드 블록', image: '/img/miner/material/diamond_block.webp' },
-  { id: 'corum', name: '코룸 주괴', image: '/img/miner/island/corum_ingot.png' },
-  { id: 'leaftone', name: '리프톤 주괴', image: '/img/miner/island/leaftone_ingot.png' },
-  { id: 'serent', name: '세렌트 주괴', image: '/img/miner/island/serent_ingot.png' },
-  { id: 'cobble_bundle', name: '조약돌 뭉치',       image: '/img/miner/material/cobblestone_bundle.webp' },
-  { id: 'deep_bundle',   name: '심층암 조약돌 뭉치', image: '/img/miner/material/cobbled_deepslate_bundle.webp' },
-  { id: 'ability_stone', name: '어빌리티스톤', image: '/img/shared/ability_stone.png' },
-  { id: 'lifestone_low', name: '하급 라이프스톤', image: '/img/miner/enhance/low.png' },
-  { id: 'lifestone_mid', name: '중급 라이프스톤', image: '/img/miner/enhance/mid.png' },
-  { id: 'lifestone_high', name: '상급 라이프스톤', image: '/img/miner/enhance/high.png' },
+  { id: 'copper', name: '구리 블록', image: cdn('/img/miner/material/copper_block.webp') },
+  { id: 'amethyst', name: '자수정 블록', image: cdn('/img/miner/material/amethyst_block.webp') },
+  { id: 'redstone', name: '레드스톤 블록', image: cdn('/img/miner/material/redstone_block.webp') },
+  { id: 'lapis', name: '청금석 블록', image: cdn('/img/miner/material/lapis_block.webp') },
+  { id: 'iron', name: '철 블록', image: cdn('/img/miner/material/iron_block.webp') },
+  { id: 'gold', name: '금 블록', image: cdn('/img/miner/material/gold_block.webp') },
+  { id: 'diamond', name: '다이아몬드 블록', image: cdn('/img/miner/material/diamond_block.webp') },
+  { id: 'corum', name: '코룸 주괴', image: cdn('/img/miner/island/corum_ingot.png') },
+  { id: 'leaftone', name: '리프톤 주괴', image: cdn('/img/miner/island/leaftone_ingot.png') },
+  { id: 'serent', name: '세렌트 주괴', image: cdn('/img/miner/island/serent_ingot.png') },
+  { id: 'cobble_bundle', name: '조약돌 뭉치',       image: cdn('/img/miner/material/cobblestone_bundle.webp') },
+  { id: 'deep_bundle',   name: '심층암 조약돌 뭉치', image: cdn('/img/miner/material/cobbled_deepslate_bundle.webp') },
+  { id: 'ability_stone', name: '어빌리티스톤', image: cdn('/img/shared/ability_stone.png') },
+  { id: 'lifestone_low', name: '하급 라이프스톤', image: cdn('/img/miner/enhance/low.png') },
+  { id: 'lifestone_mid', name: '중급 라이프스톤', image: cdn('/img/miner/enhance/mid.png') },
+  { id: 'lifestone_high', name: '상급 라이프스톤', image: cdn('/img/miner/enhance/high.png') },
 ];
 
 export const LIFESTONE_MATERIAL_MAP = Object.fromEntries(
@@ -70,7 +71,7 @@ export const LIFESTONE_RECIPES: LifestoneRecipe[] = [
   {
     output: 'lifestone_low',
     label: '하급 라이프스톤',
-    image: '/img/miner/enhance/low.png',
+    image: cdn('/img/miner/enhance/low.png'),
     craftMinutes: 1,
     materials: [
       { id: 'cobble_bundle', amount: 2 },
@@ -82,7 +83,7 @@ export const LIFESTONE_RECIPES: LifestoneRecipe[] = [
   {
     output: 'lifestone_mid',
     label: '중급 라이프스톤',
-    image: '/img/miner/enhance/mid.png',
+    image: cdn('/img/miner/enhance/mid.png'),
     craftMinutes: 2,
     materials: [
       { id: 'deep_bundle', amount: 2 },
@@ -95,7 +96,7 @@ export const LIFESTONE_RECIPES: LifestoneRecipe[] = [
   {
     output: 'lifestone_high',
     label: '상급 라이프스톤',
-    image: '/img/miner/enhance/high.png',
+    image: cdn('/img/miner/enhance/high.png'),
     craftMinutes: 5,
     materials: [
       { id: 'copper', amount: 30 },
@@ -109,7 +110,7 @@ export const LIFESTONE_RECIPES: LifestoneRecipe[] = [
   {
     output: 'ability_stone',
     label: '어빌리티스톤',
-    image: '/img/shared/ability_stone.png',
+    image: cdn('/img/shared/ability_stone.png'),
     craftMinutes: 2,
     materials: [
       { id: 'corum', amount: 1 },

@@ -44,6 +44,7 @@ export function UtilCard({
             <Link
               key={link.id}
               href={link.href}
+              prefetch={false}
               className="group flex items-center justify-between p-3 rounded-lg bg-background border border-border/50 hover:border-primary/50 transition-all"
             >
               <div className="flex flex-col gap-0.5">

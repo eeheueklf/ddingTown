@@ -1,3 +1,4 @@
+import { cdn } from '@/lib/utils/cdn'
 
 export type AppraisalTier = 'low' | 'fine' | 'royal';
 
@@ -17,16 +18,16 @@ export const WARRANT_PRICE = 10000;
 export const WARRANT_DAILY_LIMIT = 5;
 
 export const MATERIAL_IMAGES: Record<string, string | null> = {
-  '코룸 주괴':          '/img/miner/island/corum_ingot.png',
-  '리프톤 주괴':        '/img/miner/island/leaftone_ingot.png',
-  '세렌트 주괴':        '/img/miner/island/serent_ingot.png',
-  '왕실 납품 보증서':   '/img/miner/royal_item/royal_token.png',
-  '토파즈 블록':        '/img/miner/royal_item/raw_topaz_block.png',
-  '사파이어 블록':      '/img/miner/royal_item/raw_sapphire_block.png',
-  '플래티넘 블록':      '/img/miner/royal_item/raw_platinum_block.png',
-  '레드스톤 블록':      '/img/shared/vanilla/redstone_block.png',
-  '청금석 블록':        '/img/shared/vanilla/lapis_block.png',
-  '금 블록':            '/img/shared/vanilla/gold_block.png',
+  '코룸 주괴':          cdn('/img/miner/island/corum_ingot.png'),
+  '리프톤 주괴':        cdn('/img/miner/island/leaftone_ingot.png'),
+  '세렌트 주괴':        cdn('/img/miner/island/serent_ingot.png'),
+  '왕실 납품 보증서':   cdn('/img/miner/royal_item/royal_token.png'),
+  '토파즈 블록':        cdn('/img/miner/royal_item/raw_topaz_block.png'),
+  '사파이어 블록':      cdn('/img/miner/royal_item/raw_sapphire_block.png'),
+  '플래티넘 블록':      cdn('/img/miner/royal_item/raw_platinum_block.png'),
+  '레드스톤 블록':      cdn('/img/shared/vanilla/redstone_block.png'),
+  '청금석 블록':        cdn('/img/shared/vanilla/lapis_block.png'),
+  '금 블록':            cdn('/img/shared/vanilla/gold_block.png'),
   '섬록암':             null,
   '응회암':             null,
   '안산암':             null,

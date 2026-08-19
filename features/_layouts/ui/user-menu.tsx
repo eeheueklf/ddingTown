@@ -9,8 +9,7 @@ import {
   DropdownMenuTrigger,
 } from "@/shared/ui/dropdown-menu"
 import { UserAvatar } from "./user-avatar"
-import { Globe, Lock, UserRound } from "lucide-react"
-import Link from "next/link"
+import { Globe, Lock } from "lucide-react"
 import { useUser } from "@/features/_layouts/hooks/useUser"
 
 export function UserMenu({ user, onLogout }: { user: any; onLogout: () => void }) {
@@ -41,13 +40,6 @@ export function UserMenu({ user, onLogout }: { user: any; onLogout: () => void }
           <p className="text-xs font-semibold">{user.name}</p>
           <p className="text-xs text-muted-foreground">{user.email}</p>
         </div>
-        <DropdownMenuItem asChild>
-          <Link href={`/profile/${user.id}`} prefetch={false} className="flex items-center gap-2">
-            <UserRound className="w-3.5 h-3.5" />
-            내 프로필
-          </Link>
-        </DropdownMenuItem>
-        <DropdownMenuSeparator />
         <DropdownMenuItem
           onClick={() => updateProfilePublic(!isPublic)}
           className="flex items-center justify-between"

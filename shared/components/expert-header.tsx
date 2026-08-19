@@ -1,13 +1,10 @@
-import React from 'react';
-import Image from "next/image";
-import Link from "next/link";
-import { RefreshCw, User, Link2, Check, CheckCheck } from "lucide-react";
+﻿import React from 'react';
+import { RefreshCw, Link2, Check, CheckCheck } from "lucide-react";
 
 interface Props {
   title: string;
   images: string[];
   themeColor: 'green' | 'rose' | 'amber' | 'blue' | 'zinc';
-  userId?: string;
   onReset: () => void;
   showUploadHint?: boolean;
   onShare?: () => void;
@@ -48,7 +45,7 @@ const COLOR_MAP = {
   },
 };
 
-export function ExpertHeader({ title, images, themeColor, userId, onReset, showUploadHint, onShare, shareCopied, isSyncing }: Props) {
+export function ExpertHeader({ title, images, themeColor, onReset, showUploadHint, onShare, shareCopied, isSyncing }: Props) {
   const colors = COLOR_MAP[themeColor];
 
   return (
@@ -56,7 +53,7 @@ export function ExpertHeader({ title, images, themeColor, userId, onReset, showU
       <div className="flex items-center gap-4">
         <div className="flex -space-x-2">
           {images.map((img, i) => (
-            <Image key={i} src={img} alt="" width={36} height={36} unoptimized className="object-contain [image-rendering:pixelated]" />
+            <img key={i} src={img} alt="" width={36} height={36} className="object-contain [image-rendering:pixelated]" />
           ))}
         </div>
         <div>
@@ -73,16 +70,6 @@ export function ExpertHeader({ title, images, themeColor, userId, onReset, showU
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
-        {userId && (
-          <Link
-            href={`/profile/${userId}`}
-            prefetch={false}
-            className={`flex items-center gap-1.5 text-[11px] font-bold text-muted-foreground border border-border px-2.5 py-1.5 rounded-full transition-colors ${colors.hoverLink}`}
-          >
-            <User className="w-3 h-3" />
-            내 프로필
-          </Link>
-        )}
         {onShare && (
           <button
             onClick={onShare}

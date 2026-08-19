@@ -1,6 +1,4 @@
 "use client";
-
-import Image from "next/image";
 import Link from "next/link";
 import { Settings, Sparkles, ChevronRight, ChevronsRight, Star, Zap, Pickaxe, Flame, Info } from "lucide-react";
 import { CoinIcon } from "@/shared/components/coin-icon";
@@ -98,7 +96,7 @@ export function GemPolishClient() {
               "w-12 h-12 rounded-xl flex items-center justify-center bg-gradient-to-br border",
               oreColor.gradient, "to-transparent", oreColor.border
             )}>
-              <Image src={gem.gemImage} alt={gem.name} width={32} height={32} unoptimized
+              <img src={gem.gemImage} alt={gem.name} width={32} height={32}
                 className="object-contain [image-rendering:pixelated]" />
             </div>
             <div>
@@ -186,7 +184,7 @@ export function GemPolishClient() {
                         <span className="absolute left-0 top-0 bottom-0 w-1 bg-white" />
                       )}
                       <div className="flex items-center gap-2.5">
-                        <Image src={g.productImage} alt={g.name} width={22} height={22} unoptimized
+                        <img src={g.productImage} alt={g.name} width={22} height={22}
                           className="object-contain [image-rendering:pixelated]" />
                         <div className="text-left">
                           <div className="text-[12px] font-bold leading-tight flex items-center gap-1">
@@ -317,7 +315,7 @@ export function GemPolishClient() {
               <div className="flex items-center gap-3 px-3 py-2.5 rounded-lg border border-border bg-muted/20">
                 <div className="flex items-center gap-1">
                   {GEM_ATTRIBUTES.map(attr => (
-                    <Image key={attr.id} src={attr.image} alt={attr.ore} width={20} height={20} unoptimized
+                    <img key={attr.id} src={attr.image} alt={attr.ore} width={20} height={20}
                       className="object-contain [image-rendering:pixelated]" />
                   ))}
                 </div>
@@ -420,8 +418,8 @@ export function GemPolishClient() {
                               )}>
                                 <td className="px-3 py-2">
                                   <div className="flex items-center gap-1.5">
-                                    <Image src={GEM_TYPES.find(g => g.id === c.gemId)?.gemImage ?? ''} alt={c.gemName}
-                                      width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />
+                                    <img src={GEM_TYPES.find(g => g.id === c.gemId)?.gemImage ?? ''} alt={c.gemName}
+                                      width={16} height={16} className="object-contain [image-rendering:pixelated]" />
                                     <span className={cn("font-semibold", c.gemId === selectedGemId && "text-amber-500")}>{c.gemName}</span>
                                   </div>
                                 </td>
@@ -513,7 +511,7 @@ export function GemPolishClient() {
 
                         <div className="flex items-center gap-2.5 mb-2 relative z-10">
                           <div className={cn("w-8 h-8 rounded-lg flex items-center justify-center bg-gradient-to-br border shrink-0", req.bg, req.border)}>
-                            <Image src={req.img} alt={req.label} width={22} height={22} unoptimized className="object-contain [image-rendering:pixelated]" />
+                            <img src={req.img} alt={req.label} width={22} height={22} className="object-contain [image-rendering:pixelated]" />
                           </div>
                           <div>
                             <div className="text-[10px] text-muted-foreground font-semibold leading-none mb-0.5">필요 주괴</div>
@@ -552,7 +550,7 @@ export function GemPolishClient() {
                       "flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[10px] font-bold bg-card/60",
                       ingot.bg, ingot.border
                     )}>
-                      <Image src={ingot.img} alt={ingot.label} width={14} height={14} unoptimized
+                      <img src={ingot.img} alt={ingot.label} width={14} height={14}
                         className="object-contain [image-rendering:pixelated]" />
                       <span className={ingot.text}>주괴: {ingot.label}</span>
                     </div>

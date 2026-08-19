@@ -1,6 +1,7 @@
 "use client";
 
-import Image from 'next/image';
+
+import { cdn } from '@/lib/utils/cdn'
 import Link from 'next/link';
 import { useState, useMemo } from 'react';
 import { SlidersHorizontal, ExternalLink, Swords, ChevronDown } from 'lucide-react';
@@ -35,12 +36,12 @@ function formatGold(g: number) {
 }
 
 const EXPERT_IMG: Record<string, string> = {
-  predatorSpawnLevel: '/img/hunter/expert/skill_hunting_12.png',
-  capturePriceLevel: '/img/hunter/expert/skill_hunting_14.png',
-  trapSuccessLevel: '/img/hunter/expert/skill_hunting_15.png',
-  variantLevel: '/img/hunter/expert/skill_hunting_10.png',
-  engraveLevel: '/img/hunter/expert/skill_hunting_13.png',
-  wraithLevel: '/img/hunter/expert/skill_hunting_17.png',
+  predatorSpawnLevel: cdn('/img/hunter/expert/skill_hunting_12.png'),
+  capturePriceLevel: cdn('/img/hunter/expert/skill_hunting_14.png'),
+  trapSuccessLevel: cdn('/img/hunter/expert/skill_hunting_15.png'),
+  variantLevel: cdn('/img/hunter/expert/skill_hunting_10.png'),
+  engraveLevel: cdn('/img/hunter/expert/skill_hunting_13.png'),
+  wraithLevel: cdn('/img/hunter/expert/skill_hunting_17.png'),
 };
 
 const ENGRAVING_IMG: Record<string, string> = {
@@ -97,7 +98,7 @@ function LevelSlider({
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-1.5 text-xs text-foreground">
           {imgSrc && (
-            <Image src={imgSrc} alt="" width={14} height={14} unoptimized className="[image-rendering:pixelated] object-contain" />
+            <img src={imgSrc} alt="" width={14} height={14} className="[image-rendering:pixelated] object-contain" />
           )}
           {label}
         </div>
@@ -169,9 +170,9 @@ export function HunterRevenueClient() {
         <header className="bg-card border border-border rounded-2xl shadow-sm px-6 py-5 flex items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             <div className="flex -space-x-2">
-              <Image src="/img/hunter/expert/skill_hunting_12.png" alt="" width={36} height={36} unoptimized className="[image-rendering:pixelated] object-contain" />
-              <Image src="/img/hunter/expert/skill_hunting_13.png" alt="" width={36} height={36} unoptimized className="[image-rendering:pixelated] object-contain" />
-              <Image src="/img/hunter/expert/skill_hunting_17.png" alt="" width={36} height={36} unoptimized className="[image-rendering:pixelated] object-contain" />
+              <img src={cdn("/img/hunter/expert/skill_hunting_12.png")} alt="" width={36} height={36} className="[image-rendering:pixelated] object-contain" />
+              <img src={cdn("/img/hunter/expert/skill_hunting_13.png")} alt="" width={36} height={36} className="[image-rendering:pixelated] object-contain" />
+              <img src={cdn("/img/hunter/expert/skill_hunting_17.png")} alt="" width={36} height={36} className="[image-rendering:pixelated] object-contain" />
             </div>
             <div>
               <span className="text-[10px] font-semibold tracking-widest text-muted-foreground uppercase">Hunter Guide</span>
@@ -181,6 +182,7 @@ export function HunterRevenueClient() {
           </div>
           <Link
             href="/settings"
+            prefetch={false}
             className="hidden md:inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1.5 rounded-full border border-border text-muted-foreground hover:border-muted-foreground hover:text-foreground transition-colors"
           >
             <SlidersHorizontal className="w-3 h-3" />
@@ -277,6 +279,7 @@ export function HunterRevenueClient() {
                       <label className="text-xs text-muted-foreground">현재 전문가 레벨</label>
                       <Link
                         href="/hunter/setting"
+                        prefetch={false}
                         className="flex items-center gap-1 text-[10px] text-primary hover:underline font-medium"
                       >
                         <ExternalLink className="w-2.5 h-2.5" />
@@ -284,17 +287,17 @@ export function HunterRevenueClient() {
                       </Link>
                     </div>
                     <div className="mt-3 space-y-4 p-3 rounded-lg bg-muted border border-border">
-                      <LevelSlider label="피 냄새가 나" value={config.predatorSpawnLevel} onChange={v => update('predatorSpawnLevel', v)} max={3} imgSrc="/img/hunter/expert/skill_hunting_12.png"
+                      <LevelSlider label="피 냄새가 나" value={config.predatorSpawnLevel} onChange={v => update('predatorSpawnLevel', v)} max={3} imgSrc={cdn("/img/hunter/expert/skill_hunting_12.png")}
                         effectText={`등장 ${PREDATOR_SPAWN_RATES[config.predatorSpawnLevel]}%`} />
-                      <LevelSlider label="상태 좋네!" value={config.capturePriceLevel} onChange={v => update('capturePriceLevel', v)} max={6} imgSrc="/img/hunter/expert/skill_hunting_14.png"
+                      <LevelSlider label="상태 좋네!" value={config.capturePriceLevel} onChange={v => update('capturePriceLevel', v)} max={6} imgSrc={cdn("/img/hunter/expert/skill_hunting_14.png")}
                         effectText={`판매가 +${CAPTURE_PRICE_BONUSES[config.capturePriceLevel]}%`} />
-                      <LevelSlider label="넌 내거야!" value={config.trapSuccessLevel} onChange={v => update('trapSuccessLevel', v)} max={6} imgSrc="/img/hunter/expert/skill_hunting_15.png"
+                      <LevelSlider label="넌 내거야!" value={config.trapSuccessLevel} onChange={v => update('trapSuccessLevel', v)} max={6} imgSrc={cdn("/img/hunter/expert/skill_hunting_15.png")}
                         effectText={`포획 ${TRAP_SUCCESS_RATES[config.trapSuccessLevel]}% · 쇠약 ${Math.min(100, TRAP_SUCCESS_RATES[config.trapSuccessLevel] + 60)}%`} />
-                      <LevelSlider label="변종 개체" value={config.variantLevel} onChange={v => update('variantLevel', v)} max={10} imgSrc="/img/hunter/expert/skill_hunting_10.png"
+                      <LevelSlider label="변종 개체" value={config.variantLevel} onChange={v => update('variantLevel', v)} max={10} imgSrc={cdn("/img/hunter/expert/skill_hunting_10.png")}
                         effectText={`영혼 ${VARIANT_SOUL_RATES[config.variantLevel]}%`} />
-                      <LevelSlider label="검증된 방식" value={config.engraveLevel} onChange={v => update('engraveLevel', v)} max={4} imgSrc="/img/hunter/expert/skill_hunting_13.png"
+                      <LevelSlider label="검증된 방식" value={config.engraveLevel} onChange={v => update('engraveLevel', v)} max={4} imgSrc={cdn("/img/hunter/expert/skill_hunting_13.png")}
                         effectText={`조사 성공 ${ENGRAVE_SUCCESS_RATES[config.engraveLevel]}%`} />
-                      <LevelSlider label="원혼 사냥꾼" value={config.wraithLevel} onChange={v => update('wraithLevel', v)} max={10} imgSrc="/img/hunter/expert/skill_hunting_17.png"
+                      <LevelSlider label="원혼 사냥꾼" value={config.wraithLevel} onChange={v => update('wraithLevel', v)} max={10} imgSrc={cdn("/img/hunter/expert/skill_hunting_17.png")}
                         effectText={`공룡 판매 +${WRAITH_PRICE_BONUSES[config.wraithLevel]}%`} />
                     </div>
                     <p className="text-[10px] text-muted-foreground/70 mt-2">
@@ -453,14 +456,14 @@ export function HunterRevenueClient() {
                 <p className="text-[9px] text-white/30">* 육식동물 최저 체력 포획 · 각인석 조사비용 ·  공룡 계약서 비용 반영 · 비용 차감 후 금액입니다</p>
                 <div className="pt-3 border-t border-white/20 space-y-1.5">
                   {[
-                    { label: '계약서', img: '/img/hunter/island/soul_contract_blue.png', revenue: result.contractRevenue, enabled: config.contractEnabled, sub: config.contractEnabled && result.contractMaterialCostPerDay > 0 ? `영혼불꽃 ${Math.round(result.contractMaterialCostPerDay).toLocaleString()}` : undefined },
-                    { label: '각인석', img: '/img/hunter/island/suspicious_engraving_stone.png', revenue: result.inscriptionRevenue, enabled: config.inscriptionEnabled, sub: config.inscriptionEnabled && result.investigationCostPerDay > 0 ? `조사 비용 ${Math.round(result.investigationCostPerDay).toLocaleString()}` : undefined },
-                    { label: '육식동물', img: '/img/hunter/island/leopard_egg.png', revenue: result.predatorRevenue, enabled: config.predatorEnabled, sub: config.predatorEnabled && result.trapCostPerDay > 0 ? `덫 비용 ${Math.round(result.trapCostPerDay).toLocaleString()}` : undefined },
-                    { label: '공룡', img: '/img/hunter/island/fossil_sand_1.png', revenue: result.dinoRevenue, enabled: config.dinoEnabled, sub: config.dinoEnabled && result.dinoContractCost > 0 ? `계약서 ${Math.round(result.dinoContractCost).toLocaleString()}` : undefined },
+                    { label: '계약서', img: cdn('/img/hunter/island/soul_contract_blue.png'), revenue: result.contractRevenue, enabled: config.contractEnabled, sub: config.contractEnabled && result.contractMaterialCostPerDay > 0 ? `영혼불꽃 ${Math.round(result.contractMaterialCostPerDay).toLocaleString()}` : undefined },
+                    { label: '각인석', img: cdn('/img/hunter/island/suspicious_engraving_stone.png'), revenue: result.inscriptionRevenue, enabled: config.inscriptionEnabled, sub: config.inscriptionEnabled && result.investigationCostPerDay > 0 ? `조사 비용 ${Math.round(result.investigationCostPerDay).toLocaleString()}` : undefined },
+                    { label: '육식동물', img: cdn('/img/hunter/island/leopard_egg.png'), revenue: result.predatorRevenue, enabled: config.predatorEnabled, sub: config.predatorEnabled && result.trapCostPerDay > 0 ? `덫 비용 ${Math.round(result.trapCostPerDay).toLocaleString()}` : undefined },
+                    { label: '공룡', img: cdn('/img/hunter/island/fossil_sand_1.png'), revenue: result.dinoRevenue, enabled: config.dinoEnabled, sub: config.dinoEnabled && result.dinoContractCost > 0 ? `계약서 ${Math.round(result.dinoContractCost).toLocaleString()}` : undefined },
                   ].map(({ label, img, revenue, enabled, sub }) => (
                     <div key={label} className={`flex items-center justify-between text-[11px] ${enabled ? '' : 'opacity-40'}`}>
                       <span className="flex items-center gap-1.5 text-white/70">
-                        <Image src={img} alt={label} width={14} height={14} unoptimized className="object-contain [image-rendering:pixelated]" />
+                        <img src={img} alt={label} width={14} height={14} className="object-contain [image-rendering:pixelated]" />
                         {label}
                       </span>
                       <span className="flex items-center gap-1.5 font-mono text-white">
@@ -501,7 +504,7 @@ export function HunterRevenueClient() {
 
                     <div className="grid grid-cols-2 gap-3">
                       <div className="bg-muted p-3 rounded-xl border border-border flex items-center gap-2">
-                        <Image src="/img/hunter/island/item_deer.png" alt="전리품" width={28} height={28} unoptimized className="object-contain [image-rendering:pixelated] shrink-0" />
+                        <img src={cdn("/img/hunter/island/item_deer.png")} alt="전리품" width={28} height={28} className="object-contain [image-rendering:pixelated] shrink-0" />
                         <div className="flex flex-col gap-0.5">
                           <div className="text-[10px] text-muted-foreground">전리품</div>
                           <div className="font-bold text-foreground font-mono text-sm leading-tight">
@@ -514,7 +517,7 @@ export function HunterRevenueClient() {
                       </div>
 
                       <div className={`p-3 rounded-xl border flex items-center gap-2 transition-all ${config.predatorEnabled ? 'bg-sky-500/10 border-sky-500/30' : 'bg-muted/40 border-dashed border-border opacity-60'}`}>
-                        <Image src="/img/hunter/island/leopard_egg.png" alt="육식동물" width={28} height={28} unoptimized className={`object-contain [image-rendering:pixelated] shrink-0 ${!config.predatorEnabled ? 'grayscale' : ''}`} />
+                        <img src={cdn("/img/hunter/island/leopard_egg.png")} alt="육식동물" width={28} height={28} className={`object-contain [image-rendering:pixelated] shrink-0 ${!config.predatorEnabled ? 'grayscale' : ''}`} />
                         <div className="flex flex-col gap-0.5">
                           <div className={`text-[10px] ${config.predatorEnabled ? 'text-sky-700 dark:text-sky-300' : 'text-muted-foreground'}`}>육식동물</div>
                           <div className={`font-bold font-mono text-sm leading-tight ${config.predatorEnabled ? 'text-sky-700 dark:text-sky-300' : 'text-muted-foreground'}`}>
@@ -527,7 +530,7 @@ export function HunterRevenueClient() {
                       </div>
 
                       <div className="bg-muted p-3 rounded-xl border border-border flex items-center gap-2">
-                        <Image src="/img/hunter/island/suspicious_engraving_piece.png" alt="각인석 조각" width={28} height={28} unoptimized className="object-contain [image-rendering:pixelated] shrink-0" />
+                        <img src={cdn("/img/hunter/island/suspicious_engraving_piece.png")} alt="각인석 조각" width={28} height={28} className="object-contain [image-rendering:pixelated] shrink-0" />
                         <div className="flex flex-col gap-0.5">
                           <div className="text-[10px] text-muted-foreground">각인석 조각</div>
                           <div className="font-bold text-foreground font-mono text-sm leading-tight">
@@ -541,7 +544,7 @@ export function HunterRevenueClient() {
 
                       <div className={`p-3 rounded-xl border flex items-center gap-2 transition-all ${config.dinoEnabled && SWORD_DATA[config.swordLevel - 1].sandChance > 0 ? 'bg-rose-500/10 border-rose-500/30' : 'bg-muted/40 border-dashed border-border opacity-60'}`}>
                         <div className="relative shrink-0">
-                          <Image src="/img/hunter/island/fossil_sand_1.png" alt="공룡 모래" width={28} height={28} unoptimized className={`object-contain [image-rendering:pixelated] ${(!config.dinoEnabled || SWORD_DATA[config.swordLevel - 1].sandChance === 0) ? 'grayscale opacity-40' : ''}`} />
+                          <img src={cdn("/img/hunter/island/fossil_sand_1.png")} alt="공룡 모래" width={28} height={28} className={`object-contain [image-rendering:pixelated] ${(!config.dinoEnabled || SWORD_DATA[config.swordLevel - 1].sandChance === 0) ? 'grayscale opacity-40' : ''}`} />
                           {SWORD_DATA[config.swordLevel - 1].sandChance === 0 && (
                             <span className="absolute -bottom-1 -right-1 text-[8px] bg-background border border-border rounded-full w-4 h-4 flex items-center justify-center">🔒</span>
                           )}
@@ -558,7 +561,7 @@ export function HunterRevenueClient() {
                       </div>
 
                       <div className={`p-3 rounded-xl border flex items-center gap-2 transition-all ${config.variantLevel > 0 ? 'bg-emerald-500/10 border-emerald-500/30' : 'bg-muted/40 border-dashed border-border opacity-60'}`}>
-                        <Image src="/img/hunter/island/soul_flamingo.png" alt="영혼" width={28} height={28} unoptimized className={`object-contain [image-rendering:pixelated] shrink-0 ${config.variantLevel === 0 ? 'grayscale opacity-40' : ''}`} />
+                        <img src={cdn("/img/hunter/island/soul_flamingo.png")} alt="영혼" width={28} height={28} className={`object-contain [image-rendering:pixelated] shrink-0 ${config.variantLevel === 0 ? 'grayscale opacity-40' : ''}`} />
                         <div className="flex flex-col gap-0.5">
                           <div className={`text-[10px] ${config.variantLevel > 0 ? 'text-emerald-700 dark:text-emerald-300' : 'text-muted-foreground'}`}>영혼</div>
                           <div className={`font-bold font-mono text-sm leading-tight ${config.variantLevel > 0 ? 'text-emerald-700 dark:text-emerald-300' : 'text-muted-foreground'}`}>
@@ -579,7 +582,7 @@ export function HunterRevenueClient() {
                     </div>
                     <div className="grid grid-cols-2 gap-3">
                       <div className={`p-3 rounded-xl border flex items-center gap-2 transition-all ${config.contractEnabled ? 'bg-amber-500/10 border-amber-500/30' : 'bg-muted/40 border-dashed border-border opacity-60'}`}>
-                        <Image src="/img/hunter/island/soul_contract_blue.png" alt="계약서" width={28} height={28} unoptimized className={`object-contain [image-rendering:pixelated] shrink-0 ${!config.contractEnabled ? 'grayscale' : ''}`} />
+                        <img src={cdn("/img/hunter/island/soul_contract_blue.png")} alt="계약서" width={28} height={28} className={`object-contain [image-rendering:pixelated] shrink-0 ${!config.contractEnabled ? 'grayscale' : ''}`} />
                         <div className="flex flex-col gap-0.5">
                           <div className={`text-[10px] ${config.contractEnabled ? 'text-amber-700 dark:text-amber-300' : 'text-muted-foreground'}`}>계약서</div>
                           <div className={`font-bold font-mono text-sm leading-tight ${config.contractEnabled ? 'text-amber-700 dark:text-amber-300' : 'text-muted-foreground'}`}>
@@ -589,7 +592,7 @@ export function HunterRevenueClient() {
                       </div>
 
                       <div className="p-3 rounded-xl border bg-purple-500/10 border-purple-500/30 flex items-center gap-2">
-                        <Image src="/img/hunter/island/suspicious_engraving_stone.png" alt="수상한 각인석" width={28} height={28} unoptimized className="object-contain [image-rendering:pixelated] shrink-0" />
+                        <img src={cdn("/img/hunter/island/suspicious_engraving_stone.png")} alt="수상한 각인석" width={28} height={28} className="object-contain [image-rendering:pixelated] shrink-0" />
                         <div className="flex flex-col gap-0.5">
                           <div className="text-[10px] text-purple-700 dark:text-purple-300">수상한 각인석</div>
                           <div className="font-bold font-mono text-sm leading-tight text-purple-700 dark:text-purple-300">
@@ -602,12 +605,12 @@ export function HunterRevenueClient() {
                         <div className={`text-[10px] mb-2 ${config.predatorEnabled ? 'text-sky-700 dark:text-sky-300' : 'text-muted-foreground'}`}>육식동물 등급별</div>
                         <div className="grid grid-cols-3 gap-2">
                           {[
-                            { img: '/img/hunter/island/crocodile_1.png', label: '쇠약한', value: result.capturedPredatorWeakPerDay, pct: '60%' },
-                            { img: '/img/hunter/island/crocodile_2.png', label: '평범한', value: result.capturedPredatorNormalPerDay, pct: '30%' },
-                            { img: '/img/hunter/island/crocodile_3.png', label: '건강한', value: result.capturedPredatorHealthyPerDay, pct: '10%' },
+                            { img: cdn('/img/hunter/island/crocodile_1.png'), label: '쇠약한', value: result.capturedPredatorWeakPerDay, pct: '60%' },
+                            { img: cdn('/img/hunter/island/crocodile_2.png'), label: '평범한', value: result.capturedPredatorNormalPerDay, pct: '30%' },
+                            { img: cdn('/img/hunter/island/crocodile_3.png'), label: '건강한', value: result.capturedPredatorHealthyPerDay, pct: '10%' },
                           ].map(({ img, label, value, pct }) => (
                             <div key={label} className="flex flex-col items-center gap-1 text-center">
-                              <Image src={img} alt={label} width={24} height={24} unoptimized className={`object-contain [image-rendering:pixelated] ${!config.predatorEnabled ? 'grayscale' : ''}`} />
+                              <img src={img} alt={label} width={24} height={24} className={`object-contain [image-rendering:pixelated] ${!config.predatorEnabled ? 'grayscale' : ''}`} />
                               <div className={`font-bold font-mono text-sm leading-tight ${config.predatorEnabled ? 'text-sky-700 dark:text-sky-300' : 'text-muted-foreground'}`}>{value.toFixed(1)}<span className="text-[10px] font-normal ml-0.5">마리</span></div>
                               <div className={`text-[9px] ${config.predatorEnabled ? 'text-sky-600/70 dark:text-sky-400/70' : 'text-muted-foreground'}`}>{label} · {pct}</div>
                             </div>
@@ -619,12 +622,12 @@ export function HunterRevenueClient() {
                         <div className="text-[10px] text-purple-700 dark:text-purple-300 mb-2">각인석 등급별</div>
                         <div className="grid grid-cols-3 gap-2">
                           {[
-                            { img: '/img/hunter/engraving_stone/low_blue_engraving_stone.png', label: '투박', value: result.roughStonesPerDay, pct: '70%' },
-                            { img: '/img/hunter/engraving_stone/medium_blue_engraving_stone.png', label: '단정', value: result.neatStonesPerDay, pct: '20%' },
-                            { img: '/img/hunter/engraving_stone/high_blue_engraving_stone.png', label: '정교', value: result.preciseStonesPerDay, pct: '10%' },
+                            { img: cdn('/img/hunter/engraving_stone/low_blue_engraving_stone.png'), label: '투박', value: result.roughStonesPerDay, pct: '70%' },
+                            { img: cdn('/img/hunter/engraving_stone/medium_blue_engraving_stone.png'), label: '단정', value: result.neatStonesPerDay, pct: '20%' },
+                            { img: cdn('/img/hunter/engraving_stone/high_blue_engraving_stone.png'), label: '정교', value: result.preciseStonesPerDay, pct: '10%' },
                           ].map(({ img, label, value, pct }) => (
                             <div key={label} className="flex flex-col items-center gap-1 text-center">
-                              <Image src={img} alt={label} width={24} height={24} unoptimized className="object-contain [image-rendering:pixelated]" />
+                              <img src={img} alt={label} width={24} height={24} className="object-contain [image-rendering:pixelated]" />
                               <div className="font-bold font-mono text-sm text-purple-700 dark:text-purple-300">{value.toFixed(1)}<span className="text-[10px] font-normal ml-0.5">개</span></div>
                               <div className="text-[9px] text-purple-600/70 dark:text-purple-400/70">{label} · {pct}</div>
                             </div>
@@ -636,12 +639,12 @@ export function HunterRevenueClient() {
                         <div className={`text-[10px] mb-2 ${config.dinoEnabled && SWORD_DATA[config.swordLevel - 1].sandChance > 0 ? 'text-rose-700 dark:text-rose-300' : 'text-muted-foreground'}`}>공룡 종류별 <span className="opacity-60">(복원 {result.restorationsPerDay.toFixed(1)}회)</span></div>
                         <div className="grid grid-cols-3 gap-2">
                           {[
-                            { img: '/img/hunter/island/assembled_fossil_5_1.png', label: '일반종', value: result.dinoNormalPerDay, pct: '70%' },
-                            { img: '/img/hunter/island/assembled_fossil_5_2.png', label: '희귀종', value: result.dinoRarePerDay, pct: '25%' },
-                            { img: '/img/hunter/island/assembled_fossil_5_3.png', label: '환상종', value: result.dinoLegendaryPerDay, pct: '5%' },
+                            { img: cdn('/img/hunter/island/assembled_fossil_5_1.png'), label: '일반종', value: result.dinoNormalPerDay, pct: '70%' },
+                            { img: cdn('/img/hunter/island/assembled_fossil_5_2.png'), label: '희귀종', value: result.dinoRarePerDay, pct: '25%' },
+                            { img: cdn('/img/hunter/island/assembled_fossil_5_3.png'), label: '환상종', value: result.dinoLegendaryPerDay, pct: '5%' },
                           ].map(({ img, label, value, pct }) => (
                             <div key={label} className="flex flex-col items-center gap-1 text-center">
-                              <Image src={img} alt={label} width={24} height={24} unoptimized className={`object-contain [image-rendering:pixelated] ${(!config.dinoEnabled || SWORD_DATA[config.swordLevel - 1].sandChance === 0) ? 'grayscale' : ''}`} />
+                              <img src={img} alt={label} width={24} height={24} className={`object-contain [image-rendering:pixelated] ${(!config.dinoEnabled || SWORD_DATA[config.swordLevel - 1].sandChance === 0) ? 'grayscale' : ''}`} />
                               <div className={`font-bold font-mono text-sm leading-tight ${config.dinoEnabled && SWORD_DATA[config.swordLevel - 1].sandChance > 0 ? 'text-rose-700 dark:text-rose-300' : 'text-muted-foreground'}`}>{value.toFixed(2)}<span className="text-[10px] font-normal ml-0.5">마리</span></div>
                               <div className={`text-[9px] ${config.dinoEnabled && SWORD_DATA[config.swordLevel - 1].sandChance > 0 ? 'text-rose-600/70 dark:text-rose-400/70' : 'text-muted-foreground'}`}>{label} · {pct}</div>
                             </div>
@@ -718,9 +721,9 @@ export function HunterRevenueClient() {
 
                           <div className="p-1.5 flex items-center justify-center w-9 h-9">
                             {item.category === 'skill' && item.skillKey && EXPERT_IMG[item.skillKey] ? (
-                              <Image src={EXPERT_IMG[item.skillKey]} alt={item.name} width={22} height={22} unoptimized className="object-contain [image-rendering:pixelated]" />
+                              <img src={EXPERT_IMG[item.skillKey]} alt={item.name} width={22} height={22} className="object-contain [image-rendering:pixelated]" />
                             ) : item.category === 'engraving' && item.engravingKey && ENGRAVING_IMG[item.engravingKey] ? (
-                              <Image src={ENGRAVING_IMG[item.engravingKey]} alt={item.name} width={22} height={22} unoptimized className="object-contain [image-rendering:pixelated]" />
+                              <img src={ENGRAVING_IMG[item.engravingKey]} alt={item.name} width={22} height={22} className="object-contain [image-rendering:pixelated]" />
                             ) : (
                               <Swords className="w-5 h-5 text-rose-500" />
                             )}
@@ -749,13 +752,13 @@ export function HunterRevenueClient() {
                               {item.stoneCost > 0 && (
                                 <span className="flex items-center gap-0.5">
                                   {item.stoneCost.toLocaleString()}
-                                  <img src="/img/shared/ability_stone.png" alt="" className="w-3 h-3 object-contain [image-rendering:pixelated]" />
+                                  <img src={cdn("/img/shared/ability_stone.png")} alt="" className="w-3 h-3 object-contain [image-rendering:pixelated]" />
                                 </span>
                               )}
                               {item.pointCost > 0 && (
                                 <span className="flex items-center gap-0.5">
                                   {item.pointCost.toLocaleString()}
-                                  <img src="/img/shared/skill_arc.png" alt="" className="w-3 h-3 object-contain [image-rendering:pixelated]" />
+                                  <img src={cdn("/img/shared/skill_arc.png")} alt="" className="w-3 h-3 object-contain [image-rendering:pixelated]" />
                                 </span>
                               )}
                             </div>

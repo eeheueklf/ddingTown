@@ -1,13 +1,14 @@
 "use client"
 
+
+import { cdn } from '@/lib/utils/cdn'
 import { useEffect } from "react"
 import { useForm } from "react-hook-form"
-import Image from "next/image"
 import Link from "next/link"
 import { motion, AnimatePresence } from "framer-motion"
 import {
   Gamepad2, Home,
-  ArrowRight, Sparkles, Save, UserRound, Briefcase,
+  Sparkles, Save, Briefcase,
 } from "lucide-react"
 import { useUser } from "@/features/_layouts/hooks/useUser"
 import { jobCategories } from "@/lib/config/menu"
@@ -24,10 +25,10 @@ type FormValues = {
 const SELECTABLE_JOBS = jobCategories.filter(j => j.id !== 'home') as Array<typeof jobCategories[number] & { id: PrimaryJob }>
 
 const JOB_ICONS: Record<string, string> = {
-  miner: "/img/miner/expert/skill_mining_1.png",
-  farmer: "/img/farmer/expert/skill_cultivation_1.png",
-  fisher: "/img/fisher/expert/skill_ocean_1.png",
-  hunter: "/img/hunter/expert/skill_hunting_1.png",
+  miner: cdn("/img/miner/expert/skill_mining_1.png"),
+  farmer: cdn("/img/farmer/expert/skill_cultivation_1.png"),
+  fisher: cdn("/img/fisher/expert/skill_ocean_1.png"),
+  hunter: cdn("/img/hunter/expert/skill_hunting_1.png"),
 }
 
 const jobStyles: Record<string, { aura: string; badge: string; name: string }> = {
@@ -92,7 +93,7 @@ export function ProfileSettingsPage() {
       <div className="flex flex-col items-center justify-center py-32 gap-4 text-muted-foreground select-none">
         <div className="relative">
           <div className="absolute -inset-1 bg-gradient-to-tr from-muted-foreground/10 to-muted-foreground/25 rounded-full blur pointer-events-none animate-pulse" />
-          <Image
+          <img
             src={DEFAULT_DISCORD_AVATAR}
             width={52}
             height={52}
@@ -103,6 +104,7 @@ export function ProfileSettingsPage() {
         <p className="text-sm font-bold text-foreground">로그인이 필요해요.</p>
         <Link
           href="/"
+          prefetch={false}
           className="text-xs font-bold bg-primary hover:bg-primary/90 text-primary-foreground px-4 py-2 rounded-xl transition-all shadow-sm"
         >
           띵타운 홈으로 가기
@@ -144,12 +146,10 @@ export function ProfileSettingsPage() {
               transition={{ repeat: Infinity, duration: 4, ease: "easeInOut" }}
               className="relative w-[120px] h-[200px]"
             >
-              <Image
+              <img
                 src={MINECRAFT_BODY_API(watchedMinecraftId)}
                 alt="Minecraft full body preview"
-                fill
-                unoptimized
-                className="object-contain filter drop-shadow-[0_10px_15px_rgba(0,0,0,0.3)] hover:scale-105 transition-transform duration-300 dark:saturate-[0.85]"
+                className="absolute inset-0 w-full h-full object-contain filter drop-shadow-[0_10px_15px_rgba(0,0,0,0.3)] hover:scale-105 transition-transform duration-300 dark:saturate-[0.85]"
               />
             </motion.div>
           </div>
@@ -173,14 +173,14 @@ export function ProfileSettingsPage() {
               <span className="text-muted-foreground/70 flex items-center gap-1.5"><Briefcase className="size-3" /> 주 직업</span>
               <span className={cn("text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1", activeStyle.badge)}>
                 {selectedJob && JOB_ICONS[selectedJob] && (
-                  <Image src={JOB_ICONS[selectedJob]} width={12} height={12} alt="job icon" className="pixel-art shrink-0" />
+                  <img src={JOB_ICONS[selectedJob]} width={12} height={12} alt="job icon" className="pixel-art shrink-0" />
                 )}
                 {activeStyle.name}
               </span>
             </div>
             <div className="flex items-center justify-between text-xs">
               <span className="text-muted-foreground/70 flex items-center gap-1.5">
-                <Image src="/img/shared/profile/chest_lock.png" width={12} height={12} alt="chest lock" className="pixel-art shrink-0" />
+                <img src={cdn("/img/shared/profile/chest_lock.png")} width={12} height={12} alt="chest lock" className="pixel-art shrink-0" />
                 프로필 공개
               </span>
               <span className={cn(
@@ -192,15 +192,6 @@ export function ProfileSettingsPage() {
                 {user.is_profile_public ? "공개" : "비공개"}
               </span>
             </div>
-            <Link
-              href={`/profile/${user.id}`}
-              prefetch={false}
-              className="group mt-1 flex items-center justify-center gap-1 text-[11px] text-muted-foreground/60 hover:text-foreground transition-colors"
-            >
-              <UserRound className="size-3" />
-              내 프로필 보기
-              <ArrowRight className="size-3 group-hover:translate-x-0.5 transition-transform" />
-            </Link>
           </div>
         </div>
 
@@ -289,7 +280,7 @@ export function ProfileSettingsPage() {
                     )}
                   >
                     {JOB_ICONS[j.id] && (
-                      <Image src={JOB_ICONS[j.id]} width={28} height={28} alt={`${j.label} icon`} className="pixel-art select-none shrink-0" />
+                      <img src={JOB_ICONS[j.id]} width={28} height={28} alt={`${j.label} icon`} className="pixel-art select-none shrink-0" />
                     )}
                     <span>{j.label}</span>
                   </motion.button>
@@ -301,7 +292,7 @@ export function ProfileSettingsPage() {
           {/* 공개 설정 */}
           <div className="flex flex-col gap-2.5 border-t border-border/30 pt-5">
             <label className="text-[11px] font-extrabold text-muted-foreground/90 flex items-center gap-1.5 select-none">
-              <Image src="/img/shared/profile/chest_lock.png" width={14} height={14} alt="chest lock" className="pixel-art shrink-0" />
+              <img src={cdn("/img/shared/profile/chest_lock.png")} width={14} height={14} alt="chest lock" className="pixel-art shrink-0" />
               프로필 공개 설정
             </label>
             <button
@@ -320,8 +311,8 @@ export function ProfileSettingsPage() {
                     transition={{ duration: 0.12 }}
                     className="relative w-5 h-5 flex items-center justify-center shrink-0"
                   >
-                    <Image
-                      src="/img/shared/profile/chest_lock.png"
+                    <img
+                      src={cdn("/img/shared/profile/chest_lock.png")}
                       width={20}
                       height={20}
                       alt="lock status"

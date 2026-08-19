@@ -10,8 +10,6 @@ import { SliderInput } from '@/shared/components/slider-input';
 import { useMiningSimulator } from '../hooks/useMiningSimulator';
 import { MINER_ENGRAVING } from '@/lib/data/inscription';
 import { MINING_TOOL_DATA } from '@/lib/data/miner';
-import Image from 'next/image';
-
 // Import modularized subcomponents
 import { TargetOreSelector, TorchConfig, MarketPriceConfig } from './components/config-sections';
 import { DailyProfitBanner } from './components/DailyProfitBanner';
@@ -203,25 +201,25 @@ export function MiningGuideClient() {
                     </div>
                     <div className="space-y-4 p-3 rounded-lg bg-muted border border-border">
                       <SliderInput label="반짝임의 시작" value={sparkle} setter={(v) => updateExpertConfig('sparkle', v)} max={3}
-                        icon={<Image src={SKILL_IMGS['반짝임의 시작']} alt="sparkle" width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />}
+                        icon={<img src={SKILL_IMGS['반짝임의 시작']} alt="sparkle" width={16} height={16} className="object-contain [image-rendering:pixelated]" />}
                       />
                       <SliderInput label="반짝반짝 눈이부셔" value={dazzle} setter={(v) => updateExpertConfig('dazzle', v)} max={6}
-                        icon={<Image src={SKILL_IMGS['반짝반짝 눈이부셔']} alt="dazzle" width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />}
+                        icon={<img src={SKILL_IMGS['반짝반짝 눈이부셔']} alt="dazzle" width={16} height={16} className="object-contain [image-rendering:pixelated]" />}
                       />
                       <SliderInput label="럭키히트" value={lucky} setter={(v) => updateExpertConfig('luckyHit', v)} max={10}
-                        icon={<Image src={SKILL_IMGS['럭키히트']} alt="lucky" width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />}
+                        icon={<img src={SKILL_IMGS['럭키히트']} alt="lucky" width={16} height={16} className="object-contain [image-rendering:pixelated]" />}
                       />
                       <SliderInput label="불붙은 곡괭이" value={fiery} setter={(v) => updateExpertConfig('fiery', v)} max={10}
-                        icon={<Image src={SKILL_IMGS['불붙은 곡괭이']} alt="fiery" width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />}
+                        icon={<img src={SKILL_IMGS['불붙은 곡괭이']} alt="fiery" width={16} height={16} className="object-contain [image-rendering:pixelated]" />}
                       />
                       <SliderInput label="귀하신 몸값" value={preciousPrice} setter={(v) => updateExpertConfig('preciousPrice', v)} max={6}
-                        icon={<Image src={SKILL_IMGS['귀하신 몸값']} alt="귀하신 몸값" width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />}
+                        icon={<img src={SKILL_IMGS['귀하신 몸값']} alt="귀하신 몸값" width={16} height={16} className="object-contain [image-rendering:pixelated]" />}
                       />
                       <SliderInput label="세공의 신" value={gemGod} setter={(v) => updateExpertConfig('gemGod', v)} max={4}
-                        icon={<Image src={SKILL_IMGS['세공의 신']} alt="세공의 신" width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />}
+                        icon={<img src={SKILL_IMGS['세공의 신']} alt="세공의 신" width={16} height={16} className="object-contain [image-rendering:pixelated]" />}
                       />
                       <SliderInput label="코비 타임" value={kobiTime} setter={(v) => updateExpertConfig('kobiTime', v)} max={7}
-                        icon={<Image src={SKILL_IMGS['코비 타임']} alt="코비 타임" width={16} height={16} unoptimized className="object-contain [image-rendering:pixelated]" />}
+                        icon={<img src={SKILL_IMGS['코비 타임']} alt="코비 타임" width={16} height={16} className="object-contain [image-rendering:pixelated]" />}
                       />
                     </div>
                     <p className="text-[10px] text-muted-foreground/70">

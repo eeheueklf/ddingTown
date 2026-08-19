@@ -1,34 +1,31 @@
-import Image from "next/image";
 import Link from "next/link";
 import { Book } from "lucide-react";
 
+import { cdn } from '@/lib/utils/cdn'
 export function Header() {
   return (
     <header className="bg-card border border-border rounded-2xl shadow-sm px-4 py-4 sm:px-6 sm:py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
       <div className="flex items-center gap-4">
         <div className="flex -space-x-2">
-          <Image
-            src="/img/fisher/seafood/oyster.png"
+          <img
+            src={cdn("/img/fisher/seafood/oyster.png")}
             alt="oyster"
             width={36}
             height={36}
-            unoptimized
             className="object-contain [image-rendering:pixelated]"
           />
-          <Image
-            src="/img/fisher/seafood/seaweed.png"
+          <img
+            src={cdn("/img/fisher/seafood/seaweed.png")}
             alt="seaweed"
             width={36}
             height={36}
-            unoptimized
             className="object-contain [image-rendering:pixelated]"
           />
-          <Image
-            src="/img/fisher/seafood/octopus.png"
+          <img
+            src={cdn("/img/fisher/seafood/octopus.png")}
             alt="octopus"
             width={36}
             height={36}
-            unoptimized
             className="object-contain [image-rendering:pixelated]"
           />
         </div>
@@ -45,6 +42,7 @@ export function Header() {
       <div className="flex flex-wrap items-center gap-2">
         <Link
           href="/fisher/calculator/info"
+          prefetch={false}
           className="flex items-center gap-1.5 text-[11px] font-bold text-muted-foreground border border-border px-2.5 py-1.5 rounded-full hover:border-blue-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
         >
           <Book className="w-3 h-3" />

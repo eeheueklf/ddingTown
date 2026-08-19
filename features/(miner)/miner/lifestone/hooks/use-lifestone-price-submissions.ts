@@ -8,7 +8,9 @@ export function useRecentSubmissions() {
   return useQuery({
     queryKey: ["lifestone-price-submissions"],
     queryFn: LifestonePriceService.fetchRecent,
-    staleTime: 1000 * 60 * 2,
+    staleTime: 1000 * 30,
+    refetchOnWindowFocus: true,
+    refetchOnReconnect: true,
   });
 }
 

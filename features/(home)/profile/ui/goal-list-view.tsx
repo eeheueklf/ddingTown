@@ -1,8 +1,8 @@
 import { Check } from "lucide-react"
-import Image from "next/image"
 import { cn } from "@/lib/utils/format"
 import type { GoalRow } from "@/features/(home)/profile/service/goalService"
 
+import { cdn } from '@/lib/utils/cdn'
 export function GoalListView({ goals }: { goals: GoalRow[] }) {
   if (goals.length === 0) return null
 
@@ -12,7 +12,7 @@ export function GoalListView({ goals }: { goals: GoalRow[] }) {
   return (
     <div className="bg-card border border-border/50 rounded-2xl p-5 shadow-sm space-y-3">
       <div className="flex items-center gap-2 text-muted-foreground">
-        <Image src="/img/shared/profile/heart_icon.png" width={16} height={16} alt="heart" className="pixel-art shrink-0" />
+        <img src={cdn("/img/shared/profile/heart_icon.png")} width={16} height={16} alt="heart" className="pixel-art shrink-0" />
         <span className="text-xs font-bold uppercase tracking-widest">내 목표</span>
       </div>
 
