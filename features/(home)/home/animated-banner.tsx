@@ -32,7 +32,7 @@ export function AnimatedWebBanner() {
       <Link href="/home/hof" prefetch={false} className="absolute inset-0 z-10" aria-label="명예의 전당" />
 
       <img
-        src={cdn("/img/home/banner/WEBBANNER.png")}
+        src={cdn("/img/home/banner/WEBBANNER.png") + `?v=${process.env.NEXT_PUBLIC_BUILD_DATE}`}
         alt="명예의 전당 배너"
         width={900}
         height={300}

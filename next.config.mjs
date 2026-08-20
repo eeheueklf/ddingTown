@@ -6,6 +6,9 @@ const __dirname = fileURLToPath(new URL('.', import.meta.url))
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  env: {
+    NEXT_PUBLIC_BUILD_DATE: new Date().toISOString().slice(0, 10).replace(/-/g, ''),
+  },
   typescript: {
     ignoreBuildErrors: true,
   },

@@ -452,7 +452,7 @@ export function SeafoodCraftingClient() {
                             { key: "t1", label: "1단계 재료", imgSrc: cdn("/img/fisher/intermediate/t1_1star_blue.png") },
                             { key: "t2", label: "2단계 재료", imgSrc: cdn("/img/fisher/intermediate/t2_1star_blue.png") },
                             { key: "subPrices", label: "부재료 시세", imgSrc: cdn("/img/fisher/sub/oak_leaves.png") },
-                            { key: "buyPrice", label: "매입가", imgSrc: cdn("/img/shared/coin.png") },
+                            { key: "buyPrice", label: "매입가", imgSrc: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABQAAAAYCAYAAAD6S912AAAACXBIWXMAAAsTAAALEwEAmpwYAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAOdEVYdFNvZnR3YXJlAEZpZ21hnrGWYwAAAP5JREFUeAGtlUESgjAMRfOZjhfBvUfQM3hRzuLWEe8hA42AKbQUWir9GzpNePnpBIr2c2XKqIIyS3k7oDRxDKgTwOznKS/hBa/qJmw4sDM7UBcIy+EeaVpxiEVVs2H29cJugTkXsnAc8qIiS1mWZAfAUsAi6H5dsAV8WkFmah61Azvdy/lg2j5evYk6gaOP03l8bjjECJ32jBmTDzkClljBkbGxXzYtQgJYga9IUVAY25wqtBQdKRViDe01VT07NK3iH6CRFnd2oSSHo4tAX3YIiAF/o7D/O44Bh7m6lJSk4M9BoEekcBDgAXWX9QYg1LcyK1FxS1mlKO8R5r/1vouYVj5qziUvAAAAAElFTkSuQmCC" },
                           ] as const).map(({ key, label, imgSrc }) => {
                             const isVisible = sectionVisibility[key] ?? true;
                             return (
