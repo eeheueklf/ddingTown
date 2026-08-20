@@ -9,6 +9,25 @@ export interface Notice {
 
 export const NOTICES: Notice[] = [
   {
+    id: 'n-2026-08-20-edge-optimization',
+    type: 'notice',
+    title: '서버 부하 및 네트워크 요청 최적화 안내',
+    date: '2026-08-20',
+    content: `안녕하세요, 띵타운입니다.
+사이트 로딩 속도와 서버 부하 개선을 위해 아래 작업을 진행했습니다.
+
+- AI 크롤러 차단
+- 이미지, 아이콘 요청을 CDN으로 분산
+- 이미지 cloudflare 서버로 이동
+- staleTimes 상향
+- 아이콘 base64로 인라인처리
+- 네비게이션 Link의 prefetch 비활성화
+- speedlnsights 제거
+- 사용하지 않는 라우트(village, miner dashboard)와 profile/[id] 제거
+
+감사합니다.`,
+  },
+  {
     id: 'u-2026-08-18-v2.21.7',
     type: 'update',
     title: 'v2.21.7 연금 계산기 표시 개선',

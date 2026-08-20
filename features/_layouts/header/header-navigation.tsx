@@ -2,7 +2,6 @@
 
 
 import { cdn } from '@/lib/utils/cdn'
-import { ICON_BASE64 } from '@/shared/assets/inline-images'
 import { cn } from "@/lib/utils/format"
 import { APP_VERSION } from "@/lib/config/version"
 import { AuthStatus } from "@/features/_layouts/ui/auth-status"
@@ -40,18 +39,7 @@ export function HeaderNavigation({ activeJob, onJobChange, className }: HeaderNa
 
           {/* 왼쪽: 로고 + 뱃지 */}
           <div className="flex items-center gap-3 shrink-0">
-            {/* 💡 priority 속성 추가로 LCP 최적화 */}
-            <Link href="/" prefetch={false} className="block">
-              <img
-                src={ICON_BASE64}
-                alt="logo"
-                width={34}
-                height={34}
-                fetchPriority="high"
-                className="transition-transform duration-300 hover:scale-110 shrink-0"
-              />
-            </Link>
-            <div className="flex flex-col justify-center">
+            <Link href="/" prefetch={false} className="flex flex-col justify-center">
               <div className="flex items-center gap-2">
                 <span className="font-a2z text-sm font-bold tracking-tight">띵타운</span>
                 <span className="text-[10px] font-mono bg-primary/10 text-primary px-1.5 py-0.5 rounded-md font-semibold hidden sm:inline-block">
@@ -63,7 +51,7 @@ export function HeaderNavigation({ activeJob, onJobChange, className }: HeaderNa
                 <AlertCircle className="w-3 h-3 mr-1" />
                 비공식 팬사이트
               </div>
-            </div>
+            </Link>
             <Link href="/home/whats-new" prefetch={false} className="hidden lg:block shrink-0">
               <div className={cn(
                 "relative flex items-center gap-1.5 px-3 h-8 rounded-full text-xs font-semibold transition-all",
