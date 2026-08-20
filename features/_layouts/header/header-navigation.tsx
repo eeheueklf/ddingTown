@@ -2,6 +2,7 @@
 
 
 import { cdn } from '@/lib/utils/cdn'
+import { ICON_BASE64 } from '@/shared/assets/inline-images'
 import { cn } from "@/lib/utils/format"
 import { APP_VERSION } from "@/lib/config/version"
 import { AuthStatus } from "@/features/_layouts/ui/auth-status"
@@ -42,7 +43,7 @@ export function HeaderNavigation({ activeJob, onJobChange, className }: HeaderNa
             {/* 💡 priority 속성 추가로 LCP 최적화 */}
             <Link href="/" prefetch={false} className="block">
               <img
-                src={cdn('/img/shared/icon.png')}
+                src={ICON_BASE64}
                 alt="logo"
                 width={34}
                 height={34}
