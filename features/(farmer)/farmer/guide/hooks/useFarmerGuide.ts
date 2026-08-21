@@ -66,6 +66,7 @@ export function useFarmerGuide() {
   const beanLuck = inscriptionRaw.BEAN_LUCK ?? 0;
   const cropBox = inscriptionRaw.CROP_BOX ?? 0;
   const farmerRoulette = inscriptionRaw.FARMER_ROULETTE ?? 0;
+  const goldDustSearch = inscriptionRaw.GOLD_DUST_SEARCH ?? 0;
 
   const simulationResult = useMemo(() => calculateFarmerGuide({
     hoeStage: config.hoeStage,
@@ -73,9 +74,9 @@ export function useFarmerGuide() {
     harvestBonus: expertConfig.harvestBonus ?? 0,
     natureGift: expertConfig.natureGift ?? 0,
     baseDrop: expertConfig.baseDrop ?? 0,
-    seedLuck, beanLuck, cropBox, farmerRoulette,
+    seedLuck, beanLuck, cropBox, farmerRoulette, goldDustSearch,
     seedPrice: config.seedPrice,
-  }), [config, expertConfig, seedLuck, beanLuck, cropBox, farmerRoulette]);
+  }), [config, expertConfig, seedLuck, beanLuck, cropBox, farmerRoulette, goldDustSearch]);
 
   return {
     hoeStage: config.hoeStage,
@@ -84,7 +85,7 @@ export function useFarmerGuide() {
     harvestBonus: expertConfig.harvestBonus ?? 0,
     natureGift: expertConfig.natureGift ?? 0,
     baseDrop: expertConfig.baseDrop ?? 0,
-    seedLuck, beanLuck, cropBox, farmerRoulette,
+    seedLuck, beanLuck, cropBox, farmerRoulette, goldDustSearch,
     updateConfig, updateExpertConfig, updateEngraving,
     simulationResult,
   };

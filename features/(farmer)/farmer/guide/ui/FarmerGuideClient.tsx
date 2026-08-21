@@ -26,7 +26,7 @@ export function FarmerGuideClient() {
   const {
     hoeStage, stamina, seedPrice,
     natureGift, baseDrop,
-    seedLuck, beanLuck, cropBox, farmerRoulette,
+    seedLuck, beanLuck, cropBox, farmerRoulette, goldDustSearch,
     updateConfig, updateExpertConfig, updateEngraving,
     simulationResult,
   } = useFarmerGuide();
@@ -42,6 +42,8 @@ export function FarmerGuideClient() {
     inactiveEngravings.push({ label: '작물 상자', minEnhance: FARMER_ENGRAVING.CROP_BOX[cropBox - 1].minEnhance });
   if (farmerRoulette > 0 && !simulationResult.inscriptionActive.farmerRoulette)
     inactiveEngravings.push({ label: '농부 룰렛', minEnhance: FARMER_ENGRAVING.FARMER_ROULETTE[farmerRoulette - 1].minEnhance });
+  if (goldDustSearch > 0 && !simulationResult.inscriptionActive.goldDustSearch)
+    inactiveEngravings.push({ label: '금 가루 탐색', minEnhance: FARMER_ENGRAVING.GOLD_DUST_SEARCH[goldDustSearch - 1].minEnhance });
 
   return (
     <div className="text-foreground font-sans">
@@ -181,9 +183,16 @@ export function FarmerGuideClient() {
                       max={5}
                       icon={<img src={FARMER_INSCRIPTION_META.FARMER_ROULETTE.image} alt="농부 룰렛" width={16} height={16} className="object-contain [image-rendering:pixelated]" />}
                     />
+                    <SliderInput
+                      label="금 가루 탐색"
+                      value={goldDustSearch}
+                      setter={v => updateEngraving('GOLD_DUST_SEARCH', v)}
+                      max={4}
+                      icon={<img src={FARMER_INSCRIPTION_META.GOLD_DUST_SEARCH.image} alt="금 가루 탐색" width={16} height={16} className="object-contain [image-rendering:pixelated]" />}
+                    />
                   </div>
                   <p className="text-[10px] text-muted-foreground/70">
-                    씨앗 행운 · 원두 행운 · 작물 상자 · 농부 룰렛 효과는 모두 수익에 반영됩니다.
+                    씨앗 행운 · 원두 행운 · 작물 상자 · 농부 룰렛 효과는 모두 수익에 반영됩니다. 금 가루 탐색은 금 가루 획득량에 반영됩니다.
                   </p>
                   {inactiveEngravings.length > 0 && (
                     <div className="bg-cyan-500/10 border border-cyan-500/30 text-cyan-700 dark:text-cyan-300 rounded-xl p-3 text-xs font-medium space-y-0.5">

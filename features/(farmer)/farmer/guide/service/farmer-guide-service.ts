@@ -12,6 +12,7 @@ export interface FarmerGuideParams {
   beanLuck: number;
   cropBox: number;
   farmerRoulette: number;
+  goldDustSearch: number;
   seedPrice: number;
 }
 
@@ -30,7 +31,7 @@ export function calculateFarmerGuide(params: FarmerGuideParams) {
   const {
     hoeStage, stamina,
     harvestBonus, natureGift, baseDrop,
-    seedLuck, beanLuck, cropBox, farmerRoulette,
+    seedLuck, beanLuck, cropBox, farmerRoulette, goldDustSearch,
     seedPrice,
   } = params;
 
@@ -51,6 +52,7 @@ export function calculateFarmerGuide(params: FarmerGuideParams) {
     beanLuck: isEngravingActive(hoeStage, beanLuck, FARMER_ENGRAVING.BEAN_LUCK),
     cropBox: isEngravingActive(hoeStage, cropBox, FARMER_ENGRAVING.CROP_BOX),
     farmerRoulette: isEngravingActive(hoeStage, farmerRoulette, FARMER_ENGRAVING.FARMER_ROULETTE),
+    goldDustSearch: isEngravingActive(hoeStage, goldDustSearch, FARMER_ENGRAVING.GOLD_DUST_SEARCH),
   };
 
   // Inscription effects
@@ -58,6 +60,7 @@ export function calculateFarmerGuide(params: FarmerGuideParams) {
   const beanLuckEffect = inscriptionActive.beanLuck ? FARMER_ENGRAVING.BEAN_LUCK[beanLuck - 1].effect / 100 : 0;
   const cropBoxEffect = inscriptionActive.cropBox ? FARMER_ENGRAVING.CROP_BOX[cropBox - 1].effect / 100 : 0;
   const farmerRouletteEffect = inscriptionActive.farmerRoulette ? FARMER_ENGRAVING.FARMER_ROULETTE[farmerRoulette - 1].effect / 100 : 0;
+  const goldDustSearchEffect = inscriptionActive.goldDustSearch ? FARMER_ENGRAVING.GOLD_DUST_SEARCH[goldDustSearch - 1].effect / 100 : 0;
 
   // Seeds (낫 기본 드롭 + 풍년이다! + 자연이 주는 선물 + 씨앗 행운 각인)
   const baseDailySeeds = hoeStage > 0 ? totalHarvests * hoe.drop : 0;
@@ -77,7 +80,8 @@ export function calculateFarmerGuide(params: FarmerGuideParams) {
   const totalBeans = baseBeans + beanLuckBeans;
 
   // Gold Dust (금 가루 - 수익 미반영)
-  const goldDustRate = hoeStage > 0 ? hoe.gold / 100 : 0;
+  const baseGoldDustRate = hoeStage > 0 ? hoe.gold / 100 : 0;
+  const goldDustRate = baseGoldDustRate > 0 ? baseGoldDustRate + goldDustSearchEffect : 0;
   const dailyGoldDust = totalHarvests * goldDustRate;
 
   // Events
@@ -110,7 +114,7 @@ export function calculateFarmerGuide(params: FarmerGuideParams) {
     seedLuckEffect, beanLuckEffect,
     natureGiftEffect, natureGiftAmt,
     baseDropEffect, baseDropAmt,
-    cropBoxEffect, farmerRouletteEffect,
+    cropBoxEffect, farmerRouletteEffect, goldDustSearchEffect,
     inscriptionActive,
   };
 }
