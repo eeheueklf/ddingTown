@@ -47,6 +47,7 @@ export function SageInfo() {
           { key: 'speed', label: '채집 속도', unit: '초', inverse: true },
           { key: 'drop', label: '씨앗 드롭', unit: '개' },
           { key: 'mole', label: '두더지 확률', unit: '%' },
+          { key: 'gold', label: '금 가루 확률', unit: '%' },
           { key: 'exp', label: '채집 경험치', unit: '' },
         ];
       default:

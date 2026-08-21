@@ -49,6 +49,7 @@ export const SKILL_META = [
   m('floristIntro', '세레니티에서 채집 시 x% 확률로 향기로운 이슬을 드롭합니다.'),
   m('fragranceHandler', '꽃 채집 시 향기로운 이슬 주입 횟수가 x회로 감소합니다.'),
   m('beautyPeak', '향장품의 판매가가 x% 증가합니다. 상점에서 계산되어 보입니다.'),
+  m('sparkleKeep', '금 가루 그리고 식용 금 가루의 유통기한이 x일로 증가합니다.'),
 ];
 
 export type FarmerSkillMeta = typeof SKILL_META[number];

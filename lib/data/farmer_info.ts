@@ -263,4 +263,12 @@ export const FARMER_SKILL_DATA = {
     { lv: 2, point: 15, gold: 2000000, stone: 30, effect: 60 },
     { lv: 3, point: 30, gold: 4000000, stone: 60, effect: 80 },
   ],
+
+  // [세레니티] 반짝임 유지 기술 (금 가루/식용 금 가루 유통기한 일)
+  SPARKLE_KEEP: [
+    { lv: 1, point: 30, gold: 3000000, stone: 60, effect: 8 },
+    { lv: 2, point: 50, gold: 5000000, stone: 100, effect: 10 },
+    { lv: 3, point: 100, gold: 10000000, stone: 200, effect: 12 },
+    { lv: 4, point: 125, gold: 12000000, stone: 250, effect: 14 },
+  ],
 };

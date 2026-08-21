@@ -7,6 +7,7 @@ import { useState } from 'react';
 import { SlidersHorizontal, ExternalLink } from 'lucide-react';
 import { ConfigTabBar } from '@/shared/components/config-tab-bar';
 import { Label } from '@/shared/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select';
 import { SliderInput } from '@/shared/components/slider-input';
 import { CoinIcon } from '@/shared/components/coin-icon';
 import { useFarmerGuide } from '../hooks/useFarmerGuide';
@@ -61,18 +62,22 @@ export function FarmerGuideClient() {
                 <div className="p-6 space-y-5">
                   <div className="space-y-1.5">
                     <Label className="text-xs text-muted-foreground">세이지 괭이 강화 단계</Label>
-                    <select
-                      value={hoeStage}
-                      onChange={e => updateConfig('hoeStage', Number(e.target.value))}
-                      className="w-full h-9 px-3 rounded-md text-sm bg-card border border-border text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                    <Select
+                      value={String(hoeStage)}
+                      onValueChange={v => updateConfig('hoeStage', Number(v))}
                     >
-                      <option value={0}>장착 안함</option>
-                      {HOE_DATA.map(h => (
-                        <option key={h.lv} value={h.lv}>
-                          {h.lv}강 (기본드롭 {h.drop}개{h.mole > 0 ? ` · 두더지 ${h.mole}%` : ''})
-                        </option>
-                      ))}
-                    </select>
+                      <SelectTrigger className="w-full">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="0">장착 안함</SelectItem>
+                        {HOE_DATA.map(h => (
+                          <SelectItem key={h.lv} value={String(h.lv)}>
+                            {h.lv}강 (씨앗 {h.drop}개{h.mole > 0 ? ` · 두더지 ${h.mole}%` : ''}{h.gold > 0 ? ` · 금 가루 ${h.gold}%` : ''})
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                   </div>
 
                   <div className="space-y-2 pt-4 border-t border-border">
@@ -305,6 +310,25 @@ export function FarmerGuideClient() {
                   </div>
                   <div className="text-[9px] text-amber-700 dark:text-amber-300">수익 미반영</div>
                 </div>
+
+                {/* 금 가루 */}
+                {simulationResult.dailyGoldDust > 0 && (
+                  <div className="bg-yellow-500/10 p-3 rounded-xl border border-yellow-500/30 flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <img src={cdn("/img/farmer/cook_item/golden_dust.png")} alt="금 가루" width={28} height={28} className="object-contain [image-rendering:pixelated] shrink-0" />
+                      <div className="text-left flex flex-col gap-0.5">
+                        <div className="text-[10px] text-yellow-700 dark:text-yellow-300">금 가루</div>
+                        <div className="font-bold text-yellow-700 dark:text-yellow-300 font-mono text-sm leading-tight">
+                          {simulationResult.dailyGoldDust.toLocaleString(undefined, { maximumFractionDigits: 1 })}개
+                        </div>
+                        <div className="text-[9px] text-yellow-600/70 dark:text-yellow-400/70">
+                          확률 {(simulationResult.goldDustRate * 100).toFixed(0)}%
+                        </div>
+                      </div>
+                    </div>
+                    <div className="text-[9px] text-yellow-700 dark:text-yellow-300">수익 미반영</div>
+                  </div>
+                )}
 
                 {/* 베이스 */}
                 {simulationResult.baseDailyBases > 0 && (

@@ -49,6 +49,7 @@ export const SKILL: Record<number, NodeDef> = {
   26: { key: 'floristIntro', name: '플로리스트 입문', data: FARMER_SKILL_DATA.FLORIST_INTRO, unit: '%', max: 4, category: 'serenity' },
   27: { key: 'fragranceHandler', name: '향기를 다루는 사람', data: FARMER_SKILL_DATA.FRAGRANCE_HANDLER, unit: '회', max: 5, category: 'serenity' },
   28: { key: 'beautyPeak', name: '아름다움의 극치', data: FARMER_SKILL_DATA.BEAUTY_PEAK, unit: '%', max: 10, category: 'serenity' },
+  29: { key: 'sparkleKeep', name: '반짝임 유지 기술', data: FARMER_SKILL_DATA.SPARKLE_KEEP, unit: '일', max: 4, category: 'serenity' },
 };
 
 const NW = 72;
@@ -84,6 +85,7 @@ const LAYOUT: Record<number, { row: number; cx: number }> = {
   12: { row: 6, cx: C4[1] }, 13: { row: 6, cx: C4[3] },
   14: { row: 7, cx: C4[0] }, 15: { row: 7, cx: C4[2] },
   28: { row: 7, cx: C5 },
+  29: { row: 10, cx: C4[0] },
   25: { row: 9, cx: C4[0] },
   16: { row: 8, cx: C4[1] }, 17: { row: 8, cx: C4[3] },
   18: { row: 9, cx: C1[0] }, 19: { row: 9, cx: C2[1] },
@@ -103,6 +105,7 @@ const EDGES: [number, number][] = [
   [10, 14], [12, 16], [11, 15], [13, 17],
   [14, 25],
   [26, 27], [27, 28],
+  [25, 29],
   [15, 18], [15, 19],
   [18, 20],
   [20, 21], [20, 22],

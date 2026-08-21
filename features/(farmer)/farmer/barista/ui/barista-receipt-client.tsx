@@ -29,7 +29,7 @@ const INSTANT_COFFEE = {
   name: '인스턴트 커피',
   price: 20000,
   material: { name: '커피 가루', amount: 10 },
-  image: cdn('/img/farmer/barista/coffee_powder.png'),
+  image: cdn('/img/farmer/barista/coffee/mix_coffee.png'),
 };
 
 const MATERIAL_CATEGORIES: { label: string; keys: string[] }[] = [
@@ -418,13 +418,6 @@ export function BaristaReceiptClient() {
 
             {/* Instant coffee */}
             <div className="pt-4 border-t border-border space-y-3">
-              <div className="flex items-center gap-2 text-foreground">
-                <span>🥤</span>
-                <span className="text-sm font-bold">인스턴트 커피</span>
-                <span className="text-[10px] font-normal text-muted-foreground">
-                  (자판기)
-                </span>
-              </div>
               <div className="grid grid-cols-[20px_1fr_72px] gap-2 items-center">
                 <img
                   src={INSTANT_COFFEE.image}

@@ -76,6 +76,10 @@ export function calculateFarmerGuide(params: FarmerGuideParams) {
   const beanLuckBeans = dailyMoles * beanLuckEffect * 2;
   const totalBeans = baseBeans + beanLuckBeans;
 
+  // Gold Dust (금 가루 - 수익 미반영)
+  const goldDustRate = hoeStage > 0 ? hoe.gold / 100 : 0;
+  const dailyGoldDust = totalHarvests * goldDustRate;
+
   // Events
   const dailyCropBoxes = totalHarvests * cropBoxEffect;
   const dailyRoulettes = totalHarvests * farmerRouletteEffect;
@@ -99,6 +103,7 @@ export function calculateFarmerGuide(params: FarmerGuideParams) {
     baseDailySeeds, bonusSeeds, natureGiftSeeds, seedLuckSeeds, totalSeeds,
     baseDailyBases,
     moleSpawnRate, dailyMoles, baseBeans, beanLuckBeans, totalBeans,
+    goldDustRate, dailyGoldDust,
     dailyCropBoxes, cropBoxSeeds, cropBoxRevenue,
     dailyRoulettes, rouletteSeeds, rouletteRevenue,
     seedRevenue, totalDailyRevenue,
