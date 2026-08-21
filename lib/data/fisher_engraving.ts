@@ -5,11 +5,11 @@ export const WHALE_DROPS = [
   { name: "깨진 조개껍데기", qty: 2, chance: 0.15, price: 0 },
   { name: "깨진 조개껍데기", qty: 3, chance: 0.10, price: 0 },
   { name: "깨진 조개껍데기", qty: 4, chance: 0.05, price: 0 },
-  { name: "조개껍데기 브로치", qty: 1, chance: 0.15, price: 50_000 },
-  { name: "푸른 향수병",       qty: 1, chance: 0.10, price: 150_000 },
-  { name: "자개 손거울",       qty: 1, chance: 0.07, price: 300_000 },
-  { name: "분홍 헤어핀",       qty: 1, chance: 0.05, price: 500_000 },
-  { name: "자개 부채",         qty: 1, chance: 0.03, price: 700_000 },
+  { name: "조개껍데기 브로치", qty: 1, chance: 0.15, price: 10_000 },
+  { name: "푸른 향수병",       qty: 1, chance: 0.10, price: 50_000 },
+  { name: "자개 손거울",       qty: 1, chance: 0.07, price: 100_000 },
+  { name: "분홍 헤어핀",       qty: 1, chance: 0.05, price: 200_000 },
+  { name: "자개 부채",         qty: 1, chance: 0.03, price: 300_000 },
   { name: "흑진주 시계",       qty: 1, chance: 0.01, price: 1_000_000 },
 ] as const;
 

@@ -5,7 +5,7 @@ import { TrendingUp, Activity, Pencil, Download, Copy } from "lucide-react"
 import { toPng, toBlob } from "html-to-image"
 import { toast } from "sonner"
 import { CoinIcon } from "@/shared/components/coin-icon"
-import { CRAFTED_ITEMS, ITEM_IMAGES, BASE_PRICES } from "@/lib/data/fisher_crafts"
+import { CRAFTED_ITEMS, ITEM_IMAGES, BASE_PRICES, MIN_PRICES } from "@/lib/data/fisher_crafts"
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/shared/ui/dialog"
 import { Button } from "@/shared/ui/button"
 import { useCraftPrices } from "../hooks/use-craft-price" // 경로 주의
@@ -116,7 +116,14 @@ export function CraftsPrice() {
       (item: string) => draft[item] !== undefined && draft[item] > BASE_PRICES[item]
     );
     if (overpriced.length > 0) {
-      toast.error(`상점가를 초과한 품목이 있습니다: ${overpriced.join(", ")}`);
+      toast.error(`최고가를 초과한 품목이 있습니다: ${overpriced.join(", ")}`);
+      return;
+    }
+    const underpriced = CRAFTED_ITEMS.filter(
+      (item: string) => draft[item] !== undefined && MIN_PRICES[item] > 0 && draft[item] < MIN_PRICES[item]
+    );
+    if (underpriced.length > 0) {
+      toast.error(`최저가 미만인 품목이 있습니다: ${underpriced.join(", ")}`);
       return;
     }
     const success = await savePrices(draft);
