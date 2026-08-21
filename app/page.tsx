@@ -20,7 +20,7 @@ export default function Home() {
       <div className="space-y-6 order-1 lg:order-1 min-w-0">
         <SummerEventBanner />
         <AnimatedWebBanner />
-<QuickAccessPanel />
+        <QuickAccessPanel />
         <Contributors />
       </div>
 
