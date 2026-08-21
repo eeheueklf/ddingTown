@@ -294,10 +294,10 @@ export function useGemPolish() {
       const multRangeMax = isMythic ? MYTHIC_LUXURY_VALUE_MAX : Math.round(gradeValue * 1.1);
       const minMult = isMythic
         ? Math.floor((2 + 8 * Math.pow((multRangeMin - 10000) / 90000, 2)) * 100) / 100
-        : Math.floor((1.5 + (multRangeMin / 10000) * 1.5) * 100) / 100;
+        : Math.floor((1.1 + (multRangeMin / 10000) * 1.1) * 100) / 100;
       const maxMult = isMythic
         ? Math.floor((2 + 8 * Math.pow((multRangeMax - 10000) / 90000, 2)) * 100) / 100
-        : Math.floor((1.5 + (multRangeMax / 10000) * 1.5) * 100) / 100;
+        : Math.floor((1.1 + (multRangeMax / 10000) * 1.1) * 100) / 100;
 
       const isReachable = isMythic ? gemGodLv > 0 : true;
 

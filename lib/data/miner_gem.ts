@@ -86,7 +86,7 @@ export const GEM_TYPES: GemType[] = [
 // 귀중품 판매가 공식
 // [일반] 초기 가치 = [(순도 + 광도 + 강도) / 3] × 10,000 (속성 0-100 정수)
 //        최종 가치 = 초기 가치 × 랜덤 보정(0.9~1.1) → 범위: 0 ~ 11,000
-//        배율 = 1.5 + (최종 가치 / 10,000) × 1.5   → 최저 1.50배, 최대 3.15배
+//        배율 = 1.1 + (최종 가치 / 10,000) × 1.1   → 최저 1.10배, 최대 2.31배
 // [탁월한] 초기 가치 = 30,000~100,000 랜덤 (70%: 30k~50k / 25%: 50k~70k / 5%: 70k~100k)
 //          최종 가치 = 초기 가치 × 랜덤 보정(0.9~1.1) → 범위: 27,000 ~ 110,000
 //          배율 = 2 + 8 × ((최종 가치 - 10,000) / 90,000)²  → 최저 2.28배, 최대 11.87배
@@ -111,7 +111,7 @@ export function calcGemInitialValue(purity: number, luminance: number, strength:
 export function calcLuxuryPrice(baseCost: number, value: number, profMult: number, isMythic = false): number {
   const multiplier = isMythic
     ? 2 + 8 * Math.pow((value - 10000) / 90000, 2)
-    : 1.5 + (value / 10000) * 1.5;
+    : 1.1 + (value / 10000) * 1.1;
   const truncatedMult = Math.floor(multiplier * 100) / 100;
   const basePrice = Math.floor(baseCost * truncatedMult);
   return Math.floor(basePrice * profMult);
@@ -119,19 +119,19 @@ export function calcLuxuryPrice(baseCost: number, value: number, profMult: numbe
 
 // 귀중품 원가 (등급별 고정 기준가)
 export const GEM_BASE_PRICES: Record<GemId, Partial<Record<CreatureGrade, number>>> = {
-  chiron: { COMMON: 9000, NORMAL: 9447, RARE: 11190, MYTHIC: 177600 },
-  teraon: { NORMAL: 9900, RARE: 10372, EPIC: 12168, MYTHIC: 206976 },
-  silvanum: { RARE: 10800, EPIC: 11282, LEGENDARY: 13086, MYTHIC: 232680 },
-  raon: { COMMON: 9000, NORMAL: 9450, RARE: 11001, MYTHIC: 178542 },
-  zephyr: { NORMAL: 9900, RARE: 10342, EPIC: 12210, MYTHIC: 208800 },
-  astral: { RARE: 10800, EPIC: 11569, LEGENDARY: 13783, MYTHIC: 233138 },
+  chiron: { COMMON: 8100, NORMAL: 8502, RARE: 10071, MYTHIC: 159840 },
+  teraon: { NORMAL: 8910, RARE: 9335, EPIC: 10951, MYTHIC: 186278 },
+  silvanum: { RARE: 9720, EPIC: 10154, LEGENDARY: 11777, MYTHIC: 209412 },
+  raon: { COMMON: 8100, NORMAL: 8505, RARE: 9901, MYTHIC: 160688 },
+  zephyr: { NORMAL: 8910, RARE: 9308, EPIC: 10989, MYTHIC: 187920 },
+  astral: { RARE: 9720, EPIC: 10412, LEGENDARY: 12405, MYTHIC: 209824 },
   nelt: { COMMON: 9000, NORMAL: 9429, RARE: 11062, MYTHIC: 172480 },
   sepia: { NORMAL: 9900, RARE: 10605, EPIC: 12521, MYTHIC: 207000 },
   pyrosia: { RARE: 10800, EPIC: 12283, LEGENDARY: 13897, MYTHIC: 236340 },
 };
 
 export const REVENUE_MULTIPLIER = {
-  normal: { min: 1.50, max: 3.15 },   // 가치 0 / 11,000 기준
+  normal: { min: 1.10, max: 2.31 },   // 가치 0 / 11,000 기준
   mythic: { min: 2.28, max: 11.87 },  // 가치 27,000 / 110,000 기준
 } as const;
 

@@ -25,6 +25,13 @@ type Orders = Record<NpcGrade, Record<string, number>>;
 
 const DEFAULT_ORDERS: Orders = { C: {}, B: {}, A: {}, S: {} };
 
+const INSTANT_COFFEE = {
+  name: '인스턴트 커피',
+  price: 20000,
+  material: { name: '커피 가루', amount: 10 },
+  image: cdn('/img/farmer/barista/coffee_powder.png'),
+};
+
 const MATERIAL_CATEGORIES: { label: string; keys: string[] }[] = [
   { label: '컵', keys: ['머그컵', '유리컵'] },
   { label: '기본 재료', keys: ['커피 가루', '뜨거운 큐브', '차가운 큐브', '스팀 우유'] },
@@ -86,6 +93,10 @@ export function BaristaReceiptClient() {
     STORAGE_KEYS.FARMER_BARISTA_HIDE_TIPS,
     false,
   );
+  const [instantQty, setInstantQty] = useLocalStorage<number>(
+    STORAGE_KEYS.FARMER_BARISTA_INSTANT_QTY,
+    0,
+  );
 
   const [farmerConfig] = useLocalStorage<{ coffeePrice?: number }>(
     STORAGE_KEYS.FARMER_EXPERT_CONFIG,
@@ -146,7 +157,10 @@ export function BaristaReceiptClient() {
 
   const resetAll = useCallback(() => {
     setOrders(DEFAULT_ORDERS);
-  }, [setOrders]);
+    setInstantQty(0);
+  }, [setOrders, setInstantQty]);
+
+  const instantRevenue = INSTANT_COFFEE.price * instantQty;
 
   const result = useMemo(() => {
     let totalRevenue = 0;
@@ -166,8 +180,10 @@ export function BaristaReceiptClient() {
       return { npc, coffeeResults, npcRevenue: coffeeResults.reduce((s, r) => s + r.revenue, 0) };
     });
 
+    totalRevenue += instantRevenue;
+
     return { totalRevenue, npcResults };
-  }, [orders, unlockedNpcs, coffeePriceBonus]);
+  }, [orders, unlockedNpcs, coffeePriceBonus, instantRevenue]);
 
   const materialTotals = useMemo(() => {
     const totals: Record<string, number> = {};
@@ -188,8 +204,12 @@ export function BaristaReceiptClient() {
       });
     });
 
+    if (instantQty > 0) {
+      add(INSTANT_COFFEE.material.name, INSTANT_COFFEE.material.amount * instantQty);
+    }
+
     return totals;
-  }, [orders, unlockedNpcs]);
+  }, [orders, unlockedNpcs, instantQty]);
 
   const handleSaveImage = useCallback(async () => {
     if (!receiptRef.current || isSavingImage) return;
@@ -237,7 +257,7 @@ export function BaristaReceiptClient() {
     }
   }, [isCopyingImage]);
 
-  const hasAnyData = result.npcResults.some((r) => r.coffeeResults.length > 0);
+  const hasAnyData = result.npcResults.some((r) => r.coffeeResults.length > 0) || instantQty > 0;
 
   const randomTip = useMemo(() => {
     if (hideTips) return null;
@@ -395,6 +415,47 @@ export function BaristaReceiptClient() {
                 })
               )}
             </div>
+
+            {/* Instant coffee */}
+            <div className="pt-4 border-t border-border space-y-3">
+              <div className="flex items-center gap-2 text-foreground">
+                <span>🥤</span>
+                <span className="text-sm font-bold">인스턴트 커피</span>
+                <span className="text-[10px] font-normal text-muted-foreground">
+                  (자판기)
+                </span>
+              </div>
+              <div className="grid grid-cols-[20px_1fr_72px] gap-2 items-center">
+                <img
+                  src={INSTANT_COFFEE.image}
+                  alt={INSTANT_COFFEE.name}
+                  width={20}
+                  height={20}
+                  className="object-contain [image-rendering:pixelated]"
+                />
+                <div className="flex items-baseline gap-1 min-w-0">
+                  <span className="text-xs font-medium text-foreground truncate">
+                    {INSTANT_COFFEE.name}
+                  </span>
+                  <span className="text-[10px] text-muted-foreground/60 shrink-0">
+                    {formatNum(INSTANT_COFFEE.price)} G
+                  </span>
+                </div>
+                <input
+                  type="number"
+                  min={0}
+                  placeholder="0"
+                  value={instantQty || ""}
+                  onChange={(e) =>
+                    setInstantQty(Math.max(0, Number(e.target.value)))
+                  }
+                  className="w-full h-9 px-1 rounded-md text-sm font-mono text-center bg-background border border-border text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                />
+              </div>
+              <p className="text-[10px] text-muted-foreground leading-snug">
+                ┗ 인스턴트 커피 판매가에는 [세레니티] 커피값이 밥값 전문가 스킬이 적용되지 않습니다.
+              </p>
+            </div>
           </section>
         </div>
 
@@ -468,6 +529,32 @@ export function BaristaReceiptClient() {
                           <span className="text-right">금액</span>
                         </div>
                         <div className="space-y-3">
+                          {instantQty > 0 && (
+                            <div className="space-y-1">
+                              <div className="grid grid-cols-[1fr_80px] gap-x-2 items-center">
+                                <span className="font-bold text-xs text-stone-700 dark:text-stone-300 tracking-wide">
+                                  인스턴트 커피
+                                </span>
+                                <span />
+                              </div>
+                              <div className="grid grid-cols-[1fr_80px] gap-x-2 items-center pl-2">
+                                <span className="text-xs text-stone-600 dark:text-stone-400 flex items-center gap-1 min-w-0">
+                                  <img
+                                    src={INSTANT_COFFEE.image}
+                                    alt={INSTANT_COFFEE.name}
+                                    className="w-[16px] h-[16px] object-contain [image-rendering:pixelated] shrink-0"
+                                  />
+                                  <span className="text-[10px] font-bold text-stone-400 dark:text-stone-600 shrink-0">
+                                    ({instantQty})
+                                  </span>
+                                  <span className="truncate">{INSTANT_COFFEE.name}</span>
+                                </span>
+                                <span className="text-xs font-mono font-bold text-amber-700 dark:text-amber-500 text-right tabular-nums shrink-0">
+                                  {formatNum(instantRevenue)} G
+                                </span>
+                              </div>
+                            </div>
+                          )}
                           {result.npcResults.map(({ npc, coffeeResults }) =>
                             coffeeResults.length === 0 ? null : (
                               <div key={npc.grade} className="space-y-1">

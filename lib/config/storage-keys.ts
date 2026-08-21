@@ -92,6 +92,7 @@ export const STORAGE_KEYS = {
   FARMER_BARISTA_UNLOCKED_NPCS: "farmer-barista-unlocked-npcs",
   FARMER_BARISTA_ORDERS: "farmer-barista-orders",
   FARMER_BARISTA_HIDE_TIPS: "farmer-barista-hide-tips",
+  FARMER_BARISTA_INSTANT_QTY: "farmer-barista-instant-qty",
 
   // 재배 - 전문가 설정
   FARMER_EXPERT_CONFIG: "farmer-expert-config",

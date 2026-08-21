@@ -129,6 +129,20 @@ export function FoodPriceClient() {
   }
 
   const handleSave = async () => {
+    const overpriced = FOOD_ITEMS.filter(
+      item => draft[item.name] !== undefined && draft[item.name] > item.maxPrice
+    )
+    if (overpriced.length > 0) {
+      toast.error(`최고가를 초과한 품목이 있습니다: ${overpriced.map(i => i.name).join(", ")}`)
+      return
+    }
+    const underpriced = FOOD_ITEMS.filter(
+      item => draft[item.name] !== undefined && draft[item.name] > 0 && draft[item.name] < item.minPrice
+    )
+    if (underpriced.length > 0) {
+      toast.error(`최저가 미만인 품목이 있습니다: ${underpriced.map(i => i.name).join(", ")}`)
+      return
+    }
     const success = await savePrices(draft)
     if (success) setOpen(false)
   }

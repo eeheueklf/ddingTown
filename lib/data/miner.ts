@@ -1,8 +1,8 @@
 
 export const ORE_TYPES = {
-  corum: { name: '코룸', gemName: '코룸 정동석', gemPrice: 8000, torches: 2 },
-  leaftone: { name: '리프톤', gemName: '리프톤 정동석', gemPrice: 8500, torches: 3 },
-  serent: { name: '세렌트', gemName: '세렌트 정동석', gemPrice: 9000, torches: 4 },
+  corum: { name: '코룸', gemName: '코룸 정동석', gemPrice: 7200, torches: 2 },
+  leaftone: { name: '리프톤', gemName: '리프톤 정동석', gemPrice: 7650, torches: 3 },
+  serent: { name: '세렌트', gemName: '세렌트 정동석', gemPrice: 8100, torches: 4 },
 } as const;
 
 export type OreType = keyof typeof ORE_TYPES;
