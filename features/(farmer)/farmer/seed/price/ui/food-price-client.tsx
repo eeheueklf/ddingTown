@@ -12,22 +12,30 @@ import { CoinIcon } from "@/shared/components/coin-icon"
 import { MinecraftProfile } from "@/shared/components/minecraft-preview"
 import { useFoodPrices } from "../hooks/use-food-price"
 
-const GRADE_COLORS: Record<FoodGrade, { label: string; box: string }> = {
+const GRADE_COLORS: Record<FoodGrade, { label: string; box: string; hot: string; hotText: string }> = {
   커먼: {
     label: 'text-slate-500 dark:text-slate-400',
     box: 'from-slate-500/10 to-slate-500/5 dark:from-slate-500/20 dark:to-slate-500/10 border-slate-300/50 dark:border-slate-600/35',
+    hot: 'bg-slate-500/[0.08] dark:bg-slate-500/[0.14] border-slate-300/60 dark:border-slate-500/30',
+    hotText: 'text-slate-600 dark:text-slate-300',
   },
   노멀: {
     label: 'text-green-600 dark:text-green-400',
     box: 'from-green-500/10 to-green-500/5 dark:from-green-500/20 dark:to-green-500/10 border-green-200/50 dark:border-green-500/35',
+    hot: 'bg-green-500/[0.08] dark:bg-green-500/[0.14] border-green-200/60 dark:border-green-500/30',
+    hotText: 'text-green-600 dark:text-green-400',
   },
   레어: {
     label: 'text-blue-600 dark:text-blue-400',
     box: 'from-blue-500/10 to-blue-500/5 dark:from-blue-500/20 dark:to-blue-500/10 border-blue-200/50 dark:border-blue-500/35',
+    hot: 'bg-blue-500/[0.08] dark:bg-blue-500/[0.14] border-blue-200/60 dark:border-blue-500/30',
+    hotText: 'text-blue-600 dark:text-blue-400',
   },
   에픽: {
     label: 'text-purple-600 dark:text-purple-400',
     box: 'from-purple-500/10 to-purple-500/5 dark:from-purple-500/20 dark:to-purple-500/10 border-purple-200/50 dark:border-purple-500/35',
+    hot: 'bg-purple-500/[0.08] dark:bg-purple-500/[0.14] border-purple-200/60 dark:border-purple-500/30',
+    hotText: 'text-purple-600 dark:text-purple-400',
   },
 }
 
@@ -204,12 +212,11 @@ export function FoodPriceClient() {
                   </Button>
                 </div>
 
-                <div className="space-y-4">
-                  {FOOD_GRADES.map((grade, gi) => (
-                    <div key={grade}>
-                      {gi > 0 && <div className="border-t border-slate-200/60 dark:border-slate-700/40 mb-3" />}
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                  {FOOD_GRADES.map((grade) => (
+                    <div key={grade} className="flex flex-col">
                       <div className={cn("text-[10px] font-bold tracking-wider mb-2 px-0.5", GRADE_COLORS[grade].label)}>[{grade}]</div>
-                      <div className="grid grid-cols-2 gap-2">
+                      <div className="flex flex-col gap-2">
                         {FOOD_ITEMS.filter(f => f.grade === grade).map(item => {
                           const price = prices[item.name] || 0
                           const percentage = price > 0 && item.maxPrice > 0
@@ -219,38 +226,42 @@ export function FoodPriceClient() {
                             <div
                               key={item.name}
                               className={cn(
-                                "group flex items-center gap-2.5 p-2 rounded-xl border transition-colors duration-150",
+                                "group flex flex-col items-center gap-1.5 p-2 rounded-xl border transition-colors duration-150 text-center",
                                 percentage >= 90
-                                  ? "bg-emerald-500/[0.06] dark:bg-emerald-500/[0.10] border-emerald-200/50 dark:border-emerald-500/20"
+                                  ? GRADE_COLORS[item.grade].hot
                                   : "bg-slate-500/[0.02] dark:bg-white/[0.01] border-slate-200/50 dark:border-slate-700/30 hover:bg-slate-500/[0.04] dark:hover:bg-white/[0.03]"
                               )}
                             >
                               <div className={cn(
-                                "w-8 h-8 bg-gradient-to-br rounded-lg flex items-center justify-center shrink-0 border group-hover:scale-105 transition-transform duration-200",
+                                "w-9 h-9 bg-gradient-to-br rounded-lg flex items-center justify-center shrink-0 border group-hover:scale-105 transition-transform duration-200",
                                 GRADE_COLORS[item.grade].box,
                               )}>
                                 <img
                                   src={item.image}
                                   alt={item.name}
-                                  width={24}
-                                  height={24}
+                                  width={26}
+                                  height={26}
                                   className="[image-rendering:pixelated]"
                                 />
                               </div>
-                              <div className="flex flex-col gap-1 min-w-0">
-                                <span className="text-xs font-bold text-slate-800 dark:text-slate-100 leading-none truncate">{item.name}</span>
-                                <div className="flex items-center gap-1 font-mono tabular-nums">
+                              <div className="flex flex-col gap-1 min-w-0 w-full items-center">
+                                <span className="text-[11px] font-bold text-slate-800 dark:text-slate-100 leading-tight break-keep">{item.name}</span>
+                                <div className="flex items-center gap-1 font-mono tabular-nums flex-wrap justify-center">
                                   {price > 0 ? (
                                     <>
-                                      <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400">{price.toLocaleString()}</span>
-                                      <CoinIcon size={11} />
+                                      <span className={cn(
+                                        "text-xs font-bold",
+                                        percentage >= 90 ? GRADE_COLORS[item.grade].hotText : "text-emerald-600 dark:text-emerald-400"
+                                      )}>{price.toLocaleString()}</span>
                                       <span className="text-[10px] text-slate-400 dark:text-slate-500">·</span>
-                                      <span className={`text-[10px] font-bold ${percentage >= 90 ? "text-emerald-600 dark:text-emerald-400"
-                                        : percentage >= 75 ? "text-green-600 dark:text-green-400"
-                                          : percentage >= 55 ? "text-amber-600 dark:text-amber-400"
-                                            : percentage >= 30 ? "text-orange-600 dark:text-orange-400"
-                                              : "text-red-600 dark:text-red-400"
-                                        }`}>{percentage}%</span>
+                                      <span className={cn(
+                                        "text-[10px] font-bold",
+                                        percentage >= 90 ? GRADE_COLORS[item.grade].hotText
+                                          : percentage >= 75 ? "text-green-600 dark:text-green-400"
+                                            : percentage >= 55 ? "text-amber-600 dark:text-amber-400"
+                                              : percentage >= 30 ? "text-orange-600 dark:text-orange-400"
+                                                : "text-red-600 dark:text-red-400"
+                                      )}>{percentage}%</span>
                                     </>
                                   ) : (
                                     <span className="text-xs text-muted-foreground/40">—</span>
