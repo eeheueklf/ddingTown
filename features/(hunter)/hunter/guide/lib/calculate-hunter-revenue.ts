@@ -20,7 +20,7 @@ export const SWORD_DATA = [
 // 피 냄새가 나: spawn chance % per level (index = level)
 export const PREDATOR_SPAWN_RATES = [0, 3, 7, 10];
 // 수렵물 등급별 가격 × 확률 가중 평균 (쇠약 60% + 평범 30% + 건강 10%)
-const PREDATOR_BASE_VALUE = 18314 * 0.6 + 36628 * 0.3 + 78489 * 0.1; // ≈ 29,826
+const PREDATOR_BASE_VALUE = 23808 * 0.6 + 47617 * 0.3 + 102036 * 0.1; // ≈ 38,772
 // 흥정: 성공률 70%, 3회 시도, 성공/실패 평균 ±7.5% → 기대 보너스 +9%
 const BARGAINING_MULTIPLIER = 1 + 3 * (0.7 * 0.075 - 0.3 * 0.075);
 // 흔적 추적: additional predator egg drop chance % per level
@@ -32,8 +32,8 @@ export const ENGRAVE_SUCCESS_RATES = [30, 35, 40, 45, 50];
 // 원혼 사냥꾼: dino sell price bonus % per level
 export const WRAITH_PRICE_BONUSES = [0, 1, 2, 3, 4, 5, 6, 10, 15, 30, 50];
 // 공룡 복원: 등급 확률 × 판매가, 모래 5개 = 복원 1회
-// 일반종 70% × 250,000 + 희귀종 25% × 500,000 + 환상종 5% × 1,000,000 = 350,000 → ÷5
-const DINO_BASE_VALUE_PER_SAND = (0.70 * 250000 + 0.25 * 500000 + 0.05 * 1000000) / 5; // 70,000
+// 일반종 70% × 100,000 + 희귀종 25% × 200,000 + 환상종 5% × 1,000,000 = 170,000 → ÷5
+const DINO_BASE_VALUE_PER_SAND = (0.70 * 100000 + 0.25 * 200000 + 0.05 * 1000000) / 5; // 34,000
 // 복원당 필요 영혼 계약서: 일반종 4개, 희귀종 8개, 환상종 12개 → 기대값 5.4개
 const DINO_CONTRACTS_PER_RESTORATION = 0.70 * 4 + 0.25 * 8 + 0.05 * 12; // 5.4
 // 변종 개체: soul drop chance % per level (index = level)
