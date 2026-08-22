@@ -299,6 +299,8 @@ export function CraftsPrice() {
         </div>
 
         <p className="text-[11px] text-muted-foreground/60 dark:text-muted-foreground/80 text-center leading-relaxed">
+          🔴 공예품 가격 패치로 기존 시세 및 최근 30일 기여자 기록을 초기화했습니다. 양해 부탁드립니다🙇‍♀️
+          <br />
           퍼센트(%)는 최고가 대비 현재 시세의 비율입니다. 저장한 시세는 제작 계산기에 반영됩니다.
         </p>
 
