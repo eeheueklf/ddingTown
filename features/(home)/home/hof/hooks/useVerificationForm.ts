@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { submitVerification } from '../service/verificationService';
+import { useQuery } from '@tanstack/react-query';
+import { submitVerification, getMyLatestVerification } from '../service/verificationService';
 import { toast } from 'sonner';
 import { useUser } from '@/features/_layouts/hooks/useUser';
 
@@ -37,6 +38,12 @@ export function useVerificationForm() {
     setOpen(v);
     if (!v) resetForm();
   };
+
+  const { data: lastStatus } = useQuery({
+    queryKey: ['my-verification-status', form.itemType],
+    queryFn: () => getMyLatestVerification(form.itemType),
+    enabled: open,
+  });
 
   const applyFile = useCallback((file: File) => {
     if (file.size > 5 * 1024 * 1024) {
@@ -105,5 +112,6 @@ export function useVerificationForm() {
     handleSubmit,
     handleConfirm,
     user,
+    lastStatus,
   };
 }
