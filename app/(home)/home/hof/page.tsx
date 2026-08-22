@@ -13,7 +13,7 @@ export default function HofPage() {
       <div>
         <AnimatedWebBanner />
         <p className="text-xs text-muted-foreground text-right mt-1 pr-1">
-          주인장과 자만추시 스킨을 인게임 스샷으로 대체합니다
+          인증이 반려된 경우 인증하기 창에서 사유를 확인할 수 있습니다.
         </p>
       </div>
       <RankBoard />
