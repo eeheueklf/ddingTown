@@ -199,29 +199,31 @@ export function FoodPriceClient() {
 
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
                   <div className="space-y-0.5">
-                    <h2 className="text-xl font-bold text-slate-900 dark:text-white">
-                      {isGolden ? "황금 요리 시세" : "요리 시세"}
-                    </h2>
+                    <div className="flex items-center gap-2">
+                      <h2 className="text-xl font-bold text-slate-900 dark:text-white">
+                        요리 시세
+                      </h2>
+                      <button
+                        type="button"
+                        onClick={() => setIsGolden(v => !v)}
+                        className={cn(
+                          "inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[11px] font-bold transition-all duration-200 cursor-pointer",
+                          isGolden
+                            ? "bg-amber-400/20 hover:bg-amber-400/30 text-amber-700 dark:bg-amber-400/25 dark:hover:bg-amber-400/35 dark:text-amber-200 border-amber-300/60 dark:border-amber-400/50"
+                            : "bg-slate-500/5 hover:bg-slate-500/10 text-slate-500 dark:text-slate-400 border-slate-300/50 dark:border-slate-600/40"
+                        )}
+                        aria-pressed={isGolden}
+                        title="황금 요리"
+                      >
+                        <span className="text-xs leading-none">✨</span>
+                        황금
+                      </button>
+                    </div>
                     <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
                       {formatCyclePeriod()}
                     </p>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => setIsGolden(v => !v)}
-                      className={cn(
-                        "gap-1.5 inline-flex items-center px-3 py-2 rounded-xl border transition-all duration-200 font-semibold text-sm shadow-xs cursor-pointer",
-                        isGolden
-                          ? "bg-amber-400/20 hover:bg-amber-400/30 text-amber-700 dark:bg-amber-400/25 dark:hover:bg-amber-400/35 dark:text-amber-200 border-amber-300/50 dark:border-amber-400/40"
-                          : "bg-slate-500/5 hover:bg-slate-500/10 text-slate-600 dark:text-slate-300 border-slate-300/50 dark:border-slate-600/40"
-                      )}
-                      aria-pressed={isGolden}
-                      title="황금 요리"
-                    >
-                      <span className="text-base leading-none">✨</span>
-                      황금 요리
-                    </button>
                     <Button
                       onClick={openDialog}
                       className="gap-2 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:bg-emerald-500/20 dark:hover:bg-emerald-500/30 dark:text-emerald-300 border border-emerald-200/30 dark:border-emerald-500/20 rounded-xl transition-all duration-200 font-semibold shadow-xs"
