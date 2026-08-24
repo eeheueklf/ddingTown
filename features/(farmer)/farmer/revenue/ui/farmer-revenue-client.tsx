@@ -14,6 +14,7 @@ import {
   type FoodGrade, type IngredientCategory,
 } from "@/lib/data/farmer_cooking";
 import { useFarmerRevenueCalculator } from "../hooks/use-farmer-revenue-calculator";
+import { baseFoodName, isGoldKey, toGoldKey, toGoldImage, GOLD_PRICE_MULTIPLIER } from "../lib/calculate-farmer-revenue";
 
 const INGREDIENT_CATEGORIES: IngredientCategory[] = ['씨앗', '작물묶음', '기타', '익힌고기'];
 const EXCLUDED_INGREDIENTS = new Set(['요리용 소금', '요리용 우유', '오일']);
@@ -68,7 +69,16 @@ export function FarmerRevenueClient() {
     toggleFood,
     selectAllFoods,
     clearAllFoods,
+    toggleGoldenFood,
+    selectAllGoldenFoods,
+    clearAllGoldenFoods,
   } = useFarmerRevenueCalculator();
+
+  const selectedNormalFoods = useMemo(() => selectedFoods.filter(k => !isGoldKey(k)), [selectedFoods]);
+  const selectedGoldenFoods = useMemo(
+    () => selectedFoods.filter(isGoldKey).map(k => baseFoodName(k)),
+    [selectedFoods],
+  );
 
   const receiptRef = useRef<HTMLDivElement>(null);
   const [isSavingImage, setIsSavingImage] = useState(false);
@@ -163,7 +173,8 @@ export function FarmerRevenueClient() {
 
   const activeIngredientsByCategory = useMemo(() => {
     const activeNames = new Set<string>();
-    for (const foodName of selectedFoods) {
+    for (const key of selectedFoods) {
+      const foodName = baseFoodName(key);
       for (const name of Object.keys(FOOD_RECIPES[foodName] ?? {})) {
         activeNames.add(name);
         const seedName = SEED_FROM_BASE[name];
@@ -179,6 +190,9 @@ export function FarmerRevenueClient() {
   }, [selectedFoods]);
 
   const hasAnyData = result.foodBreakdown.length > 0 || result.cropBundleBreakdown.length > 0;
+
+  const [showNormal, setShowNormal] = useState(true);
+  const [showGolden, setShowGolden] = useState(false);
 
   return (
     <div className="space-y-6">
@@ -201,56 +215,40 @@ export function FarmerRevenueClient() {
               </button>
             </div>
 
-            {/* Food selection panel */}
-            <div className="pb-4 border-b border-border space-y-3">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] text-muted-foreground">판매할 요리 선택</span>
-                <div className="flex gap-1.5">
-                  <button
-                    onClick={selectAllFoods}
-                    className="text-[10px] px-2 py-0.5 rounded-md bg-muted hover:bg-muted/80 text-muted-foreground hover:text-foreground border border-border transition-colors"
-                  >
-                    전체 선택
-                  </button>
-                  <button
-                    onClick={clearAllFoods}
-                    className="text-[10px] px-2 py-0.5 rounded-md bg-muted hover:bg-muted/80 text-muted-foreground hover:text-foreground border border-border transition-colors"
-                  >
-                    전체 해제
-                  </button>
-                </div>
-              </div>
-              {FOOD_GRADES.map(grade => (
-                <div key={grade} className="space-y-1.5">
-                  <div className={cn("text-[10px] font-bold", GRADE_COLORS[grade].text)}>[{grade}]</div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {FOOD_ITEMS.filter(f => f.grade === grade).map(item => {
-                      const selected = selectedFoods.includes(item.name);
-                      return (
-                        <button
-                          key={item.name}
-                          onClick={() => toggleFood(item.name)}
-                          className={cn(
-                            "flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] border transition-all",
-                            selected
-                              ? "bg-emerald-50 dark:bg-emerald-950/30 border-emerald-400 dark:border-emerald-600 text-emerald-700 dark:text-emerald-300 font-semibold"
-                              : "bg-muted/50 border-border text-muted-foreground hover:bg-muted",
-                          )}
-                        >
-                          <img
-                            src={item.image}
-                            alt={item.name}
-                            width={16}
-                            height={16}
-                            className="object-contain [image-rendering:pixelated]"
-                          />
-                          {item.name}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              ))}
+            {/* 표시 옵션 */}
+            <div className="flex items-center gap-2 flex-wrap">
+              <label
+                className={cn(
+                  "flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-[11px] font-semibold cursor-pointer transition-colors select-none",
+                  showNormal
+                    ? "bg-emerald-50 dark:bg-emerald-950/30 border-emerald-400 dark:border-emerald-600 text-emerald-700 dark:text-emerald-300"
+                    : "bg-muted/40 border-border text-muted-foreground hover:bg-muted",
+                )}
+              >
+                <input
+                  type="checkbox"
+                  checked={showNormal}
+                  onChange={e => setShowNormal(e.target.checked)}
+                  className="w-3.5 h-3.5 accent-emerald-500"
+                />
+                일반 요리
+              </label>
+              <label
+                className={cn(
+                  "flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-[11px] font-semibold cursor-pointer transition-colors select-none",
+                  showGolden
+                    ? "bg-amber-50 dark:bg-amber-950/30 border-amber-400 dark:border-amber-600 text-amber-700 dark:text-amber-300"
+                    : "bg-muted/40 border-border text-muted-foreground hover:bg-muted",
+                )}
+              >
+                <input
+                  type="checkbox"
+                  checked={showGolden}
+                  onChange={e => setShowGolden(e.target.checked)}
+                  className="w-3.5 h-3.5 accent-amber-500"
+                />
+                황금 요리
+              </label>
             </div>
 
             {/* Food price link */}
@@ -271,86 +269,250 @@ export function FarmerRevenueClient() {
               <span className="text-[10px] text-muted-foreground/60">→</span>
             </Link>
 
-            {/* Food item quantity inputs */}
-            <div className="space-y-5">
-              {selectedFoods.length === 0 ? (
-                <p className="text-center py-6 text-[12px] text-muted-foreground">
-                  위에서 판매할 요리를 선택해주세요.
-                </p>
-              ) : (
-                <>
-                  <div className="grid grid-cols-[24px_1fr_auto_56px_56px_56px] gap-2 px-0.5">
-                    <div /><div /><div />
-                    <span className="text-[9px] text-center text-muted-foreground">상자</span>
-                    <span className="text-[9px] text-center text-muted-foreground">세트</span>
-                    <span className="text-[9px] text-center text-muted-foreground">개</span>
+            {/* 일반 요리 섹션 */}
+            {showNormal && (
+              <div className="pb-1 border-b border-border space-y-3">
+                <div className="flex items-center gap-2">
+                  <span className="text-[11px] font-bold text-foreground">일반 요리</span>
+                </div>
+                {FOOD_GRADES.map(grade => (
+                  <div key={grade} className="space-y-1.5">
+                    <div className={cn("text-[10px] font-bold", GRADE_COLORS[grade].text)}>[{grade}]</div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {FOOD_ITEMS.filter(f => f.grade === grade).map(item => {
+                        const selected = selectedNormalFoods.includes(item.name);
+                        return (
+                          <button
+                            key={item.name}
+                            onClick={() => toggleFood(item.name)}
+                            className={cn(
+                              "flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] border transition-all",
+                              selected
+                                ? "bg-emerald-50 dark:bg-emerald-950/30 border-emerald-400 dark:border-emerald-600 text-emerald-700 dark:text-emerald-300 font-semibold"
+                                : "bg-muted/50 border-border text-muted-foreground hover:bg-muted",
+                            )}
+                          >
+                            <img
+                              src={item.image}
+                              alt={item.name}
+                              width={16}
+                              height={16}
+                              className="object-contain [image-rendering:pixelated]"
+                            />
+                            {item.name}
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
-                  {FOOD_GRADES.map(grade => {
-                    const items = FOOD_ITEMS.filter(f => f.grade === grade && selectedFoods.includes(f.name));
-                    if (items.length === 0) return null;
-                    return (
-                      <div key={grade} className="space-y-2">
-                        <div className={cn("text-[10px] font-bold tracking-wider", GRADE_COLORS[grade].text)}>
-                          [{grade}]
-                        </div>
-                        <div className="space-y-1.5">
-                          {items.map(item => (
-                            <div key={item.name} className="grid grid-cols-[24px_1fr_auto_56px_56px_56px] gap-2 items-center">
-                              <img
-                                src={item.image}
-                                alt={item.name}
-                                width={22}
-                                height={22}
-                                className="object-contain [image-rendering:pixelated]"
-                              />
-                              <div>
-                                <p className="text-xs font-medium text-foreground truncate">{item.name}</p>
-                                <p className="text-[9px] text-muted-foreground">
-                                  {item.minPrice.toLocaleString()}~{item.maxPrice.toLocaleString()} G
-                                </p>
-                              </div>
-                              <div className="text-right">
-                                {foodPrices[item.name] ? (
-                                  <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 whitespace-nowrap">
-                                    {foodPrices[item.name].toLocaleString()} G
-                                  </span>
-                                ) : (
-                                  <span className="text-[10px] text-muted-foreground/50">-</span>
-                                )}
-                              </div>
-                              <input
-                                type="number"
-                                min={0}
-                                placeholder="0"
-                                value={foodBoxCounts[item.name] || ""}
-                                onChange={e => updateFoodBoxCount(item.name, Math.max(0, Number(e.target.value)))}
-                                className="w-full h-9 px-1 rounded-md text-sm font-mono text-center bg-background border border-border text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
-                              />
-                              <input
-                                type="number"
-                                min={0}
-                                placeholder="0"
-                                value={foodSetCounts[item.name] || ""}
-                                onChange={e => updateFoodSetCount(item.name, Math.max(0, Number(e.target.value)))}
-                                className="w-full h-9 px-1 rounded-md text-sm font-mono text-center bg-background border border-border text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
-                              />
-                              <input
-                                type="number"
-                                min={0}
-                                placeholder="0"
-                                value={foodCounts[item.name] || ""}
-                                onChange={e => updateFoodCount(item.name, Math.max(0, Number(e.target.value)))}
-                                className="w-full h-9 px-1 rounded-md text-sm font-mono text-center bg-background border border-border text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
-                              />
-                            </div>
-                          ))}
-                        </div>
+                ))}
+
+                <div className="space-y-5 pt-2">
+                  {selectedNormalFoods.length === 0 ? (
+                    <p className="text-center py-4 text-[12px] text-muted-foreground">
+                      위에서 판매할 요리를 선택해주세요.
+                    </p>
+                  ) : (
+                    <>
+                      <div className="grid grid-cols-[24px_1fr_auto_56px_56px_56px] gap-2 px-0.5">
+                        <div /><div /><div />
+                        <span className="text-[9px] text-center text-muted-foreground">상자</span>
+                        <span className="text-[9px] text-center text-muted-foreground">세트</span>
+                        <span className="text-[9px] text-center text-muted-foreground">개</span>
                       </div>
-                    );
-                  })}
-                </>
-              )}
-            </div>
+                      {FOOD_GRADES.map(grade => {
+                        const items = FOOD_ITEMS.filter(f => f.grade === grade && selectedNormalFoods.includes(f.name));
+                        if (items.length === 0) return null;
+                        return (
+                          <div key={grade} className="space-y-2">
+                            <div className={cn("text-[10px] font-bold tracking-wider", GRADE_COLORS[grade].text)}>
+                              [{grade}]
+                            </div>
+                            <div className="space-y-1.5">
+                              {items.map(item => (
+                                <div key={item.name} className="grid grid-cols-[24px_1fr_auto_56px_56px_56px] gap-2 items-center">
+                                  <img
+                                    src={item.image}
+                                    alt={item.name}
+                                    width={22}
+                                    height={22}
+                                    className="object-contain [image-rendering:pixelated]"
+                                  />
+                                  <div>
+                                    <p className="text-xs font-medium text-foreground truncate">{item.name}</p>
+                                    <p className="text-[9px] text-muted-foreground">
+                                      {item.minPrice.toLocaleString()}~{item.maxPrice.toLocaleString()} G
+                                    </p>
+                                  </div>
+                                  <div className="text-right">
+                                    {foodPrices[item.name] ? (
+                                      <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 whitespace-nowrap">
+                                        {foodPrices[item.name].toLocaleString()} G
+                                      </span>
+                                    ) : (
+                                      <span className="text-[10px] text-muted-foreground/50">-</span>
+                                    )}
+                                  </div>
+                                  <input
+                                    type="number"
+                                    min={0}
+                                    placeholder="0"
+                                    value={foodBoxCounts[item.name] || ""}
+                                    onChange={e => updateFoodBoxCount(item.name, Math.max(0, Number(e.target.value)))}
+                                    className="w-full h-9 px-1 rounded-md text-sm font-mono text-center bg-background border border-border text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                                  />
+                                  <input
+                                    type="number"
+                                    min={0}
+                                    placeholder="0"
+                                    value={foodSetCounts[item.name] || ""}
+                                    onChange={e => updateFoodSetCount(item.name, Math.max(0, Number(e.target.value)))}
+                                    className="w-full h-9 px-1 rounded-md text-sm font-mono text-center bg-background border border-border text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                                  />
+                                  <input
+                                    type="number"
+                                    min={0}
+                                    placeholder="0"
+                                    value={foodCounts[item.name] || ""}
+                                    onChange={e => updateFoodCount(item.name, Math.max(0, Number(e.target.value)))}
+                                    className="w-full h-9 px-1 rounded-md text-sm font-mono text-center bg-background border border-border text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                                  />
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* 황금 요리 섹션 */}
+            {showGolden && (
+              <div className="pb-1 border-b border-border space-y-3">
+                <div className="flex items-center gap-2">
+                  <span className="text-[11px] font-bold text-amber-600 dark:text-amber-300">황금 요리 </span>
+                </div>
+                {FOOD_GRADES.map(grade => (
+                  <div key={grade} className="space-y-1.5">
+                    <div className={cn("text-[10px] font-bold", GRADE_COLORS[grade].text)}>[{grade}]</div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {FOOD_ITEMS.filter(f => f.grade === grade).map(item => {
+                        const selected = selectedGoldenFoods.includes(item.name);
+                        return (
+                          <button
+                            key={item.name}
+                            onClick={() => toggleGoldenFood(item.name)}
+                            className={cn(
+                              "flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] border transition-all",
+                              selected
+                                ? "bg-amber-50 dark:bg-amber-950/30 border-amber-400 dark:border-amber-600 text-amber-700 dark:text-amber-300 font-semibold"
+                                : "bg-muted/50 border-border text-muted-foreground hover:bg-muted",
+                            )}
+                          >
+                            <img
+                              src={toGoldImage(item.image)}
+                              alt={item.name}
+                              width={16}
+                              height={16}
+                              className="object-contain [image-rendering:pixelated]"
+                            />
+                            {item.name}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ))}
+
+                <div className="space-y-5 pt-2">
+                  {selectedGoldenFoods.length === 0 ? (
+                    <p className="text-center py-4 text-[12px] text-muted-foreground">
+                      위에서 판매할 황금 요리를 선택해주세요.
+                    </p>
+                  ) : (
+                    <>
+                      <div className="grid grid-cols-[24px_1fr_auto_56px_56px_56px] gap-2 px-0.5">
+                        <div /><div /><div />
+                        <span className="text-[9px] text-center text-muted-foreground">상자</span>
+                        <span className="text-[9px] text-center text-muted-foreground">세트</span>
+                        <span className="text-[9px] text-center text-muted-foreground">개</span>
+                      </div>
+                      {FOOD_GRADES.map(grade => {
+                        const items = FOOD_ITEMS.filter(f => f.grade === grade && selectedGoldenFoods.includes(f.name));
+                        if (items.length === 0) return null;
+                        return (
+                          <div key={grade} className="space-y-2">
+                            <div className={cn("text-[10px] font-bold tracking-wider", GRADE_COLORS[grade].text)}>
+                              [{grade}]
+                            </div>
+                            <div className="space-y-1.5">
+                              {items.map(item => {
+                                const key = toGoldKey(item.name);
+                                const goldPrice = foodPrices[item.name]
+                                  ? Math.round(foodPrices[item.name] * GOLD_PRICE_MULTIPLIER)
+                                  : 0;
+                                return (
+                                  <div key={item.name} className="grid grid-cols-[24px_1fr_auto_56px_56px_56px] gap-2 items-center">
+                                    <img
+                                      src={toGoldImage(item.image)}
+                                      alt={item.name}
+                                      width={22}
+                                      height={22}
+                                      className="object-contain [image-rendering:pixelated]"
+                                    />
+                                    <div>
+                                      <p className="text-xs font-medium text-foreground truncate">
+                                        <span className="text-amber-600 dark:text-amber-300">황금</span> {item.name}
+                                      </p>
+                                    </div>
+                                    <div className="text-right">
+                                      {goldPrice > 0 ? (
+                                        <span className="text-[11px] font-semibold text-amber-600 dark:text-amber-400 whitespace-nowrap">
+                                          {goldPrice.toLocaleString()} G
+                                        </span>
+                                      ) : (
+                                        <span className="text-[10px] text-muted-foreground/50">-</span>
+                                      )}
+                                    </div>
+                                    <input
+                                      type="number"
+                                      min={0}
+                                      placeholder="0"
+                                      value={foodBoxCounts[key] || ""}
+                                      onChange={e => updateFoodBoxCount(key, Math.max(0, Number(e.target.value)))}
+                                      className="w-full h-9 px-1 rounded-md text-sm font-mono text-center bg-background border border-border text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                                    />
+                                    <input
+                                      type="number"
+                                      min={0}
+                                      placeholder="0"
+                                      value={foodSetCounts[key] || ""}
+                                      onChange={e => updateFoodSetCount(key, Math.max(0, Number(e.target.value)))}
+                                      className="w-full h-9 px-1 rounded-md text-sm font-mono text-center bg-background border border-border text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                                    />
+                                    <input
+                                      type="number"
+                                      min={0}
+                                      placeholder="0"
+                                      value={foodCounts[key] || ""}
+                                      onChange={e => updateFoodCount(key, Math.max(0, Number(e.target.value)))}
+                                      className="w-full h-9 px-1 rounded-md text-sm font-mono text-center bg-background border border-border text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                                    />
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </>
+                  )}
+                </div>
+              </div>
+            )}
 
             {/* Crop bundles */}
             <div className="border-t border-border pt-5 space-y-4">
@@ -575,7 +737,7 @@ export function FarmerRevenueClient() {
                                 [{grade} 요리]
                               </div>
                               {items.map(row => (
-                                <div key={row.name} className="grid grid-cols-[1fr_60px_90px] gap-2 items-center text-slate-700 dark:text-slate-200">
+                                <div key={`${row.name}-${row.isGolden ? 'g' : 'n'}`} className="grid grid-cols-[1fr_60px_90px] gap-2 items-center text-slate-700 dark:text-slate-200">
                                   <span className="truncate font-sans text-[11px] font-medium flex items-center gap-1">
                                     <img
                                       src={row.image}
@@ -584,6 +746,9 @@ export function FarmerRevenueClient() {
                                       height={14}
                                       className="object-contain [image-rendering:pixelated] shrink-0"
                                     />
+                                    {row.isGolden && (
+                                      <span className="text-amber-600 dark:text-amber-300 font-bold">황금</span>
+                                    )}
                                     {row.name}
                                   </span>
                                   <span className="text-right font-mono text-slate-400 dark:text-slate-400">{row.count}</span>

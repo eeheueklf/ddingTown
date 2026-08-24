@@ -74,6 +74,7 @@ export function FoodPriceClient() {
 
   const [draft, setDraft] = useState<Record<string, number>>({})
   const [open, setOpen] = useState(false)
+  const [isGolden, setIsGolden] = useState(false)
   const cardRef = useRef<HTMLElement>(null)
   const [isSavingImage, setIsSavingImage] = useState(false)
   const [isCopyingImage, setIsCopyingImage] = useState(false)
@@ -198,18 +199,37 @@ export function FoodPriceClient() {
 
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
                   <div className="space-y-0.5">
-                    <h2 className="text-xl font-bold text-slate-900 dark:text-white">요리 시세</h2>
+                    <h2 className="text-xl font-bold text-slate-900 dark:text-white">
+                      {isGolden ? "황금 요리 시세" : "요리 시세"}
+                    </h2>
                     <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
                       {formatCyclePeriod()}
                     </p>
                   </div>
-                  <Button
-                    onClick={openDialog}
-                    className="gap-2 shrink-0 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:bg-emerald-500/20 dark:hover:bg-emerald-500/30 dark:text-emerald-300 border border-emerald-200/30 dark:border-emerald-500/20 rounded-xl transition-all duration-200 font-semibold shadow-xs"
-                  >
-                    <Pencil className="w-4 h-4" />
-                    시세 수정
-                  </Button>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => setIsGolden(v => !v)}
+                      className={cn(
+                        "gap-1.5 inline-flex items-center px-3 py-2 rounded-xl border transition-all duration-200 font-semibold text-sm shadow-xs cursor-pointer",
+                        isGolden
+                          ? "bg-amber-400/20 hover:bg-amber-400/30 text-amber-700 dark:bg-amber-400/25 dark:hover:bg-amber-400/35 dark:text-amber-200 border-amber-300/50 dark:border-amber-400/40"
+                          : "bg-slate-500/5 hover:bg-slate-500/10 text-slate-600 dark:text-slate-300 border-slate-300/50 dark:border-slate-600/40"
+                      )}
+                      aria-pressed={isGolden}
+                      title="황금 요리"
+                    >
+                      <span className="text-base leading-none">✨</span>
+                      황금 요리
+                    </button>
+                    <Button
+                      onClick={openDialog}
+                      className="gap-2 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:bg-emerald-500/20 dark:hover:bg-emerald-500/30 dark:text-emerald-300 border border-emerald-200/30 dark:border-emerald-500/20 rounded-xl transition-all duration-200 font-semibold shadow-xs"
+                    >
+                      <Pencil className="w-4 h-4" />
+                      시세 수정
+                    </Button>
+                  </div>
                 </div>
 
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
@@ -218,9 +238,10 @@ export function FoodPriceClient() {
                       <div className={cn("text-[10px] font-bold tracking-wider mb-2 px-0.5", GRADE_COLORS[grade].label)}>[{grade}]</div>
                       <div className="flex flex-col gap-2">
                         {FOOD_ITEMS.filter(f => f.grade === grade).map(item => {
-                          const price = prices[item.name] || 0
-                          const percentage = price > 0 && item.maxPrice > 0
-                            ? Math.floor((price / item.maxPrice) * 100)
+                          const basePrice = prices[item.name] || 0
+                          const price = isGolden ? Math.round(basePrice * 1.85) : basePrice
+                          const percentage = basePrice > 0 && item.maxPrice > 0
+                            ? Math.floor((basePrice / item.maxPrice) * 100)
                             : 0
                           return (
                             <div
@@ -237,7 +258,9 @@ export function FoodPriceClient() {
                                 GRADE_COLORS[item.grade].box,
                               )}>
                                 <img
-                                  src={item.image}
+                                  src={isGolden
+                                    ? item.image.replace('/cook_item/', '/cook_item_golden/').replace(/\.png$/, '_gold.png')
+                                    : item.image}
                                   alt={item.name}
                                   width={26}
                                   height={26}

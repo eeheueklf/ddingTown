@@ -1,5 +1,13 @@
 import { FOOD_ITEMS, CROP_BUNDLE_TYPES, type FoodGrade, type CropBundleType } from '@/lib/data/farmer_cooking';
 
+export const GOLD_KEY_PREFIX = 'gold:';
+export const GOLD_PRICE_MULTIPLIER = 1.85;
+export const toGoldKey = (name: string) => `${GOLD_KEY_PREFIX}${name}`;
+export const isGoldKey = (key: string) => key.startsWith(GOLD_KEY_PREFIX);
+export const baseFoodName = (key: string) => isGoldKey(key) ? key.slice(GOLD_KEY_PREFIX.length) : key;
+export const toGoldImage = (image: string) =>
+  image.replace('/cook_item/', '/cook_item_golden/').replace(/\.png$/, '_gold.png');
+
 export type FoodBreakdownRow = {
   grade: FoodGrade;
   name: string;
@@ -7,6 +15,7 @@ export type FoodBreakdownRow = {
   count: number;
   unitPrice: number;
   revenue: number;
+  isGolden: boolean;
 };
 
 export type CropBundleBreakdownRow = {
@@ -58,15 +67,29 @@ export function calculateFarmerRevenue(
   let baseRevenue = 0;
   let foodPriceRevenue = 0;
 
-  for (const item of FOOD_ITEMS) {
-    const count = foodCounts[item.name] ?? 0;
+  const itemByName = new Map(FOOD_ITEMS.map(i => [i.name, i] as const));
+  for (const key of Object.keys(foodCounts)) {
+    const count = foodCounts[key] ?? 0;
     if (count === 0) continue;
-    const unitPrice = foodPrices[item.name] ?? 0;
+    const golden = isGoldKey(key);
+    const baseName = baseFoodName(key);
+    const item = itemByName.get(baseName);
+    if (!item) continue;
+    const baseUnitPrice = foodPrices[baseName] ?? 0;
+    const unitPrice = golden ? Math.round(baseUnitPrice * GOLD_PRICE_MULTIPLIER) : baseUnitPrice;
     const revenue = Math.ceil(unitPrice * expertMultiplier) * count;
     foodRevenue += revenue;
     baseRevenue += unitPrice * count;
     foodPriceRevenue += Math.ceil(unitPrice * (1 + foodPriceEffect / 100)) * count;
-    foodBreakdown.push({ grade: item.grade, name: item.name, image: item.image, count, unitPrice, revenue });
+    foodBreakdown.push({
+      grade: item.grade,
+      name: item.name,
+      image: golden ? toGoldImage(item.image) : item.image,
+      count,
+      unitPrice,
+      revenue,
+      isGolden: golden,
+    });
   }
 
   const foodPriceBonus = foodPriceRevenue - baseRevenue;

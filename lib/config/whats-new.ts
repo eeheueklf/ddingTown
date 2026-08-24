@@ -2,7 +2,21 @@ import { cdn } from '@/lib/utils/cdn'
 
 export const NEWFEATURES = [
   {
-    version: "v2.21.1",
+    version: "v2.22.1",
+    date: "2026.08.24",
+    title: "황금 요리 추가",
+    description: `재배 요리 오늘의 수익과 요리 시세에서 황금 요리를 추가하였습니다`,
+    img: cdn("/img/home/whats-new/v2.22.3.png"),
+  },
+  {
+    version: "v2.22.1",
+    date: "2026.08.24",
+    title: "채광 세공품 계산 개선",
+    description: `채광 일일 수익 세공품UI를 개선하였습니다. (의견: @젤리님)`,
+    img: cdn("/img/home/whats-new/v2.22.2.png"),
+  },
+  {
+    version: "v2.21.0",
     date: "2026.08.05",
     title: "연금 계산기 완성품 필터링",
     description: `완성품 클릭 시 해당 완성품의 필요 재료를 확인할 수 있습니다.(제안:@다루님)`,

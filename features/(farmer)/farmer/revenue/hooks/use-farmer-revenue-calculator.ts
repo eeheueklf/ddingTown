@@ -5,7 +5,7 @@ import { useLocalStorage } from '@/shared/hooks/use-local-storage';
 import { STORAGE_KEYS } from '@/lib/config/storage-keys';
 import { FOOD_ITEMS } from '@/lib/data/farmer_cooking';
 import { FARMER_SKILL_DATA } from '@/lib/data/farmer_info';
-import { calculateFarmerRevenue, type FarmerRevenueResult } from '../lib/calculate-farmer-revenue';
+import { calculateFarmerRevenue, isGoldKey, toGoldKey, type FarmerRevenueResult } from '../lib/calculate-farmer-revenue';
 import type { FarmerConfig } from '@/features/(farmer)/farmer/setting/service/farmer-simulator-service';
 
 const DEFAULT_EXPERT: FarmerConfig = {
@@ -183,8 +183,20 @@ export function useFarmerRevenueCalculator() {
       prev.includes(name) ? prev.filter(n => n !== name) : [...prev, name],
     );
 
-  const selectAllFoods = () => setSelectedFoods(FOOD_ITEMS.map(f => f.name));
-  const clearAllFoods = () => setSelectedFoods([]);
+  const selectAllFoods = () =>
+    setSelectedFoods(prev => {
+      const goldEntries = prev.filter(isGoldKey);
+      return [...FOOD_ITEMS.map(f => f.name), ...goldEntries];
+    });
+  const clearAllFoods = () => setSelectedFoods(prev => prev.filter(isGoldKey));
+
+  const toggleGoldenFood = (name: string) => toggleFood(toGoldKey(name));
+  const selectAllGoldenFoods = () =>
+    setSelectedFoods(prev => {
+      const normalEntries = prev.filter(k => !isGoldKey(k));
+      return [...normalEntries, ...FOOD_ITEMS.map(f => toGoldKey(f.name))];
+    });
+  const clearAllGoldenFoods = () => setSelectedFoods(prev => prev.filter(k => !isGoldKey(k)));
 
   return {
     selectedFoods,
@@ -224,5 +236,8 @@ export function useFarmerRevenueCalculator() {
     toggleFood,
     selectAllFoods,
     clearAllFoods,
+    toggleGoldenFood,
+    selectAllGoldenFoods,
+    clearAllGoldenFoods,
   };
 }
