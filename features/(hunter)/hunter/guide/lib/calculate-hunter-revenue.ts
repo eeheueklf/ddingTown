@@ -145,11 +145,12 @@ export function calculateHunterRevenue(cfg: HunterRevenueConfig): HunterRevenueR
   const rouletteRate = HUNTER_ROULETTE_RATES[Math.min(5, cfg.hunterRouletteLevel ?? 0)] / 100;
   const rouletteLootPerDay = kills * rouletteRate * ROULETTE_EXPECTED_LOOT_PER_EVENT;
 
-  // Contract (전리품 30개 = 계약서 1장, 영혼 1개 = 전리품 15개)
+  // Contract (전리품 30개 = 계약서 1장, 영혼 1개 = 전리품 15개, 영혼불꽃 2개 = 계약서 1장)
   const contractsPerDay = Math.floor((kills * sword.lootDrops + soulsPerDay * 15 + lootLuckPerDay + rouletteLootPerDay) / 30);
-  const contractMaterialCostPerDay = contractsPerDay * (cfg.contractMaterialCost / 64);
+  const soulflamePerContract = cfg.contractMaterialCost / 64 * 2;
+  const contractMaterialCostPerDay = contractsPerDay * soulflamePerContract;
   const contractRevenue = cfg.contractEnabled
-    ? contractsPerDay * (cfg.contractPrice - cfg.contractMaterialCost / 64)
+    ? contractsPerDay * (cfg.contractPrice - soulflamePerContract)
     : 0;
 
   // Inscription investigation
