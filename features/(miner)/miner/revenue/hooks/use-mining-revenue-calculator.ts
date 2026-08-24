@@ -4,7 +4,7 @@ import { useMemo } from "react";
 import { useLocalStorage } from "@/shared/hooks/use-local-storage";
 import { STORAGE_KEYS } from "@/lib/config/storage-keys";
 import { ORE_TYPES, type OreType } from "@/lib/data/miner";
-import { type GemId } from "@/lib/data/miner_gem";
+import { GEM_TYPES, type GemId } from "@/lib/data/miner_gem";
 import {
   calculateMiningRevenue,
   type GemCraftCount,
@@ -70,6 +70,10 @@ export function useMiningRevenueCalculator() {
     STORAGE_KEYS.MINER_REVENUE_GEMCRAFT_PRICES,
     {},
   );
+  const [selectedGems, setSelectedGems] = useLocalStorage<GemId[]>(
+    STORAGE_KEYS.MINER_REVENUE_SELECTED_GEMS,
+    [],
+  );
   const [ingotProcEnabled, setIngotProcEnabled] = useLocalStorage<boolean>(
     STORAGE_KEYS.MINER_REVENUE_INGOTPROC_ENABLED,
     false,
@@ -102,6 +106,7 @@ export function useMiningRevenueCalculator() {
         prices: effectivePrices,
         dropsEnabled,
         gemCraftEnabled,
+        selectedGems,
         gemCraftCounts,
         gemCraftPrices,
         ingotProcEnabled,
@@ -117,6 +122,7 @@ export function useMiningRevenueCalculator() {
       effectivePrices,
       dropsEnabled,
       gemCraftEnabled,
+      selectedGems,
       gemCraftCounts,
       gemCraftPrices,
       ingotProcEnabled,
@@ -145,6 +151,14 @@ export function useMiningRevenueCalculator() {
 
   const updateIngotProcPrice = (id: IngotProcId, value: number) =>
     setIngotProcPrices(prev => ({ ...prev, [id]: Math.max(0, value) }));
+
+  const toggleGem = (gemId: GemId) =>
+    setSelectedGems(prev =>
+      prev.includes(gemId) ? prev.filter(id => id !== gemId) : [...prev, gemId],
+    );
+
+  const selectAllGems = () => setSelectedGems(GEM_TYPES.map(g => g.id));
+  const clearAllGems = () => setSelectedGems([]);
 
   const resetAll = () => {
     setOreCount(0);
@@ -183,6 +197,10 @@ export function useMiningRevenueCalculator() {
     gemCraftPrices,
     updateGemCraftCount,
     updateGemCraftPrice,
+    selectedGems,
+    toggleGem,
+    selectAllGems,
+    clearAllGems,
     ingotProcEnabled,
     setIngotProcEnabled,
     ingotProcCounts,

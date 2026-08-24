@@ -7,7 +7,7 @@ import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { toPng, toBlob } from "html-to-image";
 import { toast } from "sonner";
 import { ORE_TYPES, INGOT_PRICE, type OreType } from "@/lib/data/miner";
-import { ORE_COLORS } from "@/lib/data/miner_gem";
+import { GEM_TYPES, ORE_COLORS, type GemOreType } from "@/lib/data/miner_gem";
 import { useGamePrices } from "@/shared/hooks/use-game-prices";
 import { cn } from "@/lib/utils/format";
 import { useMiningRevenueCalculator } from "../hooks/use-mining-revenue-calculator";
@@ -56,6 +56,10 @@ export function MiningRevenueClient() {
     gemCraftPrices,
     updateGemCraftCount,
     updateGemCraftPrice,
+    selectedGems,
+    toggleGem,
+    selectAllGems,
+    clearAllGems,
     ingotProcEnabled,
     setIngotProcEnabled,
     ingotProcCounts,
@@ -153,8 +157,17 @@ export function MiningRevenueClient() {
 
   const oreInfo = ORE_TYPES[targetOre];
   const gemsForOre = useMemo(() => getGemsByOre(targetOre), [targetOre]);
-  const headerGemImage = gemsForOre[0]?.gemImage ?? cdn("/img/miner/geode_gem/gem1_1.png");
-  const headerProductImage = gemsForOre[0]?.productImage ?? cdn("/img/miner/luxury/luxury1_3.png");
+  const selectedGemObjs = useMemo(
+    () => GEM_TYPES.filter(g => selectedGems.includes(g.id)),
+    [selectedGems],
+  );
+  const headerGemImage = selectedGemObjs[0]?.gemImage ?? gemsForOre[0]?.gemImage ?? cdn("/img/miner/geode_gem/gem1_1.png");
+  const headerProductImage = selectedGemObjs[0]?.productImage ?? gemsForOre[0]?.productImage ?? cdn("/img/miner/luxury/luxury1_3.png");
+  const gemsByOreGroup = useMemo(() => {
+    const groups: Record<GemOreType, typeof GEM_TYPES> = { corum: [], leaftone: [], serent: [] };
+    for (const gem of GEM_TYPES) groups[gem.oreType].push(gem);
+    return groups;
+  }, []);
 
   const gemCraftMismatch =
     gemCraftEnabled && geodeCount > 0 && result.gemCraftTotalCount > 0 && result.gemCraftTotalCount !== geodeCount;
@@ -176,7 +189,7 @@ export function MiningRevenueClient() {
         <div className="flex-1 min-w-0 w-full">
           <section className="bg-card p-5 rounded-2xl shadow-sm border border-border space-y-5">
             <div className="flex items-center justify-between flex-wrap gap-2">
-              <h2 className="text-sm font-bold text-foreground">목표 광석</h2>
+              <h2 className="text-sm font-bold text-foreground">표시할 내역</h2>
               <button
                 onClick={resetAll}
                 className="flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground transition-colors"
@@ -186,29 +199,7 @@ export function MiningRevenueClient() {
               </button>
             </div>
 
-            <div className="grid grid-cols-3 gap-2">
-              {ORE_OPTIONS.map(ore => {
-                const isSelected = targetOre === ore;
-                const colors = ORE_COLORS[ore];
-                return (
-                  <button
-                    key={ore}
-                    onClick={() => setTargetOre(ore)}
-                    className={cn(
-                      "px-3 py-2.5 rounded-lg border text-xs font-bold transition-colors",
-                      isSelected
-                        ? colors.selected
-                        : `bg-card text-muted-foreground border-border ${colors.unselected}`,
-                    )}
-                  >
-                    {ORE_TYPES[ore].name}
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="border-t border-border pt-5 space-y-2">
-              <h2 className="text-sm font-bold text-foreground">표시할 내역</h2>
+            <div className="space-y-2">
               <div className="grid grid-cols-3 gap-2 pt-1">
                 {([
                   { checked: dropsEnabled, onChange: setDropsEnabled, label: "채광 드랍", imgSrc: ORE_IMAGE[targetOre] },
@@ -248,7 +239,29 @@ export function MiningRevenueClient() {
 
             {dropsEnabled && (
               <div className="border-t border-border pt-5 space-y-3">
-                <h2 className="text-sm font-bold text-foreground">채광 드랍</h2>
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <h2 className="text-sm font-bold text-foreground">채광 드랍</h2>
+                  <div className="inline-flex rounded-lg border border-border overflow-hidden">
+                    {ORE_OPTIONS.map(ore => {
+                      const isSelected = targetOre === ore;
+                      const colors = ORE_COLORS[ore];
+                      return (
+                        <button
+                          key={ore}
+                          onClick={() => setTargetOre(ore)}
+                          className={cn(
+                            "px-3 py-1 text-[11px] font-semibold transition-colors",
+                            isSelected
+                              ? colors.selected
+                              : `bg-card text-muted-foreground ${colors.unselected}`,
+                          )}
+                        >
+                          {ORE_TYPES[ore].name}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
                 <NumberInputRow
                   label={`${oreInfo.name} 광석`}
                   image={ORE_IMAGE[targetOre]}
@@ -276,10 +289,6 @@ export function MiningRevenueClient() {
                   image={GEODE_IMAGE[targetOre]}
                   value={geodeCount}
                   onChange={setGeodeCount}
-                  unitPrice={prices.geode}
-                  onPriceChange={v => updatePrice("geode", v)}
-                  pricePlaceholder={String(oreInfo.gemPrice)}
-                  showPrice
                   unit="개"
                 />
                 <NumberInputRow
@@ -300,73 +309,147 @@ export function MiningRevenueClient() {
             )}
 
             {gemCraftEnabled && (
-              <div className="border-t border-border pt-5">
-                <div className="flex items-center gap-2 mb-4">
-                  <span className="text-sm font-bold text-foreground">세공품 정산</span>
+              <div className="border-t border-border pt-5 space-y-4">
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <div className="flex items-center gap-2">
+                    <h2 className="text-sm font-bold text-foreground">세공품 정산</h2>
+                    {selectedGems.length > 0 && (
+                      <span className="text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/30 px-1.5 py-0.5 rounded-full">
+                        {selectedGems.length}
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex gap-1">
+                    <button
+                      onClick={selectAllGems}
+                      className="text-[10px] px-2 py-0.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+                    >
+                      전체 선택
+                    </button>
+                    <button
+                      onClick={clearAllGems}
+                      className="text-[10px] px-2 py-0.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+                    >
+                      전체 해제
+                    </button>
+                  </div>
                 </div>
 
-                <div className="space-y-3">
-                  {gemsForOre.map(gem => {
-                    const counts = gemCraftCounts[gem.id] ?? { normal: 0, mythic: 0 };
-                    const pricesOfGem = gemCraftPrices[gem.id] ?? { normal: 0, mythic: 0 };
-                    return (
-                      <div
-                        key={gem.id}
-                        className="bg-background border border-border rounded-lg p-3 space-y-2"
-                      >
-                        <div className="flex items-center gap-2">
-                          <img
-                            src={gem.productImage}
-                            alt={gem.productName}
-                            width={24}
-                            height={24}
-                            className="object-contain [image-rendering:pixelated]"
-                          />
-                          <div className="flex-1 min-w-0">
-                            <div className="text-xs font-bold text-foreground truncate">{gem.productName}</div>
-                            <div className="text-[10px] text-muted-foreground">{gem.name}</div>
+                <div className="space-y-2.5">
+                  {(ORE_OPTIONS as GemOreType[]).map(ore => (
+                    <div key={ore} className="flex items-start gap-2">
+                      <span className={cn(
+                        "shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded border mt-0.5",
+                        ORE_COLORS[ore].accent,
+                        ORE_COLORS[ore].border,
+                      )}>
+                        {ORE_TYPES[ore].name}
+                      </span>
+                      <div className="flex flex-wrap gap-1.5 flex-1">
+                        {gemsByOreGroup[ore].map(gem => {
+                          const selected = selectedGems.includes(gem.id);
+                          return (
+                            <button
+                              key={gem.id}
+                              onClick={() => toggleGem(gem.id)}
+                              className={cn(
+                                "flex items-center gap-1 pl-1 pr-2 py-0.5 rounded-md text-[11px] border transition-all",
+                                selected
+                                  ? "bg-emerald-50 dark:bg-emerald-950/30 border-emerald-400 dark:border-emerald-600 text-emerald-700 dark:text-emerald-300 font-semibold"
+                                  : "bg-transparent border-border text-muted-foreground hover:bg-muted",
+                              )}
+                            >
+                              <img
+                                src={gem.productImage}
+                                alt={gem.name}
+                                width={18}
+                                height={18}
+                                className="object-contain [image-rendering:pixelated]"
+                              />
+                              {gem.name}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {selectedGemObjs.length === 0 ? (
+                  <p className="text-[11px] text-muted-foreground text-center py-3 border border-dashed border-border rounded-lg">
+                    세공할 귀중품을 선택해주세요.
+                  </p>
+                ) : (
+                  <div className="space-y-2">
+                    {selectedGemObjs.map(gem => {
+                      const counts = gemCraftCounts[gem.id] ?? { normal: 0, mythic: 0 };
+                      const pricesOfGem = gemCraftPrices[gem.id] ?? { normal: 0, mythic: 0 };
+                      return (
+                        <div
+                          key={gem.id}
+                          className="bg-background border border-border rounded-lg p-3 space-y-2"
+                        >
+                          <div className="flex items-center gap-2">
+                            <img
+                              src={gem.productImage}
+                              alt={gem.productName}
+                              width={22}
+                              height={22}
+                              className="object-contain [image-rendering:pixelated]"
+                            />
+                            <div className="flex-1 min-w-0">
+                              <div className="text-xs font-bold text-foreground truncate leading-tight">{gem.productName}</div>
+                              <div className="text-[10px] text-muted-foreground">{gem.name}</div>
+                            </div>
+                            <button
+                              onClick={() => toggleGem(gem.id)}
+                              className="text-[10px] text-muted-foreground hover:text-foreground px-1.5 py-0.5 rounded hover:bg-muted transition-colors"
+                              aria-label="제거"
+                            >
+                              ×
+                            </button>
+                          </div>
+                          <div className="grid grid-cols-[40px_1fr_1fr] gap-2 items-center">
+                            <span className="text-[10px] font-semibold text-muted-foreground text-center">일반</span>
+                            <LabeledNumberInput
+                              value={counts.normal}
+                              onChange={v => updateGemCraftCount(gem.id, "normal", v)}
+                              suffix="개"
+                              placeholder="0"
+                            />
+                            <LabeledNumberInput
+                              value={pricesOfGem.normal}
+                              onChange={v => updateGemCraftPrice(gem.id, "normal", v)}
+                              suffix="G"
+                              placeholder="총 골드"
+                            />
+                          </div>
+                          <div className="grid grid-cols-[40px_1fr_1fr] gap-2 items-center">
+                            <span className="text-[10px] font-bold text-amber-600 dark:text-amber-400 text-center">탁월한</span>
+                            <LabeledNumberInput
+                              value={counts.mythic}
+                              onChange={v => updateGemCraftCount(gem.id, "mythic", v)}
+                              suffix="개"
+                              placeholder="0"
+                            />
+                            <LabeledNumberInput
+                              value={pricesOfGem.mythic}
+                              onChange={v => updateGemCraftPrice(gem.id, "mythic", v)}
+                              suffix="G"
+                              placeholder="총 골드"
+                            />
                           </div>
                         </div>
-                        <div className="grid grid-cols-[44px_1fr_1fr] gap-2 items-center">
-                          <span className="text-[10px] font-semibold text-muted-foreground text-center">일반</span>
-                          <LabeledNumberInput
-                            value={counts.normal}
-                            onChange={v => updateGemCraftCount(gem.id, "normal", v)}
-                            suffix="개"
-                            placeholder="0"
-                          />
-                          <LabeledNumberInput
-                            value={pricesOfGem.normal}
-                            onChange={v => updateGemCraftPrice(gem.id, "normal", v)}
-                            suffix="G"
-                            placeholder="총 골드"
-                          />
-                        </div>
-                        <div className="grid grid-cols-[44px_1fr_1fr] gap-2 items-center">
-                          <span className="text-[10px] font-bold text-amber-600 dark:text-amber-400 text-center">탁월한</span>
-                          <LabeledNumberInput
-                            value={counts.mythic}
-                            onChange={v => updateGemCraftCount(gem.id, "mythic", v)}
-                            suffix="개"
-                            placeholder="0"
-                          />
-                          <LabeledNumberInput
-                            value={pricesOfGem.mythic}
-                            onChange={v => updateGemCraftPrice(gem.id, "mythic", v)}
-                            suffix="G"
-                            placeholder="총 골드"
-                          />
-                        </div>
-                      </div>
-                    );
-                  })}
+                      );
+                    })}
+                  </div>
+                )}
 
-                  {gemCraftMismatch && (
-                    <p className="text-[11px] text-amber-600 dark:text-amber-400">
-                      세공품 합계 {result.gemCraftTotalCount}개
-                    </p>
-                  )}
-                </div>
+                {gemCraftMismatch && (
+                  <p className="text-[11px] text-amber-600 dark:text-amber-400">
+                    세공품 합계 {result.gemCraftTotalCount}개
+                  </p>
+                )}
               </div>
             )}
 

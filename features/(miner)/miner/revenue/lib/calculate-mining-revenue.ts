@@ -62,6 +62,7 @@ export interface MiningRevenueInput {
   prices: { ore: number; geode: number };
   dropsEnabled: boolean;
   gemCraftEnabled: boolean;
+  selectedGems: GemId[];
   gemCraftCounts: Partial<Record<GemId, GemCraftCount>>;
   gemCraftPrices: Partial<Record<GemId, GemCraftPrice>>;
   ingotProcEnabled: boolean;
@@ -83,7 +84,8 @@ export function calculateMiningRevenue(input: MiningRevenueInput): MiningRevenue
   let gemCraftTotalCount = 0;
 
   if (input.gemCraftEnabled) {
-    for (const gem of getGemsByOre(input.targetOre)) {
+    const selectedGemObjs = GEM_TYPES.filter(g => input.selectedGems.includes(g.id));
+    for (const gem of selectedGemObjs) {
       const counts = input.gemCraftCounts[gem.id] ?? { normal: 0, mythic: 0 };
       const prices = input.gemCraftPrices[gem.id] ?? { normal: 0, mythic: 0 };
       const normalCount = Math.max(0, counts.normal ?? 0);

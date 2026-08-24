@@ -125,6 +125,7 @@ export const STORAGE_KEYS = {
   MINER_REVENUE_GEMCRAFT_ENABLED: "miner-revenue-gemcraft-enabled",
   MINER_REVENUE_GEMCRAFT_COUNTS: "miner-revenue-gemcraft-counts",
   MINER_REVENUE_GEMCRAFT_PRICES: "miner-revenue-gemcraft-prices",
+  MINER_REVENUE_SELECTED_GEMS: "miner-revenue-selected-gems",
   MINER_REVENUE_DROPS_ENABLED: "miner-revenue-drops-enabled",
   MINER_REVENUE_INGOTPROC_ENABLED: "miner-revenue-ingotproc-enabled",
   MINER_REVENUE_INGOTPROC_COUNTS: "miner-revenue-ingotproc-counts",
