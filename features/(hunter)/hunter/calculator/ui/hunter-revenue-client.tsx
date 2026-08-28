@@ -667,10 +667,10 @@ export function HunterRevenueClient() {
                           </div>
 
                           <div className="flex flex-col gap-0.5">
-                            <div className="flex items-center gap-1.5 flex-wrap">
+                            <div className="flex items-center gap-1.5 whitespace-nowrap">
                               <span className="font-bold text-sm text-foreground">{displayName}</span>
                               <span className={cn(
-                                "text-[10px] font-extrabold px-1.5 py-0.5 rounded-md",
+                                "text-[10px] font-extrabold px-1.5 py-0.5 rounded-md shrink-0",
                                 isFirst ? "bg-amber-500/10 text-amber-600 dark:text-amber-400" : "bg-primary/10 text-primary"
                               )}>
                                 {levelText}
@@ -679,7 +679,7 @@ export function HunterRevenueClient() {
                           </div>
                         </div>
 
-                        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 justify-between md:justify-end border-t md:border-t-0 pt-3 md:pt-0 border-border/50">
+                        <div className="grid grid-cols-3 gap-2 md:flex md:items-center md:gap-x-6 md:justify-end border-t md:border-t-0 pt-3 md:pt-0 border-border/50">
                           <div className="flex flex-col md:items-end gap-0.5">
                             <span className="text-[10px] text-muted-foreground">투자 비용</span>
                             <div className="flex items-center gap-2 text-[11px] font-mono text-foreground font-bold">
@@ -701,7 +701,7 @@ export function HunterRevenueClient() {
                             </div>
                           </div>
 
-                          <div className="flex flex-col md:items-end gap-0.5 min-w-[100px]">
+                          <div className="flex flex-col md:items-end gap-0.5">
                             <span className="text-[10px] text-muted-foreground font-medium">일일 추가 수익</span>
                             <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 font-mono flex items-center gap-0.5">
                               +{Math.round(item.profitIncr).toLocaleString()}
