@@ -26,6 +26,10 @@ export interface FisherConfig {
   shipRepair: number;
   shipGrade: number;
   shipCount: number;
+  // 세레니티 스킬
+  raiseMe: number;
+  waterQuality: number;
+  noblyRaised: number;
   // 장비
   rodStage: number;
 }
@@ -58,6 +62,9 @@ export function calculateFisherSimulation(params: FisherConfig) {
     [params.shipRepair, FISHER_SKILL_DATA.SHIP_REPAIR],
     [params.shipGrade, FISHER_SKILL_DATA.SHIP_GRADE],
     [params.shipCount, FISHER_SKILL_DATA.SHIP_COUNT],
+    [params.raiseMe, FISHER_SKILL_DATA.RAISE_ME],
+    [params.waterQuality, FISHER_SKILL_DATA.WATER_QUALITY],
+    [params.noblyRaised, FISHER_SKILL_DATA.NOBLY_RAISED],
   ];
 
   let totalSkillGold = 0;

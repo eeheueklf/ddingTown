@@ -186,6 +186,14 @@ export const HUNTER_SKILL_DATA = {
     { lv: 5, point: 90, gold: 7000000, stone: 180, effect: 100 },
   ],
 
+  // [세레니티] 맹수 대량 입고 (수렵꾼 판매 대기 슬롯 개)
+  BEAST_STOCK: [
+    { lv: 1, point: 10, gold: 10000, stone: 20, effect: 2 },
+    { lv: 2, point: 30, gold: 3000000, stone: 60, effect: 3 },
+    { lv: 3, point: 50, gold: 5000000, stone: 100, effect: 4 },
+    { lv: 4, point: 70, gold: 7000000, stone: 140, effect: 5 },
+  ],
+
   // [아일랜드] 일격필살 (세레니티 공룡 즉시 처형 확률 %)
   INSTA_KILL: [
     { lv: 1, point: 10, gold: 1000000, stone: 20, effect: 1 },

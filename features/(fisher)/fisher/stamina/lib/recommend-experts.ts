@@ -16,6 +16,8 @@ export interface FisherConfig {
   timeReduction: number;
   rodStage: number;
   shipCount: number;
+  raiseMe: number;
+  noblyRaised: number;
 }
 
 export interface EngravingConfig {
@@ -24,6 +26,7 @@ export interface EngravingConfig {
   spiritWhale: number;
   fishermanRoulette: number;
   coinSearch: number;
+  companionFishSearch: number;
 }
 
 export interface EngravingCostConfig {
@@ -63,11 +66,14 @@ function computeNetProfit(
     deepSea: config.deepSea,
     starStar: config.starStar,
     clamRefill: config.clamRefill,
+    raiseMe: config.raiseMe,
+    noblyRaised: config.noblyRaised,
     craftPriceBonus,
     clamSearch: engraving?.clamSearch ?? 0,
     seafoodLuck: engraving?.seafoodLuck ?? 0,
     spiritWhale: engraving?.spiritWhale ?? 0,
     fishermanRoulette: engraving?.fishermanRoulette ?? 0,
+    companionFishSearch: engraving?.companionFishSearch ?? 0,
   });
 
   if (perTypeSim.totalFish <= 0) return 0;
@@ -85,7 +91,9 @@ function computeNetProfit(
     intermediateInventory: {}, alchemyBonus,
   }).netProfit;
 
-  if (alchemyOnly) return seafoodProfit;
+  const babyFishRevenue = perTypeSim.babyFishRevenue * 5;
+
+  if (alchemyOnly) return seafoodProfit + babyFishRevenue;
 
   // 공예 수익: perTypeSim.clams × 5 = 전체 스태미나 기준 조개 수
   const totalClams = perTypeSim.clams * 5;
@@ -99,7 +107,7 @@ function computeNetProfit(
   // 정령 고래 수익: perTypeSim 기준 × 5 × 0.95
   const whaleRevenue = perTypeSim.whaleRevenue * 5 * 0.95;
 
-  return seafoodProfit + craftRevenue * 0.95 + whaleRevenue;
+  return seafoodProfit + craftRevenue * 0.95 + whaleRevenue + babyFishRevenue;
 }
 
 function skillCostBetween(
@@ -143,6 +151,8 @@ const SKILLS = [
   { key: "craftPrice" as const, label: "조개 좀 사조개", table: FISHER_SKILL_DATA.CRAFT_PRICE, max: 8 },
   { key: "alchemyPrice" as const, label: "프리미엄 한정가", table: FISHER_SKILL_DATA.ALCHEMY_PRICE, max: 8 },
   { key: "timeReduction" as const, label: "물 흐르듯 술술", table: FISHER_SKILL_DATA.TIME_REDUCTION, max: 5 },
+  { key: "raiseMe" as const, label: "나를 키워라", table: FISHER_SKILL_DATA.RAISE_ME, max: 5 },
+  { key: "noblyRaised" as const, label: "귀하게 자란 티", table: FISHER_SKILL_DATA.NOBLY_RAISED, max: 10 },
 ];
 
 const DEFAULT_GAME_PRICES: GamePrices = {
@@ -158,6 +168,7 @@ const ENGRAVING_CANDIDATES = [
   { key: "SEAFOOD_LUCK" as const, label: "어패 행운", simKey: "seafoodLuck" as const },
   { key: "SPIRIT_WHALE" as const, label: "정령 고래", simKey: "spiritWhale" as const },
   { key: "FISHERMAN_ROULETTE" as const, label: "어부 룰렛", simKey: "fishermanRoulette" as const },
+  { key: "COMPANION_FISH_SEARCH" as const, label: "반려어 탐색", simKey: "companionFishSearch" as const },
 ];
 
 // 각인석 기대 비용 계산 (각인 페이지의 getExpectedCost와 동일 로직)

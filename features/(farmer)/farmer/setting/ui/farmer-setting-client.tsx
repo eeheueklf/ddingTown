@@ -76,6 +76,7 @@ export function FarmerSettingClient() {
     floristIntro: simulator.floristIntro,
     fragranceHandler: simulator.fragranceHandler,
     beautyPeak: simulator.beautyPeak,
+    sparkleKeep: simulator.sparkleKeep,
   };
 
   const [selectedSkillKey, setSelectedSkillKey] = useState<keyof FarmerConfig>('farmStudy');

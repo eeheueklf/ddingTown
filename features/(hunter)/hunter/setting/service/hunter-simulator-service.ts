@@ -20,6 +20,7 @@ export interface HunterConfig {
   paymentTime: number;
   wraithPrice: number;
   instaKill: number;
+  beastStock: number;
 }
 
 export function calculateHunterSimulation(params: HunterConfig) {
@@ -43,6 +44,7 @@ export function calculateHunterSimulation(params: HunterConfig) {
     [params.paymentTime, HUNTER_SKILL_DATA.PAYMENT_TIME],
     [params.wraithPrice, HUNTER_SKILL_DATA.WRAITH_PRICE],
     [params.instaKill, HUNTER_SKILL_DATA.INSTA_KILL],
+    [params.beastStock, HUNTER_SKILL_DATA.BEAST_STOCK],
   ];
 
   let totalSkillGold = 0;

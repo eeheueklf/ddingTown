@@ -14,7 +14,7 @@ const DEFAULT_CONFIG: HunterConfig = {
   comboTime: 0, soulCraftTime: 0, lootDrop: 0, speedBuff: 0,
   comboLoot: 0, soulDrop: 0, soulCraftSlot: 0, predatorSpawn: 0,
   engraveSuccess: 0, capturePrice: 0, trapSuccess: 0, delicateHandling: 0, paymentTime: 0,
-  wraithPrice: 0, instaKill: 0,
+  wraithPrice: 0, instaKill: 0, beastStock: 0,
 };
 
 const DEBOUNCE_MS = 1500;

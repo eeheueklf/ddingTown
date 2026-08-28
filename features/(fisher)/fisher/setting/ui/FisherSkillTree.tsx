@@ -43,13 +43,16 @@ export const SKILL: Record<number, NodeDef> = {
   20: { key: 'shipRepair', name: '수리수리 마수리!', data: FISHER_SKILL_DATA.SHIP_REPAIR, unit: '회', max: 5, category: 'fish' },
   21: { key: 'shipGrade', name: '탐나는 탐사선', data: FISHER_SKILL_DATA.SHIP_GRADE, unit: '%', max: 2, category: 'ship' },
   22: { key: 'shipCount', name: '다다익 "선"', data: FISHER_SKILL_DATA.SHIP_COUNT, unit: '개', max: 3, category: 'ship' },
+  23: { key: 'raiseMe', name: '나를 키워라', data: FISHER_SKILL_DATA.RAISE_ME, unit: '%', max: 5, category: 'fish' },
+  24: { key: 'waterQuality', name: '수질 유지 기술', data: FISHER_SKILL_DATA.WATER_QUALITY, unit: '분', max: 4, category: 'fish' },
+  25: { key: 'noblyRaised', name: '귀하게 자란 티', data: FISHER_SKILL_DATA.NOBLY_RAISED, unit: '%', max: 10, category: 'fish' },
 };
 
 // ── Layout Config ──────────────────────────────────────────────────────────
 const NW = 72;
 const NH = 76;
 const GAP_Y = 24;
-const ROWS = 7;
+const ROWS = 8;
 
 function rowTop(r: number) {
   return r * (NH + GAP_Y);
@@ -67,8 +70,11 @@ const LAYOUT: Record<number, { row: number; cx: number }> = {
   8: { row: 3, cx: C4[0] }, 9: { row: 3, cx: C4[1] }, 10: { row: 3, cx: C4[2] }, 11: { row: 3, cx: C4[3] },
   12: { row: 4, cx: C4[0] }, 13: { row: 4, cx: C4[1] }, 14: { row: 4, cx: C4[2] }, 15: { row: 4, cx: C4[3] },
   16: { row: 5, cx: C4[0] }, 17: { row: 5, cx: C4[1] }, 18: { row: 5, cx: C4[2] }, 19: { row: 5, cx: C4[3] },
-  // 20 → under 17 (C4[1]=165), 21+22 → split under 19 (C4[3]=385)
+  // 20 → under 17 (C4[1]=165), 21+22 → split under 19 (C4[3]=385), 23 → under 16 (C4[0]=55)
   20: { row: 6, cx: C4[1] }, 21: { row: 6, cx: C4[3] - 50 }, 22: { row: 6, cx: C4[3] + 50 },
+  23: { row: 6, cx: C4[0] },
+  // 24+25 → split under 23; shifted right so 24 stays inside the container
+  24: { row: 7, cx: C4[0] - 15 }, 25: { row: 7, cx: C4[0] + 55 },
 };
 
 // [parent, child]
@@ -79,6 +85,7 @@ const EDGES: [number, number][] = [
   [8, 12], [9, 13], [10, 14], [11, 15],
   [12, 16], [13, 17], [14, 18], [15, 19],
   [17, 20], [19, 21], [19, 22],
+  [16, 23], [23, 24], [23, 25],
 ];
 
 const CONTAINER_W = 490;

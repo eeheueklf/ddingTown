@@ -41,21 +41,6 @@ export const ITEM_IMAGES: Record<string, string> = {
   "섬유 재활용품": cdn("/img/fisher/crafts/crafted_items/fiber_recyclable.png"),
 };
 
-export const MATERIAL_GROUPS = [
-  {
-    title: "재활용 기초 재료",
-    items: ["캔", "통조림", "비닐봉지", "페트병", "신발", "깨진 조개껍데기"]
-  },
-  {
-    title: "진주류",
-    items: ["노란빛 진주", "푸른빛 진주", "청록빛 진주", "분홍빛 진주", "보라빛 진주", "흑진주"]
-  },
-  {
-    title: "기타 부재료",
-    items: ["거미줄", "양동이", "유리판", "대나무", "분홍 꽃잎", "막대기", "자수정 조각", "흑요석", "시계"]
-  }
-];
-
 export const CRAFTED_ITEMS = [
   "조개껍데기 브로치", "푸른 향수병", "자개 손거울", "분홍 헤어핀", "자개 부채", "흑진주 시계",
 ];
@@ -71,8 +56,6 @@ export const TRASH_TO_RECYCLE: Record<string, string> = {
 export const RECYCLE_TO_TRASH: Record<string, string> = Object.fromEntries(
   Object.entries(TRASH_TO_RECYCLE).map(([t, r]) => [r, t]),
 );
-
-export const RECYCLED_ITEMS = Object.values(TRASH_TO_RECYCLE);
 
 // 조개 드롭 시 아이템별 확률 (clams는 simulator에서 이미 50% 반영)
 export const CLAM_DROP_RATES: Record<string, number> = {

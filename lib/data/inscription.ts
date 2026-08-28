@@ -324,6 +324,13 @@ export const FISHER_INSCRIPTION_ENGRAVING = {
     { lv: 4, effect: 7, minEnhance: 11 },
     { lv: 5, effect: 10, minEnhance: 13 },
   ],
+  // 🐠 반려어 탐색 — 수중 어획 시 반려 물고기 소환 확률 +effect%
+  COMPANION_FISH_SEARCH: [
+    { lv: 1, effect: 0.1, minEnhance: 7 },
+    { lv: 2, effect: 0.4, minEnhance: 9 },
+    { lv: 3, effect: 0.7, minEnhance: 11 },
+    { lv: 4, effect: 1, minEnhance: 13 },
+  ],
 } as const;
 
 export const FISHER_INSCRIPTION_META: Record<keyof typeof FISHER_INSCRIPTION_ENGRAVING, InscriptionMeta> = {
@@ -338,6 +345,7 @@ export const FISHER_INSCRIPTION_META: Record<keyof typeof FISHER_INSCRIPTION_ENG
   FISHERMAN_ROULETTE: { name: '어부 룰렛', icon: '🎲', image: cdn('/img/shared/enchant_icon/engraving/wind_burst.png'), grade: 'Legendary', desc: '일정 확률로 주사위가 등장합니다.' },
   COIN_SEARCH: { name: '주화 탐색', icon: '🪙', image: cdn('/img/shared/enchant_icon/engraving/treasure_hunter.png'), grade: 'Epic', desc: '세이지 낚싯대로 수중 어획 시 고대 주화를 획득할 확률이 증가합니다.' },
   BOAT_PROTECTION: { name: '어선 보호', icon: '⛵', image: cdn('/img/shared/enchant_icon/engraving/restore.png'), grade: 'Mythic', desc: '세이지 낚싯대로 낚시 시 확률적으로 어선의 내구도가 감소하지 않습니다.' },
+  COMPANION_FISH_SEARCH: { name: '반려어 탐색', icon: '🐠', image: cdn('/img/shared/enchant_icon/engraving/treasure_hunter.png'), grade: 'Epic', desc: '수중 어획 시 반려 물고기가 소환될 확률이 증가합니다.' },
 };
 
 // ── 세이지 대검 (Hunter) ──────────────────────────────────────────────────

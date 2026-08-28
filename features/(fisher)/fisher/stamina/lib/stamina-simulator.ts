@@ -1,7 +1,7 @@
 import { FISHER_SKILL_DATA } from "@/lib/data/fisher_info";
 import { ALL_DATA } from "@/lib/data/sageInfo";
 import { FISHER_INSCRIPTION_ENGRAVING } from "@/lib/data/inscription";
-import { calcWhaleExpectedValue, ROULETTE_EXPECTED_FISH } from "@/lib/data/fisher_engraving";
+import { calcWhaleExpectedValue, ROULETTE_EXPECTED_FISH, BABY_FISH_EXPECTED_VALUE } from "@/lib/data/fisher_engraving";
 
 export const STAMINA_PER_CATCH = 15;
 
@@ -11,6 +11,8 @@ export interface StaminaSimInput {
   deepSea: number;    // 0~5
   starStar: number;   // 0~6
   clamRefill: number; // 0~10
+  raiseMe?: number;   // 나를 키워라 0~5
+  noblyRaised?: number; // 귀하게 자란 티 0~10 (방생 대금 증가)
   craftPriceBonus?: number;   // 조개 좀 사조개 보너스 (0~0.5)
   // 각인
   clamSearch?: number;        // 0~3
@@ -18,6 +20,7 @@ export interface StaminaSimInput {
   spiritWhale?: number;       // 0~5
   fishermanRoulette?: number; // 0~5
   coinSearch?: number;        // 0~3
+  companionFishSearch?: number; // 반려어 탐색 0~4
 }
 
 export interface StaminaSimResult {
@@ -28,6 +31,9 @@ export interface StaminaSimResult {
   totalFish: number;
   clams: number;
   clamRate: number;
+  // 반려 물고기 기대 획득 수 & 방생 대금 기대 수익
+  babyFish: number;
+  babyFishRevenue: number;
   // 정령 고래 기대 골드 수익 (어패류 매출과 별도)
   whaleRevenue: number;
   engravingActive: {
@@ -36,6 +42,7 @@ export interface StaminaSimResult {
     spiritWhale: boolean;
     fishermanRoulette: boolean;
     coinSearch: boolean;
+    companionFishSearch: boolean;
   };
   perCatch: {
     baseDrops: number;
@@ -49,11 +56,14 @@ export interface StaminaSimResult {
     deepSea: number;
     starStar: number;
     clamRefill: number;
+    raiseMe: number;
+    noblyRaised: number;
     clamSearch: number;
     seafoodLuck: number;
     spiritWhale: number;
     fishermanRoulette: number;
     coinSearch: number;
+    companionFishSearch: number;
   };
 }
 
@@ -85,6 +95,9 @@ export function simulateStamina(input: StaminaSimInput): StaminaSimResult {
   const spiritWhaleEff = effect(FISHER_INSCRIPTION_ENGRAVING.SPIRIT_WHALE, input.spiritWhale ?? 0);
   const rouletteEff = effect(FISHER_INSCRIPTION_ENGRAVING.FISHERMAN_ROULETTE, input.fishermanRoulette ?? 0);
   const coinSearchEff = effect(FISHER_INSCRIPTION_ENGRAVING.COIN_SEARCH, input.coinSearch ?? 0);
+  const raiseMeEff = effect(FISHER_SKILL_DATA.RAISE_ME, input.raiseMe ?? 0);
+  const noblyRaisedEff = effect(FISHER_SKILL_DATA.NOBLY_RAISED, input.noblyRaised ?? 0);
+  const companionFishSearchEff = effect(FISHER_INSCRIPTION_ENGRAVING.COMPANION_FISH_SEARCH, input.companionFishSearch ?? 0);
 
   const engravingActive = {
     clamSearch: isRodMet(FISHER_INSCRIPTION_ENGRAVING.CLAM_SEARCH, input.clamSearch ?? 0, input.rodStage),
@@ -92,6 +105,7 @@ export function simulateStamina(input: StaminaSimInput): StaminaSimResult {
     spiritWhale: isRodMet(FISHER_INSCRIPTION_ENGRAVING.SPIRIT_WHALE, input.spiritWhale ?? 0, input.rodStage),
     fishermanRoulette: isRodMet(FISHER_INSCRIPTION_ENGRAVING.FISHERMAN_ROULETTE, input.fishermanRoulette ?? 0, input.rodStage),
     coinSearch: isRodMet(FISHER_INSCRIPTION_ENGRAVING.COIN_SEARCH, input.coinSearch ?? 0, input.rodStage),
+    companionFishSearch: isRodMet(FISHER_INSCRIPTION_ENGRAVING.COMPANION_FISH_SEARCH, input.companionFishSearch ?? 0, input.rodStage),
   };
 
   // 드롭 계산
@@ -125,6 +139,10 @@ export function simulateStamina(input: StaminaSimInput): StaminaSimResult {
 
   const whaleRevenue = catches * (spiritWhaleEff / 100) * calcWhaleExpectedValue(input.craftPriceBonus ?? 0);
 
+  const babyFishRate = (raiseMeEff + (engravingActive.companionFishSearch ? companionFishSearchEff : 0)) / 100;
+  const babyFish = catches * babyFishRate;
+  const babyFishRevenue = babyFish * BABY_FISH_EXPECTED_VALUE * (1 + noblyRaisedEff / 100);
+
   return {
     catches,
     star1,
@@ -133,6 +151,8 @@ export function simulateStamina(input: StaminaSimInput): StaminaSimResult {
     totalFish: star1 + star2 + star3,
     clams: catches * clamRate * 0.5,
     clamRate,
+    babyFish,
+    babyFishRevenue,
     whaleRevenue,
     engravingActive,
     // return 객체 내부의 perCatch 수정
@@ -148,11 +168,14 @@ export function simulateStamina(input: StaminaSimInput): StaminaSimResult {
       deepSea: deepSeaEff,
       starStar: starStarEff,
       clamRefill: clamRefillEff,
+      raiseMe: raiseMeEff,
+      noblyRaised: noblyRaisedEff,
       clamSearch: clamSearchEff,
       seafoodLuck: seafoodLuckEff,
       spiritWhale: spiritWhaleEff,
       fishermanRoulette: rouletteEff,
       coinSearch: coinSearchEff,
+      companionFishSearch: companionFishSearchEff,
     },
   };
 }

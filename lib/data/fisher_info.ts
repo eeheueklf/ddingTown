@@ -210,4 +210,35 @@ export const FISHER_SKILL_DATA = {
     { lv: 2, point: 96, gold: 5000000, stone: 192, effect: 2 },
     { lv: 3, point: 136, gold: 10000000, stone: 272, effect: 3 },
   ],
+
+  // [세레니티] 나를 키워라 (수중 어획 시 반려 물고기 등장 확률)
+  RAISE_ME: [
+    { lv: 1, point: 1, gold: 5000, stone: 2, effect: 0.5 },
+    { lv: 2, point: 5, gold: 50000, stone: 10, effect: 1 },
+    { lv: 3, point: 10, gold: 1000000, stone: 20, effect: 1.5 },
+    { lv: 4, point: 25, gold: 2000000, stone: 50, effect: 2 },
+    { lv: 5, point: 30, gold: 3000000, stone: 60, effect: 2.5 },
+  ],
+
+  // [세레니티] 수질 유지 기술 (반려 물고기 스탯 하락 주기 증가)
+  WATER_QUALITY: [
+    { lv: 1, point: 1, gold: 10000, stone: 2, effect: 11 },
+    { lv: 2, point: 15, gold: 1500000, stone: 30, effect: 14 },
+    { lv: 3, point: 35, gold: 3500000, stone: 70, effect: 17 },
+    { lv: 4, point: 70, gold: 7000000, stone: 140, effect: 20 },
+  ],
+
+  // [세레니티] 귀하게 자란 티 (반려어 방생 대금 증가)
+  NOBLY_RAISED: [
+    { lv: 1, point: 1, gold: 10000, stone: 2, effect: 1 },
+    { lv: 2, point: 3, gold: 30000, stone: 6, effect: 2 },
+    { lv: 3, point: 5, gold: 50000, stone: 10, effect: 3 },
+    { lv: 4, point: 7, gold: 300000, stone: 14, effect: 4 },
+    { lv: 5, point: 10, gold: 500000, stone: 20, effect: 5 },
+    { lv: 6, point: 15, gold: 1000000, stone: 30, effect: 6 },
+    { lv: 7, point: 20, gold: 2000000, stone: 40, effect: 10 },
+    { lv: 8, point: 30, gold: 3000000, stone: 60, effect: 15 },
+    { lv: 9, point: 45, gold: 4500000, stone: 90, effect: 30 },
+    { lv: 10, point: 70, gold: 7000000, stone: 140, effect: 50 },
+  ],
 };

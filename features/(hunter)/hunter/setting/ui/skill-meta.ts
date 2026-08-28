@@ -38,6 +38,7 @@ export const SKILL_META = [
   m('trapSuccess', '육식 동물을 덫으로 포획 시 성공 확률이 x%로 증가합니다.'),
   m('delicateHandling', '세레니티에서 육실 동물 공격 시 x% 확률로 동물이 죽지 않습니다.'),
   m('paymentTime', '수렵꾼에게 포획물을 납품한 후 대금 지급 시간이 x% 감소합니다.'),
+  m('beastStock', '수렵꾼 판매의 대기 슬롯이 최대 x개로 증가합니다.'),
   // 화석
   m('wraithPrice', '원혼의 판매가가 x% 증가합니다.'),
   m('instaKill', '세레니티에서 공룡 사냥 시 x% 확률로 공룡을 즉시 처형합니다.'),

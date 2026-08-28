@@ -2,10 +2,11 @@
 
 
 import { cdn } from '@/lib/utils/cdn'
-import { useMemo, useState, useEffect, useRef } from "react";
-import { Fish, FlaskConical, SlidersHorizontal, ExternalLink } from "lucide-react";
+import { useMemo, useState, useEffect, useRef, type ReactNode } from "react";
+import { Fish, FlaskConical, SlidersHorizontal, ExternalLink, ChevronDown } from "lucide-react";
 import { ConfigTabBar } from "@/shared/components/config-tab-bar";
 import { Label } from "@/shared/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/ui/select";
 import { SliderInput } from "@/shared/components/slider-input";
 import { useLocalStorage } from "@/shared/hooks/use-local-storage";
 import { STORAGE_KEYS } from "@/lib/config/storage-keys";
@@ -20,7 +21,7 @@ import { STAMINA_PER_CATCH, simulateStamina } from "../lib/stamina-simulator";
 import { recommendExperts, type EngravingConfig, type EngravingCostConfig } from "../lib/recommend-experts";
 import { useGamePrices } from "@/shared/hooks/use-game-prices";
 import { CLAM_DROP_RATES, CRAFT_RECIPES, BASE_PRICES } from "@/lib/data/fisher_crafts";
-import { WHALE_DROPS, WHALE_EXPECTED_VALUE, ROULETTE_EXPECTED_FISH } from "@/lib/data/fisher_engraving";
+import { WHALE_DROPS, WHALE_EXPECTED_VALUE, ROULETTE_EXPECTED_FISH, BABY_FISH_DROPS, BABY_FISH_EXPECTED_VALUE } from "@/lib/data/fisher_engraving";
 import { FISHER_INSCRIPTION_ENGRAVING, FISHER_INSCRIPTION_META } from "@/lib/data/inscription";
 import { EngravingCard } from "@/shared/components/engraving-card";
 import Link from "next/link";
@@ -37,6 +38,8 @@ interface FisherConfig {
   timeReduction: number;
   rodStage: number;
   shipCount: number;
+  raiseMe: number;
+  noblyRaised: number;
 }
 
 const DEFAULT_CONFIG: FisherConfig = {
@@ -44,6 +47,8 @@ const DEFAULT_CONFIG: FisherConfig = {
   craftPrice: 0, alchemyPrice: 0, timeReduction: 0,
   rodStage: 0,
   shipCount: 0,
+  raiseMe: 0,
+  noblyRaised: 0,
 };
 
 const MAX_STAMINA = 12000;
@@ -64,6 +69,8 @@ const EXPERT_IMG = {
   timeReduction: cdn("/img/fisher/expert/skill_ocean_10.png"),
   craftPrice: cdn("/img/fisher/expert/skill_ocean_6.png"),
   shipCount: cdn("/img/fisher/expert/skill_ocean_22.png"),
+  raiseMe: cdn("/img/fisher/expert/skill_ocean_23.png"),
+  noblyRaised: cdn("/img/fisher/expert/skill_ocean_25.png"),
 } as const;
 
 const ENGRAVING_IMG: Record<string, string> = {
@@ -72,6 +79,7 @@ const ENGRAVING_IMG: Record<string, string> = {
   SPIRIT_WHALE: cdn("/img/shared/enchant_icon/engraving/aquaman.png"),
   FISHERMAN_ROULETTE: cdn("/img/shared/enchant_icon/engraving/surprise.png"),
   COIN_SEARCH: cdn("/img/shared/enchant_icon/engraving/treasure_hunter.png"),
+  COMPANION_FISH_SEARCH: cdn("/img/shared/enchant_icon/engraving/treasure_hunter.png"),
 };
 
 const FISHER_ENGRAVING_KEYS: Array<{
@@ -85,6 +93,7 @@ const FISHER_ENGRAVING_KEYS: Array<{
     { key: 'SPIRIT_WHALE', simKey: 'spiritWhale', max: 5, tab: 'seafood' },
     { key: 'FISHERMAN_ROULETTE', simKey: 'fishermanRoulette', max: 5, tab: 'seafood' },
     { key: 'COIN_SEARCH', simKey: 'coinSearch', max: 3, tab: 'other' },
+    { key: 'COMPANION_FISH_SEARCH', simKey: 'companionFishSearch', max: 4, tab: 'other' },
   ];
 
 function getFisherEffectText(key: keyof typeof FISHER_INSCRIPTION_ENGRAVING, value: number): string {
@@ -95,14 +104,49 @@ function getFisherEffectText(key: keyof typeof FISHER_INSCRIPTION_ENGRAVING, val
   if (key === 'SPIRIT_WHALE') return `정령 고래 등장 +${effect}%`;
   if (key === 'FISHERMAN_ROULETTE') return `룰렛 주사위 확률 +${effect}%`;
   if (key === 'COIN_SEARCH') return `고대 주화 획득 확률 +${effect}%`;
+  if (key === 'COMPANION_FISH_SEARCH') return `반려 물고기 소환 확률 +${effect}%`;
   return `효과 +${effect}%`;
 }
 
 const CONFIG_TABS = [
-  { key: 'basic', label: '스태미나' },
-  { key: 'stat', label: '스탯 & 장비' },
+  { key: 'basic', label: '기본 설정' },
+  { key: 'stat', label: '전문가' },
   { key: 'engraving', label: '각인' },
 ];
+
+function ExpertSection({
+  title, count, activeCount, open, onToggle, children,
+}: {
+  title: string;
+  count: number;
+  activeCount: number;
+  open: boolean;
+  onToggle: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <div className="rounded-lg bg-muted border border-border overflow-hidden">
+      <button
+        type="button"
+        onClick={onToggle}
+        className="w-full flex items-center justify-between px-3 py-2 hover:bg-muted-foreground/5 transition-colors"
+      >
+        <div className="flex items-center gap-2">
+          <span className="text-xs font-semibold text-foreground">{title}</span>
+          <span className="text-[10px] font-mono text-muted-foreground bg-background/60 border border-border rounded-full px-1.5 py-0.5">
+            {activeCount}/{count}
+          </span>
+        </div>
+        <ChevronDown className={cn("w-3.5 h-3.5 text-muted-foreground transition-transform", open && "rotate-180")} />
+      </button>
+      {open && (
+        <div className="px-3 pb-3 pt-1 space-y-4">
+          {children}
+        </div>
+      )}
+    </div>
+  );
+}
 
 function ExpertIcon({ src, alt }: { src: string; alt: string }) {
   return (
@@ -152,6 +196,8 @@ export function StaminaCalcClient() {
         timeReduction: dbConfig.timeReduction,
         // rodStage는 로컬스토리지에서만 관리, DB 값으로 덮어쓰지 않음
         shipCount: dbConfig.shipCount,
+        raiseMe: dbConfig.raiseMe,
+        noblyRaised: dbConfig.noblyRaised,
       }));
       dbLoadedRef.current = true;
     }).catch(() => { dbLoadedRef.current = true; });
@@ -169,6 +215,7 @@ export function StaminaCalcClient() {
     spiritWhale: fisherInscription.SPIRIT_WHALE ?? 0,
     fishermanRoulette: fisherInscription.FISHERMAN_ROULETTE ?? 0,
     coinSearch: fisherInscription.COIN_SEARCH ?? 0,
+    companionFishSearch: fisherInscription.COMPANION_FISH_SEARCH ?? 0,
   };
   const [stamina, setStamina] = useLocalStorage<number>(STORAGE_KEYS.FISHER_STAMINA_INPUT, 3000);
   const [seafoodPrices] = useLocalStorage<Record<string, number>>(STORAGE_KEYS.SEAFOOD_PRICES, {});
@@ -185,8 +232,15 @@ export function StaminaCalcClient() {
   const [potionX5, setPotionX5] = useState(false);
 
   const [activeConfigTab, setActiveConfigTab] = useState('basic');
+  const [openExpertSections, setOpenExpertSections] = useState<Record<string, boolean>>({
+    alchemy: true, craft: true, ship: true, serenity: true,
+  });
+  const toggleExpertSection = (key: string) =>
+    setOpenExpertSections(prev => ({ ...prev, [key]: !prev[key] }));
   const [activeEngravingTab, setActiveEngravingTab] = useState<'seafood' | 'other'>('seafood');
   const [revenueMode, setRevenueMode] = useState<"all" | "alchemy" | "seafood">("all");
+  const [whaleTableOpen, setWhaleTableOpen] = useState(false);
+  const [babyFishTableOpen, setBabyFishTableOpen] = useState(false);
   const [rawSalePrice, setRawSalePrice] = useLocalStorage<{ star1: number; star2: number; star3: number }>(
     STORAGE_KEYS.FISHER_SEAFOOD_SALE_PRICES, { star1: 0, star2: 0, star3: 0 }
   );
@@ -209,6 +263,8 @@ export function StaminaCalcClient() {
     deepSea: config.deepSea,
     starStar: config.starStar,
     clamRefill: config.clamRefill,
+    raiseMe: config.raiseMe,
+    noblyRaised: config.noblyRaised,
     craftPriceBonus,
     ...engraving,
   }), [stamina, config, engraving, craftPriceBonus]);
@@ -219,6 +275,8 @@ export function StaminaCalcClient() {
     deepSea: config.deepSea,
     starStar: config.starStar,
     clamRefill: config.clamRefill,
+    raiseMe: config.raiseMe,
+    noblyRaised: config.noblyRaised,
     craftPriceBonus,
     ...engraving,
   }), [stamina, config, engraving, craftPriceBonus]);
@@ -272,11 +330,12 @@ export function StaminaCalcClient() {
     , [forward.star1, forward.star2, forward.star3, rawSalePrice]);
 
   const whaleRevenue95 = Math.floor(forward.whaleRevenue * 0.95);
+  const babyFishRevenue = Math.floor(forward.babyFishRevenue);
 
   const totalRevenue =
-    revenueMode === "alchemy" ? (profit?.totalRevenue ?? 0) :
-      revenueMode === "seafood" ? seafoodSaleRevenue + whaleRevenue95 + craftRevenue :
-        (profit?.totalRevenue ?? 0) + whaleRevenue95 + craftRevenue;
+    revenueMode === "alchemy" ? (profit?.totalRevenue ?? 0) + babyFishRevenue :
+      revenueMode === "seafood" ? seafoodSaleRevenue + whaleRevenue95 + craftRevenue + babyFishRevenue :
+        (profit?.totalRevenue ?? 0) + whaleRevenue95 + craftRevenue + babyFishRevenue;
 
   const revenuePerStamina = stamina > 0 ? totalRevenue / stamina : 0;
 
@@ -313,6 +372,26 @@ export function StaminaCalcClient() {
                 {/* Tab: 스태미나 */}
                 {activeConfigTab === 'basic' && (
                   <div className="p-6 space-y-5">
+                    <div className="space-y-1.5">
+                      <Label className="text-xs text-muted-foreground">세이지 낚싯대 강화 단계</Label>
+                      <Select
+                        value={String(config.rodStage)}
+                        onValueChange={(v) => updateConfig("rodStage", Number(v))}
+                      >
+                        <SelectTrigger className="w-full">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="0">장착 안함</SelectItem>
+                          {ALL_DATA.fishing.map((t: any) => (
+                            <SelectItem key={t.lv} value={String(t.lv)}>
+                              {t.lv}강 (어패류 {t.shellDrop}개 · 조개 {t.clam}%)
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+
                     <div className="space-y-2">
                       <div className="flex items-center justify-between">
                         <Label className="text-xs text-muted-foreground">오늘 소모할 스태미나</Label>
@@ -355,22 +434,6 @@ export function StaminaCalcClient() {
                 {/* Tab: 스탯 & 장비 */}
                 {activeConfigTab === 'stat' && (
                   <div className="p-6 space-y-5">
-                    <div className="space-y-1.5">
-                      <Label className="text-xs text-muted-foreground">세이지 낚싯대 강화 단계</Label>
-                      <select
-                        value={config.rodStage}
-                        onChange={(e) => updateConfig("rodStage", Number(e.target.value))}
-                        className="w-full h-9 px-3 rounded-md text-sm bg-card border border-border text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
-                      >
-                        <option value={0}>장착 안함</option>
-                        {ALL_DATA.fishing.map((t: any) => (
-                          <option key={t.lv} value={t.lv}>
-                            {t.lv}강 (어패류 {t.shellDrop}개 · 조개 {t.clam}%)
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-
                     <div>
                       <div className="flex items-center justify-between">
                         <label className="text-xs text-muted-foreground">현재 전문가 레벨</label>
@@ -383,56 +446,105 @@ export function StaminaCalcClient() {
                           전문가 세팅에서 변경
                         </Link>
                       </div>
-                      <div className="mt-3 space-y-4 p-3 rounded-lg bg-muted border border-border">
-                        <SliderInput
-                          label="심해 채집꾼"
-                          value={config.deepSea}
-                          setter={(v) => updateConfig("deepSea", v)}
-                          max={5}
-                          icon={<ExpertIcon src={EXPERT_IMG.deepSea} alt="심해 채집꾼" />}
-                        />
-                        <SliderInput
-                          label="별별별!"
-                          value={config.starStar}
-                          setter={(v) => updateConfig("starStar", v)}
-                          max={6}
-                          icon={<ExpertIcon src={EXPERT_IMG.starStar} alt="별별별!" />}
-                        />
-                        <SliderInput
-                          label="프리미엄 한정가"
-                          value={config.alchemyPrice}
-                          setter={(v) => updateConfig("alchemyPrice", v)}
-                          max={8}
-                          icon={<ExpertIcon src={EXPERT_IMG.alchemyPrice} alt="프리미엄 한정가" />}
-                        />
-                        <SliderInput
-                          label="조개 무한리필"
-                          value={config.clamRefill}
-                          setter={(v) => updateConfig("clamRefill", v)}
-                          max={10}
-                          icon={<ExpertIcon src={EXPERT_IMG.clamRefill} alt="조개 무한리필" />}
-                        />
-                        <SliderInput
-                          label="조개 좀 사조개"
-                          value={config.craftPrice}
-                          setter={(v) => updateConfig("craftPrice", v)}
-                          max={8}
-                          icon={<ExpertIcon src={EXPERT_IMG.craftPrice} alt="조개 좀 사조개" />}
-                        />
-                        <SliderInput
-                          label="물 흐르듯 술술"
-                          value={config.timeReduction}
-                          setter={(v) => updateConfig("timeReduction", v)}
-                          max={5}
-                          icon={<ExpertIcon src={EXPERT_IMG.timeReduction} alt="물 흐르듯 술술" />}
-                        />
-                        <SliderInput
-                          label='다다익 "선"'
-                          value={config.shipCount ?? 0}
-                          setter={(v) => updateConfig("shipCount", v)}
-                          max={3}
-                          icon={<ExpertIcon src={EXPERT_IMG.shipCount} alt='다다익 "선"' />}
-                        />
+                      <div className="mt-3 space-y-2">
+                        <ExpertSection
+                          title="연금"
+                          count={4}
+                          activeCount={[config.deepSea, config.starStar, config.alchemyPrice, config.timeReduction].filter(v => v > 0).length}
+                          open={openExpertSections.alchemy}
+                          onToggle={() => toggleExpertSection('alchemy')}
+                        >
+                          <SliderInput
+                            label="심해 채집꾼"
+                            value={config.deepSea}
+                            setter={(v) => updateConfig("deepSea", v)}
+                            max={5}
+                            icon={<ExpertIcon src={EXPERT_IMG.deepSea} alt="심해 채집꾼" />}
+                          />
+                          <SliderInput
+                            label="별별별!"
+                            value={config.starStar}
+                            setter={(v) => updateConfig("starStar", v)}
+                            max={6}
+                            icon={<ExpertIcon src={EXPERT_IMG.starStar} alt="별별별!" />}
+                          />
+                          <SliderInput
+                            label="프리미엄 한정가"
+                            value={config.alchemyPrice}
+                            setter={(v) => updateConfig("alchemyPrice", v)}
+                            max={8}
+                            icon={<ExpertIcon src={EXPERT_IMG.alchemyPrice} alt="프리미엄 한정가" />}
+                          />
+                          <SliderInput
+                            label="물 흐르듯 술술"
+                            value={config.timeReduction}
+                            setter={(v) => updateConfig("timeReduction", v)}
+                            max={5}
+                            icon={<ExpertIcon src={EXPERT_IMG.timeReduction} alt="물 흐르듯 술술" />}
+                          />
+                        </ExpertSection>
+
+                        <ExpertSection
+                          title="공예"
+                          count={2}
+                          activeCount={[config.clamRefill, config.craftPrice].filter(v => v > 0).length}
+                          open={openExpertSections.craft}
+                          onToggle={() => toggleExpertSection('craft')}
+                        >
+                          <SliderInput
+                            label="조개 무한리필"
+                            value={config.clamRefill}
+                            setter={(v) => updateConfig("clamRefill", v)}
+                            max={10}
+                            icon={<ExpertIcon src={EXPERT_IMG.clamRefill} alt="조개 무한리필" />}
+                          />
+                          <SliderInput
+                            label="조개 좀 사조개"
+                            value={config.craftPrice}
+                            setter={(v) => updateConfig("craftPrice", v)}
+                            max={8}
+                            icon={<ExpertIcon src={EXPERT_IMG.craftPrice} alt="조개 좀 사조개" />}
+                          />
+                        </ExpertSection>
+
+                        <ExpertSection
+                          title="탐사"
+                          count={1}
+                          activeCount={(config.shipCount ?? 0) > 0 ? 1 : 0}
+                          open={openExpertSections.ship}
+                          onToggle={() => toggleExpertSection('ship')}
+                        >
+                          <SliderInput
+                            label='다다익 "선"'
+                            value={config.shipCount ?? 0}
+                            setter={(v) => updateConfig("shipCount", v)}
+                            max={3}
+                            icon={<ExpertIcon src={EXPERT_IMG.shipCount} alt='다다익 "선"' />}
+                          />
+                        </ExpertSection>
+
+                        <ExpertSection
+                          title="반려어"
+                          count={2}
+                          activeCount={[config.raiseMe ?? 0, config.noblyRaised ?? 0].filter(v => v > 0).length}
+                          open={openExpertSections.serenity}
+                          onToggle={() => toggleExpertSection('serenity')}
+                        >
+                          <SliderInput
+                            label="나를 키워라"
+                            value={config.raiseMe ?? 0}
+                            setter={(v) => updateConfig("raiseMe", v)}
+                            max={5}
+                            icon={<ExpertIcon src={EXPERT_IMG.raiseMe} alt="나를 키워라" />}
+                          />
+                          <SliderInput
+                            label="귀하게 자란 티"
+                            value={config.noblyRaised ?? 0}
+                            setter={(v) => updateConfig("noblyRaised", v)}
+                            max={10}
+                            icon={<ExpertIcon src={EXPERT_IMG.noblyRaised} alt="귀하게 자란 티" />}
+                          />
+                        </ExpertSection>
                       </div>
                       <p className="text-[10px] text-muted-foreground/70 mt-2">
                         스펙은 전문가 세팅 페이지에 저장된 값을 사용합니다.
@@ -524,20 +636,29 @@ export function StaminaCalcClient() {
                     )}
                   </div>
 
-                  <div className="space-y-1">
-                    <div className="text-[10px] text-muted-foreground mb-2">드롭 테이블 (1회당 기대값 {formatNum(Math.floor(WHALE_EXPECTED_VALUE * 0.95))}G)</div>
-                    {WHALE_DROPS.map((drop, i) => (
-                      <div key={i} className="flex items-center justify-between text-xs py-1 border-b border-border/50 last:border-0">
-                        <div className="flex items-center gap-2">
-                          <span className="w-8 text-right font-mono text-muted-foreground">{(drop.chance * 100).toFixed(0)}%</span>
-                          <span className="text-foreground">{drop.name}{drop.qty > 1 ? ` ×${drop.qty}` : ""}</span>
+                  <button
+                    type="button"
+                    onClick={() => setWhaleTableOpen(v => !v)}
+                    className="w-full flex items-center justify-between text-[10px] text-muted-foreground mb-2 hover:text-foreground transition-colors"
+                  >
+                    <span>드롭 테이블 (1회당 기대값 {formatNum(Math.floor(WHALE_EXPECTED_VALUE * 0.95))}G)</span>
+                    <ChevronDown className={cn("w-3.5 h-3.5 transition-transform", whaleTableOpen && "rotate-180")} />
+                  </button>
+                  {whaleTableOpen && (
+                    <div className="space-y-1">
+                      {WHALE_DROPS.map((drop, i) => (
+                        <div key={i} className="flex items-center justify-between text-xs py-1 border-b border-border/50 last:border-0">
+                          <div className="flex items-center gap-2">
+                            <span className="w-8 text-right font-mono text-muted-foreground">{(drop.chance * 100).toFixed(0)}%</span>
+                            <span className="text-foreground">{drop.name}{drop.qty > 1 ? ` ×${drop.qty}` : ""}</span>
+                          </div>
+                          <span className="font-mono text-muted-foreground">
+                            {drop.price > 0 ? `${(drop.price / 10000).toFixed(0)}만G` : "-"}
+                          </span>
                         </div>
-                        <span className="font-mono text-muted-foreground">
-                          {drop.price > 0 ? `${(drop.price / 10000).toFixed(0)}만G` : "-"}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
+                      ))}
+                    </div>
+                  )}
                 </section>
               )}
 
@@ -562,6 +683,50 @@ export function StaminaCalcClient() {
                     <div>주사위 눈 1~6 (평균 3.5)</div>
                     <div>90% ×5 | 10% ×10</div>
                   </div>
+                </section>
+              )}
+
+              {(config.raiseMe > 0 || engraving.companionFishSearch > 0) && (
+                <section className="bg-card p-6 rounded-2xl border border-pink-500/40 shadow-sm">
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="flex items-center gap-2">
+                      <span className="text-base">🐠</span>
+                      <h3 className="text-base font-semibold text-foreground">반려 물고기</h3>
+                      <span className="text-xs text-pink-600 dark:text-pink-400 font-medium bg-pink-500/10 px-2 py-0.5 rounded-full">
+                        {(forward.effects.raiseMe + (forward.engravingActive.companionFishSearch ? forward.effects.companionFishSearch : 0)).toFixed(1)}% 확률
+                      </span>
+                    </div>
+                    {engraving.companionFishSearch > 0 && !forward.engravingActive.companionFishSearch && (
+                      <span className="text-[10px] text-muted-foreground">
+                        낚싯대 {FISHER_INSCRIPTION_ENGRAVING.COMPANION_FISH_SEARCH[engraving.companionFishSearch - 1].minEnhance}강 이상 필요
+                      </span>
+                    )}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => setBabyFishTableOpen(v => !v)}
+                    className="w-full flex items-center justify-between text-[10px] text-muted-foreground mb-2 hover:text-foreground transition-colors"
+                  >
+                    <span>드롭 테이블 (1마리당 기대값 {formatNum(Math.floor(BABY_FISH_EXPECTED_VALUE))}G)</span>
+                    <ChevronDown className={cn("w-3.5 h-3.5 transition-transform", babyFishTableOpen && "rotate-180")} />
+                  </button>
+                  {babyFishTableOpen && (
+                    <div className="space-y-1">
+                      {BABY_FISH_DROPS.map((drop, i) => (
+                        <div key={i} className="flex items-center justify-between text-xs py-1 border-b border-border/50 last:border-0">
+                          <div className="flex items-center gap-2">
+                            <span className="w-10 text-right font-mono text-muted-foreground">{(drop.chance * 100).toFixed(0)}%</span>
+                            <span className="text-foreground">{drop.name}</span>
+                            <span className="text-[10px] text-muted-foreground">{drop.grade}</span>
+                          </div>
+                          <span className="font-mono text-muted-foreground">
+                            {(drop.basePrice * 3 / 10000).toFixed(1)}만G
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </section>
               )}
 
@@ -628,12 +793,16 @@ export function StaminaCalcClient() {
                     <>
                       <span className="text-emerald-200">어패류 판매 {formatNum(seafoodSaleRevenue)}G<span className="text-emerald-300/60 text-[10px] ml-1">(수수료 5% 차감)</span></span>
                       {whaleRevenue95 > 0 && (
-                        <span className="text-cyan-200">+ 정령 고래 {formatNum(whaleRevenue95)}G<span className="text-cyan-300/60 text-[10px] ml-1">(×95%)</span></span>
+                        <span className="text-cyan-200">+ 정령 고래 {formatNum(whaleRevenue95)}G</span>
                       )}
                       {craftRevenue > 0 && (
                         <span className="text-violet-200">
                           + 공예품 {formatNum(craftRevenue)}G
-                          <span className="text-violet-300/60 text-[10px] ml-1">(×95%)</span>
+                        </span>
+                      )}
+                      {babyFishRevenue > 0 && (
+                        <span className="text-pink-200">
+                          + 반려 물고기 {formatNum(babyFishRevenue)}G
                         </span>
                       )}
                     </>
@@ -641,12 +810,16 @@ export function StaminaCalcClient() {
                     <>
                       <span className="text-emerald-200">연금품 {formatNum(profit?.totalRevenue ?? 0)}G</span>
                       {revenueMode === "all" && whaleRevenue95 > 0 && (
-                        <span className="text-cyan-200">+ 정령 고래 {formatNum(whaleRevenue95)}G<span className="text-cyan-300/60 text-[10px] ml-1">(×95%)</span></span>
+                        <span className="text-cyan-200">+ 정령 고래 {formatNum(whaleRevenue95)}G</span>
                       )}
                       {revenueMode === "all" && craftRevenue > 0 && (
                         <span className="text-violet-200">
                           + 공예품 {formatNum(craftRevenue)}G
-                          <span className="text-violet-300/60 text-[10px] ml-1">(×95%)</span>
+                        </span>
+                      )}
+                      {babyFishRevenue > 0 && (
+                        <span className="text-pink-200">
+                          + 반려 물고기 {formatNum(babyFishRevenue)}G
                         </span>
                       )}
                     </>
@@ -682,13 +855,13 @@ export function StaminaCalcClient() {
                     <div className="font-mono text-sm font-bold">{(forward.clamRate * 100).toFixed(0)}%</div>
                   </div>
                   <div className="space-y-1">
-                    <div className="text-[10px] text-white/50">추가 드롭</div>
+                    <div className="text-[10px] text-white/50">어패 행운</div>
                     <div className="font-mono text-sm font-bold">{forward.effects.seafoodLuck}%</div>
                   </div>
                 </div>
 
                 <p className="text-[10px] text-white/50">
-                  * 연금품 가공은 희석액 포함시, 부재료 비용 차감 전 금액입니다. * 공예품 재활용품 비용도 포함되지 않습니다.
+                  * 연금품(희석액 포함, 부재료 비용 제외) * 공예품(재활용품 비용 제외, 95%가격 반영) * 반려물고기(애정도 100 기준)
                 </p>
               </div>
             </section>
@@ -810,6 +983,29 @@ export function StaminaCalcClient() {
                     <div className="text-right">
                       <div className="font-bold text-violet-700 dark:text-violet-300 font-mono text-sm">
                         {forward.effects.fishermanRoulette}%
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {(config.raiseMe > 0 || engraving.companionFishSearch > 0) && (
+                  <div className="bg-pink-500/10 p-3 rounded-xl border border-pink-500/30 flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <img src={cdn("/img/fisher/aquarium/aquarium_babyfish_4.png")} alt="반려 물고기" width={28} height={28} className="object-contain [image-rendering:pixelated] shrink-0" />
+                      <div className="text-left flex flex-col gap-0.5">
+                        <div className="text-[10px] text-pink-700 dark:text-pink-300">반려 물고기</div>
+                        <div className="font-bold text-pink-700 dark:text-pink-300 font-mono text-sm leading-tight">
+                          {forward.babyFish.toFixed(1)}마리
+                        </div>
+                        <div className="text-[9px] text-pink-600/70 dark:text-pink-400/70">
+                          나를 키워라 {forward.effects.raiseMe}%
+                          {engraving.companionFishSearch > 0 && forward.engravingActive.companionFishSearch && ` + 반려어 탐색 ${forward.effects.companionFishSearch}%`}
+                        </div>
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <div className="font-bold text-pink-700 dark:text-pink-300 font-mono text-sm">
+                        +{formatNum(babyFishRevenue)}
                       </div>
                     </div>
                   </div>
@@ -1162,7 +1358,7 @@ export function StaminaCalcClient() {
                 </p>
               )}
               <p className="text-[10px] text-muted-foreground/70 mt-3">
-                * 현재 스탯/가격 설정 기준이며, 연금 + 공예 + 고래 수익을 포함합니다.
+                * 현재 스탯/가격 설정 기준이며, 연금 + 공예 + 고래 + 반려물고기 수익을 포함합니다.
               </p>
             </section>
 

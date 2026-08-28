@@ -44,6 +44,10 @@ export const SKILL_META = [
   // 탐사
   m('shipGrade', '고급 등급의 해양 탐사선이 x% 확률로 항구에 도착하기 시작합니다.'),
   m('shipCount', '해양 탐사선의 수가 x개로 증가합니다. 해금 이후부터 고대 주화가 등장합니다.'),
+  // 세레니티
+  m('raiseMe', '수중 어획 시 x% 확률로 반려 물고기가 등장합니다.'),
+  m('waterQuality', '반려 물고기의 스탯 하락 주기가 x분으로 증가합니다.'),
+  m('noblyRaised', '반려어 방생 대금이 x% 증가합니다. (방생 진행 시 계산되어 보입니다.)'),
 ];
 
 export type FisherSkillMeta = typeof SKILL_META[number];

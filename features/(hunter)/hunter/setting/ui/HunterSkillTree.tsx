@@ -40,6 +40,7 @@ export const SKILL: Record<number, NodeDef> = {
   16: { key: 'paymentTime', name: '언제까지 기다려?', data: HUNTER_SKILL_DATA.PAYMENT_TIME, unit: '%', max: 5, category: 'capture' },
   17: { key: 'wraithPrice', name: '원혼 사냥꾼', data: HUNTER_SKILL_DATA.WRAITH_PRICE, unit: '%', max: 10, category: 'soul' },
   18: { key: 'instaKill', name: '일격필살', data: HUNTER_SKILL_DATA.INSTA_KILL, unit: '%', max: 3, category: 'hunt' },
+  20: { key: 'beastStock', name: '맹수 대량 입고', data: HUNTER_SKILL_DATA.BEAST_STOCK, unit: '개', max: 4, category: 'capture' },
 };
 
 const NW = 72;
@@ -69,6 +70,7 @@ const LAYOUT: Record<number, { top: number; cx: number }> = {
   16: { top: ROW(5), cx: C4[3] }, // 언제까지 기다려?
   17: { top: ROW(5), cx: C4[0] }, // 원혼 사냥꾼
   18: { top: ROW(6), cx: C4[0] }, // 일격필살
+  20: { top: ROW(6), cx: C4[3] }, // 맹수 대량 입고
 };
 
 const EDGES: [number, number][] = [
@@ -77,7 +79,7 @@ const EDGES: [number, number][] = [
   [5, 9], [6, 9], [4, 8],
   [8, 11], [9, 12], [11, 14], [11, 15],
   [15, 19],
-  [7, 10], [10, 13], [13, 16],
+  [7, 10], [10, 13], [13, 16], [16, 20],
   [12, 17], [17, 18]
 ];
 

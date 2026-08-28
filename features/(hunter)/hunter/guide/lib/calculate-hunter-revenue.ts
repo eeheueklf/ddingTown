@@ -32,10 +32,10 @@ export const ENGRAVE_SUCCESS_RATES = [30, 35, 40, 45, 50];
 // 원혼 사냥꾼: dino sell price bonus % per level
 export const WRAITH_PRICE_BONUSES = [0, 1, 2, 3, 4, 5, 6, 10, 15, 30, 50];
 // 공룡 복원: 등급 확률 × 판매가, 모래 5개 = 복원 1회
-// 일반종 70% × 100,000 + 희귀종 25% × 200,000 + 환상종 5% × 1,000,000 = 170,000 → ÷5
-const DINO_BASE_VALUE_PER_SAND = (0.70 * 100000 + 0.25 * 200000 + 0.05 * 1000000) / 5; // 34,000
-// 복원당 필요 영혼 계약서: 일반종 4개, 희귀종 8개, 환상종 12개 → 기대값 5.4개
-const DINO_CONTRACTS_PER_RESTORATION = 0.70 * 4 + 0.25 * 8 + 0.05 * 12; // 5.4
+// 일반종 70% × 150,000 + 희귀종 25% × 200,000 + 환상종 5% × 300,000 = 170,000 → ÷5
+const DINO_BASE_VALUE_PER_SAND = (0.70 * 150000 + 0.25 * 200000 + 0.05 * 300000) / 5; // 34,000
+// 복원당 필요 영혼 계약서: 일반종 4개, 희귀종 4개, 환상종 8개 → 기대값 4.2개
+const DINO_CONTRACTS_PER_RESTORATION = 0.70 * 4 + 0.25 * 4 + 0.05 * 8; // 4.2
 // 변종 개체: soul drop chance % per level (index = level)
 export const VARIANT_SOUL_RATES = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 15];
 // 넌 내거야!: base capture rate % per level (index = level). 기본 10%, 쇠약 시 +60% 보너스
