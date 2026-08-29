@@ -241,7 +241,7 @@ export function FoodPriceClient() {
                       <div className="flex flex-col gap-2">
                         {FOOD_ITEMS.filter(f => f.grade === grade).map(item => {
                           const basePrice = prices[item.name] || 0
-                          const price = isGolden ? Math.round(basePrice * 1.85) : basePrice
+                          const price = isGolden ? Math.round(basePrice * 1.6816) : basePrice
                           const percentage = basePrice > 0 && item.maxPrice > 0
                             ? Math.floor((basePrice / item.maxPrice) * 100)
                             : 0

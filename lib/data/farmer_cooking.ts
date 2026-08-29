@@ -12,31 +12,24 @@ export type FoodItem = {
 const BASE = cdn('/img/farmer/cook_item');
 
 export const FOOD_ITEMS: FoodItem[] = [
-  { grade: '커먼', name: '토마토 스파게티', minPrice: 155, maxPrice: 518, image: `${BASE}/spaghetti_and_meatballs.png` },
-  { grade: '커먼', name: '어니언 링', minPrice: 184, maxPrice: 616, image: `${BASE}/onion_rings.png` },
-  { grade: '커먼', name: '갈릭 케이크', minPrice: 136, maxPrice: 454, image: `${BASE}/carrot_cake.png` },
-  { grade: '노멀', name: '삼겹살 토마토 찌개', minPrice: 367, maxPrice: 1223, image: `${BASE}/tomato_soup_pot.png` },
-  { grade: '노멀', name: '삼색 아이스크림', minPrice: 544, maxPrice: 1813, image: `${BASE}/multi_ice_cream2.png` },
-  { grade: '노멀', name: '마늘 양갈비 핫도그', minPrice: 308, maxPrice: 1028, image: `${BASE}/mayonaisse_hotdog.png` },
-  { grade: '노멀', name: '달콤 시리얼', minPrice: 464, maxPrice: 1547, image: `${BASE}/cornflakes.png` },
-  { grade: '노멀', name: '로스트 치킨 파이', minPrice: 384, maxPrice: 1280, image: `${BASE}/apple_pie.png` },
-  { grade: '레어', name: '스윗 치킨 햄버거', minPrice: 582, maxPrice: 1940, image: `${BASE}/hamburger_food.png` },
-  { grade: '레어', name: '토마토 파인애플 피자', minPrice: 553, maxPrice: 1846, image: `${BASE}/meat_pizza_slice.png` },
-  { grade: '레어', name: '양파 수프', minPrice: 683, maxPrice: 2278, image: `${BASE}/curry_soup.png` },
-  { grade: '레어', name: '허브 삼겹살 찜', minPrice: 536, maxPrice: 1789, image: `${BASE}/chili_pot.png` },
-  { grade: '에픽', name: '토마토 라자냐', minPrice: 752, maxPrice: 2506, image: `${BASE}/tomato_lasagne.png` },
-  { grade: '에픽', name: '딥 크림 빠네', minPrice: 691, maxPrice: 2302, image: `${BASE}/filled_kaiser.png` },
-  { grade: '에픽', name: '트리플 소갈비 꼬치', minPrice: 775, maxPrice: 2584, image: `${BASE}/cook_shashlik.png` },
+  { grade: '커먼', name: '토마토 스파게티', minPrice: 171, maxPrice: 570, image: `${BASE}/spaghetti_and_meatballs.png` },
+  { grade: '커먼', name: '어니언 링', minPrice: 203, maxPrice: 677, image: `${BASE}/onion_rings.png` },
+  { grade: '커먼', name: '갈릭 케이크', minPrice: 149, maxPrice: 499, image: `${BASE}/carrot_cake.png` },
+  { grade: '노멀', name: '삼겹살 토마토 찌개', minPrice: 403, maxPrice: 1346, image: `${BASE}/tomato_soup_pot.png` },
+  { grade: '노멀', name: '삼색 아이스크림', minPrice: 598, maxPrice: 1995, image: `${BASE}/multi_ice_cream2.png` },
+  { grade: '노멀', name: '마늘 양갈비 핫도그', minPrice: 339, maxPrice: 1131, image: `${BASE}/mayonaisse_hotdog.png` },
+  { grade: '노멀', name: '달콤 시리얼', minPrice: 510, maxPrice: 1701, image: `${BASE}/cornflakes.png` },
+  { grade: '노멀', name: '로스트 치킨 파이', minPrice: 422, maxPrice: 1408, image: `${BASE}/apple_pie.png` },
+  { grade: '레어', name: '스윗 치킨 햄버거', minPrice: 640, maxPrice: 2134, image: `${BASE}/hamburger_food.png` },
+  { grade: '레어', name: '토마토 파인애플 피자', minPrice: 609, maxPrice: 2031, image: `${BASE}/meat_pizza_slice.png` },
+  { grade: '레어', name: '양파 수프', minPrice: 752, maxPrice: 2506, image: `${BASE}/curry_soup.png` },
+  { grade: '레어', name: '허브 삼겹살 찜', minPrice: 590, maxPrice: 1968, image: `${BASE}/chili_pot.png` },
+  { grade: '에픽', name: '토마토 라자냐', minPrice: 827, maxPrice: 2757, image: `${BASE}/tomato_lasagne.png` },
+  { grade: '에픽', name: '딥 크림 빠네', minPrice: 760, maxPrice: 2532, image: `${BASE}/filled_kaiser.png` },
+  { grade: '에픽', name: '트리플 소갈비 꼬치', minPrice: 852, maxPrice: 2843, image: `${BASE}/cook_shashlik.png` },
 ];
 
 export const FOOD_GRADES: FoodGrade[] = ['커먼', '노멀', '레어', '에픽'];
-
-export const GRADE_PRICE_RANGE: Record<FoodGrade, string> = {
-  커먼: '136~616',
-  노멀: '308~1,813',
-  레어: '536~2,278',
-  에픽: '691~2,584',
-};
 
 export const CROP_BUNDLE_TYPES = ['비트 묶음', '당근 묶음', '수박 묶음', '감자 묶음', '호박 묶음', '달콤한 열매 묶음'] as const;
 export type CropBundleType = (typeof CROP_BUNDLE_TYPES)[number];
