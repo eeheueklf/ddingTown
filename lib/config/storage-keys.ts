@@ -86,6 +86,8 @@ export const STORAGE_KEYS = {
   FARMER_REVENUE_SEED_COUNTS: "farmer-revenue-seed-counts",
   FARMER_REVENUE_SEED_BOX_COUNTS: "farmer-revenue-seed-box-counts",
   FARMER_REVENUE_SEED_SET_COUNTS: "farmer-revenue-seed-set-counts",
+  FARMER_REVENUE_SHOW_NORMAL: "farmer-revenue-show-normal",
+  FARMER_REVENUE_SHOW_GOLDEN: "farmer-revenue-show-golden",
 
   // 재배 - 씨앗 배분 계산기
   FARMER_COOK_PLOT_PLOTS: "farmer-cook-plot-plots",

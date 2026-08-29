@@ -15,6 +15,8 @@ import {
 } from "@/lib/data/farmer_cooking";
 import { useFarmerRevenueCalculator } from "../hooks/use-farmer-revenue-calculator";
 import { baseFoodName, isGoldKey, toGoldKey, toGoldImage, GOLD_PRICE_MULTIPLIER } from "../lib/calculate-farmer-revenue";
+import { useLocalStorage } from "@/shared/hooks/use-local-storage";
+import { STORAGE_KEYS } from "@/lib/config/storage-keys";
 
 const INGREDIENT_CATEGORIES: IngredientCategory[] = ['씨앗', '작물묶음', '기타', '익힌고기'];
 const EXCLUDED_INGREDIENTS = new Set(['요리용 소금', '요리용 우유', '오일']);
@@ -191,8 +193,8 @@ export function FarmerRevenueClient() {
 
   const hasAnyData = result.foodBreakdown.length > 0 || result.cropBundleBreakdown.length > 0;
 
-  const [showNormal, setShowNormal] = useState(true);
-  const [showGolden, setShowGolden] = useState(false);
+  const [showNormal, setShowNormal] = useLocalStorage(STORAGE_KEYS.FARMER_REVENUE_SHOW_NORMAL, true);
+  const [showGolden, setShowGolden] = useLocalStorage(STORAGE_KEYS.FARMER_REVENUE_SHOW_GOLDEN, false);
 
   return (
     <div className="space-y-6">
@@ -228,7 +230,7 @@ export function FarmerRevenueClient() {
                 <input
                   type="checkbox"
                   checked={showNormal}
-                  onChange={e => setShowNormal(e.target.checked)}
+                  onChange={e => setShowNormal(e.target.checked as boolean)}
                   className="w-3.5 h-3.5 accent-emerald-500"
                 />
                 일반 요리
@@ -244,7 +246,7 @@ export function FarmerRevenueClient() {
                 <input
                   type="checkbox"
                   checked={showGolden}
-                  onChange={e => setShowGolden(e.target.checked)}
+                  onChange={e => setShowGolden(e.target.checked as boolean)}
                   className="w-3.5 h-3.5 accent-amber-500"
                 />
                 황금 요리
