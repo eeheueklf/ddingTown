@@ -93,7 +93,7 @@ function computeNetProfit(
 
   const babyFishRevenue = perTypeSim.babyFishRevenue * 5;
 
-  if (alchemyOnly) return seafoodProfit + babyFishRevenue;
+  if (alchemyOnly) return seafoodProfit;
 
   // 공예 수익: perTypeSim.clams × 5 = 전체 스태미나 기준 조개 수
   const totalClams = perTypeSim.clams * 5;
@@ -245,7 +245,9 @@ export function recommendExperts(
     });
   };
 
+  const BABY_FISH_SKILL_KEYS = new Set(["raiseMe", "noblyRaised"]);
   for (const skill of SKILLS) {
+    if (alchemyOnly && BABY_FISH_SKILL_KEYS.has(skill.key)) continue;
     const curLv = config[skill.key];
     for (let lv = curLv + 1; lv <= skill.max; lv++) {
       const hypothetical: FisherConfig = { ...config, [skill.key]: lv };
@@ -264,6 +266,7 @@ export function recommendExperts(
 
   if (engraving && engravingCost) {
     for (const eng of ENGRAVING_CANDIDATES) {
+      if (alchemyOnly && eng.simKey === "companionFishSearch") continue;
       const curLv = engraving[eng.simKey];
       const maxLv = FISHER_INSCRIPTION_ENGRAVING[eng.key].length;
       for (let lv = curLv + 1; lv <= maxLv; lv++) {

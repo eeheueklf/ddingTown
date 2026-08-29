@@ -333,7 +333,7 @@ export function StaminaCalcClient() {
   const babyFishRevenue = Math.floor(forward.babyFishRevenue);
 
   const totalRevenue =
-    revenueMode === "alchemy" ? (profit?.totalRevenue ?? 0) + babyFishRevenue :
+    revenueMode === "alchemy" ? (profit?.totalRevenue ?? 0) :
       revenueMode === "seafood" ? seafoodSaleRevenue + whaleRevenue95 + craftRevenue + babyFishRevenue :
         (profit?.totalRevenue ?? 0) + whaleRevenue95 + craftRevenue + babyFishRevenue;
 
@@ -347,7 +347,7 @@ export function StaminaCalcClient() {
     [config, stamina, seafoodPrices, revenueMode, excludeStoneValue, excludeSpValue,
       gamePrices.skillPointPrice, gamePrices.abilityStonePrice,
       gamePrices.lifestoneLow, gamePrices.lifestoneMid, gamePrices.lifestoneHigh,
-      engraving.clamSearch, engraving.seafoodLuck, engraving.spiritWhale, engraving.fishermanRoulette, engraving.coinSearch,
+      engraving.clamSearch, engraving.seafoodLuck, engraving.spiritWhale, engraving.fishermanRoulette, engraving.coinSearch, engraving.companionFishSearch,
       contractPrice, inscriptionStonePrices],
   );
 
@@ -740,7 +740,7 @@ export function StaminaCalcClient() {
               <div className="relative space-y-4">
                 <div className="space-y-1">
                   <div className="flex items-center justify-between gap-3 flex-wrap">
-                    <h3 className="text-[11px] text-white/50 uppercase tracking-widest font-semibold">총 매출</h3>
+                    <h3 className="text-[11px] text-white/50 uppercase tracking-widest font-semibold">총 수익</h3>
                     <div className="flex items-center gap-2 flex-wrap">
                       <div className="flex text-[10px] font-semibold rounded-full overflow-hidden border border-white/20">
                         <button
@@ -770,6 +770,21 @@ export function StaminaCalcClient() {
                   </div>
                 </div>
 
+                {revenueMode !== "seafood" && totalCraftSec > 0 && (
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <div className="inline-flex items-center gap-1.5 text-[11px] text-white/80 bg-white/10 px-2.5 py-1 rounded-full border border-white/20">
+                      <span className="text-white/60">총 연금 시간</span>
+                      <span className="font-mono font-semibold">{formatCraftTime(totalCraftSec)}</span>
+                      {config.timeReduction > 0 && (
+                        <span className="text-cyan-200">
+                          (술술 -{FISHER_SKILL_DATA.TIME_REDUCTION[config.timeReduction - 1].effect}%)
+                        </span>
+                      )}
+                    </div>
+                    <span className="text-[10px] text-white/50">* 완성품 제작 시간을 제외한 시간입니다</span>
+                  </div>
+                )}
+
                 {revenueMode === "seafood" && (
                   <div className="flex gap-3 text-[11px]">
                     {(["star1", "star2", "star3"] as const).map((k, i) => (
@@ -788,80 +803,53 @@ export function StaminaCalcClient() {
                   </div>
                 )}
 
-                <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] text-white/70">
-                  {revenueMode === "seafood" ? (
-                    <>
-                      <span className="text-emerald-200">어패류 판매 {formatNum(seafoodSaleRevenue)}G<span className="text-emerald-300/60 text-[10px] ml-1">(수수료 5% 차감)</span></span>
-                      {whaleRevenue95 > 0 && (
-                        <span className="text-cyan-200">+ 정령 고래 {formatNum(whaleRevenue95)}G</span>
-                      )}
-                      {craftRevenue > 0 && (
-                        <span className="text-violet-200">
-                          + 공예품 {formatNum(craftRevenue)}G
-                        </span>
-                      )}
-                      {babyFishRevenue > 0 && (
-                        <span className="text-pink-200">
-                          + 반려 물고기 {formatNum(babyFishRevenue)}G
-                        </span>
-                      )}
-                    </>
-                  ) : (
-                    <>
-                      <span className="text-emerald-200">연금품 {formatNum(profit?.totalRevenue ?? 0)}G</span>
-                      {revenueMode === "all" && whaleRevenue95 > 0 && (
-                        <span className="text-cyan-200">+ 정령 고래 {formatNum(whaleRevenue95)}G</span>
-                      )}
-                      {revenueMode === "all" && craftRevenue > 0 && (
-                        <span className="text-violet-200">
-                          + 공예품 {formatNum(craftRevenue)}G
-                        </span>
-                      )}
-                      {babyFishRevenue > 0 && (
-                        <span className="text-pink-200">
-                          + 반려 물고기 {formatNum(babyFishRevenue)}G
-                        </span>
-                      )}
-                    </>
-                  )}
-                </div>
+                {(() => {
+                  const pct = (v: number) => totalRevenue > 0 ? `${Math.round((v / totalRevenue) * 100)}%` : '0%';
+                  const alchemyRevenue = profit?.totalRevenue ?? 0;
 
-                {revenueMode !== "seafood" && totalCraftSec > 0 && (
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <div className="inline-flex items-center gap-1.5 text-[11px] text-white/80 bg-white/10 px-2.5 py-1 rounded-full border border-white/20">
-                      <span className="text-white/60">총 연금 시간</span>
-                      <span className="font-mono font-semibold">{formatCraftTime(totalCraftSec)}</span>
-                      {config.timeReduction > 0 && (
-                        <span className="text-cyan-200">
-                          (술술 -{FISHER_SKILL_DATA.TIME_REDUCTION[config.timeReduction - 1].effect}%)
-                        </span>
-                      )}
+                  const craftAndWhale = craftRevenue + whaleRevenue95;
+
+                  const allRows = [
+                    { label: '연금품', img: cdn('/img/fisher/seafood/1star_oyster.png'), revenue: alchemyRevenue, sub: undefined, dim: !profit || alchemyRevenue === 0 },
+                    { label: '공예품', img: cdn('/img/fisher/crafts/mystery_shell.png'), revenue: craftAndWhale, sub: undefined, dim: craftAndWhale === 0 },
+                    { label: '반려 물고기', img: cdn('/img/fisher/aquarium/aquarium_babyfish_4.png'), revenue: babyFishRevenue, sub: undefined, dim: babyFishRevenue === 0 },
+                  ];
+
+                  const alchemyRows = [
+                    { label: '연금품', img: cdn('/img/fisher/seafood/1star_oyster.png'), revenue: alchemyRevenue, sub: undefined, dim: !profit || alchemyRevenue === 0 },
+                  ];
+
+                  const seafoodRows = [
+                    { label: '어패류 판매', img: cdn('/img/fisher/seafood/1star_oyster.png'), revenue: seafoodSaleRevenue, sub: '수수료 5% 차감', dim: seafoodSaleRevenue === 0 },
+                    { label: '공예품', img: cdn('/img/fisher/crafts/mystery_shell.png'), revenue: craftAndWhale, sub: undefined, dim: craftAndWhale === 0 },
+                    { label: '반려 물고기', img: cdn('/img/fisher/aquarium/aquarium_babyfish_4.png'), revenue: babyFishRevenue, sub: undefined, dim: babyFishRevenue === 0 },
+                  ];
+
+                  const rows = revenueMode === 'alchemy' ? alchemyRows : revenueMode === 'seafood' ? seafoodRows : allRows;
+
+                  return (
+                    <div className="pt-3 border-t border-white/20 space-y-1.5">
+                      {rows.map(({ label, img, revenue, sub, dim }) => (
+                        <div key={label} className={`flex items-center justify-between text-[11px] ${dim ? 'opacity-40' : ''}`}>
+                          <span className="flex items-center gap-1.5 text-white/70">
+                            <img src={img} alt={label} width={14} height={14} className="object-contain [image-rendering:pixelated]" />
+                            {label}
+                          </span>
+                          <span className="flex items-center gap-1.5 font-mono text-white">
+                            {sub && <span className="text-[9px] text-white/40 mr-1">{sub}</span>}
+                            {formatNum(revenue)}
+                            <CoinIcon size={9} />
+                            <span className="text-white/40 text-[10px] w-8 text-right">{pct(revenue)}</span>
+                          </span>
+                        </div>
+                      ))}
                     </div>
-                    <span className="text-[10px] text-white/50">* 완성품 제작 시간을 제외한 시간입니다</span>
-                  </div>
-                )}
+                  );
+                })()}
 
-                <div className="pt-4 border-t border-white/20 grid grid-cols-4 gap-2 text-center">
-                  <div className="space-y-1">
-                    <div className="text-[10px] text-white/50">심해 채집꾼</div>
-                    <div className="font-mono text-sm font-bold">+{forward.effects.deepSea}%</div>
-                  </div>
-                  <div className="space-y-1">
-                    <div className="text-[10px] text-white/50">별별별</div>
-                    <div className="font-mono text-sm font-bold">+{forward.effects.starStar}%</div>
-                  </div>
-                  <div className="space-y-1">
-                    <div className="text-[10px] text-white/50">조개 등장 확률</div>
-                    <div className="font-mono text-sm font-bold">{(forward.clamRate * 100).toFixed(0)}%</div>
-                  </div>
-                  <div className="space-y-1">
-                    <div className="text-[10px] text-white/50">어패 행운</div>
-                    <div className="font-mono text-sm font-bold">{forward.effects.seafoodLuck}%</div>
-                  </div>
-                </div>
 
                 <p className="text-[10px] text-white/50">
-                  * 연금품(희석액 포함, 부재료 비용 제외) * 공예품(재활용품 비용 제외, 95%가격 반영) * 반려물고기(애정도 100 기준)
+                  * 연금품(희석액 포함, 부재료 비용 제외) * 반려물고기(애정도 100 기준)
                 </p>
               </div>
             </section>

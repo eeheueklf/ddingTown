@@ -1,7 +1,7 @@
 import { FOOD_ITEMS, CROP_BUNDLE_TYPES, type FoodGrade, type CropBundleType } from '@/lib/data/farmer_cooking';
 
 export const GOLD_KEY_PREFIX = 'gold:';
-export const GOLD_PRICE_MULTIPLIER = 1.85;
+export const GOLD_PRICE_MULTIPLIER = 1.6815;
 export const toGoldKey = (name: string) => `${GOLD_KEY_PREFIX}${name}`;
 export const isGoldKey = (key: string) => key.startsWith(GOLD_KEY_PREFIX);
 export const baseFoodName = (key: string) => isGoldKey(key) ? key.slice(GOLD_KEY_PREFIX.length) : key;
