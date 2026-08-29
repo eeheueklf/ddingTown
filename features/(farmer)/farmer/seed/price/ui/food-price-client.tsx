@@ -6,6 +6,7 @@ import { toPng, toBlob } from "html-to-image"
 import { toast } from "sonner"
 import { cn } from "@/lib/utils/format"
 import { FOOD_ITEMS, FOOD_GRADES, type FoodGrade } from "@/lib/data/farmer_cooking"
+import { GOLD_PRICE_MULTIPLIER } from "@/features/(farmer)/farmer/revenue/lib/calculate-farmer-revenue"
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/shared/ui/dialog"
 import { Button } from "@/shared/ui/button"
 import { CoinIcon } from "@/shared/components/coin-icon"
@@ -241,7 +242,7 @@ export function FoodPriceClient() {
                       <div className="flex flex-col gap-2">
                         {FOOD_ITEMS.filter(f => f.grade === grade).map(item => {
                           const basePrice = prices[item.name] || 0
-                          const price = isGolden ? Math.round(basePrice * 1.6816) : basePrice
+                          const price = isGolden ? Math.round(basePrice * GOLD_PRICE_MULTIPLIER) : basePrice
                           const percentage = basePrice > 0 && item.maxPrice > 0
                             ? Math.floor((basePrice / item.maxPrice) * 100)
                             : 0
