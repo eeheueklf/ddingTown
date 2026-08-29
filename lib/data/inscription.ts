@@ -138,6 +138,13 @@ export const FARMER_ENGRAVING = {
     { lv: 3, effect: 3, minEnhance: 11 },
     { lv: 4, effect: 5, minEnhance: 13 },
   ],
+  // 💧 이슬 탐색 — 향기로운 이슬 획득 확률 +effect%
+  DEW_SEARCH: [
+    { lv: 1, effect: 0.1, minEnhance: 7 },
+    { lv: 2, effect: 0.4, minEnhance: 9 },
+    { lv: 3, effect: 0.7, minEnhance: 11 },
+    { lv: 4, effect: 1, minEnhance: 13 },
+  ],
 } as const;
 
 export const FARMER_INSCRIPTION_META: Record<keyof typeof FARMER_ENGRAVING, InscriptionMeta> = {
@@ -153,6 +160,7 @@ export const FARMER_INSCRIPTION_META: Record<keyof typeof FARMER_ENGRAVING, Insc
   METEOR_FALL: { name: '유성 낙하', icon: '🌠', image: cdn('/img/shared/enchant_icon/engraving/flare.png'), grade: 'Epic', desc: '일정 확률로 하늘에서 유성이 떨어집니다.' },
   FARMER_ROULETTE: { name: '농부 룰렛', icon: '🎲', image: cdn('/img/shared/enchant_icon/engraving/wind_burst.png'), grade: 'Rare', desc: '일정 확률로 주사위가 등장합니다.' },
   GOLD_DUST_SEARCH: { name: '금 가루 탐색', icon: '✨', image: cdn('/img/shared/enchant_icon/engraving/treasure_hunter.png'), grade: 'Mythic', desc: '세이지 괭이의 금 가루 획득 확률이 증가합니다.' },
+  DEW_SEARCH: { name: '이슬 탐색', icon: '💧', image: cdn('/img/shared/enchant_icon/engraving/treasure_hunter.png'), grade: 'Epic', desc: '향기로운 이슬 탐색 확률이 증가합니다.' },
 };
 
 // ── 세이지 곡괭이 (Miner) ─────────────────────────────────────────────────

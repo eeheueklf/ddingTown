@@ -2,6 +2,13 @@ import { cdn } from '@/lib/utils/cdn'
 
 export const NEWFEATURES = [
   {
+    version: "v2.23.0",
+    date: "2026.08.29",
+    title: "재배 가이드 개선",
+    description: `재배 일일 수익 계산에서 플로리스트, 황금요리, 바리스타가 추가되었습니다`,
+    img: cdn("/img/home/whats-new/v2.23.0.png"),
+  },
+  {
     version: "v2.22.1",
     date: "2026.08.24",
     title: "황금 요리 추가",

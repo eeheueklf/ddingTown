@@ -63,6 +63,9 @@ export const STORAGE_KEYS = {
 
   // 재배 - 일일 수익 계산
   FARMER_GUIDE_CONFIG: "farmer-guide-config",
+  FARMER_GUIDE_GOLDEN_FOOD: "farmer-guide-golden-food",
+  FARMER_GUIDE_BARISTA_COFFEES: "farmer-guide-barista-coffees",
+  FARMER_GUIDE_REVENUE_MODE: "farmer-guide-revenue-mode",
 
   // 재배 - 수익 계산기
   FARMER_FOOD_PRICES: "farmer-food-prices",
