@@ -45,6 +45,19 @@ export type FarmerRevenueResult = {
   bulkCookBonus: number;
 };
 
+export const EMPTY_FARMER_RESULT: FarmerRevenueResult = {
+  foodRevenue: 0,
+  cropBundleRevenue: 0,
+  totalRevenue: 0,
+  ingredientCost: 0,
+  netRevenue: 0,
+  foodBreakdown: [],
+  cropBundleBreakdown: [],
+  ingredientBreakdown: [],
+  foodPriceBonus: 0,
+  bulkCookBonus: 0,
+};
+
 export function calculateFarmerRevenue(
   foodCounts: Record<string, number>,
   foodPrices: Record<string, number>,
@@ -102,7 +115,7 @@ export function calculateFarmerRevenue(
     const count = cropBundleCounts[crop] ?? 0;
     if (count === 0) continue;
     const unitPrice = cropBundlePrices[crop] ?? 0;
-    const revenue = Math.floor(count * unitPrice / 64 * 0.95);
+    const revenue = Math.floor((count * unitPrice / 64) * 0.95);
     cropBundleRevenue += revenue;
     cropBundleBreakdown.push({ crop, count, unitPrice, revenue });
   }

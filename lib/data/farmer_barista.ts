@@ -146,13 +146,6 @@ export const NPCS: NpcInfo[] = [
   },
 ];
 
-export const NPC_GRADE_LABEL: Record<NpcGrade, string> = {
-  C: 'C등급',
-  B: 'B등급',
-  A: 'A등급',
-  S: 'S등급',
-};
-
 export const NPC_GRADE_COLORS: Record<NpcGrade, { badge: string; text: string }> = {
   C: { badge: 'bg-pink-50 dark:bg-pink-950/30 border-pink-300 dark:border-pink-700', text: 'text-pink-600 dark:text-pink-400' },
   B: { badge: 'bg-amber-50 dark:bg-amber-950/30 border-amber-300 dark:border-amber-700', text: 'text-amber-700 dark:text-amber-400' },

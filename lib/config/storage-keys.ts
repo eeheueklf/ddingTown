@@ -88,6 +88,9 @@ export const STORAGE_KEYS = {
   FARMER_REVENUE_SEED_SET_COUNTS: "farmer-revenue-seed-set-counts",
   FARMER_REVENUE_SHOW_NORMAL: "farmer-revenue-show-normal",
   FARMER_REVENUE_SHOW_GOLDEN: "farmer-revenue-show-golden",
+  FARMER_REVENUE_ACTIVE_TAB: "farmer-revenue-active-tab",
+  FARMER_REVENUE_RECEIPT_STYLE: "farmer-revenue-receipt-style",
+  FARMER_REVENUE_SOLO_THEME: "farmer-revenue-solo-theme",
 
   // 재배 - 씨앗 배분 계산기
   FARMER_COOK_PLOT_PLOTS: "farmer-cook-plot-plots",
@@ -98,6 +101,9 @@ export const STORAGE_KEYS = {
   FARMER_BARISTA_ORDERS: "farmer-barista-orders",
   FARMER_BARISTA_HIDE_TIPS: "farmer-barista-hide-tips",
   FARMER_BARISTA_INSTANT_QTY: "farmer-barista-instant-qty",
+
+  // 재배 - 플로리스트 영수증
+  FARMER_FLORIST_FLOWER_COUNTS: "farmer-florist-flower-counts",
 
   // 재배 - 전문가 설정
   FARMER_EXPERT_CONFIG: "farmer-expert-config",

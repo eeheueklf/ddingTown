@@ -2,6 +2,13 @@ import { cdn } from '@/lib/utils/cdn'
 
 export const NEWFEATURES = [
   {
+    version: "v2.24.0",
+    date: "2026.08.31",
+    title: "재배 수익 계산기 통합",
+    description: `바리스타·플로리스트 수익이 재배 수익 계산기에 통합되었습니다. 영수증 스타일을 3종 중 선택할 수 있습니다!`,
+    img: cdn("/img/home/whats-new/v2.24.0.png"),
+  },
+  {
     version: "v2.23.0",
     date: "2026.08.29",
     title: "재배 가이드 개선",
