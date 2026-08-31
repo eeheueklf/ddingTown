@@ -232,24 +232,24 @@ export function BaristaReceipt({
 
                   {floristResult.flowerBreakdown.length > 0 && (
                     <div className="space-y-1">
-                      <div className="grid grid-cols-[1fr_44px_88px] gap-x-2 items-center">
+                      <div className="grid grid-cols-[1fr_auto] gap-x-2 items-center">
                         <span className="font-bold text-xs text-rose-600 dark:text-rose-400 tracking-wide">
                           향장품
                         </span>
-                        <span /><span />
+                        <span />
                       </div>
                       {floristResult.flowerBreakdown.map(row => (
-                        <div key={`${row.flowerIdx}-${row.grade}`} className="grid grid-cols-[1fr_44px_88px] gap-x-2 items-center pl-2">
+                        <div key={`${row.flowerIdx}-${row.grade}`} className="grid grid-cols-[1fr_auto] gap-x-2 items-center pl-2">
                           <span className="text-xs text-stone-600 dark:text-stone-400 flex items-center gap-1 min-w-0">
                             <img
                               src={row.productImage}
                               alt={row.product}
                               className="w-[16px] h-[16px] object-contain [image-rendering:pixelated] shrink-0"
                             />
+                            <span className="text-[10px] font-bold text-stone-400 dark:text-stone-400 shrink-0">
+                              ({row.qty})
+                            </span>
                             <span className="truncate">{row.gradeLabel} {row.product}</span>
-                          </span>
-                          <span className="text-[10px] font-mono text-stone-400 dark:text-stone-400 text-center tabular-nums">
-                            {row.qty}
                           </span>
                           <span className="text-xs font-mono font-bold text-rose-700 dark:text-rose-400 text-right tabular-nums shrink-0 whitespace-nowrap">
                             {formatNum(row.revenue)} G
