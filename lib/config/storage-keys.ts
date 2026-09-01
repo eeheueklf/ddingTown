@@ -55,6 +55,9 @@ export const STORAGE_KEYS = {
   FISHER_REVENUE_SEAFOOD_MODE: "fisher-revenue-seafood-mode",
   FISHER_REVENUE_STAMINA_USED: "fisher-revenue-stamina-used",
   FISHER_REVENUE_STAMINA_COST: "fisher-revenue-stamina-cost",
+  FISHER_REVENUE_BABY_FISH_COUNTS: "fisher-revenue-baby-fish-counts",
+  FISHER_REVENUE_ACTIVE_TAB: "fisher-revenue-active-tab",
+  FISHER_REVENUE_RECEIPT_THEME: "fisher-revenue-receipt-theme",
 
   // 해양 - 스태미나 추천 전문가
   FISHER_EXCLUDE_STONE_VALUE: "fisher-exclude-stone-value",

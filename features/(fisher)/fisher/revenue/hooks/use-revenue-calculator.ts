@@ -38,21 +38,34 @@ export function useRevenueCalculator() {
   const [subPrices] = useLocalStorage<Record<string, number>>(STORAGE_KEYS.SEAFOOD_PRICES, {});
   const [selectedSubs] = useLocalStorage<SubMaterial[]>(STORAGE_KEYS.SEAFOOD_SELECTED_SUBS, []);
   const [extractMode] = useLocalStorage<"all" | "exclude" | "only">(STORAGE_KEYS.SEAFOOD_EXTRACT_MODE, "all");
-  const [fisherConfig] = useLocalStorage<{ alchemyPrice?: number; craftPrice?: number }>(
+  const [fisherConfig] = useLocalStorage<{ alchemyPrice?: number; craftPrice?: number; noblyRaised?: number }>(
     STORAGE_KEYS.FISHER_EXPERT_CONFIG,
     {},
   );
+  const [babyFishCounts, setBabyFishCounts] = useLocalStorage<Record<string, number>>(
+    STORAGE_KEYS.FISHER_REVENUE_BABY_FISH_COUNTS,
+    {},
+  );
 
-  const craftBonus = useMemo(() => {
-    const level = fisherConfig.craftPrice ?? 0;
-    return level > 0 ? (FISHER_SKILL_DATA.CRAFT_PRICE[level - 1]?.effect ?? 0) / 100 : 0;
-  }, [fisherConfig.craftPrice]);
+  const craftPriceLv = fisherConfig.craftPrice ?? 0;
+  const alchemyPriceLv = fisherConfig.alchemyPrice ?? 0;
+  const noblyRaisedLv = fisherConfig.noblyRaised ?? 0;
+
+  const craftBonus = useMemo(
+    () => (craftPriceLv > 0 ? (FISHER_SKILL_DATA.CRAFT_PRICE[craftPriceLv - 1]?.effect ?? 0) / 100 : 0),
+    [craftPriceLv],
+  );
+  const alchemyBonus = useMemo(
+    () => (alchemyPriceLv > 0 ? (FISHER_SKILL_DATA.ALCHEMY_PRICE[alchemyPriceLv - 1]?.effect ?? 0) / 100 : 0),
+    [alchemyPriceLv],
+  );
+  const noblyRaisedBonus = useMemo(
+    () => (noblyRaisedLv > 0 ? (FISHER_SKILL_DATA.NOBLY_RAISED[noblyRaisedLv - 1]?.effect ?? 0) / 100 : 0),
+    [noblyRaisedLv],
+  );
 
   const alchemyCalcResult = useMemo<AlchemyResult | null>(() => {
     if (seafoodMode !== "alchemy") return null;
-    const level = fisherConfig.alchemyPrice ?? 0;
-    const alchemyBonus =
-      level > 0 ? (FISHER_SKILL_DATA.ALCHEMY_PRICE[level - 1]?.effect ?? 0) / 100 : 0;
     const selectedSet = new Set(selectedSubs);
     const filteredPrices = Object.fromEntries(
       Object.entries(subPrices).map(([sub, price]) => [
@@ -66,24 +79,34 @@ export function useRevenueCalculator() {
       extractMode,
       intermediateInventory: {},
       alchemyBonus,
-      alchemyLevel: level,
+      alchemyLevel: alchemyPriceLv,
     });
-  }, [seafoodMode, shellfish, subPrices, selectedSubs, extractMode, fisherConfig]);
+  }, [seafoodMode, shellfish, subPrices, selectedSubs, extractMode, alchemyBonus, alchemyPriceLv]);
 
   const result = useMemo<RevenueResult>(() => {
     if (seafoodMode === "alchemy" && alchemyCalcResult) {
-      const pearlOnly = calculateRevenue({}, pearlCounts, { star1: 0, star2: 0, star3: 0 }, craftBonus);
+      const pearlOnly = calculateRevenue(
+        {},
+        pearlCounts,
+        { star1: 0, star2: 0, star3: 0 },
+        craftBonus,
+        babyFishCounts,
+        noblyRaisedBonus,
+      );
       return {
         seafoodRevenue: alchemyCalcResult.totalRevenue,
         pearlRevenue: pearlOnly.pearlRevenue,
         craftBonusRevenue: pearlOnly.craftBonusRevenue,
-        totalRevenue: alchemyCalcResult.totalRevenue + pearlOnly.pearlRevenue,
+        babyFishRevenue: pearlOnly.babyFishRevenue,
+        babyFishBonusRevenue: pearlOnly.babyFishBonusRevenue,
+        totalRevenue: alchemyCalcResult.totalRevenue + pearlOnly.pearlRevenue + pearlOnly.babyFishRevenue,
         seafoodBreakdown: [],
         pearlBreakdown: pearlOnly.pearlBreakdown,
+        babyFishBreakdown: pearlOnly.babyFishBreakdown,
       };
     }
-    return calculateRevenue(shellfish, pearlCounts, salePrice, craftBonus);
-  }, [seafoodMode, shellfish, pearlCounts, salePrice, alchemyCalcResult, craftBonus]);
+    return calculateRevenue(shellfish, pearlCounts, salePrice, craftBonus, babyFishCounts, noblyRaisedBonus);
+  }, [seafoodMode, shellfish, pearlCounts, salePrice, alchemyCalcResult, craftBonus, babyFishCounts, noblyRaisedBonus]);
 
   const updateShellfish = (key: string, value: number) =>
     setShellfish(prev => ({ ...prev, [key]: Math.max(0, value) }));
@@ -94,10 +117,12 @@ export function useRevenueCalculator() {
   const updateSalePrice = (key: "star1" | "star2" | "star3", value: number) =>
     setSalePrice(prev => ({ ...prev, [key]: Math.max(0, value) }));
 
-  const resetAll = () => {
-    setShellfish({});
-    setPearlCounts({});
-  };
+  const updateBabyFish = (name: string, value: number) =>
+    setBabyFishCounts(prev => ({ ...prev, [name]: Math.max(0, value) }));
+
+  const resetShellfish = () => setShellfish({});
+  const resetPearl = () => setPearlCounts({});
+  const resetBabyFish = () => setBabyFishCounts({});
 
   return {
     shellfish,
@@ -107,9 +132,19 @@ export function useRevenueCalculator() {
     setSeafoodMode,
     alchemyCalcResult,
     result,
+    babyFishCounts,
+    craftPriceLv,
+    alchemyPriceLv,
+    noblyRaisedLv,
+    craftBonus,
+    alchemyBonus,
+    noblyRaisedBonus,
     updateShellfish,
     updatePearl,
     updateSalePrice,
-    resetAll,
+    updateBabyFish,
+    resetShellfish,
+    resetPearl,
+    resetBabyFish,
   };
 }

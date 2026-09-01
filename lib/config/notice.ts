@@ -9,6 +9,13 @@ export interface Notice {
 
 export const NOTICES: Notice[] = [
   {
+    id: 'u-2026-09-01-v2.24.1-fisher-revenue-fix',
+    type: 'update',
+    title: 'v2.24.1 해양 수익 계산기 반려 물고기 추가',
+    date: '2026-09-01',
+    content: `해양 수익 영수증에 반려 물고기를 추가했습니다`,
+  },
+  {
     id: 'u-2026-08-31-v2.24.0-farmer-revenue',
     type: 'update',
     title: 'v2.24.0 재배 수익 계산기 통합',

@@ -1,5 +1,6 @@
 import { SEAFOOD_TYPES, type SeafoodType } from "@/lib/data/fisher";
 import { CRAFT_RECIPES, BASE_PRICES } from "@/lib/data/fisher_crafts";
+import { BABY_FISH_DROPS, BABY_FISH_RELEASE_MULTIPLIER } from "@/lib/data/fisher_engraving";
 
 export type SeafoodBreakdownRow = {
   type: SeafoodType;
@@ -17,13 +18,26 @@ export type PearlBreakdownRow = {
   revenue: number;
 };
 
+export type BabyFishBreakdownRow = {
+  name: string;
+  grade: string;
+  image: string;
+  count: number;
+  basePrice: number;
+  unitPrice: number;
+  revenue: number;
+};
+
 export type RevenueResult = {
   seafoodRevenue: number;
   pearlRevenue: number;
   craftBonusRevenue: number;
+  babyFishRevenue: number;
+  babyFishBonusRevenue: number;
   totalRevenue: number;
   seafoodBreakdown: SeafoodBreakdownRow[];
   pearlBreakdown: PearlBreakdownRow[];
+  babyFishBreakdown: BabyFishBreakdownRow[];
 };
 
 export function calculateRevenue(
@@ -31,6 +45,8 @@ export function calculateRevenue(
   pearlCounts: Record<string, number>,
   salePrice: { star1: number; star2: number; star3: number },
   craftBonus = 0,
+  babyFishCounts: Record<string, number> = {},
+  noblyRaisedBonus = 0,
 ): RevenueResult {
   const STAR_PRICE = { 1: salePrice.star1, 2: salePrice.star2, 3: salePrice.star3 } as const;
   const seafoodBreakdown: SeafoodBreakdownRow[] = [];
@@ -62,12 +78,38 @@ export function calculateRevenue(
     pearlBreakdown.push({ pearl: recipe.pearl, craftedItem: recipe.name, count, unitPrice, revenue });
   }
 
+  const babyFishBreakdown: BabyFishBreakdownRow[] = [];
+  let babyFishRevenue = 0;
+  let babyFishBonusRevenue = 0;
+
+  for (const drop of BABY_FISH_DROPS) {
+    const count = babyFishCounts[drop.name] || 0;
+    if (count === 0) continue;
+    const unitPrice = drop.basePrice * BABY_FISH_RELEASE_MULTIPLIER;
+    const baseRevenue = Math.floor(count * unitPrice);
+    const revenue = Math.floor(count * unitPrice * (1 + noblyRaisedBonus));
+    babyFishBonusRevenue += revenue - baseRevenue;
+    babyFishRevenue += revenue;
+    babyFishBreakdown.push({
+      name: drop.name,
+      grade: drop.grade,
+      image: drop.image,
+      count,
+      basePrice: drop.basePrice,
+      unitPrice,
+      revenue,
+    });
+  }
+
   return {
     seafoodRevenue,
     pearlRevenue,
     craftBonusRevenue,
-    totalRevenue: seafoodRevenue + pearlRevenue,
+    babyFishRevenue,
+    babyFishBonusRevenue,
+    totalRevenue: seafoodRevenue + pearlRevenue + babyFishRevenue,
     seafoodBreakdown,
     pearlBreakdown,
+    babyFishBreakdown,
   };
 }
