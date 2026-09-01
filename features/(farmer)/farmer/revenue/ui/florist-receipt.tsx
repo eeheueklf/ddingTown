@@ -220,7 +220,7 @@ export function FloristReceipt({
                   )}
 
                   {floristResult.flowerBreakdown.length > 0 && (
-                    <div className="space-y-1">
+                    <div className="space-y-2">
                       <div className="grid grid-cols-[1fr_44px_88px] gap-x-2 items-center">
                         <span className="font-bold text-xs text-pink-500 dark:text-pink-400 tracking-wide">
                           향장품
