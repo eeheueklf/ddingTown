@@ -1,11 +1,18 @@
 import { ORE_TYPES, type OreType } from "@/lib/data/miner";
-import { GEM_TYPES, type GemId } from "@/lib/data/miner_gem";
+import {
+  GEM_TYPES,
+  GEM_BASE_PRICES,
+  EXPECTED_VALUE,
+  UPGRADE_CONDITIONS,
+  calcLuxuryPrice,
+  type GemId,
+} from "@/lib/data/miner_gem";
 
 import { cdn } from '@/lib/utils/cdn'
 export const ORES_PER_INGOT = 16;
 
 export type GemCraftCount = { normal: number; mythic: number };
-export type GemCraftPrice = { normal: number; mythic: number };
+export type GemCraftPrice = { mythic: number };
 
 export type IngotProcId = "lifestoneLow" | "lifestoneMid" | "lifestoneHigh" | "abilityStone";
 
@@ -45,6 +52,7 @@ export type MiningRevenueResult = {
   ingotCount: number;
   oreRevenue: number;
   geodeRevenue: number;
+  navPointRevenue: number;
   gemCraftRevenue: number;
   ingotProcRevenue: number;
   totalRevenue: number;
@@ -56,16 +64,14 @@ export type MiningRevenueResult = {
 export interface MiningRevenueInput {
   targetOre: OreType;
   oreCount: number;
+  extraIngotCount: number;
   geodeCount: number;
   navPoints: number;
   skillPulseCount: number;
-  prices: { ore: number; geode: number };
-  dropsEnabled: boolean;
-  gemCraftEnabled: boolean;
+  prices: { ore: number; geode: number; navPoint: number };
   selectedGems: GemId[];
   gemCraftCounts: Partial<Record<GemId, GemCraftCount>>;
   gemCraftPrices: Partial<Record<GemId, GemCraftPrice>>;
-  ingotProcEnabled: boolean;
   ingotProcCounts: IngotProcCounts;
   ingotProcPrices: IngotProcPrices;
 }
@@ -74,71 +80,81 @@ export function getGemsByOre(oreType: OreType) {
   return GEM_TYPES.filter(g => g.oreType === oreType);
 }
 
+export function getGemNormalAvgPrice(gemId: GemId): number {
+  const gem = GEM_TYPES.find(g => g.id === gemId);
+  if (!gem) return 0;
+  const polishedGrade = UPGRADE_CONDITIONS[gem.startGrade]?.skipGrade ?? gem.startGrade;
+  const baseCost = GEM_BASE_PRICES[gem.id]?.[polishedGrade] ?? 0;
+  if (baseCost === 0) return 0;
+  return calcLuxuryPrice(baseCost, EXPECTED_VALUE, 1, false);
+}
+
 export function calculateMiningRevenue(input: MiningRevenueInput): MiningRevenueResult {
-  const ingotCount = Math.floor(input.oreCount / ORES_PER_INGOT);
-  const oreRevenue = input.dropsEnabled ? Math.floor(ingotCount * input.prices.ore) : 0;
-  const geodeRevenue = input.dropsEnabled ? Math.floor(input.geodeCount * input.prices.geode) : 0;
+  const derivedIngotCount = Math.floor(input.oreCount / ORES_PER_INGOT);
+  const extraIngotCount = Math.max(0, input.extraIngotCount);
+  const ingotCount = derivedIngotCount + extraIngotCount;
+  const oreRevenue = Math.floor(ingotCount * input.prices.ore);
+  const geodeRevenue = Math.floor(input.geodeCount * input.prices.geode);
+  const navPointRevenue = Math.floor((input.navPoints * input.prices.navPoint) / 100);
 
   const gemCraftBreakdown: GemCraftBreakdownRow[] = [];
   let gemCraftRevenue = 0;
   let gemCraftTotalCount = 0;
 
-  if (input.gemCraftEnabled) {
-    const selectedGemObjs = GEM_TYPES.filter(g => input.selectedGems.includes(g.id));
-    for (const gem of selectedGemObjs) {
-      const counts = input.gemCraftCounts[gem.id] ?? { normal: 0, mythic: 0 };
-      const prices = input.gemCraftPrices[gem.id] ?? { normal: 0, mythic: 0 };
-      const normalCount = Math.max(0, counts.normal ?? 0);
-      const mythicCount = Math.max(0, counts.mythic ?? 0);
-      const normalRevenue = Math.max(0, Math.floor(prices.normal ?? 0));
-      const mythicRevenue = Math.max(0, Math.floor(prices.mythic ?? 0));
-      const totalCount = normalCount + mythicCount;
-      const revenue = normalRevenue + mythicRevenue;
-      if (totalCount === 0 && revenue === 0) continue;
-      gemCraftRevenue += revenue;
-      gemCraftTotalCount += totalCount;
-      gemCraftBreakdown.push({
-        gemId: gem.id,
-        gemName: gem.name,
-        productName: gem.productName,
-        productImage: gem.productImage,
-        mythicProductImage: gem.mythicProductImage,
-        normalCount,
-        normalRevenue,
-        mythicCount,
-        mythicRevenue,
-        totalCount,
-        revenue,
-      });
-    }
+  const selectedGemObjs = GEM_TYPES.filter(g => input.selectedGems.includes(g.id));
+  for (const gem of selectedGemObjs) {
+    const counts = input.gemCraftCounts[gem.id] ?? { normal: 0, mythic: 0 };
+    const prices = input.gemCraftPrices[gem.id] ?? { mythic: 0 };
+    const normalCount = Math.max(0, counts.normal ?? 0);
+    const mythicCount = Math.max(0, counts.mythic ?? 0);
+    const normalAvgPrice = getGemNormalAvgPrice(gem.id);
+    const normalRevenue = Math.max(0, Math.floor(normalCount * normalAvgPrice));
+    const mythicRevenue = Math.max(0, Math.floor(prices.mythic ?? 0));
+    const totalCount = normalCount + mythicCount;
+    const revenue = normalRevenue + mythicRevenue;
+    if (totalCount === 0 && revenue === 0) continue;
+    gemCraftRevenue += revenue;
+    gemCraftTotalCount += totalCount;
+    gemCraftBreakdown.push({
+      gemId: gem.id,
+      gemName: gem.name,
+      productName: gem.productName,
+      productImage: gem.productImage,
+      mythicProductImage: gem.mythicProductImage,
+      normalCount,
+      normalRevenue,
+      mythicCount,
+      mythicRevenue,
+      totalCount,
+      revenue,
+    });
   }
 
   const ingotProcBreakdown: IngotProcRow[] = [];
   let ingotProcRevenue = 0;
 
-  if (input.ingotProcEnabled) {
-    for (const item of INGOT_PROC_ITEMS) {
-      const count = Math.max(0, input.ingotProcCounts[item.id] ?? 0);
-      const unitPrice = Math.max(0, input.ingotProcPrices[item.id] ?? 0);
-      const revenue = Math.floor(count * unitPrice);
-      if (count === 0 && revenue === 0) continue;
-      ingotProcRevenue += revenue;
-      ingotProcBreakdown.push({
-        id: item.id,
-        name: item.name,
-        image: item.image,
-        count,
-        revenue,
-      });
-    }
+  for (const item of INGOT_PROC_ITEMS) {
+    const count = Math.max(0, input.ingotProcCounts[item.id] ?? 0);
+    const unitPrice = Math.max(0, input.ingotProcPrices[item.id] ?? 0);
+    const revenue = Math.floor(count * unitPrice);
+    if (count === 0 && revenue === 0) continue;
+    ingotProcRevenue += revenue;
+    ingotProcBreakdown.push({
+      id: item.id,
+      name: item.name,
+      image: item.image,
+      count,
+      revenue,
+    });
   }
 
-  const totalRevenue = oreRevenue + geodeRevenue + gemCraftRevenue + ingotProcRevenue;
+  const totalRevenue = oreRevenue + geodeRevenue + navPointRevenue + gemCraftRevenue + ingotProcRevenue;
 
   return {
     ingotCount,
     oreRevenue,
     geodeRevenue,
+    navPointRevenue,
     gemCraftRevenue,
     ingotProcRevenue,
     totalRevenue,

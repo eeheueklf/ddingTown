@@ -28,7 +28,7 @@ export interface MinerExpertConfig {
   gemGod: number;
 }
 
-const DEFAULT_CONFIG: MinerExpertConfig = {
+export const DEFAULT_MINER_EXPERT_CONFIG: MinerExpertConfig = {
   miningStudy: 0, dancingOre: 0, kobiTime: 0, ingotPrice: 0,
   sparkle: 0, furnaceSpeed: 0, sweepMine: 0, dazzle: 0,
   lightShip: 0, luckyHit: 0, fiery: 0, pickaxeWide: 0,
@@ -72,7 +72,7 @@ function calcSkillCosts(config: MinerExpertConfig) {
 }
 
 export function useMinerSimulator() {
-  const [config, setConfig] = useLocalStorage<MinerExpertConfig>(STORAGE_KEYS.MINER_EXPERT_CONFIG, DEFAULT_CONFIG);
+  const [config, setConfig] = useLocalStorage<MinerExpertConfig>(STORAGE_KEYS.MINER_EXPERT_CONFIG, DEFAULT_MINER_EXPERT_CONFIG);
   const { user, isLoading: isUserLoading } = useUser();
   const [isSyncing, setIsSyncing] = useState(false);
 

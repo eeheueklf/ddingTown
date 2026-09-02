@@ -2,17 +2,32 @@
 
 
 import { cdn } from '@/lib/utils/cdn'
-import { RotateCcw, Download, Copy } from "lucide-react";
+import { RotateCcw, Download, Copy, ExternalLink, EyeOff, Eye } from "lucide-react";
+import Link from "next/link";
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { toPng, toBlob } from "html-to-image";
 import { toast } from "sonner";
-import { ORE_TYPES, INGOT_PRICE, type OreType } from "@/lib/data/miner";
+import { ORE_TYPES, INGOT_PRICE, SKILL_DATA, type OreType } from "@/lib/data/miner";
+import { DEFAULT_MINER_EXPERT_CONFIG, type MinerExpertConfig } from "@/features/(miner)/miner/setting/hooks/useMinerSimulator";
 import { GEM_TYPES, ORE_COLORS, type GemOreType } from "@/lib/data/miner_gem";
+import { StackInput } from "@/shared/components/stack-input";
 import { useGamePrices } from "@/shared/hooks/use-game-prices";
+import { useLocalStorage } from "@/shared/hooks/use-local-storage";
+import { STORAGE_KEYS } from "@/lib/config/storage-keys";
 import { cn } from "@/lib/utils/format";
 import { useMiningRevenueCalculator } from "../hooks/use-mining-revenue-calculator";
+
+type TabValue = "drops" | "gem-craft" | "ingot" | "misc";
+
+const TABS = [
+  { value: "drops", label: "채광 드랍", active: "bg-amber-500/10 shadow-sm text-amber-600 dark:text-amber-400 border border-amber-500/25", dot: "bg-amber-500" },
+  { value: "gem-craft", label: "세공품", active: "bg-violet-500/10 shadow-sm text-violet-500 border border-violet-500/25", dot: "bg-violet-500" },
+  { value: "ingot", label: "주괴", active: "bg-rose-500/10 shadow-sm text-rose-500 border border-rose-500/25", dot: "bg-rose-500" },
+  { value: "misc", label: "기타", active: "bg-slate-500/10 shadow-sm text-slate-500 border border-slate-500/25", dot: "bg-slate-500" },
+] as const;
 import {
   getGemsByOre,
+  getGemNormalAvgPrice,
   ORE_LABEL,
   ORE_IMAGE,
   GEODE_IMAGE,
@@ -29,12 +44,46 @@ function formatNum(n: number) {
   return Math.round(n).toLocaleString();
 }
 
+function skillEffect(data: { effect: number }[], level: number) {
+  if (level <= 0) return 0;
+  return data[Math.min(level, data.length) - 1]?.effect ?? 0;
+}
+
+function ExpertBadge({
+  icon, name, level, bonusPct, unit = "%",
+}: { icon: string; name: string; level: number; bonusPct: number; unit?: string }) {
+  return (
+    <div className="flex items-center justify-between pb-3 border-b border-border">
+      <div className="flex items-center gap-2">
+        <img src={cdn(icon)} alt={name} className="w-5 h-5 object-contain [image-rendering:pixelated]" />
+        <span className="text-[11px] text-muted-foreground">{name}</span>
+        <span className="text-[11px] font-bold text-foreground">Lv.{level}</span>
+        {bonusPct > 0 ? (
+          <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400">+{bonusPct}{unit}</span>
+        ) : (
+          <span className="text-[10px] text-muted-foreground/50">미적용</span>
+        )}
+      </div>
+      <Link
+        href="/miner/setting"
+        prefetch={false}
+        className="flex items-center gap-1 text-[10px] text-primary hover:underline font-medium shrink-0"
+      >
+        <ExternalLink className="w-2.5 h-2.5" />
+        채광 세팅
+      </Link>
+    </div>
+  );
+}
+
 export function MiningRevenueClient() {
   const {
     targetOre,
     setTargetOre,
     oreCount,
     setOreCount,
+    extraIngotCount,
+    setExtraIngotCount,
     geodeCount,
     setGeodeCount,
     navPoints,
@@ -48,10 +97,6 @@ export function MiningRevenueClient() {
     prices,
     effectivePrices,
     updatePrice,
-    dropsEnabled,
-    setDropsEnabled,
-    gemCraftEnabled,
-    setGemCraftEnabled,
     gemCraftCounts,
     gemCraftPrices,
     updateGemCraftCount,
@@ -60,8 +105,6 @@ export function MiningRevenueClient() {
     toggleGem,
     selectAllGems,
     clearAllGems,
-    ingotProcEnabled,
-    setIngotProcEnabled,
     ingotProcCounts,
     ingotProcPrices,
     updateIngotProcCount,
@@ -69,6 +112,21 @@ export function MiningRevenueClient() {
     result,
     resetAll,
   } = useMiningRevenueCalculator();
+
+  const [activeTab, setActiveTab] = useLocalStorage<TabValue>(
+    STORAGE_KEYS.MINER_REVENUE_ACTIVE_TAB, "drops",
+  );
+
+  const [hideExpert, setHideExpert] = useLocalStorage<boolean>(
+    STORAGE_KEYS.MINER_REVENUE_HIDE_EXPERT, false,
+  );
+
+  const [expertConfig] = useLocalStorage<MinerExpertConfig>(
+    STORAGE_KEYS.MINER_EXPERT_CONFIG, DEFAULT_MINER_EXPERT_CONFIG,
+  );
+  const dazzleBonus = skillEffect(SKILL_DATA.DAZZLE, expertConfig.dazzle);
+  const preciousPriceBonus = skillEffect(SKILL_DATA.PRECIOUS_PRICE, expertConfig.preciousPrice);
+  const gemGodBonus = skillEffect(SKILL_DATA.GEM_GOD, expertConfig.gemGod);
 
   const gamePrices = useGamePrices();
   const ingotProcPlaceholders: Record<string, number> = {
@@ -169,16 +227,17 @@ export function MiningRevenueClient() {
     return groups;
   }, []);
 
-  const gemCraftMismatch =
-    gemCraftEnabled && geodeCount > 0 && result.gemCraftTotalCount > 0 && result.gemCraftTotalCount !== geodeCount;
-
   const hasDropsBreakdown =
-    dropsEnabled && (oreCount > 0 || geodeCount > 0 || navPoints > 0 || skillPulseCount > 0);
+    oreCount > 0 || extraIngotCount > 0 || geodeCount > 0 || navPoints > 0 || skillPulseCount > 0;
 
   const hasAnyBreakdown =
     hasDropsBreakdown ||
-    (gemCraftEnabled && result.gemCraftBreakdown.length > 0) ||
-    (ingotProcEnabled && result.ingotProcBreakdown.length > 0);
+    result.gemCraftBreakdown.length > 0 ||
+    result.ingotProcBreakdown.length > 0;
+
+  const preciousPriceBonusRevenue = Math.floor((result.gemCraftRevenue * preciousPriceBonus) / 100);
+  const dazzleBonusRevenue = Math.floor((result.geodeRevenue * dazzleBonus) / 100);
+  const totalBonusRevenue = preciousPriceBonusRevenue + dazzleBonusRevenue;
 
   return (
     <div className="space-y-6">
@@ -186,10 +245,39 @@ export function MiningRevenueClient() {
       <div className="flex flex-col lg:flex-row gap-6 items-start">
 
         {/* Left: input forms */}
-        <div className="flex-1 min-w-0 w-full">
-          <section className="bg-card p-5 rounded-2xl shadow-sm border border-border space-y-5">
-            <div className="flex items-center justify-between flex-wrap gap-2">
-              <h2 className="text-sm font-bold text-foreground">표시할 내역</h2>
+        <div className="flex-1 min-w-0 w-full space-y-4">
+
+          {/* Tab selector */}
+          <div className="flex items-center justify-between gap-2 flex-wrap">
+            <div className="flex items-center gap-1 p-1 bg-muted/40 border border-border/30 rounded-2xl flex-wrap">
+              {TABS.map(({ value, label, active, dot }) => (
+                <button
+                  key={value}
+                  onClick={() => setActiveTab(value)}
+                  className={cn(
+                    "px-3 py-1.5 rounded-xl text-xs font-bold transition-all duration-200 flex items-center gap-1.5",
+                    activeTab === value ? active : "text-muted-foreground hover:text-foreground hover:bg-background/40 border border-transparent",
+                  )}
+                >
+                  <span className={cn("w-1.5 h-1.5 rounded-full shrink-0 transition-opacity", dot, activeTab === value ? "opacity-100" : "opacity-25")} />
+                  {label}
+                </button>
+              ))}
+            </div>
+            <div className="flex items-center gap-3">
+              <button
+                onClick={() => setHideExpert(v => !v)}
+                className={cn(
+                  "flex items-center gap-1 text-[11px] transition-colors",
+                  hideExpert
+                    ? "text-amber-600 dark:text-amber-400 hover:text-amber-700 dark:hover:text-amber-300"
+                    : "text-muted-foreground hover:text-foreground",
+                )}
+                title={hideExpert ? "전문가 보너스를 별도 표시" : "전문가 보너스를 합산 표시"}
+              >
+                {hideExpert ? <Eye className="w-3 h-3" /> : <EyeOff className="w-3 h-3" />}
+                {hideExpert ? "전문가 표시" : "전문가 숨기기"}
+              </button>
               <button
                 onClick={resetAll}
                 className="flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground transition-colors"
@@ -198,47 +286,18 @@ export function MiningRevenueClient() {
                 초기화
               </button>
             </div>
+          </div>
 
-            <div className="space-y-2">
-              <div className="grid grid-cols-3 gap-2 pt-1">
-                {([
-                  { checked: dropsEnabled, onChange: setDropsEnabled, label: "채광 드랍", imgSrc: ORE_IMAGE[targetOre] },
-                  { checked: gemCraftEnabled, onChange: setGemCraftEnabled, label: "세공품 정산", imgSrc: GEODE_IMAGE[targetOre] },
-                  { checked: ingotProcEnabled, onChange: setIngotProcEnabled, label: "주괴 가공", imgSrc: INGOT_IMAGE[targetOre] },
-                ]).map(({ checked, onChange, label, imgSrc }) => (
-                  <button
-                    key={label}
-                    type="button"
-                    onClick={() => onChange(!checked)}
-                    className={cn(
-                      "py-2 px-1 rounded-lg text-[10px] font-bold transition-all border flex flex-col items-center gap-1 cursor-pointer",
-                      checked
-                        ? cn(ORE_COLORS[targetOre].selected)
-                        : cn("bg-card text-muted-foreground border-border", ORE_COLORS[targetOre].unselected),
-                    )}
-                  >
-                    <div className="relative mb-0.5">
-                      <img
-                        src={imgSrc}
-                        alt={label}
-                        width={24}
-                        height={24}
-                        className="object-contain [image-rendering:pixelated]"
-                      />
-                      {checked && (
-                        <span className="absolute -bottom-1 -right-1 text-[9px] font-black text-white leading-none w-3.5 h-3.5 flex items-center justify-center rounded-full bg-emerald-500">
-                          ✓
-                        </span>
-                      )}
-                    </div>
-                    {label}
-                  </button>
-                ))}
-              </div>
-            </div>
+          <section className="bg-card p-5 rounded-2xl shadow-sm border border-border space-y-5">
 
-            {dropsEnabled && (
-              <div className="border-t border-border pt-5 space-y-3">
+            {activeTab === "drops" && (
+              <div className="space-y-3">
+                <ExpertBadge
+                  icon="/img/miner/expert/skill_mining_9.png"
+                  name="반짝반짝 눈이부셔"
+                  level={expertConfig.dazzle}
+                  bonusPct={dazzleBonus}
+                />
                 <div className="flex items-center justify-between gap-2 flex-wrap">
                   <h2 className="text-sm font-bold text-foreground">채광 드랍</h2>
                   <div className="inline-flex rounded-lg border border-border overflow-hidden">
@@ -268,21 +327,18 @@ export function MiningRevenueClient() {
                   value={oreCount}
                   onChange={setOreCount}
                   unit="개"
+                  stackInput
                 />
                 <NumberInputRow
-                  label={`${oreInfo.name} 주괴`}
+                  label={`추가 ${oreInfo.name} 주괴`}
                   image={INGOT_IMAGE[targetOre]}
-                  value={result.ingotCount}
-                  onChange={() => { }}
-                  readOnly
+                  value={extraIngotCount}
+                  onChange={setExtraIngotCount}
                   unitPrice={prices.ore}
                   onPriceChange={v => updatePrice("ore", v)}
                   pricePlaceholder={String(INGOT_PRICE)}
                   showPrice
                   unit="개"
-                  prefix="└"
-                  indent
-                  hint={`광석 ${ORES_PER_INGOT}개 = 주괴 1개`}
                 />
                 <NumberInputRow
                   label={oreInfo.gemName}
@@ -296,7 +352,12 @@ export function MiningRevenueClient() {
                   image={NAV_POINT_IMAGE}
                   value={navPoints}
                   onChange={setNavPoints}
+                  unitPrice={prices.navPoint}
+                  onPriceChange={v => updatePrice("navPoint", v)}
+                  pricePlaceholder="0"
+                  showPrice
                   unit="pt"
+                  hint="100pt 당 골드"
                 />
                 <NumberInputRow
                   label="스킬 펄스"
@@ -308,8 +369,20 @@ export function MiningRevenueClient() {
               </div>
             )}
 
-            {gemCraftEnabled && (
-              <div className="border-t border-border pt-5 space-y-4">
+            {activeTab === "gem-craft" && (
+              <div className="space-y-4">
+                <ExpertBadge
+                  icon="/img/miner/expert/skill_mining_13.png"
+                  name="귀하신 몸값"
+                  level={expertConfig.preciousPrice}
+                  bonusPct={preciousPriceBonus}
+                />
+                <ExpertBadge
+                  icon="/img/miner/expert/skill_mining_18.png"
+                  name="세공의 신"
+                  level={expertConfig.gemGod}
+                  bonusPct={gemGodBonus}
+                />
                 <div className="flex items-center justify-between gap-2 flex-wrap">
                   <div className="flex items-center gap-2">
                     <h2 className="text-sm font-bold text-foreground">세공품 정산</h2>
@@ -383,7 +456,7 @@ export function MiningRevenueClient() {
                   <div className="space-y-2">
                     {selectedGemObjs.map(gem => {
                       const counts = gemCraftCounts[gem.id] ?? { normal: 0, mythic: 0 };
-                      const pricesOfGem = gemCraftPrices[gem.id] ?? { normal: 0, mythic: 0 };
+                      const pricesOfGem = gemCraftPrices[gem.id] ?? { mythic: 0 };
                       return (
                         <div
                           key={gem.id}
@@ -409,21 +482,30 @@ export function MiningRevenueClient() {
                               ×
                             </button>
                           </div>
-                          <div className="grid grid-cols-[40px_1fr_1fr] gap-2 items-center">
-                            <span className="text-[10px] font-semibold text-muted-foreground text-center">일반</span>
-                            <LabeledNumberInput
-                              value={counts.normal}
-                              onChange={v => updateGemCraftCount(gem.id, "normal", v)}
-                              suffix="개"
-                              placeholder="0"
-                            />
-                            <LabeledNumberInput
-                              value={pricesOfGem.normal}
-                              onChange={v => updateGemCraftPrice(gem.id, "normal", v)}
-                              suffix="G"
-                              placeholder="총 골드"
-                            />
-                          </div>
+                          {(() => {
+                            const normalAvg = getGemNormalAvgPrice(gem.id);
+                            const normalAuto = Math.floor(counts.normal * normalAvg);
+                            return (
+                              <div className="grid grid-cols-[40px_1fr_1fr] gap-2 items-center">
+                                <span className="text-[10px] font-semibold text-muted-foreground text-center">일반</span>
+                                <LabeledNumberInput
+                                  value={counts.normal}
+                                  onChange={v => updateGemCraftCount(gem.id, "normal", v)}
+                                  suffix="개"
+                                  placeholder="0"
+                                />
+                                <div className="flex items-center gap-1.5">
+                                  <div
+                                    className="w-full h-8 px-2 rounded-md text-xs font-mono text-center bg-muted border border-border text-muted-foreground flex items-center justify-center"
+                                    title={`평균 ${normalAvg.toLocaleString()}G × ${counts.normal}개`}
+                                  >
+                                    {normalAuto ? normalAuto.toLocaleString() : "0"}
+                                  </div>
+                                  <span className="text-[10px] text-muted-foreground shrink-0">G</span>
+                                </div>
+                              </div>
+                            );
+                          })()}
                           <div className="grid grid-cols-[40px_1fr_1fr] gap-2 items-center">
                             <span className="text-[10px] font-bold text-amber-600 dark:text-amber-400 text-center">탁월한</span>
                             <LabeledNumberInput
@@ -444,17 +526,11 @@ export function MiningRevenueClient() {
                     })}
                   </div>
                 )}
-
-                {gemCraftMismatch && (
-                  <p className="text-[11px] text-amber-600 dark:text-amber-400">
-                    세공품 합계 {result.gemCraftTotalCount}개
-                  </p>
-                )}
               </div>
             )}
 
-            {ingotProcEnabled && (
-              <div className="border-t border-border pt-5 space-y-3">
+            {activeTab === "ingot" && (
+              <div className="space-y-3">
                 <div className="flex items-center gap-2">
                   <span className="text-sm font-bold text-foreground">주괴 가공</span>
                 </div>
@@ -475,40 +551,42 @@ export function MiningRevenueClient() {
               </div>
             )}
 
-            <div className="border-t border-border pt-5">
-              <h2 className="text-sm font-bold text-foreground mb-4">기타 기록</h2>
-              <div className="space-y-2">
-                <div className="grid grid-cols-[1fr_88px_40px] gap-3 items-center">
-                  <span className="text-xs font-medium text-foreground">오늘 사용한 스태미나</span>
-                  <input
-                    type="number"
-                    min={0}
-                    placeholder="0"
-                    value={staminaUsed || ""}
-                    onChange={e => setStaminaUsed(Math.max(0, Number(e.target.value)))}
-                    className="w-full h-9 px-2 rounded-md text-sm font-mono text-center bg-background border border-border text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
-                  />
-                  <span className="text-[10px] text-muted-foreground" />
-                </div>
-                <div className="grid grid-cols-[1fr_88px_40px] gap-3 items-center">
-                  <span className="text-xs font-medium text-foreground">스태미나 구입</span>
-                  <input
-                    type="number"
-                    min={0}
-                    placeholder="0"
-                    value={staminaCost || ""}
-                    onChange={e => setStaminaCost(Math.max(0, Number(e.target.value)))}
-                    className="w-full h-9 px-2 rounded-md text-sm font-mono text-center bg-background border border-border text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
-                  />
-                  <span className="text-[10px] text-muted-foreground">G</span>
+            {activeTab === "misc" && (
+              <div>
+                <h2 className="text-sm font-bold text-foreground mb-4">기타 기록</h2>
+                <div className="space-y-2">
+                  <div className="grid grid-cols-[1fr_88px_40px] gap-3 items-center">
+                    <span className="text-xs font-medium text-foreground">오늘 사용한 스태미나</span>
+                    <input
+                      type="number"
+                      min={0}
+                      placeholder="0"
+                      value={staminaUsed || ""}
+                      onChange={e => setStaminaUsed(Math.max(0, Number(e.target.value)))}
+                      className="w-full h-9 px-2 rounded-md text-sm font-mono text-center bg-background border border-border text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                    />
+                    <span className="text-[10px] text-muted-foreground" />
+                  </div>
+                  <div className="grid grid-cols-[1fr_88px_40px] gap-3 items-center">
+                    <span className="text-xs font-medium text-foreground">스태미나 구입</span>
+                    <input
+                      type="number"
+                      min={0}
+                      placeholder="0"
+                      value={staminaCost || ""}
+                      onChange={e => setStaminaCost(Math.max(0, Number(e.target.value)))}
+                      className="w-full h-9 px-2 rounded-md text-sm font-mono text-center bg-background border border-border text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                    />
+                    <span className="text-[10px] text-muted-foreground">G</span>
+                  </div>
                 </div>
               </div>
-            </div>
+            )}
           </section>
         </div>
 
         {/* Right: receipt sticky */}
-        <div className="w-full lg:w-[460px] shrink-0 lg:sticky lg:top-6">
+        <div className="w-full lg:w-[430px] shrink-0 lg:sticky lg:top-6">
           <div className="relative">
             <div className="absolute -top-2 -right-2 z-10 flex gap-1.5">
               <button
@@ -563,7 +641,7 @@ export function MiningRevenueClient() {
                 </div>
 
                 <div className="flex-1 space-y-4 font-mono text-xs mb-6">
-                  <div className="grid grid-cols-[1fr_80px_100px] gap-2 font-bold text-slate-500 dark:text-slate-300 border-b border-slate-200 dark:border-slate-600 pb-1.5">
+                  <div className="grid grid-cols-[1fr_52px_82px] gap-2 font-bold text-slate-500 dark:text-slate-300 border-b border-slate-200 dark:border-slate-600 pb-1.5">
                     <span>품목</span>
                     <span className="text-right">수량</span>
                     <span className="text-right">금액</span>
@@ -575,40 +653,38 @@ export function MiningRevenueClient() {
                     </div>
                   ) : (
                     <>
-                      {dropsEnabled && (oreCount > 0 || geodeCount > 0) && (
+                      {(oreCount > 0 || extraIngotCount > 0 || geodeCount > 0) && (
                         <div className="space-y-2">
                           <div className="text-[10px] font-bold text-amber-600 dark:text-amber-400 tracking-wider">
                             [채광 드랍]
                           </div>
                           {oreCount > 0 && (
-                            <>
-                              <BreakdownRow
-                                label={`${oreInfo.name} 광석`}
-                                count={oreCount}
-                                image={ORE_IMAGE[targetOre]}
-                              />
-                              <BreakdownRow
-                                label={`${oreInfo.name} 주괴`}
-                                count={result.ingotCount}
-                                revenue={result.oreRevenue}
-                                image={INGOT_IMAGE[targetOre]}
-                                prefix="└"
-                                indent
-                              />
-                            </>
+                            <BreakdownRow
+                              label={`${oreInfo.name} 광석`}
+                              count={oreCount}
+                              image={ORE_IMAGE[targetOre]}
+                            />
+                          )}
+                          {result.ingotCount > 0 && (
+                            <BreakdownRow
+                              label={`${oreInfo.name} 주괴`}
+                              count={result.ingotCount}
+                              revenue={result.oreRevenue}
+                              image={INGOT_IMAGE[targetOre]}
+                            />
                           )}
                           {geodeCount > 0 && (
                             <BreakdownRow
                               label={oreInfo.gemName}
                               count={geodeCount}
-                              revenue={result.geodeRevenue}
+                              revenue={result.geodeRevenue + (hideExpert ? dazzleBonusRevenue : 0)}
                               image={GEODE_IMAGE[targetOre]}
                             />
                           )}
                         </div>
                       )}
 
-                      {dropsEnabled && (navPoints > 0 || skillPulseCount > 0) && (
+                      {(navPoints > 0 || skillPulseCount > 0) && (
                         <div className="space-y-2">
                           <div className="text-[10px] font-bold text-blue-600 dark:text-blue-400 tracking-wider">
                             [항해 / 스킬]
@@ -617,6 +693,7 @@ export function MiningRevenueClient() {
                             <BreakdownRow
                               label="항해 포인트"
                               count={navPoints}
+                              revenue={result.navPointRevenue > 0 ? result.navPointRevenue : undefined}
                               image={NAV_POINT_IMAGE}
                               accent="blue"
                             />
@@ -632,7 +709,7 @@ export function MiningRevenueClient() {
                         </div>
                       )}
 
-                      {gemCraftEnabled && result.gemCraftBreakdown.length > 0 && (
+                      {result.gemCraftBreakdown.length > 0 && (
                         <div
                           className={cn(
                             "space-y-2",
@@ -643,36 +720,44 @@ export function MiningRevenueClient() {
                           <div className="text-[10px] font-bold text-violet-500 dark:text-violet-400 tracking-wider">
                             [세공품 정산 내역]
                           </div>
-                          {result.gemCraftBreakdown.map(row => (
-                            <div key={row.gemId} className="space-y-1">
-                              {(row.normalCount > 0 || row.normalRevenue > 0) && (
-                                <BreakdownRow
-                                  label={row.productName}
-                                  count={row.normalCount}
-                                  revenue={row.normalRevenue}
-                                  image={row.productImage}
-                                  accent="violet"
-                                />
-                              )}
-                              {(row.mythicCount > 0 || row.mythicRevenue > 0) && (
-                                <BreakdownRow
-                                  label={`탁월한 ${row.productName}`}
-                                  count={row.mythicCount}
-                                  revenue={row.mythicRevenue}
-                                  image={row.mythicProductImage}
-                                  accent="amber"
-                                />
-                              )}
-                            </div>
-                          ))}
+                          {result.gemCraftBreakdown.map(row => {
+                            const normalBonus = hideExpert
+                              ? Math.floor((row.normalRevenue * preciousPriceBonus) / 100)
+                              : 0;
+                            const mythicBonus = hideExpert
+                              ? Math.floor((row.mythicRevenue * preciousPriceBonus) / 100)
+                              : 0;
+                            return (
+                              <div key={row.gemId} className="space-y-2">
+                                {(row.normalCount > 0 || row.normalRevenue > 0) && (
+                                  <BreakdownRow
+                                    label={row.productName}
+                                    count={row.normalCount}
+                                    revenue={row.normalRevenue + normalBonus}
+                                    image={row.productImage}
+                                    accent="violet"
+                                  />
+                                )}
+                                {(row.mythicCount > 0 || row.mythicRevenue > 0) && (
+                                  <BreakdownRow
+                                    label={`탁월한 ${row.productName}`}
+                                    count={row.mythicCount}
+                                    revenue={row.mythicRevenue + mythicBonus}
+                                    image={row.mythicProductImage}
+                                    accent="amber"
+                                  />
+                                )}
+                              </div>
+                            );
+                          })}
                         </div>
                       )}
 
-                      {ingotProcEnabled && result.ingotProcBreakdown.length > 0 && (
+                      {result.ingotProcBreakdown.length > 0 && (
                         <div
                           className={cn(
                             "space-y-2",
-                            (hasDropsBreakdown || (gemCraftEnabled && result.gemCraftBreakdown.length > 0)) &&
+                            (hasDropsBreakdown || result.gemCraftBreakdown.length > 0) &&
                             "pt-3 border-t border-dashed border-slate-300 dark:border-slate-600",
                           )}
                         >
@@ -696,16 +781,38 @@ export function MiningRevenueClient() {
                 </div>
 
                 <div className="border-t border-dashed border-slate-300 dark:border-slate-600 pt-4 space-y-1.5 font-mono text-xs">
-                  {dropsEnabled && oreCount > 0 && (
-                    <SummaryRow label={`${oreInfo.name} 주괴`} value={result.oreRevenue} />
+                  {result.oreRevenue > 0 && (
+                    <SummaryRow label={`주괴 판매가`} value={result.oreRevenue} />
                   )}
-                  {dropsEnabled && geodeCount > 0 && (
-                    <SummaryRow label={oreInfo.gemName} value={result.geodeRevenue} />
+                  {geodeCount > 0 && (
+                    <SummaryRow
+                      label={`정동석 판매가`}
+                      value={result.geodeRevenue + (hideExpert ? dazzleBonusRevenue : 0)}
+                    />
                   )}
-                  {gemCraftEnabled && result.gemCraftRevenue > 0 && (
-                    <SummaryRow label="세공품" value={result.gemCraftRevenue} highlight />
+                  {!hideExpert && dazzleBonusRevenue > 0 && (
+                    <div className="flex justify-between text-slate-500 dark:text-slate-400">
+                      <span>반짝반짝 눈이부셔</span>
+                      <span className="font-bold text-amber-600 dark:text-amber-400">+{formatNum(dazzleBonusRevenue)} G</span>
+                    </div>
                   )}
-                  {ingotProcEnabled && result.ingotProcRevenue > 0 && (
+                  {result.navPointRevenue > 0 && (
+                    <SummaryRow label="항해 포인트" value={result.navPointRevenue} />
+                  )}
+                  {result.gemCraftRevenue > 0 && (
+                    <SummaryRow
+                      label="세공품 판매가"
+                      value={result.gemCraftRevenue + (hideExpert ? preciousPriceBonusRevenue : 0)}
+                      highlight
+                    />
+                  )}
+                  {!hideExpert && preciousPriceBonusRevenue > 0 && (
+                    <div className="flex justify-between text-slate-500 dark:text-slate-400">
+                      <span>귀하신 몸값</span>
+                      <span className="font-bold text-amber-600 dark:text-amber-400">+{formatNum(preciousPriceBonusRevenue)} G</span>
+                    </div>
+                  )}
+                  {result.ingotProcRevenue > 0 && (
                     <SummaryRow label="주괴 가공" value={result.ingotProcRevenue} />
                   )}
                   {staminaCost > 0 && (
@@ -717,7 +824,7 @@ export function MiningRevenueClient() {
                   <div className="border-t border-double border-slate-400 dark:border-slate-500 pt-4 mt-3 flex justify-between items-baseline">
                     <span className="font-black text-slate-900 dark:text-white text-sm">최종 수익</span>
                     <span className="font-mono text-2xl md:text-3xl font-black tracking-tight text-amber-600 dark:text-amber-400">
-                      {formatNum(result.totalRevenue - staminaCost)}
+                      {formatNum(result.totalRevenue + totalBonusRevenue - staminaCost)}
                       <span className="text-xs ml-1 font-bold">G</span>
                     </span>
                   </div>
@@ -756,7 +863,6 @@ function MiningRevenueHeader({ gemImage, productImage }: { gemImage: string; pro
           <h1 className="text-xl md:text-2xl font-black tracking-tight leading-tight text-foreground">
             수익 계산기
           </h1>
-          <p className="text-muted-foreground text-xs mt-0.5">광석·정동석·항해·스킬 펄스 수량과 세공 결과를 입력해 수익을 확인합니다</p>
         </div>
       </div>
       <div className="hidden md:flex items-center gap-2">
@@ -788,6 +894,7 @@ function NumberInputRow({
   indent = false,
   readOnly = false,
   priceReadOnly = false,
+  stackInput = false,
 }: {
   label: string;
   image?: string;
@@ -803,6 +910,7 @@ function NumberInputRow({
   indent?: boolean;
   readOnly?: boolean;
   priceReadOnly?: boolean;
+  stackInput?: boolean;
 }) {
   return (
     <div className={cn("space-y-1", indent && "pl-3")}>
@@ -827,18 +935,22 @@ function NumberInputRow({
           )}
           <span className="truncate">{label}</span>
         </span>
-        <input
-          type="number"
-          min={0}
-          placeholder="0"
-          value={value || ""}
-          readOnly={readOnly}
-          onChange={e => onChange(Math.max(0, Number(e.target.value)))}
-          className={cn(
-            "w-full h-9 px-2 rounded-md text-sm font-mono text-center bg-background border border-border text-foreground focus:outline-none focus:ring-2 focus:ring-ring",
-            readOnly && "bg-muted text-muted-foreground cursor-not-allowed focus:ring-0",
-          )}
-        />
+        {stackInput ? (
+          <StackInput value={value} onChange={onChange} />
+        ) : (
+          <input
+            type="number"
+            min={0}
+            placeholder="0"
+            value={value || ""}
+            readOnly={readOnly}
+            onChange={e => onChange(Math.max(0, Number(e.target.value)))}
+            className={cn(
+              "w-full h-9 px-2 rounded-md text-sm font-mono text-center bg-background border border-border text-foreground focus:outline-none focus:ring-2 focus:ring-ring",
+              readOnly && "bg-muted text-muted-foreground cursor-not-allowed focus:ring-0",
+            )}
+          />
+        )}
         <span className="text-[10px] text-muted-foreground text-center">{unit ?? ""}</span>
         {showPrice && onPriceChange && (
           <>
@@ -913,8 +1025,8 @@ function BreakdownRow({
     rose: "text-rose-600 dark:text-rose-400",
   }[accent];
   return (
-    <div className={cn("grid grid-cols-[1fr_80px_100px] gap-2 items-start text-slate-700 dark:text-slate-200", indent && "pl-3")}>
-      <span className="font-sans font-medium flex items-start gap-1.5 min-w-0">
+    <div className={cn("grid grid-cols-[1fr_52px_82px] gap-2 items-start text-slate-700 dark:text-slate-200", indent && "pl-3")}>
+      <span className="font-sans font-medium flex items-center gap-1.5 min-w-0">
         {prefix && (
           <span className="text-slate-400 dark:text-slate-500 font-mono shrink-0">{prefix}</span>
         )}
@@ -924,10 +1036,10 @@ function BreakdownRow({
             alt={label}
             width={16}
             height={16}
-            className="object-contain [image-rendering:pixelated] shrink-0 mt-0.5"
+            className="object-contain [image-rendering:pixelated] shrink-0"
           />
         )}
-        <span className="break-keep">{label}</span>
+        <span className="truncate">{label}</span>
       </span>
       <span className="text-right font-mono text-slate-400 dark:text-slate-400">{count.toLocaleString()}</span>
       <span className={cn("text-right font-bold", accentClass)}>

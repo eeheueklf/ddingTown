@@ -3,7 +3,7 @@
 
 import { cdn } from '@/lib/utils/cdn'
 import React, { useState } from 'react';
-import { useMinerSimulator, MinerExpertConfig } from '../hooks/useMinerSimulator';
+import { useMinerSimulator, MinerExpertConfig, DEFAULT_MINER_EXPERT_CONFIG } from '../hooks/useMinerSimulator';
 import { MinerSkillTree } from './MinerSkillTree';
 import { SKILL_META } from './skill-meta';
 import { useUser } from '@/features/_layouts/hooks/useUser';
@@ -42,15 +42,6 @@ const CATEGORY_DOT = {
   ship: 'bg-sky-500',
 };
 
-const DEFAULT_CONFIG: MinerExpertConfig = {
-  miningStudy: 0, dancingOre: 0, kobiTime: 0, ingotPrice: 0,
-  sparkle: 0, furnaceSpeed: 0, sweepMine: 0, dazzle: 0,
-  lightShip: 0, luckyHit: 0, fiery: 0, pickaxeWide: 0,
-  fastReturn: 0, furnaceSlot: 0, craftSlot: 0, preciousPrice: 0,
-  drillWild: 0,
-  gemGod: 0,
-};
-
 export function MinerSettingClient() {
   const { user } = useUser();
   const simulator = useMinerSimulator();
@@ -79,7 +70,7 @@ export function MinerSettingClient() {
   const [selectedSkillKey, setSelectedSkillKey] = useState<keyof MinerExpertConfig>('miningStudy');
   const [treeCategory, setTreeCategory] = useState<typeof CATEGORIES[number]>('all');
 
-  const handleResetAll = () => simulator.setConfig(DEFAULT_CONFIG);
+  const handleResetAll = () => simulator.setConfig(DEFAULT_MINER_EXPERT_CONFIG);
 
   const formatEffect = (skill: SkillMetaItem, lv: number) => {
     const entry = skill.data[lv - 1];

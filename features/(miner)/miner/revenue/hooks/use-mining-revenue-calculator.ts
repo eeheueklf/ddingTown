@@ -15,11 +15,11 @@ import {
   type MiningRevenueResult,
 } from "../lib/calculate-mining-revenue";
 
-type Prices = { ore: number; geode: number };
+type Prices = { ore: number; geode: number; navPoint: number };
 type GemCraftCounts = Partial<Record<GemId, GemCraftCount>>;
 type GemCraftPrices = Partial<Record<GemId, GemCraftPrice>>;
 
-const DEFAULT_PRICES: Prices = { ore: 0, geode: 0 };
+const DEFAULT_PRICES: Prices = { ore: 0, geode: 0, navPoint: 0 };
 
 export function useMiningRevenueCalculator() {
   const [targetOre, setTargetOre] = useLocalStorage<OreType>(
@@ -28,6 +28,10 @@ export function useMiningRevenueCalculator() {
   );
   const [oreCount, setOreCount] = useLocalStorage<number>(
     STORAGE_KEYS.MINER_REVENUE_ORE_COUNT,
+    0,
+  );
+  const [extraIngotCount, setExtraIngotCount] = useLocalStorage<number>(
+    STORAGE_KEYS.MINER_REVENUE_EXTRA_INGOT_COUNT,
     0,
   );
   const [geodeCount, setGeodeCount] = useLocalStorage<number>(
@@ -54,14 +58,6 @@ export function useMiningRevenueCalculator() {
     STORAGE_KEYS.MINER_REVENUE_PRICES,
     DEFAULT_PRICES,
   );
-  const [dropsEnabled, setDropsEnabled] = useLocalStorage<boolean>(
-    STORAGE_KEYS.MINER_REVENUE_DROPS_ENABLED,
-    true,
-  );
-  const [gemCraftEnabled, setGemCraftEnabled] = useLocalStorage<boolean>(
-    STORAGE_KEYS.MINER_REVENUE_GEMCRAFT_ENABLED,
-    false,
-  );
   const [gemCraftCounts, setGemCraftCounts] = useLocalStorage<GemCraftCounts>(
     STORAGE_KEYS.MINER_REVENUE_GEMCRAFT_COUNTS,
     {},
@@ -73,10 +69,6 @@ export function useMiningRevenueCalculator() {
   const [selectedGems, setSelectedGems] = useLocalStorage<GemId[]>(
     STORAGE_KEYS.MINER_REVENUE_SELECTED_GEMS,
     [],
-  );
-  const [ingotProcEnabled, setIngotProcEnabled] = useLocalStorage<boolean>(
-    STORAGE_KEYS.MINER_REVENUE_INGOTPROC_ENABLED,
-    false,
   );
   const [ingotProcCounts, setIngotProcCounts] = useLocalStorage<IngotProcCounts>(
     STORAGE_KEYS.MINER_REVENUE_INGOTPROC_COUNTS,
@@ -91,6 +83,7 @@ export function useMiningRevenueCalculator() {
     () => ({
       ore: prices.ore || 0,
       geode: prices.geode || ORE_TYPES[targetOre].gemPrice,
+      navPoint: prices.navPoint || 0,
     }),
     [prices, targetOre],
   );
@@ -100,32 +93,28 @@ export function useMiningRevenueCalculator() {
       calculateMiningRevenue({
         targetOre,
         oreCount,
+        extraIngotCount,
         geodeCount,
         navPoints,
         skillPulseCount,
         prices: effectivePrices,
-        dropsEnabled,
-        gemCraftEnabled,
         selectedGems,
         gemCraftCounts,
         gemCraftPrices,
-        ingotProcEnabled,
         ingotProcCounts,
         ingotProcPrices,
       }),
     [
       targetOre,
       oreCount,
+      extraIngotCount,
       geodeCount,
       navPoints,
       skillPulseCount,
       effectivePrices,
-      dropsEnabled,
-      gemCraftEnabled,
       selectedGems,
       gemCraftCounts,
       gemCraftPrices,
-      ingotProcEnabled,
       ingotProcCounts,
       ingotProcPrices,
     ],
@@ -143,7 +132,7 @@ export function useMiningRevenueCalculator() {
   const updateGemCraftPrice = (gemId: GemId, key: keyof GemCraftPrice, value: number) =>
     setGemCraftPrices(prev => ({
       ...prev,
-      [gemId]: { ...(prev[gemId] ?? { normal: 0, mythic: 0 }), [key]: Math.max(0, value) },
+      [gemId]: { ...(prev[gemId] ?? { mythic: 0 }), [key]: Math.max(0, value) },
     }));
 
   const updateIngotProcCount = (id: IngotProcId, value: number) =>
@@ -162,6 +151,7 @@ export function useMiningRevenueCalculator() {
 
   const resetAll = () => {
     setOreCount(0);
+    setExtraIngotCount(0);
     setGeodeCount(0);
     setNavPoints(0);
     setSkillPulseCount(0);
@@ -176,6 +166,8 @@ export function useMiningRevenueCalculator() {
     setTargetOre,
     oreCount,
     setOreCount,
+    extraIngotCount,
+    setExtraIngotCount,
     geodeCount,
     setGeodeCount,
     navPoints,
@@ -189,10 +181,6 @@ export function useMiningRevenueCalculator() {
     prices,
     effectivePrices,
     updatePrice,
-    dropsEnabled,
-    setDropsEnabled,
-    gemCraftEnabled,
-    setGemCraftEnabled,
     gemCraftCounts,
     gemCraftPrices,
     updateGemCraftCount,
@@ -201,8 +189,6 @@ export function useMiningRevenueCalculator() {
     toggleGem,
     selectAllGems,
     clearAllGems,
-    ingotProcEnabled,
-    setIngotProcEnabled,
     ingotProcCounts,
     ingotProcPrices,
     updateIngotProcCount,

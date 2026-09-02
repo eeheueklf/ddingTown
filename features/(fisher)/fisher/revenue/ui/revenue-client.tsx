@@ -3,7 +3,7 @@
 
 import { cdn } from '@/lib/utils/cdn'
 import Link from "next/link";
-import { RotateCcw, Download, Copy, FlaskRound, TestTube, ExternalLink, Receipt, Fish } from "lucide-react";
+import { RotateCcw, Download, Copy, FlaskRound, TestTube, ExternalLink, Receipt, Fish, Eye, EyeOff } from "lucide-react";
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { toPng, toBlob } from "html-to-image";
@@ -38,7 +38,7 @@ type ReceiptTheme = "default" | "barista";
 const TABS = [
   { value: "alchemy", label: "연금", active: "bg-blue-500/10 shadow-sm text-blue-500 border border-blue-500/25", dot: "bg-blue-500" },
   { value: "pearl", label: "공예", active: "bg-violet-500/10 shadow-sm text-violet-500 border border-violet-500/25", dot: "bg-violet-500" },
-  { value: "baby-fish", label: "반려 물고기", active: "bg-emerald-500/10 shadow-sm text-emerald-500 border border-emerald-500/25", dot: "bg-emerald-500" },
+  { value: "baby-fish", label: "물고기", active: "bg-emerald-500/10 shadow-sm text-emerald-500 border border-emerald-500/25", dot: "bg-emerald-500" },
   { value: "misc", label: "기타", active: "bg-slate-500/10 shadow-sm text-slate-500 border border-slate-500/25", dot: "bg-slate-500" },
 ] as const;
 
@@ -155,6 +155,9 @@ export function RevenueClient() {
   );
   const [receiptTheme, setReceiptTheme] = useLocalStorage<ReceiptTheme>(
     STORAGE_KEYS.FISHER_REVENUE_RECEIPT_THEME, "default",
+  );
+  const [hideExpert, setHideExpert] = useLocalStorage<boolean>(
+    STORAGE_KEYS.FISHER_REVENUE_HIDE_EXPERT, false,
   );
 
   useEffect(() => {
@@ -283,25 +286,37 @@ export function RevenueClient() {
                 </button>
               ))}
             </div>
-            <button
-              onClick={() => {
-                if (activeTab === "alchemy") resetShellfish();
-                else if (activeTab === "pearl") resetPearl();
-                else if (activeTab === "baby-fish") resetBabyFish();
-                else if (activeTab === "misc") {
-                  setStaminaUsed("");
-                  setStaminaCost("");
-                  setBoatRevenue("");
-                }
-              }}
-              className="flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground transition-colors"
-            >
-              <RotateCcw className="w-3 h-3" />
-              {activeTab === "alchemy" && "어패류 초기화"}
-              {activeTab === "pearl" && "진주 초기화"}
-              {activeTab === "baby-fish" && "반려 물고기 초기화"}
-              {activeTab === "misc" && "기타 초기화"}
-            </button>
+            <div className="flex items-center gap-3">
+              <button
+                onClick={() => setHideExpert(v => !v)}
+                className={cn(
+                  "flex items-center gap-1 text-[11px] transition-colors",
+                  hideExpert
+                    ? "text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300"
+                    : "text-muted-foreground hover:text-foreground",
+                )}
+                title={hideExpert ? "전문가 보너스를 별도 표시" : "전문가 보너스를 합산 표시"}
+              >
+                {hideExpert ? <Eye className="w-3 h-3" /> : <EyeOff className="w-3 h-3" />}
+                {hideExpert ? "전문가 표시" : "전문가 숨기기"}
+              </button>
+              <button
+                onClick={() => {
+                  if (activeTab === "alchemy") resetShellfish();
+                  else if (activeTab === "pearl") resetPearl();
+                  else if (activeTab === "baby-fish") resetBabyFish();
+                  else if (activeTab === "misc") {
+                    setStaminaUsed("");
+                    setStaminaCost("");
+                    setBoatRevenue("");
+                  }
+                }}
+                className="flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground transition-colors"
+              >
+                <RotateCcw className="w-3 h-3" />
+                초기화
+              </button>
+            </div>
           </div>
 
           <section className="bg-card p-5 rounded-2xl shadow-sm border border-border space-y-5">
@@ -746,9 +761,9 @@ export function RevenueClient() {
                       <>
                         <div className="flex justify-between text-slate-500 dark:text-slate-400">
                           <span>연금 판매가</span>
-                          <span className="font-bold dark:text-slate-100">{formatNum(alchemyCalcResult.totalRevenue - alchemyCalcResult.alchemyBonusRevenue)} G</span>
+                          <span className="font-bold dark:text-slate-100">{formatNum(hideExpert ? alchemyCalcResult.totalRevenue : alchemyCalcResult.totalRevenue - alchemyCalcResult.alchemyBonusRevenue)} G</span>
                         </div>
-                        {alchemyCalcResult.alchemyBonusRevenue > 0 && (
+                        {!hideExpert && alchemyCalcResult.alchemyBonusRevenue > 0 && (
                           <div className="flex justify-between text-slate-500 dark:text-slate-400">
                             <span>프리미엄 한정가</span>
                             <span className="font-bold text-amber-600 dark:text-amber-400">+{formatNum(alchemyCalcResult.alchemyBonusRevenue)} G</span>
@@ -763,9 +778,9 @@ export function RevenueClient() {
                     )}
                     <div className="flex justify-between text-slate-500 dark:text-slate-400">
                       <span>공예품 판매가 (x95%)</span>
-                      <span className="font-bold dark:text-slate-100">{formatNum(result.pearlRevenue - result.craftBonusRevenue)} G</span>
+                      <span className="font-bold dark:text-slate-100">{formatNum(hideExpert ? result.pearlRevenue : result.pearlRevenue - result.craftBonusRevenue)} G</span>
                     </div>
-                    {result.craftBonusRevenue > 0 && (
+                    {!hideExpert && result.craftBonusRevenue > 0 && (
                       <div className="flex justify-between text-slate-500 dark:text-slate-400">
                         <span>조개 좀 사조개</span>
                         <span className="font-bold text-amber-600 dark:text-amber-400">+{formatNum(result.craftBonusRevenue)} G</span>
@@ -774,10 +789,10 @@ export function RevenueClient() {
                     {result.babyFishRevenue > 0 && (
                       <div className="flex justify-between text-slate-500 dark:text-slate-400">
                         <span>반려 물고기</span>
-                        <span className="font-bold dark:text-slate-100">{formatNum(result.babyFishRevenue - result.babyFishBonusRevenue)} G</span>
+                        <span className="font-bold dark:text-slate-100">{formatNum(hideExpert ? result.babyFishRevenue : result.babyFishRevenue - result.babyFishBonusRevenue)} G</span>
                       </div>
                     )}
-                    {result.babyFishBonusRevenue > 0 && (
+                    {!hideExpert && result.babyFishBonusRevenue > 0 && (
                       <div className="flex justify-between text-slate-500 dark:text-slate-400">
                         <span>귀하게 자란 티</span>
                         <span className="font-bold text-amber-600 dark:text-amber-400">+{formatNum(result.babyFishBonusRevenue)} G</span>
@@ -1007,32 +1022,34 @@ export function RevenueClient() {
                       </div>
                     </div>
 
-                    <div className="pb-2 space-y-0.5">
-                      {result.craftBonusRevenue > 0 && (
-                        <div className="flex justify-between text-[9px] text-slate-500 dark:text-sky-200/70">
-                          <span className="tracking-wide whitespace-nowrap">조개 좀 사조개</span>
-                          <span className="tabular-nums font-medium whitespace-nowrap text-teal-700 dark:text-teal-300">
-                            +{formatNum(result.craftBonusRevenue)} G
-                          </span>
-                        </div>
-                      )}
-                      {seafoodMode === "alchemy" && alchemyCalcResult && alchemyCalcResult.alchemyBonusRevenue > 0 && (
-                        <div className="flex justify-between text-[9px] text-slate-500 dark:text-sky-200/70">
-                          <span className="tracking-wide whitespace-nowrap">프리미엄 한정가</span>
-                          <span className="tabular-nums font-medium whitespace-nowrap text-teal-700 dark:text-teal-300">
-                            +{formatNum(alchemyCalcResult.alchemyBonusRevenue)} G
-                          </span>
-                        </div>
-                      )}
-                      {result.babyFishBonusRevenue > 0 && (
-                        <div className="flex justify-between text-[9px] text-slate-500 dark:text-sky-200/70">
-                          <span className="tracking-wide whitespace-nowrap">귀하게 자란 티</span>
-                          <span className="tabular-nums font-medium whitespace-nowrap text-teal-700 dark:text-teal-300">
-                            +{formatNum(result.babyFishBonusRevenue)} G
-                          </span>
-                        </div>
-                      )}
-                    </div>
+                    {!hideExpert && (
+                      <div className="pb-2 space-y-0.5">
+                        {result.craftBonusRevenue > 0 && (
+                          <div className="flex justify-between text-[9px] text-slate-500 dark:text-sky-200/70">
+                            <span className="tracking-wide whitespace-nowrap">조개 좀 사조개</span>
+                            <span className="tabular-nums font-medium whitespace-nowrap text-teal-700 dark:text-teal-300">
+                              +{formatNum(result.craftBonusRevenue)} G
+                            </span>
+                          </div>
+                        )}
+                        {seafoodMode === "alchemy" && alchemyCalcResult && alchemyCalcResult.alchemyBonusRevenue > 0 && (
+                          <div className="flex justify-between text-[9px] text-slate-500 dark:text-sky-200/70">
+                            <span className="tracking-wide whitespace-nowrap">프리미엄 한정가</span>
+                            <span className="tabular-nums font-medium whitespace-nowrap text-teal-700 dark:text-teal-300">
+                              +{formatNum(alchemyCalcResult.alchemyBonusRevenue)} G
+                            </span>
+                          </div>
+                        )}
+                        {result.babyFishBonusRevenue > 0 && (
+                          <div className="flex justify-between text-[9px] text-slate-500 dark:text-sky-200/70">
+                            <span className="tracking-wide whitespace-nowrap">귀하게 자란 티</span>
+                            <span className="tabular-nums font-medium whitespace-nowrap text-teal-700 dark:text-teal-300">
+                              +{formatNum(result.babyFishBonusRevenue)} G
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                    )}
 
                     <ReceiptDivider char="-" />
                   </div>
@@ -1071,7 +1088,6 @@ function RevenueHeader() {
           <h1 className="text-xl md:text-2xl font-black tracking-tight leading-tight text-foreground">
             수익 계산기
           </h1>
-          <p className="text-muted-foreground text-xs mt-0.5">어패류 수량과 진주 갯수를 입력해 수익을 확인합니다</p>
         </div>
       </div>
       <div className="hidden md:flex items-center gap-2">

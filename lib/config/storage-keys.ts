@@ -58,6 +58,7 @@ export const STORAGE_KEYS = {
   FISHER_REVENUE_BABY_FISH_COUNTS: "fisher-revenue-baby-fish-counts",
   FISHER_REVENUE_ACTIVE_TAB: "fisher-revenue-active-tab",
   FISHER_REVENUE_RECEIPT_THEME: "fisher-revenue-receipt-theme",
+  FISHER_REVENUE_HIDE_EXPERT: "fisher-revenue-hide-expert",
 
   // 해양 - 스태미나 추천 전문가
   FISHER_EXCLUDE_STONE_VALUE: "fisher-exclude-stone-value",
@@ -136,14 +137,14 @@ export const STORAGE_KEYS = {
   MINER_REVENUE_STAMINA_USED: "miner-revenue-stamina-used",
   MINER_REVENUE_STAMINA_COST: "miner-revenue-stamina-cost",
   MINER_REVENUE_PRICES: "miner-revenue-prices",
-  MINER_REVENUE_GEMCRAFT_ENABLED: "miner-revenue-gemcraft-enabled",
   MINER_REVENUE_GEMCRAFT_COUNTS: "miner-revenue-gemcraft-counts",
   MINER_REVENUE_GEMCRAFT_PRICES: "miner-revenue-gemcraft-prices",
   MINER_REVENUE_SELECTED_GEMS: "miner-revenue-selected-gems",
-  MINER_REVENUE_DROPS_ENABLED: "miner-revenue-drops-enabled",
-  MINER_REVENUE_INGOTPROC_ENABLED: "miner-revenue-ingotproc-enabled",
   MINER_REVENUE_INGOTPROC_COUNTS: "miner-revenue-ingotproc-counts",
   MINER_REVENUE_INGOTPROC_PRICES: "miner-revenue-ingotproc-prices",
+  MINER_REVENUE_ACTIVE_TAB: "miner-revenue-active-tab",
+  MINER_REVENUE_EXTRA_INGOT_COUNT: "miner-revenue-extra-ingot-count",
+  MINER_REVENUE_HIDE_EXPERT: "miner-revenue-hide-expert",
 
   // 게임 공통 시세
   SHARED_SKILL_POINT_PRICE: "shared-skill-point-price",
