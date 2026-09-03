@@ -494,15 +494,12 @@ export function MiningRevenueClient() {
                                   suffix="개"
                                   placeholder="0"
                                 />
-                                <div className="flex items-center gap-1.5">
-                                  <div
-                                    className="w-full h-8 px-2 rounded-md text-xs font-mono text-center bg-muted border border-border text-muted-foreground flex items-center justify-center"
-                                    title={`평균 ${normalAvg.toLocaleString()}G × ${counts.normal}개`}
-                                  >
-                                    {normalAuto ? normalAuto.toLocaleString() : "0"}
-                                  </div>
-                                  <span className="text-[10px] text-muted-foreground shrink-0">G</span>
-                                </div>
+                                <LabeledNumberInput
+                                  value={pricesOfGem.normal ?? 0}
+                                  onChange={v => updateGemCraftPrice(gem.id, "normal", v)}
+                                  suffix="G"
+                                  placeholder={normalAuto ? normalAuto.toLocaleString() : "총 골드"}
+                                />
                               </div>
                             );
                           })()}

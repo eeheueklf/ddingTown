@@ -158,7 +158,9 @@ export function useMiningRevenueCalculator() {
     setStaminaUsed(0);
     setStaminaCost(0);
     setGemCraftCounts({});
+    setGemCraftPrices({});
     setIngotProcCounts({});
+    setIngotProcPrices({});
   };
 
   return {

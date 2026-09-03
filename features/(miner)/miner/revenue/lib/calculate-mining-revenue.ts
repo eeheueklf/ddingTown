@@ -12,7 +12,7 @@ import { cdn } from '@/lib/utils/cdn'
 export const ORES_PER_INGOT = 16;
 
 export type GemCraftCount = { normal: number; mythic: number };
-export type GemCraftPrice = { mythic: number };
+export type GemCraftPrice = { mythic: number; normal?: number };
 
 export type IngotProcId = "lifestoneLow" | "lifestoneMid" | "lifestoneHigh" | "abilityStone";
 
@@ -108,7 +108,9 @@ export function calculateMiningRevenue(input: MiningRevenueInput): MiningRevenue
     const normalCount = Math.max(0, counts.normal ?? 0);
     const mythicCount = Math.max(0, counts.mythic ?? 0);
     const normalAvgPrice = getGemNormalAvgPrice(gem.id);
-    const normalRevenue = Math.max(0, Math.floor(normalCount * normalAvgPrice));
+    const normalRevenue = (prices.normal != null && prices.normal > 0)
+      ? Math.max(0, prices.normal)
+      : Math.max(0, Math.floor(normalCount * normalAvgPrice));
     const mythicRevenue = Math.max(0, Math.floor(prices.mythic ?? 0));
     const totalCount = normalCount + mythicCount;
     const revenue = normalRevenue + mythicRevenue;
