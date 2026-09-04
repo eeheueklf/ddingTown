@@ -1,4 +1,7 @@
-import { PRODUCT_PRICE, PRODUCT_GRADE_LABEL, FLORIST_ENTRIES } from '@/lib/data/farmer_florist';
+import {
+  PRODUCT_PRICE, PRODUCT_GRADE_LABEL, FLORIST_ENTRIES,
+  FLORIST_NETHER_AMOUNTS, FLORIST_FUNGUS_AMOUNTS, FLORIST_FLOWER_AMOUNTS,
+} from '@/lib/data/farmer_florist';
 
 export type FlowerGradeCounts = [
   [number, number, number],
@@ -71,3 +74,23 @@ export const EMPTY_FLORIST_RESULT: FloristRevenueResult = {
   flowerBreakdown: [],
   beautyPeakBonus: 0,
 };
+
+export function calculateFloristMaterials(counts: FlowerGradeCounts): Record<string, number> {
+  const totals: Record<string, number> = {};
+  const add = (name: string, amount: number) => { totals[name] = (totals[name] ?? 0) + amount; };
+
+  for (let fi = 0; fi < FLORIST_ENTRIES.length; fi++) {
+    const entry = FLORIST_ENTRIES[fi];
+    const gradeCounts = counts[fi] ?? [0, 0, 0];
+    for (let gi = 0; gi < 3; gi++) {
+      const qty = gradeCounts[gi] ?? 0;
+      if (qty <= 0) continue;
+      add('네더 사마귀 블록', FLORIST_NETHER_AMOUNTS[gi] * qty);
+      add(entry.fungus, FLORIST_FUNGUS_AMOUNTS[gi] * qty);
+      add(entry.flowerIngredient, FLORIST_FLOWER_AMOUNTS[gi] * qty);
+      add(entry.uniqueItem.name, entry.uniqueItem.amount * qty);
+    }
+  }
+
+  return totals;
+}

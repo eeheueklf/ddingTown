@@ -20,6 +20,9 @@ import { FloristReceipt } from "./florist-receipt";
 import {
   MATERIAL_CATEGORIES, MATERIAL_IMAGE, EMPTY_BARISTA_RESULT,
 } from "../lib/calculate-barista-revenue";
+import {
+  FLORIST_MATERIAL_CATEGORIES, FLORIST_MATERIAL_IMAGE,
+} from "@/lib/data/farmer_florist";
 import { EMPTY_FARMER_RESULT } from "../lib/calculate-farmer-revenue";
 import { EMPTY_FLORIST_RESULT } from "../lib/calculate-florist-revenue";
 
@@ -32,6 +35,12 @@ function fmtQty(qty: number) {
   const rem = qty % 64;
   return rem > 0 ? `${sets}셋 ${rem}개` : `${sets}셋`;
 }
+
+const FLORIST_LARGE_IMAGE_NAMES = new Set([
+  '뒤틀린 균', '진홍빛 균',
+  '데이지', '수레국화', '민들레', '양귀비', '선애기별꽃',
+  '초',
+]);
 
 export function FarmerRevenueClient() {
   const cookingCalc = useFarmerRevenueCalculator();
@@ -128,8 +137,11 @@ export function FarmerRevenueClient() {
   }, [isCopyingImage]);
 
   const showBaristaExtras = activeTab === "barista";
+  const showFloristExtras = activeTab === "florist";
   const materialTotals = baristaCalc.materialTotals;
   const hasMaterialData = Object.keys(materialTotals).length > 0;
+  const floristMaterialTotals = floristCalc.materialTotals;
+  const hasFloristMaterialData = Object.keys(floristMaterialTotals).length > 0;
 
   const cookingReceiptResult = soloTheme && receiptStyle !== "cooking" ? EMPTY_FARMER_RESULT : cookingCalc.result;
   const baristaReceiptResult = soloTheme && receiptStyle !== "barista" ? EMPTY_BARISTA_RESULT : baristaCalc.result;
@@ -316,6 +328,46 @@ export function FarmerRevenueClient() {
                         <span className="text-[10px] font-bold tabular-nums text-foreground text-center">{fmtQty(materialTotals[name])}</span>
                       </div>
                     ))}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {showFloristExtras && hasFloristMaterialData && (
+        <section className="bg-card p-5 rounded-2xl shadow-sm border border-border space-y-5">
+          <h2 className="text-sm font-bold text-foreground">총 필요 재료</h2>
+          <div className="space-y-4">
+            {FLORIST_MATERIAL_CATEGORIES.map(({ label, keys }) => {
+              const items = keys.filter(k => floristMaterialTotals[k]);
+              if (items.length === 0) return null;
+              return (
+                <div key={label} className="space-y-2">
+                  <p className="text-[11px] font-semibold text-muted-foreground tracking-wide">{label}</p>
+                  <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-1.5">
+                    {items.map(name => {
+                      const large = FLORIST_LARGE_IMAGE_NAMES.has(name);
+                      return (
+                        <div
+                          key={name}
+                          className="flex flex-col items-center gap-1 bg-muted/40 border border-border rounded-lg p-2"
+                        >
+                          {FLORIST_MATERIAL_IMAGE[name] ? (
+                            <img
+                              src={FLORIST_MATERIAL_IMAGE[name]}
+                              alt={name}
+                              className={cn("object-contain [image-rendering:pixelated]", large ? "w-9 h-9" : "w-6 h-6")}
+                            />
+                          ) : (
+                            <span className={large ? "w-9 h-9" : "w-6 h-6"} />
+                          )}
+                          <span className="text-[9px] text-muted-foreground text-center leading-tight">{name}</span>
+                          <span className="text-[10px] font-bold tabular-nums text-foreground text-center">{fmtQty(floristMaterialTotals[name])}</span>
+                        </div>
+                      );
+                    })}
                   </div>
                 </div>
               );

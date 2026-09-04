@@ -7,6 +7,7 @@ import { FARMER_SKILL_DATA } from '@/lib/data/farmer_info';
 import {
   DEFAULT_FLOWER_GRADE_COUNTS,
   calculateFloristRevenue,
+  calculateFloristMaterials,
   type FlowerGradeCounts,
   type FloristRevenueResult,
 } from '../lib/calculate-florist-revenue';
@@ -29,6 +30,11 @@ export function useFloristRevenueCalculator() {
     [flowerCounts, beautyPeakBonus],
   );
 
+  const materialTotals = useMemo(
+    () => calculateFloristMaterials(flowerCounts),
+    [flowerCounts],
+  );
+
   const updateCount = useCallback(
     (flowerIdx: number, grade: 0 | 1 | 2, qty: number) => {
       setFlowerCounts(prev => {
@@ -48,6 +54,7 @@ export function useFloristRevenueCalculator() {
   return {
     flowerCounts,
     result,
+    materialTotals,
     beautyPeakLv,
     beautyPeakBonus,
     updateCount,
