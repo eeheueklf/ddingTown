@@ -26,6 +26,7 @@ export interface RankBoardEntry {
   itemType:string;
   comment: string;
   date: string;
+  createdAtIso: string;
   isNew: boolean;
   isFirstTimer: boolean;
   comments: CommentEntry[];
@@ -81,6 +82,7 @@ export async function getRankBoardData(): Promise<RankBoardEntry[]> {
       month: '2-digit',
       day: '2-digit',
     }),
+    createdAtIso: item.created_at,
     isNew: (now - new Date(item.created_at).getTime()) < NEW_THRESHOLD,
     isFirstTimer: false,
     comments: (item.item_verification_comments ?? [])

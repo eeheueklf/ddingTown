@@ -47,7 +47,7 @@ const FILTER_TABS = [
 type FilterKey = (typeof FILTER_TABS)[number]['key'];
 
 
-function SceneCharacter({ owner, onSelect }: { owner: RankBoardEntry; onSelect: (o: RankBoardEntry) => void }) {
+function SceneCharacter({ owner, onSelect, displayDate }: { owner: RankBoardEntry; onSelect: (o: RankBoardEntry) => void; displayDate?: string }) {
   const iconColor = ITEM_TYPE_ICON_COLOR[owner.itemType] ?? 'text-amber-400';
 
   return (
@@ -69,7 +69,7 @@ function SceneCharacter({ owner, onSelect }: { owner: RankBoardEntry; onSelect: 
         {owner.nickname || owner.minecraftUsername}
       </span>
       <span className="text-[11px] text-violet-700/50 dark:text-violet-500/40 group-hover:text-violet-700/80 dark:group-hover:text-violet-500/60 transition-colors mt-0.5">
-        {owner.date.replace(/^(202\d)\.\s*/, '')}
+        {(displayDate ?? owner.date).replace(/^(202\d)\.\s*/, '')}
       </span>
     </button>
   );
@@ -132,6 +132,19 @@ export default function RankBoard() {
   const allOwners = React.useMemo(() => {
     return rankData.flatMap((r) => r.owners);
   }, [rankData]);
+
+  const first15ByKey = React.useMemo(() => {
+    const map = new Map<string, { iso: string; date: string }>();
+    for (const o of allOwners) {
+      if (o.level < 15) continue;
+      const key = `${o.profileId}:${o.itemType}`;
+      const prev = map.get(key);
+      if (!prev || o.createdAtIso < prev.iso) {
+        map.set(key, { iso: o.createdAtIso, date: o.date });
+      }
+    }
+    return map;
+  }, [allOwners]);
 
   const totalBlacksmiths = React.useMemo(() => {
     const usernames = new Set(allOwners.map((o) => o.minecraftUsername));
@@ -227,10 +240,15 @@ export default function RankBoard() {
   }, [rankData, selectedType, allOwners, showAllHistory]);
 
   const heroOwners = React.useMemo(() => {
-    return filteredRankData
+    const owners = filteredRankData
       .filter((r) => r.level >= 15)
       .flatMap((r) => r.owners);
-  }, [filteredRankData]);
+    return [...owners].sort((a, b) => {
+      const ai = first15ByKey.get(`${a.profileId}:${a.itemType}`)?.iso ?? a.createdAtIso;
+      const bi = first15ByKey.get(`${b.profileId}:${b.itemType}`)?.iso ?? b.createdAtIso;
+      return ai < bi ? 1 : ai > bi ? -1 : 0;
+    });
+  }, [filteredRankData, first15ByKey]);
 
   const regularRankData = React.useMemo(() => {
     return filteredRankData.filter((r) => r.level < 15);
@@ -354,7 +372,12 @@ export default function RankBoard() {
           <div ref={sceneScrollRef} className="overflow-x-auto py-3 scrollbar-none" style={{ scrollbarWidth: 'none' }}>
             <div className="flex w-fit px-4">
               {heroOwners.map((owner) => (
-                <SceneCharacter key={owner.id} owner={owner} onSelect={setSelectedUser} />
+                <SceneCharacter
+                  key={owner.id}
+                  owner={owner}
+                  onSelect={setSelectedUser}
+                  displayDate={first15ByKey.get(`${owner.profileId}:${owner.itemType}`)?.date}
+                />
               ))}
             </div>
           </div>
@@ -712,7 +735,7 @@ export default function RankBoard() {
               <div className="p-4 border-t border-border/50 bg-card shrink-0">
                 <div className="flex items-center gap-1.5 text-muted-foreground/60 mb-3 px-0.5">
                   <Calendar className="w-3.5 h-3.5" />
-                  <span className="text-[11px]">{selectedUser.date} 인증됨</span>
+                  <span className="text-[11px]">{(selectedUser.level >= 15 ? (first15ByKey.get(`${selectedUser.profileId}:${selectedUser.itemType}`)?.date ?? selectedUser.date) : selectedUser.date)} 인증됨</span>
                 </div>
                 <div className="flex gap-2">
                   <button
