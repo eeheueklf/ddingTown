@@ -176,6 +176,9 @@ export const STORAGE_KEYS = {
   MINER_LIFESTONE_PRICES: "miner-lifestone-prices",
   MINER_LIFESTONE_SELF_SUPPLIED: "miner-lifestone-self-supplied",
 
+  // 채광 - 오늘의 수익 (형광)
+  MINER_REVENUE_FLUORESCENT_COUNTS: "miner-revenue-fluorescent-counts",
+
   // 채광 - 인챈트
   ENCHANT_BOOK_LIST: "enchant-book-list",
   ENCHANT_IS_REMITTANCE: "enchant-is-remittance",

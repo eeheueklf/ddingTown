@@ -1,11 +1,18 @@
 import { CoinIcon } from '@/shared/components/coin-icon';
 import { ORE_TYPES, OreType } from '@/lib/data/miner';
 import { ORE_COLORS } from './ore-colors';
+import { cdn } from '@/lib/utils/cdn';
+
+const LIFESTONE_IMGS: Record<OreType, string> = {
+  corum: cdn('/img/miner/enhance/low.png'),
+  leaftone: cdn('/img/miner/enhance/mid.png'),
+  serent: cdn('/img/miner/enhance/high.png'),
+};
 
 const ORE_GRADIENTS: Record<OreType, { from: string; to: string }> = {
-  corum:    { from: '#C9A03D', to: '#C46A3A' },
+  corum: { from: '#C9A03D', to: '#C46A3A' },
   leaftone: { from: '#8FB63B', to: '#3E8F5A' },
-  serent:   { from: '#6A87C1', to: '#3D5C8F' },
+  serent: { from: '#6A87C1', to: '#3D5C8F' },
 };
 
 interface DailyProfitBannerProps {
@@ -32,11 +39,11 @@ export function DailyProfitBanner({
   const displayTotal = gemMode === 'include'
     ? baseTotal
     : Math.floor(
-        baseTotal -
-          simulationResult.evPolishedTotal -
-          simulationResult.evRawGeodeTotal +
-          simulationResult.evAllGeodeRaw
-      );
+      baseTotal -
+      simulationResult.evPolishedTotal -
+      simulationResult.evRawGeodeTotal +
+      simulationResult.evAllGeodeRaw
+    );
 
   return (
     <section
@@ -54,18 +61,16 @@ export function DailyProfitBanner({
                 <button
                   type="button"
                   onClick={() => setGemMode('include')}
-                  className={`px-2.5 py-1 transition-colors ${
-                    gemMode === 'include' ? 'bg-white/20 text-white' : 'text-white/50 hover:text-white/80'
-                  }`}
+                  className={`px-2.5 py-1 transition-colors ${gemMode === 'include' ? 'bg-white/20 text-white' : 'text-white/50 hover:text-white/80'
+                    }`}
                 >
                   세공 포함
                 </button>
                 <button
                   type="button"
                   onClick={() => setGemMode('exclude')}
-                  className={`px-2.5 py-1 transition-colors ${
-                    gemMode === 'exclude' ? 'bg-white/20 text-white' : 'text-white/50 hover:text-white/80'
-                  }`}
+                  className={`px-2.5 py-1 transition-colors ${gemMode === 'exclude' ? 'bg-white/20 text-white' : 'text-white/50 hover:text-white/80'
+                    }`}
                 >
                   세공 미포함
                 </button>
@@ -89,66 +94,50 @@ export function DailyProfitBanner({
             <CoinIcon size={15} />
           </div>
         </div>
-        {gemMode === 'include' ? (
-          <div className="pt-4 border-t border-white/20 grid grid-cols-4 gap-2 text-center">
-            <div className="space-y-1">
-              <div className="text-[10px] text-white/50">{showLifestoneProfit ? '라이프스톤 수익' : '가공 주괴 수익'}</div>
-              <div className="font-mono text-sm font-bold">
-                {showLifestoneProfit
-                  ? Math.floor(simulationResult.evLifestoneTotal).toLocaleString(undefined, { maximumFractionDigits: 0 })
-                  : Math.floor(simulationResult.evOreTotal + simulationResult.evRouletteTotal + simulationResult.evFieryTotal).toLocaleString(undefined, { maximumFractionDigits: 0 })}
-              </div>
+        <div className="pt-3 border-t border-white/20 space-y-1.5">
+          {[
+            {
+              label: showLifestoneProfit ? '라이프스톤' : `${ORE_TYPES[targetOre].name} 주괴`,
+              img: showLifestoneProfit ? LIFESTONE_IMGS[targetOre] : ORE_COLORS[targetOre].img,
+              revenue: showLifestoneProfit
+                ? simulationResult.evLifestoneTotal
+                : simulationResult.evOreTotal + simulationResult.evRouletteTotal + simulationResult.evFieryTotal,
+            },
+            {
+              label: gemMode === 'include' ? '정동석 · 세공' : '정동석',
+              img: ORE_COLORS[targetOre].gemImg,
+              revenue: gemMode === 'include'
+                ? simulationResult.evRawGeodeTotal + simulationResult.evPolishedTotal
+                : simulationResult.evAllGeodeRaw,
+            },
+            {
+              label: '항해포인트',
+              img: cdn('/img/miner/mining_relic/mining_relic3.png'),
+              revenue: simulationResult.evNavTotal + simulationResult.evMineCartTotal,
+            },
+            {
+              label: '형광품',
+              img: cdn('/img/miner/island/mining_candy.png'),
+              revenue: simulationResult.evFluorescentTotal,
+            },
+          ].map(({ label, img, revenue }) => (
+            <div key={label} className="flex items-center justify-between text-[11px]">
+              <span className="flex items-center gap-1.5 text-white/70">
+                <img src={img} alt={label} width={14} height={14} className="object-contain [image-rendering:pixelated]" />
+                {label}
+              </span>
+              <span className="flex items-center gap-1.5 font-mono text-white">
+                {Math.round(revenue).toLocaleString()}
+                <CoinIcon size={9} />
+                <span className="text-white/40 text-[10px] w-8 text-right">
+                  {displayTotal > 0 ? `${Math.round((revenue / displayTotal) * 100)}%` : '0%'}
+                </span>
+              </span>
             </div>
-            <div className="space-y-1">
-              <div className="text-[10px] text-white/50">정동석 가치</div>
-              <div className="font-mono text-sm font-bold">
-                {simulationResult.evRawGeodeTotal.toLocaleString(undefined, { maximumFractionDigits: 0 })}
-              </div>
-            </div>
-            <div className="space-y-1">
-              <div className="text-[10px] text-white/50">세공품 가치</div>
-              <div className="font-mono text-sm font-bold">
-                {simulationResult.evPolishedTotal.toLocaleString(undefined, { maximumFractionDigits: 0 })}
-              </div>
-            </div>
-            <div className="space-y-1">
-              <div className="text-[10px] text-white/50">항해 포인트</div>
-              <div className="font-mono text-sm font-bold">
-                {(simulationResult.evNavTotal + simulationResult.evMineCartTotal).toLocaleString(undefined, {
-                  maximumFractionDigits: 0,
-                })}
-              </div>
-            </div>
-          </div>
-        ) : (
-          <div className="pt-4 border-t border-white/20 grid grid-cols-3 gap-2 text-center">
-            <div className="space-y-1">
-              <div className="text-[10px] text-white/50">{showLifestoneProfit ? '라이프스톤 수익' : '가공 주괴 수익'}</div>
-              <div className="font-mono text-sm font-bold">
-                {showLifestoneProfit
-                  ? Math.floor(simulationResult.evLifestoneTotal).toLocaleString(undefined, { maximumFractionDigits: 0 })
-                  : Math.floor(simulationResult.evOreTotal + simulationResult.evRouletteTotal + simulationResult.evFieryTotal).toLocaleString(undefined, { maximumFractionDigits: 0 })}
-              </div>
-            </div>
-            <div className="space-y-1">
-              <div className="text-[10px] text-white/50">정동석 가치</div>
-              <div className="font-mono text-sm font-bold">
-                {simulationResult.evAllGeodeRaw.toLocaleString(undefined, { maximumFractionDigits: 0 })}
-              </div>
-            </div>
-            <div className="space-y-1">
-              <div className="text-[10px] text-white/50">항해 포인트</div>
-              <div className="font-mono text-sm font-bold">
-                {(simulationResult.evNavTotal + simulationResult.evMineCartTotal).toLocaleString(undefined, {
-                  maximumFractionDigits: 0,
-                })}
-              </div>
-            </div>
-          </div>
-        )}
+          ))}
+        </div>
         <p className="text-[10px] text-white/50">
           * 횃불 소모값이 이미 차감된 순수익입니다.{' '}
-          <span className="font-bold">{isTorchSelfMade ? '(자체 제작 0G 적용됨)' : '(상점 구입가 적용됨)'}</span>*
           세공품은 부재료 비용 차감 전 금액입니다.
           {showLifestoneProfit && ' * 라이프스톤 수익은 레시피 블록 재료 비용이 미반영된 금액입니다.'}
         </p>

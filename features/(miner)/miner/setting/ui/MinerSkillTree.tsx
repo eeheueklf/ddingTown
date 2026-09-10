@@ -38,6 +38,9 @@ export const MINER_SKILL: Record<number, NodeDef> = {
   16: { key: 'craftSlot', name: '장인의 손놀림', data: SKILL_DATA.CRAFT_SLOT, unit: '개', max: 5, category: 'slot' },
   17: { key: 'drillWild', name: '광물을 "드릴"게요', data: SKILL_DATA.DRILL_WILD, unit: '%', max: 6, category: 'wild' },
   18: { key: 'gemGod', name: '세공의 신', data: SKILL_DATA.GEM_GOD, unit: '%', max: 4, category: 'island' },
+  19: { key: 'candyDrop', name: '아이원츄캔디!', data: SKILL_DATA.CANDY_DROP, unit: '%', max: 7, category: 'island' },
+  20: { key: 'laborOffice', name: '인력사무소', data: SKILL_DATA.LABOR_OFFICE, unit: '%', max: 6, category: 'wild' },
+  21: { key: 'fluorescentPainting', name: '내가그린형광그림', data: SKILL_DATA.FLUORESCENT_PAINTING, unit: '%', max: 9, category: 'island' },
 };
 
 // ── Layout ─────────────────────────────────────────────────────────────────
@@ -47,8 +50,8 @@ export const MINER_SKILL: Record<number, NodeDef> = {
 //   row2 : 5(반짝임)       8(럭키히트)       6(초고속용광로)  7(쓸어담는광질)
 //   row3 : 9(반짝반짝)    11(불붙은곡괭이)  12(곡괭이나가신다) 10(가벼운항해선)
 //   row4 :13(귀하신몸값)  15(용광로풀가동)  16(장인의손놀림)  14(스피드복귀항로)
-//   row5 :17(광물드릴게요)
-//   row6 :18(세공의신)
+//   row5 :17(광물드릴게요) 19(아이원츄캔디!) 20(인력사무소)
+//   row6 :18(세공의신)                       21(내가그린형광그림)
 const NW = 72;
 const NH = 76;
 const GAP_Y = 24;
@@ -75,6 +78,9 @@ const LAYOUT: Record<number, { top: number; cx: number }> = {
   14: { top: ROW(4), cx: C4[3] },       // 스피드복귀항로
   17: { top: ROW(5), cx: C4[0] },       // 광물드릴게요
   18: { top: ROW(6), cx: C4[0] },       // 세공의신
+  19: { top: ROW(5), cx: C4[1] },       // 아이원츄캔디!
+  20: { top: ROW(5), cx: C4[2] },       // 인력사무소
+  21: { top: ROW(6), cx: C4[2] },       // 내가그린형광그림
 };
 
 const EDGES: [number, number][] = [
@@ -86,7 +92,11 @@ const EDGES: [number, number][] = [
   [9, 13], [11, 15], [12, 16], [10, 14],
   [13, 17],
   [17, 18],
+  [20, 21],
 ];
+
+// 용광로풀가동(15) + 장인의손놀림(16)이 합류했다가 아이원츄캔디!(19) + 인력사무소(20)로 분기하는 지점
+const JUNCTION = { cx: (C4[1] + C4[2]) / 2, cy: ROW(4) + NH + Math.floor(GAP_Y / 2) };
 
 const CONTAINER_W = 490;
 const CONTAINER_H = ROW(6) + NH + 10;
@@ -101,6 +111,54 @@ function edgeStyle(parentLv: number, childLv: number) {
 function bezier(fx: number, fy: number, tx: number, ty: number) {
   const my = (fy + ty) / 2;
   return `M${fx},${fy} C${fx},${my} ${tx},${my} ${tx},${ty}`;
+}
+
+function JunctionEdges({ levels }: { levels: Record<string, number> }) {
+  const lv15 = levels[MINER_SKILL[15].key] ?? 0;
+  const lv16 = levels[MINER_SKILL[16].key] ?? 0;
+  const lv19 = levels[MINER_SKILL[19].key] ?? 0;
+  const lv20 = levels[MINER_SKILL[20].key] ?? 0;
+  const jLv = lv15 > 0 && lv16 > 0 ? 1 : 0;
+  const { cx: jx, cy: jy } = JUNCTION;
+
+  const segments = [
+    { fx: LAYOUT[15].cx, fy: LAYOUT[15].top + 54, tx: jx, ty: jy, pLv: lv15, cLv: jLv },
+    { fx: LAYOUT[16].cx, fy: LAYOUT[16].top + 54, tx: jx, ty: jy, pLv: lv16, cLv: jLv },
+    { fx: jx, fy: jy, tx: LAYOUT[19].cx, ty: LAYOUT[19].top + 4, pLv: jLv, cLv: lv19 },
+    { fx: jx, fy: jy, tx: LAYOUT[20].cx, ty: LAYOUT[20].top + 4, pLv: jLv, cLv: lv20 },
+  ];
+
+  return (
+    <>
+      {segments.map((seg, i) => {
+        const style = edgeStyle(seg.pLv, seg.cLv);
+        const pathD = bezier(seg.fx, seg.fy, seg.tx, seg.ty);
+        return (
+          <React.Fragment key={`j${i}`}>
+            {style.glow && (
+              <path d={pathD} stroke="#f59e0b" strokeOpacity={0.25} strokeWidth={4.5} fill="none" strokeLinecap="round" filter="url(#miner-glow)" />
+            )}
+            <path
+              d={pathD}
+              stroke={style.stroke}
+              strokeOpacity={style.strokeOpacity}
+              strokeWidth={style.glow ? 2.2 : 1.5}
+              strokeDasharray={style.strokeDasharray}
+              fill="none"
+              strokeLinecap="round"
+              className="transition-all duration-300"
+            />
+          </React.Fragment>
+        );
+      })}
+      <circle
+        cx={jx} cy={jy} r={3.5}
+        fill={jLv > 0 ? '#f59e0b' : '#78350f'}
+        opacity={jLv > 0 ? 0.95 : 0.45}
+        className="transition-all duration-300"
+      />
+    </>
+  );
 }
 
 // ── Tree ───────────────────────────────────────────────────────────────────
@@ -158,6 +216,9 @@ export function MinerSkillTree({ levels, selectedSkillKey, onSelectSkill, highli
                   </React.Fragment>
                 );
               })}
+
+              {/* 합류 분기: 15(용광로)+16(장인) → junction → 19(아이원츄)+20(인력사무소) */}
+              <JunctionEdges levels={levels} />
             </svg>
 
             {Object.entries(LAYOUT).map(([numStr, { top, cx }]) => {

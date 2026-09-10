@@ -78,6 +78,10 @@ export function useMiningRevenueCalculator() {
     STORAGE_KEYS.MINER_REVENUE_INGOTPROC_PRICES,
     {},
   );
+  const [fluorescentCounts, setFluorescentCounts] = useLocalStorage<Record<string, number>>(
+    STORAGE_KEYS.MINER_REVENUE_FLUORESCENT_COUNTS,
+    {},
+  );
 
   const effectivePrices = useMemo<Prices>(
     () => ({
@@ -103,6 +107,7 @@ export function useMiningRevenueCalculator() {
         gemCraftPrices,
         ingotProcCounts,
         ingotProcPrices,
+        fluorescentCounts,
       }),
     [
       targetOre,
@@ -117,6 +122,7 @@ export function useMiningRevenueCalculator() {
       gemCraftPrices,
       ingotProcCounts,
       ingotProcPrices,
+      fluorescentCounts,
     ],
   );
 
@@ -141,6 +147,9 @@ export function useMiningRevenueCalculator() {
   const updateIngotProcPrice = (id: IngotProcId, value: number) =>
     setIngotProcPrices(prev => ({ ...prev, [id]: Math.max(0, value) }));
 
+  const updateFluorescentCount = (id: string, value: number) =>
+    setFluorescentCounts(prev => ({ ...prev, [id]: Math.max(0, value) }));
+
   const toggleGem = (gemId: GemId) =>
     setSelectedGems(prev =>
       prev.includes(gemId) ? prev.filter(id => id !== gemId) : [...prev, gemId],
@@ -149,18 +158,24 @@ export function useMiningRevenueCalculator() {
   const selectAllGems = () => setSelectedGems(GEM_TYPES.map(g => g.id));
   const clearAllGems = () => setSelectedGems([]);
 
-  const resetAll = () => {
+  const resetDrops = () => {
     setOreCount(0);
     setExtraIngotCount(0);
     setGeodeCount(0);
     setNavPoints(0);
     setSkillPulseCount(0);
-    setStaminaUsed(0);
-    setStaminaCost(0);
-    setGemCraftCounts({});
-    setGemCraftPrices({});
-    setIngotProcCounts({});
-    setIngotProcPrices({});
+  };
+  const resetGemCraft = () => { setGemCraftCounts({}); setGemCraftPrices({}); };
+  const resetIngot = () => { setIngotProcCounts({}); setIngotProcPrices({}); };
+  const resetFluorescent = () => setFluorescentCounts({});
+  const resetMisc = () => { setStaminaUsed(0); setStaminaCost(0); };
+
+  const resetAll = () => {
+    resetDrops();
+    resetGemCraft();
+    resetIngot();
+    resetFluorescent();
+    resetMisc();
   };
 
   return {
@@ -195,7 +210,14 @@ export function useMiningRevenueCalculator() {
     ingotProcPrices,
     updateIngotProcCount,
     updateIngotProcPrice,
+    fluorescentCounts,
+    updateFluorescentCount,
     result,
+    resetDrops,
+    resetGemCraft,
+    resetIngot,
+    resetFluorescent,
+    resetMisc,
     resetAll,
   };
 }

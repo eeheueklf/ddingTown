@@ -4,9 +4,9 @@ import { cn } from '@/lib/utils/format';
 
 import { cdn } from '@/lib/utils/cdn'
 const LIFESTONE_CONFIG: Record<OreType, { img: string; name: string; ratio: number }> = {
-  corum:    { img: cdn('/img/miner/enhance/low.png'),  name: '하급 라이프스톤', ratio: 1 },
-  leaftone: { img: cdn('/img/miner/enhance/mid.png'),  name: '중급 라이프스톤', ratio: 2 },
-  serent:   { img: cdn('/img/miner/enhance/high.png'), name: '상급 라이프스톤', ratio: 3 },
+  corum: { img: cdn('/img/miner/enhance/low.png'), name: '하급 라이프스톤', ratio: 1 },
+  leaftone: { img: cdn('/img/miner/enhance/mid.png'), name: '중급 라이프스톤', ratio: 2 },
+  serent: { img: cdn('/img/miner/enhance/high.png'), name: '상급 라이프스톤', ratio: 3 },
 };
 
 interface ExpectedItemsCardProps {
@@ -125,9 +125,7 @@ export function ExpectedItemsCard({
             <div className="text-left flex flex-col gap-0.5">
               <div className="text-[10px] text-muted-foreground">필요 횃불</div>
               <div
-                className={`${
-                  isTorchSelfMade ? 'text-muted-foreground line-through' : 'text-destructive'
-                } font-bold font-mono text-sm leading-tight`}
+                className={`${isTorchSelfMade ? 'text-muted-foreground line-through' : 'text-destructive'} font-bold font-mono text-sm leading-tight`}
               >
                 {Math.ceil(simulationResult.expectedDailyTorches).toLocaleString()}개
               </div>
@@ -168,6 +166,28 @@ export function ExpectedItemsCard({
             </div>
           </div>
         )}
+
+        {/* Mining Candy */}
+        <div className="bg-muted p-3 rounded-xl border border-border flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <img
+              src={cdn("/img/miner/island/mining_candy.png")}
+              alt="mining candy"
+              width={28}
+              height={28}
+              className="object-contain [image-rendering:pixelated] shrink-0"
+            />
+            <div className="text-left flex flex-col gap-0.5">
+              <div className="text-[10px] text-muted-foreground">광물 캔디</div>
+              <div className="font-bold text-foreground font-mono text-sm leading-tight">
+                {simulationResult.expectedDailyCandy.toLocaleString(undefined, { maximumFractionDigits: 1 })}개
+              </div>
+              <div className="text-[9px] text-muted-foreground whitespace-nowrap">
+                (채광 {simulationResult.totalDestroys.toLocaleString()}회 × {(simulationResult.candyRate * 100).toFixed(0)}%)
+              </div>
+            </div>
+          </div>
+        </div>
 
         {simulationResult.kobiSpawnRate > 0 && (
           <div className="bg-muted p-3 rounded-xl border border-border flex items-center justify-between">

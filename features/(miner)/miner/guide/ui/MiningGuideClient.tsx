@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from 'react';
-import { ExternalLink } from 'lucide-react';
+import { useState, type ReactNode } from 'react';
+import { ExternalLink, ChevronDown } from 'lucide-react';
 import Link from 'next/link';
 import { cn } from '@/lib/utils/format';
 import { ConfigTabBar } from '@/shared/components/config-tab-bar';
@@ -20,8 +20,43 @@ import { MiningGuideHeader } from './components/MiningGuideHeader';
 import { GeodePolishCard } from './components/GeodePolishCard';
 
 import { SKILL_IMGS } from './components/skill-imgs';
+import { FLUORESCENT_RECIPES, FLUORESCENT_DROP_RATES, GRADE_STYLES } from '@/lib/data/miner_fluorescent';
 
 const GENERATOR_TIERS = ['하급', '중급', '상급'] as const;
+
+function ExpertSection({
+  title, count, activeCount, open, onToggle, children,
+}: {
+  title: string;
+  count: number;
+  activeCount: number;
+  open: boolean;
+  onToggle: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <div className="rounded-lg bg-muted border border-border overflow-hidden">
+      <button
+        type="button"
+        onClick={onToggle}
+        className="w-full flex items-center justify-between px-3 py-2 hover:bg-muted-foreground/5 transition-colors"
+      >
+        <div className="flex items-center gap-2">
+          <span className="text-xs font-semibold text-foreground">{title}</span>
+          <span className="text-[10px] font-mono text-muted-foreground bg-background/60 border border-border rounded-full px-1.5 py-0.5">
+            {activeCount}/{count}
+          </span>
+        </div>
+        <ChevronDown className={cn("w-3.5 h-3.5 text-muted-foreground transition-transform", open && "rotate-180")} />
+      </button>
+      {open && (
+        <div className="px-3 pb-3 pt-1 space-y-4">
+          {children}
+        </div>
+      )}
+    </div>
+  );
+}
 
 const CONFIG_TABS = [
   { key: 'basic' as const, label: '기본 세팅' },
@@ -34,7 +69,7 @@ export function MiningGuideClient() {
     targetOre, isTorchSelfMade,
     torchStackPrice,
     sparkle, dazzle, lucky,
-    fiery, preciousPrice, gemGod, kobiTime, pickaxeStage,
+    fiery, preciousPrice, gemGod, kobiTime, candyDrop, laborOffice, fluorescentPainting, pickaxeStage,
     stamina,
     ingotPrice, navPointPrice, skillPointPrice,
     gamePrices,
@@ -46,7 +81,13 @@ export function MiningGuideClient() {
     simulationResult,
   } = useMiningSimulator();
 
+  const [fluorescentTableOpen, setFluorescentTableOpen] = useState(false);
   const [activeConfigTab, setActiveConfigTab] = useState<'basic' | 'stat' | 'engraving'>('basic');
+  const [openExpertSections, setOpenExpertSections] = useState<Record<string, boolean>>({
+    island: true, gem: true, fluorescent: true,
+  });
+  const toggleExpertSection = (key: string) =>
+    setOpenExpertSections(prev => ({ ...prev, [key]: !prev[key] }));
   const [gemMode, setGemMode] = useState<'include' | 'exclude'>('include');
   const [activeEngravingTab, setActiveEngravingTab] = useState<'revenue' | 'utility'>('revenue');
 
@@ -199,28 +240,63 @@ export function MiningGuideClient() {
                         전문가 세팅에서 변경
                       </Link>
                     </div>
-                    <div className="space-y-4 p-3 rounded-lg bg-muted border border-border">
-                      <SliderInput label="반짝임의 시작" value={sparkle} setter={(v) => updateExpertConfig('sparkle', v)} max={3}
-                        icon={<img src={SKILL_IMGS['반짝임의 시작']} alt="sparkle" width={16} height={16} className="object-contain [image-rendering:pixelated]" />}
-                      />
-                      <SliderInput label="반짝반짝 눈이부셔" value={dazzle} setter={(v) => updateExpertConfig('dazzle', v)} max={6}
-                        icon={<img src={SKILL_IMGS['반짝반짝 눈이부셔']} alt="dazzle" width={16} height={16} className="object-contain [image-rendering:pixelated]" />}
-                      />
-                      <SliderInput label="럭키히트" value={lucky} setter={(v) => updateExpertConfig('luckyHit', v)} max={10}
-                        icon={<img src={SKILL_IMGS['럭키히트']} alt="lucky" width={16} height={16} className="object-contain [image-rendering:pixelated]" />}
-                      />
-                      <SliderInput label="불붙은 곡괭이" value={fiery} setter={(v) => updateExpertConfig('fiery', v)} max={10}
-                        icon={<img src={SKILL_IMGS['불붙은 곡괭이']} alt="fiery" width={16} height={16} className="object-contain [image-rendering:pixelated]" />}
-                      />
-                      <SliderInput label="귀하신 몸값" value={preciousPrice} setter={(v) => updateExpertConfig('preciousPrice', v)} max={6}
-                        icon={<img src={SKILL_IMGS['귀하신 몸값']} alt="귀하신 몸값" width={16} height={16} className="object-contain [image-rendering:pixelated]" />}
-                      />
-                      <SliderInput label="세공의 신" value={gemGod} setter={(v) => updateExpertConfig('gemGod', v)} max={4}
-                        icon={<img src={SKILL_IMGS['세공의 신']} alt="세공의 신" width={16} height={16} className="object-contain [image-rendering:pixelated]" />}
-                      />
-                      <SliderInput label="코비 타임" value={kobiTime} setter={(v) => updateExpertConfig('kobiTime', v)} max={7}
-                        icon={<img src={SKILL_IMGS['코비 타임']} alt="코비 타임" width={16} height={16} className="object-contain [image-rendering:pixelated]" />}
-                      />
+                    <div className="mt-3 space-y-2">
+                      <ExpertSection
+                        title="아일랜드"
+                        count={5}
+                        activeCount={[sparkle, dazzle, lucky, fiery, kobiTime].filter(v => v > 0).length}
+                        open={openExpertSections.island}
+                        onToggle={() => toggleExpertSection('island')}
+                      >
+                        <SliderInput label="반짝임의 시작" value={sparkle} setter={(v) => updateExpertConfig('sparkle', v)} max={3}
+                          icon={<img src={SKILL_IMGS['반짝임의 시작']} alt="sparkle" width={16} height={16} className="object-contain [image-rendering:pixelated]" />}
+                        />
+                        <SliderInput label="반짝반짝 눈이부셔" value={dazzle} setter={(v) => updateExpertConfig('dazzle', v)} max={6}
+                          icon={<img src={SKILL_IMGS['반짝반짝 눈이부셔']} alt="dazzle" width={16} height={16} className="object-contain [image-rendering:pixelated]" />}
+                        />
+                        <SliderInput label="럭키히트" value={lucky} setter={(v) => updateExpertConfig('luckyHit', v)} max={10}
+                          icon={<img src={SKILL_IMGS['럭키히트']} alt="lucky" width={16} height={16} className="object-contain [image-rendering:pixelated]" />}
+                        />
+                        <SliderInput label="불붙은 곡괭이" value={fiery} setter={(v) => updateExpertConfig('fiery', v)} max={10}
+                          icon={<img src={SKILL_IMGS['불붙은 곡괭이']} alt="fiery" width={16} height={16} className="object-contain [image-rendering:pixelated]" />}
+                        />
+                        <SliderInput label="코비 타임" value={kobiTime} setter={(v) => updateExpertConfig('kobiTime', v)} max={7}
+                          icon={<img src={SKILL_IMGS['코비 타임']} alt="코비 타임" width={16} height={16} className="object-contain [image-rendering:pixelated]" />}
+                        />
+                      </ExpertSection>
+
+                      <ExpertSection
+                        title="세공"
+                        count={2}
+                        activeCount={[preciousPrice, gemGod].filter(v => v > 0).length}
+                        open={openExpertSections.gem}
+                        onToggle={() => toggleExpertSection('gem')}
+                      >
+                        <SliderInput label="귀하신 몸값" value={preciousPrice} setter={(v) => updateExpertConfig('preciousPrice', v)} max={6}
+                          icon={<img src={SKILL_IMGS['귀하신 몸값']} alt="귀하신 몸값" width={16} height={16} className="object-contain [image-rendering:pixelated]" />}
+                        />
+                        <SliderInput label="세공의 신" value={gemGod} setter={(v) => updateExpertConfig('gemGod', v)} max={4}
+                          icon={<img src={SKILL_IMGS['세공의 신']} alt="세공의 신" width={16} height={16} className="object-contain [image-rendering:pixelated]" />}
+                        />
+                      </ExpertSection>
+
+                      <ExpertSection
+                        title="형광"
+                        count={3}
+                        activeCount={[candyDrop, laborOffice, fluorescentPainting].filter(v => v > 0).length}
+                        open={openExpertSections.fluorescent}
+                        onToggle={() => toggleExpertSection('fluorescent')}
+                      >
+                        <SliderInput label="아이원츄캔디!" value={candyDrop} setter={(v) => updateExpertConfig('candyDrop', v)} max={7}
+                          icon={<img src={SKILL_IMGS['아이원츄캔디!']} alt="아이원츄캔디!" width={16} height={16} className="object-contain [image-rendering:pixelated]" />}
+                        />
+                        <SliderInput label="인력사무소" value={laborOffice} setter={(v) => updateExpertConfig('laborOffice', v)} max={6}
+                          icon={<img src={SKILL_IMGS['인력사무소']} alt="인력사무소" width={16} height={16} className="object-contain [image-rendering:pixelated]" />}
+                        />
+                        <SliderInput label="내가그린형광그림" value={fluorescentPainting} setter={(v) => updateExpertConfig('fluorescentPainting', v)} max={9}
+                          icon={<img src={SKILL_IMGS['내가그린형광그림']} alt="내가그린형광그림" width={16} height={16} className="object-contain [image-rendering:pixelated]" />}
+                        />
+                      </ExpertSection>
                     </div>
                     <p className="text-[10px] text-muted-foreground/70">
                       스펙은 전문가 세팅 페이지에 저장된 값을 사용합니다.
@@ -303,6 +379,70 @@ export function MiningGuideClient() {
               )}
 
             </section>
+
+            {(candyDrop > 0 || laborOffice > 0 || fluorescentPainting > 0) && (
+              <section className="bg-card p-6 rounded-2xl border border-amber-500/40 shadow-sm">
+                <div className="flex items-center gap-2 mb-4">
+                  <span className="text-base">🪨</span>
+                  <h3 className="text-base font-semibold text-foreground">형광 제련품</h3>
+                  <span className="text-xs text-amber-600 dark:text-amber-400 font-medium bg-amber-500/10 px-2 py-0.5 rounded-full">
+                    캔디 {(simulationResult.candyRate * 100).toFixed(0)}%
+                  </span>
+                  <span className="text-xs text-orange-600 dark:text-orange-400 font-medium bg-orange-500/10 px-2 py-0.5 rounded-full">
+                    길들이기 {(simulationResult.tamingRate * 100).toFixed(0)}%
+                  </span>
+                </div>
+
+                <div className="flex items-center justify-between text-xs mb-3">
+                  <div className="flex items-center gap-3">
+                    <div>
+                      <span className="text-muted-foreground">하루 캔디 </span>
+                      <span className="font-mono font-bold text-foreground">{simulationResult.expectedDailyCandy.toFixed(1)}개</span>
+                    </div>
+                    <span className="text-muted-foreground/40">→</span>
+                    <div>
+                      <span className="text-muted-foreground">골렘 </span>
+                      <span className="font-mono font-bold text-foreground">{simulationResult.expectedDailyGolems.toFixed(2)}마리</span>
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <div className="font-mono font-bold text-amber-600 dark:text-amber-400">
+                      +{Math.floor(simulationResult.evFluorescentTotal).toLocaleString()}G
+                    </div>
+                    <div className="text-[10px] text-muted-foreground">일일 기댓값</div>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setFluorescentTableOpen(v => !v)}
+                  className="w-full flex items-center justify-between text-[10px] text-muted-foreground hover:text-foreground transition-colors mb-1"
+                >
+                  <span>
+                    드롭 테이블 (골렘 1마리당 기댓값{' '}
+                    {Math.floor(FLUORESCENT_RECIPES.reduce((sum, r) => sum + FLUORESCENT_DROP_RATES[r.grade] * r.salePrice * (1 + simulationResult.fluorescentPriceBonus), 0)).toLocaleString()}G)
+                  </span>
+                  <ChevronDown className={cn("w-3.5 h-3.5 transition-transform", fluorescentTableOpen && "rotate-180")} />
+                </button>
+                {fluorescentTableOpen && (
+                  <div className="mt-1">
+                    {FLUORESCENT_RECIPES.map((recipe) => {
+                      const dropRate = FLUORESCENT_DROP_RATES[recipe.grade];
+                      const priceWithBonus = Math.floor(recipe.salePrice * (1 + simulationResult.fluorescentPriceBonus));
+                      return (
+                        <div key={recipe.id} className="flex items-center justify-between text-xs py-1 border-b border-border/50 last:border-0">
+                          <div className="flex items-center gap-2">
+                            <span className="w-8 text-right font-mono text-muted-foreground">{(dropRate * 100).toFixed(0)}%</span>
+                            <span className="text-foreground">{recipe.name}</span>
+                          </div>
+                          <span className="font-mono text-muted-foreground">{(priceWithBonus / 10000).toFixed(1)}만G</span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </section>
+            )}
           </div>
 
           {/* Right Column: Output Banner & Details */}

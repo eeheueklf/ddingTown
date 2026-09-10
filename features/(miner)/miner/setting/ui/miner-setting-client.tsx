@@ -65,6 +65,9 @@ export function MinerSettingClient() {
     preciousPrice: simulator.preciousPrice,
     drillWild: simulator.drillWild,
     gemGod: simulator.gemGod,
+    candyDrop: simulator.candyDrop,
+    laborOffice: simulator.laborOffice,
+    fluorescentPainting: simulator.fluorescentPainting,
   };
 
   const [selectedSkillKey, setSelectedSkillKey] = useState<keyof MinerExpertConfig>('miningStudy');

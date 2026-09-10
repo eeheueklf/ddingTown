@@ -41,7 +41,7 @@ export function HeaderNavigation({ activeJob, onJobChange, className }: HeaderNa
           <div className="flex items-center gap-3 shrink-0">
             <Link href="/" prefetch={false} className="flex flex-col justify-center">
               <div className="flex items-center gap-2">
-                <span className="font-a2z text-sm font-bold tracking-tight">띵타운</span>
+                <span className="font-logo text-sm tracking-tighter">띵타운</span>
                 <span className="text-[10px] font-mono bg-primary/10 text-primary px-1.5 py-0.5 rounded-md font-semibold hidden sm:inline-block">
                   {APP_VERSION}
                 </span>

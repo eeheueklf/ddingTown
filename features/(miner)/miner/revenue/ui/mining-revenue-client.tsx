@@ -10,6 +10,7 @@ import { toast } from "sonner";
 import { ORE_TYPES, INGOT_PRICE, SKILL_DATA, type OreType } from "@/lib/data/miner";
 import { DEFAULT_MINER_EXPERT_CONFIG, type MinerExpertConfig } from "@/features/(miner)/miner/setting/hooks/useMinerSimulator";
 import { GEM_TYPES, ORE_COLORS, type GemOreType } from "@/lib/data/miner_gem";
+import { FLUORESCENT_RECIPES, ITEM_IMAGES, GRADE_STYLES } from "@/lib/data/miner_fluorescent";
 import { StackInput } from "@/shared/components/stack-input";
 import { useGamePrices } from "@/shared/hooks/use-game-prices";
 import { useLocalStorage } from "@/shared/hooks/use-local-storage";
@@ -17,12 +18,13 @@ import { STORAGE_KEYS } from "@/lib/config/storage-keys";
 import { cn } from "@/lib/utils/format";
 import { useMiningRevenueCalculator } from "../hooks/use-mining-revenue-calculator";
 
-type TabValue = "drops" | "gem-craft" | "ingot" | "misc";
+type TabValue = "drops" | "gem-craft" | "ingot" | "fluorescent" | "misc";
 
 const TABS = [
   { value: "drops", label: "채광 드랍", active: "bg-amber-500/10 shadow-sm text-amber-600 dark:text-amber-400 border border-amber-500/25", dot: "bg-amber-500" },
   { value: "gem-craft", label: "세공품", active: "bg-violet-500/10 shadow-sm text-violet-500 border border-violet-500/25", dot: "bg-violet-500" },
   { value: "ingot", label: "주괴", active: "bg-rose-500/10 shadow-sm text-rose-500 border border-rose-500/25", dot: "bg-rose-500" },
+  { value: "fluorescent", label: "형광 제련품", active: "bg-emerald-500/10 shadow-sm text-emerald-600 dark:text-emerald-400 border border-emerald-500/25", dot: "bg-emerald-500" },
   { value: "misc", label: "기타", active: "bg-slate-500/10 shadow-sm text-slate-500 border border-slate-500/25", dot: "bg-slate-500" },
 ] as const;
 import {
@@ -109,13 +111,27 @@ export function MiningRevenueClient() {
     ingotProcPrices,
     updateIngotProcCount,
     updateIngotProcPrice,
+    fluorescentCounts,
+    updateFluorescentCount,
     result,
-    resetAll,
+    resetDrops,
+    resetGemCraft,
+    resetIngot,
+    resetFluorescent,
+    resetMisc,
   } = useMiningRevenueCalculator();
 
   const [activeTab, setActiveTab] = useLocalStorage<TabValue>(
     STORAGE_KEYS.MINER_REVENUE_ACTIVE_TAB, "drops",
   );
+
+  const resetCurrentTab = () => {
+    if (activeTab === "drops") resetDrops();
+    else if (activeTab === "gem-craft") resetGemCraft();
+    else if (activeTab === "ingot") resetIngot();
+    else if (activeTab === "fluorescent") resetFluorescent();
+    else if (activeTab === "misc") resetMisc();
+  };
 
   const [hideExpert, setHideExpert] = useLocalStorage<boolean>(
     STORAGE_KEYS.MINER_REVENUE_HIDE_EXPERT, false,
@@ -127,6 +143,7 @@ export function MiningRevenueClient() {
   const dazzleBonus = skillEffect(SKILL_DATA.DAZZLE, expertConfig.dazzle);
   const preciousPriceBonus = skillEffect(SKILL_DATA.PRECIOUS_PRICE, expertConfig.preciousPrice);
   const gemGodBonus = skillEffect(SKILL_DATA.GEM_GOD, expertConfig.gemGod);
+  const fluorescentPaintingBonus = skillEffect(SKILL_DATA.FLUORESCENT_PAINTING, expertConfig.fluorescentPainting);
 
   const gamePrices = useGamePrices();
   const ingotProcPlaceholders: Record<string, number> = {
@@ -227,17 +244,21 @@ export function MiningRevenueClient() {
     return groups;
   }, []);
 
+  const hasFluorescentMaterialData = result.fluorescentBreakdown.length > 0;
+
   const hasDropsBreakdown =
     oreCount > 0 || extraIngotCount > 0 || geodeCount > 0 || navPoints > 0 || skillPulseCount > 0;
 
   const hasAnyBreakdown =
     hasDropsBreakdown ||
     result.gemCraftBreakdown.length > 0 ||
-    result.ingotProcBreakdown.length > 0;
+    result.ingotProcBreakdown.length > 0 ||
+    result.fluorescentBreakdown.length > 0;
 
   const preciousPriceBonusRevenue = Math.floor((result.gemCraftRevenue * preciousPriceBonus) / 100);
   const dazzleBonusRevenue = Math.floor((result.geodeRevenue * dazzleBonus) / 100);
-  const totalBonusRevenue = preciousPriceBonusRevenue + dazzleBonusRevenue;
+  const fluorescentBonusRevenue = Math.floor((result.fluorescentRevenue * fluorescentPaintingBonus) / 100);
+  const totalBonusRevenue = preciousPriceBonusRevenue + dazzleBonusRevenue + fluorescentBonusRevenue;
 
   return (
     <div className="space-y-6">
@@ -279,7 +300,7 @@ export function MiningRevenueClient() {
                 {hideExpert ? "전문가 표시" : "전문가 숨기기"}
               </button>
               <button
-                onClick={resetAll}
+                onClick={resetCurrentTab}
                 className="flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground transition-colors"
               >
                 <RotateCcw className="w-3 h-3" />
@@ -548,6 +569,46 @@ export function MiningRevenueClient() {
               </div>
             )}
 
+            {activeTab === "fluorescent" && (
+              <div className="space-y-3">
+                <ExpertBadge
+                  icon="/img/miner/expert/skill_mining_21.png"
+                  name="내가그린형광그림"
+                  level={expertConfig.fluorescentPainting}
+                  bonusPct={fluorescentPaintingBonus}
+                />
+                <h2 className="text-sm font-bold text-foreground">형광 제련품 정산</h2>
+                {FLUORESCENT_RECIPES.map(recipe => {
+                  const gs = GRADE_STYLES[recipe.grade];
+                  return (
+                    <div key={recipe.id} className="flex items-center gap-2">
+                      <img
+                        src={ITEM_IMAGES[recipe.name]}
+                        alt={recipe.name}
+                        width={26}
+                        height={26}
+                        className="object-contain [image-rendering:pixelated] shrink-0"
+                      />
+                      <div className="flex-1 min-w-0">
+                        <div className="text-xs font-semibold truncate">{recipe.name}</div>
+                        <div className={`text-[9px] font-bold ${gs.text}`}>{gs.label}</div>
+                      </div>
+                      <div className="w-24 shrink-0">
+                        <input
+                          type="number"
+                          min={0}
+                          placeholder="0"
+                          value={fluorescentCounts[recipe.id] || ""}
+                          onChange={e => updateFluorescentCount(recipe.id, Math.max(0, Number(e.target.value)))}
+                          className="w-full text-center text-sm p-1.5 bg-muted/50 border border-border rounded-md focus:ring-2 focus:ring-blue-500 outline-none transition-all"
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
             {activeTab === "misc" && (
               <div>
                 <h2 className="text-sm font-bold text-foreground mb-4">기타 기록</h2>
@@ -580,12 +641,57 @@ export function MiningRevenueClient() {
               </div>
             )}
           </section>
+
+          {activeTab === "fluorescent" && hasFluorescentMaterialData && (
+            <section className="bg-card rounded-2xl border border-border shadow-sm overflow-hidden">
+              <div className="px-5 py-4 border-b border-border">
+                <h3 className="text-sm font-bold">총 필요 재료</h3>
+              </div>
+              <div>
+                {FLUORESCENT_RECIPES.filter(recipe => (fluorescentCounts[recipe.id] ?? 0) > 0).map((recipe, gi) => {
+                  const count = fluorescentCounts[recipe.id] ?? 0;
+                  const gs = GRADE_STYLES[recipe.grade];
+                  return (
+                    <div key={recipe.id} className={cn(gi > 0 && "border-t-2 border-border/60")}>
+                      <div className="px-5 py-2 bg-muted/20 border-b border-border/40">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <img src={ITEM_IMAGES[recipe.cube]} alt={recipe.cube} width={16} height={16} className="[image-rendering:pixelated] shrink-0" />
+                          <span className="text-[11px] font-bold text-foreground">{recipe.cube}</span>
+                          <span className="text-muted-foreground/50 text-[10px]">→</span>
+                          <img src={ITEM_IMAGES[recipe.name]} alt={recipe.name} width={16} height={16} className="[image-rendering:pixelated] shrink-0" />
+                          <span className="text-[10px] text-muted-foreground">{recipe.name}</span>
+                          <span className={cn("text-[9px] font-bold px-1.5 py-0.5 rounded border", gs.text, gs.bg, gs.border)}>
+                            {gs.label} {count}개
+                          </span>
+                        </div>
+                      </div>
+                      <div className="px-5 py-3 flex flex-wrap gap-1.5">
+                        {Object.entries(recipe.materials).map(([mat, qty]) => (
+                          <div key={mat} className="text-xs px-2.5 py-1.5 rounded-md bg-muted/50 border border-border text-foreground flex items-center gap-1.5">
+                            {ITEM_IMAGES[mat] ? (
+                              <img src={ITEM_IMAGES[mat]} alt={mat} width={16} height={16} className="[image-rendering:pixelated] shrink-0" />
+                            ) : (
+                              <div className="w-4 h-4 shrink-0 rounded bg-muted/50 border border-border/40" />
+                            )}
+                            <span>{mat}</span>
+                            <span className="font-black text-[10px] px-1.5 py-0.5 bg-foreground/10 rounded text-foreground ml-1">
+                              {(qty * count).toLocaleString()}개
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          )}
         </div>
 
         {/* Right: receipt sticky */}
-        <div className="w-full lg:w-[430px] shrink-0 lg:sticky lg:top-6">
-          <div className="relative">
-            <div className="absolute -top-2 -right-2 z-10 flex gap-1.5">
+        <div className="w-full lg:w-[430px] shrink-0 lg:sticky lg:top-6 space-y-3">
+          <div className="flex items-center gap-1.5 flex-wrap">
+            <div className="flex gap-1.5 ml-auto">
               <button
                 onClick={handleSaveImage}
                 disabled={isSavingImage || isCopyingImage}
@@ -598,7 +704,7 @@ export function MiningRevenueClient() {
                 ) : (
                   <Download className="w-3.5 h-3.5" />
                 )}
-                이미지 저장
+                저장
               </button>
               <button
                 onClick={handleCopyImage}
@@ -612,10 +718,12 @@ export function MiningRevenueClient() {
                 ) : (
                   <Copy className="w-3.5 h-3.5" />
                 )}
-                이미지 복사
+                복사
               </button>
             </div>
+          </div>
 
+          <div>
             <div
               className="w-full bg-gradient-to-br from-indigo-500/10 via-purple-500/5 to-pink-500/10 dark:from-indigo-950/30 dark:to-purple-950/20 p-6 md:p-10 rounded-3xl border border-border/80 shadow-md flex justify-center"
             >              <div
@@ -773,6 +881,33 @@ export function MiningRevenueClient() {
                           ))}
                         </div>
                       )}
+
+                      {result.fluorescentBreakdown.length > 0 && (
+                        <div
+                          className={cn(
+                            "space-y-2",
+                            (hasDropsBreakdown || result.gemCraftBreakdown.length > 0 || result.ingotProcBreakdown.length > 0) &&
+                            "pt-3 border-t border-dashed border-slate-300 dark:border-slate-600",
+                          )}
+                        >
+                          <div className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 tracking-wider">
+                            [형광 제련품]
+                          </div>
+                          {result.fluorescentBreakdown.map(row => {
+                            const rowBonus = hideExpert ? Math.floor((row.revenue * fluorescentPaintingBonus) / 100) : 0;
+                            return (
+                              <BreakdownRow
+                                key={row.id}
+                                label={row.name}
+                                count={row.count}
+                                revenue={row.revenue + rowBonus}
+                                image={row.image}
+                                accent="emerald"
+                              />
+                            );
+                          })}
+                        </div>
+                      )}
                     </>
                   )}
                 </div>
@@ -811,6 +946,19 @@ export function MiningRevenueClient() {
                   )}
                   {result.ingotProcRevenue > 0 && (
                     <SummaryRow label="주괴 가공" value={result.ingotProcRevenue} />
+                  )}
+                  {result.fluorescentRevenue > 0 && (
+                    <SummaryRow
+                      label="형광 제련품"
+                      value={result.fluorescentRevenue + (hideExpert ? fluorescentBonusRevenue : 0)}
+                      highlight
+                    />
+                  )}
+                  {!hideExpert && fluorescentBonusRevenue > 0 && (
+                    <div className="flex justify-between text-slate-500 dark:text-slate-400">
+                      <span>내가그린형광그림</span>
+                      <span className="font-bold text-amber-600 dark:text-amber-400">+{formatNum(fluorescentBonusRevenue)} G</span>
+                    </div>
                   )}
                   {staminaCost > 0 && (
                     <div className="flex justify-between text-slate-500 dark:text-slate-400">
@@ -1011,7 +1159,7 @@ function BreakdownRow({
   count: number;
   revenue?: number;
   image?: string;
-  accent?: "amber" | "blue" | "violet" | "rose";
+  accent?: "amber" | "blue" | "violet" | "rose" | "emerald";
   prefix?: string;
   indent?: boolean;
 }) {
@@ -1020,6 +1168,7 @@ function BreakdownRow({
     blue: "text-blue-600 dark:text-blue-400",
     violet: "text-violet-600 dark:text-violet-400",
     rose: "text-rose-600 dark:text-rose-400",
+    emerald: "text-emerald-600 dark:text-emerald-400",
   }[accent];
   return (
     <div className={cn("grid grid-cols-[1fr_52px_82px] gap-2 items-start text-slate-700 dark:text-slate-200", indent && "pl-3")}>

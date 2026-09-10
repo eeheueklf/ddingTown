@@ -26,6 +26,9 @@ export interface MinerExpertConfig {
   preciousPrice: number;
   drillWild: number;
   gemGod: number;
+  candyDrop: number;
+  laborOffice: number;
+  fluorescentPainting: number;
 }
 
 export const DEFAULT_MINER_EXPERT_CONFIG: MinerExpertConfig = {
@@ -35,6 +38,9 @@ export const DEFAULT_MINER_EXPERT_CONFIG: MinerExpertConfig = {
   fastReturn: 0, furnaceSlot: 0, craftSlot: 0, preciousPrice: 0,
   drillWild: 0,
   gemGod: 0,
+  candyDrop: 0,
+  laborOffice: 0,
+  fluorescentPainting: 0,
 };
 
 const DEBOUNCE_MS = 1500;
@@ -59,6 +65,9 @@ function calcSkillCosts(config: MinerExpertConfig) {
     [config.preciousPrice, SKILL_DATA.PRECIOUS_PRICE],
     [config.drillWild, SKILL_DATA.DRILL_WILD],
     [config.gemGod, SKILL_DATA.GEM_GOD],
+    [config.candyDrop, SKILL_DATA.CANDY_DROP],
+    [config.laborOffice, SKILL_DATA.LABOR_OFFICE],
+    [config.fluorescentPainting, SKILL_DATA.FLUORESCENT_PAINTING],
   ];
   let totalGold = 0, totalStone = 0, totalPoint = 0;
   for (const [level, data] of entries) {
@@ -75,6 +84,7 @@ export function useMinerSimulator() {
   const [config, setConfig] = useLocalStorage<MinerExpertConfig>(STORAGE_KEYS.MINER_EXPERT_CONFIG, DEFAULT_MINER_EXPERT_CONFIG);
   const { user, isLoading: isUserLoading } = useUser();
   const [isSyncing, setIsSyncing] = useState(false);
+
 
   const dbLoadedRef = useRef(false);
   useEffect(() => {

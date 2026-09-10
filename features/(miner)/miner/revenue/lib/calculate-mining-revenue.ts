@@ -7,6 +7,7 @@ import {
   calcLuxuryPrice,
   type GemId,
 } from "@/lib/data/miner_gem";
+import { FLUORESCENT_RECIPES, ITEM_IMAGES, type FluorescentGrade } from "@/lib/data/miner_fluorescent";
 
 import { cdn } from '@/lib/utils/cdn'
 export const ORES_PER_INGOT = 16;
@@ -34,6 +35,15 @@ export type IngotProcRow = {
   revenue: number;
 };
 
+export type FluorescentRow = {
+  id: string;
+  name: string;
+  image: string;
+  grade: FluorescentGrade;
+  count: number;
+  revenue: number;
+};
+
 export type GemCraftBreakdownRow = {
   gemId: GemId;
   gemName: string;
@@ -55,10 +65,12 @@ export type MiningRevenueResult = {
   navPointRevenue: number;
   gemCraftRevenue: number;
   ingotProcRevenue: number;
+  fluorescentRevenue: number;
   totalRevenue: number;
   gemCraftBreakdown: GemCraftBreakdownRow[];
   gemCraftTotalCount: number;
   ingotProcBreakdown: IngotProcRow[];
+  fluorescentBreakdown: FluorescentRow[];
 };
 
 export interface MiningRevenueInput {
@@ -74,6 +86,7 @@ export interface MiningRevenueInput {
   gemCraftPrices: Partial<Record<GemId, GemCraftPrice>>;
   ingotProcCounts: IngotProcCounts;
   ingotProcPrices: IngotProcPrices;
+  fluorescentCounts: Record<string, number>;
 }
 
 export function getGemsByOre(oreType: OreType) {
@@ -150,7 +163,25 @@ export function calculateMiningRevenue(input: MiningRevenueInput): MiningRevenue
     });
   }
 
-  const totalRevenue = oreRevenue + geodeRevenue + navPointRevenue + gemCraftRevenue + ingotProcRevenue;
+  const fluorescentBreakdown: FluorescentRow[] = [];
+  let fluorescentRevenue = 0;
+
+  for (const recipe of FLUORESCENT_RECIPES) {
+    const count = Math.max(0, input.fluorescentCounts[recipe.id] ?? 0);
+    if (count === 0) continue;
+    const revenue = Math.floor(count * recipe.salePrice);
+    fluorescentRevenue += revenue;
+    fluorescentBreakdown.push({
+      id: recipe.id,
+      name: recipe.name,
+      image: ITEM_IMAGES[recipe.name],
+      grade: recipe.grade,
+      count,
+      revenue,
+    });
+  }
+
+  const totalRevenue = oreRevenue + geodeRevenue + navPointRevenue + gemCraftRevenue + ingotProcRevenue + fluorescentRevenue;
 
   return {
     ingotCount,
@@ -159,10 +190,12 @@ export function calculateMiningRevenue(input: MiningRevenueInput): MiningRevenue
     navPointRevenue,
     gemCraftRevenue,
     ingotProcRevenue,
+    fluorescentRevenue,
     totalRevenue,
     gemCraftBreakdown,
     gemCraftTotalCount,
     ingotProcBreakdown,
+    fluorescentBreakdown,
   };
 }
 

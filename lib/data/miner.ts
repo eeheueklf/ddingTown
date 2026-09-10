@@ -209,4 +209,37 @@ export const SKILL_DATA = {
     { lv: 3, point: 70, gold: 3000000, stone: 140, effect: 0.7 },
     { lv: 4, point: 120, gold: 6000000, stone: 240, effect: 1.0 },
   ],
+  // [전문가] 아이원츄캔디! (광물 캔디 드롭 확률)
+  CANDY_DROP: [
+    { lv: 1, point: 1, gold: 5000, stone: 2, effect: 4 },
+    { lv: 2, point: 5, gold: 100000, stone: 10, effect: 5 },
+    { lv: 3, point: 10, gold: 500000, stone: 20, effect: 6 },
+    { lv: 4, point: 20, gold: 1000000, stone: 40, effect: 7 },
+    { lv: 5, point: 30, gold: 2000000, stone: 60, effect: 8 },
+    { lv: 6, point: 50, gold: 3500000, stone: 100, effect: 9 },
+    { lv: 7, point: 70, gold: 6000000, stone: 140, effect: 10 },
+  ],
+  // [전문가] 인력사무소 (광석 골렘 길들이기 확률)
+  LABOR_OFFICE: [
+    { lv: 1, point: 1, gold: 10000, stone: 2, effect: 25 },
+    { lv: 2, point: 5, gold: 50000, stone: 10, effect: 30 },
+    { lv: 3, point: 10, gold: 700000, stone: 20, effect: 35 },
+    { lv: 4, point: 20, gold: 1000000, stone: 40, effect: 40 },
+    { lv: 5, point: 30, gold: 2000000, stone: 60, effect: 45 },
+    { lv: 6, point: 50, gold: 3500000, stone: 100, effect: 50 },
+  ],
+  // [전문가] 내가그린형광그림 (형광 제련품 판매가 증가)
+  FLUORESCENT_PAINTING: [
+    { lv: 1, point: 1, gold: 10000, stone: 2, effect: 1 },
+    { lv: 2, point: 3, gold: 30000, stone: 6, effect: 2 },
+    { lv: 3, point: 7, gold: 50000, stone: 14, effect: 3 },
+    { lv: 4, point: 10, gold: 300000, stone: 20, effect: 4 },
+    { lv: 5, point: 20, gold: 500000, stone: 40, effect: 5 },
+    { lv: 6, point: 30, gold: 1000000, stone: 60, effect: 6 },
+    { lv: 7, point: 45, gold: 2000000, stone: 90, effect: 10 },
+    { lv: 8, point: 60, gold: 5000000, stone: 120, effect: 15 },
+    { lv: 9, point: 80, gold: 7000000, stone: 160, effect: 30 },
+  ],
 };
+
+export const DEFAULT_CANDY_RATE = 0.03;

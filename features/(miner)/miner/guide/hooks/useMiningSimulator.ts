@@ -29,6 +29,9 @@ interface ExpertFields {
   preciousPrice: number;
   gemGod: number;
   kobiTime: number;
+  candyDrop: number;
+  laborOffice: number;
+  fluorescentPainting: number;
 }
 
 export interface MinerEngravingConfig {
@@ -52,7 +55,7 @@ const DEFAULT_CONFIG: MiningConfig = {
 };
 
 const DEFAULT_EXPERT: ExpertFields = {
-  sparkle: 0, dazzle: 0, luckyHit: 0, fiery: 0, preciousPrice: 0, gemGod: 0, kobiTime: 0,
+  sparkle: 0, dazzle: 0, luckyHit: 0, fiery: 0, preciousPrice: 0, gemGod: 0, kobiTime: 0, candyDrop: 0, laborOffice: 0, fluorescentPainting: 0,
 };
 
 export function useMiningSimulator() {
@@ -89,6 +92,9 @@ export function useMiningSimulator() {
         preciousPrice: dbConfig.preciousPrice,
         gemGod: dbConfig.gemGod,
         kobiTime: dbConfig.kobiTime,
+        candyDrop: dbConfig.candyDrop ?? 0,
+        laborOffice: dbConfig.laborOffice ?? 0,
+        fluorescentPainting: dbConfig.fluorescentPainting ?? 0,
       }));
       dbLoadedRef.current = true;
     }).catch(() => { dbLoadedRef.current = true; });
@@ -126,6 +132,9 @@ export function useMiningSimulator() {
       preciousPrice: expertConfig.preciousPrice ?? 0,
       gemGod: expertConfig.gemGod ?? 0,
       kobiTime: expertConfig.kobiTime ?? 0,
+      candyDrop: expertConfig.candyDrop ?? 0,
+      laborOffice: expertConfig.laborOffice ?? 0,
+      fluorescentPainting: expertConfig.fluorescentPainting ?? 0,
       generatorTier,
       targetOre: validTargetOre,
       skillPointPrice,
@@ -154,6 +163,9 @@ export function useMiningSimulator() {
     preciousPrice: expertConfig.preciousPrice ?? 0,
     gemGod: expertConfig.gemGod ?? 0,
     kobiTime: expertConfig.kobiTime ?? 0,
+    candyDrop: expertConfig.candyDrop ?? 0,
+    laborOffice: expertConfig.laborOffice ?? 0,
+    fluorescentPainting: expertConfig.fluorescentPainting ?? 0,
     pickaxeStage: config.pickaxeStage,
     stamina: config.stamina,
     ingotPrice: config.ingotPrice ?? 6000,

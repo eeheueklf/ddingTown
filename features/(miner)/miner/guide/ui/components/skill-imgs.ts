@@ -7,4 +7,7 @@ export const SKILL_IMGS: Record<string, string> = {
   '불붙은 곡괭이': cdn('/img/miner/m8.png'),
   '귀하신 몸값': cdn('/img/miner/expert/skill_mining_13.png'),
   '세공의 신': cdn('/img/miner/expert/skill_mining_18.png'),
+  '아이원츄캔디!': cdn('/img/miner/expert/skill_mining_19.png'),
+  '인력사무소': cdn('/img/miner/expert/skill_mining_20.png'),
+  '내가그린형광그림': cdn('/img/miner/expert/skill_mining_21.png'),
 };
