@@ -2,6 +2,13 @@ import { cdn } from '@/lib/utils/cdn'
 
 export const NEWFEATURES = [
   {
+    version: "v2.25.0",
+    date: "2026.09.10",
+    title: "형광품 추가",
+    description: `채광 가이드, 오늘 수익에서 형광품 관련 기능이 추가되었습니다`,
+    img: cdn("/img/home/whats-new/v2.25.0.png"),
+  },
+  {
     version: "v2.24.0",
     date: "2026.08.31",
     title: "재배 수익 계산기 통합",
