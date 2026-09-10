@@ -153,12 +153,6 @@ export const STORAGE_KEYS = {
   SHARED_LIFESTONE_MID: "shared-lifestone-mid",
   SHARED_LIFESTONE_HIGH: "shared-lifestone-high",
 
-  // 채광 - 귀중품 계산기
-  MINER_CRAFT_SELECTED: "miner-craft-selected",
-  MINER_CRAFT_COUNT: "miner-craft-count",
-  MINER_CRAFT_SELF_OBTAINED: "miner-craft-self-obtained",
-  MINER_CRAFT_PRICES: "miner-craft-prices",
-
   // 채광 - 세공 수익 계산기
   MINER_GEM_SELECTED: "miner-gem-selected",
   MINER_GEM_COUNT: "miner-gem-count",
