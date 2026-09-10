@@ -11,6 +11,7 @@ import { ORE_TYPES, INGOT_PRICE, SKILL_DATA, type OreType } from "@/lib/data/min
 import { DEFAULT_MINER_EXPERT_CONFIG, type MinerExpertConfig } from "@/features/(miner)/miner/setting/hooks/useMinerSimulator";
 import { GEM_TYPES, ORE_COLORS, type GemOreType } from "@/lib/data/miner_gem";
 import { FLUORESCENT_RECIPES, ITEM_IMAGES, GRADE_STYLES } from "@/lib/data/miner_fluorescent";
+import { LIFESTONE_RECIPES, LIFESTONE_MATERIAL_MAP, type LifestoneMaterialId } from "@/lib/data/miner_lifestone";
 import { StackInput } from "@/shared/components/stack-input";
 import { useGamePrices } from "@/shared/hooks/use-game-prices";
 import { useLocalStorage } from "@/shared/hooks/use-local-storage";
@@ -245,6 +246,15 @@ export function MiningRevenueClient() {
   }, []);
 
   const hasFluorescentMaterialData = result.fluorescentBreakdown.length > 0;
+
+  const INGOT_PROC_ID_TO_LIFESTONE: Record<string, LifestoneMaterialId> = {
+    lifestoneLow: "lifestone_low",
+    lifestoneMid: "lifestone_mid",
+    lifestoneHigh: "lifestone_high",
+    abilityStone: "ability_stone",
+  };
+
+  const hasIngotMaterialData = INGOT_PROC_ITEMS.some(item => (ingotProcCounts[item.id] ?? 0) > 0);
 
   const hasDropsBreakdown =
     oreCount > 0 || extraIngotCount > 0 || geodeCount > 0 || navPoints > 0 || skillPulseCount > 0;
@@ -641,6 +651,53 @@ export function MiningRevenueClient() {
               </div>
             )}
           </section>
+
+          {activeTab === "ingot" && hasIngotMaterialData && (
+            <section className="bg-card rounded-2xl border border-border shadow-sm overflow-hidden">
+              <div className="px-5 py-4 border-b border-border">
+                <h3 className="text-sm font-bold">총 필요 재료</h3>
+              </div>
+              <div>
+                {INGOT_PROC_ITEMS.filter(item => (ingotProcCounts[item.id] ?? 0) > 0).map((item, gi) => {
+                  const count = ingotProcCounts[item.id] ?? 0;
+                  const lifestoneId = INGOT_PROC_ID_TO_LIFESTONE[item.id];
+                  const recipe = LIFESTONE_RECIPES.find(r => r.output === lifestoneId);
+                  if (!recipe) return null;
+                  return (
+                    <div key={item.id} className={cn(gi > 0 && "border-t-2 border-border/60")}>
+                      <div className="px-5 py-2 bg-muted/20 border-b border-border/40">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <img src={item.image} alt={item.name} width={16} height={16} className="[image-rendering:pixelated] shrink-0" />
+                          <span className="text-[11px] font-bold text-foreground">{item.name}</span>
+                          <span className="text-[9px] font-bold px-1.5 py-0.5 rounded border text-rose-500 bg-rose-500/10 border-rose-500/20">
+                            {count}개
+                          </span>
+                        </div>
+                      </div>
+                      <div className="px-5 py-3 flex flex-wrap gap-1.5">
+                        {recipe.materials.map(mat => {
+                          const matDef = LIFESTONE_MATERIAL_MAP[mat.id];
+                          return (
+                            <div key={mat.id} className="text-xs px-2.5 py-1.5 rounded-md bg-muted/50 border border-border text-foreground flex items-center gap-1.5">
+                              {matDef?.image ? (
+                                <img src={matDef.image} alt={matDef.name} width={16} height={16} className="[image-rendering:pixelated] shrink-0" />
+                              ) : (
+                                <div className="w-4 h-4 shrink-0 rounded bg-muted/50 border border-border/40" />
+                              )}
+                              <span>{matDef?.name ?? mat.id}</span>
+                              <span className="font-black text-[10px] px-1.5 py-0.5 bg-foreground/10 rounded text-foreground ml-1">
+                                {(mat.amount * count).toLocaleString()}개
+                              </span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          )}
 
           {activeTab === "fluorescent" && hasFluorescentMaterialData && (
             <section className="bg-card rounded-2xl border border-border shadow-sm overflow-hidden">

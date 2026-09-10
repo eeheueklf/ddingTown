@@ -29,6 +29,12 @@ import { EMPTY_FLORIST_RESULT } from "../lib/calculate-florist-revenue";
 type TabValue = "cooking" | "barista" | "florist";
 type ReceiptStyle = "cooking" | "barista" | "florist";
 
+const FLORIST_LARGE_IMAGE_NAMES = new Set([
+  '뒤틀린 균', '진홍빛 균',
+  '데이지', '수레국화', '민들레', '양귀비', '선애기별꽃',
+  '초',
+]);
+
 function fmtQty(qty: number) {
   if (qty < 64) return `${qty}개`;
   const sets = Math.floor(qty / 64);
@@ -36,11 +42,6 @@ function fmtQty(qty: number) {
   return rem > 0 ? `${sets}셋 ${rem}개` : `${sets}셋`;
 }
 
-const FLORIST_LARGE_IMAGE_NAMES = new Set([
-  '뒤틀린 균', '진홍빛 균',
-  '데이지', '수레국화', '민들레', '양귀비', '선애기별꽃',
-  '초',
-]);
 
 export function FarmerRevenueClient() {
   const cookingCalc = useFarmerRevenueCalculator();
@@ -177,6 +178,83 @@ export function FarmerRevenueClient() {
             {activeTab === "barista" && <BaristaInputSection calculator={baristaCalc} />}
             {activeTab === "florist" && <FloristInputSection calculator={floristCalc} />}
           </div>
+
+          {showBaristaExtras && hasMaterialData && (
+            <section className="bg-card rounded-2xl border border-border shadow-sm overflow-hidden">
+              <div className="px-5 py-4 border-b border-border">
+                <h3 className="text-sm font-bold">총 필요 재료</h3>
+              </div>
+              <div>
+                {MATERIAL_CATEGORIES.map(({ label, keys }, gi) => {
+                  const items = keys.filter(k => materialTotals[k]);
+                  if (items.length === 0) return null;
+                  return (
+                    <div key={label} className={cn(gi > 0 && "border-t-2 border-border/60")}>
+                      <div className="px-5 py-2 bg-muted/20 border-b border-border/40">
+                        <span className="text-[11px] font-bold text-foreground">{label}</span>
+                      </div>
+                      <div className="px-5 py-3 flex flex-wrap gap-1.5">
+                        {items.map(name => (
+                          <div key={name} className="text-xs px-2.5 py-1.5 rounded-md bg-muted/50 border border-border text-foreground flex items-center gap-1.5">
+                            {MATERIAL_IMAGE[name] ? (
+                              <img src={MATERIAL_IMAGE[name]} alt={name} width={16} height={16} className="[image-rendering:pixelated] shrink-0" />
+                            ) : (
+                              <div className="w-4 h-4 shrink-0 rounded bg-muted/50 border border-border/40" />
+                            )}
+                            <span>{name}</span>
+                            <span className="font-black text-[10px] px-1.5 py-0.5 bg-foreground/10 rounded text-foreground ml-1">
+                              {fmtQty(materialTotals[name])}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+
+          {showFloristExtras && hasFloristMaterialData && (
+            <section className="bg-card rounded-2xl border border-border shadow-sm overflow-hidden">
+              <div className="px-5 py-4 border-b border-border">
+                <h3 className="text-sm font-bold">총 필요 재료</h3>
+              </div>
+              <div>
+                {FLORIST_MATERIAL_CATEGORIES.map(({ label, keys }, gi) => {
+                  const items = keys.filter(k => floristMaterialTotals[k]);
+                  if (items.length === 0) return null;
+                  return (
+                    <div key={label} className={cn(gi > 0 && "border-t-2 border-border/60")}>
+                      <div className="px-5 py-2 bg-muted/20 border-b border-border/40">
+                        <span className="text-[11px] font-bold text-foreground">{label}</span>
+                      </div>
+                      <div className="px-5 py-3 flex flex-wrap gap-1.5">
+                        {items.map(name => {
+                          const large = FLORIST_LARGE_IMAGE_NAMES.has(name);
+                          return (
+                            <div key={name} className="text-xs px-2.5 py-1.5 rounded-md bg-muted/50 border border-border text-foreground flex items-center gap-1.5">
+                              {FLORIST_MATERIAL_IMAGE[name] ? (
+                                <div className="w-4 h-4 shrink-0 overflow-hidden flex items-center justify-center">
+                                  <img src={FLORIST_MATERIAL_IMAGE[name]} alt={name} width={16} height={16} className={cn("[image-rendering:pixelated]", large && "scale-150")} />
+                                </div>
+                              ) : (
+                                <div className="w-4 h-4 shrink-0 rounded bg-muted/50 border border-border/40" />
+                              )}
+                              <span>{name}</span>
+                              <span className="font-black text-[10px] px-1.5 py-0.5 bg-foreground/10 rounded text-foreground ml-1">
+                                {fmtQty(floristMaterialTotals[name])}
+                              </span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          )}
         </div>
 
         <div className="w-full lg:w-[420px] shrink-0 lg:sticky lg:top-6 space-y-3">
@@ -299,82 +377,6 @@ export function FarmerRevenueClient() {
         </div>
       </div>
 
-      {showBaristaExtras && hasMaterialData && (
-        <section className="bg-card p-5 rounded-2xl shadow-sm border border-border space-y-5">
-          <h2 className="text-sm font-bold text-foreground">총 필요 재료</h2>
-          <div className="space-y-4">
-            {MATERIAL_CATEGORIES.map(({ label, keys }) => {
-              const items = keys.filter(k => materialTotals[k]);
-              if (items.length === 0) return null;
-              return (
-                <div key={label} className="space-y-2">
-                  <p className="text-[11px] font-semibold text-muted-foreground tracking-wide">{label}</p>
-                  <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-1.5">
-                    {items.map(name => (
-                      <div
-                        key={name}
-                        className="flex flex-col items-center gap-1 bg-muted/40 border border-border rounded-lg p-2"
-                      >
-                        {MATERIAL_IMAGE[name] ? (
-                          <img
-                            src={MATERIAL_IMAGE[name]}
-                            alt={name}
-                            className="w-6 h-6 object-contain [image-rendering:pixelated]"
-                          />
-                        ) : (
-                          <span className="w-6 h-6" />
-                        )}
-                        <span className="text-[9px] text-muted-foreground text-center leading-tight">{name}</span>
-                        <span className="text-[10px] font-bold tabular-nums text-foreground text-center">{fmtQty(materialTotals[name])}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </section>
-      )}
-
-      {showFloristExtras && hasFloristMaterialData && (
-        <section className="bg-card p-5 rounded-2xl shadow-sm border border-border space-y-5">
-          <h2 className="text-sm font-bold text-foreground">총 필요 재료</h2>
-          <div className="space-y-4">
-            {FLORIST_MATERIAL_CATEGORIES.map(({ label, keys }) => {
-              const items = keys.filter(k => floristMaterialTotals[k]);
-              if (items.length === 0) return null;
-              return (
-                <div key={label} className="space-y-2">
-                  <p className="text-[11px] font-semibold text-muted-foreground tracking-wide">{label}</p>
-                  <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-1.5">
-                    {items.map(name => {
-                      const large = FLORIST_LARGE_IMAGE_NAMES.has(name);
-                      return (
-                        <div
-                          key={name}
-                          className="flex flex-col items-center gap-1 bg-muted/40 border border-border rounded-lg p-2"
-                        >
-                          {FLORIST_MATERIAL_IMAGE[name] ? (
-                            <img
-                              src={FLORIST_MATERIAL_IMAGE[name]}
-                              alt={name}
-                              className={cn("object-contain [image-rendering:pixelated]", large ? "w-9 h-9" : "w-6 h-6")}
-                            />
-                          ) : (
-                            <span className={large ? "w-9 h-9" : "w-6 h-6"} />
-                          )}
-                          <span className="text-[9px] text-muted-foreground text-center leading-tight">{name}</span>
-                          <span className="text-[10px] font-bold tabular-nums text-foreground text-center">{fmtQty(floristMaterialTotals[name])}</span>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </section>
-      )}
 
       {showBaristaExtras && (
         <div className="bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800/50 rounded-xl px-4 py-3 flex items-start justify-between gap-3">
