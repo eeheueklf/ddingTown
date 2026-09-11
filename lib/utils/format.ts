@@ -45,6 +45,13 @@ export const decodeBase64url = (encoded: string): string => {
   return new TextDecoder().decode(bytes);
 };
 
+export function fmtQty(qty: number): string {
+  if (qty < 64) return `${qty}개`;
+  const sets = Math.floor(qty / 64);
+  const rem = qty % 64;
+  return rem > 0 ? `${sets}셋 ${rem}개` : `${sets}셋`;
+}
+
 export const formatKoreanUnit = (num: number): string => {
   const absNum = Math.abs(num);
 

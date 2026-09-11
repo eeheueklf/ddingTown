@@ -5,7 +5,7 @@ import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { Download, Copy, AlertCircle, Coffee, Wheat, Flower2, Eye, EyeOff } from "lucide-react";
 import { toPng, toBlob } from "html-to-image";
 import { toast } from "sonner";
-import { cn } from "@/lib/utils/format";
+import { cn, fmtQty } from "@/lib/utils/format";
 import { useLocalStorage } from "@/shared/hooks/use-local-storage";
 import { STORAGE_KEYS } from "@/lib/config/storage-keys";
 import { useFarmerRevenueCalculator } from "../hooks/use-farmer-revenue-calculator";
@@ -34,13 +34,6 @@ const FLORIST_LARGE_IMAGE_NAMES = new Set([
   '데이지', '수레국화', '민들레', '양귀비', '선애기별꽃',
   '초',
 ]);
-
-function fmtQty(qty: number) {
-  if (qty < 64) return `${qty}개`;
-  const sets = Math.floor(qty / 64);
-  const rem = qty % 64;
-  return rem > 0 ? `${sets}셋 ${rem}개` : `${sets}셋`;
-}
 
 
 export function FarmerRevenueClient() {

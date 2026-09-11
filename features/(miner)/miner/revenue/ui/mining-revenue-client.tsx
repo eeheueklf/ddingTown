@@ -16,7 +16,7 @@ import { StackInput } from "@/shared/components/stack-input";
 import { useGamePrices } from "@/shared/hooks/use-game-prices";
 import { useLocalStorage } from "@/shared/hooks/use-local-storage";
 import { STORAGE_KEYS } from "@/lib/config/storage-keys";
-import { cn } from "@/lib/utils/format";
+import { cn, fmtQty } from "@/lib/utils/format";
 import { useMiningRevenueCalculator } from "../hooks/use-mining-revenue-calculator";
 
 type TabValue = "drops" | "gem-craft" | "ingot" | "fluorescent" | "misc";
@@ -46,6 +46,7 @@ const ORE_OPTIONS: OreType[] = ["corum", "leaftone", "serent"];
 function formatNum(n: number) {
   return Math.round(n).toLocaleString();
 }
+
 
 function skillEffect(data: { effect: number }[], level: number) {
   if (level <= 0) return 0;
@@ -686,7 +687,7 @@ export function MiningRevenueClient() {
                               )}
                               <span>{matDef?.name ?? mat.id}</span>
                               <span className="font-black text-[10px] px-1.5 py-0.5 bg-foreground/10 rounded text-foreground ml-1">
-                                {(mat.amount * count).toLocaleString()}개
+                                {fmtQty(mat.amount * count)}
                               </span>
                             </div>
                           );
@@ -732,7 +733,7 @@ export function MiningRevenueClient() {
                             )}
                             <span>{mat}</span>
                             <span className="font-black text-[10px] px-1.5 py-0.5 bg-foreground/10 rounded text-foreground ml-1">
-                              {(qty * count).toLocaleString()}개
+                              {fmtQty(qty * count)}
                             </span>
                           </div>
                         ))}
