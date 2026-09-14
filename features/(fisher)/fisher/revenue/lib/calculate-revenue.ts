@@ -1,4 +1,4 @@
-import { SEAFOOD_TYPES, type SeafoodType } from "@/lib/data/fisher";
+import { SEAFOOD_TYPES, RECIPES, type SeafoodType } from "@/lib/data/fisher";
 import { CRAFT_RECIPES, BASE_PRICES } from "@/lib/data/fisher_crafts";
 import { BABY_FISH_DROPS, BABY_FISH_RELEASE_MULTIPLIER } from "@/lib/data/fisher_engraving";
 
@@ -14,6 +14,16 @@ export type PearlBreakdownRow = {
   pearl: string;
   craftedItem: string;
   count: number;
+  unitPrice: number;
+  revenue: number;
+};
+
+export type AlchemyProductBreakdownRow = {
+  id: string;
+  name: string;
+  tier: 0 | 1 | 2 | 3;
+  count: number;
+  baseValue: number;
   unitPrice: number;
   revenue: number;
 };
@@ -34,10 +44,13 @@ export type RevenueResult = {
   craftBonusRevenue: number;
   babyFishRevenue: number;
   babyFishBonusRevenue: number;
+  alchemyProductRevenue: number;
+  alchemyProductBonusRevenue: number;
   totalRevenue: number;
   seafoodBreakdown: SeafoodBreakdownRow[];
   pearlBreakdown: PearlBreakdownRow[];
   babyFishBreakdown: BabyFishBreakdownRow[];
+  alchemyProductBreakdown: AlchemyProductBreakdownRow[];
 };
 
 export function calculateRevenue(
@@ -47,6 +60,8 @@ export function calculateRevenue(
   craftBonus = 0,
   babyFishCounts: Record<string, number> = {},
   noblyRaisedBonus = 0,
+  alchemyProductCounts: Record<string, number> = {},
+  alchemyBonus = 0,
 ): RevenueResult {
   const STAR_PRICE = { 1: salePrice.star1, 2: salePrice.star2, 3: salePrice.star3 } as const;
   const seafoodBreakdown: SeafoodBreakdownRow[] = [];
@@ -101,15 +116,41 @@ export function calculateRevenue(
     });
   }
 
+  const alchemyProductBreakdown: AlchemyProductBreakdownRow[] = [];
+  let alchemyProductRevenue = 0;
+  let alchemyProductBonusRevenue = 0;
+
+  for (const recipe of RECIPES) {
+    const count = alchemyProductCounts[recipe.id] || 0;
+    if (count === 0) continue;
+    const unitPrice = recipe.baseValue * (1 + alchemyBonus);
+    const baseRevenue = Math.floor(count * recipe.baseValue);
+    const revenue = Math.floor(count * unitPrice);
+    alchemyProductBonusRevenue += revenue - baseRevenue;
+    alchemyProductRevenue += revenue;
+    alchemyProductBreakdown.push({
+      id: recipe.id,
+      name: recipe.name,
+      tier: recipe.tier as 0 | 1 | 2 | 3,
+      count,
+      baseValue: recipe.baseValue,
+      unitPrice,
+      revenue,
+    });
+  }
+
   return {
     seafoodRevenue,
     pearlRevenue,
     craftBonusRevenue,
     babyFishRevenue,
     babyFishBonusRevenue,
-    totalRevenue: seafoodRevenue + pearlRevenue + babyFishRevenue,
+    alchemyProductRevenue,
+    alchemyProductBonusRevenue,
+    totalRevenue: seafoodRevenue + pearlRevenue + babyFishRevenue + alchemyProductRevenue,
     seafoodBreakdown,
     pearlBreakdown,
     babyFishBreakdown,
+    alchemyProductBreakdown,
   };
 }

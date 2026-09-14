@@ -9,6 +9,17 @@ export interface Notice {
 
 export const NOTICES: Notice[] = [
   {
+    id: 'u-2026-09-14-v2.25.1-fisher-revenue-alchemy-holdings',
+    type: 'update',
+    title: 'v2.25.1 해양 수익 - 보유 연금품 입력 추가',
+    date: '2026-09-14',
+    content: `해양 수익 계산기 연금 탭에 보유 연금품 입력 기능이 추가되었습니다.
+
+[해양 — 수익 계산기]
+- 연금 탭에 보유 연금품 입력 섹션 추가 (0성 희석액 + 1·2·3성 각 3종)
+`,
+  },
+  {
     id: 'u-2026-09-10-v2.25.0-fluorescent',
     type: 'update',
     title: 'v2.25.0 형광 제련품 시스템 추가',

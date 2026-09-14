@@ -59,6 +59,7 @@ export const STORAGE_KEYS = {
   FISHER_REVENUE_ACTIVE_TAB: "fisher-revenue-active-tab",
   FISHER_REVENUE_RECEIPT_THEME: "fisher-revenue-receipt-theme",
   FISHER_REVENUE_HIDE_EXPERT: "fisher-revenue-hide-expert",
+  FISHER_REVENUE_ALCHEMY_PRODUCTS: "fisher-revenue-alchemy-products",
 
   // 해양 - 스태미나 추천 전문가
   FISHER_EXCLUDE_STONE_VALUE: "fisher-exclude-stone-value",

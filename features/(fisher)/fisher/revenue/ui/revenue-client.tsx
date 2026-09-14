@@ -100,6 +100,7 @@ export function RevenueClient() {
     alchemyCalcResult,
     result,
     babyFishCounts,
+    alchemyProductCounts,
     craftPriceLv,
     alchemyPriceLv,
     noblyRaisedLv,
@@ -110,9 +111,11 @@ export function RevenueClient() {
     updatePearl,
     updateSalePrice,
     updateBabyFish,
+    updateAlchemyProduct,
     resetShellfish,
     resetPearl,
     resetBabyFish,
+    resetAlchemyProducts,
   } = useRevenueCalculator();
 
   const router = useRouter();
@@ -302,7 +305,7 @@ export function RevenueClient() {
               </button>
               <button
                 onClick={() => {
-                  if (activeTab === "alchemy") resetShellfish();
+                  if (activeTab === "alchemy") { resetShellfish(); resetAlchemyProducts(); }
                   else if (activeTab === "pearl") resetPearl();
                   else if (activeTab === "baby-fish") resetBabyFish();
                   else if (activeTab === "misc") {
@@ -437,6 +440,49 @@ export function RevenueClient() {
                       ))}
                     </div>
                   ))}
+                </div>
+
+                <div className="pt-4 border-t border-border space-y-3">
+                  <h2 className="text-sm font-bold text-foreground">보유 연금품</h2>
+                  <div className="space-y-1.5">
+                    {([0, 1, 2, 3] as const).map(tier => {
+                      const items = RECIPES.filter(r => r.tier === tier);
+                      if (items.length === 0) return null;
+                      const label = tier === 0 ? "희석액" : `${tier}성`;
+                      return (
+                        <div key={tier} className="grid grid-cols-[72px_1fr_1fr_1fr] gap-1.5 items-center">
+                          <span className={cn(
+                            "text-xs font-medium",
+                            tier === 3 ? "text-amber-600 dark:text-amber-400" : "text-foreground",
+                          )}>
+                            {label}
+                          </span>
+                          {[0, 1, 2].map(i => {
+                            const r = items[i];
+                            if (!r) return <div key={i} />;
+                            return (
+                              <div key={r.id} className="flex items-center gap-1.5 min-w-0">
+                                <img
+                                  src={cdn(`/img/fisher/t/${r.id}.png`)}
+                                  alt={r.name}
+                                  title={r.name}
+                                  width={20}
+                                  height={20}
+                                  className="object-contain [image-rendering:pixelated] shrink-0"
+                                />
+                                <div className="flex-1 min-w-0">
+                                  <StackInput
+                                    value={alchemyProductCounts[r.id] || 0}
+                                    onChange={val => updateAlchemyProduct(r.id, val)}
+                                  />
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
               </>
             )}
@@ -653,7 +699,7 @@ export function RevenueClient() {
                       <span className="text-right">금액</span>
                     </div>
 
-                    {result.seafoodBreakdown.length === 0 && result.pearlBreakdown.length === 0 && result.babyFishBreakdown.length === 0 && !alchemyCalcResult ? (
+                    {result.seafoodBreakdown.length === 0 && result.pearlBreakdown.length === 0 && result.babyFishBreakdown.length === 0 && result.alchemyProductBreakdown.length === 0 && !alchemyCalcResult ? (
                       <div className="text-center py-10 text-slate-400 dark:text-slate-500 italic">
                         정산할 내역이 없습니다.<br />수량을 입력해주세요.
                       </div>
@@ -702,6 +748,29 @@ export function RevenueClient() {
                                 </span>
                                 <span className="text-right font-mono text-slate-400 dark:text-slate-400">{count > 0 ? count.toLocaleString() : ""}</span>
                                 <span className="text-right font-bold text-blue-600 dark:text-blue-400">{formatNum(revenue)}G</span>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                        {result.alchemyProductBreakdown.length > 0 && (
+                          <div className="space-y-2">
+                            <div className="text-[10px] font-bold text-sky-600 dark:text-sky-400 tracking-wider">
+                              [보유 연금품 정산 내역]
+                            </div>
+                            {result.alchemyProductBreakdown.map(row => (
+                              <div key={row.id} className="grid grid-cols-[1fr_60px_90px] gap-2 items-center text-slate-700 dark:text-slate-200">
+                                <span className="font-sans font-medium flex items-center gap-1.5 min-w-0">
+                                  <img
+                                    src={cdn(`/img/fisher/t/${row.id}.png`)}
+                                    alt={row.name}
+                                    width={16}
+                                    height={16}
+                                    className="object-contain [image-rendering:pixelated] shrink-0"
+                                  />
+                                  <span className="truncate">{row.name}</span>
+                                </span>
+                                <span className="text-right font-mono text-slate-400 dark:text-slate-400">{row.count.toLocaleString()}</span>
+                                <span className="text-right font-bold text-sky-600 dark:text-sky-400">{formatNum(row.revenue)}G</span>
                               </div>
                             ))}
                           </div>
@@ -758,23 +827,43 @@ export function RevenueClient() {
 
                   <div className="border-t border-dashed border-slate-300 dark:border-slate-600 pt-4 space-y-1.5 font-mono text-xs">
                     {seafoodMode === "alchemy" && alchemyCalcResult ? (
+                      (() => {
+                        const alchemyTotal = alchemyCalcResult.totalRevenue + result.alchemyProductRevenue;
+                        const alchemyBonusTotal = alchemyCalcResult.alchemyBonusRevenue + result.alchemyProductBonusRevenue;
+                        return (
+                          <>
+                            <div className="flex justify-between text-slate-500 dark:text-slate-400">
+                              <span>연금 판매가</span>
+                              <span className="font-bold dark:text-slate-100">{formatNum(hideExpert ? alchemyTotal : alchemyTotal - alchemyBonusTotal)} G</span>
+                            </div>
+                            {!hideExpert && alchemyBonusTotal > 0 && (
+                              <div className="flex justify-between text-slate-500 dark:text-slate-400">
+                                <span>프리미엄 한정가</span>
+                                <span className="font-bold text-amber-600 dark:text-amber-400">+{formatNum(alchemyBonusTotal)} G</span>
+                              </div>
+                            )}
+                          </>
+                        );
+                      })()
+                    ) : (
                       <>
                         <div className="flex justify-between text-slate-500 dark:text-slate-400">
-                          <span>연금 판매가</span>
-                          <span className="font-bold dark:text-slate-100">{formatNum(hideExpert ? alchemyCalcResult.totalRevenue : alchemyCalcResult.totalRevenue - alchemyCalcResult.alchemyBonusRevenue)} G</span>
+                          <span>어패류 판매가</span>
+                          <span className="font-bold dark:text-slate-100">{formatNum(result.seafoodRevenue)} G</span>
                         </div>
-                        {!hideExpert && alchemyCalcResult.alchemyBonusRevenue > 0 && (
+                        {result.alchemyProductRevenue > 0 && (
+                          <div className="flex justify-between text-slate-500 dark:text-slate-400">
+                            <span>연금 판매가</span>
+                            <span className="font-bold dark:text-slate-100">{formatNum(hideExpert ? result.alchemyProductRevenue : result.alchemyProductRevenue - result.alchemyProductBonusRevenue)} G</span>
+                          </div>
+                        )}
+                        {!hideExpert && result.alchemyProductBonusRevenue > 0 && (
                           <div className="flex justify-between text-slate-500 dark:text-slate-400">
                             <span>프리미엄 한정가</span>
-                            <span className="font-bold text-amber-600 dark:text-amber-400">+{formatNum(alchemyCalcResult.alchemyBonusRevenue)} G</span>
+                            <span className="font-bold text-amber-600 dark:text-amber-400">+{formatNum(result.alchemyProductBonusRevenue)} G</span>
                           </div>
                         )}
                       </>
-                    ) : (
-                      <div className="flex justify-between text-slate-500 dark:text-slate-400">
-                        <span>어패류 판매가</span>
-                        <span className="font-bold dark:text-slate-100">{formatNum(result.seafoodRevenue)} G</span>
-                      </div>
                     )}
                     <div className="flex justify-between text-slate-500 dark:text-slate-400">
                       <span>공예품 판매가 (x95%)</span>
@@ -848,7 +937,7 @@ export function RevenueClient() {
                     <ReceiptDivider char="-" />
 
                     <div className="flex-1 space-y-3 my-3">
-                      {result.seafoodBreakdown.length === 0 && result.pearlBreakdown.length === 0 && result.babyFishBreakdown.length === 0 && !alchemyCalcResult ? (
+                      {result.seafoodBreakdown.length === 0 && result.pearlBreakdown.length === 0 && result.babyFishBreakdown.length === 0 && result.alchemyProductBreakdown.length === 0 && !alchemyCalcResult ? (
                         <div className="text-center py-8 text-slate-400 dark:text-sky-300/50 text-[10px]">
                           판매 수량을 입력해주세요.
                         </div>
@@ -914,6 +1003,35 @@ export function RevenueClient() {
                                     </span>
                                     <span className="text-xs font-mono font-bold text-blue-700 dark:text-blue-400 text-right tabular-nums shrink-0 whitespace-nowrap">
                                       {formatNum(revenue)} G
+                                    </span>
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+
+                            {result.alchemyProductBreakdown.length > 0 && (
+                              <div className="space-y-1">
+                                <div className="grid grid-cols-[1fr_auto] gap-x-2 items-center">
+                                  <span className="font-bold text-xs text-sky-700 dark:text-sky-400 tracking-wide">
+                                    보유 연금품
+                                  </span>
+                                  <span />
+                                </div>
+                                {result.alchemyProductBreakdown.map(row => (
+                                  <div key={row.id} className="grid grid-cols-[1fr_auto] gap-x-2 items-center pl-2">
+                                    <span className="text-xs text-slate-700 dark:text-sky-100/85 flex items-center gap-1 min-w-0">
+                                      <img
+                                        src={cdn(`/img/fisher/t/${row.id}.png`)}
+                                        alt={row.name}
+                                        className="w-[16px] h-[16px] object-contain [image-rendering:pixelated] shrink-0"
+                                      />
+                                      <span className="text-[10px] font-bold text-slate-400 dark:text-sky-400/60 shrink-0">
+                                        ({row.count})
+                                      </span>
+                                      <span className="truncate">{row.name}</span>
+                                    </span>
+                                    <span className="text-xs font-mono font-bold text-sky-700 dark:text-sky-400 text-right tabular-nums shrink-0 whitespace-nowrap">
+                                      {formatNum(row.revenue)} G
                                     </span>
                                   </div>
                                 ))}
@@ -1032,14 +1150,20 @@ export function RevenueClient() {
                             </span>
                           </div>
                         )}
-                        {seafoodMode === "alchemy" && alchemyCalcResult && alchemyCalcResult.alchemyBonusRevenue > 0 && (
-                          <div className="flex justify-between text-[9px] text-slate-500 dark:text-sky-200/70">
-                            <span className="tracking-wide whitespace-nowrap">프리미엄 한정가</span>
-                            <span className="tabular-nums font-medium whitespace-nowrap text-teal-700 dark:text-teal-300">
-                              +{formatNum(alchemyCalcResult.alchemyBonusRevenue)} G
-                            </span>
-                          </div>
-                        )}
+                        {(() => {
+                          const alchemyBonusTotal =
+                            (seafoodMode === "alchemy" && alchemyCalcResult ? alchemyCalcResult.alchemyBonusRevenue : 0) +
+                            result.alchemyProductBonusRevenue;
+                          if (alchemyBonusTotal <= 0) return null;
+                          return (
+                            <div className="flex justify-between text-[9px] text-slate-500 dark:text-sky-200/70">
+                              <span className="tracking-wide whitespace-nowrap">프리미엄 한정가</span>
+                              <span className="tabular-nums font-medium whitespace-nowrap text-teal-700 dark:text-teal-300">
+                                +{formatNum(alchemyBonusTotal)} G
+                              </span>
+                            </div>
+                          );
+                        })()}
                         {result.babyFishBonusRevenue > 0 && (
                           <div className="flex justify-between text-[9px] text-slate-500 dark:text-sky-200/70">
                             <span className="tracking-wide whitespace-nowrap">귀하게 자란 티</span>
