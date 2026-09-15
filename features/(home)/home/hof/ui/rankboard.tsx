@@ -125,8 +125,11 @@ export default function RankBoard() {
     newComment, setNewComment, isSubmitting,
     currentUserId, handleCommentSubmit, handleCommentDelete, refetch
   } = useRankBoard();
-  const [isZoomed, setIsZoomed] = React.useState(false);
+  const [zoomedImageUrl, setZoomedImageUrl] = React.useState<string | null>(null);
   const [selectedType, setSelectedType] = React.useState<FilterKey>('all');
+  const [imageSlide, setImageSlide] = React.useState(0);
+
+  React.useEffect(() => { setImageSlide(0); }, [selectedUser?.id, selectedUser?.extraImageUrl]);
 
   // 고대 대장간 아카이브 실시간 통계 계산
   const allOwners = React.useMemo(() => {
@@ -480,19 +483,19 @@ export default function RankBoard() {
 
       {/* 이미지 확대 모달 */}
       <AnimatePresence>
-        {isZoomed && selectedUser?.imageUrl && (
+        {zoomedImageUrl && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            onClick={() => setIsZoomed(false)}
+            onClick={() => setZoomedImageUrl(null)}
             className="fixed inset-0 z-[60] flex items-center justify-center bg-black/90 p-4 cursor-zoom-out"
           >
             <motion.img
               initial={{ scale: 0.92 }}
               animate={{ scale: 1 }}
               exit={{ scale: 0.92 }}
-              src={selectedUser.imageUrl}
+              src={zoomedImageUrl}
               className="max-w-full max-h-full object-contain rounded-lg shadow-2xl"
               alt="확대된 인증샷"
             />
@@ -553,30 +556,60 @@ export default function RankBoard() {
               {/* 스크롤 컨텐츠 */}
               <div className="flex-1 overflow-y-auto p-5 space-y-5 custom-scrollbar">
 
-                {/* 인증 이미지 */}
-                <div className="rounded-xl overflow-hidden border border-border/40 bg-secondary/30">
-                  {selectedUser.imageUrl ? (
-                    <div className="relative group cursor-zoom-in" onClick={() => setIsZoomed(true)}>
-                      <img
-                        src={selectedUser.imageUrl}
-                        width={400}
-                        height={260}
-                        className="w-full h-auto block"
-                        alt="인증샷"
-                      />
-                      <div className="absolute inset-0 bg-black/0 group-hover:bg-black/25 transition-colors flex items-center justify-center">
-                        <span className="opacity-0 group-hover:opacity-100 transition-opacity text-white text-xs font-medium bg-black/50 px-3 py-1.5 rounded-full backdrop-blur-sm">
-                          클릭하여 확대
-                        </span>
-                      </div>
+                {/* 이미지 캐러셀 */}
+                {(() => {
+                  const slides = [
+                    ...(selectedUser.extraImageUrl ? [{ url: selectedUser.extraImageUrl, label: '자유 사진' }] : []),
+                    { url: selectedUser.imageUrl, label: '인증 스크린샷' },
+                  ];
+                  const current = slides[imageSlide] ?? slides[0];
+                  return (
+                    <div className="rounded-xl overflow-hidden border border-border/40 bg-secondary/30">
+                      {/* 슬라이드 헤더 */}
+                      {slides.length > 1 && (
+                        <div className="flex items-center justify-between px-3 pt-2.5 pb-1.5">
+                          <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">{current.label}</span>
+                          <div className="flex items-center gap-1">
+                            <button
+                              onClick={() => setImageSlide((imageSlide - 1 + slides.length) % slides.length)}
+                              className="w-5 h-5 rounded-full flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
+                            >
+                              <ChevronLeft className="w-3.5 h-3.5" />
+                            </button>
+                            <span className="text-[10px] text-muted-foreground tabular-nums">{imageSlide + 1}/{slides.length}</span>
+                            <button
+                              onClick={() => setImageSlide((imageSlide + 1) % slides.length)}
+                              className="w-5 h-5 rounded-full flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
+                            >
+                              <ChevronRight className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                      {current.url ? (
+                        <div className="relative group cursor-zoom-in" onClick={() => setZoomedImageUrl(current.url)}>
+                          <img
+                            src={current.url}
+                            width={400}
+                            height={260}
+                            className="w-full h-auto block"
+                            alt={current.label}
+                          />
+                          <div className="absolute inset-0 bg-black/0 group-hover:bg-black/25 transition-colors flex items-center justify-center">
+                            <span className="opacity-0 group-hover:opacity-100 transition-opacity text-white text-xs font-medium bg-black/50 px-3 py-1.5 rounded-full backdrop-blur-sm">
+                              클릭하여 확대
+                            </span>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="flex flex-col items-center justify-center h-[180px] gap-2 text-muted-foreground/30">
+                          <Camera className="w-8 h-8" />
+                          <span className="text-xs">인증 이미지가 없습니다</span>
+                        </div>
+                      )}
                     </div>
-                  ) : (
-                    <div className="flex flex-col items-center justify-center h-[180px] gap-2 text-muted-foreground/30">
-                      <Camera className="w-8 h-8" />
-                      <span className="text-xs">인증 이미지가 없습니다</span>
-                    </div>
-                  )}
-                </div>
+                  );
+                })()}
 
                 {/* 소감 */}
                 {selectedUser.comment && (

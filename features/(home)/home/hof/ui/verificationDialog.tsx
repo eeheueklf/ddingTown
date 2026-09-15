@@ -29,11 +29,14 @@ export default function VerificationDialog() {
     setShowConfirm,
     isSubmitting,
     previewUrl,
+    extraPreviewUrl,
     form,
     setForm,
     fileInputRef,
+    extraFileInputRef,
     handleOpenChange,
     handleImageChange,
+    handleExtraImageChange,
     handleSubmit,
     handleConfirm,
     user,
@@ -119,7 +122,7 @@ export default function VerificationDialog() {
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label>아이템 종류</Label>
-                <Select value={form.itemType} onValueChange={(v) => setForm({...form, itemType: v})}>
+                <Select value={form.itemType} onValueChange={(v) => setForm({ ...form, itemType: v })}>
                   <SelectTrigger className="bg-secondary/50">
                     <SelectValue placeholder="종류 선택" />
                   </SelectTrigger>
@@ -132,7 +135,7 @@ export default function VerificationDialog() {
               </div>
               <div className="space-y-2">
                 <Label>강화 수치</Label>
-                <Select value={form.level} onValueChange={(v) => setForm({...form, level: v})}>
+                <Select value={form.level} onValueChange={(v) => setForm({ ...form, level: v })}>
                   <SelectTrigger className="bg-secondary/50">
                     <SelectValue placeholder="강화 단계" />
                   </SelectTrigger>
@@ -145,48 +148,69 @@ export default function VerificationDialog() {
               </div>
             </div>
 
-            {/* 이미지 업로드 영역 */}
-            <div className="space-y-2">
-              <Label>인증 스크린샷</Label>
-              <div
-                onClick={() => fileInputRef.current?.click()}
-                className={`relative aspect-auto min-h-[200px] max-h-[320px] rounded-xl border-2 border-dashed transition-all cursor-pointer flex flex-col items-center justify-center overflow-hidden
-                  ${previewUrl ? 'border-emerald-500/50 bg-zinc-50' : 'border-zinc-200 hover:border-zinc-300 bg-secondary/30'}`}
-              >
-                {previewUrl ? (
-                  <>
-                    <img
-                      src={previewUrl}
-                      alt="Preview"
-                      className="absolute inset-0 w-full h-full object-cover"
-                    />
-                    <div className="absolute inset-0 bg-black/40 opacity-0 hover:opacity-100 transition-opacity flex items-center justify-center">
-                      <p className="text-white text-sm font-medium">이미지 교체</p>
+            {/* 이미지 업로드 영역 (2열) */}
+            <div className="grid grid-cols-2 gap-3">
+              {/* 인증 스크린샷 (필수) */}
+              <div className="space-y-1.5">
+                <Label className="text-xs">인증 스크린샷</Label>
+                <div
+                  onClick={() => fileInputRef.current?.click()}
+                  className={`relative h-[140px] rounded-xl border-2 border-dashed transition-all cursor-pointer flex flex-col items-center justify-center overflow-hidden
+                    ${previewUrl ? 'border-emerald-500/50 bg-zinc-50' : 'border-zinc-200 hover:border-zinc-300 bg-secondary/30'}`}
+                >
+                  {previewUrl ? (
+                    <>
+                      <img src={previewUrl} alt="Preview" className="absolute inset-0 w-full h-full object-cover" />
+                      <div className="absolute inset-0 bg-black/40 opacity-0 hover:opacity-100 transition-opacity flex items-center justify-center">
+                        <p className="text-white text-xs font-medium">교체</p>
+                      </div>
+                    </>
+                  ) : (
+                    <div className="flex flex-col items-center gap-2 text-muted-foreground select-none px-2 text-center">
+                      <ImageUp className="size-6 opacity-40" />
+                      <div className="flex flex-col items-center gap-0.5 text-[11px]">
+                        <span className="font-medium">클릭하여 선택</span>
+                        <span className="flex items-center gap-1 opacity-70">
+                          <Clipboard className="size-3" /> Ctrl+V 가능
+                        </span>
+                      </div>
                     </div>
-                  </>
-                ) : (
-                  <div className="flex flex-col items-center gap-3 text-muted-foreground select-none">
-                    <ImageUp className="size-8 opacity-40" />
-                    <div className="flex flex-col items-center gap-1 text-xs">
-                      <span className="font-medium">클릭하여 파일 선택</span>
-                      <span className="flex items-center gap-1 opacity-70">
-                        <Clipboard className="size-3" /> Ctrl+V로 붙여넣기 가능
-                      </span>
+                  )}
+                </div>
+                <input type="file" ref={fileInputRef} className="hidden" accept="image/*" onChange={handleImageChange} />
+              </div>
+
+              {/* 자유 사진 (선택) */}
+              <div className="space-y-1.5">
+                <Label className="text-xs">
+                  자유 사진
+                  <span className="ml-1 text-[11px] text-muted-foreground font-normal">(선택)</span>
+                </Label>
+                <div
+                  onClick={() => extraFileInputRef.current?.click()}
+                  className={`relative h-[140px] rounded-xl border-2 border-dashed transition-all cursor-pointer flex flex-col items-center justify-center overflow-hidden
+                    ${extraPreviewUrl ? 'border-sky-500/50 bg-zinc-50' : 'border-zinc-200 hover:border-zinc-300 bg-secondary/30'}`}
+                >
+                  {extraPreviewUrl ? (
+                    <>
+                      <img src={extraPreviewUrl} alt="Extra Preview" className="absolute inset-0 w-full h-full object-cover" />
+                      <div className="absolute inset-0 bg-black/40 opacity-0 hover:opacity-100 transition-opacity flex items-center justify-center">
+                        <p className="text-white text-xs font-medium">교체</p>
+                      </div>
+                    </>
+                  ) : (
+                    <div className="flex flex-col items-center gap-2 text-muted-foreground select-none px-2 text-center">
+                      <ImageUp className="size-6 opacity-30" />
+                      <span className="text-[11px] font-medium">클릭하여 선택</span>
                     </div>
-                  </div>
-                )}
+                  )}
+                </div>
+                <input type="file" ref={extraFileInputRef} className="hidden" accept="image/*" onChange={handleExtraImageChange} />
               </div>
-              <input
-                type="file"
-                ref={fileInputRef}
-                className="hidden"
-                accept="image/*"
-                onChange={handleImageChange}
-              />
-              <div className="flex gap-2 px-1 text-[11px] text-muted-foreground leading-relaxed">
-                <Info className="size-3.5 mt-0.5 shrink-0" />
-                <p>미리보기 사진은 잘라져 보일 수 있습니다</p>
-              </div>
+            </div>
+            <div className="flex gap-2 px-1 text-[11px] text-muted-foreground leading-relaxed">
+              <Info className="size-3.5 mt-0.5 shrink-0" />
+              <p>미리보기 사진은 잘라져 보일 수 있습니다</p>
             </div>
 
             {/* 상세 설명 (코멘트) */}
@@ -204,7 +228,7 @@ export default function VerificationDialog() {
             {/* 주의 사항 */}
             <div className="flex gap-2 px-1 text-[11px] text-muted-foreground leading-relaxed">
               <Info className="size-3.5 mt-0.5 shrink-0 text-emerald-600" />
-              <p>허위 인증샷 업로드 시 명예의 전당 등록이 영구 제한될 수 있습니다. 강화 수치가 명확히 보이는 사진을 권장합니다.</p>
+              <p>허위 인증샷 업로드 시 명예의 전당 등록이 영구 제한될 수 있습니다.</p>
             </div>
           </div>
 

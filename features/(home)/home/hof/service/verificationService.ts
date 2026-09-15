@@ -23,6 +23,7 @@ export interface RankBoardEntry {
   nickname:string;
   level: number;
   imageUrl: string;
+  extraImageUrl: string;
   itemType:string;
   comment: string;
   date: string;
@@ -40,6 +41,7 @@ export async function getRankBoardData(): Promise<RankBoardEntry[]> {
       profile_id,
       level,
       image_url,
+      extra_image_url,
       comment,
       created_at,
       item_type,
@@ -75,6 +77,7 @@ export async function getRankBoardData(): Promise<RankBoardEntry[]> {
     name: item.profiles?.name ?? '익명',
     level: item.level,
     imageUrl: item.image_url ?? '',
+    extraImageUrl: item.extra_image_url ?? '',
     comment: item.comment ?? '',
     itemType: item.item_type ?? '',
     date: new Date(item.created_at).toLocaleDateString('ko-KR', {
@@ -113,6 +116,7 @@ export interface VerificationPayload {
   level: string;
   comment: string;
   imageFile: File;
+  extraImageFile?: File | null;
 }
 
 export async function submitVerification(payload: VerificationPayload): Promise<void> {
@@ -125,11 +129,12 @@ export async function submitVerification(payload: VerificationPayload): Promise<
   }
 
   try {
+    const timestamp = Date.now();
     const fileExt = payload.imageFile.name.split('.').pop();
-    const filePath = `${user.id}/${payload.itemType}_${Date.now()}.${fileExt}`;
+    const filePath = `${user.id}/${payload.itemType}_${timestamp}.${fileExt}`;
 
     const { error: uploadError } = await supabase.storage
-      .from('item-certifications') // 아까 만든 스토리지 버킷 이름
+      .from('item-certifications')
       .upload(filePath, payload.imageFile);
 
     if (uploadError) throw uploadError;
@@ -138,6 +143,21 @@ export async function submitVerification(payload: VerificationPayload): Promise<
     const { data: { publicUrl } } = supabase.storage
       .from('item-certifications')
       .getPublicUrl(filePath);
+
+    let extraPublicUrl: string | null = null;
+    if (payload.extraImageFile) {
+      const extraExt = payload.extraImageFile.name.split('.').pop();
+      const extraFilePath = `${user.id}/${payload.itemType}_extra_${timestamp}.${extraExt}`;
+      const { error: extraUploadError } = await supabase.storage
+        .from('item-certifications')
+        .upload(extraFilePath, payload.extraImageFile);
+      if (!extraUploadError) {
+        const { data: { publicUrl: extraUrl } } = supabase.storage
+          .from('item-certifications')
+          .getPublicUrl(extraFilePath);
+        extraPublicUrl = extraUrl;
+      }
+    }
 
     const [{ data: profile }, { data: prevVerifications }] = await Promise.all([
       supabase.from('profiles').select('name, minecraft_id, nickname, discord_id').eq('id', user.id).single(),
@@ -159,17 +179,19 @@ export async function submitVerification(payload: VerificationPayload): Promise<
         item_type: payload.itemType,
         level: parseInt(payload.level, 10),
         image_url: publicUrl,
+        extra_image_url: extraPublicUrl,
         comment: payload.comment,
         status: 'pending',
       });
 
     if (insertError) throw insertError;
 
+    const extraLine = extraPublicUrl ? `\n[추가 이미지](${extraPublicUrl})` : '';
     await fetch(process.env.NEXT_PUBLIC_DISCORD_WEBHOOK_URL!, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        content: `🔔 **새로운 인증 신청 도착!**\n**유저**: ${profile?.name || '알 수 없음'} (${profile?.minecraft_id || 'ID 없음'}) — ${userTag}\n**mc_id**: ${profile?.minecraft_id || '없음'}\n**한글닉**: ${profile?.nickname || '없음'}\n**discord_id**: ${profile?.discord_id || '없음'}\n**아이템**: ${payload.itemType}\n**강화 수치**: +${payload.level}\n**코멘트**: ${payload.comment || '없음'}\n[이미지 확인하기](${publicUrl})`
+        content: `🔔 **새로운 인증 신청 도착!**\n**유저**: ${profile?.name || '알 수 없음'} (${profile?.minecraft_id || 'ID 없음'}) — ${userTag}\n**mc_id**: ${profile?.minecraft_id || '없음'}\n**한글닉**: ${profile?.nickname || '없음'}\n**discord_id**: ${profile?.discord_id || '없음'}\n**아이템**: ${payload.itemType}\n**강화 수치**: +${payload.level}\n**코멘트**: ${payload.comment || '없음'}\n[이미지 확인하기](${publicUrl})${extraLine}`
       })
     });
 
