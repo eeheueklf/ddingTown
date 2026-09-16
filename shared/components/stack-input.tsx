@@ -2,24 +2,35 @@
 
 import { useState, useEffect } from "react"
 
+const PIECES_PER_SET = 64;
+const SETS_PER_BOX = 54;
+
+const parseValue = (text: string) => {
+  if (!text.includes("/")) return parseInt(text) || 0;
+  const parts = text.split("/");
+  if (parts.length >= 3) {
+    const [boxes, sets, ones] = parts;
+    return (
+      (parseInt(boxes) || 0) * SETS_PER_BOX * PIECES_PER_SET +
+      (parseInt(sets) || 0) * PIECES_PER_SET +
+      (parseInt(ones) || 0)
+    );
+  }
+  const [sets, ones] = parts;
+  return (parseInt(sets) || 0) * PIECES_PER_SET + (parseInt(ones) || 0);
+};
+
 export function StackInput({ value, onChange }: { value: number; onChange: (val: number) => void }) {
   const formatToStackString = (num: number) => {
     if (num === 0) return "";
-    const sets = Math.floor(num / 64);
-    const ones = num % 64;
+    const sets = Math.floor(num / PIECES_PER_SET);
+    const ones = num % PIECES_PER_SET;
     return `${sets}/${ones}`;
   };
 
   const [localVal, setLocalVal] = useState(formatToStackString(value));
 
   useEffect(() => {
-    const parseValue = (text: string) => {
-      if (text.includes("/")) {
-        const [sets, ones] = text.split("/");
-        return (parseInt(sets) || 0) * 64 + (parseInt(ones) || 0);
-      }
-      return parseInt(text) || 0;
-    };
     if (parseValue(localVal) !== value) {
       setLocalVal(formatToStackString(value));
     }
@@ -28,12 +39,7 @@ export function StackInput({ value, onChange }: { value: number; onChange: (val:
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const text = e.target.value;
     setLocalVal(text);
-    if (text.includes("/")) {
-      const [sets, ones] = text.split("/");
-      onChange((parseInt(sets) || 0) * 64 + (parseInt(ones) || 0));
-    } else {
-      onChange(parseInt(text) || 0);
-    }
+    onChange(parseValue(text));
   };
 
   const handleBlur = () => {

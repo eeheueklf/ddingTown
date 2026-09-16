@@ -77,7 +77,7 @@ export const FLUORESCENT_RECIPES: readonly FluorescentRecipe[] = [
     id: 'lumit_steel_shield',
     name: '루미트 강철 방패',
     grade: 'RARE',
-    salePrice: 80000,
+    salePrice: 85000,
     cube: '루미트 큐브',
     materials: {
       '토파즈 블록': 1,
@@ -91,7 +91,7 @@ export const FLUORESCENT_RECIPES: readonly FluorescentRecipe[] = [
     id: 'kreon_master_crossbow',
     name: '크레온 장인 석궁',
     grade: 'EPIC',
-    salePrice: 140000,
+    salePrice: 150000,
     cube: '크레온 큐브',
     materials: {
       '플래티넘 블록': 1,
