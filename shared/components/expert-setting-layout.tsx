@@ -1,7 +1,12 @@
-import React, { useMemo } from 'react';
+"use client";
+
+import React, { useEffect, useMemo, useState } from 'react';
 import { Award } from 'lucide-react';
 import { CoinIcon } from '@/shared/components/coin-icon';
 import { ExpertHeader } from './expert-header';
+import { Input } from '@/shared/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select';
+import { useGamePrices } from '@/shared/hooks/use-game-prices';
 
 import { cdn } from '@/lib/utils/cdn'
 export interface SkillMetaItem {
@@ -84,6 +89,19 @@ export function ExpertSettingLayout<TCat extends string>({
   const selectedLevel = levels[selectedSkill.key] ?? 0;
   const isMaxed = selectedLevel >= selectedSkill.max;
 
+  const {
+    abilityStonePrice, setAbilityStonePrice,
+    skillPointPrice, setSkillPointPrice,
+  } = useGamePrices();
+
+  const [targetLevel, setTargetLevel] = useState<number>(selectedSkill.max);
+
+  useEffect(() => {
+    setTargetLevel(selectedSkill.max);
+  }, [selectedSkill.key, selectedSkill.max]);
+
+  const clampedTarget = Math.max(selectedLevel + 1, Math.min(targetLevel, selectedSkill.max));
+
   const cumulativeCost = useMemo(() => {
     let gold = 0, stone = 0, point = 0;
     for (let i = 0; i < selectedLevel; i++) {
@@ -93,6 +111,30 @@ export function ExpertSettingLayout<TCat extends string>({
     }
     return { gold, stone, point };
   }, [selectedSkill, selectedLevel]);
+
+  const rangeCost = useMemo(() => {
+    let gold = 0, stone = 0, point = 0;
+    for (let i = selectedLevel; i < clampedTarget; i++) {
+      gold += selectedSkill.data[i]?.gold ?? 0;
+      stone += selectedSkill.data[i]?.stone ?? 0;
+      point += selectedSkill.data[i]?.point ?? 0;
+    }
+    return { gold, stone, point };
+  }, [selectedSkill, selectedLevel, clampedTarget]);
+
+  const hasPriceInput = useMemo(() => {
+    const needsStonePrice = rangeCost.stone > 0;
+    const needsPointPrice = rangeCost.point > 0;
+    if (!needsStonePrice && !needsPointPrice) return true;
+    if (needsStonePrice && abilityStonePrice <= 0) return false;
+    if (needsPointPrice && skillPointPrice <= 0) return false;
+    return true;
+  }, [rangeCost.stone, rangeCost.point, abilityStonePrice, skillPointPrice]);
+
+  const rangeGoldEquivalent = useMemo(
+    () => rangeCost.gold + rangeCost.stone * abilityStonePrice + rangeCost.point * skillPointPrice,
+    [rangeCost.gold, rangeCost.stone, rangeCost.point, abilityStonePrice, skillPointPrice]
+  );
 
   const getEffectLabel = (lv: number) => {
     if (lv === 0) return '없음';
@@ -305,6 +347,76 @@ export function ExpertSettingLayout<TCat extends string>({
                 </div>
               )}
 
+              {/* Range Cost: Current → Target */}
+              {!isMaxed && (
+                <div className="space-y-2.5 pt-1">
+                  <div className="flex items-center justify-between gap-2 flex-wrap px-0.5">
+                    <div className="text-[10px] font-black text-muted-foreground/60 tracking-wider uppercase">
+                      Lv.{selectedLevel} → 목표 레벨 총 비용
+                    </div>
+                    <Select
+                      value={clampedTarget.toString()}
+                      onValueChange={(val) => setTargetLevel(Number(val))}
+                    >
+                      <SelectTrigger
+                        aria-label={`${selectedSkill.name} 목표 레벨 선택`}
+                        className="h-7 w-[110px] text-[11px] bg-secondary/50 border-none ring-1 ring-border/50"
+                      >
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {Array.from({ length: selectedSkill.max - selectedLevel }, (_, i) => {
+                          const lv = selectedLevel + i + 1;
+                          return (
+                            <SelectItem key={lv} value={lv.toString()}>
+                              Lv.{lv}{lv === selectedSkill.max ? ' (Max)' : ''}
+                            </SelectItem>
+                          );
+                        })}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="grid grid-cols-3 gap-2.5">
+                    <div className="flex flex-col items-center gap-1 p-2.5 rounded-xl border border-amber-500/10 bg-amber-500/[0.02] text-center">
+                      <CoinIcon size={12} className="inline-block" />
+                      <span className="text-[9px] text-muted-foreground font-semibold">골드</span>
+                      <span className="text-xs font-black font-mono text-amber-600 dark:text-amber-400 leading-none">
+                        {rangeCost.gold.toLocaleString()}
+                      </span>
+                    </div>
+                    <div className="flex flex-col items-center gap-1 p-2.5 rounded-xl border border-purple-500/10 bg-purple-500/[0.02] text-center">
+                      <img src={cdn("/img/shared/ability_stone.png")} alt="스톤" className="w-3.5 h-3.5 object-contain" />
+                      <span className="text-[9px] text-muted-foreground font-semibold">어빌리티스톤</span>
+                      <span className="text-xs font-black font-mono text-purple-600 dark:text-purple-400 leading-none">
+                        {rangeCost.stone.toLocaleString()}
+                      </span>
+                    </div>
+                    <div className="flex flex-col items-center gap-1 p-2.5 rounded-xl border border-blue-500/10 bg-blue-500/[0.02] text-center">
+                      <img src={cdn("/img/shared/skill_arc.png")} alt="스킬포인트" className="w-3.5 h-3.5 object-contain" />
+                      <span className="text-[9px] text-muted-foreground font-semibold">스킬포인트</span>
+                      <span className="text-xs font-black font-mono text-blue-600 dark:text-blue-400 leading-none">
+                        {rangeCost.point.toLocaleString()}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border border-amber-400/20 bg-amber-400/[0.04]">
+                    <div className="flex items-center gap-1.5">
+                      <CoinIcon size={12} className="inline-block" />
+                      <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">골드 환산 총액</span>
+                    </div>
+                    {hasPriceInput ? (
+                      <span className="text-xs font-black font-mono text-amber-600 dark:text-amber-400 leading-none">
+                        {Math.ceil(rangeGoldEquivalent).toLocaleString()} G
+                      </span>
+                    ) : (
+                      <span className="text-[10px] text-muted-foreground/70 font-semibold">
+                        하단 시세 입력 필요
+                      </span>
+                    )}
+                  </div>
+                </div>
+              )}
+
               {/* Level Control Buttons */}
               <div className="grid grid-cols-4 gap-2 pt-2">
                 <button
@@ -363,6 +475,36 @@ export function ExpertSettingLayout<TCat extends string>({
                   {simulationResult.totalSkillPoint.toLocaleString()}
                 </span>
               </div>
+            </div>
+
+            {/* Ability Stone / Skill Point Price Input */}
+            <div className="bg-card border border-border rounded-2xl p-4 shadow-sm space-y-2.5">
+              <div className="text-[10px] font-black text-muted-foreground/60 tracking-wider uppercase px-0.5">
+                어빌리티스톤 / 스킬포인트 시세 (G)
+              </div>
+              <div className="grid grid-cols-2 gap-2.5">
+                <div className="flex items-center gap-2 p-2 rounded-xl border border-purple-500/10 bg-purple-500/[0.02]">
+                  <img src={cdn("/img/shared/ability_stone.png")} alt="스톤" className="w-4 h-4 object-contain shrink-0" />
+                  <Input
+                    type="number"
+                    value={abilityStonePrice === 0 ? "" : abilityStonePrice}
+                    onChange={(e) => setAbilityStonePrice(Number(e.target.value) || 0)}
+                    className="h-7 bg-background/50 border-none ring-1 ring-border/50 text-xs font-mono"
+                    placeholder="어빌"
+                  />
+                </div>
+                <div className="flex items-center gap-2 p-2 rounded-xl border border-blue-500/10 bg-blue-500/[0.02]">
+                  <img src={cdn("/img/shared/skill_arc.png")} alt="스킬포인트" className="w-4 h-4 object-contain shrink-0" />
+                  <Input
+                    type="number"
+                    value={skillPointPrice === 0 ? "" : skillPointPrice}
+                    onChange={(e) => setSkillPointPrice(Number(e.target.value) || 0)}
+                    className="h-7 bg-background/50 border-none ring-1 ring-border/50 text-xs font-mono"
+                    placeholder="스포"
+                  />
+                </div>
+              </div>
+              <p className="text-[10px] text-muted-foreground/60 px-0.5">공통 시세 설정과 자동으로 공유됩니다.</p>
             </div>
           </div>
         </div>
