@@ -183,7 +183,7 @@ export default function VerificationDialog() {
               {/* 자유 사진 (선택) */}
               <div className="space-y-1.5">
                 <Label className="text-xs">
-                  자유 사진
+                  배너에 띄울 사진
                   <span className="ml-1 text-[11px] text-muted-foreground font-normal">(선택)</span>
                 </Label>
                 <div
