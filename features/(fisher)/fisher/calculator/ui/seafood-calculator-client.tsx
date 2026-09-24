@@ -2,7 +2,7 @@
 
 
 import { cdn } from '@/lib/utils/cdn'
-import { Shell, Calculator, Loader2, RotateCcw, Save, FolderDown, Wand2, Share2, Download, Copy, PackagePlus, ArrowUpRight } from "lucide-react"
+import { Shell, Calculator, Loader2, RotateCcw, Save, FolderDown, Wand2, Share2, Download, Copy, PackagePlus, ArrowUpRight, ChevronDown } from "lucide-react"
 import { useState, useEffect, useRef, useCallback } from "react"
 import { useRouter } from "next/navigation"
 import { toPng, toBlob } from "html-to-image"
@@ -20,6 +20,7 @@ import { CoinIcon } from "@/shared/components/coin-icon"
 import { Outline } from "./outline"
 import { toast } from "sonner"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/shared/ui/dialog"
+import { T1BulkInput } from "./t1-bulk-input"
 
 const INTERMEDIATE_GROUPS = [
   {
@@ -107,7 +108,7 @@ export function SeafoodCraftingClient() {
     prices, setPrices, updatePrice,
     selectedSubs: selectedSubsRaw, setSelectedSubs: setSelectedSubsRaw,
     extractMode, setExtractMode,
-    intermediateInventory, setIntermediateInventory, updateIntermediateInventory, resetIntermediateInventory,
+    intermediateInventory, setIntermediateInventory, updateIntermediateInventory, resetIntermediateInventory, bulkApplyT1,
     saveT1Backup, loadT1Backup, hasT1Backup,
     saveT2Backup, loadT2Backup, hasT2Backup,
     result, runCalculation,
@@ -202,6 +203,7 @@ export function SeafoodCraftingClient() {
   const [isInventoryExpanded, setIsInventoryExpanded] = useState(true);
   const [isDailyExpanded, setIsDailyExpanded] = useState(false);
   const [isT1Expanded, setIsT1Expanded] = useState(true);
+  const [isT1BulkOpen, setIsT1BulkOpen] = useState(false);
   const [isT2Expanded, setIsT2Expanded] = useState(true);
   const [isPricesExpanded, setIsPricesExpanded] = useState(true);
   const [isBuyPriceExpanded, setIsBuyPriceExpanded] = useState(true);
@@ -690,6 +692,21 @@ export function SeafoodCraftingClient() {
                         <FolderDown className="w-3 h-3" /> 불러오기
                       </button>
                     </div>
+                  </div>
+                  <div className="border border-border/60 rounded-lg overflow-hidden">
+                    <button
+                      type="button"
+                      onClick={() => setIsT1BulkOpen(v => !v)}
+                      className="w-full flex items-center justify-between px-3 py-2 text-[11px] text-muted-foreground hover:text-foreground hover:bg-muted/40 transition-colors cursor-pointer"
+                    >
+                      <span>텍스트 일괄 입력</span>
+                      <ChevronDown className={`w-3.5 h-3.5 transition-transform ${isT1BulkOpen ? "rotate-180" : ""}`} />
+                    </button>
+                    {isT1BulkOpen && (
+                      <div className="px-3 pb-3 pt-1 border-t border-border/60">
+                        <T1BulkInput onApply={bulkApplyT1} />
+                      </div>
+                    )}
                   </div>
                   {INTERMEDIATE_GROUPS[0].items.map(({ label, list }) => (
                     <div key={label} className="space-y-2">

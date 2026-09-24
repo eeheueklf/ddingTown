@@ -10,7 +10,7 @@ import { toast } from "sonner";
 import { ORE_TYPES, INGOT_PRICE, SKILL_DATA, type OreType } from "@/lib/data/miner";
 import { DEFAULT_MINER_EXPERT_CONFIG, type MinerExpertConfig } from "@/features/(miner)/miner/setting/hooks/useMinerSimulator";
 import { GEM_TYPES, ORE_COLORS, type GemOreType } from "@/lib/data/miner_gem";
-import { FLUORESCENT_RECIPES, ITEM_IMAGES, GRADE_STYLES } from "@/lib/data/miner_fluorescent";
+import { FLUORESCENT_RECIPES, FLUORESCENT_SPECIAL_BLOCK_KEYS, ITEM_IMAGES, GRADE_STYLES } from "@/lib/data/miner_fluorescent";
 import { LIFESTONE_RECIPES, LIFESTONE_MATERIAL_MAP, type LifestoneMaterialId } from "@/lib/data/miner_lifestone";
 import { StackInput } from "@/shared/components/stack-input";
 import { useGamePrices } from "@/shared/hooks/use-game-prices";
@@ -115,6 +115,8 @@ export function MiningRevenueClient() {
     updateIngotProcPrice,
     fluorescentCounts,
     updateFluorescentCount,
+    fluorescentMaterialPrices,
+    updateFluorescentMaterialPrice,
     result,
     resetDrops,
     resetGemCraft,
@@ -588,6 +590,35 @@ export function MiningRevenueClient() {
                   level={expertConfig.fluorescentPainting}
                   bonusPct={fluorescentPaintingBonus}
                 />
+                <div className="space-y-2 pb-3 border-b border-border/60">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <h2 className="text-sm font-bold text-foreground">특수광물 블록 구입가</h2>
+                    <span className="text-[10px] text-muted-foreground">순수익에서 차감</span>
+                  </div>
+                  {FLUORESCENT_SPECIAL_BLOCK_KEYS.map(key => (
+                    <div key={key} className="grid grid-cols-[110px_1fr_24px] gap-2 items-center">
+                      <span className="text-xs font-medium text-foreground truncate flex items-center gap-1.5">
+                        <img
+                          src={ITEM_IMAGES[key]}
+                          alt={key}
+                          width={18}
+                          height={18}
+                          className="object-contain [image-rendering:pixelated] shrink-0"
+                        />
+                        <span className="truncate">{key}</span>
+                      </span>
+                      <input
+                        type="number"
+                        min={0}
+                        placeholder="0"
+                        value={fluorescentMaterialPrices[key] || ""}
+                        onChange={e => updateFluorescentMaterialPrice(key, Math.max(0, Number(e.target.value)))}
+                        className="w-full h-9 px-2 rounded-md text-sm font-mono text-center bg-background border border-border text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                      />
+                      <span className="text-[10px] text-muted-foreground text-center">G</span>
+                    </div>
+                  ))}
+                </div>
                 <h2 className="text-sm font-bold text-foreground">형광 제련품 정산</h2>
                 {FLUORESCENT_RECIPES.map(recipe => {
                   const gs = GRADE_STYLES[recipe.grade];
@@ -1016,6 +1047,12 @@ export function MiningRevenueClient() {
                     <div className="flex justify-between text-slate-500 dark:text-slate-400">
                       <span>내가그린형광그림</span>
                       <span className="font-bold text-amber-600 dark:text-amber-400">+{formatNum(fluorescentBonusRevenue)} G</span>
+                    </div>
+                  )}
+                  {result.fluorescentMaterialCost > 0 && (
+                    <div className="flex justify-between text-slate-500 dark:text-slate-400">
+                      <span>형광 특수광물 구입</span>
+                      <span className="font-bold text-red-500 dark:text-red-400">-{formatNum(result.fluorescentMaterialCost)} G</span>
                     </div>
                   )}
                   {staminaCost > 0 && (

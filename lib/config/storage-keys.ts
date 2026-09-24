@@ -38,6 +38,15 @@ export const STORAGE_KEYS = {
   FISHER_INTERMEDIATE_INVENTORY: "fisher-intermediate-inventory",
   FISHER_INTERMEDIATE_INVENTORY_SAVED: "fisher-intermediate-inventory-saved",
 
+  // 해양 - 탐사 계산기
+  FISHER_EXPLORATION_DELIVERY_PRICES: "fisher-exploration-delivery-prices",
+  FISHER_EXPLORATION_REWARD_PRICES: "fisher-exploration-reward-prices",
+  FISHER_EXPLORATION_ACTIVE_TIER: "fisher-exploration-active-tier",
+  FISHER_EXPLORATION_DELIVERY_SELECTION: "fisher-exploration-delivery-selection",
+  FISHER_EXPLORATION_DELIVERY_QUANTITIES: "fisher-exploration-delivery-quantities",
+  FISHER_EXPLORATION_REWARD_SELECTION: "fisher-exploration-reward-selection",
+  FISHER_EXPLORATION_REWARD_QUANTITIES: "fisher-exploration-reward-quantities",
+
   // 해양 - 공예 계산기
   FISHER_CRAFT_SELECTED: "fisher-craft-selected",
   FISHER_CRAFT_INVENTORY: "fisher-craft-inventory",
@@ -173,6 +182,7 @@ export const STORAGE_KEYS = {
 
   // 채광 - 오늘의 수익 (형광)
   MINER_REVENUE_FLUORESCENT_COUNTS: "miner-revenue-fluorescent-counts",
+  MINER_REVENUE_FLUORESCENT_MATERIAL_PRICES: "miner-revenue-fluorescent-material-prices",
 
   // 채광 - 인챈트
   ENCHANT_BOOK_LIST: "enchant-book-list",

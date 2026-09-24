@@ -129,6 +129,11 @@ export function useSeafoodCalculator() {
     setIsStale(true);
   };
 
+  const bulkApplyT1 = (parsed: Record<string, number>) => {
+    setIntermediateInventory(prev => ({ ...prev, ...parsed }));
+    setIsStale(true);
+  };
+
   const resetIntermediateInventory = () => {
     setIntermediateInventory({});
     setResult(null);
@@ -218,7 +223,7 @@ export function useSeafoodCalculator() {
     prices, setPrices, updatePrice,
     selectedSubs, setSelectedSubs,
     extractMode, setExtractMode: updateExtractMode,
-    intermediateInventory, setIntermediateInventory, updateIntermediateInventory, resetIntermediateInventory,
+    intermediateInventory, setIntermediateInventory, updateIntermediateInventory, resetIntermediateInventory, bulkApplyT1,
     saveT1Backup, loadT1Backup, hasT1Backup,
     saveT2Backup, loadT2Backup, hasT2Backup,
     result, runCalculation,

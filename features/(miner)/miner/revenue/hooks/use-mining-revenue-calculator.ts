@@ -5,8 +5,10 @@ import { useLocalStorage } from "@/shared/hooks/use-local-storage";
 import { STORAGE_KEYS } from "@/lib/config/storage-keys";
 import { ORE_TYPES, type OreType } from "@/lib/data/miner";
 import { GEM_TYPES, type GemId } from "@/lib/data/miner_gem";
+import type { FluorescentSpecialBlockKey } from "@/lib/data/miner_fluorescent";
 import {
   calculateMiningRevenue,
+  type FluorescentMaterialPrices,
   type GemCraftCount,
   type GemCraftPrice,
   type IngotProcCounts,
@@ -82,6 +84,10 @@ export function useMiningRevenueCalculator() {
     STORAGE_KEYS.MINER_REVENUE_FLUORESCENT_COUNTS,
     {},
   );
+  const [fluorescentMaterialPrices, setFluorescentMaterialPrices] = useLocalStorage<FluorescentMaterialPrices>(
+    STORAGE_KEYS.MINER_REVENUE_FLUORESCENT_MATERIAL_PRICES,
+    {},
+  );
 
   const effectivePrices = useMemo<Prices>(
     () => ({
@@ -108,6 +114,7 @@ export function useMiningRevenueCalculator() {
         ingotProcCounts,
         ingotProcPrices,
         fluorescentCounts,
+        fluorescentMaterialPrices,
       }),
     [
       targetOre,
@@ -123,6 +130,7 @@ export function useMiningRevenueCalculator() {
       ingotProcCounts,
       ingotProcPrices,
       fluorescentCounts,
+      fluorescentMaterialPrices,
     ],
   );
 
@@ -150,6 +158,9 @@ export function useMiningRevenueCalculator() {
   const updateFluorescentCount = (id: string, value: number) =>
     setFluorescentCounts(prev => ({ ...prev, [id]: Math.max(0, value) }));
 
+  const updateFluorescentMaterialPrice = (key: FluorescentSpecialBlockKey, value: number) =>
+    setFluorescentMaterialPrices(prev => ({ ...prev, [key]: Math.max(0, value) }));
+
   const toggleGem = (gemId: GemId) =>
     setSelectedGems(prev =>
       prev.includes(gemId) ? prev.filter(id => id !== gemId) : [...prev, gemId],
@@ -167,7 +178,7 @@ export function useMiningRevenueCalculator() {
   };
   const resetGemCraft = () => { setGemCraftCounts({}); setGemCraftPrices({}); };
   const resetIngot = () => { setIngotProcCounts({}); setIngotProcPrices({}); };
-  const resetFluorescent = () => setFluorescentCounts({});
+  const resetFluorescent = () => { setFluorescentCounts({}); setFluorescentMaterialPrices({}); };
   const resetMisc = () => { setStaminaUsed(0); setStaminaCost(0); };
 
   const resetAll = () => {
@@ -212,6 +223,8 @@ export function useMiningRevenueCalculator() {
     updateIngotProcPrice,
     fluorescentCounts,
     updateFluorescentCount,
+    fluorescentMaterialPrices,
+    updateFluorescentMaterialPrice,
     result,
     resetDrops,
     resetGemCraft,

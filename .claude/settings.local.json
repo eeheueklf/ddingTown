@@ -76,7 +76,22 @@
       "Bash(sed -i 's|/img/background/|/img/shared/background/|g' '/c/Users/eeheu/Documents/GitHub/ddingTown/features/\\(farmer\\)/farmer/setting/ui/FarmerSkillTree.tsx' '/c/Users/eeheu/Documents/GitHub/ddingTown/features/\\(miner\\)/miner/setting/ui/MinerSkillTree.tsx' '/c/Users/eeheu/Documents/GitHub/ddingTown/features/\\(fisher\\)/fisher/setting/ui/FisherSkillTree.tsx' '/c/Users/eeheu/Documents/GitHub/ddingTown/features/\\(hunter\\)/hunter/setting/ui/HunterSkillTree.tsx')",
       "Bash(sed -i 's|/img/engraving_stone/|/img/hunter/engraving_stone/|g' /c/Users/eeheu/Documents/GitHub/ddingTown/shared/components/inscription-setting-layout.tsx)",
       "Bash(sed -i 's|/img/enhance/|/img/miner/enhance/|g' '/c/Users/eeheu/Documents/GitHub/ddingTown/features/\\(home\\)/settings/GamePricesClient.tsx' '/c/Users/eeheu/Documents/GitHub/ddingTown/features/\\(miner\\)/miner/revenue/lib/calculate-mining-revenue.ts')",
-      "Bash(git checkout *)"
+      "Bash(git checkout *)",
+      "PowerShell($path = \"features/\\(fisher\\)/fisher/exploration/ui/exploration-client.tsx\"; $c = [System.IO.File]::ReadAllText\\($path\\); $lines = $c -split \"`r`n\"; for \\($i = 254; $i -lt 260; $i++\\) { $b = [System.Text.Encoding]::UTF8.GetBytes\\($lines[$i]\\); \\($b | ForEach-Object { $_.ToString\\(\"X2\"\\) }\\) -join \" \" })",
+      "PowerShell($path = \"features/\\(fisher\\)/fisher/exploration/ui/exploration-client.tsx\"; $c = [System.IO.File]::ReadAllText\\($path\\); Write-Host \"Contains CRLF: $\\($c.Contains\\([char]13\\)\\)\"; Write-Host \"Length: $\\($c.Length\\)\")",
+      "PowerShell($path = \"features/\\(fisher\\)/fisher/exploration/ui/exploration-client.tsx\"; $c = [System.IO.File]::ReadAllText\\($path\\); $nbsp = [char]0x00A0; $old = \"                  <div className=`\"mt-auto text-[10px] text-right font-semibold text-blue-700 dark:text-blue-300 truncate`\">`n                    {name ? won\\(price\\) : `\"$nbsp`\"}`n                  </div>`n\"; if \\($c.Contains\\($old\\)\\) { $c = $c.Replace\\($old, \"\"\\); [System.IO.File]::WriteAllText\\($path, $c\\); \"OK\" } else { \"NOT FOUND\" })",
+      "Bash(curl -sI https://pub-2ecfc300a1434e909ee5b07861d59f1a.r2.dev/img/fisher/crafts/crafted_items/__TRACKED_VAR__.png)",
+      "Bash(git status)",
+      "Bash(git status *)",
+      "Bash(git diff *)",
+      "Bash(git log *)",
+      "Bash(git show *)",
+      "Bash(git branch)",
+      "Bash(git branch *)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(Select-String -Pattern \"alchemy|potion|연금\")",
+      "Bash(Select-Object -First 30)"
     ]
   }
 }

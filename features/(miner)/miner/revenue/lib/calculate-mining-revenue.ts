@@ -7,7 +7,13 @@ import {
   calcLuxuryPrice,
   type GemId,
 } from "@/lib/data/miner_gem";
-import { FLUORESCENT_RECIPES, ITEM_IMAGES, type FluorescentGrade } from "@/lib/data/miner_fluorescent";
+import {
+  FLUORESCENT_RECIPES,
+  FLUORESCENT_SPECIAL_BLOCK_KEYS,
+  ITEM_IMAGES,
+  type FluorescentGrade,
+  type FluorescentSpecialBlockKey,
+} from "@/lib/data/miner_fluorescent";
 
 import { cdn } from '@/lib/utils/cdn'
 export const ORES_PER_INGOT = 16;
@@ -44,6 +50,16 @@ export type FluorescentRow = {
   revenue: number;
 };
 
+export type FluorescentMaterialPrices = Partial<Record<FluorescentSpecialBlockKey, number>>;
+
+export type FluorescentMaterialUsageRow = {
+  key: FluorescentSpecialBlockKey;
+  image: string;
+  totalQty: number;
+  unitPrice: number;
+  cost: number;
+};
+
 export type GemCraftBreakdownRow = {
   gemId: GemId;
   gemName: string;
@@ -66,6 +82,8 @@ export type MiningRevenueResult = {
   gemCraftRevenue: number;
   ingotProcRevenue: number;
   fluorescentRevenue: number;
+  fluorescentMaterialCost: number;
+  fluorescentMaterialUsage: FluorescentMaterialUsageRow[];
   totalRevenue: number;
   gemCraftBreakdown: GemCraftBreakdownRow[];
   gemCraftTotalCount: number;
@@ -87,6 +105,7 @@ export interface MiningRevenueInput {
   ingotProcCounts: IngotProcCounts;
   ingotProcPrices: IngotProcPrices;
   fluorescentCounts: Record<string, number>;
+  fluorescentMaterialPrices: FluorescentMaterialPrices;
 }
 
 export function getGemsByOre(oreType: OreType) {
@@ -165,12 +184,21 @@ export function calculateMiningRevenue(input: MiningRevenueInput): MiningRevenue
 
   const fluorescentBreakdown: FluorescentRow[] = [];
   let fluorescentRevenue = 0;
+  const specialUsage: Record<FluorescentSpecialBlockKey, number> = {
+    '토파즈 블록': 0,
+    '사파이어 블록': 0,
+    '플래티넘 블록': 0,
+  };
 
   for (const recipe of FLUORESCENT_RECIPES) {
     const count = Math.max(0, input.fluorescentCounts[recipe.id] ?? 0);
     if (count === 0) continue;
     const revenue = Math.floor(count * recipe.salePrice);
     fluorescentRevenue += revenue;
+    for (const key of FLUORESCENT_SPECIAL_BLOCK_KEYS) {
+      const perUnit = recipe.materials[key] ?? 0;
+      if (perUnit > 0) specialUsage[key] += perUnit * count;
+    }
     fluorescentBreakdown.push({
       id: recipe.id,
       name: recipe.name,
@@ -181,7 +209,20 @@ export function calculateMiningRevenue(input: MiningRevenueInput): MiningRevenue
     });
   }
 
-  const totalRevenue = oreRevenue + geodeRevenue + navPointRevenue + gemCraftRevenue + ingotProcRevenue + fluorescentRevenue;
+  const fluorescentMaterialUsage: FluorescentMaterialUsageRow[] = FLUORESCENT_SPECIAL_BLOCK_KEYS.map(key => {
+    const totalQty = specialUsage[key];
+    const unitPrice = Math.max(0, input.fluorescentMaterialPrices[key] ?? 0);
+    return {
+      key,
+      image: ITEM_IMAGES[key],
+      totalQty,
+      unitPrice,
+      cost: Math.floor(totalQty * unitPrice),
+    };
+  });
+  const fluorescentMaterialCost = fluorescentMaterialUsage.reduce((acc, row) => acc + row.cost, 0);
+
+  const totalRevenue = oreRevenue + geodeRevenue + navPointRevenue + gemCraftRevenue + ingotProcRevenue + fluorescentRevenue - fluorescentMaterialCost;
 
   return {
     ingotCount,
@@ -191,6 +232,8 @@ export function calculateMiningRevenue(input: MiningRevenueInput): MiningRevenue
     gemCraftRevenue,
     ingotProcRevenue,
     fluorescentRevenue,
+    fluorescentMaterialCost,
+    fluorescentMaterialUsage,
     totalRevenue,
     gemCraftBreakdown,
     gemCraftTotalCount,

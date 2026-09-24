@@ -131,6 +131,9 @@ export const FLUORESCENT_RECIPES: readonly FluorescentRecipe[] = [
   },
 ] as const;
 
+export const FLUORESCENT_SPECIAL_BLOCK_KEYS = ['토파즈 블록', '사파이어 블록', '플래티넘 블록'] as const;
+export type FluorescentSpecialBlockKey = typeof FLUORESCENT_SPECIAL_BLOCK_KEYS[number];
+
 export const FLUORESCENT_MATERIAL_CATEGORIES: { label: string; keys: string[] }[] = [
   {
     label: '특수 재료',
