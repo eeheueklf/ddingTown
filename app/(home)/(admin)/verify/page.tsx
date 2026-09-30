@@ -54,14 +54,13 @@ export default function AdminVerifyPage() {
               <TableHead>유저 (마인크래프트 ID)</TableHead>
               <TableHead>아이템 / 레벨</TableHead>
               <TableHead>이미지</TableHead>
-              <TableHead>추가 이미지</TableHead>
               <TableHead className="text-right">액션</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {pendingItems?.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={6} className="h-24 text-center text-muted-foreground">
+                <TableCell colSpan={5} className="h-24 text-center text-muted-foreground">
                   대기 중인 신청 건이 없습니다.
                 </TableCell>
               </TableRow>
@@ -83,15 +82,6 @@ export default function AdminVerifyPage() {
                     <a href={item.image_url} target="_blank" className="flex items-center gap-1 text-xs text-blue-500 hover:underline">
                       <ExternalLink className="size-3" /> 원본 보기
                     </a>
-                  </TableCell>
-                  <TableCell>
-                    {item.extra_image_url ? (
-                      <a href={item.extra_image_url} target="_blank" className="flex items-center gap-1 text-xs text-blue-500 hover:underline">
-                        <ExternalLink className="size-3" /> 원본 보기
-                      </a>
-                    ) : (
-                      <span className="text-xs text-muted-foreground">없음</span>
-                    )}
                   </TableCell>
                   <TableCell className="text-right space-x-2">
                     {/* 기존 반려 버튼 대신 RejectDialog 사용 */}
