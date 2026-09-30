@@ -48,6 +48,7 @@ export const SKILL_META = [
   m('raiseMe', '수중 어획 시 x% 확률로 반려 물고기가 등장합니다.'),
   m('waterQuality', '반려 물고기의 스탯 하락 주기가 x분으로 증가합니다.'),
   m('noblyRaised', '반려어 방생 대금이 x% 증가합니다. (방생 진행 시 계산되어 보입니다.)'),
+  m('denseZone', '반려 물고기를 최대 x마리까지 수족관에서 기를 수 있습니다.'),
 ];
 
 export type FisherSkillMeta = typeof SKILL_META[number];

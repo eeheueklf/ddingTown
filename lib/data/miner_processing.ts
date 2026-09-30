@@ -72,20 +72,20 @@ export const PROCESSING_RECIPES: ProcessingRecipe[] = [
       {
         grade: 'COMMON', excellent: false, materials: [
           { name: '키론(COMMON)', amount: 1 },
-          { name: '토파즈 주괴', amount: 2 },
+          { name: '토파즈 주괴', amount: 1 },
         ]
       },
       {
         grade: 'NORMAL', excellent: false, materials: [
           { name: '키론(NORMAL)', amount: 1 },
-          { name: '토파즈 주괴', amount: 4 },
+          { name: '토파즈 주괴', amount: 2 },
           { name: '구리 블록', amount: 3 },
         ]
       },
       {
         grade: 'RARE', excellent: false, materials: [
           { name: '키론(RARE)', amount: 1 },
-          { name: '토파즈 주괴', amount: 6 },
+          { name: '토파즈 주괴', amount: 4 },
           { name: '구리 블록', amount: 6 },
           { name: '다이아몬드', amount: 3 },
         ]
@@ -111,20 +111,20 @@ export const PROCESSING_RECIPES: ProcessingRecipe[] = [
       {
         grade: 'NORMAL', excellent: false, materials: [
           { name: '테라온(NORMAL)', amount: 1 },
-          { name: '사파이어 주괴', amount: 2 },
+          { name: '사파이어 주괴', amount: 1 },
         ]
       },
       {
         grade: 'RARE', excellent: false, materials: [
           { name: '테라온(RARE)', amount: 1 },
-          { name: '사파이어 주괴', amount: 4 },
+          { name: '사파이어 주괴', amount: 2 },
           { name: '레드스톤 블록', amount: 3 },
         ]
       },
       {
         grade: 'EPIC', excellent: false, materials: [
           { name: '테라온(EPIC)', amount: 1 },
-          { name: '사파이어 주괴', amount: 6 },
+          { name: '사파이어 주괴', amount: 4 },
           { name: '레드스톤 블록', amount: 6 },
           { name: '금 주괴', amount: 4 },
         ]
@@ -150,20 +150,20 @@ export const PROCESSING_RECIPES: ProcessingRecipe[] = [
       {
         grade: 'RARE', excellent: false, materials: [
           { name: '실바니움(RARE)', amount: 1 },
-          { name: '플래티넘 주괴', amount: 2 },
+          { name: '플래티넘 주괴', amount: 1 },
         ]
       },
       {
         grade: 'EPIC', excellent: false, materials: [
           { name: '실바니움(EPIC)', amount: 1 },
-          { name: '플래티넘 주괴', amount: 4 },
+          { name: '플래티넘 주괴', amount: 2 },
           { name: '석탄 블록', amount: 1 },
         ]
       },
       {
         grade: 'LEGENDARY', excellent: false, materials: [
           { name: '실바니움(LEGENDARY)', amount: 1 },
-          { name: '플래티넘 주괴', amount: 6 },
+          { name: '플래티넘 주괴', amount: 4 },
           { name: '석탄 블록', amount: 2 },
           { name: '에메랄드', amount: 3 },
         ]
@@ -189,20 +189,20 @@ export const PROCESSING_RECIPES: ProcessingRecipe[] = [
       {
         grade: 'COMMON', excellent: false, materials: [
           { name: '라온(COMMON)', amount: 1 },
-          { name: '사파이어 주괴', amount: 2 },
+          { name: '사파이어 주괴', amount: 1 },
         ]
       },
       {
         grade: 'NORMAL', excellent: false, materials: [
           { name: '라온(NORMAL)', amount: 1 },
-          { name: '사파이어 주괴', amount: 4 },
+          { name: '사파이어 주괴', amount: 2 },
           { name: '청금석 블록', amount: 3 },
         ]
       },
       {
         grade: 'RARE', excellent: false, materials: [
           { name: '라온(RARE)', amount: 1 },
-          { name: '사파이어 주괴', amount: 6 },
+          { name: '사파이어 주괴', amount: 4 },
           { name: '청금석 블록', amount: 6 },
           { name: '에메랄드', amount: 3 },
         ]
@@ -228,20 +228,20 @@ export const PROCESSING_RECIPES: ProcessingRecipe[] = [
       {
         grade: 'NORMAL', excellent: false, materials: [
           { name: '제피르(NORMAL)', amount: 1 },
-          { name: '플래티넘 주괴', amount: 2 },
+          { name: '플래티넘 주괴', amount: 1 },
         ]
       },
       {
         grade: 'RARE', excellent: false, materials: [
           { name: '제피르(RARE)', amount: 1 },
-          { name: '플래티넘 주괴', amount: 4 },
+          { name: '플래티넘 주괴', amount: 2 },
           { name: '석탄 블록', amount: 1 },
         ]
       },
       {
         grade: 'EPIC', excellent: false, materials: [
           { name: '제피르(EPIC)', amount: 1 },
-          { name: '플래티넘 주괴', amount: 6 },
+          { name: '플래티넘 주괴', amount: 4 },
           { name: '석탄 블록', amount: 2 },
           { name: '다이아몬드', amount: 3 },
         ]
@@ -267,20 +267,20 @@ export const PROCESSING_RECIPES: ProcessingRecipe[] = [
       {
         grade: 'RARE', excellent: false, materials: [
           { name: '아스트랄(RARE)', amount: 1 },
-          { name: '토파즈 주괴', amount: 2 },
+          { name: '토파즈 주괴', amount: 1 },
         ]
       },
       {
         grade: 'EPIC', excellent: false, materials: [
           { name: '아스트랄(EPIC)', amount: 1 },
-          { name: '토파즈 주괴', amount: 4 },
+          { name: '토파즈 주괴', amount: 2 },
           { name: '철 블록', amount: 1 },
         ]
       },
       {
         grade: 'LEGENDARY', excellent: false, materials: [
           { name: '아스트랄(LEGENDARY)', amount: 1 },
-          { name: '토파즈 주괴', amount: 6 },
+          { name: '토파즈 주괴', amount: 4 },
           { name: '철 블록', amount: 2 },
           { name: '금 주괴', amount: 4 },
         ]
@@ -306,20 +306,20 @@ export const PROCESSING_RECIPES: ProcessingRecipe[] = [
       {
         grade: 'COMMON', excellent: false, materials: [
           { name: '넬트(COMMON)', amount: 1 },
-          { name: '플래티넘 주괴', amount: 2 },
+          { name: '플래티넘 주괴', amount: 1 },
         ]
       },
       {
         grade: 'NORMAL', excellent: false, materials: [
           { name: '넬트(NORMAL)', amount: 1 },
-          { name: '플래티넘 주괴', amount: 4 },
+          { name: '플래티넘 주괴', amount: 2 },
           { name: '레드스톤 블록', amount: 3 },
         ]
       },
       {
         grade: 'RARE', excellent: false, materials: [
           { name: '넬트(RARE)', amount: 1 },
-          { name: '플래티넘 주괴', amount: 6 },
+          { name: '플래티넘 주괴', amount: 4 },
           { name: '레드스톤 블록', amount: 6 },
           { name: '금 주괴', amount: 4 },
         ]
@@ -345,20 +345,20 @@ export const PROCESSING_RECIPES: ProcessingRecipe[] = [
       {
         grade: 'NORMAL', excellent: false, materials: [
           { name: '세피아(NORMAL)', amount: 1 },
-          { name: '토파즈 주괴', amount: 2 },
+          { name: '토파즈 주괴', amount: 1 },
         ]
       },
       {
         grade: 'RARE', excellent: false, materials: [
           { name: '세피아(RARE)', amount: 1 },
-          { name: '토파즈 주괴', amount: 4 },
+          { name: '토파즈 주괴', amount: 2 },
           { name: '철 블록', amount: 1 },
         ]
       },
       {
         grade: 'EPIC', excellent: false, materials: [
           { name: '세피아(EPIC)', amount: 1 },
-          { name: '토파즈 주괴', amount: 6 },
+          { name: '토파즈 주괴', amount: 4 },
           { name: '철 블록', amount: 2 },
           { name: '에메랄드', amount: 3 },
         ]
@@ -384,20 +384,20 @@ export const PROCESSING_RECIPES: ProcessingRecipe[] = [
       {
         grade: 'RARE', excellent: false, materials: [
           { name: '피로시아(RARE)', amount: 1 },
-          { name: '사파이어 주괴', amount: 2 },
+          { name: '사파이어 주괴', amount: 1 },
         ]
       },
       {
         grade: 'EPIC', excellent: false, materials: [
           { name: '피로시아(EPIC)', amount: 1 },
-          { name: '사파이어 주괴', amount: 4 },
+          { name: '사파이어 주괴', amount: 2 },
           { name: '청금석 블록', amount: 3 },
         ]
       },
       {
         grade: 'LEGENDARY', excellent: false, materials: [
           { name: '피로시아(LEGENDARY)', amount: 1 },
-          { name: '사파이어 주괴', amount: 6 },
+          { name: '사파이어 주괴', amount: 4 },
           { name: '청금석 블록', amount: 6 },
           { name: '다이아몬드', amount: 3 },
         ]

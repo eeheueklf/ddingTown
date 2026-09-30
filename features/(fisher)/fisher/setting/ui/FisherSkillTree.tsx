@@ -46,13 +46,14 @@ export const SKILL: Record<number, NodeDef> = {
   23: { key: 'raiseMe', name: '나를 키워라', data: FISHER_SKILL_DATA.RAISE_ME, unit: '%', max: 5, category: 'fish' },
   24: { key: 'waterQuality', name: '수질 유지 기술', data: FISHER_SKILL_DATA.WATER_QUALITY, unit: '분', max: 4, category: 'fish' },
   25: { key: 'noblyRaised', name: '귀하게 자란 티', data: FISHER_SKILL_DATA.NOBLY_RAISED, unit: '%', max: 10, category: 'fish' },
+  26: { key: 'denseZone', name: '수중 밀집 구역', data: FISHER_SKILL_DATA.DENSE_ZONE, unit: '마리', max: 2, category: 'fish' },
 };
 
 // ── Layout Config ──────────────────────────────────────────────────────────
 const NW = 72;
 const NH = 76;
 const GAP_Y = 24;
-const ROWS = 8;
+const ROWS = 9;
 
 function rowTop(r: number) {
   return r * (NH + GAP_Y);
@@ -75,6 +76,8 @@ const LAYOUT: Record<number, { row: number; cx: number }> = {
   23: { row: 6, cx: C4[0] },
   // 24+25 → split under 23; shifted right so 24 stays inside the container
   24: { row: 7, cx: C4[0] - 15 }, 25: { row: 7, cx: C4[0] + 55 },
+  // 26 → under 24 (수질 유지 기술)
+  26: { row: 8, cx: C4[0] - 15 },
 };
 
 // [parent, child]
@@ -86,6 +89,7 @@ const EDGES: [number, number][] = [
   [12, 16], [13, 17], [14, 18], [15, 19],
   [17, 20], [19, 21], [19, 22],
   [16, 23], [23, 24], [23, 25],
+  [24, 26],
 ];
 
 const CONTAINER_W = 490;

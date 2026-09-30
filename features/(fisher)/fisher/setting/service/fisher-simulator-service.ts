@@ -30,6 +30,7 @@ export interface FisherConfig {
   raiseMe: number;
   waterQuality: number;
   noblyRaised: number;
+  denseZone: number;
   // 장비
   rodStage: number;
 }
@@ -65,6 +66,7 @@ export function calculateFisherSimulation(params: FisherConfig) {
     [params.raiseMe, FISHER_SKILL_DATA.RAISE_ME],
     [params.waterQuality, FISHER_SKILL_DATA.WATER_QUALITY],
     [params.noblyRaised, FISHER_SKILL_DATA.NOBLY_RAISED],
+    [params.denseZone, FISHER_SKILL_DATA.DENSE_ZONE],
   ];
 
   let totalSkillGold = 0;

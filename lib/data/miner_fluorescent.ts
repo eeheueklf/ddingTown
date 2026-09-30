@@ -81,7 +81,7 @@ export const FLUORESCENT_RECIPES: readonly FluorescentRecipe[] = [
     cube: '루미트 큐브',
     materials: {
       '토파즈 블록': 1,
-      '스킬 펄스': 2,
+      '스킬 펄스': 1,
       '꽁꽁 언 얼음': 8,
       '청금석 블록': 8,
       '응회암': 32,
@@ -95,7 +95,7 @@ export const FLUORESCENT_RECIPES: readonly FluorescentRecipe[] = [
     cube: '크레온 큐브',
     materials: {
       '플래티넘 블록': 1,
-      '스킬 펄스': 3,
+      '스킬 펄스': 2,
       '테라코타': 16,
       '금 블록': 2,
       '레드스톤 블록': 8,
@@ -109,7 +109,7 @@ export const FLUORESCENT_RECIPES: readonly FluorescentRecipe[] = [
     cube: '벨릭 큐브',
     materials: {
       '토파즈 블록': 3,
-      '스킬 펄스': 5,
+      '스킬 펄스': 3,
       '네더 석영': 32,
       '네더랙': 32,
       '석탄 블록': 8,
@@ -123,7 +123,7 @@ export const FLUORESCENT_RECIPES: readonly FluorescentRecipe[] = [
     cube: '세르칸 큐브',
     materials: {
       '플래티넘 블록': 5,
-      '스킬 펄스': 8,
+      '스킬 펄스': 5,
       '에메랄드': 2,
       '이끼 블록': 24,
       '구리 블록': 16,

@@ -228,6 +228,12 @@ export const FISHER_SKILL_DATA = {
     { lv: 4, point: 70, gold: 7000000, stone: 140, effect: 20 },
   ],
 
+  // [세레니티] 수중 밀집 구역 (수족관 반려 물고기 수용 인원 증가)
+  DENSE_ZONE: [
+    { lv: 1, point: 25, gold: 2500000, stone: 50, effect: 1 },
+    { lv: 2, point: 50, gold: 4500000, stone: 100, effect: 2 },
+  ],
+
   // [세레니티] 귀하게 자란 티 (반려어 방생 대금 증가)
   NOBLY_RAISED: [
     { lv: 1, point: 1, gold: 10000, stone: 2, effect: 1 },

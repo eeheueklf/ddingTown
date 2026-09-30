@@ -51,7 +51,7 @@ const DEFAULT_CONFIG: FisherConfig = {
   craftPrice: 0, alchemyPrice: 0, timeReduction: 0,
   craftSlot: 0, alchemySlot: 0, precisionAlchemySlot: 0,
   oceanOrder: 0, shipRepair: 0, shipGrade: 0, shipCount: 0,
-  raiseMe: 0, waterQuality: 0, noblyRaised: 0,
+  raiseMe: 0, waterQuality: 0, noblyRaised: 0, denseZone: 0,
   rodStage: 0,
 };
 
@@ -85,6 +85,7 @@ export function FisherSettingClient() {
     raiseMe: simulator.raiseMe,
     waterQuality: simulator.waterQuality,
     noblyRaised: simulator.noblyRaised,
+    denseZone: simulator.denseZone,
   };
 
   const [selectedSkillKey, setSelectedSkillKey] = useState<keyof FisherConfig>('oceanStudy');
