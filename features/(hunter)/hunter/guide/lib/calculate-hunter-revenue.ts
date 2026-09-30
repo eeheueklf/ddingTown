@@ -8,12 +8,12 @@ export const SWORD_DATA = [
   { level: 6,  lootDrops: 3,  fragmentChance: 9,  sandChance: 0  },
   { level: 7,  lootDrops: 3,  fragmentChance: 9,  sandChance: 0  },
   { level: 8,  lootDrops: 4,  fragmentChance: 12, sandChance: 0  },
-  { level: 9,  lootDrops: 4,  fragmentChance: 12, sandChance: 1  },
-  { level: 10, lootDrops: 6,  fragmentChance: 17, sandChance: 1  },
-  { level: 11, lootDrops: 6,  fragmentChance: 17, sandChance: 2  },
-  { level: 12, lootDrops: 7,  fragmentChance: 22, sandChance: 2  },
-  { level: 13, lootDrops: 7,  fragmentChance: 22, sandChance: 3  },
-  { level: 14, lootDrops: 8,  fragmentChance: 27, sandChance: 4  },
+  { level: 9,  lootDrops: 4,  fragmentChance: 12, sandChance: 3  },
+  { level: 10, lootDrops: 6,  fragmentChance: 17, sandChance: 3  },
+  { level: 11, lootDrops: 6,  fragmentChance: 17, sandChance: 3  },
+  { level: 12, lootDrops: 7,  fragmentChance: 22, sandChance: 4  },
+  { level: 13, lootDrops: 7,  fragmentChance: 22, sandChance: 4  },
+  { level: 14, lootDrops: 8,  fragmentChance: 27, sandChance: 5  },
   { level: 15, lootDrops: 10, fragmentChance: 32, sandChance: 5  },
 ] as const;
 
