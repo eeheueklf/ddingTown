@@ -16,7 +16,7 @@ export type FloristEntry = {
 // 성급별 재료량 (index 0=1성, 1=2성, 2=3성)
 export const FLORIST_NETHER_AMOUNTS = [32, 48, 64] as const;
 export const FLORIST_FUNGUS_AMOUNTS = [8, 16, 24] as const;
-export const FLORIST_FLOWER_AMOUNTS = [8, 12, 16] as const;
+export const FLORIST_FLOWER_AMOUNTS = [6, 8, 12] as const;
 
 export const FLORIST_ENTRIES: FloristEntry[] = [
   {
@@ -88,7 +88,7 @@ export const FLORIST_ENTRIES: FloristEntry[] = [
 
 export const FLOWER_GRADE_RATE = [0.70, 0.27, 0.03] as const;
 export const FLOWER_PER_PRODUCT = [1, 1, 1] as const;
-export const PRODUCT_PRICE = [135_000, 337_500, 1_350_000] as const;
+export const PRODUCT_PRICE = [108_000, 270_000, 1_080_000] as const;
 export const PRODUCT_GRADE_LABEL = ['1성', '2성', '3성'] as const;
 
 export const DEFAULT_INJECTIONS_PER_SEED = 10;
