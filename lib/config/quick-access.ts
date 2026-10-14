@@ -17,6 +17,7 @@ export interface ExtraTool {
 }
 
 export const NEW_IDS = new Set<string>([
+  'f-exploration',
 ])
 
 export const IMAGE_OVERRIDES: Record<string, string> = {
@@ -27,6 +28,7 @@ export const IMAGE_OVERRIDES: Record<string, string> = {
   'f-calc': cdn('/img/home/quick-access/fisher-calc.png'),
   'f-craft-price': cdn('/img/home/quick-access/fisher-craft.png'),
   'f-craft': cdn('/img/home/quick-access/black_pearl_watch.png'),
+  'f-exploration': cdn('/img/fisher/expert/skill_ocean_21.png'),
   'f-stamina': cdn('/img/home/quick-access/stamina_drink.png'),
   'calc-hub': cdn('/img/home/quick-access/prefix_scroll.png'),
   'm-calc': cdn('/img/home/quick-access/random_badge18.png'),
