@@ -21,6 +21,10 @@ export interface HunterConfig {
   wraithPrice: number;
   instaKill: number;
   beastStock: number;
+  bountyHunter: number;
+  craftsmanDignity: number;
+  oneTouchSand: number;
+  giftReady: number;
 }
 
 export function calculateHunterSimulation(params: HunterConfig) {
@@ -45,6 +49,10 @@ export function calculateHunterSimulation(params: HunterConfig) {
     [params.wraithPrice, HUNTER_SKILL_DATA.WRAITH_PRICE],
     [params.instaKill, HUNTER_SKILL_DATA.INSTA_KILL],
     [params.beastStock, HUNTER_SKILL_DATA.BEAST_STOCK],
+    [params.bountyHunter, HUNTER_SKILL_DATA.BOUNTY_HUNTER],
+    [params.craftsmanDignity, HUNTER_SKILL_DATA.CRAFTSMAN_DIGNITY],
+    [params.oneTouchSand, HUNTER_SKILL_DATA.ONE_TOUCH_SAND],
+    [params.giftReady, HUNTER_SKILL_DATA.GIFT_READY],
   ];
 
   let totalSkillGold = 0;

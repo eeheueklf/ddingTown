@@ -30,6 +30,8 @@ const REVENUE_SKILLS = [
   { key: 'variantLevel' as const, label: '변종 개체', table: HUNTER_SKILL_DATA.SOUL_DROP, max: 10 },
   { key: 'engraveLevel' as const, label: '검증된 방식', table: HUNTER_SKILL_DATA.ENGRAVE_SUCCESS, max: 4 },
   { key: 'wraithLevel' as const, label: '원혼 사냥꾼', table: HUNTER_SKILL_DATA.WRAITH_PRICE, max: 10 },
+  { key: 'bountyHunterLevel' as const, label: '현상금 사냥꾼', table: HUNTER_SKILL_DATA.BOUNTY_HUNTER, max: 5 },
+  { key: 'craftsmanDignityLevel' as const, label: '장인의 품격', table: HUNTER_SKILL_DATA.CRAFTSMAN_DIGNITY, max: 9 },
 ] as const;
 
 const REVENUE_ENGRAVINGS = [

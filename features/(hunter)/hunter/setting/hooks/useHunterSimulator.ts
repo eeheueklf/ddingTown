@@ -15,6 +15,7 @@ const DEFAULT_CONFIG: HunterConfig = {
   comboLoot: 0, soulDrop: 0, soulCraftSlot: 0, predatorSpawn: 0,
   engraveSuccess: 0, capturePrice: 0, trapSuccess: 0, delicateHandling: 0, paymentTime: 0,
   wraithPrice: 0, instaKill: 0, beastStock: 0,
+  bountyHunter: 0, craftsmanDignity: 0, oneTouchSand: 0, giftReady: 0,
 };
 
 const DEBOUNCE_MS = 1500;
@@ -31,7 +32,7 @@ export function useHunterSimulator() {
 
     getJobConfig<HunterConfig>(user.id, 'hunter').then((dbConfig) => {
       if (dbConfig && !dbLoadedRef.current) {
-        setConfig(dbConfig);
+        setConfig({ ...DEFAULT_CONFIG, ...dbConfig });
       }
       dbLoadedRef.current = true;
     }).catch(() => { dbLoadedRef.current = true; });

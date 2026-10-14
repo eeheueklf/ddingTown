@@ -9,7 +9,7 @@ import { ConfigTabBar } from '@/shared/components/config-tab-bar';
 import { CoinIcon } from '@/shared/components/coin-icon';
 import { EngravingCard } from '@/shared/components/engraving-card';
 import { useHunterRevenue } from '../hooks/use-hunter-revenue';
-import { SWORD_DATA, VARIANT_SOUL_RATES, TRAP_SUCCESS_RATES, PREDATOR_SPAWN_RATES, CAPTURE_PRICE_BONUSES, ENGRAVE_SUCCESS_RATES, WRAITH_PRICE_BONUSES } from '../lib/calculate-hunter-revenue';
+import { SWORD_DATA, VARIANT_SOUL_RATES, TRAP_SUCCESS_RATES, PREDATOR_SPAWN_RATES, CAPTURE_PRICE_BONUSES, ENGRAVE_SUCCESS_RATES, WRAITH_PRICE_BONUSES } from '@/lib/data/hunter_info';
 import { Label } from '@/shared/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select';
 import { HUNTER_ENGRAVING, HUNTER_INSCRIPTION_META } from '@/lib/data/inscription';
@@ -225,14 +225,14 @@ export function HunterRevenueClient() {
                       </span>
                     </div>
                     <input
-                      type="range" min={3000} max={8000} step={100} value={config.stamina}
+                      type="range" min={3000} max={9000} step={100} value={config.stamina}
                       onChange={e => update('stamina', Number(e.target.value))}
                       className="w-full h-1.5 rounded-lg appearance-none cursor-pointer accent-rose-500 bg-border"
                     />
                     <div className="flex justify-between text-[10px] text-muted-foreground font-mono">
                       <span>3,000</span>
                       <span>초식 사냥 횟수 {Math.round(config.stamina / 10).toLocaleString()}회</span>
-                      <span>8,000</span>
+                      <span>9,000</span>
                     </div>
                   </div>
 

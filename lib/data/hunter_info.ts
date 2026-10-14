@@ -200,4 +200,113 @@ export const HUNTER_SKILL_DATA = {
     { lv: 2, point: 15, gold: 2000000, stone: 30, effect: 3 },
     { lv: 3, point: 30, gold: 4000000, stone: 60, effect: 5 },
   ],
+
+  // [세레니티] 현상금 사냥꾼 (초식 동물 사냥 시 혼이 깃든 가죽 드롭 확률 %)
+  BOUNTY_HUNTER: [
+    { lv: 1, point: 5, gold: 50000, stone: 10, effect: 4 },
+    { lv: 2, point: 10, gold: 700000, stone: 20, effect: 5 },
+    { lv: 3, point: 20, gold: 1000000, stone: 40, effect: 6 },
+    { lv: 4, point: 30, gold: 2000000, stone: 60, effect: 8 },
+    { lv: 5, point: 50, gold: 3500000, stone: 100, effect: 10 },
+  ],
+
+  // [세레니티] 장인의 품격 (영혼 명품 판매가 증가 %)
+  CRAFTSMAN_DIGNITY: [
+    { lv: 1, point: 1, gold: 10000, stone: 2, effect: 1 },
+    { lv: 2, point: 3, gold: 30000, stone: 6, effect: 2 },
+    { lv: 3, point: 7, gold: 50000, stone: 14, effect: 3 },
+    { lv: 4, point: 10, gold: 300000, stone: 20, effect: 4 },
+    { lv: 5, point: 20, gold: 500000, stone: 40, effect: 5 },
+    { lv: 6, point: 30, gold: 1000000, stone: 60, effect: 6 },
+    { lv: 7, point: 45, gold: 2000000, stone: 90, effect: 10 },
+    { lv: 8, point: 60, gold: 5000000, stone: 120, effect: 15 },
+    { lv: 9, point: 80, gold: 7000000, stone: 160, effect: 30 },
+  ],
+
+  // [세레니티] 원터치 모래 (솔을 든 채로 쉬프트 우클릭 시 수상한 모래 조사 즉시 완료)
+  ONE_TOUCH_SAND: [
+    { lv: 1, point: 100, gold: 10000000, stone: 200, effect: 1 },
+  ],
+
+  // [세레니티] 널 위해 준비했어 (하루 수렵꾼 호감도 아이템 개수)
+  GIFT_READY: [
+    { lv: 1, point: 25, gold: 2500000, stone: 50, effect: 4 },
+    { lv: 2, point: 50, gold: 4500000, stone: 100, effect: 5 },
+  ],
 };
+
+// ────────────────────────────────────────────────────────────────
+// 세이지 대검 강화 레벨별 사냥 드랍 (강화 1-15)
+// lootDrops: 초식 동물 사냥 시 전리품 기본 드랍 개수
+// fragmentChance: 각인석 조각 드랍 확률 %
+// sandChance: 수상한 모래 드랍 확률 %
+// ────────────────────────────────────────────────────────────────
+export const SWORD_DATA = [
+  { level: 1, lootDrops: 1, fragmentChance: 2, sandChance: 0 },
+  { level: 2, lootDrops: 2, fragmentChance: 5, sandChance: 0 },
+  { level: 3, lootDrops: 2, fragmentChance: 5, sandChance: 0 },
+  { level: 4, lootDrops: 2, fragmentChance: 7, sandChance: 0 },
+  { level: 5, lootDrops: 3, fragmentChance: 7, sandChance: 0 },
+  { level: 6, lootDrops: 3, fragmentChance: 9, sandChance: 0 },
+  { level: 7, lootDrops: 3, fragmentChance: 9, sandChance: 0 },
+  { level: 8, lootDrops: 4, fragmentChance: 12, sandChance: 0 },
+  { level: 9, lootDrops: 4, fragmentChance: 12, sandChance: 3 },
+  { level: 10, lootDrops: 6, fragmentChance: 17, sandChance: 3 },
+  { level: 11, lootDrops: 6, fragmentChance: 17, sandChance: 3 },
+  { level: 12, lootDrops: 7, fragmentChance: 22, sandChance: 4 },
+  { level: 13, lootDrops: 7, fragmentChance: 22, sandChance: 4 },
+  { level: 14, lootDrops: 8, fragmentChance: 27, sandChance: 5 },
+  { level: 15, lootDrops: 10, fragmentChance: 32, sandChance: 5 },
+] as const;
+
+// 혼이 깃든 가죽 희귀도 → 영혼 명품(가죽 명품) 등급 매핑
+export const LEATHER_TIERS = [
+  { rarity: '고독한', grade: 'NORMAL', rate: 0.40, price: 35000 },
+  { rarity: '신비한', grade: 'RARE', rate: 0.30, price: 38000 },
+  { rarity: '활기찬', grade: 'EPIC', rate: 0.15, price: 70000 },
+  { rarity: '특이한', grade: 'LEGENDARY', rate: 0.10, price: 105000 },
+  { rarity: '화끈한', grade: 'MYTHIC', rate: 0.05, price: 210000 },
+] as const;
+
+// 명품 1개 제작당 소모되는 초식 전리품 (반짝 광택제 32 + 장인 인증 도장 32)
+export const LOOT_PER_LEATHER = 64;
+
+// ────────────────────────────────────────────────────────────────
+// 수렵꾼 호감도 등 스킬트리 외부 progression effect per level (index = level, 0 = 미보유)
+// ────────────────────────────────────────────────────────────────
+// 흔적 추적: 추가 육식 동물 소환 알 드랍 확률 %
+export const TRAIL_TRACK_RATES = [0, 1, 2, 3, 4, 5];
+// 조각 탐색: 각인석 조각 드랍 확률 bonus %
+export const FRAGMENT_SEARCH_BONUSES = [0, 1, 3, 5];
+// 조각 공명: 공명 발동 확률 %
+export const FRAGMENT_RESONANCE_RATES = [0, 0.5, 1.0, 1.5, 2.0, 3.0];
+// 모래 탐색: 수상한 모래 드랍 확률 bonus %
+export const SAND_SEARCH_BONUSES = [0, 1, 2, 3];
+// 전리품 행운: 추가 전리품 드랍 확률 %
+export const LOOT_LUCK_RATES = [0, 25, 50, 75, 100];
+// 사냥꾼 룰렛: 주사위 등장 확률 %
+export const HUNTER_ROULETTE_RATES = [0, 1, 2, 3, 4, 5];
+
+// ────────────────────────────────────────────────────────────────
+// 스킬트리 effect를 lv0(기본값) 포함 배열로 변환
+// → HUNTER_SKILL_DATA가 단일 진실 소스가 되도록 derived
+// ────────────────────────────────────────────────────────────────
+const withBase = <K extends keyof typeof HUNTER_SKILL_DATA>(base: number, key: K): number[] =>
+  [base, ...HUNTER_SKILL_DATA[key].map((d) => d.effect)];
+
+// 피 냄새가 나: 육식 동물 등장 확률 %
+export const PREDATOR_SPAWN_RATES = withBase(0, 'PREDATOR_SPAWN');
+// 상태 좋네!: 포획물 판매가 증가 %
+export const CAPTURE_PRICE_BONUSES = withBase(0, 'CAPTURE_PRICE');
+// 검증된 방식: 각인석 조사 성공 확률 % (lv0 base 30%)
+export const ENGRAVE_SUCCESS_RATES = withBase(30, 'ENGRAVE_SUCCESS');
+// 원혼 사냥꾼: 원혼 판매가 증가 %
+export const WRAITH_PRICE_BONUSES = withBase(0, 'WRAITH_PRICE');
+// 변종 개체: 영혼 추가 드랍 확률 %
+export const VARIANT_SOUL_RATES = withBase(0, 'SOUL_DROP');
+// 넌 내 거야!: 덫 포획 성공 확률 % (lv0 base 10%)
+export const TRAP_SUCCESS_RATES = withBase(10, 'TRAP_SUCCESS');
+// 현상금 사냥꾼: 혼이 깃든 가죽 드랍 확률 % (lv0 base 3%)
+export const BOUNTY_HIDE_RATES = withBase(3, 'BOUNTY_HUNTER');
+// 장인의 품격: 영혼 명품 판매가 증가 %
+export const CRAFTSMAN_DIGNITY_BONUSES = withBase(0, 'CRAFTSMAN_DIGNITY');

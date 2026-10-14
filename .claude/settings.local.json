@@ -91,7 +91,11 @@
       "Bash(git add *)",
       "Bash(git commit *)",
       "Bash(Select-String -Pattern \"alchemy|potion|연금\")",
-      "Bash(Select-Object -First 30)"
+      "Bash(Select-Object -First 30)",
+      "Bash(dir C:\\\\Users\\\\eeheu\\\\Documents\\\\GitHub\\\\ddingTown\\\\app\\\\\\(hunter\\)\\\\hunter\\\\guide *)",
+      "Bash(dir C:\\\\Users\\\\eeheu\\\\Documents\\\\GitHub\\\\ddingTown\\\\app\\\\\\(hunter\\)\\\\hunter\\\\setting *)",
+      "Bash(dir C:\\\\Users\\\\eeheu\\\\Documents\\\\GitHub\\\\ddingTown\\\\features\\\\\\(hunter\\)\\\\hunter\\\\guide *)",
+      "Bash(dir C:\\\\Users\\\\eeheu\\\\Documents\\\\GitHub\\\\ddingTown\\\\features\\\\\\(hunter\\)\\\\hunter\\\\setting *)"
     ]
   }
 }

@@ -9,7 +9,7 @@ import { ConfigTabBar } from '@/shared/components/config-tab-bar';
 import { CoinIcon } from '@/shared/components/coin-icon';
 import { EngravingCard } from '@/shared/components/engraving-card';
 import { useHunterRevenue } from '../hooks/use-hunter-revenue';
-import { SWORD_DATA, VARIANT_SOUL_RATES, TRAP_SUCCESS_RATES, PREDATOR_SPAWN_RATES, CAPTURE_PRICE_BONUSES, ENGRAVE_SUCCESS_RATES, WRAITH_PRICE_BONUSES, HUNTER_ROULETTE_RATES, LOOT_LUCK_RATES } from '../lib/calculate-hunter-revenue';
+import { SWORD_DATA, VARIANT_SOUL_RATES, TRAP_SUCCESS_RATES, PREDATOR_SPAWN_RATES, CAPTURE_PRICE_BONUSES, ENGRAVE_SUCCESS_RATES, WRAITH_PRICE_BONUSES, HUNTER_ROULETTE_RATES, LOOT_LUCK_RATES, BOUNTY_HIDE_RATES, CRAFTSMAN_DIGNITY_BONUSES, LEATHER_TIERS } from '@/lib/data/hunter_info';
 import { Label } from '@/shared/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select';
 import { HUNTER_ENGRAVING, HUNTER_INSCRIPTION_META } from '@/lib/data/inscription';
@@ -42,6 +42,8 @@ const EXPERT_IMG: Record<string, string> = {
   variantLevel: cdn('/img/hunter/expert/skill_hunting_10.png'),
   engraveLevel: cdn('/img/hunter/expert/skill_hunting_13.png'),
   wraithLevel: cdn('/img/hunter/expert/skill_hunting_17.png'),
+  bountyHunterLevel: cdn('/img/hunter/expert/skill_hunting_21.png'),
+  craftsmanDignityLevel: cdn('/img/hunter/expert/skill_hunting_22.png'),
 };
 
 const ENGRAVING_IMG: Record<string, string> = {
@@ -58,6 +60,8 @@ const CONFIG_TABS = [
   { key: 'stat', label: '스탯' },
   { key: 'engraving', label: '각인' },
 ];
+
+const LEATHER_EXPECTED_VALUE = LEATHER_TIERS.reduce((sum, t) => sum + t.rate * t.price, 0);
 
 function NumberInput({
   label, value, onChange, step = 1, min = 0, suffix, placeholder,
@@ -137,12 +141,52 @@ function SectionToggle({
   );
 }
 
+function ExpertSection({
+  title, count, activeCount, open, onToggle, children,
+}: {
+  title: string;
+  count: number;
+  activeCount: number;
+  open: boolean;
+  onToggle: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="rounded-lg bg-muted border border-border overflow-hidden">
+      <button
+        type="button"
+        onClick={onToggle}
+        className="w-full flex items-center justify-between px-3 py-2 hover:bg-muted-foreground/5 transition-colors"
+      >
+        <div className="flex items-center gap-2">
+          <span className="text-xs font-semibold text-foreground">{title}</span>
+          <span className="text-[10px] font-mono text-muted-foreground bg-background/60 border border-border rounded-full px-1.5 py-0.5">
+            {activeCount}/{count}
+          </span>
+        </div>
+        <ChevronDown className={cn("w-3.5 h-3.5 text-muted-foreground transition-transform", open && "rotate-180")} />
+      </button>
+      {open && (
+        <div className="px-3 pb-3 pt-1 space-y-4">
+          {children}
+        </div>
+      )}
+    </div>
+  );
+}
+
 
 export function HunterRevenueClient() {
   const { config, update, result, isLoggedIn } = useHunterRevenue();
   const [activeTab, setActiveTab] = useState('basic');
   const [activeEngravingTab, setActiveEngravingTab] = useState<'herbivore' | 'inscription'>('herbivore');
   const [itemsCollapsed, setItemsCollapsed] = useState(false);
+  const [leatherTableOpen, setLeatherTableOpen] = useState(true);
+  const [openExpertSections, setOpenExpertSections] = useState<Record<string, boolean>>({
+    common: true, predator: true, inscription: true, leather: true,
+  });
+  const toggleExpertSection = (key: string) =>
+    setOpenExpertSections(prev => ({ ...prev, [key]: !prev[key] }));
   const gamePrices = useGamePrices();
   const [excludeStoneValue, setExcludeStoneValue] = useLocalStorage<boolean>('ddingTown_hunter_recommend_exclude_stone', false);
   const [excludeSpValue, setExcludeSpValue] = useLocalStorage<boolean>('ddingTown_hunter_recommend_exclude_sp', false);
@@ -228,14 +272,14 @@ export function HunterRevenueClient() {
                       </span>
                     </div>
                     <input
-                      type="range" min={3000} max={8000} step={100} value={config.stamina}
+                      type="range" min={3000} max={9000} step={100} value={config.stamina}
                       onChange={e => update('stamina', Number(e.target.value))}
                       className="w-full h-1.5 rounded-lg appearance-none cursor-pointer accent-rose-500 bg-border"
                     />
                     <div className="flex justify-between text-[10px] text-muted-foreground font-mono">
                       <span>3,000</span>
                       <span>초식 사냥 횟수 {Math.round(config.stamina / 10).toLocaleString()}회</span>
-                      <span>8,000</span>
+                      <span>9,000</span>
                     </div>
                   </div>
 
@@ -262,10 +306,11 @@ export function HunterRevenueClient() {
                       <Label className="text-xs text-muted-foreground font-semibold">수익원 활성화</Label>
                     </div>
                     <div className="flex flex-wrap gap-2">
-                      <SectionToggle label="계약서" enabled={config.contractEnabled} onChange={v => update('contractEnabled', v)} color="bg-amber-500/10 text-amber-500 border-amber-500/30" />
-                      <SectionToggle label="각인석" enabled={config.inscriptionEnabled} onChange={v => update('inscriptionEnabled', v)} color="bg-purple-500/10 text-purple-500 border-purple-500/30" />
-                      <SectionToggle label="육식동물" enabled={config.predatorEnabled} onChange={v => update('predatorEnabled', v)} color="bg-sky-500/10 text-sky-500 border-sky-500/30" />
-                      <SectionToggle label="공룡" enabled={config.dinoEnabled} onChange={v => update('dinoEnabled', v)} color="bg-rose-500/10 text-rose-500 border-rose-500/30" />
+                      <SectionToggle label="계약서" enabled={config.contractEnabled} onChange={v => update('contractEnabled', v)} color="bg-gray-500/10 text-gray-500 border-gray-500/30" />
+                      <SectionToggle label="각인석" enabled={config.inscriptionEnabled} onChange={v => update('inscriptionEnabled', v)} color="bg-blue-500/10 text-blue-500 border-blue-500/30" />
+                      <SectionToggle label="육식동물" enabled={config.predatorEnabled} onChange={v => update('predatorEnabled', v)} color="bg-green-500/10 text-green-500 border-green-500/30" />
+                      <SectionToggle label="공룡" enabled={config.dinoEnabled} onChange={v => update('dinoEnabled', v)} color="bg-yellow-500/10 text-yellow-500 border-yellow-500/30" />
+                      <SectionToggle label="가죽 명품" enabled={config.leatherEnabled} onChange={v => update('leatherEnabled', v)} color="bg-pink-500/10 text-pink-500 border-pink-500/30" />
                     </div>
                   </div>
                 </div>
@@ -286,19 +331,58 @@ export function HunterRevenueClient() {
                         전문가 세팅에서 변경
                       </Link>
                     </div>
-                    <div className="mt-3 space-y-4 p-3 rounded-lg bg-muted border border-border">
-                      <LevelSlider label="피 냄새가 나" value={config.predatorSpawnLevel} onChange={v => update('predatorSpawnLevel', v)} max={3} imgSrc={cdn("/img/hunter/expert/skill_hunting_12.png")}
-                        effectText={`등장 ${PREDATOR_SPAWN_RATES[config.predatorSpawnLevel]}%`} />
-                      <LevelSlider label="상태 좋네!" value={config.capturePriceLevel} onChange={v => update('capturePriceLevel', v)} max={6} imgSrc={cdn("/img/hunter/expert/skill_hunting_14.png")}
-                        effectText={`판매가 +${CAPTURE_PRICE_BONUSES[config.capturePriceLevel]}%`} />
-                      <LevelSlider label="넌 내거야!" value={config.trapSuccessLevel} onChange={v => update('trapSuccessLevel', v)} max={6} imgSrc={cdn("/img/hunter/expert/skill_hunting_15.png")}
-                        effectText={`포획 ${TRAP_SUCCESS_RATES[config.trapSuccessLevel]}% · 쇠약 ${Math.min(100, TRAP_SUCCESS_RATES[config.trapSuccessLevel] + 60)}%`} />
-                      <LevelSlider label="변종 개체" value={config.variantLevel} onChange={v => update('variantLevel', v)} max={10} imgSrc={cdn("/img/hunter/expert/skill_hunting_10.png")}
-                        effectText={`영혼 ${VARIANT_SOUL_RATES[config.variantLevel]}%`} />
-                      <LevelSlider label="검증된 방식" value={config.engraveLevel} onChange={v => update('engraveLevel', v)} max={4} imgSrc={cdn("/img/hunter/expert/skill_hunting_13.png")}
-                        effectText={`조사 성공 ${ENGRAVE_SUCCESS_RATES[config.engraveLevel]}%`} />
-                      <LevelSlider label="원혼 사냥꾼" value={config.wraithLevel} onChange={v => update('wraithLevel', v)} max={10} imgSrc={cdn("/img/hunter/expert/skill_hunting_17.png")}
-                        effectText={`공룡 판매 +${WRAITH_PRICE_BONUSES[config.wraithLevel]}%`} />
+                    <div className="mt-3 space-y-2">
+                      <ExpertSection
+                        title="공통/드롭"
+                        count={1}
+                        activeCount={[config.variantLevel].filter(v => v > 0).length}
+                        open={openExpertSections.common}
+                        onToggle={() => toggleExpertSection('common')}
+                      >
+                        <LevelSlider label="변종 개체" value={config.variantLevel} onChange={v => update('variantLevel', v)} max={10} imgSrc={cdn("/img/hunter/expert/skill_hunting_10.png")}
+                          effectText={`영혼 ${VARIANT_SOUL_RATES[config.variantLevel]}%`} />
+                      </ExpertSection>
+
+                      <ExpertSection
+                        title="육식동물"
+                        count={3}
+                        activeCount={[config.predatorSpawnLevel, config.capturePriceLevel, config.trapSuccessLevel].filter(v => v > 0).length}
+                        open={openExpertSections.predator}
+                        onToggle={() => toggleExpertSection('predator')}
+                      >
+                        <LevelSlider label="피 냄새가 나" value={config.predatorSpawnLevel} onChange={v => update('predatorSpawnLevel', v)} max={3} imgSrc={cdn("/img/hunter/expert/skill_hunting_12.png")}
+                          effectText={`등장 ${PREDATOR_SPAWN_RATES[config.predatorSpawnLevel]}%`} />
+                        <LevelSlider label="상태 좋네!" value={config.capturePriceLevel} onChange={v => update('capturePriceLevel', v)} max={6} imgSrc={cdn("/img/hunter/expert/skill_hunting_14.png")}
+                          effectText={`판매가 +${CAPTURE_PRICE_BONUSES[config.capturePriceLevel]}%`} />
+                        <LevelSlider label="넌 내거야!" value={config.trapSuccessLevel} onChange={v => update('trapSuccessLevel', v)} max={6} imgSrc={cdn("/img/hunter/expert/skill_hunting_15.png")}
+                          effectText={`포획 ${TRAP_SUCCESS_RATES[config.trapSuccessLevel]}% · 쇠약 ${Math.min(100, TRAP_SUCCESS_RATES[config.trapSuccessLevel] + 60)}%`} />
+                      </ExpertSection>
+
+                      <ExpertSection
+                        title="각인석 & 공룡"
+                        count={2}
+                        activeCount={[config.engraveLevel, config.wraithLevel].filter(v => v > 0).length}
+                        open={openExpertSections.inscription}
+                        onToggle={() => toggleExpertSection('inscription')}
+                      >
+                        <LevelSlider label="검증된 방식" value={config.engraveLevel} onChange={v => update('engraveLevel', v)} max={4} imgSrc={cdn("/img/hunter/expert/skill_hunting_13.png")}
+                          effectText={`조사 성공 ${ENGRAVE_SUCCESS_RATES[config.engraveLevel]}%`} />
+                        <LevelSlider label="원혼 사냥꾼" value={config.wraithLevel} onChange={v => update('wraithLevel', v)} max={10} imgSrc={cdn("/img/hunter/expert/skill_hunting_17.png")}
+                          effectText={`공룡 판매 +${WRAITH_PRICE_BONUSES[config.wraithLevel]}%`} />
+                      </ExpertSection>
+
+                      <ExpertSection
+                        title="가죽 명품"
+                        count={2}
+                        activeCount={[config.bountyHunterLevel, config.craftsmanDignityLevel].filter(v => v > 0).length}
+                        open={openExpertSections.leather}
+                        onToggle={() => toggleExpertSection('leather')}
+                      >
+                        <LevelSlider label="현상금 사냥꾼" value={config.bountyHunterLevel} onChange={v => update('bountyHunterLevel', v)} max={5} imgSrc={cdn("/img/hunter/expert/skill_hunting_21.png")}
+                          effectText={`가죽 드롭 ${BOUNTY_HIDE_RATES[config.bountyHunterLevel]}%`} />
+                        <LevelSlider label="장인의 품격" value={config.craftsmanDignityLevel} onChange={v => update('craftsmanDignityLevel', v)} max={9} imgSrc={cdn("/img/hunter/expert/skill_hunting_22.png")}
+                          effectText={`명품 판매가 +${CRAFTSMAN_DIGNITY_BONUSES[config.craftsmanDignityLevel]}%`} />
+                      </ExpertSection>
                     </div>
                     <p className="text-[10px] text-muted-foreground/70 mt-2">
                       스펙은 전문가 세팅 페이지에 저장된 값을 사용합니다.
@@ -431,6 +515,63 @@ export function HunterRevenueClient() {
                 </div>
               )}
             </section>
+
+            {/* 혼이 깃든 가죽 드롭 테이블 */}
+            <section className="bg-card p-6 rounded-2xl border border-pink-500/40 shadow-sm">
+              <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center gap-2">
+                  <img
+                    src={cdn('/img/hunter/island/spirit_leather.png')}
+                    alt="혼이 깃든 가죽"
+                    width={20}
+                    height={20}
+                    className="object-contain [image-rendering:pixelated]"
+                  />
+                  <h3 className="text-base font-semibold text-foreground">혼이 깃든 가죽</h3>
+                  <span className="text-xs text-pink-600 dark:text-pink-400 font-medium bg-pink-500/10 px-2 py-0.5 rounded-full">
+                    {BOUNTY_HIDE_RATES[config.bountyHunterLevel]}% 확률
+                  </span>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setLeatherTableOpen(v => !v)}
+                className="w-full flex items-center justify-between text-[10px] text-muted-foreground mb-2 hover:text-foreground transition-colors"
+              >
+                <span>
+                  드롭 테이블 (1장당 기대값 {formatNum(LEATHER_EXPECTED_VALUE * (1 + CRAFTSMAN_DIGNITY_BONUSES[config.craftsmanDignityLevel] / 100))}G
+                  {config.craftsmanDignityLevel > 0})
+                </span>
+                <ChevronDown className={cn("w-3.5 h-3.5 transition-transform", leatherTableOpen && "rotate-180")} />
+              </button>
+              {leatherTableOpen && (
+                <div className="space-y-1">
+                  {LEATHER_TIERS.map((tier, i) => {
+                    const adjustedPrice = tier.price * (1 + CRAFTSMAN_DIGNITY_BONUSES[config.craftsmanDignityLevel] / 100);
+                    return (
+                      <div key={i} className="flex items-center justify-between text-xs py-1 border-b border-border/50 last:border-0">
+                        <div className="flex items-center gap-2">
+                          <span className="w-10 text-right font-mono text-muted-foreground">{(tier.rate * 100).toFixed(0)}%</span>
+                          <img
+                            src={cdn(`/img/hunter/island/soul_leather_${i + 1}.png`)}
+                            alt={tier.rarity}
+                            width={18}
+                            height={18}
+                            className="object-contain [image-rendering:pixelated]"
+                          />
+                          <span className="text-foreground">{tier.rarity}</span>
+                          <span className="text-[10px] text-muted-foreground">{tier.grade}</span>
+                        </div>
+                        <span className="font-mono text-muted-foreground">
+                          {(adjustedPrice / 10000).toFixed(1)}만G
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </section>
           </div>
 
           {/* ── Right: Results ── */}
@@ -456,10 +597,11 @@ export function HunterRevenueClient() {
                 <p className="text-[9px] text-white/30">* 육식동물 최저 체력 포획 · 각인석 조사비용 ·  공룡 계약서 비용 반영 · 비용 차감 후 금액입니다</p>
                 <div className="pt-3 border-t border-white/20 space-y-1.5">
                   {[
-                    { label: '계약서', img: cdn('/img/hunter/island/soul_contract_blue.png'), revenue: result.contractRevenue, enabled: config.contractEnabled, sub: config.contractEnabled && result.contractMaterialCostPerDay > 0 ? `영혼불꽃 ${Math.round(result.contractMaterialCostPerDay).toLocaleString()}` : undefined },
+                    { label: '계약서', img: cdn('/img/hunter/island/soul_contract_blue.png'), revenue: result.contractRevenue, enabled: config.contractEnabled, sub: config.contractEnabled ? [result.contractMaterialCostPerDay > 0 ? `영혼불꽃 ${Math.round(result.contractMaterialCostPerDay).toLocaleString()}` : null, result.leatherLootCost > 0 ? `가죽 가공 -${Math.round(result.leatherLootCost)}전리품` : null].filter(Boolean).join(' · ') || undefined : undefined },
                     { label: '각인석', img: cdn('/img/hunter/island/suspicious_engraving_stone.png'), revenue: result.inscriptionRevenue, enabled: config.inscriptionEnabled, sub: config.inscriptionEnabled && result.investigationCostPerDay > 0 ? `조사 비용 ${Math.round(result.investigationCostPerDay).toLocaleString()}` : undefined },
                     { label: '육식동물', img: cdn('/img/hunter/island/leopard_egg.png'), revenue: result.predatorRevenue, enabled: config.predatorEnabled, sub: config.predatorEnabled && result.trapCostPerDay > 0 ? `덫 비용 ${Math.round(result.trapCostPerDay).toLocaleString()}` : undefined },
                     { label: '공룡', img: cdn('/img/hunter/island/fossil_sand_1.png'), revenue: result.dinoRevenue, enabled: config.dinoEnabled, sub: config.dinoEnabled && result.dinoContractCost > 0 ? `계약서 ${Math.round(result.dinoContractCost).toLocaleString()}` : undefined },
+                    { label: '가죽 명품', img: cdn('/img/hunter/island/leather_handbag.png'), revenue: result.leatherRevenue, enabled: config.leatherEnabled, sub: config.leatherEnabled && result.hidesPerDay > 0 ? `가죽 ${result.hidesPerDay.toFixed(1)}장 · 품격 +${result.craftsmanBonus}%` : undefined },
                   ].map(({ label, img, revenue, enabled, sub }) => (
                     <div key={label} className={`flex items-center justify-between text-[11px] ${enabled ? '' : 'opacity-40'}`}>
                       <span className="flex items-center gap-1.5 text-white/70">
@@ -516,14 +658,14 @@ export function HunterRevenueClient() {
                         </div>
                       </div>
 
-                      <div className={`p-3 rounded-xl border flex items-center gap-2 transition-all ${config.predatorEnabled ? 'bg-sky-500/10 border-sky-500/30' : 'bg-muted/40 border-dashed border-border opacity-60'}`}>
+                      <div className={`p-3 rounded-xl border flex items-center gap-2 transition-all ${config.predatorEnabled ? 'bg-green-500/10 border-green-500/30' : 'bg-muted/40 border-dashed border-border opacity-60'}`}>
                         <img src={cdn("/img/hunter/island/leopard_egg.png")} alt="육식동물" width={28} height={28} className={`object-contain [image-rendering:pixelated] shrink-0 ${!config.predatorEnabled ? 'grayscale' : ''}`} />
                         <div className="flex flex-col gap-0.5">
-                          <div className={`text-[10px] ${config.predatorEnabled ? 'text-sky-700 dark:text-sky-300' : 'text-muted-foreground'}`}>육식동물</div>
-                          <div className={`font-bold font-mono text-sm leading-tight ${config.predatorEnabled ? 'text-sky-700 dark:text-sky-300' : 'text-muted-foreground'}`}>
+                          <div className={`text-[10px] ${config.predatorEnabled ? 'text-green-700 dark:text-green-300' : 'text-muted-foreground'}`}>육식동물</div>
+                          <div className={`font-bold font-mono text-sm leading-tight ${config.predatorEnabled ? 'text-green-700 dark:text-green-300' : 'text-muted-foreground'}`}>
                             {result.capturedPredatorsPerDay.toFixed(1)}마리
                           </div>
-                          <div className={`text-[9px] ${config.predatorEnabled ? 'text-sky-600/70 dark:text-sky-400/70' : 'text-muted-foreground'}`}>
+                          <div className={`text-[9px] ${config.predatorEnabled ? 'text-green-600/70 dark:text-green-400/70' : 'text-muted-foreground'}`}>
                             등장 {result.predatorsPerDay.toFixed(1)} · 덫 평균 {(1 / result.captureRate).toFixed(1)}회
                           </div>
                         </div>
@@ -542,7 +684,7 @@ export function HunterRevenueClient() {
                         </div>
                       </div>
 
-                      <div className={`p-3 rounded-xl border flex items-center gap-2 transition-all ${config.dinoEnabled && SWORD_DATA[config.swordLevel - 1].sandChance > 0 ? 'bg-rose-500/10 border-rose-500/30' : 'bg-muted/40 border-dashed border-border opacity-60'}`}>
+                      <div className={`p-3 rounded-xl border flex items-center gap-2 transition-all ${config.dinoEnabled && SWORD_DATA[config.swordLevel - 1].sandChance > 0 ? 'bg-yellow-500/10 border-yellow-500/30' : 'bg-muted/40 border-dashed border-border opacity-60'}`}>
                         <div className="relative shrink-0">
                           <img src={cdn("/img/hunter/island/fossil_sand_1.png")} alt="공룡 모래" width={28} height={28} className={`object-contain [image-rendering:pixelated] ${(!config.dinoEnabled || SWORD_DATA[config.swordLevel - 1].sandChance === 0) ? 'grayscale opacity-40' : ''}`} />
                           {SWORD_DATA[config.swordLevel - 1].sandChance === 0 && (
@@ -550,11 +692,11 @@ export function HunterRevenueClient() {
                           )}
                         </div>
                         <div className="flex flex-col gap-0.5">
-                          <div className={`text-[10px] ${config.dinoEnabled && SWORD_DATA[config.swordLevel - 1].sandChance > 0 ? 'text-rose-700 dark:text-rose-300' : 'text-muted-foreground'}`}>공룡 모래</div>
-                          <div className={`font-bold font-mono text-sm leading-tight ${config.dinoEnabled && SWORD_DATA[config.swordLevel - 1].sandChance > 0 ? 'text-rose-700 dark:text-rose-300' : 'text-muted-foreground'}`}>
+                          <div className={`text-[10px] ${config.dinoEnabled && SWORD_DATA[config.swordLevel - 1].sandChance > 0 ? 'text-yellow-700 dark:text-yellow-300' : 'text-muted-foreground'}`}>공룡 모래</div>
+                          <div className={`font-bold font-mono text-sm leading-tight ${config.dinoEnabled && SWORD_DATA[config.swordLevel - 1].sandChance > 0 ? 'text-yellow-700 dark:text-yellow-300' : 'text-muted-foreground'}`}>
                             {result.sandPerDay.toFixed(1)}개
                           </div>
-                          <div className={`text-[9px] ${config.dinoEnabled && SWORD_DATA[config.swordLevel - 1].sandChance > 0 ? 'text-rose-600/70 dark:text-rose-400/70' : 'text-muted-foreground'}`}>
+                          <div className={`text-[9px] ${config.dinoEnabled && SWORD_DATA[config.swordLevel - 1].sandChance > 0 ? 'text-yellow-600/70 dark:text-yellow-400/70' : 'text-muted-foreground'}`}>
                             ({result.sandPerDay.toFixed(1)}개)
                           </div>
                         </div>
@@ -572,6 +714,19 @@ export function HunterRevenueClient() {
                           </div>
                         </div>
                       </div>
+
+                      <div className={`p-3 rounded-xl border flex items-center gap-2 transition-all ${config.leatherEnabled ? 'bg-pink-500/10 border-pink-500/30' : 'bg-muted/40 border-dashed border-border opacity-60'}`}>
+                        <img src={cdn("/img/hunter/island/spirit_leather.png")} alt="혼이 깃든 가죽" width={28} height={28} className={`object-contain [image-rendering:pixelated] shrink-0 ${!config.leatherEnabled ? 'grayscale opacity-40' : ''}`} />
+                        <div className="flex flex-col gap-0.5">
+                          <div className={`text-[10px] ${config.leatherEnabled ? 'text-pink-700 dark:text-pink-300' : 'text-muted-foreground'}`}>혼이 깃든 가죽</div>
+                          <div className={`font-bold font-mono text-sm leading-tight ${config.leatherEnabled ? 'text-pink-700 dark:text-pink-300' : 'text-muted-foreground'}`}>
+                            {result.hidesPerDay.toFixed(1)}장
+                          </div>
+                          <div className={`text-[9px] ${config.leatherEnabled ? 'text-pink-600/70 dark:text-pink-400/70' : 'text-muted-foreground'}`}>
+                            ({(result.hideDropRate * 100).toFixed(1)}% 확률)
+                          </div>
+                        </div>
+                      </div>
                     </div>
                   </section>
 
@@ -581,28 +736,28 @@ export function HunterRevenueClient() {
                       <h3 className="text-sm font-semibold text-foreground">예상 가공 아이템</h3>
                     </div>
                     <div className="grid grid-cols-2 gap-3">
-                      <div className={`p-3 rounded-xl border flex items-center gap-2 transition-all ${config.contractEnabled ? 'bg-amber-500/10 border-amber-500/30' : 'bg-muted/40 border-dashed border-border opacity-60'}`}>
+                      <div className={`p-3 rounded-xl border flex items-center gap-2 transition-all ${config.contractEnabled ? 'bg-gray-500/10 border-gray-500/30' : 'bg-muted/40 border-dashed border-border opacity-60'}`}>
                         <img src={cdn("/img/hunter/island/soul_contract_blue.png")} alt="계약서" width={28} height={28} className={`object-contain [image-rendering:pixelated] shrink-0 ${!config.contractEnabled ? 'grayscale' : ''}`} />
                         <div className="flex flex-col gap-0.5">
-                          <div className={`text-[10px] ${config.contractEnabled ? 'text-amber-700 dark:text-amber-300' : 'text-muted-foreground'}`}>계약서</div>
-                          <div className={`font-bold font-mono text-sm leading-tight ${config.contractEnabled ? 'text-amber-700 dark:text-amber-300' : 'text-muted-foreground'}`}>
+                          <div className={`text-[10px] ${config.contractEnabled ? 'text-gray-700 dark:text-gray-300' : 'text-muted-foreground'}`}>계약서</div>
+                          <div className={`font-bold font-mono text-sm leading-tight ${config.contractEnabled ? 'text-gray-700 dark:text-gray-300' : 'text-muted-foreground'}`}>
                             {result.contractsPerDay}장
                           </div>
                         </div>
                       </div>
 
-                      <div className="p-3 rounded-xl border bg-purple-500/10 border-purple-500/30 flex items-center gap-2">
+                      <div className="p-3 rounded-xl border bg-blue-500/10 border-blue-500/30 flex items-center gap-2">
                         <img src={cdn("/img/hunter/island/suspicious_engraving_stone.png")} alt="수상한 각인석" width={28} height={28} className="object-contain [image-rendering:pixelated] shrink-0" />
                         <div className="flex flex-col gap-0.5">
-                          <div className="text-[10px] text-purple-700 dark:text-purple-300">수상한 각인석</div>
-                          <div className="font-bold font-mono text-sm leading-tight text-purple-700 dark:text-purple-300">
+                          <div className="text-[10px] text-blue-700 dark:text-blue-300">수상한 각인석</div>
+                          <div className="font-bold font-mono text-sm leading-tight text-blue-700 dark:text-blue-300">
                             {result.investigationsPerDay.toFixed(1)}개
                           </div>
                         </div>
                       </div>
 
-                      <div className={`col-span-2 p-3 rounded-xl border transition-all ${config.predatorEnabled ? 'bg-sky-500/10 border-sky-500/30' : 'bg-muted/40 border-dashed border-border opacity-60'}`}>
-                        <div className={`text-[10px] mb-2 ${config.predatorEnabled ? 'text-sky-700 dark:text-sky-300' : 'text-muted-foreground'}`}>육식동물 등급별</div>
+                      <div className={`col-span-2 p-3 rounded-xl border transition-all ${config.predatorEnabled ? 'bg-green-500/10 border-green-500/30' : 'bg-muted/40 border-dashed border-border opacity-60'}`}>
+                        <div className={`text-[10px] mb-2 ${config.predatorEnabled ? 'text-green-700 dark:text-green-300' : 'text-muted-foreground'}`}>육식동물 등급별</div>
                         <div className="grid grid-cols-3 gap-2">
                           {[
                             { img: cdn('/img/hunter/island/crocodile_1.png'), label: '쇠약한', value: result.capturedPredatorWeakPerDay, pct: '60%' },
@@ -611,15 +766,15 @@ export function HunterRevenueClient() {
                           ].map(({ img, label, value, pct }) => (
                             <div key={label} className="flex flex-col items-center gap-1 text-center">
                               <img src={img} alt={label} width={24} height={24} className={`object-contain [image-rendering:pixelated] ${!config.predatorEnabled ? 'grayscale' : ''}`} />
-                              <div className={`font-bold font-mono text-sm leading-tight ${config.predatorEnabled ? 'text-sky-700 dark:text-sky-300' : 'text-muted-foreground'}`}>{value.toFixed(1)}<span className="text-[10px] font-normal ml-0.5">마리</span></div>
-                              <div className={`text-[9px] ${config.predatorEnabled ? 'text-sky-600/70 dark:text-sky-400/70' : 'text-muted-foreground'}`}>{label} · {pct}</div>
+                              <div className={`font-bold font-mono text-sm leading-tight ${config.predatorEnabled ? 'text-green-700 dark:text-green-300' : 'text-muted-foreground'}`}>{value.toFixed(1)}<span className="text-[10px] font-normal ml-0.5">마리</span></div>
+                              <div className={`text-[9px] ${config.predatorEnabled ? 'text-green-600/70 dark:text-green-400/70' : 'text-muted-foreground'}`}>{label} · {pct}</div>
                             </div>
                           ))}
                         </div>
                       </div>
 
-                      <div className="col-span-2 p-3 rounded-xl border bg-purple-500/10 border-purple-500/30">
-                        <div className="text-[10px] text-purple-700 dark:text-purple-300 mb-2">각인석 등급별</div>
+                      <div className="col-span-2 p-3 rounded-xl border bg-blue-500/10 border-blue-500/30">
+                        <div className="text-[10px] text-blue-700 dark:text-blue-300 mb-2">각인석 등급별</div>
                         <div className="grid grid-cols-3 gap-2">
                           {[
                             { img: cdn('/img/hunter/engraving_stone/low_blue_engraving_stone.png'), label: '투박', value: result.roughStonesPerDay, pct: '70%' },
@@ -628,15 +783,15 @@ export function HunterRevenueClient() {
                           ].map(({ img, label, value, pct }) => (
                             <div key={label} className="flex flex-col items-center gap-1 text-center">
                               <img src={img} alt={label} width={24} height={24} className="object-contain [image-rendering:pixelated]" />
-                              <div className="font-bold font-mono text-sm text-purple-700 dark:text-purple-300">{value.toFixed(1)}<span className="text-[10px] font-normal ml-0.5">개</span></div>
-                              <div className="text-[9px] text-purple-600/70 dark:text-purple-400/70">{label} · {pct}</div>
+                              <div className="font-bold font-mono text-sm text-blue-700 dark:text-blue-300">{value.toFixed(1)}<span className="text-[10px] font-normal ml-0.5">개</span></div>
+                              <div className="text-[9px] text-blue-600/70 dark:text-blue-400/70">{label} · {pct}</div>
                             </div>
                           ))}
                         </div>
                       </div>
 
-                      <div className={`col-span-2 p-3 rounded-xl border transition-all ${config.dinoEnabled && SWORD_DATA[config.swordLevel - 1].sandChance > 0 ? 'bg-rose-500/10 border-rose-500/30' : 'bg-muted/40 border-dashed border-border opacity-60'}`}>
-                        <div className={`text-[10px] mb-2 ${config.dinoEnabled && SWORD_DATA[config.swordLevel - 1].sandChance > 0 ? 'text-rose-700 dark:text-rose-300' : 'text-muted-foreground'}`}>공룡 종류별 <span className="opacity-60">(복원 {result.restorationsPerDay.toFixed(1)}회)</span></div>
+                      <div className={`col-span-2 p-3 rounded-xl border transition-all ${config.dinoEnabled && SWORD_DATA[config.swordLevel - 1].sandChance > 0 ? 'bg-yellow-500/10 border-yellow-500/30' : 'bg-muted/40 border-dashed border-border opacity-60'}`}>
+                        <div className={`text-[10px] mb-2 ${config.dinoEnabled && SWORD_DATA[config.swordLevel - 1].sandChance > 0 ? 'text-yellow-700 dark:text-yellow-300' : 'text-muted-foreground'}`}>공룡 종류별 <span className="opacity-60">(복원 {result.restorationsPerDay.toFixed(1)}회)</span></div>
                         <div className="grid grid-cols-3 gap-2">
                           {[
                             { img: cdn('/img/hunter/island/assembled_fossil_5_1.png'), label: '일반종', value: result.dinoNormalPerDay, pct: '70%' },
@@ -645,10 +800,26 @@ export function HunterRevenueClient() {
                           ].map(({ img, label, value, pct }) => (
                             <div key={label} className="flex flex-col items-center gap-1 text-center">
                               <img src={img} alt={label} width={24} height={24} className={`object-contain [image-rendering:pixelated] ${(!config.dinoEnabled || SWORD_DATA[config.swordLevel - 1].sandChance === 0) ? 'grayscale' : ''}`} />
-                              <div className={`font-bold font-mono text-sm leading-tight ${config.dinoEnabled && SWORD_DATA[config.swordLevel - 1].sandChance > 0 ? 'text-rose-700 dark:text-rose-300' : 'text-muted-foreground'}`}>{value.toFixed(2)}<span className="text-[10px] font-normal ml-0.5">마리</span></div>
-                              <div className={`text-[9px] ${config.dinoEnabled && SWORD_DATA[config.swordLevel - 1].sandChance > 0 ? 'text-rose-600/70 dark:text-rose-400/70' : 'text-muted-foreground'}`}>{label} · {pct}</div>
+                              <div className={`font-bold font-mono text-sm leading-tight ${config.dinoEnabled && SWORD_DATA[config.swordLevel - 1].sandChance > 0 ? 'text-yellow-700 dark:text-yellow-300' : 'text-muted-foreground'}`}>{value.toFixed(2)}<span className="text-[10px] font-normal ml-0.5">마리</span></div>
+                              <div className={`text-[9px] ${config.dinoEnabled && SWORD_DATA[config.swordLevel - 1].sandChance > 0 ? 'text-yellow-600/70 dark:text-yellow-400/70' : 'text-muted-foreground'}`}>{label} · {pct}</div>
                             </div>
                           ))}
+                        </div>
+                      </div>
+
+                      <div className={`col-span-2 p-3 rounded-xl border transition-all ${config.leatherEnabled ? 'bg-pink-500/10 border-pink-500/30' : 'bg-muted/40 border-dashed border-border opacity-60'}`}>
+                        <div className={`text-[10px] mb-2 ${config.leatherEnabled ? 'text-pink-700 dark:text-pink-300' : 'text-muted-foreground'}`}>혼이 깃든 가죽 등급별 <span className="opacity-60">(총 {result.hidesPerDay.toFixed(1)}장)</span></div>
+                        <div className="grid grid-cols-5 gap-2">
+                          {LEATHER_TIERS.map((tier, idx) => {
+                            const count = result.hidesPerDay * tier.rate;
+                            return (
+                              <div key={tier.rarity} className="flex flex-col items-center gap-1 text-center">
+                                <img src={cdn(`/img/hunter/island/soul_leather_${idx + 1}.png`)} alt={tier.rarity} width={24} height={24} className={`object-contain [image-rendering:pixelated] ${!config.leatherEnabled ? 'grayscale' : ''}`} />
+                                <div className={`font-bold font-mono text-sm leading-tight ${config.leatherEnabled ? 'text-pink-700 dark:text-pink-300' : 'text-muted-foreground'}`}>{count.toFixed(2)}<span className="text-[10px] font-normal ml-0.5">장</span></div>
+                                <div className={`text-[9px] leading-tight ${config.leatherEnabled ? 'text-pink-600/70 dark:text-pink-400/70' : 'text-muted-foreground'}`}>{tier.rarity} · {(tier.rate * 100).toFixed(0)}%</div>
+                              </div>
+                            );
+                          })}
                         </div>
                       </div>
                     </div>

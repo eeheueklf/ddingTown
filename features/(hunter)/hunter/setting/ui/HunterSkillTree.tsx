@@ -41,6 +41,10 @@ export const SKILL: Record<number, NodeDef> = {
   17: { key: 'wraithPrice', name: '원혼 사냥꾼', data: HUNTER_SKILL_DATA.WRAITH_PRICE, unit: '%', max: 10, category: 'soul' },
   18: { key: 'instaKill', name: '일격필살', data: HUNTER_SKILL_DATA.INSTA_KILL, unit: '%', max: 3, category: 'hunt' },
   20: { key: 'beastStock', name: '맹수 대량 입고', data: HUNTER_SKILL_DATA.BEAST_STOCK, unit: '개', max: 4, category: 'capture' },
+  21: { key: 'bountyHunter', name: '현상금 사냥꾼', data: HUNTER_SKILL_DATA.BOUNTY_HUNTER, unit: '%', max: 5, category: 'hunt' },
+  22: { key: 'craftsmanDignity', name: '장인의 품격', data: HUNTER_SKILL_DATA.CRAFTSMAN_DIGNITY, unit: '%', max: 9, category: 'soul' },
+  23: { key: 'oneTouchSand', name: '원터치 모래', data: HUNTER_SKILL_DATA.ONE_TOUCH_SAND, unit: '', max: 1, category: 'capture' },
+  24: { key: 'giftReady', name: '널 위해 준비했어', data: HUNTER_SKILL_DATA.GIFT_READY, unit: '개', max: 2, category: 'capture' },
 };
 
 const NW = 72;
@@ -71,6 +75,10 @@ const LAYOUT: Record<number, { top: number; cx: number }> = {
   17: { top: ROW(5), cx: C4[0] }, // 원혼 사냥꾼
   18: { top: ROW(6), cx: C4[0] }, // 일격필살
   20: { top: ROW(6), cx: C4[3] }, // 맹수 대량 입고
+  21: { top: ROW(5), cx: C4[1] }, // 현상금 사냥꾼
+  22: { top: ROW(6), cx: C4[1] }, // 장인의 품격
+  23: { top: ROW(6), cx: C4[2] }, // 원터치 모래
+  24: { top: ROW(7), cx: C4[3] }, // 널 위해 준비했어
 };
 
 const EDGES: [number, number][] = [
@@ -80,11 +88,13 @@ const EDGES: [number, number][] = [
   [8, 11], [9, 12], [11, 14], [11, 15],
   [15, 19],
   [7, 10], [10, 13], [13, 16], [16, 20],
-  [12, 17], [17, 18]
+  [12, 17], [17, 18],
+  [7, 21], [21, 22],
+  [19, 23], [20, 24]
 ];
 
 const CONTAINER_W = 490;
-const CONTAINER_H = ROW(6) + NH + 10;
+const CONTAINER_H = ROW(7) + NH + 10;
 
 // ── Helpers ────────────────────────────────────────────────────────────────
 function edgeStyle(parentLv: number, childLv: number) {

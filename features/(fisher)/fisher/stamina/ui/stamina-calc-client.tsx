@@ -51,7 +51,7 @@ const DEFAULT_CONFIG: FisherConfig = {
   noblyRaised: 0,
 };
 
-const MAX_STAMINA = 12000;
+const MAX_STAMINA = 8500;
 
 const STAMINA_POTIONS = [
   { id: 1, label: "스태미나 드링크 I", stamina: 100 },
@@ -708,23 +708,29 @@ export function StaminaCalcClient() {
                     onClick={() => setBabyFishTableOpen(v => !v)}
                     className="w-full flex items-center justify-between text-[10px] text-muted-foreground mb-2 hover:text-foreground transition-colors"
                   >
-                    <span>드롭 테이블 (1마리당 기대값 {formatNum(Math.floor(BABY_FISH_EXPECTED_VALUE))}G)</span>
+                    <span>
+                      드롭 테이블 (1마리당 기대값 {formatNum(Math.floor(BABY_FISH_EXPECTED_VALUE * (1 + forward.effects.noblyRaised / 100)))}G
+                      {forward.effects.noblyRaised > 0})
+                    </span>
                     <ChevronDown className={cn("w-3.5 h-3.5 transition-transform", babyFishTableOpen && "rotate-180")} />
                   </button>
                   {babyFishTableOpen && (
                     <div className="space-y-1">
-                      {BABY_FISH_DROPS.map((drop, i) => (
-                        <div key={i} className="flex items-center justify-between text-xs py-1 border-b border-border/50 last:border-0">
-                          <div className="flex items-center gap-2">
-                            <span className="w-10 text-right font-mono text-muted-foreground">{(drop.chance * 100).toFixed(0)}%</span>
-                            <span className="text-foreground">{drop.name}</span>
-                            <span className="text-[10px] text-muted-foreground">{drop.grade}</span>
+                      {BABY_FISH_DROPS.map((drop, i) => {
+                        const adjustedPrice = drop.basePrice * 3 * (1 + forward.effects.noblyRaised / 100);
+                        return (
+                          <div key={i} className="flex items-center justify-between text-xs py-1 border-b border-border/50 last:border-0">
+                            <div className="flex items-center gap-2">
+                              <span className="w-10 text-right font-mono text-muted-foreground">{(drop.chance * 100).toFixed(0)}%</span>
+                              <span className="text-foreground">{drop.name}</span>
+                              <span className="text-[10px] text-muted-foreground">{drop.grade}</span>
+                            </div>
+                            <span className="font-mono text-muted-foreground">
+                              {(adjustedPrice / 10000).toFixed(1)}만G
+                            </span>
                           </div>
-                          <span className="font-mono text-muted-foreground">
-                            {(drop.basePrice * 3 / 10000).toFixed(1)}만G
-                          </span>
-                        </div>
-                      ))}
+                        );
+                      })}
                     </div>
                   )}
                 </section>

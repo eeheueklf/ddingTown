@@ -1,57 +1,36 @@
-// Sage greatsword stats by enhancement level (1–15)
-export const SWORD_DATA = [
-  { level: 1,  lootDrops: 1,  fragmentChance: 2,  sandChance: 0  },
-  { level: 2,  lootDrops: 2,  fragmentChance: 5,  sandChance: 0  },
-  { level: 3,  lootDrops: 2,  fragmentChance: 5,  sandChance: 0  },
-  { level: 4,  lootDrops: 2,  fragmentChance: 7,  sandChance: 0  },
-  { level: 5,  lootDrops: 3,  fragmentChance: 7,  sandChance: 0  },
-  { level: 6,  lootDrops: 3,  fragmentChance: 9,  sandChance: 0  },
-  { level: 7,  lootDrops: 3,  fragmentChance: 9,  sandChance: 0  },
-  { level: 8,  lootDrops: 4,  fragmentChance: 12, sandChance: 0  },
-  { level: 9,  lootDrops: 4,  fragmentChance: 12, sandChance: 3  },
-  { level: 10, lootDrops: 6,  fragmentChance: 17, sandChance: 3  },
-  { level: 11, lootDrops: 6,  fragmentChance: 17, sandChance: 3  },
-  { level: 12, lootDrops: 7,  fragmentChance: 22, sandChance: 4  },
-  { level: 13, lootDrops: 7,  fragmentChance: 22, sandChance: 4  },
-  { level: 14, lootDrops: 8,  fragmentChance: 27, sandChance: 5  },
-  { level: 15, lootDrops: 10, fragmentChance: 32, sandChance: 5  },
-] as const;
+import {
+  SWORD_DATA,
+  LEATHER_TIERS,
+  LOOT_PER_LEATHER,
+  PREDATOR_SPAWN_RATES,
+  TRAIL_TRACK_RATES,
+  CAPTURE_PRICE_BONUSES,
+  ENGRAVE_SUCCESS_RATES,
+  WRAITH_PRICE_BONUSES,
+  VARIANT_SOUL_RATES,
+  TRAP_SUCCESS_RATES,
+  FRAGMENT_SEARCH_BONUSES,
+  FRAGMENT_RESONANCE_RATES,
+  SAND_SEARCH_BONUSES,
+  LOOT_LUCK_RATES,
+  HUNTER_ROULETTE_RATES,
+  BOUNTY_HIDE_RATES,
+  CRAFTSMAN_DIGNITY_BONUSES,
+} from '@/lib/data/hunter_info';
 
-// 피 냄새가 나: spawn chance % per level (index = level)
-export const PREDATOR_SPAWN_RATES = [0, 3, 7, 10];
 // 수렵물 등급별 가격 × 확률 가중 평균 (쇠약 60% + 평범 30% + 건강 10%)
 const PREDATOR_BASE_VALUE = 23808 * 0.6 + 47617 * 0.3 + 102036 * 0.1; // ≈ 38,772
 // 흥정: 성공률 70%, 3회 시도, 성공/실패 평균 ±7.5% → 기대 보너스 +9%
 const BARGAINING_MULTIPLIER = 1 + 3 * (0.7 * 0.075 - 0.3 * 0.075);
-// 흔적 추적: additional predator egg drop chance % per level
-const TRAIL_TRACK_RATES = [0, 1, 2, 3, 4, 5];
-// 상태 좋네!: sell price bonus % per level
-export const CAPTURE_PRICE_BONUSES = [0, 5, 7, 10, 20, 30, 50];
-// 검증된 방식: investigation success rate % per level
-export const ENGRAVE_SUCCESS_RATES = [30, 35, 40, 45, 50];
-// 원혼 사냥꾼: dino sell price bonus % per level
-export const WRAITH_PRICE_BONUSES = [0, 1, 2, 3, 4, 5, 6, 10, 15, 30, 50];
 // 공룡 복원: 등급 확률 × 판매가, 모래 5개 = 복원 1회
 // 일반종 70% × 150,000 + 희귀종 25% × 200,000 + 환상종 5% × 300,000 = 170,000 → ÷5
 const DINO_BASE_VALUE_PER_SAND = (0.70 * 150000 + 0.25 * 200000 + 0.05 * 300000) / 5; // 34,000
 // 복원당 필요 영혼 계약서: 일반종 4개, 희귀종 4개, 환상종 8개 → 기대값 4.2개
 const DINO_CONTRACTS_PER_RESTORATION = 0.70 * 4 + 0.25 * 4 + 0.05 * 8; // 4.2
-// 변종 개체: soul drop chance % per level (index = level)
-export const VARIANT_SOUL_RATES = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 15];
-// 넌 내거야!: base capture rate % per level (index = level). 기본 10%, 쇠약 시 +60% 보너스
-export const TRAP_SUCCESS_RATES = [10, 12, 15, 17, 20, 25, 30];
-// 조각 탐색: fragment drop chance bonus % per level
-const FRAGMENT_SEARCH_BONUSES = [0, 1, 3, 5];
-// 조각 공명: resonance trigger chance % per level (effect × 0.1)
-const FRAGMENT_RESONANCE_RATES = [0, 0.5, 1.0, 1.5, 2.0, 3.0];
-// 모래 탐색: sand drop chance bonus % per level
-const SAND_SEARCH_BONUSES = [0, 1, 2, 3];
-// 전리품 행운: additional loot drop chance % per level
-export const LOOT_LUCK_RATES = [0, 25, 50, 75, 100];
-// 사냥꾼 룰렛: dice appear chance % per level
-export const HUNTER_ROULETTE_RATES = [0, 1, 2, 3, 4, 5];
 // 주사위 눈 평균 3.5, 일반 주사위 ×5, 골드 주사위(10%) ×10
 const ROULETTE_EXPECTED_LOOT_PER_EVENT = 0.9 * 3.5 * 5 + 0.1 * 3.5 * 10; // 19.25
+// 가죽 1장당 기대 판매가 (LEATHER_TIERS 가중 평균)
+export const LEATHER_EXPECTED_PRICE = LEATHER_TIERS.reduce((sum, t) => sum + t.rate * t.price, 0);
 
 export interface HunterRevenueConfig {
   stamina: number;
@@ -85,6 +64,10 @@ export interface HunterRevenueConfig {
 
   hunterRouletteLevel: number;
   lootLuckLevel: number;
+
+  leatherEnabled: boolean;
+  bountyHunterLevel: number;
+  craftsmanDignityLevel: number;
 }
 
 export interface HunterRevenueResult {
@@ -127,6 +110,11 @@ export interface HunterRevenueResult {
   wraithBonus: number;
   rouletteLootPerDay: number;
   lootLuckPerDay: number;
+  hidesPerDay: number;
+  hideDropRate: number;
+  leatherRevenue: number;
+  craftsmanBonus: number;
+  leatherLootCost: number;
 }
 
 export function calculateHunterRevenue(cfg: HunterRevenueConfig): HunterRevenueResult {
@@ -145,8 +133,20 @@ export function calculateHunterRevenue(cfg: HunterRevenueConfig): HunterRevenueR
   const rouletteRate = HUNTER_ROULETTE_RATES[Math.min(5, cfg.hunterRouletteLevel ?? 0)] / 100;
   const rouletteLootPerDay = kills * rouletteRate * ROULETTE_EXPECTED_LOOT_PER_EVENT;
 
+  // Leather crafting (가죽 명품) — 가죽 drop은 kills에 비례하므로 contract보다 먼저 계산
+  // 명품 1개 제작당 초식 전리품 LOOT_PER_LEATHER개를 소모하므로 계약서용 전리품 pool에서 차감
+  const hideDropRate = BOUNTY_HIDE_RATES[Math.min(5, cfg.bountyHunterLevel ?? 0)] / 100;
+  const hidesPerDay = kills * hideDropRate;
+  const craftsmanBonus = CRAFTSMAN_DIGNITY_BONUSES[Math.min(9, cfg.craftsmanDignityLevel ?? 0)];
+  const leatherRevenue = cfg.leatherEnabled
+    ? hidesPerDay * LEATHER_EXPECTED_PRICE * (1 + craftsmanBonus / 100)
+    : 0;
+  const leatherLootCost = cfg.leatherEnabled ? hidesPerDay * LOOT_PER_LEATHER : 0;
+
   // Contract (전리품 30개 = 계약서 1장, 영혼 1개 = 전리품 15개, 영혼불꽃 2개 = 계약서 1장)
-  const contractsPerDay = Math.floor((kills * sword.lootDrops + soulsPerDay * 15 + lootLuckPerDay + rouletteLootPerDay) / 30);
+  const totalLootPerDay = kills * sword.lootDrops + soulsPerDay * 15 + lootLuckPerDay + rouletteLootPerDay;
+  const effectiveLootForContracts = Math.max(0, totalLootPerDay - leatherLootCost);
+  const contractsPerDay = Math.floor(effectiveLootForContracts / 30);
   const soulflamePerContract = cfg.contractMaterialCost / 64 * 2;
   const contractMaterialCostPerDay = contractsPerDay * soulflamePerContract;
   const contractRevenue = cfg.contractEnabled
@@ -224,7 +224,7 @@ export function calculateHunterRevenue(cfg: HunterRevenueConfig): HunterRevenueR
     investigationCostPerDay,
     dinoRevenue,
     dinoContractCost,
-    totalRevenue: contractRevenue + inscriptionRevenue + predatorRevenue + dinoRevenue,
+    totalRevenue: contractRevenue + inscriptionRevenue + predatorRevenue + dinoRevenue + leatherRevenue,
     predatorsPerDay,
     predatorWeakPerDay,
     predatorNormalPerDay,
@@ -252,5 +252,10 @@ export function calculateHunterRevenue(cfg: HunterRevenueConfig): HunterRevenueR
     wraithBonus,
     rouletteLootPerDay,
     lootLuckPerDay,
+    hidesPerDay,
+    hideDropRate,
+    leatherRevenue,
+    craftsmanBonus,
+    leatherLootCost,
   };
 }

@@ -154,19 +154,19 @@ export function FarmerGuideClient() {
 
                   <div className="space-y-2 pt-4 border-t border-border">
                     <div className="flex items-center justify-between">
-                      <Label className="text-xs text-muted-foreground">오늘 소모할 총 스태미너</Label>
+                      <Label className="text-xs text-muted-foreground">오늘 소모할 총 스태미나</Label>
                       <span className="text-xs font-bold font-mono bg-muted text-foreground px-2 py-0.5 rounded-md">
                         {stamina.toLocaleString()}
                       </span>
                     </div>
                     <input
-                      type="range" min="3000" max="8000" step="100" value={stamina}
+                      type="range" min="3000" max="9000" step="100" value={stamina}
                       onChange={e => updateConfig('stamina', Number(e.target.value))}
                       className="w-full h-1.5 rounded-lg appearance-none cursor-pointer accent-green-600 bg-muted"
                     />
                     <div className="flex justify-between text-[10px] text-muted-foreground font-mono">
                       <span>기본 3,000</span>
-                      <span>Max 8,000</span>
+                      <span>Max 9,000</span>
                     </div>
                   </div>
 

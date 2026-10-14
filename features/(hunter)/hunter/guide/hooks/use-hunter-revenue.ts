@@ -40,6 +40,10 @@ const DEFAULT_CONFIG: HunterRevenueConfig = {
 
   hunterRouletteLevel: 0,
   lootLuckLevel: 0,
+
+  leatherEnabled: true,
+  bountyHunterLevel: 0,
+  craftsmanDignityLevel: 0,
 };
 
 export function useHunterRevenue() {
@@ -57,12 +61,14 @@ export function useHunterRevenue() {
       if (dbConfig && !dbLoadedRef.current) {
         setConfig(prev => ({
           ...prev,
-          predatorSpawnLevel: dbConfig.predatorSpawn,
-          capturePriceLevel: dbConfig.capturePrice,
-          trapSuccessLevel: dbConfig.trapSuccess,
-          engraveLevel: dbConfig.engraveSuccess,
-          wraithLevel: dbConfig.wraithPrice,
-          variantLevel: dbConfig.soulDrop,
+          predatorSpawnLevel: dbConfig.predatorSpawn ?? 0,
+          capturePriceLevel: dbConfig.capturePrice ?? 0,
+          trapSuccessLevel: dbConfig.trapSuccess ?? 0,
+          engraveLevel: dbConfig.engraveSuccess ?? 0,
+          wraithLevel: dbConfig.wraithPrice ?? 0,
+          variantLevel: dbConfig.soulDrop ?? 0,
+          bountyHunterLevel: dbConfig.bountyHunter ?? 0,
+          craftsmanDignityLevel: dbConfig.craftsmanDignity ?? 0,
         }));
       }
       dbLoadedRef.current = true;

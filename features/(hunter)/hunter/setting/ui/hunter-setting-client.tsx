@@ -48,6 +48,7 @@ const DEFAULT_CONFIG: HunterConfig = {
   comboLoot: 0, soulDrop: 0, soulCraftSlot: 0, predatorSpawn: 0,
   engraveSuccess: 0, capturePrice: 0, trapSuccess: 0, delicateHandling: 0, paymentTime: 0,
   wraithPrice: 0, instaKill: 0, beastStock: 0,
+  bountyHunter: 0, craftsmanDignity: 0, oneTouchSand: 0, giftReady: 0,
 };
 
 export function HunterSettingClient() {
@@ -75,6 +76,10 @@ export function HunterSettingClient() {
     wraithPrice: simulator.wraithPrice,
     instaKill: simulator.instaKill,
     beastStock: simulator.beastStock,
+    bountyHunter: simulator.bountyHunter,
+    craftsmanDignity: simulator.craftsmanDignity,
+    oneTouchSand: simulator.oneTouchSand,
+    giftReady: simulator.giftReady,
   };
 
   const [selectedSkillKey, setSelectedSkillKey] = useState<keyof HunterConfig>('huntStudy');
