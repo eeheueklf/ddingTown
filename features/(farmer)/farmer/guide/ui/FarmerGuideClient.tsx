@@ -160,13 +160,13 @@ export function FarmerGuideClient() {
                       </span>
                     </div>
                     <input
-                      type="range" min="3000" max="8000" step="100" value={stamina}
+                      type="range" min="3000" max="9000" step="100" value={stamina}
                       onChange={e => updateConfig('stamina', Number(e.target.value))}
                       className="w-full h-1.5 rounded-lg appearance-none cursor-pointer accent-green-600 bg-muted"
                     />
                     <div className="flex justify-between text-[10px] text-muted-foreground font-mono">
                       <span>기본 3,000</span>
-                      <span>Max 8,000</span>
+                      <span>Max 9,000</span>
                     </div>
                   </div>
 

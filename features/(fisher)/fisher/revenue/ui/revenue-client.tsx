@@ -568,7 +568,8 @@ export function RevenueClient() {
                     <span className="text-xs font-medium text-foreground">오늘 사용한 스태미나</span>
                     <input
                       type="number"
-                      min={0}
+                      min={3000}
+                      max={9000}
                       placeholder="0"
                       value={staminaUsed}
                       onChange={e => setStaminaUsed(e.target.value)}
