@@ -9,6 +9,17 @@ export interface Notice {
 
 export const NOTICES: Notice[] = [
   {
+    id: 'u-2026-10-16-v2.27.0-hunter-revenue-fisher-exploration',
+    type: 'update',
+    title: 'v2.27.0 사냥 수익 계산기 · 해양 탐사선 개편',
+    date: '2026-10-16',
+    content: `해양 탐사선 계산기가 개편되었습니다.
+    - 시세 공유
+    - 3슬롯 탐사선
+    - 뱃지 이미지 추가
+    `,
+  },
+  {
     id: 'u-2026-09-14-v2.25.1-fisher-revenue-alchemy-holdings',
     type: 'update',
     title: 'v2.25.1 해양 수익 - 보유 연금품 입력 추가',

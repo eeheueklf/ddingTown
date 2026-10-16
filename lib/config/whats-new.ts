@@ -2,6 +2,20 @@ import { cdn } from '@/lib/utils/cdn'
 
 export const NEWFEATURES = [
   {
+    version: "v2.27.0",
+    date: "2026.10.16",
+    title: "해양 탐사선 계산기 개선",
+    description: `인게임 UI를 참고하여 탐사선 계산기 UI와 구조를 개선하였습니다. (의견:@sung04님)`,
+    img: cdn("/img/home/whats-new/v2.27.0.png"),
+  },
+  {
+    version: "v2.26.0",
+    date: "2026.10.15",
+    title: "해양 탐사선 계산기 출시",
+    description: `해양 탐사선 수익 계산기를 출시했습니다! 납품과 보상을 입력하여 순수익을 확인할 수 있습니다`,
+    img: cdn("/img/home/whats-new/v2.26.0.png"),
+  },
+  {
     version: "v2.25.0",
     date: "2026.09.10",
     title: "형광품 추가",
