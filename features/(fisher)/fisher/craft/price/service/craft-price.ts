@@ -72,6 +72,23 @@ export const craftPriceService = {
     };
   },
 
+  async getLatestCraftPrices(): Promise<{ prices: Record<string, number>; updatedAt: string } | null> {
+    const { data, error } = await supabase
+      .from("fisher_craft_prices")
+      .select("prices, updated_at")
+      .order("updated_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    if (error) throw error;
+    if (!data) return null;
+
+    return {
+      prices: data.prices as Record<string, number>,
+      updatedAt: data.updated_at as string,
+    };
+  },
+
   async getReporters(): Promise<ReporterRow[]> {
     const since = new Date(Date.now() - 30 * 86400_000).toISOString();
     const { data, error } = await supabase.rpc("get_craft_price_reporters", { since_date: since });

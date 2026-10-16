@@ -5,6 +5,7 @@ import { GoalListSetting } from "@/features/(home)/auth/ui/goal-list-setting"
 import { QuickAccessPanel } from '@/features/(home)/home/quick-access/quick-access-panel';
 import { AnimatedWebBanner } from '@/features/(home)/home/animated-banner';
 import { SummerEventBanner } from '@/features/(home)/home/summer-event-banner';
+import { LatestCraftPrice } from '@/features/(home)/home/craft-price/ui/latest-craft-price';
 
 export const metadata: Metadata = {
   title: {
@@ -14,6 +15,7 @@ export const metadata: Metadata = {
 }
 
 export default function Home() {
+
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_300px] max-w-6xl mx-auto w-full">
 
@@ -21,6 +23,7 @@ export default function Home() {
         <SummerEventBanner />
         <AnimatedWebBanner />
         <QuickAccessPanel />
+        <LatestCraftPrice />
         <Contributors />
       </div>
 
