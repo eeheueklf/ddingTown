@@ -90,3 +90,38 @@ export function calculateShip(
   };
 }
 
+export type FleetCalculation = {
+  perSlot: ShipCalculation[];
+  totalNetProfit: number;
+  totalProfitPerHour: number;
+  totalDeliveryCost: number;
+  totalRewardValue: number;
+  totalAncientCoinCost: number;
+  avgReturnHours: number;
+};
+
+export function calculateFleet(
+  ships: ExplorationShip[],
+  deliveryOverrides: PriceOverrides,
+  rewardOverrides: PriceOverrides,
+): FleetCalculation {
+  const perSlot = ships.map((s) => calculateShip(s, deliveryOverrides, rewardOverrides));
+  const totalNetProfit = perSlot.reduce((a, c) => a + c.netProfit, 0);
+  const totalProfitPerHour = perSlot.reduce((a, c) => a + c.profitPerHour, 0);
+  const totalDeliveryCost = perSlot.reduce((a, c) => a + c.totalDeliveryCost, 0);
+  const totalRewardValue = perSlot.reduce((a, c) => a + c.totalRewardValue, 0);
+  const totalAncientCoinCost = ships.reduce((a, s) => a + s.ancientCoinCost, 0);
+  const avgReturnHours = perSlot.length
+    ? perSlot.reduce((a, c) => a + c.avgReturnHours, 0) / perSlot.length
+    : 0;
+  return {
+    perSlot,
+    totalNetProfit,
+    totalProfitPerHour,
+    totalDeliveryCost,
+    totalRewardValue,
+    totalAncientCoinCost,
+    avgReturnHours,
+  };
+}
+

@@ -41,6 +41,8 @@ export const STORAGE_KEYS = {
   // 해양 - 탐사 계산기
   FISHER_EXPLORATION_DELIVERY_PRICES: "fisher-exploration-delivery-prices",
   FISHER_EXPLORATION_REWARD_PRICES: "fisher-exploration-reward-prices",
+  FISHER_EXPLORATION_FLEET: "fisher-exploration-fleet",
+  // 레거시 (단일 등급 상태) — 1회 마이그레이션 소스로 보존
   FISHER_EXPLORATION_ACTIVE_TIER: "fisher-exploration-active-tier",
   FISHER_EXPLORATION_DELIVERY_SELECTION: "fisher-exploration-delivery-selection",
   FISHER_EXPLORATION_DELIVERY_QUANTITIES: "fisher-exploration-delivery-quantities",
@@ -130,6 +132,13 @@ export const STORAGE_KEYS = {
 
   // 사냥 - 일일 수익 계산
   HUNTER_REVENUE_CONFIG: "hunter-revenue-config",
+
+  // 사냥 - 수익 계산기 (영수증)
+  HUNTER_REVENUE_LEATHER_COUNTS: "hunter-revenue-leather-counts",
+  HUNTER_REVENUE_LEATHER_PRICES: "hunter-revenue-leather-prices",
+  HUNTER_REVENUE_STAMINA_USED: "hunter-revenue-stamina-used",
+  HUNTER_REVENUE_STAMINA_COST: "hunter-revenue-stamina-cost",
+  HUNTER_REVENUE_HIDE_EXPERT: "hunter-revenue-hide-expert",
 
   // 채광 - 수익 계산
   MINING_SIMULATOR_CONFIG: "mining-simulator-config",

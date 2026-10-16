@@ -1,26 +1,114 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { RotateCcw } from "lucide-react";
+import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
+import { RotateCcw, Upload } from "lucide-react";
+import { useUser } from "@/features/_layouts/hooks/useUser";
+import { MinecraftProfile } from "@/shared/components/minecraft-preview";
+import {
+  useRecentExplorationSubmissions,
+  useSubmitExplorationPrices,
+  type ExplorationPriceSubmission,
+} from "../hooks/use-exploration-price-submissions";
 import {
   EXPLORATION_SHIPS,
-  EXPLORATION_TIERS,
+  TIER_STYLES,
+  type ExplorationShip,
+  type ExplorationItem,
+  type ExplorationReward,
   type ExplorationTier,
 } from "@/lib/data/fisher_exploration";
-import { calculateShip, type PriceOverrides } from "../lib/calculate-exploration";
+import {
+  calculateFleet,
+  calculateShip,
+  type PriceOverrides,
+  type ShipCalculation,
+} from "../lib/calculate-exploration";
 import { ITEM_IMAGES } from "@/lib/data/fisher_crafts";
 import { ITEM_METADATA, SEAFOOD_SLUG } from "@/lib/data/fisher";
 import { cdn } from "@/lib/utils/cdn";
 import { STORAGE_KEYS } from "@/lib/config/storage-keys";
 import { useLocalStorage } from "@/shared/hooks/use-local-storage";
-import { SummaryBar } from "./summary-bar";
+import * as PopoverPrimitive from "@radix-ui/react-popover";
+import { FleetCommandBar } from "./fleet-command-bar";
 import { ItemRow } from "./item-row";
+import { Popover, PopoverContent, PopoverTrigger } from "@/shared/ui/popover";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/shared/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/ui/select";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/shared/ui/alert-dialog";
+import { won } from "../lib/format";
 
-const won = (n: number) => `${Math.round(n).toLocaleString()}원`;
+const VESSEL_INDEX: Record<ExplorationTier, number> = {
+  C: 1,
+  B: 2,
+  A: 3,
+};
+
+const EXPLORATION_ITEM_IMAGES: Record<string, string> = {
+  "익힌 새우": cdn("/img/fisher/exploration/input/cooked_shrimp.png"),
+  "익힌 도미": cdn("/img/fisher/exploration/input/cooked_sea_bream.png"),
+  "익힌 청어": cdn("/img/fisher/exploration/input/cooked_herring.png"),
+  "농어": cdn("/img/fisher/exploration/input/fish_sea_bass.png"),
+  "금붕어": cdn("/img/fisher/exploration/input/fish_goldfish.png"),
+  "봉인된 홍옥의 팔찌": cdn("/img/fisher/exploration/output/locked_sailing_badge1.png"),
+  "봉인된 맑은 생명의 조각": cdn("/img/fisher/exploration/output/locked_sailing_badge2.png"),
+  "봉인된 회복의 팔찌": cdn("/img/fisher/exploration/output/locked_sailing_badge3.png"),
+  "봉인된 재생의 백합": cdn("/img/fisher/exploration/output/locked_sailing_badge4.png"),
+  "봉인된 도약의 원반": cdn("/img/fisher/exploration/output/locked_sailing_badge5.png"),
+  "봉인된 경쾌한 새 친구": cdn("/img/fisher/exploration/output/locked_sailing_badge6.png"),
+  "봉인된 번개의 활": cdn("/img/fisher/exploration/output/locked_sailing_badge7.png"),
+  "봉인된 심해의 삼지창": cdn("/img/fisher/exploration/output/locked_sailing_badge8.png"),
+  "봉인된 가벼운 바람깃": cdn("/img/fisher/exploration/output/locked_sailing_badge9.png"),
+  "봉인된 속행의 묘약": cdn("/img/fisher/exploration/output/locked_sailing_badge10.png"),
+  "봉인된 가벼운 도끼날": cdn("/img/fisher/exploration/output/locked_sailing_badge11.png"),
+  "봉인된 영혼의 도끼": cdn("/img/fisher/exploration/output/locked_sailing_badge12.png"),
+  "봉인된 완충의 양산": cdn("/img/fisher/exploration/output/locked_sailing_badge13.png"),
+  "봉인된 분홍 나비 날개": cdn("/img/fisher/exploration/output/locked_sailing_badge14.png"),
+  "봉인된 심해의 결정": cdn("/img/fisher/exploration/output/locked_sailing_badge15.png"),
+  "봉인된 해류의 투구": cdn("/img/fisher/exploration/output/locked_sailing_badge16.png"),
+  "봉인된 해풍의 나비": cdn("/img/fisher/exploration/output/locked_sailing_badge17.png"),
+  "봉인된 추락한 날개의 편린": cdn("/img/fisher/exploration/output/locked_sailing_badge18.png"),
+  "봉인된 활강의 영약": cdn("/img/fisher/exploration/output/locked_sailing_badge19.png"),
+  "봉인된 설계자의 서신": cdn("/img/fisher/exploration/output/locked_sailing_badge20.png"),
+  "봉인된 건축용 톱날": cdn("/img/fisher/exploration/output/locked_sailing_badge21.png"),
+  "봉인된 불가사의한 상자": cdn("/img/fisher/exploration/output/locked_sailing_badge22.png"),
+  "봉인된 거인의 여신상": cdn("/img/fisher/exploration/output/locked_sailing_badge23.png"),
+  "봉인된 소중한 귀걸이": cdn("/img/fisher/exploration/output/locked_sailing_badge24.png"),
+  "봉인된 은신자의 가면": cdn("/img/fisher/exploration/output/locked_sailing_badge25.png"),
+  "봉인된 밤의 반지": cdn("/img/fisher/exploration/output/locked_sailing_badge26.png"),
+  "봉인된 제사의 창": cdn("/img/fisher/exploration/output/locked_sailing_badge27.png"),
+  "봉인된 선조의 검": cdn("/img/fisher/exploration/output/locked_sailing_badge28.png"),
+  "봉인된 건축가의 가방": cdn("/img/fisher/exploration/output/locked_sailing_badge29.png"),
+  "봉인된 지혜의 고서": cdn("/img/fisher/exploration/output/locked_sailing_badge30.png"),
+  "봉인된 고대의 계단": cdn("/img/fisher/exploration/output/locked_sailing_badge31.png"),
+  "봉인된 천상의 성배": cdn("/img/fisher/exploration/output/locked_sailing_badge32.png"),
+  "일일 의뢰 리롤권": cdn("/img/fisher/exploration/output/daily_request_dice.png"),
+  "주간 의뢰 리롤권": cdn("/img/fisher/exploration/output/weekly_request_dice.png"),
+  "스킬 프리즘": cdn("/img/fisher/exploration/output/skill_prism.png"),
+  "스태미나 드링크 I": cdn("/img/fisher/exploration/output/stamina_drink_1.png"),
+  "스태미나 드링크 II": cdn("/img/fisher/exploration/output/stamina_drink_2.png"),
+  "스태미나 드링크 III": cdn("/img/fisher/exploration/output/stamina_drink_3.png"),
+  "스태미나 드링크 IV": cdn("/img/fisher/exploration/output/stamina_drink_4.png"),
+  "스태미나 드링크 V": cdn("/img/fisher/exploration/output/stamina_drink_5.png"),
+  "음산한 열쇠": cdn("/img/fisher/exploration/output/spawner_key.png"),
+  "루키 열쇠": cdn("/img/fisher/exploration/output/rookie_key.png"),
+  "노멀 열쇠": cdn("/img/fisher/exploration/output/normal_key.png"),
+  "전설 열쇠": cdn("/img/fisher/exploration/output/legendary_key.png"),
+  "신화 열쇠": cdn("/img/fisher/exploration/output/mythic_key.png"),
+
+};
 
 const resolveItemImage = (name: string): string | null => {
+  if (EXPLORATION_ITEM_IMAGES[name]) return EXPLORATION_ITEM_IMAGES[name];
   if (ITEM_IMAGES[name]) return ITEM_IMAGES[name];
   if (name.includes("인챈트북") || name.includes("인챈트 캡슐")) {
     return cdn("/img/shared/enchant_book/normal_special_enchant_book.png");
@@ -41,19 +129,146 @@ const resolveItemImage = (name: string): string | null => {
   return null;
 };
 
-const TIER_TAB_STYLE: Record<ExplorationTier, { active: string; dot: string }> = {
-  C: { active: "bg-rose-500/10 shadow-sm text-rose-500 border border-rose-500/25", dot: "bg-rose-500" },
-  B: { active: "bg-sky-500/10 shadow-sm text-sky-500 border border-sky-500/25", dot: "bg-sky-500" },
-  A: { active: "bg-amber-500/10 shadow-sm text-amber-500 border border-amber-500/25", dot: "bg-amber-500" },
-};
-
-const TIER_LABEL: Record<ExplorationTier, string> = {
-  C: "C 등급",
-  B: "B 등급",
-  A: "A 등급",
-};
-
 type RewardSort = "expected" | "probability" | "name";
+type Pool = "delivery" | "reward";
+
+type SlotState = {
+  tier: ExplorationTier;
+  mode: Pool;
+  deliverySelection: string[];
+  deliveryQuantities: number[];
+  rewardSelection: string[];
+  rewardQuantities: number[];
+};
+
+type FleetState = SlotState[];
+
+const DEFAULT_SLOT_TIERS: ExplorationTier[] = ["C", "B", "A"];
+
+const emptySlot = (tier: ExplorationTier): SlotState => ({
+  tier,
+  mode: "delivery",
+  deliverySelection: [],
+  deliveryQuantities: [],
+  rewardSelection: [],
+  rewardQuantities: [],
+});
+
+const DEFAULT_FLEET: FleetState = DEFAULT_SLOT_TIERS.map(emptySlot);
+
+const defaultQuantityFor = (ship: ExplorationShip, pool: Pool, name: string): number => {
+  const it =
+    pool === "delivery"
+      ? ship.deliveryPool.find((p) => p.name === name)
+      : ship.rewardPool.find((p) => p.name === name);
+  if (!it) return 0;
+  return Math.round((it.min + it.max) / 2);
+};
+
+function SlotQtyInput({
+  value,
+  placeholder,
+  focusRing,
+  onCommit,
+}: {
+  value: number;
+  placeholder: string;
+  focusRing: string;
+  onCommit: (next: number) => void;
+}) {
+  const [draft, setDraft] = useState<string>(value ? String(value) : "");
+  useEffect(() => {
+    setDraft(value ? String(value) : "");
+  }, [value]);
+
+  const commit = () => {
+    const next = Number(draft) || 0;
+    if (next !== value) onCommit(next);
+  };
+
+  return (
+    <input
+      type="number"
+      min={0}
+      value={draft}
+      placeholder={placeholder}
+      onFocus={(e) => e.currentTarget.select()}
+      onChange={(e) => setDraft(e.target.value)}
+      onBlur={commit}
+      onKeyDown={(e) => {
+        if (e.key === "Enter") e.currentTarget.blur();
+      }}
+      className={`absolute bottom-0 right-0 z-10 w-9 text-white text-[13px] font-bold leading-none font-mono px-0.5 rounded-tl border-0 text-right focus:outline-none focus:ring-1 focus:ring-inset ${focusRing} [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none`}
+    />
+  );
+}
+
+function formatRelativeTime(isoString: string): string {
+  const diff = Date.now() - new Date(isoString).getTime();
+  const minutes = Math.floor(diff / 60000);
+  if (minutes < 1) return "방금";
+  if (minutes < 60) return `${minutes}분 전`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours}시간 전`;
+  const days = Math.floor(hours / 24);
+  return `${days}일 전`;
+}
+
+function migrateLegacyToFleet(): FleetState | null {
+  if (typeof window === "undefined") return null;
+  try {
+    if (localStorage.getItem(STORAGE_KEYS.FISHER_EXPLORATION_FLEET) !== null) {
+      return null;
+    }
+    const legacyKeys = [
+      STORAGE_KEYS.FISHER_EXPLORATION_DELIVERY_SELECTION,
+      STORAGE_KEYS.FISHER_EXPLORATION_DELIVERY_QUANTITIES,
+      STORAGE_KEYS.FISHER_EXPLORATION_REWARD_SELECTION,
+      STORAGE_KEYS.FISHER_EXPLORATION_REWARD_QUANTITIES,
+    ];
+    const hasLegacy = legacyKeys.some((k) => localStorage.getItem(k) !== null);
+    if (!hasLegacy) return null;
+
+    const read = <T,>(key: string, fallback: T): T => {
+      const raw = localStorage.getItem(key);
+      if (raw === null) return fallback;
+      try {
+        return JSON.parse(raw) as T;
+      } catch {
+        return fallback;
+      }
+    };
+    const emptyByTier = { C: [], B: [], A: [] } as Record<ExplorationTier, string[]>;
+    const emptyQtyByTier = { C: [], B: [], A: [] } as Record<ExplorationTier, number[]>;
+    const dSel = read<Record<ExplorationTier, string[]>>(
+      STORAGE_KEYS.FISHER_EXPLORATION_DELIVERY_SELECTION,
+      emptyByTier,
+    );
+    const dQty = read<Record<ExplorationTier, number[]>>(
+      STORAGE_KEYS.FISHER_EXPLORATION_DELIVERY_QUANTITIES,
+      emptyQtyByTier,
+    );
+    const rSel = read<Record<ExplorationTier, string[]>>(
+      STORAGE_KEYS.FISHER_EXPLORATION_REWARD_SELECTION,
+      emptyByTier,
+    );
+    const rQty = read<Record<ExplorationTier, number[]>>(
+      STORAGE_KEYS.FISHER_EXPLORATION_REWARD_QUANTITIES,
+      emptyQtyByTier,
+    );
+
+    return DEFAULT_SLOT_TIERS.map((tier) => ({
+      tier,
+      mode: "delivery" as Pool,
+      deliverySelection: dSel[tier] ?? [],
+      deliveryQuantities: dQty[tier] ?? [],
+      rewardSelection: rSel[tier] ?? [],
+      rewardQuantities: rQty[tier] ?? [],
+    }));
+  } catch {
+    return null;
+  }
+}
 
 export function ExplorationCalculator() {
   const [deliveryOverrides, setDeliveryOverrides] = useLocalStorage<PriceOverrides>(
@@ -64,30 +279,66 @@ export function ExplorationCalculator() {
     STORAGE_KEYS.FISHER_EXPLORATION_REWARD_PRICES,
     {},
   );
-  const [activeTier, setActiveTier] = useLocalStorage<ExplorationTier>(
-    STORAGE_KEYS.FISHER_EXPLORATION_ACTIVE_TIER,
-    "C",
+  const [fleet, setFleet] = useLocalStorage<FleetState>(
+    STORAGE_KEYS.FISHER_EXPLORATION_FLEET,
+    DEFAULT_FLEET,
   );
-
   const [rewardSort, setRewardSort] = useState<RewardSort>("expected");
-  const [deliverySelection, setDeliverySelection] = useLocalStorage<Record<ExplorationTier, string[]>>(
-    STORAGE_KEYS.FISHER_EXPLORATION_DELIVERY_SELECTION,
-    { C: [], B: [], A: [] },
+  const [deliveryTierFilter, setDeliveryTierFilter] = useState<ExplorationTier | "all">("all");
+  const [rewardTierFilter, setRewardTierFilter] = useState<ExplorationTier | "all">("all");
+
+  const { user, isLoggedIn } = useUser();
+  const { data: submissions, isLoading: submissionsLoading } = useRecentExplorationSubmissions();
+  const submitMutation = useSubmitExplorationPrices();
+
+  function handleUpload() {
+    if (!user) return;
+    submitMutation.mutate({
+      userId: user.id,
+      deliveryPrices: deliveryOverrides,
+      rewardPrices: rewardOverrides,
+      submitterName: user.name,
+      submitterNickname: user.nickname ?? null,
+      submitterAvatar: user.avatarUrl ?? null,
+      submitterMinecraftId: user.minecraft_id ?? null,
+    });
+  }
+
+  function handleApply(submission: ExplorationPriceSubmission) {
+    setDeliveryOverrides(submission.delivery_prices);
+    setRewardOverrides(submission.reward_prices);
+  }
+
+  useEffect(() => {
+    const migrated = migrateLegacyToFleet();
+    if (migrated) setFleet(migrated);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const normalizedFleet: FleetState = useMemo(() => {
+    const base = Array.isArray(fleet) && fleet.length === 3 ? fleet : DEFAULT_FLEET;
+    return base.map((s, i) => ({
+      tier: s?.tier ?? DEFAULT_SLOT_TIERS[i],
+      mode: s?.mode === "reward" ? "reward" : "delivery",
+      deliverySelection: Array.isArray(s?.deliverySelection) ? s.deliverySelection : [],
+      deliveryQuantities: Array.isArray(s?.deliveryQuantities) ? s.deliveryQuantities : [],
+      rewardSelection: Array.isArray(s?.rewardSelection) ? s.rewardSelection : [],
+      rewardQuantities: Array.isArray(s?.rewardQuantities) ? s.rewardQuantities : [],
+    }));
+  }, [fleet]);
+
+  const tiers = normalizedFleet.map((s) => s.tier);
+
+  const allShips = useMemo(
+    () => DEFAULT_SLOT_TIERS.map((t) => EXPLORATION_SHIPS[t]),
+    [],
   );
-  const [deliveryQuantities, setDeliveryQuantities] = useLocalStorage<Record<ExplorationTier, number[]>>(
-    STORAGE_KEYS.FISHER_EXPLORATION_DELIVERY_QUANTITIES,
-    { C: [], B: [], A: [] },
-  );
-  const [rewardSelection, setRewardSelection] = useLocalStorage<Record<ExplorationTier, string[]>>(
-    STORAGE_KEYS.FISHER_EXPLORATION_REWARD_SELECTION,
-    { C: [], B: [], A: [] },
-  );
-  const [rewardQuantities, setRewardQuantities] = useLocalStorage<Record<ExplorationTier, number[]>>(
-    STORAGE_KEYS.FISHER_EXPLORATION_REWARD_QUANTITIES,
-    { C: [], B: [], A: [] },
+  const allFleetCalc = useMemo(
+    () => calculateFleet(allShips, deliveryOverrides, rewardOverrides),
+    [allShips, deliveryOverrides, rewardOverrides],
   );
 
-  const perShip = useMemo(
+  const perTier: Record<ExplorationTier, ShipCalculation> = useMemo(
     () => ({
       C: calculateShip(EXPLORATION_SHIPS.C, deliveryOverrides, rewardOverrides),
       B: calculateShip(EXPLORATION_SHIPS.B, deliveryOverrides, rewardOverrides),
@@ -96,245 +347,470 @@ export function ExplorationCalculator() {
     [deliveryOverrides, rewardOverrides],
   );
 
-  const ship = EXPLORATION_SHIPS[activeTier];
-  const shipCalc = perShip[activeTier];
+  const updateSlot = (index: number, mut: (s: SlotState) => SlotState) => {
+    setFleet((prev) => {
+      const base = Array.isArray(prev) && prev.length === 3 ? prev : DEFAULT_FLEET;
+      return base.map((s, i) => (i === index ? mut(s ?? emptySlot(DEFAULT_SLOT_TIERS[i])) : s));
+    });
+  };
 
-  const updateDeliveryPrice = (name: string, price: number) => {
-    setDeliveryOverrides((prev) => ({ ...prev, [name]: price }));
+  const setSlotTier = (index: number, tier: ExplorationTier) => {
+    updateSlot(index, () => emptySlot(tier));
   };
-  const updateRewardPrice = (name: string, price: number) => {
-    setRewardOverrides((prev) => ({ ...prev, [name]: price }));
+
+  const toggleSlotMode = (index: number) => {
+    updateSlot(index, (s) => ({
+      ...s,
+      mode: s.mode === "delivery" ? "reward" : "delivery",
+    }));
   };
+
+  const updateDeliveryPrice = useCallback(
+    (name: string, price: number) => {
+      setDeliveryOverrides((prev) => ({ ...prev, [name]: price }));
+    },
+    [setDeliveryOverrides],
+  );
+  const updateRewardPrice = useCallback(
+    (name: string, price: number) => {
+      setRewardOverrides((prev) => ({ ...prev, [name]: price }));
+    },
+    [setRewardOverrides],
+  );
   const resetDeliveryPrices = () => setDeliveryOverrides({});
   const resetRewardPrices = () => setRewardOverrides({});
 
-  type Pool = "delivery" | "reward";
-
-  const currentDeliverySelection = deliverySelection[activeTier];
-  const currentDeliveryQuantities = deliveryQuantities[activeTier];
-  const currentRewardSelection = rewardSelection[activeTier];
-  const currentRewardQuantities = rewardQuantities[activeTier];
-
-  const poolItem = (pool: Pool, name: string) =>
-    pool === "delivery"
-      ? ship.deliveryPool.find((p) => p.name === name)
-      : ship.rewardPool.find((p) => p.name === name);
-
-  const defaultQuantity = (pool: Pool, name: string): number => {
-    const it = poolItem(pool, name);
-    if (!it) return 0;
-    return Math.round((it.min + it.max) / 2);
-  };
-
-  const setSelection = (pool: Pool) =>
-    pool === "delivery" ? setDeliverySelection : setRewardSelection;
-  const setQuantities = (pool: Pool) =>
-    pool === "delivery" ? setDeliveryQuantities : setRewardQuantities;
-
-  const updateSelectionAt = (pool: Pool, index: number, name: string | null) => {
-    setSelection(pool)((prev) => {
-      const next = [...(prev[activeTier] ?? [])];
-      while (next.length <= index) next.push("");
-      next[index] = name ?? "";
-      return { ...prev, [activeTier]: next };
-    });
-    setQuantities(pool)((prev) => {
-      const next = [...(prev[activeTier] ?? [])];
-      while (next.length <= index) next.push(0);
-      next[index] = name ? defaultQuantity(pool, name) : 0;
-      return { ...prev, [activeTier]: next };
+  const updateSelectionAt = (
+    slotIndex: number,
+    pool: Pool,
+    index: number,
+    name: string | null,
+  ) => {
+    updateSlot(slotIndex, (s) => {
+      const selKey = pool === "delivery" ? "deliverySelection" : "rewardSelection";
+      const qtyKey = pool === "delivery" ? "deliveryQuantities" : "rewardQuantities";
+      const sel = [...s[selKey]];
+      while (sel.length <= index) sel.push("");
+      sel[index] = name ?? "";
+      const qty = [...s[qtyKey]];
+      while (qty.length <= index) qty.push(0);
+      qty[index] = name ? defaultQuantityFor(EXPLORATION_SHIPS[s.tier], pool, name) : 0;
+      return { ...s, [selKey]: sel, [qtyKey]: qty };
     });
   };
-  const updateQuantityAt = (pool: Pool, index: number, qty: number) => {
-    setQuantities(pool)((prev) => {
-      const next = [...(prev[activeTier] ?? [])];
-      while (next.length <= index) next.push(0);
-      next[index] = qty;
-      return { ...prev, [activeTier]: next };
+  const updateQuantityAt = (slotIndex: number, pool: Pool, index: number, qtyNum: number) => {
+    updateSlot(slotIndex, (s) => {
+      const qtyKey = pool === "delivery" ? "deliveryQuantities" : "rewardQuantities";
+      const qty = [...s[qtyKey]];
+      while (qty.length <= index) qty.push(0);
+      qty[index] = qtyNum;
+      return { ...s, [qtyKey]: qty };
     });
   };
-  const clearSelection = (pool: Pool) => {
-    setSelection(pool)((prev) => ({ ...prev, [activeTier]: [] }));
-    setQuantities(pool)((prev) => ({ ...prev, [activeTier]: [] }));
-  };
-
-  const itemPrice = (pool: Pool, name: string, quantity: number): number => {
-    if (pool === "delivery") {
-      const it = ship.deliveryPool.find((p) => p.name === name);
-      if (!it) return 0;
-      const override = deliveryOverrides[it.name];
-      const unit = override !== undefined ? override : it.defaultPrice;
-      return (quantity * unit) / (it.priceUnit || 1);
-    }
-    const it = ship.rewardPool.find((p) => p.name === name);
-    if (!it) return 0;
-    if (!it.tradable) return 0;
-    const override = rewardOverrides[it.name];
-    const unit = override !== undefined ? override : it.defaultPrice;
-    return quantity * unit;
-  };
-
-  const deliverySelectionTotal = Array.from({ length: ship.deliverySlots }).reduce<number>(
-    (acc, _, i) => {
-      const name = currentDeliverySelection[i];
-      if (!name) return acc;
-      const qty = currentDeliveryQuantities[i] ?? defaultQuantity("delivery", name);
-      return acc + itemPrice("delivery", name, qty);
-    },
-    0,
-  );
-  const rewardSelectionTotal = Array.from({ length: ship.rewardSlots }).reduce<number>(
-    (acc, _, i) => {
-      const name = currentRewardSelection[i];
-      if (!name) return acc;
-      const qty = currentRewardQuantities[i] ?? defaultQuantity("reward", name);
-      return acc + itemPrice("reward", name, qty);
-    },
-    0,
-  );
-
-  const sortedRewards = useMemo(() => {
-    const withBreakdown = ship.rewardPool.map((r) => ({
-      reward: r,
-      breakdown: shipCalc.rewardBreakdown.find((b) => b.name === r.name)!,
+  const clearSlotAll = (slotIndex: number) => {
+    updateSlot(slotIndex, (s) => ({
+      ...s,
+      deliverySelection: [],
+      deliveryQuantities: [],
+      rewardSelection: [],
+      rewardQuantities: [],
     }));
+  };
 
+  const itemPrice = useCallback(
+    (ship: ExplorationShip, pool: Pool, name: string, quantity: number): number => {
+      if (pool === "delivery") {
+        const it = ship.deliveryPool.find((p) => p.name === name);
+        if (!it) return 0;
+        const override = deliveryOverrides[it.name];
+        const unit = override !== undefined ? override : it.defaultPrice;
+        return (quantity * unit) / (it.priceUnit || 1);
+      }
+      const it = ship.rewardPool.find((p) => p.name === name);
+      if (!it) return 0;
+      if (!it.tradable) return 0;
+      const override = rewardOverrides[it.name];
+      const unit = override !== undefined ? override : it.defaultPrice;
+      return quantity * unit;
+    },
+    [deliveryOverrides, rewardOverrides],
+  );
+
+  const slotSelectionTotal = useCallback(
+    (slotIndex: number, pool: Pool): number => {
+      const slot = normalizedFleet[slotIndex];
+      const ship = EXPLORATION_SHIPS[slot.tier];
+      const slotsCount = pool === "delivery" ? ship.deliverySlots : ship.rewardSlots;
+      const sel = pool === "delivery" ? slot.deliverySelection : slot.rewardSelection;
+      const qty = pool === "delivery" ? slot.deliveryQuantities : slot.rewardQuantities;
+      let total = 0;
+      for (let i = 0; i < slotsCount; i++) {
+        const name = sel[i];
+        if (!name) continue;
+        const q = qty[i] ?? defaultQuantityFor(ship, pool, name);
+        total += itemPrice(ship, pool, name, q);
+      }
+      return total;
+    },
+    [normalizedFleet, itemPrice],
+  );
+
+  const slotTotals = useMemo(
+    () =>
+      normalizedFleet.map((_, i) => ({
+        delivery: slotSelectionTotal(i, "delivery"),
+        reward: slotSelectionTotal(i, "reward"),
+      })),
+    [normalizedFleet, slotSelectionTotal],
+  );
+
+  type UnifiedDelivery = {
+    item: ExplorationItem;
+    tiers: ExplorationTier[];
+    perSlotValueSum: number;
+    perTierValue: Partial<Record<ExplorationTier, number>>;
+  };
+  type UnifiedReward = {
+    reward: ExplorationReward;
+    tiers: ExplorationTier[];
+    perSlotValueSum: number;
+    maxProbability: number;
+    perTierValue: Partial<Record<ExplorationTier, number>>;
+    perTierProbability: Partial<Record<ExplorationTier, number>>;
+  };
+
+  const unifiedDelivery: UnifiedDelivery[] = useMemo(() => {
+    const map = new Map<string, UnifiedDelivery>();
+    allShips.forEach((ship, idx) => {
+      const bd = allFleetCalc.perSlot[idx]?.deliveryBreakdown ?? [];
+      ship.deliveryPool.forEach((it) => {
+        const b = bd.find((x) => x.name === it.name);
+        const perSlot = b?.perSlotValue ?? 0;
+        const existing = map.get(it.name);
+        if (existing) {
+          if (!existing.tiers.includes(ship.tier)) existing.tiers.push(ship.tier);
+          existing.perSlotValueSum += perSlot;
+          existing.perTierValue[ship.tier] = perSlot;
+        } else {
+          map.set(it.name, { item: it, tiers: [ship.tier], perSlotValueSum: perSlot, perTierValue: { [ship.tier]: perSlot } });
+        }
+      });
+    });
+    return Array.from(map.values());
+  }, [allShips, allFleetCalc]);
+
+  const unifiedReward: UnifiedReward[] = useMemo(() => {
+    const map = new Map<string, UnifiedReward>();
+    allShips.forEach((ship, idx) => {
+      const bd = allFleetCalc.perSlot[idx]?.rewardBreakdown ?? [];
+      ship.rewardPool.forEach((r) => {
+        const b = bd.find((x) => x.name === r.name);
+        const perSlot = b?.perSlotValue ?? 0;
+        const existing = map.get(r.name);
+        if (existing) {
+          if (!existing.tiers.includes(ship.tier)) existing.tiers.push(ship.tier);
+          existing.perSlotValueSum += perSlot;
+          existing.maxProbability = Math.max(existing.maxProbability, r.probability);
+          existing.perTierValue[ship.tier] = perSlot;
+          existing.perTierProbability[ship.tier] = r.probability;
+        } else {
+          map.set(r.name, {
+            reward: r,
+            tiers: [ship.tier],
+            perSlotValueSum: perSlot,
+            maxProbability: r.probability,
+            perTierValue: { [ship.tier]: perSlot },
+            perTierProbability: { [ship.tier]: r.probability },
+          });
+        }
+      });
+    });
+    return Array.from(map.values());
+  }, [allShips, allFleetCalc]);
+
+  const filteredDelivery = useMemo(() => {
+    if (deliveryTierFilter === "all") return unifiedDelivery;
+    return unifiedDelivery.filter((u) => u.tiers.includes(deliveryTierFilter));
+  }, [unifiedDelivery, deliveryTierFilter]);
+
+  const filteredReward = useMemo(() => {
+    if (rewardTierFilter === "all") return unifiedReward;
+    return unifiedReward.filter((u) => u.tiers.includes(rewardTierFilter));
+  }, [unifiedReward, rewardTierFilter]);
+
+  const deliveryPerSlotSum = useMemo(
+    () => filteredDelivery.reduce((a, c) => a + (deliveryTierFilter === "all" ? c.perSlotValueSum : c.perTierValue[deliveryTierFilter] ?? 0), 0),
+    [filteredDelivery, deliveryTierFilter],
+  );
+
+  const rewardPerSlotSum = useMemo(
+    () => filteredReward.reduce((a, c) => a + (rewardTierFilter === "all" ? c.perSlotValueSum : c.perTierValue[rewardTierFilter] ?? 0), 0),
+    [filteredReward, rewardTierFilter],
+  );
+
+  const sortedUnifiedRewards = useMemo(() => {
+    const arr = [...filteredReward];
+    const getVal = (u: UnifiedReward) =>
+      rewardTierFilter === "all" ? u.perSlotValueSum : u.perTierValue[rewardTierFilter] ?? 0;
+    const getProb = (u: UnifiedReward) =>
+      rewardTierFilter === "all" ? u.maxProbability : u.perTierProbability[rewardTierFilter] ?? 0;
     switch (rewardSort) {
       case "probability":
-        withBreakdown.sort((a, b) => b.reward.probability - a.reward.probability);
+        arr.sort((a, b) => getProb(b) - getProb(a));
         break;
       case "name":
-        withBreakdown.sort((a, b) => a.reward.name.localeCompare(b.reward.name, "ko"));
+        arr.sort((a, b) => a.reward.name.localeCompare(b.reward.name, "ko"));
         break;
       case "expected":
       default:
-        withBreakdown.sort((a, b) => b.breakdown.perSlotValue - a.breakdown.perSlotValue);
+        arr.sort((a, b) => getVal(b) - getVal(a));
         break;
     }
-    return withBreakdown;
-  }, [ship, shipCalc, rewardSort]);
+    return arr;
+  }, [filteredReward, rewardSort, rewardTierFilter]);
 
-  const rewardPerSlot = shipCalc.rewardPerSlot;
-  const deliveryPerSlot = shipCalc.deliveryPerSlot;
+  const renderSlotCell = (slotIndex: number, pool: Pool, cellIndex: number) => {
+    const slot = normalizedFleet[slotIndex];
+    const ship = EXPLORATION_SHIPS[slot.tier];
+    const sel = pool === "delivery" ? slot.deliverySelection : slot.rewardSelection;
+    const qty = pool === "delivery" ? slot.deliveryQuantities : slot.rewardQuantities;
+    const pool_ = pool === "delivery" ? ship.deliveryPool : ship.rewardPool;
+    const focusRing =
+      pool === "delivery" ? "focus:ring-blue-500/60" : "focus:ring-emerald-500/60";
+    const name = sel[cellIndex] ?? "";
+    const q = qty[cellIndex] ?? (name ? defaultQuantityFor(ship, pool, name) : 0);
+    const it = name ? pool_.find((p) => p.name === name) : undefined;
+    const qtyHint = it ? (it.min === it.max ? `${it.min}` : `${it.min}~${it.max}`) : "";
+    const isEmpty = !name;
+    return (
+      <div
+        key={cellIndex}
+        className={`relative aspect-square w-[79%] mx-auto rounded-md overflow-hidden shadow-md backdrop-blur-sm border ${isEmpty
+          ? "border-dashed border-white/40 bg-white/5"
+          : "border-white/20 bg-white/5"
+          }`}
+      >
+        <Popover>
+          <PopoverTrigger
+            aria-label={`${pool === "delivery" ? "납품" : "보상"} 슬롯 ${slotIndex + 1}-${cellIndex + 1}`}
+            className="absolute inset-0 w-full h-full flex items-center justify-center hover:bg-white/10 focus:outline-none"
+          >
+            {isEmpty ? (
+              <span className="text-2xl font-light text-white/70">+</span>
+            ) : (() => {
+              const img = resolveItemImage(name);
+              return img ? (
+                <img
+                  src={img}
+                  alt={name}
+                  title={name}
+                  className="w-4/5 h-4/5 object-contain [image-rendering:pixelated]"
+                  onError={(e) => { e.currentTarget.style.display = "none"; }}
+                />
+              ) : (
+                <span className="text-[10px] sm:text-[11px] font-bold text-foreground text-center leading-tight line-clamp-3 break-keep px-1">
+                  {name}
+                </span>
+              );
+            })()}
+          </PopoverTrigger>
+          <PopoverContent className="w-72 p-2" align="center">
+            <div className="max-h-60 overflow-y-auto">
+              <PopoverPrimitive.Close asChild>
+                <button
+                  type="button"
+                  onClick={() => updateSelectionAt(slotIndex, pool, cellIndex, null)}
+                  className="w-full text-[11px] text-muted-foreground hover:text-foreground py-1 mb-2 border-b border-border/50"
+                >
+                  — 비움 —
+                </button>
+              </PopoverPrimitive.Close>
+              <div className="grid grid-cols-6 gap-1">
+                {pool_.map((p) => {
+                  const img = resolveItemImage(p.name);
+                  const isSelected = p.name === name;
+                  const isNonTradable = pool === "reward" && !(p as ExplorationReward).tradable;
+                  return (
+                    <PopoverPrimitive.Close key={p.name} asChild>
+                      <button
+                        type="button"
+                        title={p.name}
+                        onClick={() => updateSelectionAt(slotIndex, pool, cellIndex, p.name)}
+                        className={`relative aspect-square rounded flex items-center justify-center p-0.5 border transition-colors ${isSelected
+                          ? "border-foreground/60 bg-foreground/10"
+                          : "border-border hover:bg-muted"
+                          }`}
+                      >
+                        {img ? (
+                          <img
+                            src={img}
+                            alt={p.name}
+                            className="w-full h-full object-contain [image-rendering:pixelated]"
+                            onError={(e) => { e.currentTarget.style.display = "none"; }}
+                          />
+                        ) : (
+                          <span className="text-[7px] font-bold text-center leading-tight break-keep px-0.5">
+                            {p.name}
+                          </span>
+                        )}
+                        {isNonTradable && (
+                          <span className="absolute bottom-0 right-0 text-[6px] bg-rose-500/80 text-white px-0.5 rounded-tl leading-tight">
+                            불가
+                          </span>
+                        )}
+                      </button>
+                    </PopoverPrimitive.Close>
+                  );
+                })}
+              </div>
+            </div>
+          </PopoverContent>
+        </Popover>
+        {!isEmpty && (
+          <SlotQtyInput
+            value={q}
+            placeholder={qtyHint}
+            focusRing={focusRing}
+            onCommit={(next) => updateQuantityAt(slotIndex, pool, cellIndex, next)}
+          />
+        )}
+      </div>
+    );
+  };
 
-  const deliverySection = (
-    <section className="bg-card p-4 sm:p-5 rounded-2xl border border-border shadow-sm w-[480px] mx-auto">
-      <div className="flex items-center justify-between gap-2 mb-3">
-        <h3 className="text-base font-bold flex items-center gap-2">
-          납품 풀
-          <span className="text-[11px] font-normal text-muted-foreground">
-            ({ship.deliveryPool.length}종)
-          </span>
-        </h3>
+  const renderBoard = () => {
+    const cellLeftPct = (101 / 218) * 100; // 셀 x 위치
+    const cellWidthPct = (90 / 218) * 100; // 셀 오른쪽 여백
+    const cellHeightPct = (31 / 146) * 100; // 셀 y 위치
+
+    const vesselLeftPct = 0;
+    const vesselWidthPct = (90 / 218) * 100;
+    return (
+      <div
+        className="relative rounded-xl border border-border/70 overflow-hidden aspect-[218/146] bg-contain bg-center bg-no-repeat [image-rendering:pixelated]"
+        style={{ backgroundImage: `url(${cdn("/img/fisher/exploration/vessel.png")})` }}
+      >
+        {[0, 1, 2].map((slotIndex) => {
+          const slot = normalizedFleet[slotIndex];
+          const tier = slot.tier;
+          const mode = slot.mode;
+          const isDelivery = mode === "delivery";
+          const ship = EXPLORATION_SHIPS[tier];
+          const slotsCount = isDelivery ? ship.deliverySlots : ship.rewardSlots;
+          const vesselSrc = cdn(
+            `/img/fisher/exploration/vessel_${VESSEL_INDEX[tier]}_right.png`,
+          );
+          const topPct = ((29 + slotIndex * 36) / 146) * 100;
+          return (
+            <div key={slotIndex}>
+              <div
+                className="absolute flex items-center justify-end pointer-events-none overflow-visible"
+                style={{
+                  left: `${vesselLeftPct}%`,
+                  top: `${topPct}%`,
+                  width: `${vesselWidthPct}%`,
+                  height: `${cellHeightPct}%`,
+                }}
+              >
+                <img
+                  key={tier}
+                  src={vesselSrc}
+                  alt=""
+                  aria-hidden
+                  className="h-40 w-auto [image-rendering:pixelated]"
+                  onError={(e) => {
+                    e.currentTarget.style.display = "none";
+                  }}
+                />
+              </div>
+              <button
+                type="button"
+                onClick={() => toggleSlotMode(slotIndex)}
+                aria-label={`슬롯 ${slotIndex + 1}: ${isDelivery ? "출항 모드로 전환" : "탐사 모드로 전환"}`}
+                className="absolute flex items-center justify-center overflow-visible"
+                style={{
+                  left: `${(188 / 218) * 100}%`,
+                  top: `${topPct}%`,
+                  width: `${(27 / 218) * 100}%`,
+                  height: `${cellHeightPct}%`,
+                }}
+              >
+                <div className="relative flex items-center justify-center">
+                  <img
+                    src={cdn(`/img/fisher/exploration/vessel_button${isDelivery ? "" : "_click"}.png`)}
+                    alt=""
+                    aria-hidden
+                    className="h-9 w-auto [image-rendering:pixelated]"
+                  />
+                  <span className="absolute text-[17px] font-bold text-black leading-none">
+                    {isDelivery ? "출항" : "탐사"}
+                  </span>
+                </div>
+              </button>
+              <div
+                className="absolute grid grid-cols-5 gap-0 items-center"
+                style={{
+                  left: `${cellLeftPct}%`,
+                  top: `${topPct}%`,
+                  width: `${cellWidthPct}%`,
+                  height: `${cellHeightPct}%`,
+                }}
+              >
+                {Array.from({ length: slotsCount }).map((_, cellIndex) =>
+                  renderSlotCell(slotIndex, mode, cellIndex),
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    );
+  };
+
+  const board = (
+    <section>
+      {renderBoard()}
+    </section>
+  );
+
+  const deliveryPrices = (
+    <section>
+      <div className="flex items-center justify-between gap-2 mb-2">
+        <div className="flex items-center gap-2">
+          <h3 className="text-sm font-bold tracking-tight">납품 시세</h3>
+          <div className="flex items-center gap-0.5">
+            {(["all", "C", "B", "A"] as const).map((t) => {
+              const isSelected = deliveryTierFilter === t;
+              if (t === "all") return (
+                <button key={t} type="button" onClick={() => setDeliveryTierFilter(t)}
+                  className={`text-[10px] font-bold px-1.5 py-0.5 rounded border transition-colors ${isSelected ? "bg-muted border-border text-foreground" : "text-muted-foreground border-border/50 hover:bg-muted/50"}`}
+                >전체</button>
+              );
+              const s = TIER_STYLES[t];
+              return (
+                <button key={t} type="button" onClick={() => setDeliveryTierFilter(t)}
+                  className={`text-[10px] font-bold px-1.5 py-0.5 rounded border transition-colors ${s.text} ${isSelected ? `${s.border} ${s.bg}` : "border-border/50 hover:bg-muted/50"}`}
+                >{t}</button>
+              );
+            })}
+          </div>
+        </div>
         <button
           onClick={resetDeliveryPrices}
           className="text-[11px] text-muted-foreground hover:text-foreground flex items-center gap-1 rounded-md border border-border px-2 py-1"
           title="입력한 시세를 모두 지우고 기본가로 되돌립니다"
         >
-          <RotateCcw className="w-3 h-3" /> 기본가로 초기화
+          <RotateCcw className="w-3 h-3" /> 기본가 초기화
         </button>
       </div>
-
-      <div
-        className="mb-4 relative rounded-xl border border-border/70 overflow-hidden bg-cover bg-center"
-        style={{ backgroundImage: `url(${cdn("/img/shared/background/boat.png")})` }}
-      >
-        <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-black/10 to-black/25" />
-        <div className="relative px-3 py-6 sm:py-8">
-          <div className="flex items-center justify-between mb-2">
-            <div className="text-[11px] font-bold text-white drop-shadow">
-              실제 납품 <span className="text-white/70 font-normal">({ship.deliverySlots}칸)</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <div className="text-[11px] text-white/90 drop-shadow">
-                총 <span className="font-bold text-white">{won(deliverySelectionTotal)}</span>
-              </div>
-              <button
-                onClick={() => clearSelection("delivery")}
-                className="text-[10px] text-white/80 hover:text-white rounded-md border border-white/40 bg-black/20 px-1.5 py-0.5"
-              >
-                비우기
-              </button>
-            </div>
-          </div>
-          <div className="grid grid-cols-5 gap-1 sm:gap-1.5">
-            {Array.from({ length: ship.deliverySlots }).map((_, i) => {
-              const name = currentDeliverySelection[i] ?? "";
-              const qty = currentDeliveryQuantities[i] ?? (name ? defaultQuantity("delivery", name) : 0);
-              const it = name ? ship.deliveryPool.find((p) => p.name === name) : undefined;
-              const qtyHint = it ? (it.min === it.max ? `${it.min}` : `${it.min}~${it.max}`) : "";
-              const isEmpty = !name;
-              return (
-                <div
-                  key={i}
-                  className={`relative aspect-square rounded-md overflow-hidden shadow-md backdrop-blur-sm border-2 ${isEmpty
-                    ? "border-dashed border-white/50 bg-white/10"
-                    : ""
-                    }`}
-                >
-                  <Select
-                    value={name || "__empty__"}
-                    onValueChange={(v) => updateSelectionAt("delivery", i, v === "__empty__" ? null : v)}
-                  >
-                    <SelectTrigger
-                      aria-label={`납품 슬롯 ${i + 1}`}
-                      className="absolute inset-0 !w-full !h-full data-[size=default]:h-full data-[size=sm]:h-full rounded-none border-0 bg-transparent shadow-none p-0 flex items-center justify-center focus:ring-0 focus-visible:ring-0 [&>svg]:hidden hover:bg-white/10"
-                    >
-                      {isEmpty ? (
-                        <span className="text-2xl font-light text-white/70">+</span>
-                      ) : (() => {
-                        const img = resolveItemImage(name);
-                        return img ? (
-                          <img
-                            src={img}
-                            alt={name}
-                            title={name}
-                            className="w-4/5 h-4/5 object-contain [image-rendering:pixelated]"
-                            onError={(e) => {
-                              e.currentTarget.style.display = "none";
-                            }}
-                          />
-                        ) : (
-                          <span className="text-[10px] sm:text-[11px] font-bold text-foreground text-center leading-tight line-clamp-3 break-keep px-1">
-                            {name}
-                          </span>
-                        );
-                      })()}
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="__empty__">— 비움 —</SelectItem>
-                      {ship.deliveryPool.map((p) => (
-                        <SelectItem key={p.name} value={p.name}>
-                          {p.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  {!isEmpty && (
-                    <input
-                      type="number"
-                      min={0}
-                      value={qty || ""}
-                      placeholder={qtyHint}
-                      onFocus={(e) => e.currentTarget.select()}
-                      onChange={(e) => updateQuantityAt("delivery", i, Number(e.target.value) || 0)}
-                      className="absolute bottom-0 right-0 z-10 w-9 text-white text-[13px] font-bold leading-none font-mono px-0.5 rounded-tl border-0 text-right focus:outline-none focus:ring-1 focus:ring-inset focus:ring-blue-500/60 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
-                    />
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </div>
-
-      <div>
-        {ship.deliveryPool.map((it) => {
-          const breakdown = shipCalc.deliveryBreakdown.find((b) => b.name === it.name)!;
+      <div className="max-h-[640px] overflow-y-auto pr-1">
+        {filteredDelivery.map((u) => {
+          const it = u.item;
           const override = deliveryOverrides[it.name];
           const currentPrice = override !== undefined ? override : it.defaultPrice;
           const quantityLabel = it.min === it.max ? `${it.min}개` : `${it.min}~${it.max}개`;
-          const contribution = deliveryPerSlot > 0 ? breakdown.perSlotValue / deliveryPerSlot : 0;
+          const tierPerSlotValue = deliveryTierFilter === "all" ? u.perSlotValueSum : u.perTierValue[deliveryTierFilter] ?? 0;
+          const contribution = deliveryPerSlotSum > 0 ? tierPerSlotValue / deliveryPerSlotSum : 0;
           return (
             <ItemRow
               key={it.name}
@@ -344,10 +820,11 @@ export function ExplorationCalculator() {
               currentPrice={currentPrice}
               defaultPrice={it.defaultPrice}
               priceUnit={it.priceUnit}
-              perSlotValue={breakdown.perSlotValue}
+              perSlotValue={tierPerSlotValue}
               perSlotValueColor="blue"
               contributionRatio={contribution}
-              onChange={(price) => updateDeliveryPrice(it.name, price)}
+              tierBadges={u.tiers}
+              onChange={updateDeliveryPrice}
             />
           );
         })}
@@ -355,160 +832,77 @@ export function ExplorationCalculator() {
     </section>
   );
 
-  const rewardSection = (
-    <section className="bg-card p-4 sm:p-5 rounded-2xl border border-border shadow-sm w-[480px] mx-auto">
-      <div className="flex items-center justify-between gap-2 mb-3">
-        <h3 className="text-base font-bold flex items-center gap-2">
-          보상 풀
-          <span className="text-[11px] font-normal text-muted-foreground">
-            ({sortedRewards.length}/{ship.rewardPool.length}종)
-          </span>
-        </h3>
-        <button
-          onClick={resetRewardPrices}
-          className="text-[11px] text-muted-foreground hover:text-foreground flex items-center gap-1 rounded-md border border-border px-2 py-1"
-          title="입력한 시세를 모두 지우고 기본가로 되돌립니다"
-        >
-          <RotateCcw className="w-3 h-3" /> 기본가로 초기화
-        </button>
-      </div>
-
-      <div
-        className="mb-4 relative rounded-xl border border-border/70 overflow-hidden bg-cover bg-center"
-        style={{ backgroundImage: `url(${cdn("/img/shared/background/boat.png")})` }}
-      >
-        <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-black/10 to-black/25" />
-        <div className="relative px-3 py-6 sm:py-8">
-          <div className="flex items-center justify-between mb-2">
-            <div className="text-[11px] font-bold text-white drop-shadow">
-              실제 보상 <span className="text-white/70 font-normal">({ship.rewardSlots}칸)</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <div className="text-[11px] text-white/90 drop-shadow">
-                총 <span className="font-bold text-white">{won(rewardSelectionTotal)}</span>
-              </div>
-              <button
-                onClick={() => clearSelection("reward")}
-                className="text-[10px] text-white/80 hover:text-white rounded-md border border-white/40 bg-black/20 px-1.5 py-0.5"
-              >
-                비우기
-              </button>
-            </div>
-          </div>
-          <div className="grid grid-cols-5 gap-1 sm:gap-1.5">
-            {Array.from({ length: ship.rewardSlots }).map((_, i) => {
-              const name = currentRewardSelection[i] ?? "";
-              const qty = currentRewardQuantities[i] ?? (name ? defaultQuantity("reward", name) : 0);
-              const it = name ? ship.rewardPool.find((p) => p.name === name) : undefined;
-              const qtyHint = it ? (it.min === it.max ? `${it.min}` : `${it.min}~${it.max}`) : "";
-              const isEmpty = !name;
+  const rewardPrices = (
+    <section>
+      <div className="flex items-center justify-between gap-2 mb-2">
+        <div className="flex items-center gap-2">
+          <h3 className="text-sm font-bold tracking-tight">보상 시세</h3>
+          <div className="flex items-center gap-0.5">
+            {(["all", "C", "B", "A"] as const).map((t) => {
+              const isSelected = rewardTierFilter === t;
+              if (t === "all") return (
+                <button key={t} type="button" onClick={() => setRewardTierFilter(t)}
+                  className={`text-[10px] font-bold px-1.5 py-0.5 rounded border transition-colors ${isSelected ? "bg-muted border-border text-foreground" : "text-muted-foreground border-border/50 hover:bg-muted/50"}`}
+                >전체</button>
+              );
+              const s = TIER_STYLES[t];
               return (
-                <div
-                  key={i}
-                  className={`relative aspect-square rounded-md overflow-hidden shadow-md backdrop-blur-sm border-2 ${isEmpty
-                    ? "border-dashed border-white/50 bg-white/10"
-                    : ""
-                    }`}
-                >
-                  <Select
-                    value={name || "__empty__"}
-                    onValueChange={(v) => updateSelectionAt("reward", i, v === "__empty__" ? null : v)}
-                  >
-                    <SelectTrigger
-                      aria-label={`보상 슬롯 ${i + 1}`}
-                      className="absolute inset-0 !w-full !h-full data-[size=default]:h-full data-[size=sm]:h-full rounded-none border-0 bg-transparent shadow-none p-0 flex items-center justify-center focus:ring-0 focus-visible:ring-0 [&>svg]:hidden hover:bg-white/10"
-                    >
-                      {isEmpty ? (
-                        <span className="text-2xl font-light text-white/70">+</span>
-                      ) : (() => {
-                        const img = resolveItemImage(name);
-                        return img ? (
-                          <img
-                            src={img}
-                            alt={name}
-                            title={name}
-                            className="w-4/5 h-4/5 object-contain [image-rendering:pixelated]"
-                            onError={(e) => {
-                              e.currentTarget.style.display = "none";
-                            }}
-                          />
-                        ) : (
-                          <span className="text-[10px] sm:text-[11px] font-bold text-foreground text-center leading-tight line-clamp-3 break-keep px-1">
-                            {name}
-                          </span>
-                        );
-                      })()}
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="__empty__">— 비움 —</SelectItem>
-                      {ship.rewardPool.map((p) => (
-                        <SelectItem key={p.name} value={p.name}>
-                          {p.name}
-                          {!p.tradable && (
-                            <span className="ml-1 text-[9px] text-muted-foreground">거래불가</span>
-                          )}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  {!isEmpty && (
-                    <input
-                      type="number"
-                      min={0}
-                      value={qty || ""}
-                      placeholder={qtyHint}
-                      onFocus={(e) => e.currentTarget.select()}
-                      onChange={(e) => updateQuantityAt("reward", i, Number(e.target.value) || 0)}
-                      className="absolute bottom-0 right-0 z-10 w-9 text-white text-[13px] font-bold leading-none font-mono px-0.5 rounded-tl border-0 text-right focus:outline-none focus:ring-1 focus:ring-inset focus:ring-emerald-500/60 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
-                    />
-                  )}
-                </div>
+                <button key={t} type="button" onClick={() => setRewardTierFilter(t)}
+                  className={`text-[10px] font-bold px-1.5 py-0.5 rounded border transition-colors ${s.text} ${isSelected ? `${s.border} ${s.bg}` : "border-border/50 hover:bg-muted/50"}`}
+                >{t}</button>
               );
             })}
           </div>
         </div>
+        <div className="flex items-center gap-1">
+          <Select value={rewardSort} onValueChange={(v) => setRewardSort(v as RewardSort)}>
+            <SelectTrigger size="sm" className="h-7 text-[11px] w-[120px]">
+              <SelectValue placeholder="정렬" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="expected">기대값순</SelectItem>
+              <SelectItem value="probability">확률순</SelectItem>
+              <SelectItem value="name">이름순</SelectItem>
+            </SelectContent>
+          </Select>
+          <button
+            onClick={resetRewardPrices}
+            className="text-[11px] text-muted-foreground hover:text-foreground flex items-center gap-1 rounded-md border border-border px-2 py-1"
+            title="입력한 시세를 모두 지우고 기본가로 되돌립니다"
+          >
+            <RotateCcw className="w-3 h-3" /> 기본가 초기화
+          </button>
+        </div>
       </div>
-
-      <div className="-mx-4 sm:-mx-5 px-4 sm:px-5 py-2 mb-2 bg-card/95 backdrop-blur border-b border-border/60 flex flex-wrap items-center gap-2">
-        <Select value={rewardSort} onValueChange={(v) => setRewardSort(v as RewardSort)}>
-          <SelectTrigger size="sm" className="h-7 text-[11px] w-[130px]">
-            <SelectValue placeholder="정렬" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="expected">기대값 높은순</SelectItem>
-            <SelectItem value="probability">확률 높은순</SelectItem>
-            <SelectItem value="name">이름순</SelectItem>
-          </SelectContent>
-        </Select>
-
-      </div>
-
       <div className="max-h-[640px] overflow-y-auto pr-1">
-        {sortedRewards.length === 0 ? (
+        {sortedUnifiedRewards.length === 0 ? (
           <div className="text-xs text-muted-foreground py-8 text-center">
             조건에 맞는 보상이 없습니다
           </div>
         ) : (
-          sortedRewards.map(({ reward, breakdown }) => {
-            const override = rewardOverrides[reward.name];
-            const currentPrice = override !== undefined ? override : reward.defaultPrice;
-            const quantityLabel =
-              reward.min === reward.max ? `${reward.min}개` : `${reward.min}~${reward.max}개`;
-            const contribution = rewardPerSlot > 0 ? breakdown.perSlotValue / rewardPerSlot : 0;
+          sortedUnifiedRewards.map((u) => {
+            const r = u.reward;
+            const override = rewardOverrides[r.name];
+            const currentPrice = override !== undefined ? override : r.defaultPrice;
+            const quantityLabel = r.min === r.max ? `${r.min}개` : `${r.min}~${r.max}개`;
+            const tierPerSlotValue = rewardTierFilter === "all" ? u.perSlotValueSum : u.perTierValue[rewardTierFilter] ?? 0;
+            const tierProbability = rewardTierFilter === "all" ? u.maxProbability : u.perTierProbability[rewardTierFilter] ?? 0;
+            const contribution = rewardPerSlotSum > 0 ? tierPerSlotValue / rewardPerSlotSum : 0;
             return (
               <ItemRow
-                key={reward.name}
-                name={reward.name}
+                key={r.name}
+                name={r.name}
                 quantityLabel={quantityLabel}
-                iconSrc={resolveItemImage(reward.name)}
-                probability={reward.probability}
-                tradable={reward.tradable}
+                iconSrc={resolveItemImage(r.name)}
+                probability={tierProbability}
+                tradable={r.tradable}
                 currentPrice={currentPrice}
-                defaultPrice={reward.defaultPrice}
-                perSlotValue={breakdown.perSlotValue}
+                defaultPrice={r.defaultPrice}
+                perSlotValue={tierPerSlotValue}
                 perSlotValueColor="emerald"
                 contributionRatio={contribution}
-                onChange={(price) => updateRewardPrice(reward.name, price)}
+                tierBadges={u.tiers}
+                onChange={updateRewardPrice}
               />
             );
           })
@@ -519,49 +913,134 @@ export function ExplorationCalculator() {
 
   return (
     <div className="text-foreground font-sans">
-      <div className="max-w-[1000px] mx-auto space-y-4">
-        <div className="flex items-center gap-1 p-1 bg-muted/40 border border-border/30 rounded-2xl flex-wrap w-fit">
-          {EXPLORATION_TIERS.map((t) => {
-            const style = TIER_TAB_STYLE[t];
-            const isActive = activeTier === t;
-            return (
-              <button
-                key={t}
-                onClick={() => setActiveTier(t)}
-                aria-pressed={isActive}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all duration-200 flex items-center gap-1.5 ${isActive
-                  ? style.active
-                  : "text-muted-foreground hover:text-foreground hover:bg-background/40 border border-transparent"
-                  }`}
-              >
-                <span
-                  className={`w-1.5 h-1.5 rounded-full shrink-0 transition-opacity ${style.dot} ${isActive ? "opacity-100" : "opacity-25"
-                    }`}
-                />
-                {TIER_LABEL[t]}
-              </button>
-            );
-          })}
+      <div className="max-w-[1200px] mx-auto space-y-6 px-1">
+        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-4 lg:items-start">
+          <div className="order-2 lg:order-1 min-w-0 flex flex-col gap-3">
+            {board}
+            <div className="flex items-center gap-3 px-1 overflow-x-auto [&::-webkit-scrollbar]:hidden">
+              <AlertDialog>
+                <AlertDialogTrigger asChild>
+                  <button
+                    disabled={!isLoggedIn || submitMutation.isPending}
+                    title={!isLoggedIn ? "로그인이 필요해요" : undefined}
+                    className="shrink-0 flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                  >
+                    <Upload className="w-3 h-3" />
+                    시세 업로드
+                  </button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>시세를 업로드할까요?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      현재 입력된 납품/보상 시세가 다른 유저에게 공유됩니다.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>취소</AlertDialogCancel>
+                    <AlertDialogAction onClick={handleUpload}>업로드</AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+              {submissionsLoading ? (
+                <span className="text-[11px] text-muted-foreground shrink-0">불러오는 중...</span>
+              ) : !submissions || submissions.length === 0 ? (
+                <span className="text-[11px] text-muted-foreground shrink-0">아직 공유된 시세가 없어요</span>
+              ) : (
+                submissions.map((s, idx) => {
+                  const label = s.submitter_nickname || s.submitter_minecraft_id || "익명";
+                  return (
+                    <AlertDialog key={s.id}>
+                      <AlertDialogTrigger asChild>
+                        <button
+                          title={`${label} 시세 적용`}
+                          className="flex flex-col items-center gap-1 shrink-0 group"
+                        >
+                          <div className="relative">
+                            <MinecraftProfile avatarId={s.submitter_minecraft_id ?? undefined} className="w-9 h-9 rounded-lg opacity-80 group-hover:opacity-100 transition-opacity" />
+                            <div className="absolute inset-0 rounded-lg bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                              <span className="text-[9px] font-bold text-white">적용</span>
+                            </div>
+                            {idx === 0 && (
+                              <span className="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 rounded-full bg-emerald-500 ring-2 ring-background" />
+                            )}
+                          </div>
+                          <p className="text-[9px] text-muted-foreground group-hover:text-foreground truncate max-w-[40px] transition-colors">
+                            {label}
+                          </p>
+                          <p className="text-[9px] text-muted-foreground/60">
+                            {formatRelativeTime(s.submitted_at)}
+                          </p>
+                        </button>
+                      </AlertDialogTrigger>
+                      <AlertDialogContent>
+                        <AlertDialogHeader>
+                          <AlertDialogTitle>{label}님의 시세를 덮어쓸까요?</AlertDialogTitle>
+                          <AlertDialogDescription>
+                            현재 입력된 납품/보상 시세가 모두 교체됩니다.
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                          <AlertDialogCancel>취소</AlertDialogCancel>
+                          <AlertDialogAction onClick={() => handleApply(s)}>덮어쓰기</AlertDialogAction>
+                        </AlertDialogFooter>
+                      </AlertDialogContent>
+                    </AlertDialog>
+                  );
+                })
+              )}
+            </div>
+          </div>
+          <div className="order-1 lg:order-2 flex flex-col gap-2">
+            <FleetCommandBar
+              tiers={tiers}
+              slotTotals={slotTotals}
+              onTierChange={setSlotTier}
+              onClear={clearSlotAll}
+            />
+            <div className="sticky bottom-4 rounded-xl border border-border bg-card/90 backdrop-blur-sm shadow-md overflow-hidden">
+              <div className="px-4 py-2 border-b border-border/50">
+                <span className="text-[11px] font-bold text-muted-foreground">기대값</span>
+              </div>
+              <div className="px-4 py-2 grid grid-cols-[auto_1fr_1fr_1fr] gap-x-3 gap-y-1 text-[11px]">
+                <div />
+                <span className="text-center text-[10px] text-muted-foreground">납품</span>
+                <span className="text-center text-[10px] text-muted-foreground">보상</span>
+                <span className="text-center text-[10px] text-muted-foreground">순이익</span>
+                {(["C", "B", "A"] as const).map((t) => {
+                  const c = perTier[t];
+                  const net = c.totalRewardValue - c.totalDeliveryCost;
+                  return (
+                    <Fragment key={t}>
+                      <span className="font-bold text-muted-foreground">{t}</span>
+                      <span className="text-right font-mono text-blue-500">{won(c.totalDeliveryCost)}</span>
+                      <span className="text-right font-mono text-emerald-500">{won(c.totalRewardValue)}</span>
+                      <span className={`text-right font-mono font-bold ${net >= 0 ? "text-foreground" : "text-rose-500"}`}>{won(net)}</span>
+                    </Fragment>
+                  );
+                })}
+              </div>
+            </div>
+
+          </div>
         </div>
 
-        <SummaryBar tier={activeTier} calc={shipCalc} />
-
-        <div className="hidden lg:grid grid-cols-2 gap-4">
-          {deliverySection}
-          {rewardSection}
+        <div className="hidden lg:grid grid-cols-2 gap-x-6 gap-y-6">
+          {deliveryPrices}
+          {rewardPrices}
         </div>
 
         <div className="lg:hidden">
           <Tabs defaultValue="delivery" className="w-full">
             <TabsList className="grid grid-cols-2 w-full">
-              <TabsTrigger value="delivery">납품 풀</TabsTrigger>
-              <TabsTrigger value="reward">보상 풀</TabsTrigger>
+              <TabsTrigger value="delivery">납품 시세</TabsTrigger>
+              <TabsTrigger value="reward">보상 시세</TabsTrigger>
             </TabsList>
             <TabsContent value="delivery" className="mt-3">
-              {deliverySection}
+              {deliveryPrices}
             </TabsContent>
             <TabsContent value="reward" className="mt-3">
-              {rewardSection}
+              {rewardPrices}
             </TabsContent>
           </Tabs>
         </div>
@@ -569,4 +1048,3 @@ export function ExplorationCalculator() {
     </div>
   );
 }
-

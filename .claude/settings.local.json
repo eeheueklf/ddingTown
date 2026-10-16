@@ -95,7 +95,9 @@
       "Bash(dir C:\\\\Users\\\\eeheu\\\\Documents\\\\GitHub\\\\ddingTown\\\\app\\\\\\(hunter\\)\\\\hunter\\\\guide *)",
       "Bash(dir C:\\\\Users\\\\eeheu\\\\Documents\\\\GitHub\\\\ddingTown\\\\app\\\\\\(hunter\\)\\\\hunter\\\\setting *)",
       "Bash(dir C:\\\\Users\\\\eeheu\\\\Documents\\\\GitHub\\\\ddingTown\\\\features\\\\\\(hunter\\)\\\\hunter\\\\guide *)",
-      "Bash(dir C:\\\\Users\\\\eeheu\\\\Documents\\\\GitHub\\\\ddingTown\\\\features\\\\\\(hunter\\)\\\\hunter\\\\setting *)"
+      "Bash(dir C:\\\\Users\\\\eeheu\\\\Documents\\\\GitHub\\\\ddingTown\\\\features\\\\\\(hunter\\)\\\\hunter\\\\setting *)",
+      "Bash(dir C:\\\\Users\\\\eeheu\\\\Documents\\\\GitHub\\\\ddingTown\\\\app\\\\\\(fisher\\)\\\\fisher\\\\exploration *)",
+      "Bash(cmd.exe /c \"dir C:\\\\Users\\\\eeheu\\\\Documents\\\\GitHub\\\\ddingTown\")"
     ]
   }
 }
