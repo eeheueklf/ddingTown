@@ -612,7 +612,7 @@ export function StaminaCalcClient() {
                       />
                     ))}
                     <p className="text-[10px] text-muted-foreground/70">
-                      정령 고래 / 어부 룰렛 / 어패 행운 효과는 평균 기대값으로 반영됩니다.
+                      정령 고래 / 어부 룰렛 / 어패 행운 효과는 평균 기댓값으로 반영됩니다.
                     </p>
                   </div>
                 )}
@@ -641,7 +641,7 @@ export function StaminaCalcClient() {
                     onClick={() => setWhaleTableOpen(v => !v)}
                     className="w-full flex items-center justify-between text-[10px] text-muted-foreground mb-2 hover:text-foreground transition-colors"
                   >
-                    <span>드롭 테이블 (1회당 기대값 {formatNum(Math.floor(WHALE_EXPECTED_VALUE * 0.95))}G)</span>
+                    <span>드롭 테이블 (1회당 기댓값 {formatNum(Math.floor(WHALE_EXPECTED_VALUE * 0.95))}G)</span>
                     <ChevronDown className={cn("w-3.5 h-3.5 transition-transform", whaleTableOpen && "rotate-180")} />
                   </button>
                   {whaleTableOpen && (
@@ -709,7 +709,7 @@ export function StaminaCalcClient() {
                     className="w-full flex items-center justify-between text-[10px] text-muted-foreground mb-2 hover:text-foreground transition-colors"
                   >
                     <span>
-                      드롭 테이블 (1마리당 기대값 {formatNum(Math.floor(BABY_FISH_EXPECTED_VALUE * (1 + forward.effects.noblyRaised / 100)))}G
+                      드롭 테이블 (1마리당 기댓값 {formatNum(Math.floor(BABY_FISH_EXPECTED_VALUE * (1 + forward.effects.noblyRaised / 100)))}G
                       {forward.effects.noblyRaised > 0})
                     </span>
                     <ChevronDown className={cn("w-3.5 h-3.5 transition-transform", babyFishTableOpen && "rotate-180")} />

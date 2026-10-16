@@ -112,7 +112,7 @@ export function simulateStamina(input: StaminaSimInput): StaminaSimResult {
   const extraDropRate = deepSeaEff / 100;
   const baseDropsPerCatch = tool.shellDrop + extraDropRate;
 
-  // 어패 행운: 매 채집마다 (effect%) 확률로 +1 → 기대값 effect/100
+  // 어패 행운: 매 채집마다 (effect%) 확률로 +1 → 기댓값 effect/100
   const seafoodLuckBonus = seafoodLuckEff / 100;
   // 어부 룰렛: (effect%) 확률로 주사위 (기대 어패류 = 19.25)
   const rouletteBonus = (rouletteEff / 100) * ROULETTE_EXPECTED_FISH;
@@ -120,13 +120,13 @@ export function simulateStamina(input: StaminaSimInput): StaminaSimResult {
   const dropsPerCatch = baseDropsPerCatch + seafoodLuckBonus + rouletteBonus;
 
   const clamRate = (tool.clam + clamRefillEff + clamSearchEff) / 100;
-    // [수정 후] 변경된 코드: 비율을 100%로 환산
+  // [수정 후] 변경된 코드: 비율을 100%로 환산
   const baseP1 = 0.60;
   const baseP2 = 0.30;
   const baseP3 = 0.10 + starStarEff / 100;
 
   // 전체 비율의 합 (1.0을 초과하게 되는 값)
-  const totalP = baseP1 + baseP2 + baseP3; 
+  const totalP = baseP1 + baseP2 + baseP3;
 
   // 각 확률을 총합으로 나누어 총합이 1(100%)이 되도록 재조정
   const p1 = baseP1 / totalP;

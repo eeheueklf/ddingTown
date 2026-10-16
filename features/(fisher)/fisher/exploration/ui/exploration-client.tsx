@@ -860,7 +860,7 @@ export function ExplorationCalculator() {
               <SelectValue placeholder="정렬" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="expected">기대값순</SelectItem>
+              <SelectItem value="expected">기댓값순</SelectItem>
               <SelectItem value="probability">확률순</SelectItem>
               <SelectItem value="name">이름순</SelectItem>
             </SelectContent>
@@ -1000,7 +1000,7 @@ export function ExplorationCalculator() {
             />
             <div className="sticky bottom-4 rounded-xl border border-border bg-card/90 backdrop-blur-sm shadow-md overflow-hidden">
               <div className="px-4 py-2 border-b border-border/50">
-                <span className="text-[11px] font-bold text-muted-foreground">기대값</span>
+                <span className="text-[11px] font-bold text-muted-foreground">기댓값</span>
               </div>
               <div className="px-4 py-2 grid grid-cols-[auto_1fr_1fr_1fr] gap-x-3 gap-y-1 text-[11px]">
                 <div />

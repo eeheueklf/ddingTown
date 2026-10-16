@@ -45,7 +45,7 @@ export const BABY_FISH_DROPS = [
 
 export const BABY_FISH_RELEASE_MULTIPLIER = 3;
 
-// 반려 물고기 1회 등장 시 방생 대금 기대값 (기본 × 3)
+// 반려 물고기 1회 등장 시 방생 대금 기댓값 (기본 × 3)
 export const BABY_FISH_EXPECTED_VALUE = BABY_FISH_DROPS.reduce(
   (sum, d) => sum + d.chance * d.basePrice * BABY_FISH_RELEASE_MULTIPLIER,
   0,

@@ -371,7 +371,7 @@ export function HunterRevenueClient() {
                     toolLabel="대검"
                   />
                   <p className="text-[10px] text-muted-foreground/70">
-                    각인 효과는 평균 기대값으로 반영됩니다.
+                    각인 효과는 평균 기댓값으로 반영됩니다.
                   </p>
                 </div>
               )}

@@ -510,7 +510,7 @@ export function HunterRevenueClient() {
                   )}
 
                   <p className="text-[10px] text-muted-foreground/70">
-                    각인 효과는 평균 기대값으로 반영됩니다.
+                    각인 효과는 평균 기댓값으로 반영됩니다.
                   </p>
                 </div>
               )}
@@ -540,7 +540,7 @@ export function HunterRevenueClient() {
                 className="w-full flex items-center justify-between text-[10px] text-muted-foreground mb-2 hover:text-foreground transition-colors"
               >
                 <span>
-                  드롭 테이블 (1장당 기대값 {formatNum(LEATHER_EXPECTED_VALUE * (1 + CRAFTSMAN_DIGNITY_BONUSES[config.craftsmanDignityLevel] / 100))}G
+                  드롭 테이블 (1장당 기댓값 {formatNum(LEATHER_EXPECTED_VALUE * (1 + CRAFTSMAN_DIGNITY_BONUSES[config.craftsmanDignityLevel] / 100))}G
                   {config.craftsmanDignityLevel > 0})
                 </span>
                 <ChevronDown className={cn("w-3.5 h-3.5 transition-transform", leatherTableOpen && "rotate-180")} />
