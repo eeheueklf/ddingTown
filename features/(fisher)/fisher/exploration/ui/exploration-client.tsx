@@ -110,7 +110,7 @@ const EXPLORATION_ITEM_IMAGES: Record<string, string> = {
 const resolveItemImage = (name: string): string | null => {
   if (EXPLORATION_ITEM_IMAGES[name]) return EXPLORATION_ITEM_IMAGES[name];
   if (ITEM_IMAGES[name]) return ITEM_IMAGES[name];
-  if (name.includes("인챈트북") || name.includes("인챈트 캡슐")) {
+  if (name.includes("인챈트북")) {
     return cdn("/img/shared/enchant_book/normal_special_enchant_book.png");
   }
   if (name.includes("어빌리티 스톤")) return cdn("/img/shared/ability_stone.png");
