@@ -107,6 +107,11 @@ const EXPLORATION_ITEM_IMAGES: Record<string, string> = {
 
 };
 
+const getImageOverlayText = (name: string): string | null => {
+  if (name.includes("인챈트북")) return name.replace("인챈트북", "").trim();
+  return null;
+};
+
 const resolveItemImage = (name: string): string | null => {
   if (EXPLORATION_ITEM_IMAGES[name]) return EXPLORATION_ITEM_IMAGES[name];
   if (ITEM_IMAGES[name]) return ITEM_IMAGES[name];
@@ -599,14 +604,22 @@ export function ExplorationCalculator() {
               <span className="text-2xl font-light text-white/70">+</span>
             ) : (() => {
               const img = resolveItemImage(name);
+              const overlayText = getImageOverlayText(name);
               return img ? (
-                <img
-                  src={img}
-                  alt={name}
-                  title={name}
-                  className="w-4/5 h-4/5 object-contain [image-rendering:pixelated]"
-                  onError={(e) => { e.currentTarget.style.display = "none"; }}
-                />
+                <div className="relative w-4/5 h-4/5 flex items-center justify-center">
+                  <img
+                    src={img}
+                    alt={name}
+                    title={name}
+                    className="w-full h-full object-contain [image-rendering:pixelated]"
+                    onError={(e) => { e.currentTarget.style.display = "none"; }}
+                  />
+                  {overlayText && (
+                    <span className="absolute bottom-0 inset-x-0 text-[9px] sm:text-[10px] font-bold text-white text-center leading-tight bg-black/70 px-0.5 rounded-b line-clamp-2 break-keep">
+                      {overlayText}
+                    </span>
+                  )}
+                </div>
               ) : (
                 <span className="text-[10px] sm:text-[11px] font-bold text-foreground text-center leading-tight line-clamp-3 break-keep px-1">
                   {name}
@@ -642,12 +655,19 @@ export function ExplorationCalculator() {
                           }`}
                       >
                         {img ? (
-                          <img
-                            src={img}
-                            alt={p.name}
-                            className="w-full h-full object-contain [image-rendering:pixelated]"
-                            onError={(e) => { e.currentTarget.style.display = "none"; }}
-                          />
+                          <div className="relative w-full h-full">
+                            <img
+                              src={img}
+                              alt={p.name}
+                              className="w-full h-full object-contain [image-rendering:pixelated]"
+                              onError={(e) => { e.currentTarget.style.display = "none"; }}
+                            />
+                            {getImageOverlayText(p.name) && (
+                              <span className="absolute bottom-0 inset-x-0 text-[7px] font-bold text-white text-center leading-tight bg-black/70 px-0.5 rounded-b line-clamp-2 break-keep">
+                                {getImageOverlayText(p.name)}
+                              </span>
+                            )}
+                          </div>
                         ) : (
                           <span className="text-[7px] font-bold text-center leading-tight break-keep px-0.5">
                             {p.name}

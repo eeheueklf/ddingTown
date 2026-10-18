@@ -6,6 +6,7 @@ import { QuickAccessPanel } from '@/features/(home)/home/quick-access/quick-acce
 import { AnimatedWebBanner } from '@/features/(home)/home/animated-banner';
 import { SummerEventBanner } from '@/features/(home)/home/summer-event-banner';
 import { LatestCraftPrice } from '@/features/(home)/home/craft-price/ui/latest-craft-price';
+import { LatestFoodPrice } from '@/features/(home)/home/food-price/ui/latest-food-price';
 
 export const metadata: Metadata = {
   title: {
@@ -24,6 +25,7 @@ export default function Home() {
         <AnimatedWebBanner />
         <QuickAccessPanel />
         <LatestCraftPrice />
+        <LatestFoodPrice />
         <Contributors />
       </div>
 
