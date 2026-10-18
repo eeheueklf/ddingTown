@@ -137,26 +137,38 @@ const resolveItemImage = (name: string): string | null => {
 type RewardSort = "expected" | "probability" | "name";
 type Pool = "delivery" | "reward";
 
-type SlotState = {
-  tier: ExplorationTier;
-  mode: Pool;
+type TierData = {
   deliverySelection: string[];
   deliveryQuantities: number[];
   rewardSelection: string[];
   rewardQuantities: number[];
 };
 
+type SlotState = {
+  tier: ExplorationTier;
+  mode: Pool;
+  C: TierData;
+  B: TierData;
+  A: TierData;
+};
+
 type FleetState = SlotState[];
 
 const DEFAULT_SLOT_TIERS: ExplorationTier[] = ["C", "B", "A"];
 
-const emptySlot = (tier: ExplorationTier): SlotState => ({
-  tier,
-  mode: "delivery",
+const emptyTierData = (): TierData => ({
   deliverySelection: [],
   deliveryQuantities: [],
   rewardSelection: [],
   rewardQuantities: [],
+});
+
+const emptySlot = (tier: ExplorationTier): SlotState => ({
+  tier,
+  mode: "delivery",
+  C: emptyTierData(),
+  B: emptyTierData(),
+  A: emptyTierData(),
 });
 
 const DEFAULT_FLEET: FleetState = DEFAULT_SLOT_TIERS.map(emptySlot);
@@ -262,14 +274,21 @@ function migrateLegacyToFleet(): FleetState | null {
       emptyQtyByTier,
     );
 
-    return DEFAULT_SLOT_TIERS.map((tier) => ({
-      tier,
-      mode: "delivery" as Pool,
-      deliverySelection: dSel[tier] ?? [],
-      deliveryQuantities: dQty[tier] ?? [],
-      rewardSelection: rSel[tier] ?? [],
-      rewardQuantities: rQty[tier] ?? [],
-    }));
+    return DEFAULT_SLOT_TIERS.map((tier) => {
+      const td: TierData = {
+        deliverySelection: dSel[tier] ?? [],
+        deliveryQuantities: dQty[tier] ?? [],
+        rewardSelection: rSel[tier] ?? [],
+        rewardQuantities: rQty[tier] ?? [],
+      };
+      return {
+        tier,
+        mode: "delivery" as Pool,
+        C: tier === "C" ? td : emptyTierData(),
+        B: tier === "B" ? td : emptyTierData(),
+        A: tier === "A" ? td : emptyTierData(),
+      };
+    });
   } catch {
     return null;
   }
@@ -322,13 +341,21 @@ export function ExplorationCalculator() {
 
   const normalizedFleet: FleetState = useMemo(() => {
     const base = Array.isArray(fleet) && fleet.length === 3 ? fleet : DEFAULT_FLEET;
+    const normTierData = (td: unknown): TierData => {
+      const t = td as Partial<TierData> | null | undefined;
+      return {
+        deliverySelection: Array.isArray(t?.deliverySelection) ? t!.deliverySelection! : [],
+        deliveryQuantities: Array.isArray(t?.deliveryQuantities) ? t!.deliveryQuantities! : [],
+        rewardSelection: Array.isArray(t?.rewardSelection) ? t!.rewardSelection! : [],
+        rewardQuantities: Array.isArray(t?.rewardQuantities) ? t!.rewardQuantities! : [],
+      };
+    };
     return base.map((s, i) => ({
       tier: s?.tier ?? DEFAULT_SLOT_TIERS[i],
       mode: s?.mode === "reward" ? "reward" : "delivery",
-      deliverySelection: Array.isArray(s?.deliverySelection) ? s.deliverySelection : [],
-      deliveryQuantities: Array.isArray(s?.deliveryQuantities) ? s.deliveryQuantities : [],
-      rewardSelection: Array.isArray(s?.rewardSelection) ? s.rewardSelection : [],
-      rewardQuantities: Array.isArray(s?.rewardQuantities) ? s.rewardQuantities : [],
+      C: normTierData(s?.C),
+      B: normTierData(s?.B),
+      A: normTierData(s?.A),
     }));
   }, [fleet]);
 
@@ -355,19 +382,43 @@ export function ExplorationCalculator() {
   const updateSlot = (index: number, mut: (s: SlotState) => SlotState) => {
     setFleet((prev) => {
       const base = Array.isArray(prev) && prev.length === 3 ? prev : DEFAULT_FLEET;
-      return base.map((s, i) => (i === index ? mut(s ?? emptySlot(DEFAULT_SLOT_TIERS[i])) : s));
+      return base.map((rawS, i) => {
+        if (i !== index) return rawS;
+        const s = rawS as Record<string, unknown> | null | undefined;
+        const normTD = (td: unknown): TierData => {
+          const t = td as Partial<TierData> | null | undefined;
+          return {
+            deliverySelection: Array.isArray(t?.deliverySelection) ? t!.deliverySelection! : [],
+            deliveryQuantities: Array.isArray(t?.deliveryQuantities) ? t!.deliveryQuantities! : [],
+            rewardSelection: Array.isArray(t?.rewardSelection) ? t!.rewardSelection! : [],
+            rewardQuantities: Array.isArray(t?.rewardQuantities) ? t!.rewardQuantities! : [],
+          };
+        };
+        const normalized: SlotState = {
+          tier: (s?.tier as ExplorationTier) ?? DEFAULT_SLOT_TIERS[i],
+          mode: s?.mode === "reward" ? "reward" : "delivery",
+          C: normTD(s?.C),
+          B: normTD(s?.B),
+          A: normTD(s?.A),
+        };
+        return mut(normalized);
+      });
     });
   };
 
   const setSlotTier = (index: number, tier: ExplorationTier) => {
-    updateSlot(index, () => emptySlot(tier));
+    updateSlot(index, (s) => ({ ...s, tier }));
   };
 
   const toggleSlotMode = (index: number) => {
-    updateSlot(index, (s) => ({
-      ...s,
-      mode: s.mode === "delivery" ? "reward" : "delivery",
-    }));
+    updateSlot(index, (s) => {
+      const clickingTamsa = s.mode === "reward";
+      return {
+        ...s,
+        mode: clickingTamsa ? "delivery" : "reward",
+        ...(clickingTamsa ? { [s.tier]: emptyTierData() } : {}),
+      };
+    });
   };
 
   const updateDeliveryPrice = useCallback(
@@ -392,33 +443,32 @@ export function ExplorationCalculator() {
     name: string | null,
   ) => {
     updateSlot(slotIndex, (s) => {
+      const td = s[s.tier];
       const selKey = pool === "delivery" ? "deliverySelection" : "rewardSelection";
       const qtyKey = pool === "delivery" ? "deliveryQuantities" : "rewardQuantities";
-      const sel = [...s[selKey]];
+      const sel = [...td[selKey]];
       while (sel.length <= index) sel.push("");
       sel[index] = name ?? "";
-      const qty = [...s[qtyKey]];
+      const qty = [...td[qtyKey]];
       while (qty.length <= index) qty.push(0);
       qty[index] = name ? defaultQuantityFor(EXPLORATION_SHIPS[s.tier], pool, name) : 0;
-      return { ...s, [selKey]: sel, [qtyKey]: qty };
+      return { ...s, [s.tier]: { ...td, [selKey]: sel, [qtyKey]: qty } };
     });
   };
   const updateQuantityAt = (slotIndex: number, pool: Pool, index: number, qtyNum: number) => {
     updateSlot(slotIndex, (s) => {
+      const td = s[s.tier];
       const qtyKey = pool === "delivery" ? "deliveryQuantities" : "rewardQuantities";
-      const qty = [...s[qtyKey]];
+      const qty = [...td[qtyKey]];
       while (qty.length <= index) qty.push(0);
       qty[index] = qtyNum;
-      return { ...s, [qtyKey]: qty };
+      return { ...s, [s.tier]: { ...td, [qtyKey]: qty } };
     });
   };
   const clearSlotAll = (slotIndex: number) => {
     updateSlot(slotIndex, (s) => ({
       ...s,
-      deliverySelection: [],
-      deliveryQuantities: [],
-      rewardSelection: [],
-      rewardQuantities: [],
+      [s.tier]: emptyTierData(),
     }));
   };
 
@@ -445,9 +495,10 @@ export function ExplorationCalculator() {
     (slotIndex: number, pool: Pool): number => {
       const slot = normalizedFleet[slotIndex];
       const ship = EXPLORATION_SHIPS[slot.tier];
+      const td = slot[slot.tier];
       const slotsCount = pool === "delivery" ? ship.deliverySlots : ship.rewardSlots;
-      const sel = pool === "delivery" ? slot.deliverySelection : slot.rewardSelection;
-      const qty = pool === "delivery" ? slot.deliveryQuantities : slot.rewardQuantities;
+      const sel = pool === "delivery" ? td.deliverySelection : td.rewardSelection;
+      const qty = pool === "delivery" ? td.deliveryQuantities : td.rewardQuantities;
       let total = 0;
       for (let i = 0; i < slotsCount; i++) {
         const name = sel[i];
@@ -577,8 +628,9 @@ export function ExplorationCalculator() {
   const renderSlotCell = (slotIndex: number, pool: Pool, cellIndex: number) => {
     const slot = normalizedFleet[slotIndex];
     const ship = EXPLORATION_SHIPS[slot.tier];
-    const sel = pool === "delivery" ? slot.deliverySelection : slot.rewardSelection;
-    const qty = pool === "delivery" ? slot.deliveryQuantities : slot.rewardQuantities;
+    const td = slot[slot.tier];
+    const sel = pool === "delivery" ? td.deliverySelection : td.rewardSelection;
+    const qty = pool === "delivery" ? td.deliveryQuantities : td.rewardQuantities;
     const pool_ = pool === "delivery" ? ship.deliveryPool : ship.rewardPool;
     const focusRing =
       pool === "delivery" ? "focus:ring-blue-500/60" : "focus:ring-emerald-500/60";
