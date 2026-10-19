@@ -1067,6 +1067,13 @@ export function ExplorationCalculator() {
             <FleetCommandBar
               tiers={tiers}
               slotTotals={slotTotals}
+              slotDisplays={normalizedFleet.map((slot) => {
+                const td = slot[slot.tier];
+                return {
+                  deliveryItems: td.deliverySelection.filter(Boolean).map((name) => ({ name, imgSrc: resolveItemImage(name) })),
+                  rewardItems: td.rewardSelection.filter(Boolean).map((name) => ({ name, imgSrc: resolveItemImage(name) })),
+                };
+              })}
               onTierChange={setSlotTier}
               onClear={clearSlotAll}
             />
@@ -1084,7 +1091,7 @@ export function ExplorationCalculator() {
                   const net = c.totalRewardValue - c.totalDeliveryCost;
                   return (
                     <Fragment key={t}>
-                      <span className="font-bold text-muted-foreground">{t}</span>
+                      <span className={`font-bold ${TIER_STYLES[t].text}`}>{t}</span>
                       <span className="text-right font-mono text-blue-500">{won(c.totalDeliveryCost)}</span>
                       <span className="text-right font-mono text-emerald-500">{won(c.totalRewardValue)}</span>
                       <span className={`text-right font-mono font-bold ${net >= 0 ? "text-foreground" : "text-rose-500"}`}>{won(net)}</span>
