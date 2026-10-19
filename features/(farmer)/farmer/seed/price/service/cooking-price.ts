@@ -8,7 +8,6 @@ const supabase = createBrowserClient(
 export type ReporterRow = {
   reporter_id: string;
   count: number;
-  last_at: string;
   nickname: string | null;
   minecraft_id: string | null;
 };
@@ -70,7 +69,21 @@ export const cookingPriceService = {
   async getReporters(): Promise<ReporterRow[]> {
     const { data, error } = await supabase.rpc("get_cook_price_reporters");
     if (error) throw error;
-    const rows = (data ?? []) as ReporterRow[];
-    return rows.sort((a, b) => new Date(b.last_at).getTime() - new Date(a.last_at).getTime());
+    return (data ?? []) as ReporterRow[];
+  },
+
+  async getAllTimeReporters(): Promise<ReporterRow[]> {
+    const { data, error } = await supabase
+      .from("farmer_cook_price_reporter_stats")
+      .select("reporter_id, count, profiles(nickname, minecraft_id)")
+      .gte("count", 3)
+      .order("count", { ascending: false });
+    if (error) throw error;
+    return (data ?? []).map((row: any) => ({
+      reporter_id: row.reporter_id,
+      count: row.count,
+      nickname: row.profiles?.nickname ?? null,
+      minecraft_id: row.profiles?.minecraft_id ?? null,
+    }));
   },
 };

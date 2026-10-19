@@ -10,6 +10,9 @@ export type { ReporterRow };
 export function useFoodPrices() {
   const [prices, setPrices] = useState<Record<string, number>>({});
   const [reporters, setReporters] = useState<ReporterRow[]>([]);
+  const [allTimeReporters, setAllTimeReporters] = useState<ReporterRow[]>([]);
+  const [allTimeLoaded, setAllTimeLoaded] = useState(false);
+  const [allTimeLoading, setAllTimeLoading] = useState(false);
 
   const loadData = useCallback(async () => {
     const [pricesData, reportersData] = await Promise.all([
@@ -54,5 +57,19 @@ export function useFoodPrices() {
     return true;
   };
 
-  return { prices, reporters, savePrices };
+  const loadAllTimeReporters = async () => {
+    if (allTimeLoaded) return;
+    setAllTimeLoading(true);
+    try {
+      const data = await cookingPriceService.getAllTimeReporters();
+      setAllTimeReporters(data);
+      setAllTimeLoaded(true);
+    } catch (error) {
+      console.error("누적 시세 입력자 조회 오류:", error);
+    } finally {
+      setAllTimeLoading(false);
+    }
+  };
+
+  return { prices, reporters, savePrices, allTimeReporters, allTimeLoading, loadAllTimeReporters };
 }

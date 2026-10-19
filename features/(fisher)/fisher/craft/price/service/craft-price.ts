@@ -8,7 +8,6 @@ const supabase = createBrowserClient(
 export type ReporterRow = {
   reporter_id: string;
   count: number;
-  last_at: string;
   nickname: string | null;
   minecraft_id: string | null;
 };
@@ -94,5 +93,20 @@ export const craftPriceService = {
     const { data, error } = await supabase.rpc("get_craft_price_reporters", { since_date: since });
     if (error) throw error;
     return (data ?? []) as ReporterRow[];
+  },
+
+  async getAllTimeReporters(): Promise<ReporterRow[]> {
+    const { data, error } = await supabase
+      .from("fisher_craft_price_reporter_stats")
+      .select("reporter_id, count, profiles(nickname, minecraft_id)")
+      .gte("count", 3)
+      .order("count", { ascending: false });
+    if (error) throw error;
+    return (data ?? []).map((row: any) => ({
+      reporter_id: row.reporter_id,
+      count: row.count,
+      nickname: row.profiles?.nickname ?? null,
+      minecraft_id: row.profiles?.minecraft_id ?? null,
+    }));
   },
 };

@@ -11,6 +11,9 @@ export function useCraftPrices() {
   const [reporters, setReporters] = useState<ReporterRow[]>([]);
   const [maxPrices30d, setMaxPrices30d] = useState<Record<string, MaxPriceEntry>>({});
   const [isLoading, setIsLoading] = useState(true);
+  const [allTimeReporters, setAllTimeReporters] = useState<ReporterRow[]>([]);
+  const [allTimeLoaded, setAllTimeLoaded] = useState(false);
+  const [allTimeLoading, setAllTimeLoading] = useState(false);
 
   const loadData = async () => {
     const [pricesData, reportersData] = await Promise.all([
@@ -52,5 +55,19 @@ export function useCraftPrices() {
     }
   };
 
-  return { prices, updatedAt, reporters, maxPrices30d, isLoading, savePrices };
+  const loadAllTimeReporters = async () => {
+    if (allTimeLoaded) return;
+    setAllTimeLoading(true);
+    try {
+      const data = await craftPriceService.getAllTimeReporters();
+      setAllTimeReporters(data);
+      setAllTimeLoaded(true);
+    } catch (error) {
+      console.error("누적 시세 입력자 조회 오류:", error);
+    } finally {
+      setAllTimeLoading(false);
+    }
+  };
+
+  return { prices, updatedAt, reporters, maxPrices30d, isLoading, savePrices, allTimeReporters, allTimeLoading, loadAllTimeReporters };
 }

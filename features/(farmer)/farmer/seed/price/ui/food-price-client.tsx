@@ -71,11 +71,12 @@ function formatCyclePeriod(): string {
 
 
 export function FoodPriceClient() {
-  const { prices, reporters, savePrices } = useFoodPrices()
+  const { prices, reporters, savePrices, allTimeReporters, allTimeLoading, loadAllTimeReporters } = useFoodPrices()
 
   const [draft, setDraft] = useState<Record<string, number>>({})
   const [open, setOpen] = useState(false)
   const [isGolden, setIsGolden] = useState(false)
+  const [reporterTab, setReporterTab] = useState<"30d" | "all">("30d")
   const cardRef = useRef<HTMLElement>(null)
   const [isSavingImage, setIsSavingImage] = useState(false)
   const [isCopyingImage, setIsCopyingImage] = useState(false)
@@ -307,11 +308,31 @@ export function FoodPriceClient() {
 
           {reporters.length > 0 && (
             <section className="bg-card p-4 sm:p-6 rounded-3xl border border-border/60 sticky top-6">
-              <h2 className="text-sm font-extrabold text-foreground mb-5 flex items-center gap-2">
-                💚 최근 시세 입력
-              </h2>
+              <div className="flex items-center justify-between mb-5">
+                <h2 className="text-sm font-extrabold text-foreground flex items-center gap-2">
+                  💚 시세 입력자
+                </h2>
+                <div className="flex text-xs font-semibold rounded-lg overflow-hidden border border-border">
+                  <button
+                    onClick={() => setReporterTab("30d")}
+                    className={`px-2.5 py-1 transition-colors ${reporterTab === "30d" ? "bg-emerald-500 text-white" : "bg-card text-muted-foreground hover:bg-muted"}`}
+                  >
+                    최근
+                  </button>
+                  <button
+                    onClick={() => { setReporterTab("all"); loadAllTimeReporters(); }}
+                    className={`px-2.5 py-1 transition-colors ${reporterTab === "all" ? "bg-emerald-500 text-white" : "bg-card text-muted-foreground hover:bg-muted"}`}
+                  >
+                    누적
+                  </button>
+                </div>
+              </div>
               <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-3 gap-y-5 gap-x-2">
-                {reporters.map((r) => (
+                {reporterTab === "all" && allTimeLoading ? (
+                  <div className="col-span-3 flex justify-center py-4">
+                    <span className="w-5 h-5 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin" />
+                  </div>
+                ) : (reporterTab === "30d" ? reporters : allTimeReporters).map((r) => (
                   <div key={r.reporter_id} className="flex flex-col items-center gap-2 group">
                     <div className="relative">
                       <MinecraftProfile avatarId={r.minecraft_id ?? undefined} />
