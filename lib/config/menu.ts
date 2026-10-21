@@ -1,6 +1,6 @@
 import {
   Pickaxe, Wheat, Fish, Sword, Home, Calculator, Bell, LayoutDashboard,
-  Trophy, Compass, BookPlus, Shell, Sparkles, Gem, Stone, Ship,
+  Trophy, Compass, BookPlus, Shell, Sparkles, Gem, Stone, Ship, Anchor,
   type LucideIcon,
   Settings,
   FlowerIcon,
@@ -57,6 +57,7 @@ export const secondaryMenus: Record<JobCategory, MenuItem[]> = {
     { id: 'f-calc', label: '연금품 계산기', href: '/fisher/calculator', icon: FlaskRound, group: '계산기' },
     { id: 'f-craft', label: '공예품 계산기', href: '/fisher/craft', icon: FlowerIcon, group: '계산기' },
     { id: 'f-exploration', label: '탐사선 계산기', href: '/fisher/exploration', icon: Ship, group: '계산기' },
+    { id: 'f-boat-fishing', label: '배 낚시 계산기', href: '/fisher/boat-fishing', icon: Anchor, group: '계산기' },
     { id: 'f-revenue', label: '오늘의 수익', href: '/fisher/revenue', icon: ReceiptIcon, group: '계산기' },
     { id: 'f-craft-price', label: '공예품 시세', href: '/fisher/craft/price', icon: ChartArea, group: '시세' },
   ],
@@ -64,6 +65,7 @@ export const secondaryMenus: Record<JobCategory, MenuItem[]> = {
     { id: 'hu-setting', label: '전문가 세팅', href: '/hunter/setting', icon: Settings, group: '세팅' },
     { id: 'hu-inscription', label: '각인 세팅', href: '/hunter/inscription', icon: Sparkles, group: '세팅' },
     { id: 'hu-guide', label: '일일 수익 계산', href: '/hunter/guide', icon: Calculator, group: '시뮬레이션' },
+    { id: 'hu-revenue', label: '오늘의 수익', href: '/hunter/revenue', icon: ReceiptIcon, group: '계산기' },
   ],
 }
 
