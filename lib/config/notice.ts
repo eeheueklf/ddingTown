@@ -9,6 +9,16 @@ export interface Notice {
 
 export const NOTICES: Notice[] = [
   {
+    id: 'u-2026-10-21-v2.28.0-boat-fishing',
+    type: 'update',
+    title: 'v2.28.0 배 낚시 계산기 출시',
+    date: '2026-10-21',
+    content: `배 낚시 계산기를 출시했습니다! 해역별 효율과 수리 키트 제작을 한 번에 확인하세요.
+    - 수리 키트 제작 계산
+    - 해역별 효율 분석
+`,
+  },
+  {
     id: 'u-2026-10-16-v2.27.0-hunter-revenue-fisher-exploration',
     type: 'update',
     title: 'v2.27.0 사냥 수익 계산기 · 해양 탐사선 개편',

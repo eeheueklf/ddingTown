@@ -204,7 +204,7 @@ export function StaminaCalcClient() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user, isUserLoading]);
 
-  const [fisherInscription, setFisherInscription] = useLocalStorage<Record<string, number>>("ddingTown_fisher_inscription", {});
+  const [fisherInscription, setFisherInscription] = useLocalStorage<Record<string, number>>(STORAGE_KEYS.FISHER_INSCRIPTION_CONFIG, {});
   const [contractPrice] = useLocalStorage<number>("ddingTown_fisher_inscription_contract_price", 0);
   const [inscriptionStonePrices] = useLocalStorage<Record<string, { rough: number; neat: number; precise: number }>>(
     "ddingTown_fisher_inscription_stone_prices_by_inscription_v2", {}

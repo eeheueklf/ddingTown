@@ -49,6 +49,12 @@ export const STORAGE_KEYS = {
   FISHER_EXPLORATION_REWARD_SELECTION: "fisher-exploration-reward-selection",
   FISHER_EXPLORATION_REWARD_QUANTITIES: "fisher-exploration-reward-quantities",
 
+  // 해양 - 배 낚시 계산기
+  FISHER_BOAT_FISHING_INPUT: "fisher-boat-fishing-input",
+
+  // 해양 - 각인 설정 (여러 해양 계산기에서 공유)
+  FISHER_INSCRIPTION_CONFIG: "ddingTown_fisher_inscription",
+
   // 해양 - 공예 계산기
   FISHER_CRAFT_SELECTED: "fisher-craft-selected",
   FISHER_CRAFT_INVENTORY: "fisher-craft-inventory",

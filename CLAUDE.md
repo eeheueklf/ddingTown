@@ -37,6 +37,7 @@ app/               # Next.js 페이지 (라우트 그룹이 features/와 대응)
     miner/revenue/             # 채광 수익 계산기
     miner/setting/             # 채광 세팅
   (fisher)/        # 해양 관련 전체 페이지
+    fisher/boat-fishing/       # 배 낚시 계산기
     fisher/calculator/         # 연금 계산기 (full)
     fisher/calculator/info/    # 연금 정보
     fisher/craft/              # 공예품 계산기
@@ -88,6 +89,7 @@ features/          # 기능 로직, app/ 라우트 그룹과 동일한 구조
     miner/revenue/     # 채광 수익 계산기 (hooks, lib, ui)
     miner/setting/     # 채광 세팅 (hooks, ui)
   (fisher)/
+    fisher/boat-fishing/     # 배 낚시 계산기 (lib, ui)
     fisher/calculator/       # 연금 계산기 (hooks, lib, ui)
     fisher/craft/            # 공예품 계산기 (hooks, ui)
     fisher/craft/price/      # 공예품 시세 (hooks, service, ui)

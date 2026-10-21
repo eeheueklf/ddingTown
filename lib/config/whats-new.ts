@@ -2,6 +2,13 @@ import { cdn } from '@/lib/utils/cdn'
 
 export const NEWFEATURES = [
   {
+    version: "v2.28.0",
+    date: "2026.10.21",
+    title: "배 낚시 계산기 출시",
+    description: `배 낚시 계산기를 출시했습니다! 수리 키트 제작, 해열별 효율을 확인할 수 있습니다.`,
+    img: cdn("/img/home/whats-new/v2.28.0.png"),
+  },
+  {
     version: "v2.27.0",
     date: "2026.10.16",
     title: "해양 탐사선 계산기 개선",

@@ -50,7 +50,7 @@ const STAR_LABEL = ["1성", "2성", "3성"] as const;
 
 export function HarvestClient() {
   const [config] = useLocalStorage<FisherConfig>(STORAGE_KEYS.FISHER_EXPERT_CONFIG, DEFAULT_CONFIG);
-  const [inscription] = useLocalStorage<Record<string, number>>("ddingTown_fisher_inscription", {});
+  const [inscription] = useLocalStorage<Record<string, number>>(STORAGE_KEYS.FISHER_INSCRIPTION_CONFIG, {});
   const [stamina, setStamina] = useLocalStorage<number>(STORAGE_KEYS.FISHER_STAMINA_INPUT, 3000);
   const [inventory, setInventory] = useLocalStorage<Record<string, number>>(
     STORAGE_KEYS.FISHER_HARVEST_INVENTORY,
