@@ -15,6 +15,7 @@ import {
   FALLBACK_IDS,
   BLOCKED_IDS,
   NEW_IDS,
+  COMMON_IDS,
   DAILY_PROFIT_BY_JOB,
 } from "@/lib/config/quick-access"
 import { Calculator } from "lucide-react"
@@ -109,7 +110,7 @@ export function useQuickAccess(isExpanded: boolean = false) {
     if (primaryJob) {
       const filtered: Record<string, ToolEntry> = {}
       for (const [id, tool] of Object.entries(baseRegistry)) {
-        if (tool.jobId === primaryJob || tool.jobId === 'home') {
+        if (tool.jobId === primaryJob || tool.jobId === 'home' || COMMON_IDS.has(id)) {
           filtered[id] = tool
         }
       }
