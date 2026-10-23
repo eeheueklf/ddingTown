@@ -18,6 +18,11 @@ export interface ExtraTool {
 
 export const NEW_IDS = new Set<string>([
   'f-exploration',
+  'f-boat-fishing',
+])
+
+export const COMMON_IDS = new Set<string>([
+  'f-boat-fishing',
 ])
 
 export const IMAGE_OVERRIDES: Record<string, string> = {
@@ -37,9 +42,11 @@ export const IMAGE_OVERRIDES: Record<string, string> = {
   'f-revenue': cdn('/img/home/quick-access/bill.png'),
   'm-revenue': cdn('/img/home/quick-access/bill.png'),
   'fa-revenue': cdn('/img/home/quick-access/bill.png'),
+  'hu-revenue': cdn('/img/home/quick-access/bill.png'),
   'fa-food-price': cdn('/img/home/quick-access/hamburger_food.png'),
   'fa-barista': cdn('/img/home/quick-access/cocoa_macchiato.png'),
   'm-lifestone': cdn('/img/home/quick-access/mid.png'),
+  'f-boat-fishing': cdn('/img/fisher/expert/skill_ocean_13.png'),
 }
 
 export const EXTRA_TOOLS: ExtraTool[] = [
@@ -48,11 +55,13 @@ export const EXTRA_TOOLS: ExtraTool[] = [
 
 export const FALLBACK_IDS: string[] = [
   "daily-profit",
+  "f-boat-fishing",
   "f-calc",
   "f-craft",
   "f-revenue",
   "m-revenue",
   "fa-revenue",
+  "hu-revenue",
   "f-craft-price",
   "seafood-purchase",
   "calc-hub",
