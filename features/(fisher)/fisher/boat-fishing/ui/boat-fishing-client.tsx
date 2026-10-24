@@ -5,6 +5,7 @@ import {
   Boxes,
   ChevronDown,
   Info,
+  MapPin,
   Minus,
   Plus,
   RotateCcw,
@@ -226,6 +227,28 @@ export function BoatFishingClient() {
                         </span>
                       </div>
                     )}
+                    {area.gradeProb.legendary !== undefined && (
+                      <div>
+                        전설{" "}
+                        <span className="font-mono text-amber-500">
+                          {(area.gradeProb.legendary * 100).toFixed(1)}%
+                        </span>
+                        {area.gradeMult.legendary !== undefined && (
+                          <>{" · "}<span className="font-mono text-amber-500">{area.gradeMult.legendary}×</span></>
+                        )}
+                      </div>
+                    )}
+                    {area.gradeProb.mythic !== undefined && (
+                      <div>
+                        신화{" "}
+                        <span className="font-mono text-rose-500">
+                          {(area.gradeProb.mythic * 100).toFixed(1)}%
+                        </span>
+                        {area.gradeMult.mythic !== undefined && (
+                          <>{" · "}<span className="font-mono text-rose-500">{area.gradeMult.mythic}×</span></>
+                        )}
+                      </div>
+                    )}
                     <div>
                       쓰레기 확률{" "}
                       <span className="font-mono text-foreground">
@@ -252,6 +275,13 @@ export function BoatFishingClient() {
                         </span>
                       </div>
                     )}
+                    <div className="flex items-center gap-1 pt-0.5">
+                      <MapPin className="h-2.5 w-2.5 shrink-0 text-emerald-500" />
+                      선착장 좌표{" "}
+                      <span className="font-mono text-foreground">
+                        {area.dockCoords.x}, {area.dockCoords.y}, {area.dockCoords.z}
+                      </span>
+                    </div>
                     {area.note && <div className="text-rose-500">{area.note}</div>}
                   </div>
                 </div>

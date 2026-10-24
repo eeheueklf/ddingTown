@@ -39,10 +39,9 @@ export function computeAreaExpectation(
   const pFish = Math.max(0, 1 - chestChance - keyChance - area.trashChance);
 
   const fishCatchMultiplier = 1 + mods.doubleCatch + mods.fishLuck;
-  const resourceCatchMultiplier = 1 + mods.doubleCatch;
 
   const resourcePerCast = emptyInventory();
-  const perDropResource = pFish * area.deepSeaDropChance * 0.5 * resourceCatchMultiplier;
+  const perDropResource = pFish * area.deepSeaDropChance * 0.5;
   for (const resource of area.drops) {
     resourcePerCast[resource] += perDropResource;
   }
