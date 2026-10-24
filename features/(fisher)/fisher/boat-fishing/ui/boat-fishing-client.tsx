@@ -275,13 +275,6 @@ export function BoatFishingClient() {
                         </span>
                       </div>
                     )}
-                    <div className="flex items-center gap-1 pt-0.5">
-                      <MapPin className="h-2.5 w-2.5 shrink-0 text-emerald-500" />
-                      선착장 좌표{" "}
-                      <span className="font-mono text-foreground">
-                        {area.dockCoords.x}, {area.dockCoords.y}, {area.dockCoords.z}
-                      </span>
-                    </div>
                     {area.note && <div className="text-rose-500">{area.note}</div>}
                   </div>
                 </div>
@@ -289,45 +282,56 @@ export function BoatFishingClient() {
             })()}
         </div>
 
-        {skillPills.length > 0 && (
-          <aside className="w-full lg:w-56 lg:shrink-0">
-            <div className="rounded-2xl border border-border bg-card p-3 shadow-sm">
-              <div className="mb-2 flex items-center gap-1.5 border-b border-border pb-2 text-[11px] font-bold text-muted-foreground">
-                <Sliders className="h-3.5 w-3.5 text-blue-500" /> 적용 스킬·각인
-              </div>
-              <div className="flex flex-wrap gap-1.5 lg:flex-col">
-                {skillPills.map((p) => (
-                  <span
-                    key={p.key}
-                    className={cn(
-                      "flex items-center gap-1.5 rounded-full border px-2 py-1 text-[11px] font-medium shadow-sm",
-                      p.kind === "inscription"
-                        ? "border-amber-500/40 bg-gradient-to-br from-amber-500/15 to-rose-500/10 text-foreground"
-                        : "border-blue-500/30 bg-gradient-to-br from-blue-500/10 to-sky-500/5 text-foreground",
-                    )}
-                  >
-                    {p.icon && (
-                      <img
-                        src={p.icon}
-                        alt={p.label}
-                        className="h-4 w-4 shrink-0 rounded object-contain"
-                      />
-                    )}
-                    <span className="flex-1 truncate">{p.label}</span>
-                    <strong
+        {(skillPills.length > 0 || focusedAreaData) && (
+          <aside className="flex w-full flex-col gap-3 lg:w-56 lg:shrink-0">
+            {skillPills.length > 0 && (
+              <div className="rounded-2xl border border-border bg-card p-3 shadow-sm">
+                <div className="mb-2 flex items-center gap-1.5 border-b border-border pb-2 text-[11px] font-bold text-muted-foreground">
+                  <Sliders className="h-3.5 w-3.5 text-blue-500" /> 적용 스킬·각인
+                </div>
+                <div className="flex flex-wrap gap-1.5 lg:flex-col">
+                  {skillPills.map((p) => (
+                    <span
+                      key={p.key}
                       className={cn(
-                        "rounded px-1 font-mono text-[10px] font-bold",
+                        "flex items-center gap-1.5 rounded-full border px-2 py-1 text-[11px] font-medium shadow-sm",
                         p.kind === "inscription"
-                          ? "bg-amber-500/20 text-amber-600 dark:text-amber-400"
-                          : "bg-blue-500/20 text-blue-600 dark:text-blue-400",
+                          ? "border-amber-500/40 bg-gradient-to-br from-amber-500/15 to-rose-500/10 text-foreground"
+                          : "border-blue-500/30 bg-gradient-to-br from-blue-500/10 to-sky-500/5 text-foreground",
                       )}
                     >
-                      Lv.{p.lv}
-                    </strong>
-                  </span>
-                ))}
+                      {p.icon && (
+                        <img
+                          src={p.icon}
+                          alt={p.label}
+                          className="h-4 w-4 shrink-0 rounded object-contain"
+                        />
+                      )}
+                      <span className="flex-1 truncate">{p.label}</span>
+                      <strong
+                        className={cn(
+                          "rounded px-1 font-mono text-[10px] font-bold",
+                          p.kind === "inscription"
+                            ? "bg-amber-500/20 text-amber-600 dark:text-amber-400"
+                            : "bg-blue-500/20 text-blue-600 dark:text-blue-400",
+                        )}
+                      >
+                        Lv.{p.lv}
+                      </strong>
+                    </span>
+                  ))}
+                </div>
               </div>
-            </div>
+            )}
+            {focusedAreaData && (
+              <div className="flex items-center gap-1.5 rounded-xl border border-border bg-card px-3 py-2 text-xs shadow-sm">
+                <MapPin className="h-3.5 w-3.5 shrink-0 text-emerald-500" />
+                <span className="text-muted-foreground">가까운 선착장</span>
+                <span className="font-mono font-bold text-foreground">
+                  {focusedAreaData.dockCoords.x}, {focusedAreaData.dockCoords.y}, {focusedAreaData.dockCoords.z}
+                </span>
+              </div>
+            )}
           </aside>
         )}
       </div>
