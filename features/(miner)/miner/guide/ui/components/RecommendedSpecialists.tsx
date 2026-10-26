@@ -1,7 +1,7 @@
 import { cn } from '@/lib/utils/format';
 import { PickaxeIcon } from 'lucide-react';
 import { CoinIcon } from '@/shared/components/coin-icon';
-import { MINER_INSCRIPTION_META } from '@/lib/data/inscription';
+import { MINER_INSCRIPTION_META, MINER_ENGRAVING } from '@/lib/data/inscription';
 
 import { SKILL_IMGS } from './skill-imgs';
 
@@ -16,8 +16,6 @@ const getSkillImg = (name: string) => {
   return null;
 };
 
-const GEM_RELATED_PREFIXES = ['광채 탐색', '세공의 신', '귀하신 몸값'];
-
 interface RecommendedSpecialistsProps {
   simulationResult: any;
   excludeStoneValue: boolean;
@@ -29,6 +27,9 @@ interface RecommendedSpecialistsProps {
   gemMode: 'include' | 'exclude';
   kobiSearch: number;
   kobiTime: number;
+  gemGod: number;
+  preciousPrice: number;
+  radianceSearch: number;
 }
 
 function formatGold(g: number) {
@@ -48,12 +49,11 @@ export function RecommendedSpecialists({
   gemMode,
   kobiSearch,
   kobiTime,
+  gemGod,
+  preciousPrice,
+  radianceSearch,
 }: RecommendedSpecialistsProps) {
-  const candidates = gemMode === 'exclude'
-    ? simulationResult.futureCandidates.filter(
-      (item: any) => !GEM_RELATED_PREFIXES.some((prefix) => item.name.startsWith(prefix))
-    )
-    : simulationResult.futureCandidates;
+  const candidates = simulationResult.futureCandidates;
   return (
     <section className="bg-card p-6 rounded-2xl border border-border shadow-sm">
       <div className="flex justify-between items-center mb-4 gap-3 flex-wrap">
@@ -215,14 +215,16 @@ export function RecommendedSpecialists({
       )}
 
       {(() => {
-        const gemExcluded = gemMode === 'exclude'
-          ? GEM_RELATED_PREFIXES.map(
-            (prefix) => simulationResult.futureCandidates.find((item: any) => item.name.startsWith(prefix))
-          ).filter(Boolean)
+        const gemItems = gemMode === 'exclude'
+          ? [
+              { name: '세공의 신', lv: gemGod, max: 4, img: SKILL_IMGS['세공의 신'] },
+              { name: '귀하신 몸값', lv: preciousPrice, max: 6, img: SKILL_IMGS['귀하신 몸값'] },
+              { name: '광채 탐색', lv: radianceSearch, max: MINER_ENGRAVING.RADIANCE_SEARCH.length, img: MINER_INSCRIPTION_META.RADIANCE_SEARCH.image },
+            ]
           : [];
         const showKobi = kobiSearch < 3;
         const showKobiTime = kobiTime < 7;
-        if (gemExcluded.length === 0 && !showKobi && !showKobiTime) return null;
+        if (gemItems.length === 0 && !showKobi && !showKobiTime) return null;
 
         return (
           <div className="mt-4 pt-4 border-t border-border/50">
@@ -230,32 +232,20 @@ export function RecommendedSpecialists({
               <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wide">순위 미포함</span>
             </div>
             <div className="space-y-2">
-              {gemExcluded.map((item: any, i: number) => {
-                const displayName = item.name.replace(/\s\d+(레벨|강)$/, '');
-                const levelMatch = item.name.match(/(\d+)(레벨|강)$/);
-                const levelText = levelMatch ? `Lv.${levelMatch[1]}` : '';
-                const skillImg = getSkillImg(item.name);
-                return (
-                  <div key={i} className="flex items-center justify-between p-3 rounded-xl border border-dashed border-border bg-muted/20">
-                    <div className="flex items-center gap-2">
-                      {skillImg ? (
-                        <img src={skillImg} alt={displayName} width={20} height={20} className="object-contain [image-rendering:pixelated] opacity-70" />
-                      ) : (
-                        <PickaxeIcon className="w-5 h-5 text-muted-foreground/50" />
-                      )}
-                      <span className="text-sm font-medium text-foreground">{displayName}</span>
-                      {levelText && (
-                        <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-muted text-muted-foreground border border-border/50">
-                          {levelText}
-                        </span>
-                      )}
-                    </div>
-                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-orange-100 dark:bg-orange-950/40 border border-orange-300 dark:border-orange-700 text-orange-700 dark:text-orange-300 font-medium shrink-0">
-                      제외됨
+              {gemItems.map((item) => (
+                <div key={item.name} className="flex items-center justify-between p-3 rounded-xl border border-dashed border-border bg-muted/20">
+                  <div className="flex items-center gap-2">
+                    <img src={item.img} alt={item.name} width={20} height={20} className="object-contain [image-rendering:pixelated] opacity-70" />
+                    <span className="text-sm font-medium text-foreground">{item.name}</span>
+                    <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-muted text-muted-foreground border border-border/50">
+                      Lv.{item.lv} / {item.max}
                     </span>
                   </div>
-                );
-              })}
+                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-orange-100 dark:bg-orange-950/40 border border-orange-300 dark:border-orange-700 text-orange-700 dark:text-orange-300 font-medium shrink-0">
+                    세공 미포함
+                  </span>
+                </div>
+              ))}
 
               {showKobiTime && (
                 <div className="flex items-center justify-between p-3 rounded-xl border border-dashed border-border bg-muted/20">

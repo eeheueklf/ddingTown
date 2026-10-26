@@ -104,6 +104,9 @@ export function useMiningSimulator() {
   const [generatorTier, setGeneratorTier] = useLocalStorage<GeneratorTier>(STORAGE_KEYS.MINER_GEM_GENERATOR, '중급');
   const [excludeStoneValue, setExcludeStoneValue] = useLocalStorage<boolean>(STORAGE_KEYS.MINING_EXCLUDE_STONE_VALUE, false);
   const [excludeSpValue, setExcludeSpValue] = useLocalStorage<boolean>(STORAGE_KEYS.MINING_EXCLUDE_SP_VALUE, false);
+  const [gemMode, setGemMode] = useLocalStorage<'include' | 'exclude'>(STORAGE_KEYS.MINING_GEM_MODE, 'include');
+  const [enableFluorescent, setEnableFluorescent] = useLocalStorage<boolean>(STORAGE_KEYS.MINING_ENABLE_FLUORESCENT, true);
+  const [enableNav, setEnableNav] = useLocalStorage<boolean>(STORAGE_KEYS.MINING_ENABLE_NAV, true);
   const { skillPointPrice, setSkillPointPrice, showLifestoneProfit, setShowLifestoneProfit, ...restGamePrices } = useGamePrices();
 
   const validTargetOre: OreType = config.targetOre in ORE_TYPES ? config.targetOre : 'corum';
@@ -141,6 +144,9 @@ export function useMiningSimulator() {
       gamePrices,
       excludeStoneValue,
       excludeSpValue,
+      excludeGems: gemMode === 'exclude',
+      enableFluorescent,
+      enableNav,
       engraving,
       engravingCost: {
         contractPrice,
@@ -148,7 +154,7 @@ export function useMiningSimulator() {
       },
     });
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [config, expertConfig, engraving, validTargetOre, skillPointPrice, generatorTier, excludeStoneValue, excludeSpValue,
+  }, [config, expertConfig, engraving, validTargetOre, skillPointPrice, generatorTier, excludeStoneValue, excludeSpValue, gemMode, enableFluorescent, enableNav,
       restGamePrices.abilityStonePrice, restGamePrices.lifestoneLow, restGamePrices.lifestoneMid, restGamePrices.lifestoneHigh,
       contractPrice, stonePrices]);
 
@@ -183,6 +189,9 @@ export function useMiningSimulator() {
     generatorTier, setGeneratorTier,
     excludeStoneValue, setExcludeStoneValue,
     excludeSpValue, setExcludeSpValue,
+    gemMode, setGemMode,
+    enableFluorescent, setEnableFluorescent,
+    enableNav, setEnableNav,
     showLifestoneProfit, setShowLifestoneProfit,
 
     simulationResult,

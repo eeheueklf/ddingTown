@@ -20,7 +20,8 @@ interface DailyProfitBannerProps {
   isTorchSelfMade: boolean;
   simulationResult: any;
   gemMode: 'include' | 'exclude';
-  setGemMode: (v: 'include' | 'exclude') => void;
+  enableFluorescent: boolean;
+  enableNav: boolean;
   showLifestoneProfit: boolean;
 }
 
@@ -29,7 +30,8 @@ export function DailyProfitBanner({
   isTorchSelfMade,
   simulationResult,
   gemMode,
-  setGemMode,
+  enableFluorescent,
+  enableNav,
   showLifestoneProfit,
 }: DailyProfitBannerProps) {
   const baseTotal = showLifestoneProfit
@@ -56,35 +58,15 @@ export function DailyProfitBanner({
         <div className="space-y-1">
           <div className="flex items-center justify-between gap-3 flex-wrap">
             <h3 className="text-[11px] text-white/50 uppercase tracking-widest font-semibold">하루 예상 총수익</h3>
-            <div className="flex items-center gap-2 flex-wrap">
-              <div className="flex text-[10px] font-semibold rounded-full overflow-hidden border border-white/20">
-                <button
-                  type="button"
-                  onClick={() => setGemMode('include')}
-                  className={`px-2.5 py-1 transition-colors ${gemMode === 'include' ? 'bg-white/20 text-white' : 'text-white/50 hover:text-white/80'
-                    }`}
-                >
-                  세공 포함
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setGemMode('exclude')}
-                  className={`px-2.5 py-1 transition-colors ${gemMode === 'exclude' ? 'bg-white/20 text-white' : 'text-white/50 hover:text-white/80'
-                    }`}
-                >
-                  세공 미포함
-                </button>
-              </div>
-              <div className="flex items-center gap-1.5 text-white/50 text-xs">
-                <img
-                  src={ORE_COLORS[targetOre].img}
-                  alt="ore icon"
-                  width={20}
-                  height={20}
-                  className="object-contain opacity-80 [image-rendering:pixelated]"
-                />
-                <span>{ORE_TYPES[targetOre].name} 기준</span>
-              </div>
+            <div className="flex items-center gap-1.5 text-white/50 text-xs">
+              <img
+                src={ORE_COLORS[targetOre].img}
+                alt="ore icon"
+                width={20}
+                height={20}
+                className="object-contain opacity-80 [image-rendering:pixelated]"
+              />
+              <span>{ORE_TYPES[targetOre].name} 기준</span>
             </div>
           </div>
           <div className="flex items-baseline gap-2">
@@ -114,14 +96,16 @@ export function DailyProfitBanner({
               label: '항해포인트',
               img: cdn('/img/miner/mining_relic/mining_relic3.png'),
               revenue: simulationResult.evNavTotal + simulationResult.evMineCartTotal,
+              enabled: enableNav,
             },
             {
               label: '형광품',
               img: cdn('/img/miner/island/mining_candy.png'),
               revenue: simulationResult.evFluorescentTotal,
+              enabled: enableFluorescent,
             },
-          ].map(({ label, img, revenue }) => (
-            <div key={label} className="flex items-center justify-between text-[11px]">
+          ].map(({ label, img, revenue, enabled = true }) => (
+            <div key={label} className={`flex items-center justify-between text-[11px] ${enabled ? '' : 'opacity-40'}`}>
               <span className="flex items-center gap-1.5 text-white/70">
                 <img src={img} alt={label} width={14} height={14} className="object-contain [image-rendering:pixelated]" />
                 {label}
@@ -130,7 +114,7 @@ export function DailyProfitBanner({
                 {Math.round(revenue).toLocaleString()}
                 <CoinIcon size={9} />
                 <span className="text-white/40 text-[10px] w-8 text-right">
-                  {displayTotal > 0 ? `${Math.round((revenue / displayTotal) * 100)}%` : '0%'}
+                  {!enabled ? '—' : displayTotal > 0 ? `${Math.round((revenue / displayTotal) * 100)}%` : '0%'}
                 </span>
               </span>
             </div>
@@ -138,7 +122,7 @@ export function DailyProfitBanner({
         </div>
         <p className="text-[10px] text-white/50">
           * 횃불 소모값이 이미 차감된 순수익입니다.{' '}
-          세공품은 부재료 비용 차감 전 금액입니다.
+          각종 부재료 비용 차감 전 금액입니다.
           {showLifestoneProfit && ' * 라이프스톤 수익은 레시피 블록 재료 비용이 미반영된 금액입니다.'}
         </p>
       </div>

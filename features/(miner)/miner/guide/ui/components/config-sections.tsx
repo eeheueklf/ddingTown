@@ -50,15 +50,14 @@ export function TargetOreSelector({ targetOre, updateConfig }: TargetOreSelector
 interface TorchConfigProps {
   targetOre: OreType;
   isTorchSelfMade: boolean;
-  torchStackPrice: number;
   updateConfig: (key: any, value: any) => void;
 }
 
-export function TorchConfig({ targetOre, isTorchSelfMade, torchStackPrice, updateConfig }: TorchConfigProps) {
+export function TorchConfig({ targetOre, isTorchSelfMade, updateConfig }: TorchConfigProps) {
   return (
     <div className="pt-4 border-t border-border">
-      <label className="block text-sm text-foreground font-bold mb-2">횃불 조달</label>
-      <div className="grid grid-cols-2 gap-2 mb-3">
+      <label className="block text-sm text-foreground font-bold mb-2">강화 횃불</label>
+      <div className="grid grid-cols-2 gap-2">
         <button
           type="button"
           onClick={() => updateConfig('isTorchSelfMade', false)}
@@ -84,63 +83,7 @@ export function TorchConfig({ targetOre, isTorchSelfMade, torchStackPrice, updat
           자체 제작
         </button>
       </div>
-      {!isTorchSelfMade && (
-        <div className="space-y-2">
-          <div className="flex items-center gap-2">
-            <span className="text-[11px] text-muted-foreground w-20 shrink-0">1세트(64개):</span>
-            <input
-              type="number"
-              value={torchStackPrice}
-              onChange={(e) => updateConfig('torchStackPrice', Number(e.target.value))}
-              className="flex-1 p-2 border border-border rounded-lg text-sm font-mono text-right focus:outline-none focus:border-ring bg-card text-foreground"
-            />
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="text-[11px] text-muted-foreground w-20 shrink-0">한상자 가격:</span>
-            <input
-              type="number"
-              value={torchStackPrice * 54}
-              onChange={(e) => updateConfig('torchStackPrice', Number(e.target.value) / 54)}
-              className="flex-1 p-2 border border-border rounded-lg text-sm font-mono text-right focus:outline-none focus:border-ring bg-card text-foreground"
-            />
-          </div>
-        </div>
-      )}
     </div>
   );
 }
 
-// 3. Market Price Config
-interface MarketPriceConfigProps {
-  ingotPrice: number;
-  navPointPrice: number;
-  updateConfig: (key: any, value: any) => void;
-}
-
-export function MarketPriceConfig({ ingotPrice, navPointPrice, updateConfig }: MarketPriceConfigProps) {
-  return (
-    <div className="pt-4 border-t border-border">
-      <label className="block text-sm font-bold text-foreground mb-2">시세</label>
-      <div className="grid grid-cols-2 gap-3">
-        <div>
-          <label className="block text-[10px] text-muted-foreground mb-1">주괴 1개 가격</label>
-          <input
-            type="number"
-            value={ingotPrice}
-            onChange={(e) => updateConfig('ingotPrice', Number(e.target.value))}
-            className="w-full p-2 border border-border rounded-lg text-sm font-mono text-right focus:outline-none focus:border-ring bg-card text-foreground"
-          />
-        </div>
-        <div>
-          <label className="block text-[10px] text-muted-foreground mb-1">항해 100pt 가격</label>
-          <input
-            type="number"
-            value={navPointPrice}
-            onChange={(e) => updateConfig('navPointPrice', Number(e.target.value))}
-            className="w-full p-2 border border-border rounded-lg text-sm font-mono text-right focus:outline-none focus:border-ring bg-card text-foreground"
-          />
-        </div>
-      </div>
-    </div>
-  );
-}

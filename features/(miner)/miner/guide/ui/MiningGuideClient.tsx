@@ -11,7 +11,7 @@ import { useMiningSimulator } from '../hooks/useMiningSimulator';
 import { MINER_ENGRAVING } from '@/lib/data/inscription';
 import { MINING_TOOL_DATA } from '@/lib/data/miner';
 // Import modularized subcomponents
-import { TargetOreSelector, TorchConfig, MarketPriceConfig } from './components/config-sections';
+import { TargetOreSelector, TorchConfig } from './components/config-sections';
 import { DailyProfitBanner } from './components/DailyProfitBanner';
 import { ExpectedItemsCard } from './components/ExpectedItemsCard';
 import { RecommendedSpecialists } from './components/RecommendedSpecialists';
@@ -59,8 +59,9 @@ function ExpertSection({
 }
 
 const CONFIG_TABS = [
-  { key: 'basic' as const, label: '기본 세팅' },
-  { key: 'stat' as const, label: '스탯 & 장비' },
+  { key: 'basic' as const, label: '기본' },
+  { key: 'price' as const, label: '시세' },
+  { key: 'stat' as const, label: '스탯' },
   { key: 'engraving' as const, label: '각인' },
 ];
 
@@ -77,18 +78,21 @@ export function MiningGuideClient() {
     engraving, updateConfig, updateExpertConfig, updateEngraving,
     excludeStoneValue, setExcludeStoneValue,
     excludeSpValue, setExcludeSpValue,
+    gemMode, setGemMode,
+    enableFluorescent, setEnableFluorescent,
+    enableNav, setEnableNav,
     showLifestoneProfit, setShowLifestoneProfit,
     simulationResult,
   } = useMiningSimulator();
 
   const [fluorescentTableOpen, setFluorescentTableOpen] = useState(false);
-  const [activeConfigTab, setActiveConfigTab] = useState<'basic' | 'stat' | 'engraving'>('basic');
+  const [activeConfigTab, setActiveConfigTab] = useState<'basic' | 'price' | 'stat' | 'engraving'>('basic');
+  const [itemsCollapsed, setItemsCollapsed] = useState(false);
   const [openExpertSections, setOpenExpertSections] = useState<Record<string, boolean>>({
     island: true, gem: true, fluorescent: true,
   });
   const toggleExpertSection = (key: string) =>
     setOpenExpertSections(prev => ({ ...prev, [key]: !prev[key] }));
-  const [gemMode, setGemMode] = useState<'include' | 'exclude'>('include');
   const [activeEngravingTab, setActiveEngravingTab] = useState<'revenue' | 'utility'>('revenue');
 
   const inactiveEngravings = (() => {
@@ -132,13 +136,6 @@ export function MiningGuideClient() {
                   <TorchConfig
                     targetOre={targetOre}
                     isTorchSelfMade={isTorchSelfMade}
-                    torchStackPrice={torchStackPrice}
-                    updateConfig={updateConfig}
-                  />
-
-                  <MarketPriceConfig
-                    ingotPrice={ingotPrice}
-                    navPointPrice={navPointPrice}
                     updateConfig={updateConfig}
                   />
 
@@ -166,28 +163,129 @@ export function MiningGuideClient() {
                     )}
                   </div>
 
-                  <div className="pt-4 border-t border-border flex items-center justify-between gap-3">
-                    <div>
-                      <label className="block text-sm font-bold text-foreground">라이프스톤 가공 수익</label>
-                      <p className="text-[10px] text-muted-foreground/70 mt-0.5">주괴 수익 대신 라이프스톤 가공 수익으로 표시</p>
-                    </div>
-                    <button
-                      type="button"
-                      role="switch"
-                      aria-checked={showLifestoneProfit}
-                      onClick={() => setShowLifestoneProfit(!showLifestoneProfit)}
-                      className={cn(
-                        'relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2',
-                        showLifestoneProfit ? 'bg-foreground' : 'bg-muted'
-                      )}
-                    >
-                      <span
+                  <div className="pt-4 border-t border-border">
+                    <label className="block text-sm font-bold text-foreground mb-2">수익원 활성화</label>
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setGemMode(gemMode === 'include' ? 'exclude' : 'include')}
                         className={cn(
-                          'pointer-events-none inline-block h-5 w-5 rounded-full bg-background shadow-lg ring-0 transition-transform',
-                          showLifestoneProfit ? 'translate-x-5' : 'translate-x-0'
+                          "text-[11px] font-semibold px-2.5 py-1 rounded-full border transition-all",
+                          gemMode === 'include'
+                            ? "bg-violet-500/10 text-violet-600 dark:text-violet-400 border-violet-500/30 opacity-100"
+                            : "bg-muted/50 text-muted-foreground border-border opacity-60"
                         )}
-                      />
-                    </button>
+                      >
+                        {gemMode === 'include' ? '✓' : '—'} 세공
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setEnableNav(!enableNav)}
+                        className={cn(
+                          "text-[11px] font-semibold px-2.5 py-1 rounded-full border transition-all",
+                          enableNav
+                            ? "bg-sky-500/10 text-sky-600 dark:text-sky-400 border-sky-500/30 opacity-100"
+                            : "bg-muted/50 text-muted-foreground border-border opacity-60"
+                        )}
+                      >
+                        {enableNav ? '✓' : '—'} 항해 포인트
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setEnableFluorescent(!enableFluorescent)}
+                        className={cn(
+                          "text-[11px] font-semibold px-2.5 py-1 rounded-full border transition-all",
+                          enableFluorescent
+                            ? "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30 opacity-100"
+                            : "bg-muted/50 text-muted-foreground border-border opacity-60"
+                        )}
+                      >
+                        {enableFluorescent ? '✓' : '—'} 형광품
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setShowLifestoneProfit(!showLifestoneProfit)}
+                        className={cn(
+                          "text-[11px] font-semibold px-2.5 py-1 rounded-full border transition-all",
+                          showLifestoneProfit
+                            ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30 opacity-100"
+                            : "bg-muted/50 text-muted-foreground border-border opacity-60"
+                        )}
+                      >
+                        {showLifestoneProfit ? '✓' : '—'} 라이프스톤
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Tab: 시세 */}
+              {activeConfigTab === 'price' && (
+                <div className="p-6 space-y-5">
+                  <div className="space-y-3">
+                    <Label className="text-xs text-muted-foreground font-semibold">기본 시세</Label>
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-[10px] text-muted-foreground mb-1">주괴 1개</label>
+                        <input
+                          type="number"
+                          value={ingotPrice}
+                          onChange={(e) => updateConfig('ingotPrice', Number(e.target.value))}
+                          className="w-full p-2 border border-border rounded-lg text-sm font-mono text-right focus:outline-none focus:border-ring bg-card text-foreground"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[10px] text-muted-foreground mb-1">항해 100pt</label>
+                        <input
+                          type="number"
+                          value={navPointPrice}
+                          onChange={(e) => updateConfig('navPointPrice', Number(e.target.value))}
+                          className="w-full p-2 border border-border rounded-lg text-sm font-mono text-right focus:outline-none focus:border-ring bg-card text-foreground"
+                        />
+                      </div>
+                      <div className="col-span-2">
+                        <label className="block text-[10px] text-muted-foreground mb-1">횃불 한상자</label>
+                        <input
+                          type="number"
+                          value={Math.round(torchStackPrice * 54)}
+                          onChange={(e) => updateConfig('torchStackPrice', Number(e.target.value) / 54)}
+                          className="w-full p-2 border border-border rounded-lg text-sm font-mono text-right focus:outline-none focus:border-ring bg-card text-foreground"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="pt-4 border-t border-border space-y-3">
+                    <Label className="text-xs text-muted-foreground font-semibold">라이프스톤</Label>
+                    <div className="grid grid-cols-3 gap-3">
+                      <div>
+                        <label className="block text-[10px] text-muted-foreground mb-1">하급</label>
+                        <input
+                          type="number"
+                          value={gamePrices.lifestoneLow}
+                          onChange={(e) => gamePrices.setLifestoneLow(Number(e.target.value))}
+                          className="w-full p-2 border border-border rounded-lg text-sm font-mono text-right focus:outline-none focus:border-ring bg-card text-foreground"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[10px] text-muted-foreground mb-1">중급</label>
+                        <input
+                          type="number"
+                          value={gamePrices.lifestoneMid}
+                          onChange={(e) => gamePrices.setLifestoneMid(Number(e.target.value))}
+                          className="w-full p-2 border border-border rounded-lg text-sm font-mono text-right focus:outline-none focus:border-ring bg-card text-foreground"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[10px] text-muted-foreground mb-1">상급</label>
+                        <input
+                          type="number"
+                          value={gamePrices.lifestoneHigh}
+                          onChange={(e) => gamePrices.setLifestoneHigh(Number(e.target.value))}
+                          className="w-full p-2 border border-border rounded-lg text-sm font-mono text-right focus:outline-none focus:border-ring bg-card text-foreground"
+                        />
+                      </div>
+                    </div>
                   </div>
                 </div>
               )}
@@ -454,23 +552,41 @@ export function MiningGuideClient() {
               isTorchSelfMade={isTorchSelfMade}
               simulationResult={simulationResult}
               gemMode={gemMode}
-              setGemMode={setGemMode}
+              enableFluorescent={enableFluorescent}
+              enableNav={enableNav}
               showLifestoneProfit={showLifestoneProfit}
             />
 
-            {/* 2. Expected Items Card */}
-            <ExpectedItemsCard
-              targetOre={targetOre}
-              isTorchSelfMade={isTorchSelfMade}
-              simulationResult={simulationResult}
-              showLifestoneProfit={showLifestoneProfit}
-            />
+            {/* 2 & 3. Expected Items + Geode Polish (collapsible) */}
+            <div className="space-y-4">
+              <button
+                type="button"
+                onClick={() => setItemsCollapsed(v => !v)}
+                className="group relative flex items-center justify-center w-full py-0.5"
+              >
+                <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-px bg-border" />
+                <span className="relative flex items-center gap-1.5 text-[11px] font-medium px-3 py-1.5 rounded-full border bg-card text-muted-foreground border-border transition-all duration-200 group-hover:text-foreground group-hover:border-muted-foreground group-hover:bg-muted">
+                  <ChevronDown className={cn("w-3.5 h-3.5 transition-transform duration-200", itemsCollapsed ? "-rotate-90" : "")} />
+                  {itemsCollapsed ? '펼치기' : '접기'}
+                </span>
+              </button>
 
-            {/* 3. Geode Polish Card */}
-            <GeodePolishCard
-              targetOre={targetOre}
-              simulationResult={simulationResult}
-            />
+              {!itemsCollapsed && (
+                <div className="space-y-4">
+                  <ExpectedItemsCard
+                    targetOre={targetOre}
+                    isTorchSelfMade={isTorchSelfMade}
+                    simulationResult={simulationResult}
+                    showLifestoneProfit={showLifestoneProfit}
+                  />
+
+                  <GeodePolishCard
+                    targetOre={targetOre}
+                    simulationResult={simulationResult}
+                  />
+                </div>
+              )}
+            </div>
 
             {/* 4. Recommended Upgrades Card */}
             <RecommendedSpecialists
@@ -484,6 +600,9 @@ export function MiningGuideClient() {
               gemMode={gemMode}
               kobiSearch={engraving.kobiSearch}
               kobiTime={kobiTime}
+              gemGod={gemGod}
+              preciousPrice={preciousPrice}
+              radianceSearch={engraving.radianceSearch}
             />
 
           </div>
