@@ -77,7 +77,7 @@ const LAYOUT: Record<number, { top: number; cx: number }> = {
   20: { top: ROW(6), cx: C4[3] }, // 맹수 대량 입고
   21: { top: ROW(5), cx: C4[1] }, // 현상금 사냥꾼
   22: { top: ROW(6), cx: C4[1] }, // 장인의 품격
-  23: { top: ROW(6), cx: C4[2] }, // 원터치 모래
+  23: { top: ROW(7), cx: C4[0] }, // 원터치 모래
   24: { top: ROW(7), cx: C4[3] }, // 널 위해 준비했어
 };
 
@@ -89,12 +89,12 @@ const EDGES: [number, number][] = [
   [15, 19],
   [7, 10], [10, 13], [13, 16], [16, 20],
   [12, 17], [17, 18],
-  [7, 21], [21, 22],
-  [19, 23], [20, 24]
+  [14, 21], [21, 22],
+  [18, 23], [20, 24]
 ];
 
 const CONTAINER_W = 490;
-const CONTAINER_H = ROW(7) + NH + 10;
+const CONTAINER_H = ROW(8) + NH + 10;
 
 // ── Helpers ────────────────────────────────────────────────────────────────
 function edgeStyle(parentLv: number, childLv: number) {
