@@ -133,16 +133,26 @@ export function BoatFishingClient() {
     () => (focusedArea ? recommendations.find((r) => r.area.id === focusedArea) : undefined),
     [focusedArea, recommendations],
   );
-  const leftoverTopAreas = useMemo(() => {
+  const leftoverTopArea = useMemo(() => {
     const recs = buildRecommendations(kitsResult.leftover, modifiers);
-    return [...recs]
-      .sort((a, b) => {
+    return (
+      [...recs].sort((a, b) => {
         const kitDiff = b.kitPerDurability - a.kitPerDurability;
         if (Math.abs(kitDiff) > 1e-9) return kitDiff;
         return b.goldPerDurability - a.goldPerDurability;
-      })
-      .slice(0, 3);
+      })[0] ?? null
+    );
   }, [kitsResult.leftover, modifiers]);
+
+  const neededResourceAreas = useMemo(() => {
+    if (!leftoverTopArea) return [];
+    return leftoverTopArea.area.drops.map((resource) => ({
+      resource,
+      areas: BOAT_FISHING_AREAS.filter(
+        (a) => a.drops[0] === resource || a.drops[1] === resource,
+      ),
+    }));
+  }, [leftoverTopArea]);
 
   const setResource = (key: DeepSeaResource, value: number) => {
     const clamped = Math.max(0, Math.min(RESOURCE_INPUT_MAX, Math.floor(value || 0)));
@@ -504,54 +514,55 @@ export function BoatFishingClient() {
               </div>
             </div>
 
-            {leftoverTopAreas.length > 0 && (
+            {leftoverTopArea && (
               <div>
                 <h3 className="mb-2 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
                   잔여 자원 기준 추천 해역
                 </h3>
-                <ol className="space-y-1.5">
-                  {leftoverTopAreas.map((rec, idx) => (
-                    <li
-                      key={rec.area.id}
-                      className={cn(
-                        "flex items-center justify-between gap-2 rounded-xl border px-3 py-2 text-xs",
-                        idx === 0
-                          ? "border-blue-500/30 bg-blue-500/5"
-                          : "border-border bg-muted/30",
-                      )}
-                    >
-                      <div className="flex min-w-0 items-center gap-2">
-                        <span
-                          className={cn(
-                            "flex h-5 w-5 shrink-0 items-center justify-center rounded-full font-mono text-[10px] font-bold",
-                            idx === 0
-                              ? "bg-blue-500/20 text-blue-500"
-                              : "bg-muted text-muted-foreground",
-                          )}
-                        >
-                          {idx + 1}
-                        </span>
-                        <span className="text-base">{rec.area.emoji}</span>
-                        <span className="truncate font-bold text-foreground">
-                          {rec.area.label}
-                        </span>
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between gap-2 rounded-xl border border-blue-500/30 bg-blue-500/5 px-3 py-2 text-xs">
+                    <div className="flex min-w-0 items-center gap-2">
+                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-500/20 font-mono text-[10px] font-bold text-blue-500">
+                        1
+                      </span>
+                      <span className="text-base">{leftoverTopArea.area.emoji}</span>
+                      <span className="truncate font-bold text-foreground">
+                        {leftoverTopArea.area.label}
+                      </span>
+                    </div>
+                    <div className="flex shrink-0 items-center gap-1">
+                      {leftoverTopArea.area.drops.map((d) => (
+                        <img
+                          key={d}
+                          src={cdn(`/img/fisher/boat_fishing/${RESOURCE_IMG[d]}`)}
+                          alt={DEEP_SEA_RESOURCE_LABEL[d]}
+                          title={DEEP_SEA_RESOURCE_LABEL[d]}
+                          className="h-5 w-5 object-contain"
+                        />
+                      ))}
+                    </div>
+                  </div>
+                  {neededResourceAreas.map(({ resource, areas }) => (
+                    <div key={resource} className="rounded-xl border border-border bg-muted/30 px-3 py-2 text-xs">
+                      <div className="flex items-center gap-1.5 text-muted-foreground">
+                        <img
+                          src={cdn(`/img/fisher/boat_fishing/${RESOURCE_IMG[resource]}`)}
+                          alt={DEEP_SEA_RESOURCE_LABEL[resource]}
+                          className="h-4 w-4 shrink-0 object-contain"
+                        />
+                        <span>{DEEP_SEA_RESOURCE_LABEL[resource]}</span>
                       </div>
-                      <div className="flex shrink-0 flex-col items-end gap-0.5 leading-tight">
-                        <div className="flex items-center gap-1">
-                          {rec.area.drops.map((d) => (
-                            <img
-                              key={d}
-                              src={cdn(`/img/fisher/boat_fishing/${RESOURCE_IMG[d]}`)}
-                              alt={DEEP_SEA_RESOURCE_LABEL[d]}
-                              title={DEEP_SEA_RESOURCE_LABEL[d]}
-                              className="h-5 w-5 object-contain"
-                            />
-                          ))}
-                        </div>
+                      <div className="mt-1 flex flex-wrap gap-1">
+                        {areas.map((a) => (
+                          <span key={a.id} className="flex items-center gap-0.5 rounded-md bg-muted px-1.5 py-0.5 text-[11px] text-foreground">
+                            <span>{a.emoji}</span>
+                            <span>{a.label}</span>
+                          </span>
+                        ))}
                       </div>
-                    </li>
+                    </div>
                   ))}
-                </ol>
+                </div>
               </div>
             )}
           </div>
