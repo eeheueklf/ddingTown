@@ -9,6 +9,15 @@ export interface Notice {
 
 export const NOTICES: Notice[] = [
   {
+    id: 'u-2026-10-30-v2.28.0-fisher-calculator-ilp',
+    type: 'update',
+    title: 'v2.28.0 연금 계산기 v2 공개',
+    date: '2026-10-30',
+    content: ` 연금 계산기를 개선한 연금 계산기 v2 출시
+    - 연금 최적 조합 산출
+`,
+  },
+  {
     id: 'u-2026-10-21-v2.28.0-boat-fishing',
     type: 'update',
     title: 'v2.28.0 배 낚시 계산기 출시',

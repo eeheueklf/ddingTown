@@ -1,0 +1,54 @@
+{
+  "cases": 1000,
+  "maxTotal": 5000,
+  "seed": 7,
+  "ilpMeanMs": 0.9836,
+  "node": "v22.18.0",
+  "before": {
+    "optimalMatchRate": 11.2,
+    "meanGapPct": 0.2429,
+    "maxGapPct": 8.489,
+    "totalProfitRatioPct": 91.38,
+    "negativeProfit": 0,
+    "meanMs": 4.1248,
+    "aboveIlp": 0,
+    "reportedNetProfitMismatch": 0,
+    "reportedUnderstatementMean": 0,
+    "infeasiblePlans": 89
+  },
+  "after": {
+    "optimalMatchRate": 11.2,
+    "meanGapPct": 0.2429,
+    "maxGapPct": 8.489,
+    "totalProfitRatioPct": 91.38,
+    "negativeProfit": 0,
+    "meanMs": 4.1594,
+    "aboveIlp": 0,
+    "reportedNetProfitMismatch": 0,
+    "reportedUnderstatementMean": 0,
+    "infeasiblePlans": 89
+  },
+  "latencies": {
+    "before": {
+      "mean": 4.125,
+      "p50": 3.647,
+      "p95": 9.405,
+      "p99": 12.202,
+      "max": 17.985
+    },
+    "after": {
+      "mean": 4.159,
+      "p50": 3.677,
+      "p95": 9.576,
+      "p99": 13.401,
+      "max": 19.385
+    },
+    "ilp": {
+      "mean": 0.984,
+      "p50": 0.35,
+      "p95": 1.484,
+      "p99": 5.794,
+      "max": 195.417
+    }
+  }
+}

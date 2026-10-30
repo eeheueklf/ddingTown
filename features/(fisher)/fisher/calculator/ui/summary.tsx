@@ -2,8 +2,10 @@
 
 
 import { cdn } from '@/lib/utils/cdn'
-import { Coins, Save, ArrowRightLeft, Maximize2, Clock, ChevronDown, FlaskConical, Type, Boxes, LayoutGrid } from "lucide-react"
-import { useState, useEffect, useMemo } from "react"
+import { Coins, Save, ArrowRightLeft, Maximize2, Clock, ChevronDown, FlaskConical, Type, Boxes, LayoutGrid, Copy } from "lucide-react"
+import { useState, useEffect, useMemo, useRef } from "react"
+import { toBlob } from "html-to-image"
+import { toast } from "sonner"
 import {
   RECIPES, ITEM_METADATA, RECIPE_STEPS, SUB_MATERIAL_SLUG,
   SEAFOOD_SLUG, ITEM_DIRECT_RECIPE, type SubMaterial, type Component, type SeafoodType
@@ -176,6 +178,43 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
   const [selectedRecipeId, setSelectedRecipeId] = useState<string | null>(null);
 
   const toggleTier = (tier: number) => setOpenTiers(prev => ({ ...prev, [tier]: !prev[tier] }));
+
+  const tierCardRefs = useRef<Record<number, HTMLDivElement | null>>({});
+  const handleCopyTierImage = async (tier: number) => {
+    const el = tierCardRefs.current[tier];
+    if (!el) return;
+    if (typeof ClipboardItem === "undefined") {
+      toast.error("이 브라우저에서는 클립보드 복사가 지원되지 않습니다.");
+      return;
+    }
+    const tierLabel = tier === 0 ? "희석액" : `${tier}성`;
+    try {
+      const rect = el.getBoundingClientRect();
+      const blob = await toBlob(el, {
+        cacheBust: true,
+        pixelRatio: 2,
+        backgroundColor: "#ffffff",
+        width: rect.width,
+        height: rect.height,
+        canvasWidth: rect.width,
+        canvasHeight: rect.height,
+        style: {
+          margin: "0",
+          transform: "none",
+          width: `${rect.width}px`,
+          maxWidth: "none",
+          boxSizing: "border-box",
+        },
+        filter: (node) => !(node instanceof HTMLElement && node.dataset.saveExclude === "true"),
+      });
+      if (!blob) throw new Error("Blob 생성 실패");
+      await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+      toast.success(`${tierLabel} 이미지가 클립보드에 복사되었습니다!`);
+    } catch (e) {
+      console.error("이미지 복사 실패:", e);
+      toast.error("이미지 복사에 실패했습니다.");
+    }
+  };
 
   const [fisherConfig, setFisherConfig] = useState<Record<string, number>>({});
   useEffect(() => {
@@ -771,9 +810,16 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
 
               const isOpen = openTiers[tier] ?? true;
               return (
-                <div key={tier} className={`rounded-xl border ${border} overflow-hidden`}>
-                  <button
+                <div
+                  key={tier}
+                  ref={el => { tierCardRefs.current[tier] = el; }}
+                  className={`rounded-xl border ${border} overflow-hidden`}
+                >
+                  <div
+                    role="button"
+                    tabIndex={0}
                     onClick={() => toggleTier(tier)}
+                    onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleTier(tier); } }}
                     className={`w-full px-4 py-2.5 ${headerBg} flex items-center justify-between cursor-pointer hover:brightness-95 transition-all`}
                   >
                     <div className="flex items-center gap-1.5">
@@ -790,9 +836,18 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
                           나머지 {formatTime(tierIntermediateTimes[tier])}
                         </div>
                       )}
+                      <button
+                        data-save-exclude="true"
+                        onClick={(e) => { e.stopPropagation(); handleCopyTierImage(tier); }}
+                        className="p-1 -my-0.5 rounded hover:bg-background/70 text-muted-foreground"
+                        title="이 성급 결과를 이미지로 복사"
+                        aria-label="이미지로 복사"
+                      >
+                        <Copy className="w-3.5 h-3.5" />
+                      </button>
                       <ChevronDown className={`w-3.5 h-3.5 text-muted-foreground transition-transform duration-200 ${isOpen ? "" : "-rotate-90"}`} />
                     </div>
-                  </button>
+                  </div>
 
                   {isOpen && <div className="divide-y divide-border/60">
                     <div className="p-3 space-y-3">

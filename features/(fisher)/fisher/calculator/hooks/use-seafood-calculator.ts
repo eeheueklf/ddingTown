@@ -7,6 +7,9 @@ import {
   calculateSeafoodProfit,
   type CalculationResult,
 } from "../lib/calculate-seafood-profit";
+import { calculateSeafoodProfitIlp } from "../lib/calculate-seafood-profit-ilp";
+
+export type CalculatorEngine = "heuristic" | "ilp";
 import { SEAFOOD_TYPES } from "@/lib/data/fisher";
 
 export type { CalculationResult };
@@ -31,7 +34,8 @@ function loadStorage<T>(key: string, fallback: T): T {
   } catch { return fallback; }
 }
 
-export function useSeafoodCalculator() {
+export function useSeafoodCalculator({ engine = "heuristic" }: { engine?: CalculatorEngine } = {}) {
+  const calcFn = engine === "ilp" ? calculateSeafoodProfitIlp : calculateSeafoodProfit;
   const [inventory, setInventory] = useLocalStorage<Record<string, number>>(STORAGE_KEYS.SEAFOOD_INVENTORY, {});
   const [prices, setPrices] = useLocalStorage<Record<string, number>>(STORAGE_KEYS.SEAFOOD_PRICES, {});
   const [selectedSubs, setSelectedSubs] = useLocalStorage<SubMaterial[]>(STORAGE_KEYS.SEAFOOD_SELECTED_SUBS, []);
@@ -203,7 +207,7 @@ export function useSeafoodCalculator() {
       if (sectionVisibility?.t1 === false) T1_KEYS.forEach(k => delete effectiveIntermediate[k]);
       if (sectionVisibility?.t2 === false) T2_KEYS.forEach(k => delete effectiveIntermediate[k]);
 
-      const res = calculateSeafoodProfit({
+      const res = calcFn({
         inventory: effectiveInventory,
         prices: filteredPrices,
         extractMode,

@@ -32,6 +32,7 @@ export const STORAGE_KEYS = {
   FISHER_SUMMARY_SHOW_TONIC: "fisher-summary-show-tonic",
   FISHER_RECEIPT_EXPANDED: "fisher-receipt-expanded",
   SEAFOOD_SECTION_VISIBILITY: "seafood_section_visibility",
+  SEAFOOD_V2_MIGRATION_DISMISSED: "seafood_v2_migration_dismissed",
 
   // 해양 - 연금 계산기 LITE
   FISHER_EXTRACT_MODE: "fisher-extract-mode",

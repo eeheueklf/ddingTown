@@ -11,7 +11,7 @@ import { STORAGE_KEYS } from "@/lib/config/storage-keys"
 import { SEAFOOD_TYPES, SEAFOOD_SLUG, SUB_MATERIALS, SUB_MATERIAL_SLUG, ITEM_METADATA, DEFAULT_SUB_PRICES } from "@/lib/data/fisher"
 import type { SubMaterial } from "@/lib/data/fisher"
 import { encodeBase64url, decodeBase64url } from "@/lib/utils/format"
-import { useSeafoodCalculator } from "../hooks/use-seafood-calculator"
+import { useSeafoodCalculator, type CalculatorEngine } from "../hooks/use-seafood-calculator"
 import { StackInput } from "@/shared/components/stack-input"
 import { Header } from "./header"
 import { Accordion } from "@/shared/components/accordion"
@@ -21,6 +21,7 @@ import { Outline } from "./outline"
 import { toast } from "sonner"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/shared/ui/dialog"
 import { T1BulkInput } from "./t1-bulk-input"
+import { V2MigrationDialog } from "./v2-migration-dialog"
 
 const INTERMEDIATE_GROUPS = [
   {
@@ -102,7 +103,7 @@ const decodeShareData = (base64: string): ShareData | null => {
   }
 };
 
-export function SeafoodCraftingClient() {
+export function SeafoodCraftingClient({ engine }: { engine?: CalculatorEngine } = {}) {
   const {
     inventory, setInventory, updateInventory,
     prices, setPrices, updatePrice,
@@ -117,7 +118,7 @@ export function SeafoodCraftingClient() {
     hasLeftovers, saveLeftovers, applyLeftoverToInventory,
     saveBackup, loadBackup, hasBackup, resetInventory,
     dailyInput, updateDailyInput, applyDailyInputToInventory,
-  } = useSeafoodCalculator();
+  } = useSeafoodCalculator({ engine });
 
   const router = useRouter();
   const profitCardRef = useRef<HTMLDivElement>(null);
@@ -125,6 +126,14 @@ export function SeafoodCraftingClient() {
   const [isCopyingImage, setIsCopyingImage] = useState(false);
   const [resultDate, setResultDate] = useState("");
   const [resultClock, setResultClock] = useState("");
+  const [v2NoticeOpen, setV2NoticeOpen] = useState(false);
+
+  useEffect(() => {
+    if (engine === "ilp") return;
+    if (typeof window === "undefined") return;
+    const dismissed = window.localStorage.getItem(STORAGE_KEYS.SEAFOOD_V2_MIGRATION_DISMISSED);
+    if (!dismissed) setV2NoticeOpen(true);
+  }, [engine]);
 
   const handleSaveImage = useCallback(async () => {
     if (!profitCardRef.current || isSavingImage) return;
@@ -402,8 +411,9 @@ export function SeafoodCraftingClient() {
 
   return (
     <div className="text-foreground font-sans bg-background">
+      {engine !== "ilp" && <V2MigrationDialog open={v2NoticeOpen} onOpenChange={setV2NoticeOpen} />}
       <div className="max-w-7xl mx-auto space-y-6">
-        <Header />
+        <Header engine={engine} onOpenNotice={() => setV2NoticeOpen(true)} />
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
           {/* Left Column */}
