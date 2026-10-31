@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
-import { RotateCcw, Upload } from "lucide-react";
+import { ExternalLink, RotateCcw, Upload } from "lucide-react";
 import { useUser } from "@/features/_layouts/hooks/useUser";
 import { MinecraftProfile } from "@/shared/components/minecraft-preview";
 import {
@@ -986,6 +986,19 @@ export function ExplorationCalculator() {
   return (
     <div className="text-foreground font-sans">
       <div className="max-w-[1200px] mx-auto space-y-6 px-1">
+        <div className="flex flex-wrap items-center gap-2 p-3 rounded-xl border border-border/60 bg-muted/40">
+          <span className="text-[11px] text-muted-foreground">본 페이지의 이미지 및 설명 출처:</span>
+          <a
+            href="https://wiki.ddingtycoon.kr/ko/articles/%ED%95%B4%EC%96%91-%ED%83%90%EC%82%AC-141e9530"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 text-[11px] font-bold text-foreground border border-border px-2 py-1 rounded-full hover:bg-background transition-colors"
+          >
+            <ExternalLink className="w-3 h-3" />
+            공식 문서로 이동
+          </a>
+          <span className="text-[11px] text-muted-foreground/80 font-mono">게시일 2026-10-19</span>
+        </div>
         <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-4 lg:items-start">
           <div className="order-2 lg:order-1 min-w-0 flex flex-col gap-3">
             {board}

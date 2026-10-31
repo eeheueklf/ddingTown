@@ -81,7 +81,7 @@ export function VerificationTimeline({ history }: { history: VerificationHistory
                     >
                       <img
                         src={entry.imageUrl}
-                        alt={`+${entry.level} 인증샷`}
+                        alt={`+${entry.level} 공유샷`}
                         width={48}
                         height={48}
                         className="w-full h-full object-cover"
@@ -110,7 +110,7 @@ export function VerificationTimeline({ history }: { history: VerificationHistory
           <div className="relative max-w-2xl max-h-[80vh] w-full" onClick={e => e.stopPropagation()}>
             <img
               src={lightbox}
-              alt="인증샷 원본"
+              alt="공유샷 원본"
               width={800}
               height={600}
               className="w-full h-auto max-h-[80vh] object-contain rounded-xl"

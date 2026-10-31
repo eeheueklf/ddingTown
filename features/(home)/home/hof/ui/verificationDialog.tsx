@@ -45,9 +45,9 @@ export default function VerificationDialog() {
       <AlertDialog open={showConfirm} onOpenChange={setShowConfirm}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>인증 정보를 확인해주세요</AlertDialogTitle>
+            <AlertDialogTitle>공유 정보를 확인해주세요</AlertDialogTitle>
             <AlertDialogDescription>
-              아래 내용으로 인증 신청이 접수됩니다.
+              아래 내용으로 공유 신청이 접수됩니다.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <div className="space-y-3 rounded-lg bg-secondary/50 p-4 text-sm">
@@ -90,13 +90,13 @@ export default function VerificationDialog() {
         <DialogTrigger asChild>
           <Button className="flex items-center gap-2 bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-3 px-6 rounded-2xl shadow-xl shadow-emerald-500/20 transition-all hover:-translate-y-1 active:scale-95 group">
             <Camera className="h-4 w-4" />
-            <span className="hidden md:block">내 세이지 강화 인증하기</span>
+            <span className="hidden md:block">내 세이지 강화 공유하기</span>
           </Button>
         </DialogTrigger>
 
         <DialogContent className="sm:max-w-[480px]">
           <DialogHeader>
-            <DialogTitle>명예의 전당 인증 신청</DialogTitle>
+            <DialogTitle>명예의 전당 공유 신청</DialogTitle>
             <DialogDescription>
               강화 수치를 확인할 수 있는 스크린샷을 업로드해주세요.
             </DialogDescription>
@@ -106,7 +106,7 @@ export default function VerificationDialog() {
             <div className="p-3 mb-4 rounded-lg bg-red-50 border border-red-200 text-sm">
               <div className="flex items-center gap-2 mb-1 text-red-600 font-bold">
                 <AlertCircle className="size-4" />
-                인증이 반려되었습니다
+                공유가 반려되었습니다
               </div>
               <p className="text-red-800 leading-relaxed">
                 사유: {lastStatus.rejection_reason || '상세 사유가 없습니다.'}
@@ -145,9 +145,9 @@ export default function VerificationDialog() {
               </div>
             </div>
 
-            {/* 인증 스크린샷 (필수) */}
+            {/* 공유 스크린샷 (필수) */}
             <div className="space-y-1.5">
-              <Label className="text-xs">인증 스크린샷</Label>
+              <Label className="text-xs">공유 스크린샷</Label>
               <div
                 onClick={() => fileInputRef.current?.click()}
                 className={`relative h-[140px] rounded-xl border-2 border-dashed transition-all cursor-pointer flex flex-col items-center justify-center overflow-hidden
@@ -194,7 +194,7 @@ export default function VerificationDialog() {
             {/* 주의 사항 */}
             <div className="flex gap-2 px-1 text-[11px] text-muted-foreground leading-relaxed">
               <Info className="size-3.5 mt-0.5 shrink-0 text-emerald-600" />
-              <p>허위 인증샷 업로드 시 명예의 전당 등록이 영구 제한될 수 있습니다.</p>
+              <p>허위 공유샷 업로드 시 명예의 전당 등록이 영구 제한될 수 있습니다.</p>
             </div>
           </div>
 
@@ -205,7 +205,7 @@ export default function VerificationDialog() {
               onClick={handleSubmit}
               disabled={isSubmitting || !form.imageFile}
             >
-              {isSubmitting ? "신청 중..." : "인증 신청 완료"}
+              {isSubmitting ? "신청 중..." : "공유 신청 완료"}
             </Button>
           </div>
         </DialogContent>

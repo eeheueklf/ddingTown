@@ -4,7 +4,7 @@ import { AnimatedWebBanner } from '@/features/(home)/home/animated-banner';
 
 export const metadata: Metadata = {
   title: '명예의 전당',
-  description: '세이지 도구 강화 인증 명예의 전당입니다. 높은 강화 수치를 달성한 유저들을 확인해보세요.',
+  description: '세이지 도구 강화 공유 명예의 전당입니다. 높은 강화 수치를 달성한 유저들을 확인해보세요.',
 }
 
 export default function HofPage() {
@@ -13,7 +13,7 @@ export default function HofPage() {
       <div>
         <AnimatedWebBanner />
         <p className="text-xs text-muted-foreground text-right mt-1 pr-1">
-          인증이 반려된 경우 인증하기 창에서 사유를 확인할 수 있습니다.
+          공유가 반려된 경우 공유하기 창에서 사유를 확인할 수 있습니다.
         </p>
       </div>
       <RankBoard />

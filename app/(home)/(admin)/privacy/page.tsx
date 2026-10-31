@@ -18,7 +18,7 @@ export default function PrivacyPolicyPage() {
             <ul className="list-disc ml-5 space-y-1">
               <li>계정 정보: 소셜 로그인(Discord)을 통해 제공되는 고유 식별값(UID) 및 이메일</li>
               <li>프로필 정보: 마인크래프트 ID, 사용자 이름(닉네임)</li>
-              <li>서비스 이용 정보: 아이템 종류, 강화 레벨, 인증 스크린샷 이미지 URL, 유저 코멘트</li>
+              <li>서비스 이용 정보: 아이템 종류, 강화 레벨, 공유 스크린샷 이미지 URL, 유저 코멘트</li>
             </ul>
           </div>
         </section>
@@ -30,7 +30,7 @@ export default function PrivacyPolicyPage() {
           <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
             <p>수집된 개인정보는 다음의 목적을 위해서만 활용됩니다.</p>
             <ul className="list-disc ml-5 space-y-1">
-              <li>서비스 제공: 명예의 전당 랭킹 등록 및 아이템 인증 요청 검토</li>
+              <li>서비스 제공: 명예의 전당 랭킹 등록 및 아이템 공유 요청 검토</li>
               <li>회원 관리: 서비스 이용에 따른 본인 확인 및 부정 이용 방지</li>
               <li>이벤트 운영: 최강 세이지 당첨자 식별 및 경품(기프티콘 등) 발송</li>
             </ul>
@@ -65,7 +65,7 @@ export default function PrivacyPolicyPage() {
               <tbody className="divide-y divide-slate-100">
                 <tr>
                   <td className="p-3 font-medium">Supabase (Auth, DB, Storage)</td>
-                  <td className="p-3">회원 인증 관리, 유저 데이터 및 이미지 저장</td>
+                  <td className="p-3">회원 로그인 관리, 유저 데이터 및 이미지 저장</td>
                 </tr>
               </tbody>
             </table>

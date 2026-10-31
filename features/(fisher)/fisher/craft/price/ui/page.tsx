@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useMemo, useRef, useCallback } from "react"
-import { TrendingUp, Activity, Pencil, Download, Copy } from "lucide-react"
+import { TrendingUp, Activity, Pencil, Download, Copy, ExternalLink } from "lucide-react"
 import { toPng, toBlob } from "html-to-image"
 import { toast } from "sonner"
 import { CoinIcon } from "@/shared/components/coin-icon"
@@ -148,6 +148,19 @@ export function CraftsPrice() {
   return (
     <div className="text-foreground font-sans">
       <div className="max-w-4xl mx-auto space-y-6">
+
+        <div className="flex flex-wrap items-center gap-2 px-1">
+          <a
+            href="https://wiki.ddingtycoon.kr/ko/articles/%EC%A0%9C%EC%9E%91-%EC%8B%9C%EC%84%A4-804e71dc#%F0%9F%AA%BC-%ED%95%B4%EC%96%91-%EC%A0%9C%EC%9E%91-%EC%8B%9C%EC%84%A4"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 text-[11px] font-bold text-muted-foreground border border-border px-2 py-1 rounded-full hover:border-foreground hover:text-foreground transition-colors"
+          >
+            <ExternalLink className="w-3 h-3" />
+            공식 문서로 이동
+          </a>
+          <span className="text-[10px] text-muted-foreground/70 font-mono">최근 반영 2026-11-01</span>
+        </div>
 
         <div className="grid grid-cols-1 md:grid-cols-[1fr_280px] gap-6 items-start">
 

@@ -222,6 +222,18 @@ export function HunterRevenueClient() {
               <span className="text-[10px] font-semibold tracking-widest text-muted-foreground uppercase">Hunter Guide</span>
               <h1 className="text-xl md:text-2xl font-black tracking-tight leading-tight text-foreground">일일 수익 계산</h1>
               <p className="text-muted-foreground text-xs mt-0.5">계약서 · 각인석 · 육식동물 · 공룡 수익을 합산합니다</p>
+              <div className="flex flex-wrap items-center gap-2 mt-2">
+                <a
+                  href="https://wiki.ddingtycoon.kr/ko/categories/%EC%82%AC%EB%83%A5-b6d99170"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 text-[11px] font-bold text-muted-foreground border border-border px-2 py-1 rounded-full hover:border-foreground hover:text-foreground transition-colors"
+                >
+                  <ExternalLink className="w-3 h-3" />
+                  공식 문서로 이동
+                </a>
+                <span className="text-[10px] text-muted-foreground/70 font-mono">최근 반영 2026-10-16</span>
+              </div>
             </div>
           </div>
           <Link

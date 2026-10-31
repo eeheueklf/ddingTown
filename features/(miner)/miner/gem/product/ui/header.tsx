@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Book, Gem, GemIcon, Settings, Shell, Zap } from "lucide-react";
+import { Book, Gem, GemIcon, Settings, Shell, Zap, ExternalLink } from "lucide-react";
 
 import { cdn } from '@/lib/utils/cdn'
 export function Header() {
@@ -35,6 +35,18 @@ export function Header() {
                     <h1 className="text-xl md:text-2xl font-black tracking-tight leading-tight text-foreground">
                         세공 순이익 계산
                     </h1>
+                    <div className="flex flex-wrap items-center gap-2 mt-2">
+                        <a
+                            href="https://wiki.ddingtycoon.kr/ko/articles/%EC%84%B8%EA%B3%B5-dcb273b5"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 text-[11px] font-bold text-muted-foreground border border-border px-2 py-1 rounded-full hover:border-foreground hover:text-foreground transition-colors"
+                        >
+                            <ExternalLink className="w-3 h-3" />
+                            공식 문서로 이동
+                        </a>
+                        <span className="text-[10px] text-muted-foreground/70 font-mono">최근 반영 2026-11-01</span>
+                    </div>
                 </div>
             </div>
             <div className="flex flex-wrap items-center gap-2">

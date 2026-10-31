@@ -3,7 +3,7 @@
 
 import { cdn } from '@/lib/utils/cdn'
 import { useMemo, useState, useEffect, useRef } from "react";
-import { RotateCcw, Search, Check, ChefHat, Info } from "lucide-react";
+import { RotateCcw, Search, Check, ChefHat, Info, ExternalLink } from "lucide-react";
 import { cn } from "@/lib/utils/format";
 import { useLocalStorage } from "@/shared/hooks/use-local-storage";
 import { STORAGE_KEYS } from "@/lib/config/storage-keys";
@@ -644,6 +644,18 @@ function Header() {
           <div className="flex items-center gap-1 mt-1">
             <Info className="w-3 h-3 text-muted-foreground/60 shrink-0" />
             <span className="text-[10px] text-muted-foreground/60">참고용 수치이므로 실제와 다를 수 있어요</span>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 mt-2">
+            <a
+              href="https://wiki.ddingtycoon.kr/ko/articles/%EC%A0%9C%EC%9E%91-%EC%8B%9C%EC%84%A4-804e71dc#%F0%9F%8D%95-%EC%9A%94%EB%A6%AC-%EC%A0%9C%EC%9E%91-%EC%8B%9C%EC%84%A4"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 text-[11px] font-bold text-muted-foreground border border-border px-2 py-1 rounded-full hover:border-foreground hover:text-foreground transition-colors"
+            >
+              <ExternalLink className="w-3 h-3" />
+              공식 문서로 이동
+            </a>
+            <span className="text-[10px] text-muted-foreground/70 font-mono">최근 반영 2026-11-01</span>
           </div>
         </div>
       </div>

@@ -106,6 +106,8 @@ export function FisherSettingClient() {
       ]}
       themeColor="blue"
       onReset={handleResetAll}
+      wikiUrl="https://wiki.ddingtycoon.kr/ko/articles/%ED%95%B4%EC%96%91-%EC%A0%84%EB%AC%B8%EA%B0%80-8f880ed1"
+      lastUpdated="2026-09-30"
       categories={CATEGORIES}
       categoryNames={CATEGORY_NAMES}
       categoryStyles={CATEGORY_STYLES}

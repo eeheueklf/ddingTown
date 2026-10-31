@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { SlidersHorizontal } from 'lucide-react';
+import { SlidersHorizontal, ExternalLink } from 'lucide-react';
 
 import { cdn } from '@/lib/utils/cdn'
 export function MiningGuideHeader() {
@@ -35,6 +35,18 @@ export function MiningGuideHeader() {
             일일 수익 계산
           </h1>
           <p className="text-muted-foreground text-xs mt-0.5">현재 자산과 스태미너를 바탕으로 계산한 최적의 강화 경로</p>
+          <div className="flex flex-wrap items-center gap-2 mt-2">
+            <a
+              href="https://wiki.ddingtycoon.kr/ko/categories/%EC%B1%84%EA%B4%91-a1c2841d"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 text-[11px] font-bold text-muted-foreground border border-border px-2 py-1 rounded-full hover:border-foreground hover:text-foreground transition-colors"
+            >
+              <ExternalLink className="w-3 h-3" />
+              공식 문서로 이동
+            </a>
+            <span className="text-[10px] text-muted-foreground/70 font-mono">최근 반영 2026-10-26</span>
+          </div>
         </div>
       </div>
       <div className="flex items-center gap-2">

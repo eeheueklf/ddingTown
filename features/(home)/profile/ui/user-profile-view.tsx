@@ -142,11 +142,11 @@ export function UserProfileView({
                 <div className="flex items-center gap-1.5">
                   <BadgeCheck className="w-4 h-4 text-amber-500" />
                   <span className="text-sm font-bold text-amber-500">
-                    인증 {profile.hofApprovedCount}개
+                    공유 {profile.hofApprovedCount}개
                   </span>
                 </div>
               ) : (
-                <span className="text-sm text-muted-foreground/60">미인증</span>
+                <span className="text-sm text-muted-foreground/60">미공유</span>
               )}
             </InfoRow>
           </div>
@@ -157,7 +157,7 @@ export function UserProfileView({
         <div className="bg-card border border-border/50 rounded-2xl p-5 shadow-sm space-y-3">
           <div className="flex items-center gap-2 text-muted-foreground">
             <Trophy className="w-4 h-4 text-amber-500" />
-            <span className="text-xs font-bold uppercase tracking-widest">명예의 전당 인증</span>
+            <span className="text-xs font-bold uppercase tracking-widest">명예의 전당 공유</span>
           </div>
 
           <div className="flex items-center gap-3 flex-wrap">

@@ -4,7 +4,7 @@
 import { cdn } from '@/lib/utils/cdn'
 import { useState, useMemo, useEffect, useRef } from "react";
 import Link from "next/link";
-import { ChevronDown, TrendingUp, Sparkles, Upload, Download, RotateCcw, Users, Inbox } from "lucide-react";
+import { ChevronDown, TrendingUp, Sparkles, Upload, Download, RotateCcw, Users, Inbox, ExternalLink } from "lucide-react";
 import { toast } from "sonner";
 import { CoinIcon } from "@/shared/components/coin-icon";
 import {
@@ -461,6 +461,18 @@ export function LifestoneCalcClient() {
               <h1 className="text-xl md:text-2xl font-black tracking-tight leading-tight text-foreground">
                 라이프스톤 계산기
               </h1>
+              <div className="flex flex-wrap items-center gap-2 mt-2">
+                <a
+                  href="https://wiki.ddingtycoon.kr/ko/articles/%EC%A0%9C%EC%9E%91-%EC%8B%9C%EC%84%A4-804e71dc#%F0%9F%92%8E-%EA%B0%95%ED%99%94-%EC%A0%9C%EC%9E%91-%EC%8B%9C%EC%84%A4"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 text-[11px] font-bold text-muted-foreground border border-border px-2 py-1 rounded-full hover:border-foreground hover:text-foreground transition-colors"
+                >
+                  <ExternalLink className="w-3 h-3" />
+                  공식 문서로 이동
+                </a>
+                <span className="text-[10px] text-muted-foreground/70 font-mono">최근 반영 2026-11-01</span>
+              </div>
             </div>
           </div>
         </header>

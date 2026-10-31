@@ -475,7 +475,7 @@ export default function RankBoard() {
 
       {/* 안내 문구 */}
       <p className="text-center text-[11px] text-muted-foreground/40 dark:text-muted-foreground/80">
-        인증은 운영진 확인 후 등록됩니다 · 아바타를 클릭하면 상세 정보를 볼 수 있습니다
+        공유는 운영진 확인 후 등록됩니다 · 아바타를 클릭하면 상세 정보를 볼 수 있습니다
       </p>
 
       {/* 이미지 확대 모달 */}
@@ -494,7 +494,7 @@ export default function RankBoard() {
               exit={{ scale: 0.92 }}
               src={zoomedImageUrl}
               className="max-w-full max-h-full object-contain rounded-lg shadow-2xl"
-              alt="확대된 인증샷"
+              alt="확대된 공유샷"
             />
           </motion.div>
         )}
@@ -553,7 +553,7 @@ export default function RankBoard() {
               {/* 스크롤 컨텐츠 */}
               <div className="flex-1 overflow-y-auto p-5 space-y-5 custom-scrollbar">
 
-                {/* 인증 이미지 */}
+                {/* 공유 이미지 */}
                 <div className="rounded-xl overflow-hidden border border-border/40 bg-secondary/30">
                   {selectedUser.imageUrl ? (
                     <div className="relative group cursor-zoom-in" onClick={() => setZoomedImageUrl(selectedUser.imageUrl)}>
@@ -562,7 +562,7 @@ export default function RankBoard() {
                         width={400}
                         height={260}
                         className="w-full h-auto block"
-                        alt="인증 스크린샷"
+                        alt="공유 스크린샷"
                       />
                       <div className="absolute inset-0 bg-black/0 group-hover:bg-black/25 transition-colors flex items-center justify-center">
                         <span className="opacity-0 group-hover:opacity-100 transition-opacity text-white text-xs font-medium bg-black/50 px-3 py-1.5 rounded-full backdrop-blur-sm">
@@ -573,7 +573,7 @@ export default function RankBoard() {
                   ) : (
                     <div className="flex flex-col items-center justify-center h-[180px] gap-2 text-muted-foreground/30">
                       <Camera className="w-8 h-8" />
-                      <span className="text-xs">인증 이미지가 없습니다</span>
+                      <span className="text-xs">공유 이미지가 없습니다</span>
                     </div>
                   )}
                 </div>
@@ -735,7 +735,7 @@ export default function RankBoard() {
               <div className="p-4 border-t border-border/50 bg-card shrink-0">
                 <div className="flex items-center gap-1.5 text-muted-foreground/60 mb-3 px-0.5">
                   <Calendar className="w-3.5 h-3.5" />
-                  <span className="text-[11px]">{(selectedUser.level >= 15 ? (first15ByKey.get(`${selectedUser.profileId}:${selectedUser.itemType}`)?.date ?? selectedUser.date) : selectedUser.date)} 인증됨</span>
+                  <span className="text-[11px]">{(selectedUser.level >= 15 ? (first15ByKey.get(`${selectedUser.profileId}:${selectedUser.itemType}`)?.date ?? selectedUser.date) : selectedUser.date)} 공유됨</span>
                 </div>
                 <div className="flex gap-2">
                   <button

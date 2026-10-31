@@ -97,6 +97,8 @@ export function HunterSettingClient() {
       ]}
       themeColor="rose"
       onReset={handleResetAll}
+      wikiUrl="https://wiki.ddingtycoon.kr/ko/articles/%EC%82%AC%EB%83%A5-%EC%A0%84%EB%AC%B8%EA%B0%80-8c578071"
+      lastUpdated="2026-10-14"
       categories={CATEGORIES}
       categoryNames={CATEGORY_NAMES}
       categoryStyles={CATEGORY_STYLES}
