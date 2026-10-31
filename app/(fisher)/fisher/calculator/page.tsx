@@ -7,5 +7,5 @@ export const metadata: Metadata = {
 }
 
 export default function CalculatorPage() {
-  return <SeafoodCraftingClient />
+  return <SeafoodCraftingClient engine="ilp" />
 }
