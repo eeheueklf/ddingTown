@@ -23,8 +23,12 @@ export default function Home() {
       <div className="space-y-6 order-1 lg:order-1 min-w-0">
         <SummerEventBanner />
         <AnimatedWebBanner />
-        <QuickAccessPanel />
-        <LatestCraftPrice />
+        <div className="relative">
+          <QuickAccessPanel />
+          <div className="absolute top-3 right-3 z-10 sm:top-4 sm:right-4">
+            <LatestCraftPrice />
+          </div>
+        </div>
         <LatestFoodPrice />
         <Contributors />
         <ImageAttribution />
@@ -41,7 +45,7 @@ export default function Home() {
 
 import { MinecraftProfile } from "@/shared/components/minecraft-preview";
 import { CONTRIBUTORS } from "@/lib/config/contributors";
-import { Sparkles, Fish, Pickaxe, Paintbrush, Heart, Plus, Info, ExternalLink, type LucideIcon } from 'lucide-react';
+import { Sparkles, Fish, Pickaxe, Paintbrush, Heart, Plus, Info, ExternalLink, Coins, type LucideIcon } from 'lucide-react';
 
 export function ImageAttribution() {
   return (
@@ -93,6 +97,16 @@ const ROLE_CONFIG: Record<string, { icon: LucideIcon; color: string; border: str
   },
   "farmer-feedback": {
     icon: Heart,
+    color: "fill-emerald-400 text-emerald-400",
+    border: "border-emerald-400/20",
+  },
+  "craft-price": {
+    icon: Coins,
+    color: "fill-blue-400 text-blue-400",
+    border: "border-blue-400/20",
+  },
+  "farmer-price": {
+    icon: Coins,
     color: "fill-emerald-400 text-emerald-400",
     border: "border-emerald-400/20",
   },
