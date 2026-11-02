@@ -10,6 +10,7 @@ import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/shared/
 import { Button } from "@/shared/ui/button"
 import { useCraftPrices } from "../hooks/use-craft-price" // 경로 주의
 import { MinecraftProfile } from "@/shared/components/minecraft-preview"
+import { PriceSyncThanksDialog } from "@/shared/components/price-sync-thanks-dialog"
 
 
 function formatUpdateTime(isoString: string): string {
@@ -46,7 +47,7 @@ function formatRelativeTime(isoString: string): string {
 }
 
 export function CraftsPrice() {
-  const { prices, updatedAt, reporters, maxPrices30d, savePrices, allTimeReporters, allTimeLoading, loadAllTimeReporters, refreshFromSomething, isRefreshing } = useCraftPrices();
+  const { prices, updatedAt, reporters, maxPrices30d, botStat, savePrices, allTimeReporters, allTimeLoading, loadAllTimeReporters, refreshFromSomething, isRefreshing } = useCraftPrices();
   const [draft, setDraft] = useState<Record<string, number>>({});
   const [open, setOpen] = useState(false);
   const [reporterTab, setReporterTab] = useState<"30d" | "all">("30d");
@@ -147,6 +148,7 @@ export function CraftsPrice() {
 
   return (
     <div className="text-foreground font-sans">
+      <PriceSyncThanksDialog />
       <div className="max-w-4xl mx-auto space-y-6">
 
         <div className="flex flex-wrap items-center gap-2 px-1">
@@ -195,7 +197,7 @@ export function CraftsPrice() {
               onClick={refreshFromSomething}
               disabled={isRefreshing}
               variant="outline"
-              className="gap-1.5 h-8 px-3 border-sky-500/30 bg-sky-500/5 hover:bg-sky-500/15 text-sky-700 dark:text-sky-300 dark:border-sky-500/30 dark:bg-sky-500/10 rounded-lg text-xs font-semibold shadow-none disabled:opacity-60"
+              className="gap-1.5 h-8 px-3 border-violet-500/30 bg-violet-500/5 hover:bg-violet-500/15 text-violet-700 dark:text-violet-300 dark:border-violet-500/30 dark:bg-violet-500/10 rounded-lg text-xs font-semibold shadow-none disabled:opacity-60"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? "animate-spin" : ""}`} />
               <span className="hidden sm:inline">SomeThing에서 </span>불러오기
@@ -297,8 +299,22 @@ export function CraftsPrice() {
             </div>
           </div>
 
+          {(botStat || reporters.length > 0) && (
+          <div className="space-y-4 sticky top-6">
+          {botStat && (
+            <section className="p-4 sm:p-5 rounded-3xl border border-border/80 bg-gradient-to-br from-indigo-500/10 via-purple-500/5 to-pink-500/10 dark:from-indigo-950/30 dark:to-purple-950/20">
+              <div className="flex items-center gap-1.5">
+                <span className="text-[14px] font-black text-foreground tracking-tight">썸띵</span>
+                <span className="w-1 h-1 rounded-full bg-violet-500/60 shrink-0" aria-hidden="true" />
+                <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-violet-700/80 dark:text-violet-300/80">Auto Sync</span>
+              </div>
+              <p className="text-[11px] font-semibold text-violet-700 dark:text-violet-300 mt-1.5 font-mono tabular-nums">
+                {formatUpdateTime(botStat.lastAt)} 반영
+              </p>
+            </section>
+          )}
           {reporters.length > 0 && (
-            <section className="bg-card p-4 sm:p-6 rounded-3xl border border-border/60 sticky top-6">
+            <section className="bg-card p-4 sm:p-6 rounded-3xl border border-border/60">
               <div className="flex items-center justify-between mb-5">
                 <h2 className="text-sm font-extrabold text-foreground flex items-center gap-2">
                   💜 시세 입력
@@ -338,6 +354,8 @@ export function CraftsPrice() {
                 ))}
               </div>
             </section>
+          )}
+          </div>
           )}
 
         </div>

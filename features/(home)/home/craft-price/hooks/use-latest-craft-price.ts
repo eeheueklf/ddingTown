@@ -11,6 +11,8 @@ export type TopCraftItem = {
   updatedAt: string;
 };
 
+const HIGHLIGHT_RATIO = 0.9;
+
 async function fetchTopCraftItems(): Promise<TopCraftItem[]> {
   const data = await craftPriceService.getLatestCraftPrices();
   if (!data) return [];
@@ -24,7 +26,7 @@ async function fetchTopCraftItems(): Promise<TopCraftItem[]> {
   }
   items.sort((a, b) => b.ratio - a.ratio);
 
-  const over90 = items.filter((it) => it.ratio >= 0.9);
+  const over90 = items.filter((it) => it.ratio >= HIGHLIGHT_RATIO);
   if (over90.length > 0) return over90;
   return items.slice(0, 1);
 }
