@@ -119,11 +119,10 @@ shared/
   service/         # 공유 서비스 (price-service, daily-limit-service, job-config-service)
 
 lib/
-  auth.ts          # JWT 세션 서명/읽기 (jose, httpOnly 쿠키)
   config/          # menu.ts, notice.ts, whats-new.ts, quick-access.ts, contributors.ts, storage-keys.ts
-  data/            # 직업별 정적 게임 데이터 (miner, fisher, farmer, hunter, enchant, inscription, skillInfo 등)
+  data/            # 직업별 정적 게임 데이터 (miner, fisher, farmer, hunter, enchant, inscription 등)
   types/           # 공유 TypeScript 타입 (User, pickaxe, enchant)
-  utils/           # format.ts (cn 헬퍼), userUtils.ts, image.ts
+  utils/           # format.ts (cn 헬퍼), userUtils.ts
 ```
 
 ### 직업 카테고리 시스템
@@ -139,9 +138,7 @@ lib/
 
 ### 인증
 
-두 단계 인증 구조:
-1. **Supabase Auth** — Discord OAuth 공급자. 클라이언트에서는 `createBrowserClient`, 서버에서는 `createServerClient` 사용. OAuth 콜백은 `app/auth/callback/route.ts`.
-2. **커스텀 JWT 세션 쿠키** (`ddingTown_session`) — jose로 `AUTH_SECRET` 환경변수를 사용해 서명. Server Component에서는 `lib/auth.ts:readSession()`으로 읽습니다.
+Supabase Auth(Discord OAuth) 단일 세션. 클라이언트에서는 `createBrowserClient`, 서버에서는 `createServerClient`를 사용하며, OAuth 콜백은 `app/auth/callback/route.ts`에서 `exchangeCodeForSession`으로 Supabase 쿠키를 발급합니다. 서버 라우트/컴포넌트에서도 동일 쿠키를 `createServerClient`로 읽어 `auth.getUser()`로 인증합니다.
 
 ### 데이터 흐름 패턴
 
@@ -172,7 +169,7 @@ lib/
 ```
 NEXT_PUBLIC_SUPABASE_URL=
 NEXT_PUBLIC_SUPABASE_ANON_KEY=
-AUTH_SECRET=
+SUPABASE_SERVICE_ROLE_KEY=
 ```
 
 ## AI 워크플로우

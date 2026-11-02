@@ -41,7 +41,7 @@ export default function Home() {
 
 import { MinecraftProfile } from "@/shared/components/minecraft-preview";
 import { CONTRIBUTORS } from "@/lib/config/contributors";
-import { Sparkles, Fish, Pickaxe, Paintbrush, Heart, Plus, Info, ExternalLink, type LucideIcon } from 'lucide-react';
+import { Sparkles, Fish, Pickaxe, Paintbrush, Heart, Plus, Info, ExternalLink, Coins, Code2, type LucideIcon } from 'lucide-react';
 
 export function ImageAttribution() {
   return (
@@ -71,6 +71,11 @@ export function ImageAttribution() {
 }
 
 const ROLE_CONFIG: Record<string, { icon: LucideIcon; color: string; border: string }> = {
+  developer: {
+    icon: Code2,
+    color: "fill-gray-500 text-gray-500",
+    border: "border-gray-500/20",
+  },
   vice: {
     icon: Sparkles,
     color: "fill-amber-500 text-amber-500",
@@ -93,6 +98,16 @@ const ROLE_CONFIG: Record<string, { icon: LucideIcon; color: string; border: str
   },
   "farmer-feedback": {
     icon: Heart,
+    color: "fill-emerald-400 text-emerald-400",
+    border: "border-emerald-400/20",
+  },
+  "craft-price": {
+    icon: Coins,
+    color: "fill-blue-400 text-blue-400",
+    border: "border-blue-400/20",
+  },
+  "farmer-price": {
+    icon: Coins,
     color: "fill-emerald-400 text-emerald-400",
     border: "border-emerald-400/20",
   },

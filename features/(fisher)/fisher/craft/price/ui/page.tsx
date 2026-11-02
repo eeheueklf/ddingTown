@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useMemo, useRef, useCallback } from "react"
-import { TrendingUp, Activity, Pencil, Download, Copy, ExternalLink } from "lucide-react"
+import { TrendingUp, Activity, Pencil, Download, Copy, ExternalLink, RefreshCw } from "lucide-react"
 import { toPng, toBlob } from "html-to-image"
 import { toast } from "sonner"
 import { CoinIcon } from "@/shared/components/coin-icon"
@@ -46,7 +46,7 @@ function formatRelativeTime(isoString: string): string {
 }
 
 export function CraftsPrice() {
-  const { prices, updatedAt, reporters, maxPrices30d, savePrices, allTimeReporters, allTimeLoading, loadAllTimeReporters } = useCraftPrices();
+  const { prices, updatedAt, reporters, maxPrices30d, savePrices, allTimeReporters, allTimeLoading, loadAllTimeReporters, refreshFromSomething, isRefreshing } = useCraftPrices();
   const [draft, setDraft] = useState<Record<string, number>>({});
   const [open, setOpen] = useState(false);
   const [reporterTab, setReporterTab] = useState<"30d" | "all">("30d");
@@ -160,42 +160,53 @@ export function CraftsPrice() {
             공식 문서로 이동
           </a>
           <span className="text-[10px] text-muted-foreground/70 font-mono">최근 반영 2026-11-01</span>
+          <div className="ml-auto flex items-center gap-1.5 flex-wrap justify-end">
+            <div className="inline-flex items-center bg-card/60 backdrop-blur-sm border border-border/60 rounded-lg overflow-hidden">
+              <button
+                onClick={handleSaveImage}
+                disabled={isSavingImage || isCopyingImage}
+                title="이미지 저장"
+                aria-label="이미지 저장"
+                className="flex items-center justify-center w-8 h-8 text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors disabled:opacity-50 cursor-pointer"
+              >
+                {isSavingImage ? (
+                  <span className="w-3.5 h-3.5 border-2 border-foreground border-t-transparent rounded-full animate-spin" />
+                ) : (
+                  <Download className="w-3.5 h-3.5" />
+                )}
+              </button>
+              <div className="w-px h-4 bg-border/60" aria-hidden="true" />
+              <button
+                onClick={handleCopyImage}
+                disabled={isSavingImage || isCopyingImage}
+                title="이미지 복사"
+                aria-label="이미지 복사"
+                className="flex items-center justify-center w-8 h-8 text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors disabled:opacity-50 cursor-pointer"
+              >
+                {isCopyingImage ? (
+                  <span className="w-3.5 h-3.5 border-2 border-foreground border-t-transparent rounded-full animate-spin" />
+                ) : (
+                  <Copy className="w-3.5 h-3.5" />
+                )}
+              </button>
+            </div>
+            <div className="w-px h-5 bg-border/60 mx-1 hidden sm:block" aria-hidden="true" />
+            <Button
+              onClick={refreshFromSomething}
+              disabled={isRefreshing}
+              variant="outline"
+              className="gap-1.5 h-8 px-3 border-sky-500/30 bg-sky-500/5 hover:bg-sky-500/15 text-sky-700 dark:text-sky-300 dark:border-sky-500/30 dark:bg-sky-500/10 rounded-lg text-xs font-semibold shadow-none disabled:opacity-60"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? "animate-spin" : ""}`} />
+              <span className="hidden sm:inline">SomeThing에서 </span>불러오기
+            </Button>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-[1fr_280px] gap-6 items-start">
 
           {/* 그라데이션 배경으로 감싸는 영역 */}
           <div className="relative w-full">
-            <div className="absolute -top-2 -right-2 z-10 flex gap-1.5">
-              <button
-                onClick={handleSaveImage}
-                disabled={isSavingImage || isCopyingImage}
-                title="이미지 저장"
-                aria-label="이미지 저장"
-                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-card hover:bg-muted border border-border shadow-sm transition-all disabled:opacity-50 cursor-pointer text-[11px] font-semibold"
-              >
-                {isSavingImage ? (
-                  <span className="w-3.5 h-3.5 border-2 border-foreground border-t-transparent rounded-full animate-spin" />
-                ) : (
-                  <Download className="w-3.5 h-3.5 text-foreground" />
-                )}
-                이미지 저장
-              </button>
-              <button
-                onClick={handleCopyImage}
-                disabled={isSavingImage || isCopyingImage}
-                title="이미지 복사"
-                aria-label="이미지 복사"
-                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-card hover:bg-muted border border-border shadow-sm transition-all disabled:opacity-50 cursor-pointer text-[11px] font-semibold"
-              >
-                {isCopyingImage ? (
-                  <span className="w-3.5 h-3.5 border-2 border-foreground border-t-transparent rounded-full animate-spin" />
-                ) : (
-                  <Copy className="w-3.5 h-3.5 text-foreground" />
-                )}
-                이미지 복사
-              </button>
-            </div>
             <div className="bg-gradient-to-br from-indigo-500/10 via-purple-500/5 to-pink-500/10 dark:from-indigo-950/30 dark:to-purple-950/20 p-4 sm:p-6 rounded-3xl border border-border/80 shadow-md w-full">
               {/* 공예품 시세 섹션 */}
               <section ref={cardRef} className="bg-[#FAF9F5] dark:bg-[#242432] text-slate-800 dark:text-slate-100 p-4 sm:p-6 rounded-2xl shadow-xl border border-slate-200/50 dark:border-slate-700/50">
@@ -333,6 +344,8 @@ export function CraftsPrice() {
 
         <p className="text-[11px] text-muted-foreground/60 dark:text-muted-foreground/80 text-center leading-relaxed">
           퍼센트(%)는 최고가 대비 현재 시세의 비율입니다. 저장한 시세는 제작 계산기에 반영됩니다.
+          <br />
+          자동 시세는 <a href="https://some-thing.online" target="_blank" rel="noopener noreferrer" className="underline hover:text-foreground">SomeThing</a>에서 매일 KST 03:00 이후 제공됩니다.
         </p>
 
       </div>

@@ -1,4 +1,5 @@
 import { createBrowserClient } from "@supabase/ssr";
+import { SOMETHING_PROFILE_ID } from "@/lib/data/fisher_crafts";
 
 const supabase = createBrowserClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -12,7 +13,24 @@ export type ReporterRow = {
   minecraft_id: string | null;
 };
 
+export type SomethingRefreshResult = {
+  ok: boolean;
+  settled?: boolean;
+  changed?: boolean;
+  throttled?: boolean;
+  error?: string;
+};
+
 export const craftPriceService = {
+  async triggerSomethingRefresh(): Promise<SomethingRefreshResult> {
+    try {
+      const res = await fetch("/api/market/crafts/refresh", { method: "POST" });
+      return (await res.json()) as SomethingRefreshResult;
+    } catch {
+      return { ok: false, error: "network" };
+    }
+  },
+
   async savePrices(draft: Record<string, number>) {
     const { data: { session } } = await supabase.auth.getSession();
     const userId = session?.user?.id;
@@ -39,12 +57,7 @@ export const craftPriceService = {
       .gte("updated_at", since)
       .order("updated_at", { ascending: false });
 
-    if (error) {
-      if (error.code === 'PGRST116' || !data) {
-        return { prices: {}, updatedAt: null, maxPrices30d: {} };
-      }
-      throw error;
-    }
+    if (error) throw error;
 
     if (!data || data.length === 0) {
       return { prices: {}, updatedAt: null, maxPrices30d: {} };
@@ -92,13 +105,14 @@ export const craftPriceService = {
     const since = new Date(Date.now() - 30 * 86400_000).toISOString();
     const { data, error } = await supabase.rpc("get_craft_price_reporters", { since_date: since });
     if (error) throw error;
-    return (data ?? []) as ReporterRow[];
+    return ((data ?? []) as ReporterRow[]).filter((r) => r.reporter_id !== SOMETHING_PROFILE_ID);
   },
 
   async getAllTimeReporters(): Promise<ReporterRow[]> {
     const { data, error } = await supabase
       .from("fisher_craft_price_reporter_stats")
       .select("reporter_id, count, profiles(nickname, minecraft_id)")
+      .neq("reporter_id", SOMETHING_PROFILE_ID)
       .gte("count", 3)
       .order("count", { ascending: false });
     if (error) throw error;

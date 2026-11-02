@@ -45,6 +45,17 @@ export const CRAFTED_ITEMS = [
   "조개껍데기 브로치", "푸른 향수병", "자개 손거울", "분홍 헤어핀", "자개 부채", "흑진주 시계",
 ];
 
+export const SOMETHING_PROFILE_ID = "00000000-0000-0000-0000-000000000501";
+
+export const SOMETHING_CRAFT_NAME_MAP: Record<string, string> = {
+  "조개껍데기 브로치": "조개껍데기 브로치",
+  "푸른 향수병": "푸른 향수병",
+  "자개 손거울": "자개 손거울",
+  "분홍 헤어핀": "분홍 헤어핀",
+  "자개 부채": "자개 부채",
+  "흑진주 시계": "흑진주 시계",
+};
+
 export const TRASH_TO_RECYCLE: Record<string, string> = {
   "캔": "금속 재활용품",
   "통조림": "합금 재활용품",
