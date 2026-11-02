@@ -11,7 +11,7 @@ const notices: ReactNode[] = [
     시세를 자동으로 가져올 수 있게 되었습니다.
   </>,
   <>
-    공예품은 <strong className="text-foreground">매일 오전 3시 1분</strong>부터, 요리는 <strong className="text-foreground">초기화되는 날</strong>(1·3·6·9·12·15·18·21·24·27·30일) 같은 시간에 <strong className="text-foreground">10분 간격</strong>으로 썸띵에서 가격을 불러와요.
+    공예품은 <strong className="text-foreground">매일 오전 3시 3분</strong>, 요리는 <strong className="text-foreground">초기화되는 날</strong>(1·3·6·9·12·15·18·21·24·27·30일)에 썸띵에서 가격을 자동으로 불러와요.
   </>,
   <>
     <strong className="text-foreground">직접 입력 하는 방식도</strong> 지금 방식 그대로 할 수 있습니다!♥️
