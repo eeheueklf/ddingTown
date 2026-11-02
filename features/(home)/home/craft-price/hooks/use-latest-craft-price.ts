@@ -11,27 +11,29 @@ export type TopCraftItem = {
   updatedAt: string;
 };
 
-async function fetchTopCraftItem(): Promise<TopCraftItem | null> {
+async function fetchTopCraftItems(): Promise<TopCraftItem[]> {
   const data = await craftPriceService.getLatestCraftPrices();
-  if (!data) return null;
+  if (!data) return [];
 
-  let top: TopCraftItem | null = null;
+  const items: TopCraftItem[] = [];
   for (const name of CRAFTED_ITEMS) {
     const price = data.prices[name];
     const base = BASE_PRICES[name];
     if (!Number.isFinite(price) || price <= 0 || !Number.isFinite(base) || base <= 0) continue;
-    const ratio = price / base;
-    if (!top || ratio > top.ratio) {
-      top = { name, price, ratio, updatedAt: data.updatedAt };
-    }
+    items.push({ name, price, ratio: price / base, updatedAt: data.updatedAt });
   }
-  return top;
+  items.sort((a, b) => b.ratio - a.ratio);
+
+  const over90 = items.filter((it) => it.ratio >= 0.9);
+  if (over90.length > 0) return over90;
+  return items.slice(0, 1);
 }
 
-export function useLatestCraftPrice() {
+export function useLatestCraftPrice(enabled: boolean) {
   return useQuery({
     queryKey: ["latestCraftPrice"],
-    queryFn: fetchTopCraftItem,
+    queryFn: fetchTopCraftItems,
     staleTime: 1000 * 60 * 5,
+    enabled,
   });
 }

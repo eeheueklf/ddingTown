@@ -23,12 +23,8 @@ export default function Home() {
       <div className="space-y-6 order-1 lg:order-1 min-w-0">
         <SummerEventBanner />
         <AnimatedWebBanner />
-        <div className="relative">
-          <QuickAccessPanel />
-          <div className="absolute top-3 right-3 z-10 sm:top-4 sm:right-4">
-            <LatestCraftPrice />
-          </div>
-        </div>
+        <QuickAccessPanel />
+        <LatestCraftPrice />
         <LatestFoodPrice />
         <Contributors />
         <ImageAttribution />
@@ -45,7 +41,7 @@ export default function Home() {
 
 import { MinecraftProfile } from "@/shared/components/minecraft-preview";
 import { CONTRIBUTORS } from "@/lib/config/contributors";
-import { Sparkles, Fish, Pickaxe, Paintbrush, Heart, Plus, Info, ExternalLink, Coins, type LucideIcon } from 'lucide-react';
+import { Sparkles, Fish, Pickaxe, Paintbrush, Heart, Plus, Info, ExternalLink, Coins, Code2, type LucideIcon } from 'lucide-react';
 
 export function ImageAttribution() {
   return (
@@ -75,6 +71,11 @@ export function ImageAttribution() {
 }
 
 const ROLE_CONFIG: Record<string, { icon: LucideIcon; color: string; border: string }> = {
+  developer: {
+    icon: Code2,
+    color: "fill-gray-500 text-gray-500",
+    border: "border-gray-500/20",
+  },
   vice: {
     icon: Sparkles,
     color: "fill-amber-500 text-amber-500",
