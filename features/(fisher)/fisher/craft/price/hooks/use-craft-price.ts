@@ -2,16 +2,17 @@ import { useState, useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { craftPriceService, ReporterRow } from "../service/craft-price";
-import { useUser } from "@/features/_layouts/hooks/useUser";
 
 export type { ReporterRow };
 export type MaxPriceEntry = { price: number; at: string };
+export type BotStat = { count: number; lastAt: string };
 
 export function useCraftPrices() {
   const [prices, setPrices] = useState<Record<string, number>>({});
   const [updatedAt, setUpdatedAt] = useState<string | null>(null);
   const [reporters, setReporters] = useState<ReporterRow[]>([]);
   const [maxPrices30d, setMaxPrices30d] = useState<Record<string, MaxPriceEntry>>({});
+  const [botStat, setBotStat] = useState<BotStat | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [allTimeReporters, setAllTimeReporters] = useState<ReporterRow[]>([]);
   const [allTimeLoaded, setAllTimeLoaded] = useState(false);
@@ -19,7 +20,6 @@ export function useCraftPrices() {
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [isSettledToday, setIsSettledToday] = useState(false);
   const queryClient = useQueryClient();
-  const { isLoggedIn, isFetched: userFetched } = useUser();
 
   const loadData = async () => {
     const [pricesData, reportersData] = await Promise.all([
@@ -29,6 +29,7 @@ export function useCraftPrices() {
     setPrices(pricesData.prices);
     setUpdatedAt(pricesData.updatedAt);
     setMaxPrices30d(pricesData.maxPrices30d);
+    setBotStat(pricesData.botStat);
     setReporters(reportersData);
   };
 
@@ -40,21 +41,6 @@ export function useCraftPrices() {
       })
       .finally(() => setIsLoading(false));
   }, []);
-
-  useEffect(() => {
-    if (!userFetched || !isLoggedIn) return;
-    (async () => {
-      const result = await craftPriceService
-        .triggerSomethingRefresh()
-        .catch(() => null);
-      if (!result?.ok) return;
-      if (result.settled) setIsSettledToday(true);
-      if (result.changed) {
-        await loadData().catch(() => {});
-        queryClient.invalidateQueries({ queryKey: ["latestCraftPrice"] });
-      }
-    })();
-  }, [userFetched, isLoggedIn]);
 
   const refreshFromSomething = async () => {
     if (isRefreshing) return;
@@ -82,7 +68,7 @@ export function useCraftPrices() {
         setIsSettledToday(true);
         toast.info("오늘 시세는 이미 반영되어 있습니다.");
       } else if (result.throttled) {
-        toast.info("10분 간격으로 자동 확인됩니다.");
+        toast.info("조금 전 자동으로 확인했어요. 10분 간격으로 재확인됩니다.");
       } else {
         toast.info("아직 SomeThing에 변경이 없습니다.");
       }
@@ -129,5 +115,5 @@ export function useCraftPrices() {
     }
   };
 
-  return { prices, updatedAt, reporters, maxPrices30d, isLoading, savePrices, allTimeReporters, allTimeLoading, loadAllTimeReporters, refreshFromSomething, isRefreshing };
+  return { prices, updatedAt, reporters, maxPrices30d, botStat, isLoading, savePrices, allTimeReporters, allTimeLoading, loadAllTimeReporters, refreshFromSomething, isRefreshing };
 }

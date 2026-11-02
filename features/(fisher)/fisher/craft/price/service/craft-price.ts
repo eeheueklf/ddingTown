@@ -53,18 +53,20 @@ export const craftPriceService = {
     const since = new Date(Date.now() - 30 * 86400_000).toISOString();
     const { data, error } = await supabase
       .from("fisher_craft_prices")
-      .select("prices, updated_at")
+      .select("prices, updated_at, reporter_id")
       .gte("updated_at", since)
       .order("updated_at", { ascending: false });
 
     if (error) throw error;
 
     if (!data || data.length === 0) {
-      return { prices: {}, updatedAt: null, maxPrices30d: {} };
+      return { prices: {}, updatedAt: null, maxPrices30d: {}, botStat: null };
     }
 
     const latest = data[0];
     const maxPrices30d: Record<string, { price: number; at: string }> = {};
+    let botCount = 0;
+    let botLastAt: string | null = null;
     for (const row of data) {
       const rowPrices = row.prices as Record<string, number>;
       const at = row.updated_at as string;
@@ -75,12 +77,17 @@ export const craftPriceService = {
           maxPrices30d[name] = { price, at };
         }
       }
+      if (row.reporter_id === SOMETHING_PROFILE_ID) {
+        botCount++;
+        if (!botLastAt || at > botLastAt) botLastAt = at;
+      }
     }
 
     return {
       prices: latest.prices as Record<string, number>,
       updatedAt: latest.updated_at as string,
       maxPrices30d,
+      botStat: botCount > 0 ? { count: botCount, lastAt: botLastAt! } : null,
     };
   },
 

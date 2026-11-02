@@ -31,6 +31,26 @@ export const FOOD_ITEMS: FoodItem[] = [
 
 export const FOOD_GRADES: FoodGrade[] = ['커먼', '노멀', '레어', '에픽'];
 
+export const SOMETHING_FOOD_PROFILE_ID = '00000000-0000-0000-0000-000000000501';
+
+export const SOMETHING_FOOD_NAME_MAP: Record<string, string> = {
+  '토마토 스파게티': '토마토 스파게티',
+  '어니언 링': '어니언 링',
+  '갈릭 케이크': '갈릭 케이크',
+  '삼겹살 토마토 찌개': '삼겹살 토마토 찌개',
+  '삼색 아이스크림': '삼색 아이스크림',
+  '마늘 양갈비 핫도그': '마늘 양갈비 핫도그',
+  '달콤 시리얼': '달콤 시리얼',
+  '로스트 치킨 파이': '로스트 치킨 파이',
+  '스윗 치킨 햄버거': '스윗 치킨 햄버거',
+  '토마토 파인애플 피자': '토마토 파인애플 피자',
+  '양파 수프': '양파 수프',
+  '허브 삼겹살 찜': '허브 삼겹살 찜',
+  '토마토 라자냐': '토마토 라자냐',
+  '딥 크림 빠네': '딥 크림 빠네',
+  '트리플 소갈비 꼬치': '트리플 소갈비 꼬치',
+};
+
 export const CROP_BUNDLE_TYPES = ['비트 묶음', '당근 묶음', '수박 묶음', '감자 묶음', '호박 묶음', '달콤한 열매 묶음'] as const;
 export type CropBundleType = (typeof CROP_BUNDLE_TYPES)[number];
 
