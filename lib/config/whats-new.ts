@@ -2,13 +2,6 @@ import { cdn } from '@/lib/utils/cdn'
 
 export const NEWFEATURES = [
   {
-    version: "v2.29.0",
-    date: "2026.11.03",
-    title: "연금 계산기 ver2 정식 전환",
-    description: `정수 선형 계획법(ILP) 기반 ver2가 정식 서비스로 전환되었습니다. 수학적으로 증명된 최적 조합 산출.`,
-    img: cdn("/img/home/whats-new/v2.28.0.png"),
-  },
-  {
     version: "v2.28.0",
     date: "2026.10.21",
     title: "배 낚시 계산기 출시",
