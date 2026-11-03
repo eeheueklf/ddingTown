@@ -166,6 +166,8 @@ export function BoatFishingClient() {
 
   const resetInventory = () => setInventory(DEFAULT_INVENTORY);
 
+  const applyLeftover = () => setInventory(kitsResult.leftover);
+
   const skillPills = [
     ...activeSkills.map((s) => ({
       key: `s-${s.key}`,
@@ -497,9 +499,19 @@ export function BoatFishingClient() {
 
           <div className="space-y-4 border-t border-border pt-4">
             <div>
-              <h3 className="mb-2 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                제작 후 잔여 자원
-              </h3>
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <h3 className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                  제작 후 잔여 자원
+                </h3>
+                <button
+                  type="button"
+                  onClick={applyLeftover}
+                  disabled={kitsResult.total === 0}
+                  className="flex items-center gap-1 rounded-md border border-blue-500/30 bg-blue-500/5 px-2 py-1 text-[11px] font-bold text-blue-500 transition-colors hover:bg-blue-500/10 disabled:cursor-not-allowed disabled:border-border disabled:bg-transparent disabled:text-muted-foreground disabled:hover:bg-transparent"
+                >
+                  <Wrench className="h-3 w-3" /> 보유 자원에 반영
+                </button>
+              </div>
               <div className="grid grid-cols-5 gap-1.5">
                 {DEEP_SEA_RESOURCES.map((key) => {
                   const count = kitsResult.leftover[key];
