@@ -9,6 +9,18 @@ export interface Notice {
 
 export const NOTICES: Notice[] = [
   {
+    id: 'u-2026-11-03-v2.29.0-fisher-calculator-ilp-cutover',
+    type: 'update',
+    title: 'v2.29.0 연금 계산기 ver2 정식 전환',
+    date: '2026-11-03',
+    content: `연금 계산기가 ver2(ILP 엔진)로 정식 전환되었습니다.
+    - 정수 선형 계획법(ILP) 기반으로 수학적으로 증명된 최적 조합 산출
+    - 모든 재고·중간재·배치 제약을 단일 모델로 풀어 재료 부족 계획이 발생하지 않음
+    - T2 보유 시 어패류 환산 근사가 제거되어 정확도 향상
+    - 기존 /fisher/calculatorv2 베타 라우트는 /fisher/calculator로 리다이렉트됩니다
+`,
+  },
+  {
     id: 'u-2026-10-30-v2.28.0-fisher-calculator-ilp',
     type: 'update',
     title: 'v2.28.0 연금 계산기 v2 공개',

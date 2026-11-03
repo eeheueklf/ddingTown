@@ -21,7 +21,6 @@ import { Outline } from "./outline"
 import { toast } from "sonner"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/shared/ui/dialog"
 import { T1BulkInput } from "./t1-bulk-input"
-import { V2MigrationDialog } from "./v2-migration-dialog"
 
 const INTERMEDIATE_GROUPS = [
   {
@@ -126,14 +125,6 @@ export function SeafoodCraftingClient({ engine }: { engine?: CalculatorEngine } 
   const [isCopyingImage, setIsCopyingImage] = useState(false);
   const [resultDate, setResultDate] = useState("");
   const [resultClock, setResultClock] = useState("");
-  const [v2NoticeOpen, setV2NoticeOpen] = useState(false);
-
-  useEffect(() => {
-    if (engine === "ilp") return;
-    if (typeof window === "undefined") return;
-    const dismissed = window.localStorage.getItem(STORAGE_KEYS.SEAFOOD_V2_MIGRATION_DISMISSED);
-    if (!dismissed) setV2NoticeOpen(true);
-  }, [engine]);
 
   const handleSaveImage = useCallback(async () => {
     if (!profitCardRef.current || isSavingImage) return;
@@ -411,9 +402,8 @@ export function SeafoodCraftingClient({ engine }: { engine?: CalculatorEngine } 
 
   return (
     <div className="text-foreground font-sans bg-background">
-      {engine !== "ilp" && <V2MigrationDialog open={v2NoticeOpen} onOpenChange={setV2NoticeOpen} />}
       <div className="max-w-7xl mx-auto space-y-6">
-        <Header engine={engine} onOpenNotice={() => setV2NoticeOpen(true)} />
+        <Header />
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
           {/* Left Column */}
@@ -751,14 +741,6 @@ export function SeafoodCraftingClient({ engine }: { engine?: CalculatorEngine } 
                   headerClassName="bg-muted/50"
                   contentClassName="py-4 px-6 border-t border-border space-y-5"
                 >
-                  {INTERMEDIATE_GROUPS[1].items.some(g => g.list.some(name => (intermediateInventory[name] || 0) > 0)) && (
-                    <div className="flex items-start gap-1.5 rounded-lg bg-amber-500/10 border border-amber-500/20 px-3 py-2">
-                      <span className="text-amber-500 shrink-0">⚠</span>
-                      <p className="text-[11px] text-amber-600 dark:text-amber-400">
-                        T2 재료는 어패류로 환산하여 계산하므로 일부 입력 상황에서 실제와 다를 수 있습니다.
-                      </p>
-                    </div>
-                  )}
                   <div className="flex items-center justify-between">
                     <p className="text-[10px] text-muted-foreground/80">Tab으로 칸 이동</p>
                     <div className="flex items-center gap-3">
