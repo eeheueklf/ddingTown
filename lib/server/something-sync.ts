@@ -3,6 +3,13 @@ import { stripSomethingPrefix, parsePriceFromStatus, kstToday } from "@/lib/util
 
 const THROTTLE_MS = 10 * 60 * 1000;
 
+function pricesEqual(a: Record<string, number>, b: Record<string, number>): boolean {
+  const ak = Object.keys(a);
+  const bk = Object.keys(b);
+  if (ak.length !== bk.length) return false;
+  return ak.every((k) => a[k] === b[k]);
+}
+
 export type SomethingSyncResult = {
   ok: boolean;
   settled?: boolean;
@@ -101,6 +108,23 @@ export async function syncFromSomething(cfg: SomethingSyncConfig): Promise<Somet
     for (const [key, raw] of Object.entries(mapped)) {
       const n = parsePriceFromStatus(raw);
       if (n !== null) prices[key] = n;
+    }
+
+    const kstMidnightUtc = new Date(`${today}T00:00:00+09:00`).toISOString();
+    const { data: latest } = await supabaseServer
+      .from(cfg.pricesTable)
+      .select("prices")
+      .gte("updated_at", kstMidnightUtc)
+      .order("updated_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    if (latest && pricesEqual(latest.prices as Record<string, number>, prices)) {
+      await supabaseServer
+        .from(cfg.stateTable)
+        .update({ settled: true, last_payload: mapped })
+        .eq("id", 1);
+      return { ok: true, settled: true, changed: false };
     }
 
     const { error: insertErr } = await supabaseServer
