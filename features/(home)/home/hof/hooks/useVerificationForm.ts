@@ -92,7 +92,7 @@ export function useVerificationForm() {
       resetForm();
     } catch (error) {
       console.error(error);
-      toast.error("인증 신청에 실패했습니다. 다시 시도해주세요.");
+      toast.error("공유 신청에 실패했습니다. 다시 시도해주세요.");
     } finally {
       setIsSubmitting(false);
     }

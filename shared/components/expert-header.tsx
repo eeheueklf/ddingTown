@@ -1,5 +1,5 @@
 ﻿import React from 'react';
-import { RefreshCw, Link2, Check, CheckCheck } from "lucide-react";
+import { RefreshCw, Link2, Check, CheckCheck, ExternalLink } from "lucide-react";
 
 interface Props {
   title: string;
@@ -10,6 +10,8 @@ interface Props {
   onShare?: () => void;
   shareCopied?: boolean;
   isSyncing?: boolean;
+  wikiUrl?: string;
+  lastUpdated?: string;
 }
 
 const COLOR_MAP = {
@@ -45,7 +47,7 @@ const COLOR_MAP = {
   },
 };
 
-export function ExpertHeader({ title, images, themeColor, onReset, showUploadHint, onShare, shareCopied, isSyncing }: Props) {
+export function ExpertHeader({ title, images, themeColor, onReset, showUploadHint, onShare, shareCopied, isSyncing, wikiUrl, lastUpdated }: Props) {
   const colors = COLOR_MAP[themeColor];
 
   return (
@@ -65,6 +67,26 @@ export function ExpertHeader({ title, images, themeColor, onReset, showUploadHin
           </h1>
           {showUploadHint && (
             <p className="text-muted-foreground text-xs mt-0.5">로그인시 프로필에 업로드됩니다.</p>
+          )}
+          {(wikiUrl || lastUpdated) && (
+            <div className="flex flex-wrap items-center gap-2 mt-2">
+              {wikiUrl && (
+                <a
+                  href={wikiUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 text-[11px] font-bold text-muted-foreground border border-border px-2 py-1 rounded-full hover:border-foreground hover:text-foreground transition-colors"
+                >
+                  <ExternalLink className="w-3 h-3" />
+                  공식 문서로 이동
+                </a>
+              )}
+              {lastUpdated && (
+                <span className="text-[10px] text-muted-foreground/70 font-mono">
+                  최근 반영 {lastUpdated}
+                </span>
+              )}
+            </div>
           )}
         </div>
       </div>

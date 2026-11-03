@@ -2,42 +2,60 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { cookingPriceService } from "@/features/(farmer)/farmer/seed/price/service/cooking-price";
-import { FOOD_ITEMS } from "@/lib/data/farmer_cooking";
+import { FOOD_ITEMS, type FoodGrade } from "@/lib/data/farmer_cooking";
 
 export type TopFoodItem = {
   name: string;
+  grade: FoodGrade;
   price: number;
   ratio: number;
   image: string;
 };
 
-async function fetchTopFoodItems(): Promise<{ all: TopFoodItem | null; epic: TopFoodItem | null }> {
-  const data = await cookingPriceService.getPricesData();
-  if (!data || Object.keys(data.prices).length === 0) return { all: null, epic: null };
+export type TopFoodBuckets = {
+  normal: TopFoodItem[];
+  epic: TopFoodItem[];
+};
 
-  let topAll: TopFoodItem | null = null;
-  let topEpic: TopFoodItem | null = null;
+const NORMAL_HIGHLIGHT_RATIO = 0.9;
+const EPIC_HIGHLIGHT_RATIO = 0.85;
 
+async function fetchTopFoodItems(): Promise<TopFoodBuckets> {
+  const data = await cookingPriceService.getLatestCookPrices();
+  if (!data) return { normal: [], epic: [] };
+
+  const items: TopFoodItem[] = [];
   for (const item of FOOD_ITEMS) {
     const price = data.prices[item.name];
-    if (!Number.isFinite(price) || price <= 0) continue;
-    const ratio = price / item.maxPrice;
+    if (!Number.isFinite(price) || price <= 0 || !Number.isFinite(item.maxPrice) || item.maxPrice <= 0) continue;
+    items.push({
+      name: item.name,
+      grade: item.grade,
+      price,
+      ratio: price / item.maxPrice,
+      image: item.image,
+    });
+  }
+  items.sort((a, b) => b.ratio - a.ratio);
 
-    if (item.grade !== "에픽" && (!topAll || ratio > topAll.ratio)) {
-      topAll = { name: item.name, price, ratio, image: item.image };
-    }
-    if (item.grade === "에픽" && (!topEpic || ratio > topEpic.ratio)) {
-      topEpic = { name: item.name, price, ratio, image: item.image };
-    }
+  const normal = items.filter((it) => it.grade !== "에픽" && it.ratio >= NORMAL_HIGHLIGHT_RATIO);
+  const epic = items.filter((it) => it.grade === "에픽" && it.ratio >= EPIC_HIGHLIGHT_RATIO);
+
+  if (normal.length === 0 && epic.length === 0) {
+    const top = items[0];
+    if (!top) return { normal: [], epic: [] };
+    if (top.grade === "에픽") return { normal: [], epic: [top] };
+    return { normal: [top], epic: [] };
   }
 
-  return { all: topAll, epic: topEpic };
+  return { normal, epic };
 }
 
-export function useLatestFoodPrice() {
+export function useLatestFoodPrice(enabled: boolean = true) {
   return useQuery({
     queryKey: ["latestFoodPrice"],
     queryFn: fetchTopFoodItems,
     staleTime: 1000 * 60 * 5,
+    enabled,
   });
 }

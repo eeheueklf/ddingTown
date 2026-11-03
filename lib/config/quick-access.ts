@@ -17,8 +17,6 @@ export interface ExtraTool {
 }
 
 export const NEW_IDS = new Set<string>([
-  'f-exploration',
-  'f-boat-fishing',
 ])
 
 export const COMMON_IDS = new Set<string>([
@@ -73,6 +71,7 @@ export const FALLBACK_IDS: string[] = [
 ]
 
 export const BLOCKED_IDS = new Set<string>([
+  "dashboard",
   "hof",
   "f-setting",
   "fa-setting",

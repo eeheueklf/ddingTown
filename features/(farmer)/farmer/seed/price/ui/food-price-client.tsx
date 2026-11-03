@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useRef, useCallback } from "react"
-import { Pencil, Download, Copy } from "lucide-react"
+import { Pencil, Download, Copy, ExternalLink, RefreshCw } from "lucide-react"
 import { toPng, toBlob } from "html-to-image"
 import { toast } from "sonner"
 import { cn } from "@/lib/utils/format"
@@ -11,6 +11,7 @@ import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/shared/
 import { Button } from "@/shared/ui/button"
 import { CoinIcon } from "@/shared/components/coin-icon"
 import { MinecraftProfile } from "@/shared/components/minecraft-preview"
+import { PriceSyncThanksDialog } from "@/shared/components/price-sync-thanks-dialog"
 import { useFoodPrices } from "../hooks/use-food-price"
 
 const GRADE_COLORS: Record<FoodGrade, { label: string; box: string; hot: string; hotText: string }> = {
@@ -38,6 +39,16 @@ const GRADE_COLORS: Record<FoodGrade, { label: string; box: string; hot: string;
     hot: 'bg-purple-500/[0.08] dark:bg-purple-500/[0.14] border-purple-200/60 dark:border-purple-500/30',
     hotText: 'text-purple-600 dark:text-purple-400',
   },
+}
+
+function formatBotTime(iso: string): string {
+  const d = new Date(iso)
+  const now = new Date()
+  const sameDay = d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate()
+  const hh = String(d.getHours()).padStart(2, '0')
+  const mm = String(d.getMinutes()).padStart(2, '0')
+  if (sameDay) return `오늘 ${hh}:${mm} 반영`
+  return `${d.getMonth() + 1}.${d.getDate()} ${hh}:${mm} 반영`
 }
 
 function formatCyclePeriod(): string {
@@ -71,7 +82,7 @@ function formatCyclePeriod(): string {
 
 
 export function FoodPriceClient() {
-  const { prices, reporters, savePrices, allTimeReporters, allTimeLoading, loadAllTimeReporters } = useFoodPrices()
+  const { prices, reporters, botStat, savePrices, allTimeReporters, allTimeLoading, loadAllTimeReporters, refreshFromSomething, isRefreshing } = useFoodPrices()
 
   const [draft, setDraft] = useState<Record<string, number>>({})
   const [open, setOpen] = useState(false)
@@ -160,41 +171,66 @@ export function FoodPriceClient() {
 
   return (
     <div className="text-foreground font-sans">
+      <PriceSyncThanksDialog />
       <div className="max-w-4xl mx-auto space-y-6">
 
-        <div className="grid grid-cols-1 md:grid-cols-[1fr_280px] gap-6 items-start">
-
-          <div className="relative w-full">
-            <div className="absolute -top-2 -right-2 z-10 flex gap-1.5">
+        <div className="flex flex-wrap items-center gap-2 px-1">
+          <a
+            href="https://wiki.ddingtycoon.kr/ko/articles/%EC%A0%9C%EC%9E%91-%EC%8B%9C%EC%84%A4-804e71dc#%F0%9F%8D%95-%EC%9A%94%EB%A6%AC-%EC%A0%9C%EC%9E%91-%EC%8B%9C%EC%84%A4"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 text-[11px] font-bold text-muted-foreground border border-border px-2 py-1 rounded-full hover:border-foreground hover:text-foreground transition-colors"
+          >
+            <ExternalLink className="w-3 h-3" />
+            공식 문서로 이동
+          </a>
+          <span className="text-[10px] text-muted-foreground/70 font-mono">최근 반영 2026-11-01</span>
+          <div className="ml-auto flex items-center gap-1.5 flex-wrap justify-end">
+            <div className="inline-flex items-center bg-card/60 backdrop-blur-sm border border-border/60 rounded-lg overflow-hidden">
               <button
                 onClick={handleSaveImage}
                 disabled={isSavingImage || isCopyingImage}
                 title="이미지 저장"
                 aria-label="이미지 저장"
-                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-card hover:bg-muted border border-border shadow-sm transition-all disabled:opacity-50 cursor-pointer text-[11px] font-semibold"
+                className="flex items-center justify-center w-8 h-8 text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors disabled:opacity-50 cursor-pointer"
               >
                 {isSavingImage ? (
                   <span className="w-3.5 h-3.5 border-2 border-foreground border-t-transparent rounded-full animate-spin" />
                 ) : (
                   <Download className="w-3.5 h-3.5" />
                 )}
-                이미지 저장
               </button>
+              <div className="w-px h-4 bg-border/60" aria-hidden="true" />
               <button
                 onClick={handleCopyImage}
                 disabled={isSavingImage || isCopyingImage}
                 title="이미지 복사"
                 aria-label="이미지 복사"
-                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-card hover:bg-muted border border-border shadow-sm transition-all disabled:opacity-50 cursor-pointer text-[11px] font-semibold"
+                className="flex items-center justify-center w-8 h-8 text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors disabled:opacity-50 cursor-pointer"
               >
                 {isCopyingImage ? (
                   <span className="w-3.5 h-3.5 border-2 border-foreground border-t-transparent rounded-full animate-spin" />
                 ) : (
                   <Copy className="w-3.5 h-3.5" />
                 )}
-                이미지 복사
               </button>
             </div>
+            <div className="w-px h-5 bg-border/60 mx-1 hidden sm:block" aria-hidden="true" />
+            <Button
+              onClick={refreshFromSomething}
+              disabled={isRefreshing}
+              variant="outline"
+              className="gap-1.5 h-8 px-3 border-emerald-500/30 bg-emerald-500/5 hover:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 dark:border-emerald-500/30 dark:bg-emerald-500/10 rounded-lg text-xs font-semibold shadow-none disabled:opacity-60"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? "animate-spin" : ""}`} />
+              <span className="hidden sm:inline">SomeThing에서 </span>불러오기
+            </Button>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-[1fr_280px] gap-6 items-start">
+
+          <div className="relative w-full">
 
             <div className="bg-gradient-to-br from-emerald-500/10 via-green-500/5 to-lime-500/10 dark:from-emerald-950/30 dark:to-green-950/20 p-4 sm:p-6 rounded-3xl border border-border/80 shadow-md">
               <section ref={cardRef} className="bg-[#FAF9F5] dark:bg-[#242432] text-slate-800 dark:text-slate-100 p-4 sm:p-6 rounded-2xl shadow-xl border border-slate-200/50 dark:border-slate-700/50">
@@ -306,8 +342,22 @@ export function FoodPriceClient() {
             </div>
           </div>
 
+          {(botStat || reporters.length > 0) && (
+          <div className="space-y-4 sticky top-6">
+          {botStat && (
+            <section className="p-4 sm:p-5 rounded-3xl border border-border/80 bg-gradient-to-br from-emerald-500/10 via-green-500/5 to-lime-500/10 dark:from-emerald-950/30 dark:to-green-950/20">
+              <div className="flex items-center gap-1.5">
+                <span className="text-[14px] font-black text-foreground tracking-tight">썸띵</span>
+                <span className="w-1 h-1 rounded-full bg-emerald-500/60 shrink-0" aria-hidden="true" />
+                <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-emerald-700/80 dark:text-emerald-300/80">Auto Sync</span>
+              </div>
+              <p className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300 mt-1.5 font-mono tabular-nums">
+                {formatBotTime(botStat.lastAt)}
+              </p>
+            </section>
+          )}
           {reporters.length > 0 && (
-            <section className="bg-card p-4 sm:p-6 rounded-3xl border border-border/60 sticky top-6">
+            <section className="bg-card p-4 sm:p-6 rounded-3xl border border-border/60">
               <div className="flex items-center justify-between mb-5">
                 <h2 className="text-sm font-extrabold text-foreground flex items-center gap-2">
                   💚 시세 입력자
@@ -347,6 +397,8 @@ export function FoodPriceClient() {
                 ))}
               </div>
             </section>
+          )}
+          </div>
           )}
 
         </div>

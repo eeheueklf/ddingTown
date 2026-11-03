@@ -27,6 +27,7 @@ export default function Home() {
         <LatestCraftPrice />
         <LatestFoodPrice />
         <Contributors />
+        <ImageAttribution />
       </div>
 
       <aside className="order-2 lg:order-2 lg:sticky lg:top-20 lg:self-start space-y-3">
@@ -40,9 +41,41 @@ export default function Home() {
 
 import { MinecraftProfile } from "@/shared/components/minecraft-preview";
 import { CONTRIBUTORS } from "@/lib/config/contributors";
-import { Sparkles, Fish, Pickaxe, Paintbrush, Heart, Plus, type LucideIcon } from 'lucide-react';
+import { Sparkles, Fish, Pickaxe, Paintbrush, Heart, Plus, Info, ExternalLink, Coins, Code2, type LucideIcon } from 'lucide-react';
+
+export function ImageAttribution() {
+  return (
+    <section className="p-4 rounded-2xl bg-muted/20 border border-border/60">
+      <div className="flex items-start gap-2.5">
+        <Info className="w-4 h-4 text-muted-foreground/80 shrink-0 mt-0.5" />
+        <div className="space-y-1 text-[12px] leading-relaxed text-muted-foreground">
+          <p className="font-semibold text-foreground/80">이미지 출처 안내</p>
+          <p>
+            본 사이트에 사용된 모든 아이템·스킬·UI 아이콘 등의 이미지는{" "}
+            <span className="font-medium text-foreground/80">띵타이쿤 공식 게임 자산</span> 및{" "}
+            <a
+              href="https://wiki.ddingtycoon.kr"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-0.5 font-medium text-foreground/80 underline underline-offset-2 hover:text-foreground"
+            >
+              공식 위키
+              <ExternalLink className="w-3 h-3" />
+            </a>
+            에서 가져온 자료입니다. 저작권은 원작자에게 있으며, 본 사이트는 비공식 팬사이트로서 참고용으로 활용하고 있습니다. (조회일자: 2026-11-01)
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+}
 
 const ROLE_CONFIG: Record<string, { icon: LucideIcon; color: string; border: string }> = {
+  developer: {
+    icon: Code2,
+    color: "fill-gray-500 text-gray-500",
+    border: "border-gray-500/20",
+  },
   vice: {
     icon: Sparkles,
     color: "fill-amber-500 text-amber-500",
@@ -65,6 +98,16 @@ const ROLE_CONFIG: Record<string, { icon: LucideIcon; color: string; border: str
   },
   "farmer-feedback": {
     icon: Heart,
+    color: "fill-emerald-400 text-emerald-400",
+    border: "border-emerald-400/20",
+  },
+  "craft-price": {
+    icon: Coins,
+    color: "fill-blue-400 text-blue-400",
+    border: "border-blue-400/20",
+  },
+  "farmer-price": {
+    icon: Coins,
     color: "fill-emerald-400 text-emerald-400",
     border: "border-emerald-400/20",
   },

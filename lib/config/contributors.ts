@@ -6,7 +6,8 @@ export interface Contributor {
 }
 
 export const CONTRIBUTORS: Contributor[] = [
-  { name: "Louui3E", role: "부이장", type: "vice", mcId: "Louui3E" },
+  { name: "유경", role: "개발", type: "developer", mcId: "dbruddl" },
+  { name: "Louui3E", role: "도움", type: "vice", mcId: "Louui3E" },
   { name: "팜캣", role: "해양 베타테스터", type: "ocean", mcId: "Farmcat_" },
   { name: "세링", role: "해양 베타테스터", type: "ocean", mcId: "Ring_o_o" },
   { name: "보노보노 (쿠아)", role: "해양 베타테스터", type: "ocean", mcId: "devil_qua" },
@@ -22,10 +23,12 @@ export const CONTRIBUTORS: Contributor[] = [
   { name: "S1NU__", role: "해양 피드백", type: "ocean-feedback", mcId: "S1NU__" },
   { name: "안녕", role: "채광 피드백", type: "miner-feedback", mcId: "sangh3" },
   { name: "유히", role: "해양 피드백", type: "ocean-feedback", mcId: "yuhy__" },
-  { name: "to_cho", role: "재배 피드백", type: "farmer-feedback", mcId: "to_cho" },
-  { name: "등교", role: "재배 피드백", type: "farmer-feedback", mcId: "Deunggyo" },
+  { name: "to_cho", role: "재배 피드백· 요리 시세 입력", type: "farmer-feedback", mcId: "to_cho" },
+  { name: "등교", role: "재배 피드백· 요리 시세 입력", type: "farmer-feedback", mcId: "Deunggyo" },
   { name: "정현", role: "사냥 피드백", type: "hunter-feedback", mcId: "DotoriJueong" },
   { name: "다루", role: "해양 피드백", type: "ocean-feedback", mcId: "darururu" },
+  { name: "작별", role: "공예품 시세 입력", type: "craft-price", mcId: "Helmish_" },
+  { name: "Cherry_0_0_", role: "공예품 시세 입력", type: "craft-price", mcId: "Cherry_0_0_" },
 ]
 
 export const CONTRIBUTOR_MAP = new Map(

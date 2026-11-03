@@ -203,6 +203,9 @@ export const STORAGE_KEYS = {
   MINER_REVENUE_FLUORESCENT_COUNTS: "miner-revenue-fluorescent-counts",
   MINER_REVENUE_FLUORESCENT_MATERIAL_PRICES: "miner-revenue-fluorescent-material-prices",
 
+  // 시세 자동 반영 전환 공지
+  PRICE_SYNC_THANKS_DISMISSED: "price-sync-thanks-dismissed",
+
   // 채광 - 인챈트
   ENCHANT_BOOK_LIST: "enchant-book-list",
   ENCHANT_IS_REMITTANCE: "enchant-is-remittance",

@@ -68,7 +68,6 @@ export interface AreaData {
   id: AreaId;
   label: string;
   emoji: string;
-  description: string;
   keyChance: number;
   trashChance: number;
   chestChance: number;
@@ -87,7 +86,6 @@ export const BOAT_FISHING_AREAS: readonly AreaData[] = [
     id: "plain",
     label: "평원 해역",
     emoji: "🏝️",
-    description: "가장 기본적인 해역으로 다양한 종류의 물고기가 평화롭게 서식하는 장소입니다. 쓰레기 확률이 10%로 무난한 편이며, 해역 골드 배율은 등급에 상관없이 1.0배로 일정하게 적용됩니다.",
     keyChance: 0.02,
     trashChance: 0.10,
     chestChance: 0.02,
@@ -109,7 +107,6 @@ export const BOAT_FISHING_AREAS: readonly AreaData[] = [
     id: "coral",
     label: "산호초 해역",
     emoji: "🪸",
-    description: "평화롭고 아름다운 풍경을 자랑하는 해역으로, 특이하게 낮 시간에만 물고기가 모습을 나타냅니다. 쓰레기 확률이 3%로 매우 낮으며, 물고기 등급에 따라 최소 1.1배에서 최대 1.3배의 해역 골드 배율 보너스를 얻을 수 있습니다.",
     keyChance: 0.06,
     trashChance: 0.03,
     chestChance: 0.02,
@@ -130,7 +127,6 @@ export const BOAT_FISHING_AREAS: readonly AreaData[] = [
     id: "trash",
     label: "쓰레기 해역",
     emoji: "🗑️",
-    description: "쓰레기로 심하게 더럽혀진 해역으로, 물고기가 거의 살지 못하는 환경을 가지고 있습니다. 쓰레기 낚일 확률이 81%로 매우 높기 때문에 일반적인 물고기를 낚기가 힘든 장소입니다. 이곳에서 낚인 물고기는 해역 골드 배율이 0.7배로 크게 감산됩니다.",
     keyChance: 0.02,
     trashChance: 0.81,
     chestChance: 0.02,
@@ -149,7 +145,6 @@ export const BOAT_FISHING_AREAS: readonly AreaData[] = [
     id: "deep",
     label: "심해 해역",
     emoji: "🌊",
-    description: "끝이 보이지 않을 정도로 깊고 어두운 해역으로, 오직 밤 시간에만 물고기가 나타나는 특징이 있습니다. 쓰레기 확률은 5%로 낮으며, 해역 골드 배율은 등급에 따라 1.1배에서 1.2배까지 추가 적용됩니다.",
     keyChance: 0.09,
     trashChance: 0.05,
     chestChance: 0.02,
@@ -172,7 +167,6 @@ export const BOAT_FISHING_AREAS: readonly AreaData[] = [
     id: "crimson",
     label: "크림슨 해역",
     emoji: "🩸",
-    description: "모종의 알 수 없는 이유로 인해 붉게 변해버린 해역으로, 이곳에서만 사는 값비싼 신화 등급 물고기가 서식합니다. 쓰레기 확률은 30%이며, 신화 등급 물고기는 무려 2.2배의 해역 골드 배율을 받지만, 그 외 전설 이하 등급의 물고기들은 배율이 0.5배로 반토막 나니 주의해야 합니다.",
     keyChance: 0.02,
     trashChance: 0.30,
     chestChance: 0.02,
@@ -194,7 +188,6 @@ export const BOAT_FISHING_AREAS: readonly AreaData[] = [
     id: "glacier",
     label: "빙하 해역",
     emoji: "🧊",
-    description: "모든 것이 차갑게 얼어붙은 극한의 해역으로, 환경 특성상 어선의 내구도가 평소보다 2배 빠르게 소모되지만 심해 자원 추가 드롭 확률이 20%로 다른 해역보다 높습니다. 쓰레기 확률은 5%로 매우 낮으며, 위험 부담이 큰 대신 해역 골드 배율이 최소 1.5배에서 최대 2.2배까지 매우 높게 책정되어 있습니다.",
     keyChance: 0.02,
     trashChance: 0.05,
     chestChance: 0.02,
@@ -216,7 +209,6 @@ export const BOAT_FISHING_AREAS: readonly AreaData[] = [
     id: "pollution",
     label: "오염 해역",
     emoji: "☢️",
-    description: "독성 물질로 가득 차 있는 위험한 해역으로, 배를 타고 체류하는 동안 유저의 체력이 서서히 감소하며 자동 회복도 불가능해집니다. 쓰레기 확률이 60%로 높으며, 노멀 등급 물고기는 배율이 0.7배로 깎이지만, 이곳의 특산 신화 등급 물고기는 2.7배라는 최고의 해역 골드 배율 보상을 자랑합니다.",
     keyChance: 0.02,
     trashChance: 0.60,
     chestChance: 0.02,

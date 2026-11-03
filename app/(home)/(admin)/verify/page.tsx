@@ -42,7 +42,7 @@ export default function AdminVerifyPage() {
   return (
     <div className="container mx-auto py-10">
       <div className="flex justify-between items-center mb-8">
-        <h1 className="text-2xl font-bold">인증 대기 목록 ({pendingItems?.length || 0})</h1>
+        <h1 className="text-2xl font-bold">공유 대기 목록 ({pendingItems?.length || 0})</h1>
         <Badge variant="outline">관리자 전용</Badge>
       </div>
 

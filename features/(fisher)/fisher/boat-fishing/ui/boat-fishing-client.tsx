@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import {
   Boxes,
   ChevronDown,
+  ExternalLink,
   Info,
   MapPin,
   Minus,
@@ -165,6 +166,8 @@ export function BoatFishingClient() {
 
   const resetInventory = () => setInventory(DEFAULT_INVENTORY);
 
+  const applyLeftover = () => setInventory(kitsResult.leftover);
+
   const skillPills = [
     ...activeSkills.map((s) => ({
       key: `s-${s.key}`,
@@ -184,6 +187,19 @@ export function BoatFishingClient() {
 
   return (
     <main className="mx-auto w-full max-w-6xl space-y-6 p-4 md:p-6">
+      <div className="flex flex-wrap items-center gap-2 p-3 rounded-xl border border-border/60 bg-muted/40">
+        <span className="text-[11px] text-muted-foreground">본 페이지의 이미지 및 설명 출처:</span>
+        <a
+          href="https://wiki.ddingtycoon.kr/ko/articles/%EB%B0%B0-%EB%82%9A%EC%8B%9C-759258f4"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1 text-[11px] font-bold text-foreground border border-border px-2 py-1 rounded-full hover:bg-background transition-colors"
+        >
+          <ExternalLink className="w-3 h-3" />
+          공식 문서로 이동
+        </a>
+        <span className="text-[11px] text-muted-foreground/80 font-mono">게시일 2026-10-30</span>
+      </div>
       <div className="flex flex-col items-center justify-center gap-4 lg:flex-row lg:items-start">
         <div className="relative inline-block">
           <img
@@ -483,9 +499,19 @@ export function BoatFishingClient() {
 
           <div className="space-y-4 border-t border-border pt-4">
             <div>
-              <h3 className="mb-2 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                제작 후 잔여 자원
-              </h3>
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <h3 className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                  제작 후 잔여 자원
+                </h3>
+                <button
+                  type="button"
+                  onClick={applyLeftover}
+                  disabled={kitsResult.total === 0}
+                  className="flex items-center gap-1 rounded-md border border-blue-500/30 bg-blue-500/5 px-2 py-1 text-[11px] font-bold text-blue-500 transition-colors hover:bg-blue-500/10 disabled:cursor-not-allowed disabled:border-border disabled:bg-transparent disabled:text-muted-foreground disabled:hover:bg-transparent"
+                >
+                  <Wrench className="h-3 w-3" /> 보유 자원에 반영
+                </button>
+              </div>
               <div className="grid grid-cols-5 gap-1.5">
                 {DEEP_SEA_RESOURCES.map((key) => {
                   const count = kitsResult.leftover[key];

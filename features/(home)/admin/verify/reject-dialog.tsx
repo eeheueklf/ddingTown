@@ -44,7 +44,7 @@ export function RejectDialog({ onReject }: { onReject: (reason: string) => void 
       </DialogTrigger>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle>인증 반려</DialogTitle>
+          <DialogTitle>공유 반려</DialogTitle>
           <DialogDescription>반려 사유를 선택해주세요. 유저에게 즉시 알림이 전달됩니다.</DialogDescription>
         </DialogHeader>
         
