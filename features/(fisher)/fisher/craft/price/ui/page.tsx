@@ -47,7 +47,7 @@ function formatRelativeTime(isoString: string): string {
 }
 
 export function CraftsPrice() {
-  const { prices, updatedAt, reporters, maxPrices30d, botStat, savePrices, allTimeReporters, allTimeLoading, loadAllTimeReporters, refreshFromSomething, isRefreshing } = useCraftPrices();
+  const { prices, updatedAt, reporters, maxPrices30d, botStat, savePrices, isSaving, allTimeReporters, allTimeLoading, loadAllTimeReporters, refreshFromSomething, isRefreshing } = useCraftPrices();
   const [draft, setDraft] = useState<Record<string, number>>({});
   const [open, setOpen] = useState(false);
   const [reporterTab, setReporterTab] = useState<"30d" | "all">("30d");
@@ -113,7 +113,7 @@ export function CraftsPrice() {
     setDraft(prev => ({ ...prev, [item]: num }));
   };
 
-  const handleSave = async () => {
+  const handleSave = () => {
     const overpriced = CRAFTED_ITEMS.filter(
       (item: string) => draft[item] !== undefined && draft[item] > BASE_PRICES[item]
     );
@@ -128,10 +128,7 @@ export function CraftsPrice() {
       toast.error(`최저가 미만인 품목이 있습니다: ${underpriced.join(", ")}`);
       return;
     }
-    const success = await savePrices(draft);
-    if (success) {
-      setOpen(false);
-    }
+    savePrices(draft, { onSuccess: () => setOpen(false) });
   };
 
   const analysis = useMemo(() => {
@@ -410,8 +407,8 @@ export function CraftsPrice() {
           </div>
 
           <div className="flex justify-end gap-2 pt-2">
-            <Button variant="outline" onClick={() => setOpen(false)}>취소</Button>
-            <Button onClick={handleSave}>저장</Button>
+            <Button variant="outline" onClick={() => setOpen(false)} disabled={isSaving}>취소</Button>
+            <Button onClick={handleSave} disabled={isSaving}>저장</Button>
           </div>
         </DialogContent>
       </Dialog>
