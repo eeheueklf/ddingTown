@@ -21,6 +21,7 @@ import { GeodePolishCard } from './components/GeodePolishCard';
 
 import { SKILL_IMGS } from './components/skill-imgs';
 import { FLUORESCENT_RECIPES, FLUORESCENT_DROP_RATES, GRADE_STYLES } from '@/lib/data/miner_fluorescent';
+import { STAMINA_MIN, STAMINA_MAX, STAMINA_STEP } from '@/lib/config/stamina';
 
 const GENERATOR_TIERS = ['하급', '중급', '상급'] as const;
 
@@ -316,13 +317,13 @@ export function MiningGuideClient() {
                         </span>
                       </div>
                       <input
-                        type="range" min="3000" max="8000" step="100" value={stamina}
+                        type="range" min={STAMINA_MIN} max={STAMINA_MAX} step={STAMINA_STEP} value={stamina}
                         onChange={(e) => updateConfig('stamina', Number(e.target.value))}
                         className="w-full h-1.5 rounded-lg appearance-none cursor-pointer accent-blue-600 bg-muted"
                       />
                       <div className="flex justify-between text-[10px] text-muted-foreground font-mono">
-                        <span>기본 3,000</span>
-                        <span>Max 8,000</span>
+                        <span>기본 {STAMINA_MIN.toLocaleString()}</span>
+                        <span>Max {STAMINA_MAX.toLocaleString()}</span>
                       </div>
                     </div>
                   </div>

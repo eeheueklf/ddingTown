@@ -20,6 +20,7 @@ import { EngravingCard } from '@/shared/components/engraving-card';
 import { FOOD_ITEMS, FOOD_GRADES } from '@/lib/data/farmer_cooking';
 import { toGoldImage } from '@/features/(farmer)/farmer/revenue/lib/calculate-farmer-revenue';
 import { PRODUCT_GRADE_LABEL, FLOWER_GRADE_IMAGE, PRODUCT_GRADE_IMAGE } from '@/lib/data/farmer_florist';
+import { STAMINA_MIN, STAMINA_MAX, STAMINA_STEP } from '@/lib/config/stamina';
 
 const HOE_DATA = ALL_DATA.hoe;
 
@@ -160,13 +161,13 @@ export function FarmerGuideClient() {
                       </span>
                     </div>
                     <input
-                      type="range" min="3000" max="9000" step="100" value={stamina}
+                      type="range" min={STAMINA_MIN} max={STAMINA_MAX} step={STAMINA_STEP} value={stamina}
                       onChange={e => updateConfig('stamina', Number(e.target.value))}
                       className="w-full h-1.5 rounded-lg appearance-none cursor-pointer accent-green-600 bg-muted"
                     />
                     <div className="flex justify-between text-[10px] text-muted-foreground font-mono">
-                      <span>기본 3,000</span>
-                      <span>Max 9,000</span>
+                      <span>기본 {STAMINA_MIN.toLocaleString()}</span>
+                      <span>Max {STAMINA_MAX.toLocaleString()}</span>
                     </div>
                   </div>
 

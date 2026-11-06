@@ -17,6 +17,7 @@ import { useGamePrices } from '@/shared/hooks/use-game-prices';
 import { useLocalStorage } from '@/shared/hooks/use-local-storage';
 import { recommendHunterExperts, type HunterEngravingCostConfig } from '../lib/recommend-hunter-experts';
 import { cn } from '@/lib/utils/format';
+import { STAMINA_MIN, STAMINA_MAX, STAMINA_STEP } from '@/lib/config/stamina';
 
 const PER_SET = 64;
 function formatSets(n: number) {
@@ -284,14 +285,14 @@ export function HunterRevenueClient() {
                       </span>
                     </div>
                     <input
-                      type="range" min={3000} max={9000} step={100} value={config.stamina}
+                      type="range" min={STAMINA_MIN} max={STAMINA_MAX} step={STAMINA_STEP} value={config.stamina}
                       onChange={e => update('stamina', Number(e.target.value))}
                       className="w-full h-1.5 rounded-lg appearance-none cursor-pointer accent-rose-500 bg-border"
                     />
                     <div className="flex justify-between text-[10px] text-muted-foreground font-mono">
-                      <span>3,000</span>
+                      <span>{STAMINA_MIN.toLocaleString()}</span>
                       <span>초식 사냥 횟수 {Math.round(config.stamina / 10).toLocaleString()}회</span>
-                      <span>9,000</span>
+                      <span>{STAMINA_MAX.toLocaleString()}</span>
                     </div>
                   </div>
 

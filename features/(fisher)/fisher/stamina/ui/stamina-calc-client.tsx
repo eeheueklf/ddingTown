@@ -10,6 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { SliderInput } from "@/shared/components/slider-input";
 import { useLocalStorage } from "@/shared/hooks/use-local-storage";
 import { STORAGE_KEYS } from "@/lib/config/storage-keys";
+import { STAMINA_MIN, STAMINA_MAX, STAMINA_STEP } from "@/lib/config/stamina";
 import { ALL_DATA } from "@/lib/data/sageInfo";
 import { SEAFOOD_TYPES } from "@/lib/data/fisher";
 import { FISHER_SKILL_DATA } from "@/lib/data/fisher_info";
@@ -50,8 +51,6 @@ const DEFAULT_CONFIG: FisherConfig = {
   raiseMe: 0,
   noblyRaised: 0,
 };
-
-const MAX_STAMINA = 8500;
 
 const STAMINA_POTIONS = [
   { id: 1, label: "스태미나 드링크 I", stamina: 100 },
@@ -396,21 +395,21 @@ export function StaminaCalcClient() {
                       <div className="flex items-center justify-between">
                         <Label className="text-xs text-muted-foreground">오늘 소모할 스태미나</Label>
                         <span className="text-xs font-bold font-mono bg-muted text-foreground px-2 py-0.5 rounded-md">
-                          {stamina.toLocaleString()} / {MAX_STAMINA.toLocaleString()}
+                          {stamina.toLocaleString()} / {STAMINA_MAX.toLocaleString()}
                         </span>
                       </div>
                       <input
                         type="range"
-                        min={3000}
-                        max={MAX_STAMINA}
-                        step={100}
+                        min={STAMINA_MIN}
+                        max={STAMINA_MAX}
+                        step={STAMINA_STEP}
                         value={stamina}
                         onChange={(e) => setStamina(Number(e.target.value))}
                         className="w-full h-1.5 rounded-lg appearance-none cursor-pointer accent-blue-600 bg-muted"
                       />
                       <div className="flex justify-between text-[10px] text-muted-foreground font-mono">
-                        <span>최소 3000</span>
-                        <span>Max {MAX_STAMINA.toLocaleString()}</span>
+                        <span>최소 {STAMINA_MIN.toLocaleString()}</span>
+                        <span>Max {STAMINA_MAX.toLocaleString()}</span>
                       </div>
                     </div>
 
