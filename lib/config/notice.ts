@@ -9,6 +9,15 @@ export interface Notice {
 
 export const NOTICES: Notice[] = [
   {
+    id: 'u-2026-11-06-v2.29.2-stamina-barista-image',
+    type: 'update',
+    title: 'v2.29.2 스태미나 최대치 상향 · 바리스타 커피 이미지 업데이트',
+    date: '2026-11-06',
+    content: `- 스태미나 계산기 최대치가 9,000으로 상향되었습니다.
+- 바리스타 커피 이미지가 업데이트되었습니다.
+`,
+  },
+  {
     id: 'u-2026-11-03-v2.29.0-fisher-calculator-ilp-cutover',
     type: 'update',
     title: 'v2.29.0 연금 계산기 ver2 정식 전환',
