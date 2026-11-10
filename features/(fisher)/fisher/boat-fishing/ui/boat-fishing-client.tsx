@@ -308,8 +308,15 @@ export function BoatFishingClient() {
             })()}
         </div>
 
-        {(skillPills.length > 0 || focusedAreaData) && (
-          <aside className="flex w-full flex-col gap-3 lg:w-56 lg:shrink-0">
+        {(() => {
+          const hasContent = skillPills.length > 0 || !!focusedAreaData;
+          return (
+            <aside
+              className={cn(
+                "w-full flex-col gap-3 lg:flex lg:w-56 lg:shrink-0",
+                hasContent ? "flex" : "hidden",
+              )}
+            >
             {skillPills.length > 0 && (
               <div className="rounded-2xl border border-border bg-card p-3 shadow-sm">
                 <div className="mb-2 flex items-center gap-1.5 border-b border-border pb-2 text-[11px] font-bold text-muted-foreground">
@@ -358,8 +365,9 @@ export function BoatFishingClient() {
                 </span>
               </div>
             )}
-          </aside>
-        )}
+            </aside>
+          );
+        })()}
       </div>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
