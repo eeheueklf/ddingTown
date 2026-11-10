@@ -39,8 +39,8 @@ export const SKILL_META = [
   m('craftSlot', '해양 제작 시설 공예 작업대 대기 슬롯이 x개로 증가합니다.'),
   m('alchemyPrice', '해양 제작 시설 연금품 제작 시 상점 판매가가 x% 증가합니다.'),
   m('timeReduction', '해양 제작 시설 제작 시간이 x% 단축됩니다.'),
-  m('alchemySlot', '해양 제작 시설 연금 증류기 대기 슬롯이 x개로 증가합니다.'),
-  m('precisionAlchemySlot', '해양 제작 시설 정밀 연금 증류기 대기 슬롯이 x개로 증가합니다.'),
+  m('alchemySlot', '연금 제작 시설의 대기 슬롯이 x개로 증가합니다.'),
+  m('precisionAlchemySlot', '정밀 연금 제작 시설의 대기 슬롯이 x개로 증가합니다.'),
   // 탐사
   m('shipGrade', '고급 등급의 해양 탐사선이 x% 확률로 항구에 도착하기 시작합니다.'),
   m('shipCount', '해양 탐사선의 수가 x개로 증가합니다. 해금 이후부터 고대 주화가 등장합니다.'),
