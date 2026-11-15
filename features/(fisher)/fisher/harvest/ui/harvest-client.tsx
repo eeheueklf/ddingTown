@@ -10,6 +10,7 @@ import { SEAFOOD_TYPES, SEAFOOD_SLUG, ITEM_METADATA } from "@/lib/data/fisher";
 import { FISHER_SKILL_DATA } from "@/lib/data/fisher_info";
 import { cn } from "@/lib/utils/format";
 import { calculateHarvest, type HarvestResult, type HarvestMode } from "../lib/calculate-harvest";
+import { getExplorationSeafoodUsage, subtractUsage } from "../lib/exploration-delivery-usage";
 import { STAMINA_PER_CATCH } from "@/features/(fisher)/fisher/stamina/lib/stamina-simulator";
 import { StackInput } from "@/shared/components/stack-input";
 import Link from "next/link";
@@ -61,6 +62,18 @@ export function HarvestClient() {
     {},
   );
   const [mode, setMode] = useLocalStorage<HarvestMode>(STORAGE_KEYS.FISHER_HARVEST_MODE, "profit");
+  const [excludeExploration, setExcludeExploration] = useLocalStorage<boolean>(
+    STORAGE_KEYS.FISHER_HARVEST_EXCLUDE_EXPLORATION,
+    false,
+  );
+  const [explorationFleet] = useLocalStorage<unknown>(STORAGE_KEYS.FISHER_EXPLORATION_FLEET, []);
+
+  const explorationUsage = useMemo(
+    () => getExplorationSeafoodUsage(explorationFleet),
+    [explorationFleet],
+  );
+  const hasExplorationUsage = Object.keys(explorationUsage).length > 0;
+  const excludeActive = excludeExploration && hasExplorationUsage;
 
   const [draftStamina, setDraftStamina] = useState<number>(stamina);
   const [draftInventory, setDraftInventory] = useState<Record<string, number>>(inventory);
@@ -104,9 +117,14 @@ export function HarvestClient() {
     ? FISHER_SKILL_DATA.ALCHEMY_PRICE[(config.alchemyPrice ?? 1) - 1].effect / 100
     : 0;
 
+  const effectiveInventory = useMemo(
+    () => (excludeActive ? subtractUsage(inventory, explorationUsage) : inventory),
+    [excludeActive, inventory, explorationUsage],
+  );
+
   const input = useMemo(() => ({
     stamina,
-    inventory,
+    inventory: effectiveInventory,
     intermediateInventory,
     rodStage: config.rodStage ?? 0,
     deepSea: config.deepSea ?? 0,
@@ -116,7 +134,7 @@ export function HarvestClient() {
     seafoodLuck: inscription.SEAFOOD_LUCK ?? 0,
     fishermanRoulette: inscription.FISHERMAN_ROULETTE ?? 0,
     mode,
-  }), [stamina, inventory, intermediateInventory, config.rodStage, config.deepSea, config.starStar, alchemyBonus, inscription.SEAFOOD_LUCK, inscription.FISHERMAN_ROULETTE, mode]);
+  }), [stamina, effectiveInventory, intermediateInventory, config.rodStage, config.deepSea, config.starStar, alchemyBonus, inscription.SEAFOOD_LUCK, inscription.FISHERMAN_ROULETTE, mode]);
 
   useEffect(() => {
     setIsCalculating(true);
@@ -255,16 +273,41 @@ export function HarvestClient() {
 
             {/* Inventory */}
             <section className="bg-card p-6 rounded-2xl shadow-sm border border-border">
-              <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center justify-between mb-3 gap-2 flex-wrap">
                 <h2 className="text-sm font-bold text-foreground">보유 어패류</h2>
-                <button
-                  onClick={resetInventory}
-                  className="flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground transition-colors"
-                >
-                  <RotateCcw className="w-3 h-3" />
-                  초기화
-                </button>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setExcludeExploration(!excludeExploration)}
+                    disabled={!hasExplorationUsage}
+                    className={cn(
+                      "text-[11px] font-semibold px-2.5 py-1 rounded-full border transition-colors",
+                      excludeActive
+                        ? "bg-blue-600 text-white border-blue-600"
+                        : "bg-card text-muted-foreground border-border hover:border-muted-foreground",
+                      !hasExplorationUsage && "opacity-50 cursor-not-allowed",
+                    )}
+                    title={hasExplorationUsage ? undefined : "탐사 계산기에서 납품 품목을 먼저 선택하세요"}
+                  >
+                    탐사 납품 제외
+                  </button>
+                  <button
+                    onClick={resetInventory}
+                    className="flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground transition-colors"
+                  >
+                    <RotateCcw className="w-3 h-3" />
+                    초기화
+                  </button>
+                </div>
               </div>
+              {!hasExplorationUsage && (
+                <p className="mb-3 text-[10px] text-muted-foreground">
+                  <Link href="/fisher/exploration" className="underline hover:text-foreground">
+                    탐사 계산기
+                  </Link>
+                  에서 납품 품목을 선택하면 보유 어패류에서 자동으로 제외할 수 있습니다.
+                </p>
+              )}
 
               {/* Column headers */}
               <div className="grid grid-cols-[72px_1fr_1fr_1fr_1fr_1fr] gap-1.5 mb-2 px-1">
@@ -286,20 +329,38 @@ export function HarvestClient() {
               {/* Star rows */}
               <div className="space-y-1.5">
                 {STAR_KEYS.map((star, i) => (
-                  <div key={star} className="grid grid-cols-[72px_1fr_1fr_1fr_1fr_1fr] gap-1.5 items-center">
-                    <span className={cn(
-                      "text-xs font-medium",
-                      i === 2 ? "text-amber-600 dark:text-amber-400" : "text-foreground",
-                    )}>
-                      {STAR_LABEL[i]}
-                    </span>
-                    {SEAFOOD_TYPES.map(type => (
-                      <StackInput
-                        key={type}
-                        value={draftInventory[`${type}${star}`] || 0}
-                        onChange={val => setDraftInv(type, star, val)}
-                      />
-                    ))}
+                  <div key={star} className="space-y-0.5">
+                    <div className="grid grid-cols-[72px_1fr_1fr_1fr_1fr_1fr] gap-1.5 items-center">
+                      <span className={cn(
+                        "text-xs font-medium",
+                        i === 2 ? "text-amber-600 dark:text-amber-400" : "text-foreground",
+                      )}>
+                        {STAR_LABEL[i]}
+                      </span>
+                      {SEAFOOD_TYPES.map(type => (
+                        <StackInput
+                          key={type}
+                          value={draftInventory[`${type}${star}`] || 0}
+                          onChange={val => setDraftInv(type, star, val)}
+                        />
+                      ))}
+                    </div>
+                    {excludeActive && (
+                      <div className="grid grid-cols-[72px_1fr_1fr_1fr_1fr_1fr] gap-1.5 px-1">
+                        <div />
+                        {SEAFOOD_TYPES.map(type => {
+                          const used = explorationUsage[`${type}${star}`] ?? 0;
+                          return (
+                            <div
+                              key={type}
+                              className="text-[10px] font-mono text-center text-rose-500 dark:text-rose-400"
+                            >
+                              {used > 0 ? `-${used.toLocaleString()}` : ""}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
                   </div>
                 ))}
               </div>
@@ -447,7 +508,14 @@ export function HarvestClient() {
           <div>
             <section className="bg-card p-6 rounded-2xl shadow-sm border border-border">
               <div className="flex items-center justify-between mb-4 gap-3 flex-wrap">
-                <h2 className="text-sm font-bold text-foreground">스태미나 배분</h2>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <h2 className="text-sm font-bold text-foreground">스태미나 배분</h2>
+                  {excludeActive && (
+                    <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
+                      탐사 납품 제외 적용
+                    </span>
+                  )}
+                </div>
                 <div className="flex text-[10px] font-bold rounded-full overflow-hidden border border-border">
                   <button
                     type="button"
