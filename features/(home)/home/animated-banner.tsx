@@ -39,17 +39,6 @@ export function AnimatedWebBanner() {
         fetchPriority="high"
         className="w-full h-auto"
       />
-
-      {/* 광택 스윕 */}
-      <div
-        aria-hidden="true"
-        className="absolute inset-y-0 w-[28%] pointer-events-none"
-        style={{
-          background: "linear-gradient(to right, transparent, rgba(255,255,255,0.09), transparent)",
-          animation: "banner-shine 5s ease-in-out 0.8s infinite",
-        }}
-      />
-
       {SPARKS.map((s, i) => (
         <span
           key={i}
