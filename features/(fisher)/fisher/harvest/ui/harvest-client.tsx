@@ -53,6 +53,7 @@ export function HarvestClient() {
   const [config] = useLocalStorage<FisherConfig>(STORAGE_KEYS.FISHER_EXPERT_CONFIG, DEFAULT_CONFIG);
   const [inscription] = useLocalStorage<Record<string, number>>(STORAGE_KEYS.FISHER_INSCRIPTION_CONFIG, {});
   const [stamina, setStamina] = useLocalStorage<number>(STORAGE_KEYS.FISHER_STAMINA_INPUT, 3000);
+  const [days, setDays] = useLocalStorage<number>(STORAGE_KEYS.FISHER_HARVEST_DAYS, 1);
   const [inventory, setInventory] = useLocalStorage<Record<string, number>>(
     STORAGE_KEYS.FISHER_HARVEST_INVENTORY,
     {},
@@ -76,6 +77,7 @@ export function HarvestClient() {
   const excludeActive = excludeExploration && hasExplorationUsage;
 
   const [draftStamina, setDraftStamina] = useState<number>(stamina);
+  const [draftDays, setDraftDays] = useState<number>(days);
   const [draftInventory, setDraftInventory] = useState<Record<string, number>>(inventory);
   const [draftIntermediate, setDraftIntermediate] = useState<Record<string, number>>(intermediateInventory);
   const [result, setResult] = useState<HarvestResult | null>(null);
@@ -85,12 +87,17 @@ export function HarvestClient() {
   // localStorage 로드 후 inventory/intermediateInventory가 변경되면 draft를 동기화한다.
   // 사용자가 이미 수정한 경우에는 덮어쓰지 않는다.
   const staminaModifiedRef = useRef(false);
+  const daysModifiedRef = useRef(false);
   const inventoryModifiedRef = useRef(false);
   const intermediateModifiedRef = useRef(false);
 
   useEffect(() => {
     if (!staminaModifiedRef.current) setDraftStamina(stamina);
   }, [stamina]);
+
+  useEffect(() => {
+    if (!daysModifiedRef.current) setDraftDays(days);
+  }, [days]);
 
   useEffect(() => {
     if (!inventoryModifiedRef.current) setDraftInventory(inventory);
@@ -102,6 +109,7 @@ export function HarvestClient() {
 
   const isDirty = useMemo(() => {
     if (draftStamina !== stamina) return true;
+    if (draftDays !== days) return true;
     const invKeys = new Set([...Object.keys(draftInventory), ...Object.keys(inventory)]);
     for (const k of invKeys) {
       if ((draftInventory[k] || 0) !== (inventory[k] || 0)) return true;
@@ -111,7 +119,7 @@ export function HarvestClient() {
       if ((draftIntermediate[k] || 0) !== (intermediateInventory[k] || 0)) return true;
     }
     return false;
-  }, [draftStamina, stamina, draftInventory, inventory, draftIntermediate, intermediateInventory]);
+  }, [draftStamina, stamina, draftDays, days, draftInventory, inventory, draftIntermediate, intermediateInventory]);
 
   const alchemyBonus = (config.alchemyPrice ?? 0) > 0
     ? FISHER_SKILL_DATA.ALCHEMY_PRICE[(config.alchemyPrice ?? 1) - 1].effect / 100
@@ -122,8 +130,10 @@ export function HarvestClient() {
     [excludeActive, inventory, explorationUsage],
   );
 
+  const totalStamina = stamina * Math.max(1, days);
+
   const input = useMemo(() => ({
-    stamina,
+    stamina: totalStamina,
     inventory: effectiveInventory,
     intermediateInventory,
     rodStage: config.rodStage ?? 0,
@@ -134,7 +144,7 @@ export function HarvestClient() {
     seafoodLuck: inscription.SEAFOOD_LUCK ?? 0,
     fishermanRoulette: inscription.FISHERMAN_ROULETTE ?? 0,
     mode,
-  }), [stamina, effectiveInventory, intermediateInventory, config.rodStage, config.deepSea, config.starStar, alchemyBonus, inscription.SEAFOOD_LUCK, inscription.FISHERMAN_ROULETTE, mode]);
+  }), [totalStamina, effectiveInventory, intermediateInventory, config.rodStage, config.deepSea, config.starStar, alchemyBonus, inscription.SEAFOOD_LUCK, inscription.FISHERMAN_ROULETTE, mode]);
 
   useEffect(() => {
     setIsCalculating(true);
@@ -155,7 +165,8 @@ export function HarvestClient() {
   };
 
   const applyAll = () => {
-    setStamina(draftStamina);
+    setStamina(Math.min(100000, Math.max(0, draftStamina)));
+    setDays(Math.min(30, Math.max(1, draftDays)));
     setInventory(draftInventory);
     setIntermediateInventory(draftIntermediate);
   };
@@ -212,7 +223,7 @@ export function HarvestClient() {
                 스태 배분 계산기
               </h1>
               <p className="text-muted-foreground text-xs mt-0.5">
-                보유 어패류와 스태미나를 입력하면 채집 후 예상 보유 수량을 계산합니다
+                보유 어패류와 하루 스태미나·기간을 입력하면 채집 후 예상 보유 수량을 계산합니다
               </p>
             </div>
           </div>
@@ -474,31 +485,62 @@ export function HarvestClient() {
             <section className="bg-card p-6 rounded-2xl shadow-sm border border-border">
               <h2 className="text-sm font-bold text-foreground mb-4">스태미나</h2>
               <div className="space-y-3">
-                <input
-                  type="number"
-                  min={0}
-                  value={draftStamina}
-                  onChange={e => { staminaModifiedRef.current = true; setDraftStamina(Number(e.target.value) || 0); }}
-                  className="w-full h-10 px-3 rounded-md text-sm font-mono bg-card border border-border text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
-                />
-                <div className="flex gap-1.5 flex-wrap">
-                  {[3000, 4500, 6000, 12000].map(v => (
-                    <button
-                      key={v}
-                      onClick={() => { staminaModifiedRef.current = true; setDraftStamina(v); }}
-                      className={cn(
-                        "text-[11px] font-semibold px-2.5 py-1 rounded-full border transition-colors",
-                        draftStamina === v
-                          ? "bg-blue-600 text-white border-blue-600"
-                          : "bg-card text-muted-foreground border-border hover:border-muted-foreground",
-                      )}
-                    >
-                      {v.toLocaleString()}
-                    </button>
-                  ))}
+                <div>
+                  <label className="text-[10px] font-semibold text-muted-foreground block mb-1.5">하루 스태미나</label>
+                  <input
+                    type="number"
+                    min={0}
+                    max={100000}
+                    value={draftStamina}
+                    onChange={e => { staminaModifiedRef.current = true; setDraftStamina(Math.min(100000, Math.max(0, Number(e.target.value) || 0))); }}
+                    className="w-full h-10 px-3 rounded-md text-sm font-mono bg-card border border-border text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                  />
+                  <div className="flex gap-1.5 flex-wrap mt-2">
+                    {[3000, 4500, 6000, 12000].map(v => (
+                      <button
+                        key={v}
+                        onClick={() => { staminaModifiedRef.current = true; setDraftStamina(v); }}
+                        className={cn(
+                          "text-[11px] font-semibold px-2.5 py-1 rounded-full border transition-colors",
+                          draftStamina === v
+                            ? "bg-blue-600 text-white border-blue-600"
+                            : "bg-card text-muted-foreground border-border hover:border-muted-foreground",
+                        )}
+                      >
+                        {v.toLocaleString()}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div>
+                  <label className="text-[10px] font-semibold text-muted-foreground block mb-1.5">기간 (일)</label>
+                  <input
+                    type="number"
+                    min={1}
+                    max={30}
+                    value={draftDays}
+                    onChange={e => { daysModifiedRef.current = true; setDraftDays(Math.min(30, Math.max(1, Number(e.target.value) || 1))); }}
+                    className="w-full h-10 px-3 rounded-md text-sm font-mono bg-card border border-border text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                  />
+                  <div className="flex gap-1.5 flex-wrap mt-2">
+                    {[1, 3, 7, 14, 30].map(v => (
+                      <button
+                        key={v}
+                        onClick={() => { daysModifiedRef.current = true; setDraftDays(v); }}
+                        className={cn(
+                          "text-[11px] font-semibold px-2.5 py-1 rounded-full border transition-colors",
+                          draftDays === v
+                            ? "bg-blue-600 text-white border-blue-600"
+                            : "bg-card text-muted-foreground border-border hover:border-muted-foreground",
+                        )}
+                      >
+                        {v}일
+                      </button>
+                    ))}
+                  </div>
                 </div>
                 <p className="text-[10px] text-muted-foreground">
-                  총 {Math.floor(draftStamina / STAMINA_PER_CATCH).toLocaleString()}회 채집
+                  총 스태 {(draftStamina * Math.max(1, draftDays)).toLocaleString()} · {Math.floor((draftStamina * Math.max(1, draftDays)) / STAMINA_PER_CATCH).toLocaleString()}회 채집
                 </p>
               </div>
             </section>
@@ -555,7 +597,7 @@ export function HarvestClient() {
                   <p>계산 중...</p>
                 </div>
               ) : result ? (
-                <ResultView result={result} totalStamina={stamina} />
+                <ResultView result={result} days={Math.max(1, days)} />
               ) : null}
             </section>
           </div>
@@ -575,7 +617,7 @@ export function HarvestClient() {
   );
 }
 
-function ResultView({ result, totalStamina }: { result: HarvestResult; totalStamina: number }) {
+function ResultView({ result, days }: { result: HarvestResult; days: number }) {
   const maxStamina = result.allocations[0]?.stamina ?? 1;
 
   return (
@@ -637,9 +679,15 @@ function ResultView({ result, totalStamina }: { result: HarvestResult; totalStam
                 {hasAlloc ? (
                   <div className="flex justify-between text-[10px] font-mono text-muted-foreground">
                     <span className="font-semibold text-foreground">
-                      {alloc.stamina.toLocaleString()} 스태미나
+                      {days > 1
+                        ? `하루 평균 ${(alloc.stamina / days).toLocaleString(undefined, { maximumFractionDigits: 1 })} × ${days}일`
+                        : `${alloc.stamina.toLocaleString()} 스태미나`}
                     </span>
-                    <span>{alloc.catches.toLocaleString()}회</span>
+                    <span>
+                      {days > 1
+                        ? `하루 평균 ${(alloc.catches / days).toLocaleString(undefined, { maximumFractionDigits: 1 })}회 × ${days}일 (총 ${alloc.catches.toLocaleString()}회)`
+                        : `${alloc.catches.toLocaleString()}회`}
+                    </span>
                   </div>
                 ) : (
                   <p className="text-[10px] text-muted-foreground">—</p>

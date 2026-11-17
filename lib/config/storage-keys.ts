@@ -67,6 +67,7 @@ export const STORAGE_KEYS = {
   FISHER_HARVEST_INTERMEDIATE_INVENTORY: "fisher-harvest-intermediate-inventory",
   FISHER_HARVEST_MODE: "fisher-harvest-mode",
   FISHER_HARVEST_EXCLUDE_EXPLORATION: "fisher-harvest-exclude-exploration",
+  FISHER_HARVEST_DAYS: "fisher-harvest-days",
 
   // 해양 - 수익 계산기
   FISHER_REVENUE_SHELLFISH: "fisher-revenue-shellfish",

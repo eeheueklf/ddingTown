@@ -9,6 +9,16 @@ export interface Notice {
 
 export const NOTICES: Notice[] = [
   {
+    id: 'u-2026-11-17-v2.29.5-fisher-harvest-period',
+    type: 'update',
+    title: 'v2.29.5 스태 배분 계산기 기간 입력 추가',
+    date: '2026-11-17',
+    content: `- 해양 · 스태 배분 계산기에 기간 입력이 추가되었습니다.
+    - 하루 스태미나 × 기간으로 총 스태미너 배분 계획을 계산합니다.
+    - 기간은 최대 30일까지입니다
+`,
+  },
+  {
     id: 'u-2026-11-17-v2.29.4-home-sea-status',
     type: 'update',
     title: 'v2.29.4 홈 화면 해역 상태 표시',
