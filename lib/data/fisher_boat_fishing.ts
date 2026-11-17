@@ -229,3 +229,15 @@ export const BOAT_FISHING_AREAS: readonly AreaData[] = [
 export const RESOURCE_INPUT_MAX = 9999;
 
 export const KIT_DURABILITY_RESTORE = 250;
+
+export const SOMETHING_SEA_NAME_MAP: Record<string, AreaId> = {
+  "평원": "plain",
+  "산호초": "coral",
+  "쓰레기": "trash",
+  "심해": "deep",
+  "크림슨": "crimson",
+  "빙하": "glacier",
+  "오염": "pollution",
+};
+
+export const SEA_STATUS_NORMAL = "availiable";

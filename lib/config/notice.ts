@@ -9,6 +9,15 @@ export interface Notice {
 
 export const NOTICES: Notice[] = [
   {
+    id: 'u-2026-11-17-v2.29.4-home-sea-status',
+    type: 'update',
+    title: 'v2.29.4 홈 화면 해역 상태 표시',
+    date: '2026-11-17',
+    content: `- 홈 화면에서 현재 해역 상태를 확인할 수 있습니다.
+    - something에서 해역 상태를 불러옵니다.
+`,
+  },
+  {
     id: 'u-2026-11-17-v2.29.3-miner-revenue-gem-craft-fix',
     type: 'update',
     title: 'v2.29.3 채광 수익 계산기 세공품 보정',
