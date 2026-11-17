@@ -268,10 +268,9 @@ export function MiningRevenueClient() {
     result.ingotProcBreakdown.length > 0 ||
     result.fluorescentBreakdown.length > 0;
 
-  const preciousPriceBonusRevenue = Math.floor((result.gemCraftRevenue * preciousPriceBonus) / 100);
   const dazzleBonusRevenue = Math.floor((result.geodeRevenue * dazzleBonus) / 100);
   const fluorescentBonusRevenue = Math.floor((result.fluorescentRevenue * fluorescentPaintingBonus) / 100);
-  const totalBonusRevenue = preciousPriceBonusRevenue + dazzleBonusRevenue + fluorescentBonusRevenue;
+  const totalBonusRevenue = dazzleBonusRevenue + fluorescentBonusRevenue;
 
   return (
     <div className="space-y-6">
@@ -915,19 +914,13 @@ export function MiningRevenueClient() {
                             [세공품 정산 내역]
                           </div>
                           {result.gemCraftBreakdown.map(row => {
-                            const normalBonus = hideExpert
-                              ? Math.floor((row.normalRevenue * preciousPriceBonus) / 100)
-                              : 0;
-                            const mythicBonus = hideExpert
-                              ? Math.floor((row.mythicRevenue * preciousPriceBonus) / 100)
-                              : 0;
                             return (
                               <div key={row.gemId} className="space-y-2">
                                 {(row.normalCount > 0 || row.normalRevenue > 0) && (
                                   <BreakdownRow
                                     label={row.productName}
                                     count={row.normalCount}
-                                    revenue={row.normalRevenue + normalBonus}
+                                    revenue={row.normalRevenue}
                                     image={row.productImage}
                                     accent="violet"
                                   />
@@ -936,7 +929,7 @@ export function MiningRevenueClient() {
                                   <BreakdownRow
                                     label={`탁월한 ${row.productName}`}
                                     count={row.mythicCount}
-                                    revenue={row.mythicRevenue + mythicBonus}
+                                    revenue={row.mythicRevenue}
                                     image={row.mythicProductImage}
                                     accent="amber"
                                   />
@@ -1023,15 +1016,9 @@ export function MiningRevenueClient() {
                   {result.gemCraftRevenue > 0 && (
                     <SummaryRow
                       label="세공품 판매가"
-                      value={result.gemCraftRevenue + (hideExpert ? preciousPriceBonusRevenue : 0)}
+                      value={result.gemCraftRevenue}
                       highlight
                     />
-                  )}
-                  {!hideExpert && preciousPriceBonusRevenue > 0 && (
-                    <div className="flex justify-between text-slate-500 dark:text-slate-400">
-                      <span>귀하신 몸값</span>
-                      <span className="font-bold text-amber-600 dark:text-amber-400">+{formatNum(preciousPriceBonusRevenue)} G</span>
-                    </div>
                   )}
                   {result.ingotProcRevenue > 0 && (
                     <SummaryRow label="주괴 가공" value={result.ingotProcRevenue} />

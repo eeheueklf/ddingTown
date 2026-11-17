@@ -9,6 +9,14 @@ export interface Notice {
 
 export const NOTICES: Notice[] = [
   {
+    id: 'u-2026-11-17-v2.29.3-miner-revenue-gem-craft-fix',
+    type: 'update',
+    title: 'v2.29.3 채광 수익 계산기 세공품 보정',
+    date: '2026-11-17',
+    content: `- 채광 수익 계산기 세공품 탭에서 "귀하신 몸값" 보너스를 판매가에 중복 가산하지 않도록 수정했습니다.
+`,
+  },
+  {
     id: 'u-2026-11-06-v2.29.2-stamina-barista-image',
     type: 'update',
     title: 'v2.29.2 스태미나 최대치 상향 · 바리스타 커피 이미지 업데이트',
