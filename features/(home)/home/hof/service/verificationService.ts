@@ -11,6 +11,7 @@ export interface CommentEntry {
   content: string;
   userId:string;
   minecraftUsername: string;
+  minecraftUuid: string | null;
   nickname:string;
   date: string;
 }
@@ -20,6 +21,7 @@ export interface RankBoardEntry {
   profileId: string;
   name:string;
   minecraftUsername: string;
+  minecraftUuid: string | null;
   nickname:string;
   level: number;
   imageUrl: string;
@@ -46,6 +48,7 @@ export async function getRankBoardData(): Promise<RankBoardEntry[]> {
       profiles (
         name,
         minecraft_id,
+        minecraft_uuid,
         nickname
       ),item_verification_comments (
         id,
@@ -54,6 +57,7 @@ export async function getRankBoardData(): Promise<RankBoardEntry[]> {
         profiles (
           id,
           minecraft_id,
+          minecraft_uuid,
           nickname
         )
       )
@@ -71,6 +75,7 @@ export async function getRankBoardData(): Promise<RankBoardEntry[]> {
     id: item.id,
     profileId: item.profile_id,
     minecraftUsername: item.profiles?.minecraft_id ?? 'unknown',
+    minecraftUuid: item.profiles?.minecraft_uuid ?? null,
     nickname: item.profiles?.nickname,
     name: item.profiles?.name ?? '익명',
     level: item.level,
@@ -92,6 +97,7 @@ export async function getRankBoardData(): Promise<RankBoardEntry[]> {
         content: c.content,
         userId: c.profiles.id,
         minecraftUsername: c.profiles?.minecraft_id ?? 'unknown',
+        minecraftUuid: c.profiles?.minecraft_uuid ?? null,
         nickname: c.profiles?.nickname,
         date: new Date(c.created_at).toLocaleDateString('ko-KR', {
           month: '2-digit',

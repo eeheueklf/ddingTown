@@ -6,6 +6,7 @@ export interface User {
   discord_id: string;
   provider_id: string;
   minecraft_id?: string;
+  minecraft_uuid?: string | null;
   nickname?:string;
   avatar_url?: string;
   created_at?: string;

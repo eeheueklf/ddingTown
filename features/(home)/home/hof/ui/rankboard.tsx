@@ -60,7 +60,7 @@ function SceneCharacter({ owner, onSelect, displayDate }: { owner: RankBoardEntr
       </span>
       <div className="relative w-[84px] h-[144px] transition-transform duration-300 group-hover:-translate-y-3">
         <MinecraftBody
-          avatarId={owner.minecraftUsername}
+          avatarId={owner.minecraftUuid ?? owner.minecraftUsername}
           className="w-full h-full rounded-none border-0"
         />
       </div>
@@ -426,7 +426,7 @@ export default function RankBoard() {
                       className="group flex flex-col items-center gap-1 focus:outline-none"
                     >
                       <div className="relative">
-                        <MinecraftProfile avatarId={owner.minecraftUsername} />
+                        <MinecraftProfile avatarId={owner.minecraftUuid ?? owner.minecraftUsername} />
                         {ITEM_TYPE_ICON[owner.itemType] && (
                           <span className={`
                             absolute -top-2 -left-2 z-10 flex w-6 h-6 items-center justify-center rounded-full border-2 border-background shadow-sm
@@ -526,7 +526,7 @@ export default function RankBoard() {
 
               {/* 헤더 */}
               <div className="p-5 pb-4 flex items-center gap-3.5 border-b border-border/50 shrink-0">
-                <MinecraftProfile avatarId={selectedUser.minecraftUsername} className="hover:opacity-80 transition-opacity" />
+                <MinecraftProfile avatarId={selectedUser.minecraftUuid ?? selectedUser.minecraftUsername} className="hover:opacity-80 transition-opacity" />
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-1.5 mb-0.5">
                     <h3 className="text-base font-bold text-foreground truncate">
@@ -680,7 +680,7 @@ export default function RankBoard() {
                       selectedUser.comments.map((comment) => (
                         <div key={comment.id} className="relative flex gap-3 p-3 rounded-xl hover:bg-secondary/30 transition-colors border border-transparent hover:border-border/30">
                           <MinecraftProfile
-                            avatarId={comment.minecraftUsername}
+                            avatarId={comment.minecraftUuid ?? comment.minecraftUsername}
                             className="w-10 h-10 shrink-0 hover:opacity-80 transition-opacity"
                           />
                           <div className="flex-1 space-y-1">

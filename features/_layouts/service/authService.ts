@@ -36,13 +36,47 @@ export const getCurrentUser = async (): Promise<User | null> => {
 /**
  * 마인크래프트 ID를 업데이트합니다.
  */
+const MINECRAFT_ID_COOLDOWN_MS = 60_000
+
 export const updateProfileMinecraftId = async (userId: string, minecraftId: string) => {
+  const { data: current, error: fetchError } = await supabase
+    .from('profiles')
+    .select('minecraft_id_updated_at')
+    .eq('id', userId)
+    .single()
+  if (fetchError) throw fetchError
+
+  const last = current?.minecraft_id_updated_at ? new Date(current.minecraft_id_updated_at).getTime() : 0
+  const remainingMs = MINECRAFT_ID_COOLDOWN_MS - (Date.now() - last)
+  if (remainingMs > 0) {
+    throw new Error(`Minecraft ID는 ${Math.ceil(remainingMs / 1000)}초 뒤에 다시 바꿀 수 있어요.`)
+  }
+
+  let minecraftUuid: string | null = null
+  const trimmed = minecraftId.trim()
+  if (/^[A-Za-z0-9_]{3,16}$/.test(trimmed)) {
+    try {
+      const res = await fetch(`/api/minecraft/uuid?name=${encodeURIComponent(trimmed)}`)
+      if (res.ok) {
+        const data = (await res.json()) as { uuid: string | null }
+        minecraftUuid = data.uuid
+      }
+    } catch {
+      minecraftUuid = null
+    }
+  }
+
   const { error } = await supabase
     .from('profiles')
-    .update({ minecraft_id: minecraftId })
+    .update({ minecraft_id: minecraftId, minecraft_uuid: minecraftUuid })
     .eq('id', userId)
 
-  if (error) throw error
+  if (error) {
+    if (error.message?.includes('MINECRAFT_ID_COOLDOWN')) {
+      throw new Error('Minecraft ID는 1분에 한 번만 바꿀 수 있어요.')
+    }
+    throw error
+  }
   return true
 }
 
