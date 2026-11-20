@@ -3,7 +3,7 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Lock, Send, X, Calendar, MessageSquare, BadgeCheck, Camera, Pickaxe, Wheat, Fish, Sword, Trash2, Crown, Trophy, ChevronLeft, ChevronRight } from 'lucide-react';
-import { MinecraftBody, MinecraftProfile } from '@/shared/components/minecraft-preview';
+import { MinecraftBody, MinecraftProfile, MinecraftProfileMini } from '@/shared/components/minecraft-preview';
 import VerificationDialog from './verificationDialog';
 import { useRankBoard } from '../hooks/useRankBoard';
 import { RankBoardEntry } from '../service/verificationService';
@@ -200,6 +200,7 @@ export default function RankBoard() {
   }, [selectedUser, rankData]);
 
   const [showAllHistory, setShowAllHistory] = React.useState(false);
+  const [heroViewMode, setHeroViewMode] = React.useState<'scene' | 'grid'>('grid');
   const sceneScrollRef = React.useRef<HTMLDivElement>(null);
   const scroll = (dir: 'left' | 'right') => {
     const container = sceneScrollRef.current;
@@ -348,39 +349,91 @@ export default function RankBoard() {
           {/* 바닥 광원 */}
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_40%_at_50%_100%,rgba(139,92,246,0.08),transparent)] pointer-events-none" />
 
-          {/* 좌우 페이드 + 화살표 */}
-          <div className="absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-violet-50 dark:from-[#080610] to-transparent z-10 flex items-center justify-start pl-2">
-            <button onClick={() => scroll('left')} className="w-7 h-7 rounded-full bg-black/40 border border-violet-500/20 flex items-center justify-center text-violet-400/60 hover:text-violet-300 hover:bg-black/60 transition-all">
-              <ChevronLeft className="w-4 h-4" />
-            </button>
-          </div>
-          <div className="absolute inset-y-0 right-0 w-16 bg-gradient-to-l from-violet-50 dark:from-[#080610] to-transparent z-10 flex items-center justify-end pr-2">
-            <button onClick={() => scroll('right')} className="w-7 h-7 rounded-full bg-black/40 border border-violet-500/20 flex items-center justify-center text-violet-400/60 hover:text-violet-300 hover:bg-black/60 transition-all">
-              <ChevronRight className="w-4 h-4" />
-            </button>
-          </div>
+          {/* 좌우 페이드 + 화살표 (씬 모드에서만) */}
+          {heroViewMode === 'scene' && (
+            <>
+              <div className="absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-violet-50 dark:from-[#080610] to-transparent z-10 flex items-center justify-start pl-2">
+                <button onClick={() => scroll('left')} className="w-7 h-7 rounded-full bg-black/40 border border-violet-500/20 flex items-center justify-center text-violet-400/60 hover:text-violet-300 hover:bg-black/60 transition-all">
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+              </div>
+              <div className="absolute inset-y-0 right-0 w-16 bg-gradient-to-l from-violet-50 dark:from-[#080610] to-transparent z-10 flex items-center justify-end pr-2">
+                <button onClick={() => scroll('right')} className="w-7 h-7 rounded-full bg-black/40 border border-violet-500/20 flex items-center justify-center text-violet-400/60 hover:text-violet-300 hover:bg-black/60 transition-all">
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              </div>
+            </>
+          )}
 
-          {/* 헤더 */}
-          <div className="relative z-20 pt-5 pb-1 flex flex-col items-center pointer-events-none">
+          {/* 헤더 + 모드 토글 */}
+          <div className="relative z-20 pt-3 pb-1 flex items-center justify-center gap-2">
             <Crown className="w-3.5 h-3.5 text-violet-500/60" />
-          </div>
-
-{/* 바닥선 */}
-          <div className="absolute bottom-[58px] inset-x-0 h-px bg-gradient-to-r from-transparent via-violet-500/15 to-transparent" />
-
-          {/* 스크롤 씬 */}
-          <div ref={sceneScrollRef} className="overflow-x-auto py-3 scrollbar-none" style={{ scrollbarWidth: 'none' }}>
-            <div className="flex w-fit px-4">
-              {heroOwners.map((owner) => (
-                <SceneCharacter
-                  key={owner.id}
-                  owner={owner}
-                  onSelect={setSelectedUser}
-                  displayDate={first15ByKey.get(`${owner.profileId}:${owner.itemType}`)?.date}
-                />
-              ))}
+            <div className="absolute right-3 top-3 flex rounded-full bg-violet-500/10 dark:bg-violet-500/15 p-0.5 border border-violet-500/20">
+              <button
+                onClick={() => setHeroViewMode('scene')}
+                className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold transition-colors ${heroViewMode === 'scene' ? 'bg-violet-500 text-white' : 'text-violet-700/60 dark:text-violet-300/60 hover:text-violet-800 dark:hover:text-violet-200'}`}
+              >
+                목록
+              </button>
+              <button
+                onClick={() => setHeroViewMode('grid')}
+                className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold transition-colors ${heroViewMode === 'grid' ? 'bg-violet-500 text-white' : 'text-violet-700/60 dark:text-violet-300/60 hover:text-violet-800 dark:hover:text-violet-200'}`}
+              >
+                그리드
+              </button>
             </div>
           </div>
+
+          {heroViewMode === 'scene' ? (
+            <>
+              {/* 바닥선 */}
+              <div className="absolute bottom-[58px] inset-x-0 h-px bg-gradient-to-r from-transparent via-violet-500/15 to-transparent" />
+
+              {/* 스크롤 씬 */}
+              <div ref={sceneScrollRef} className="overflow-x-auto py-3 scrollbar-none" style={{ scrollbarWidth: 'none' }}>
+                <div className="flex w-fit px-4">
+                  {heroOwners.map((owner) => (
+                    <SceneCharacter
+                      key={owner.id}
+                      owner={owner}
+                      onSelect={setSelectedUser}
+                      displayDate={first15ByKey.get(`${owner.profileId}:${owner.itemType}`)?.date}
+                    />
+                  ))}
+                </div>
+              </div>
+            </>
+          ) : (
+            <div className="relative z-10 px-4 pt-2 pb-3">
+              <div className="flex flex-wrap gap-x-3 gap-y-3 justify-center">
+                {heroOwners.map((owner) => {
+                  const iconColor = ITEM_TYPE_ICON_COLOR[owner.itemType] ?? 'text-amber-400';
+                  const displayDate = first15ByKey.get(`${owner.profileId}:${owner.itemType}`)?.date ?? owner.date;
+                  return (
+                    <button
+                      key={owner.id}
+                      onClick={() => setSelectedUser(owner)}
+                      className="group flex flex-col items-center w-14 focus:outline-none"
+                      title={`${owner.nickname || owner.minecraftUsername} · ${displayDate}`}
+                    >
+                      <div className="relative">
+                        <MinecraftProfileMini
+                          avatarId={owner.minecraftUuid ?? owner.minecraftUsername}
+                          className="w-12 h-12 rounded-md border-violet-500/20 group-hover:border-violet-500/60 transition-colors"
+                        />
+                        <span className={`absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-violet-100 dark:bg-[#0e0c1f] border border-violet-500/30 flex items-center justify-center ${iconColor}`}>
+                          <span className="scale-[0.55] origin-center">{ITEM_TYPE_ICON[owner.itemType]}</span>
+                        </span>
+                      </div>
+                      <span className="mt-1 text-[10px] font-semibold text-violet-900/70 dark:text-violet-200/60 group-hover:text-violet-900 dark:group-hover:text-violet-100/90 transition-colors truncate max-w-full text-center leading-tight">
+                        {owner.nickname || owner.minecraftUsername}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
 
           {/* 달성자 수 */}
           <div className="relative z-20 pb-3.5 flex justify-center">
@@ -595,91 +648,97 @@ export default function RankBoard() {
                     <span className="text-[10px] font-bold uppercase tracking-widest">History</span>
                   </div>
 
-                  <div className="overflow-x-auto pb-2 custom-scrollbar">
-                    <div className="flex items-center gap-2 min-w-max px-1">
-                      {userHistory.map((item, idx) => {
-                        const isLast = idx === userHistory.length - 1;
-                        const nextItem = !isLast ? userHistory[idx + 1] : null;
+                  {(() => {
+                    const LANE_ORDER: Array<'pickaxe' | 'hoe' | 'stick' | 'sword'> = ['pickaxe', 'hoe', 'stick', 'sword'];
+                    const LANE_LABEL: Record<string, string> = {
+                      pickaxe: '곡괭이', hoe: '괭이', stick: '낚싯대', sword: '대검',
+                    };
+                    const lanes = LANE_ORDER
+                      .map((type) => ({ type, entries: userHistory.filter((h) => h.itemType === type) }))
+                      .filter((l) => l.entries.length > 0);
 
-                        // 판정: nextItem 도구 종류의 이전 최고 수치와 비교
-                        let statusLabel = "";
-                        let statusColor = "";
-                        if (nextItem) {
-                          const prevSameType = userHistory
-                            .slice(0, idx + 1)
-                            .filter(h => h.itemType === nextItem.itemType);
-                          if (prevSameType.length === 0) {
-                            statusLabel = "도전 ⚒️";
-                            statusColor = "text-blue-500 border-blue-200 bg-blue-50/50 dark:bg-blue-950/20";
-                          } else {
-                            const maxPrev = Math.max(...prevSameType.map(h => h.level));
-                            if (nextItem.level > maxPrev) {
-                              statusLabel = "성공 🟢";
-                              statusColor = "text-emerald-500 border-emerald-200 bg-emerald-50/50 dark:bg-emerald-950/20";
-                            }
-                          }
-                        }
-
-                        const isSelected = item.id === selectedUser.id;
-                        const itemTypeLabel =
-                          item.itemType === 'pickaxe' ? '곡괭이' :
-                          item.itemType === 'hoe' ? '괭이' :
-                          item.itemType === 'stick' ? '낚싯대' :
-                          item.itemType === 'sword' ? '대검' : '';
-                        return (
-                          <React.Fragment key={item.id}>
-                            {/* 노드 카드 */}
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                if (isSelected) return;
-                                setSelectedUser(item);
-                                e.currentTarget.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
-                              }}
-                              aria-current={isSelected ? 'true' : undefined}
-                              aria-label={`${itemTypeLabel} +${item.level} ${item.date} 인증으로 이동`}
-                              className={`
-                                flex flex-col items-center gap-1 p-2 rounded-lg border bg-card/60 shadow-xs shrink-0 w-24 text-center cursor-pointer transition-colors hover:border-primary/30 hover:bg-card focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40
-                                ${isSelected ? 'border-primary/50 ring-1 ring-primary/20 bg-primary/[0.02]' : 'border-border/50'}
-                              `}>
-                              <div className="flex items-center justify-center p-1.5 bg-muted rounded-md mb-0.5 relative">
-                                {ITEM_TYPE_ICON[item.itemType] ? (
-                                  <span className={ITEM_TYPE_THEME[item.itemType] || 'text-muted-foreground'}>
-                                    {ITEM_TYPE_ICON[item.itemType]}
-                                  </span>
-                                ) : (
-                                  <Trophy className="w-3.5 h-3.5 text-amber-500" />
-                                )}
-                                <span className="absolute -bottom-1 -right-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-foreground px-1 text-[8px] font-black text-background border border-background">
-                                  +{item.level}
+                    return (
+                      <div className="space-y-2">
+                        {lanes.map((lane) => {
+                          const maxLvl = Math.max(...lane.entries.map((e) => e.level));
+                          return (
+                            <div key={lane.type} className="flex items-stretch gap-2">
+                              <div className="shrink-0 w-16 flex flex-col items-center justify-center gap-0.5 p-1.5 rounded-md bg-muted/60 border border-border/40">
+                                <span className={ITEM_TYPE_THEME[lane.type] || 'text-muted-foreground'}>
+                                  {ITEM_TYPE_ICON[lane.type]}
                                 </span>
+                                <span className="text-[9px] font-bold text-foreground">{LANE_LABEL[lane.type]}</span>
+                                <span className="text-[8px] text-muted-foreground/70">최고 +{maxLvl}</span>
                               </div>
-                              <span className="text-[9px] font-bold text-foreground truncate max-w-full">
-                                {item.itemType === 'pickaxe' && '곡괭이'}
-                                {item.itemType === 'hoe' && '괭이'}
-                                {item.itemType === 'stick' && '낚싯대'}
-                                {item.itemType === 'sword' && '대검'}
-                              </span>
-                              <span className="text-[8px] text-muted-foreground/60 leading-none">
-                                {item.date.replace(/^(202\d)\.\s*/, '')}
-                              </span>
-                            </button>
+                              <div className="flex-1 overflow-x-auto px-2 pt-2 pb-2 custom-scrollbar">
+                                <div className="flex items-center gap-2 min-w-max">
+                                  {lane.entries.map((item, idx) => {
+                                    const isLast = idx === lane.entries.length - 1;
+                                    const nextItem = !isLast ? lane.entries[idx + 1] : null;
 
-                            {/* 화살표 및 커넥터 라벨 */}
-                            {!isLast && (
-                              <div className="flex flex-col items-center justify-center gap-1 shrink-0 px-1">
-                                <span className={`text-[8px] font-bold px-1.5 py-0.5 rounded-full border ${statusColor}`}>
-                                  {statusLabel}
-                                </span>
-                                <div className="w-10 h-0.5 border-t-2 border-dashed border-border/70" />
+                                    let statusLabel = "";
+                                    let statusColor = "";
+                                    if (nextItem) {
+                                      const maxPrev = Math.max(...lane.entries.slice(0, idx + 1).map((h) => h.level));
+                                      if (nextItem.level > maxPrev) {
+                                        statusLabel = "성공 🟢";
+                                        statusColor = "text-emerald-500 border-emerald-200 bg-emerald-50/50 dark:bg-emerald-950/20";
+                                      } else {
+                                        statusLabel = "시도";
+                                        statusColor = "text-muted-foreground border-border/60 bg-muted/40";
+                                      }
+                                    }
+
+                                    const isSelected = item.id === selectedUser.id;
+                                    return (
+                                      <React.Fragment key={item.id}>
+                                        <button
+                                          type="button"
+                                          onClick={(e) => {
+                                            e.stopPropagation();
+                                            if (isSelected) return;
+                                            setSelectedUser(item);
+                                            e.currentTarget.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+                                          }}
+                                          aria-current={isSelected ? 'true' : undefined}
+                                          aria-label={`${LANE_LABEL[lane.type]} +${item.level} ${item.date} 인증으로 이동`}
+                                          className={`
+                                            relative flex flex-col items-center gap-1 p-2 rounded-lg border bg-card/60 shadow-xs shrink-0 w-20 text-center cursor-pointer transition-colors hover:border-primary/30 hover:bg-card focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40
+                                            ${isSelected ? 'border-primary/50 ring-1 ring-primary/20 bg-primary/[0.02]' : 'border-border/50'}
+                                          `}>
+                                          {item.comments.length > 0 && (
+                                            <span className="absolute -top-1.5 -right-1.5 z-10 flex h-4 min-w-[16px] items-center justify-center gap-0.5 rounded-full bg-primary px-1 text-[8px] font-bold text-primary-foreground border border-background">
+                                              <MessageSquare className="w-2 h-2" />
+                                              {item.comments.length}
+                                            </span>
+                                          )}
+                                          <span className="flex h-6 min-w-[28px] items-center justify-center rounded-md bg-foreground px-1.5 text-[11px] font-black text-background">
+                                            +{item.level}
+                                          </span>
+                                          <span className="text-[8px] text-muted-foreground/70 leading-none">
+                                            {item.date.replace(/^(202\d)\.\s*/, '')}
+                                          </span>
+                                        </button>
+
+                                        {!isLast && (
+                                          <div className="flex flex-col items-center justify-center gap-1 shrink-0 px-1">
+                                            <span className={`text-[8px] font-bold px-1.5 py-0.5 rounded-full border ${statusColor}`}>
+                                              {statusLabel}
+                                            </span>
+                                            <div className="w-8 h-0.5 border-t-2 border-dashed border-border/70" />
+                                          </div>
+                                        )}
+                                      </React.Fragment>
+                                    );
+                                  })}
+                                </div>
                               </div>
-                            )}
-                          </React.Fragment>
-                        );
-                      })}
-                    </div>
-                  </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    );
+                  })()}
                 </div>
 
                 {/* 댓글 섹션 */}
