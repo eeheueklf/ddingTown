@@ -100,7 +100,8 @@
       "Bash(cmd.exe /c \"dir C:\\\\Users\\\\eeheu\\\\Documents\\\\GitHub\\\\ddingTown\")",
       "mcp__codegraph__codegraph_explore",
       "mcp__caveman__caveman_retrieve",
-      "Bash(C:/Program Files/nodejs/node.EXE *)"
+      "Bash(C:/Program Files/nodejs/node.EXE *)",
+      "Bash(xargs grep *)"
     ]
   }
 }

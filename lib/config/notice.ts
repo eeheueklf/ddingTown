@@ -9,6 +9,14 @@ export interface Notice {
 
 export const NOTICES: Notice[] = [
   {
+    id: 'u-2026-11-20-v2.30.0-hof-history-jump',
+    type: 'update',
+    title: 'v2.30.0 명예의 전당 히스토리 바로가기',
+    date: '2026-11-20',
+    content: `- 명예의 전당 도구 인증에서 유저 선택 - 히스토리에서 이전 기록을 선택하면 해당 인증을 확인할 수 있습니다.
+`,
+  },
+  {
     id: 'u-2026-11-17-v2.29.5-fisher-harvest-period',
     type: 'update',
     title: 'v2.29.5 스태 배분 계산기 기간 입력 추가',

@@ -2,6 +2,13 @@ import { cdn } from '@/lib/utils/cdn'
 
 export const NEWFEATURES = [
   {
+    version: "v2.30.0",
+    date: "2026.11.20",
+    title: "명예의 전당 히스토리 바로가기",
+    description: `명예의 전당에서 유저의 히스토리 카드를 클릭하면 해당 인증으로 바로 이동합니다.`,
+    img: cdn("/img/home/whats-new/v2.30.0.png"),
+  },
+  {
     version: "v2.28.0",
     date: "2026.10.21",
     title: "배 낚시 계산기 출시",

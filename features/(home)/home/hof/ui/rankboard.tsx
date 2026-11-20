@@ -620,12 +620,28 @@ export default function RankBoard() {
                           }
                         }
 
+                        const isSelected = item.id === selectedUser.id;
+                        const itemTypeLabel =
+                          item.itemType === 'pickaxe' ? '곡괭이' :
+                          item.itemType === 'hoe' ? '괭이' :
+                          item.itemType === 'stick' ? '낚싯대' :
+                          item.itemType === 'sword' ? '대검' : '';
                         return (
                           <React.Fragment key={item.id}>
                             {/* 노드 카드 */}
-                            <div className={`
-                                flex flex-col items-center gap-1 p-2 rounded-lg border bg-card/60 shadow-xs shrink-0 w-24 text-center
-                                ${item.id === selectedUser.id ? 'border-primary/50 ring-1 ring-primary/20 bg-primary/[0.02]' : 'border-border/50'}
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                if (isSelected) return;
+                                setSelectedUser(item);
+                                e.currentTarget.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+                              }}
+                              aria-current={isSelected ? 'true' : undefined}
+                              aria-label={`${itemTypeLabel} +${item.level} ${item.date} 인증으로 이동`}
+                              className={`
+                                flex flex-col items-center gap-1 p-2 rounded-lg border bg-card/60 shadow-xs shrink-0 w-24 text-center cursor-pointer transition-colors hover:border-primary/30 hover:bg-card focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40
+                                ${isSelected ? 'border-primary/50 ring-1 ring-primary/20 bg-primary/[0.02]' : 'border-border/50'}
                               `}>
                               <div className="flex items-center justify-center p-1.5 bg-muted rounded-md mb-0.5 relative">
                                 {ITEM_TYPE_ICON[item.itemType] ? (
@@ -648,7 +664,7 @@ export default function RankBoard() {
                               <span className="text-[8px] text-muted-foreground/60 leading-none">
                                 {item.date.replace(/^(202\d)\.\s*/, '')}
                               </span>
-                            </div>
+                            </button>
 
                             {/* 화살표 및 커넥터 라벨 */}
                             {!isLast && (
