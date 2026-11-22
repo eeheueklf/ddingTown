@@ -196,7 +196,7 @@ export default function RankBoard() {
     const allOwners = rankData.flatMap((r) => r.owners);
     return allOwners
       .filter((o) => o.minecraftUsername === selectedUser.minecraftUsername)
-      .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+      .sort((a, b) => (a.createdAtIso < b.createdAtIso ? -1 : a.createdAtIso > b.createdAtIso ? 1 : 0));
   }, [selectedUser, rankData]);
 
   const [showAllHistory, setShowAllHistory] = React.useState(false);
