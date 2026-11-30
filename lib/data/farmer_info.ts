@@ -110,9 +110,9 @@ export const FARMER_SKILL_DATA = {
     { lv: 5, point: 15, gold: 100000, stone: 30, effect: 5 },
     { lv: 6, point: 25, gold: 250000, stone: 50, effect: 6 },
     { lv: 7, point: 40, gold: 1000000, stone: 80, effect: 7 },
-    { lv: 8, point: 80, gold: 3000000, stone: 160, effect: 10 },
-    { lv: 9, point: 100, gold: 5000000, stone: 200, effect: 20 },
-    { lv: 10, point: 150, gold: 7000000, stone: 300, effect: 30 },
+    { lv: 8, point: 80, gold: 3000000, stone: 160, effect: 9 },
+    { lv: 9, point: 100, gold: 5000000, stone: 200, effect: 12 },
+    { lv: 10, point: 150, gold: 7000000, stone: 300, effect: 15 },
   ],
 
   // [아일랜드] 5성급 주방 (요리 제작 시설 대기 슬롯)
