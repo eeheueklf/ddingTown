@@ -29,6 +29,7 @@ export const CONTRIBUTORS: Contributor[] = [
   { name: "다루", role: "해양 피드백", type: "ocean-feedback", mcId: "darururu" },
   { name: "작별", role: "공예품 시세 입력", type: "craft-price", mcId: "Helmish_" },
   { name: "Cherry_0_0_", role: "공예품 시세 입력", type: "craft-price", mcId: "Cherry_0_0_" },
+  { name: "감쟈", role: "공예품 시세 입력", type: "craft-price", mcId: "_gamja18" },
 ]
 
 export const CONTRIBUTOR_MAP = new Map(
