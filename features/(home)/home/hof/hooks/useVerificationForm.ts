@@ -14,7 +14,7 @@ interface FormState {
 }
 
 const INITIAL_FORM: FormState = {
-  itemType: 'pickaxe',
+  itemType: '',
   level: '0',
   comment: '',
   imageFile: null,
@@ -42,7 +42,7 @@ export function useVerificationForm() {
   const { data: lastStatus } = useQuery({
     queryKey: ['my-verification-status', form.itemType],
     queryFn: () => getMyLatestVerification(form.itemType),
-    enabled: open,
+    enabled: open && !!form.itemType,
   });
 
   const applyFile = useCallback((file: File) => {
@@ -78,7 +78,7 @@ export function useVerificationForm() {
   }, [open, applyFile]);
 
   const handleSubmit = () => {
-    if (!form.imageFile) return;
+    if (!form.itemType || !form.imageFile) return;
     setShowConfirm(true);
   };
 

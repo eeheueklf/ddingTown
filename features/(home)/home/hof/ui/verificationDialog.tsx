@@ -203,7 +203,7 @@ export default function VerificationDialog() {
             <Button
               className="bg-zinc-900 text-white hover:bg-zinc-800"
               onClick={handleSubmit}
-              disabled={isSubmitting || !form.imageFile}
+              disabled={isSubmitting || !form.itemType || !form.imageFile}
             >
               {isSubmitting ? "신청 중..." : "공유 신청 완료"}
             </Button>
