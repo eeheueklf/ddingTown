@@ -2,6 +2,13 @@ import { cdn } from '@/lib/utils/cdn'
 
 export const NEWFEATURES = [
   {
+    version: "v2.31.0",
+    date: "2026.12.02",
+    title: "오늘의 이벤트 타이머",
+    description: `홈에서 사냥 챌린지·낚시 대회·한정 경매까지 남은 시간을 실시간으로 확인할 수 있습니다. 일정 카드를 누르면 해당 이벤트 타이머로 전환됩니다.`,
+    img: cdn("/img/home/whats-new/v2.31.0.png"),
+  },
+  {
     version: "v2.30.0",
     date: "2026.11.20",
     title: "명예의 전당 히스토리 바로가기",

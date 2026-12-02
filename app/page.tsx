@@ -8,6 +8,7 @@ import { SummerEventBanner } from '@/features/(home)/home/summer-event-banner';
 import { LatestCraftPrice } from '@/features/(home)/home/craft-price/ui/latest-craft-price';
 import { LatestFoodPrice } from '@/features/(home)/home/food-price/ui/latest-food-price';
 import { LatestSeaStatus } from '@/features/(home)/home/sea-status/ui/latest-sea-status';
+import { DailyEventTimer } from '@/features/(home)/home/daily-events/daily-event-timer';
 
 export const metadata: Metadata = {
   title: {
@@ -25,6 +26,7 @@ export default function Home() {
         <SummerEventBanner />
         <AnimatedWebBanner />
         <QuickAccessPanel />
+        <DailyEventTimer />
         <LatestCraftPrice />
         <LatestFoodPrice />
         <LatestSeaStatus />
