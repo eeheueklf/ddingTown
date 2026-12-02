@@ -29,6 +29,7 @@ export interface MinerExpertConfig {
   candyDrop: number;
   laborOffice: number;
   fluorescentPainting: number;
+  golemVisit: number;
 }
 
 export const DEFAULT_MINER_EXPERT_CONFIG: MinerExpertConfig = {
@@ -41,6 +42,7 @@ export const DEFAULT_MINER_EXPERT_CONFIG: MinerExpertConfig = {
   candyDrop: 0,
   laborOffice: 0,
   fluorescentPainting: 0,
+  golemVisit: 0,
 };
 
 function calcSkillCosts(config: MinerExpertConfig) {
@@ -66,6 +68,7 @@ function calcSkillCosts(config: MinerExpertConfig) {
     [config.candyDrop, SKILL_DATA.CANDY_DROP],
     [config.laborOffice, SKILL_DATA.LABOR_OFFICE],
     [config.fluorescentPainting, SKILL_DATA.FLUORESCENT_PAINTING],
+    [config.golemVisit, SKILL_DATA.GOLEM_VISIT],
   ];
   let totalGold = 0, totalStone = 0, totalPoint = 0;
   for (const [level, data] of entries) {
