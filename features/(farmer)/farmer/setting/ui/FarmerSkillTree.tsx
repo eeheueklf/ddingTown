@@ -45,7 +45,7 @@ export const SKILL: Record<number, NodeDef> = {
   21: { key: 'barista', name: '프로 바리스타', data: FARMER_SKILL_DATA.BARISTA, unit: 'Lv', max: 3, category: 'coffee' },
   22: { key: 'coffeeKeep', name: '풍미 유지 기술', data: FARMER_SKILL_DATA.COFFEE_KEEP, unit: '일', max: 3, category: 'coffee' },
   24: { key: 'fastWarm', name: '빠르고 따뜻하게', data: FARMER_SKILL_DATA.FAST_WARM, unit: '%', max: 3, category: 'coffee' },
-  23: { key: 'coffeeClick', name: '식은 커피 먹기지', data: FARMER_SKILL_DATA.COFFEE_CLICK, unit: '%', max: 3, category: 'coffee' },
+  23: { key: 'coffeeClick', name: '식은 커피 먹기지', data: FARMER_SKILL_DATA.COFFEE_CLICK, unit: '%', max: 4, category: 'coffee' },
   26: { key: 'floristIntro', name: '플로리스트 입문', data: FARMER_SKILL_DATA.FLORIST_INTRO, unit: '%', max: 4, category: 'serenity' },
   27: { key: 'fragranceHandler', name: '향기를 다루는 사람', data: FARMER_SKILL_DATA.FRAGRANCE_HANDLER, unit: '회', max: 5, category: 'serenity' },
   28: { key: 'beautyPeak', name: '아름다움의 극치', data: FARMER_SKILL_DATA.BEAUTY_PEAK, unit: '%', max: 10, category: 'serenity' },

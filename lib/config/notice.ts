@@ -9,6 +9,16 @@ export interface Notice {
 
 export const NOTICES: Notice[] = [
   {
+    id: 'u-2026-12-02-v2.30.1-patch-1202',
+    type: 'update',
+    title: 'v2.30.1 12/02 패치 반영',
+    date: '2026-12-02',
+    content: `- 세이지 괭이 씨앗 드롭
+- 식은 커피 먹기지
+- 골렘의 가정방문
+`,
+  },
+  {
     id: 'u-2026-11-20-v2.30.0-hof-history-jump',
     type: 'update',
     title: 'v2.30.0 명예의 전당 히스토리 바로가기',

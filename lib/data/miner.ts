@@ -228,6 +228,14 @@ export const SKILL_DATA = {
     { lv: 5, point: 30, gold: 2000000, stone: 60, effect: 45 },
     { lv: 6, point: 50, gold: 3500000, stone: 100, effect: 50 },
   ],
+  // [야생] 골렘의 가정방문 (광석 골렘 쿨타임 감소)
+  GOLEM_VISIT: [
+    { lv: 1, point: 30, gold: 1000000, stone: 60, effect: 10 },
+    { lv: 2, point: 50, gold: 3000000, stone: 100, effect: 20 },
+    { lv: 3, point: 100, gold: 6000000, stone: 200, effect: 30 },
+    { lv: 4, point: 125, gold: 10000000, stone: 250, effect: 40 },
+    { lv: 5, point: 150, gold: 15000000, stone: 300, effect: 50 },
+  ],
   // [전문가] 내가그린형광그림 (형광 제련품 판매가 증가)
   FLUORESCENT_PAINTING: [
     { lv: 1, point: 1, gold: 10000, stone: 2, effect: 1 },

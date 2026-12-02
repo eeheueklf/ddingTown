@@ -49,7 +49,7 @@ export const ALL_DATA: Record<string, any[]> = {
     { lv: 12, power: 77, speed: 0.5, drop: 7, mole: 4, gold: 9, exp: 13 },
     { lv: 13, power: 80, speed: 0.5, drop: 8, mole: 8, gold: 10, exp: 17 },
     { lv: 14, power: 85, speed: 0.5, drop: 9, mole: 8, gold: 12, exp: 20 },
-    { lv: 15, power: 100, speed: 0.3, drop: 12, mole: 10, gold: 15, exp: 34 },
+    { lv: 15, power: 100, speed: 0.3, drop: 13, mole: 10, gold: 15, exp: 34 },
   ],
   weapon: [
     { lv: 1, atk: 45, speed: 0.7, drop: 1, stone: 1, exp: 3 },

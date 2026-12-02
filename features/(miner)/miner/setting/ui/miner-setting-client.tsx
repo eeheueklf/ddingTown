@@ -68,6 +68,7 @@ export function MinerSettingClient() {
     candyDrop: simulator.candyDrop,
     laborOffice: simulator.laborOffice,
     fluorescentPainting: simulator.fluorescentPainting,
+    golemVisit: simulator.golemVisit,
   };
 
   const [selectedSkillKey, setSelectedSkillKey] = useState<keyof MinerExpertConfig>('miningStudy');

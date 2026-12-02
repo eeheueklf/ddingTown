@@ -41,6 +41,7 @@ export const MINER_SKILL: Record<number, NodeDef> = {
   19: { key: 'candyDrop', name: '아이원츄캔디!', data: SKILL_DATA.CANDY_DROP, unit: '%', max: 7, category: 'island' },
   20: { key: 'laborOffice', name: '인력사무소', data: SKILL_DATA.LABOR_OFFICE, unit: '%', max: 6, category: 'wild' },
   21: { key: 'fluorescentPainting', name: '내가그린형광그림', data: SKILL_DATA.FLUORESCENT_PAINTING, unit: '%', max: 9, category: 'island' },
+  22: { key: 'golemVisit', name: '골렘의 가정방문', data: SKILL_DATA.GOLEM_VISIT, unit: '%', max: 5, category: 'wild' },
 };
 
 // ── Layout ─────────────────────────────────────────────────────────────────
@@ -51,7 +52,7 @@ export const MINER_SKILL: Record<number, NodeDef> = {
 //   row3 : 9(반짝반짝)    11(불붙은곡괭이)  12(곡괭이나가신다) 10(가벼운항해선)
 //   row4 :13(귀하신몸값)  15(용광로풀가동)  16(장인의손놀림)  14(스피드복귀항로)
 //   row5 :17(광물드릴게요) 19(아이원츄캔디!) 20(인력사무소)
-//   row6 :18(세공의신)                       21(내가그린형광그림)
+//   row6 :18(세공의신)    22(골렘의가정방문) 21(내가그린형광그림)
 const NW = 72;
 const NH = 76;
 const GAP_Y = 24;
@@ -81,6 +82,7 @@ const LAYOUT: Record<number, { top: number; cx: number }> = {
   19: { top: ROW(5), cx: C4[1] },       // 아이원츄캔디!
   20: { top: ROW(5), cx: C4[2] },       // 인력사무소
   21: { top: ROW(6), cx: C4[2] },       // 내가그린형광그림
+  22: { top: ROW(6), cx: C4[1] },       // 골렘의가정방문
 };
 
 const EDGES: [number, number][] = [
@@ -92,6 +94,7 @@ const EDGES: [number, number][] = [
   [9, 13], [11, 15], [12, 16], [10, 14],
   [13, 17],
   [17, 18],
+  [19, 22],
   [20, 21],
 ];
 
