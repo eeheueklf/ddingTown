@@ -213,9 +213,10 @@ export const FARMER_SKILL_DATA = {
 
   // [아일랜드] 식은 커피 먹기지 (그라인더/믹서기 클릭 횟수 감소 %)
   COFFEE_CLICK: [
-    { lv: 1, point: 10, gold: 1000000, stone: 20, effect: 40 },
-    { lv: 2, point: 15, gold: 2000000, stone: 30, effect: 60 },
-    { lv: 3, point: 30, gold: 4000000, stone: 60, effect: 80 },
+    { lv: 1, point: 10, gold: 1000000, stone: 20, effect: 30 },
+    { lv: 2, point: 15, gold: 2000000, stone: 30, effect: 40 },
+    { lv: 3, point: 30, gold: 4000000, stone: 60, effect: 60 },
+    { lv: 4, point: 50, gold: 7000000, stone: 100, effect: 80 },
   ],
 
   // [마을] 인간 트랙터 (경작 범위 y칸)
