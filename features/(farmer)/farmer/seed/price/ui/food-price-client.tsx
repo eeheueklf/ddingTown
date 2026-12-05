@@ -343,7 +343,7 @@ export function FoodPriceClient() {
           </div>
 
           {(botStat || reporters.length > 0) && (
-          <div className="space-y-4 sticky top-6">
+          <div className="space-y-4 sticky top-20">
           {botStat && (
             <section className="p-4 sm:p-5 rounded-3xl border border-border/80 bg-gradient-to-br from-emerald-500/10 via-green-500/5 to-lime-500/10 dark:from-emerald-950/30 dark:to-green-950/20">
               <div className="flex items-center gap-1.5">
