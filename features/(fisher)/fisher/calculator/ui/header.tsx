@@ -51,7 +51,7 @@ export function Header() {
               <ExternalLink className="w-3 h-3" />
               공식 문서로 이동
             </a>
-            <span className="text-[10px] text-muted-foreground/70 font-mono">최근 반영 2026-10-30</span>
+            <span className="text-[10px] text-muted-foreground/70 font-mono">최근 반영 2026-12-06</span>
           </div>
         </div>
       </div>

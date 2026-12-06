@@ -95,7 +95,7 @@ export function FarmerSettingClient() {
       themeColor="green"
       onReset={handleResetAll}
       wikiUrl="https://wiki.ddingtycoon.kr/ko/articles/%EC%9E%AC%EB%B0%B0-%EC%A0%84%EB%AC%B8%EA%B0%80-44ca6174"
-      lastUpdated="2026-08-21"
+      lastUpdated="2026-12-02"
       categories={CATEGORIES}
       categoryNames={CATEGORY_NAMES}
       categoryStyles={CATEGORY_STYLES}

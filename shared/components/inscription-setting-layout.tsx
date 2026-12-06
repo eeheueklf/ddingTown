@@ -170,7 +170,7 @@ export function InscriptionSettingLayout({ job, storageKey, soulContract, engrav
           userId={user?.id}
           onReset={handleReset}
           wikiUrl="https://wiki.ddingtycoon.kr/ko/articles/%EA%B0%81%EC%9D%B8-%EC%84%B8%EB%B6%80-%EC%A0%95%EB%B3%B4-56fb1459"
-          lastUpdated="2026-11-16"
+          lastUpdated="2026-12-06"
         />
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">

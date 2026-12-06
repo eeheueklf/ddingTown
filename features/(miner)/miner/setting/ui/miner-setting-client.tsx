@@ -94,7 +94,7 @@ export function MinerSettingClient() {
       themeColor="zinc"
       onReset={handleResetAll}
       wikiUrl="https://wiki.ddingtycoon.kr/ko/articles/%EC%B1%84%EA%B4%91-%EC%A0%84%EB%AC%B8%EA%B0%80-90e2d874"
-      lastUpdated="2026-09-10"
+      lastUpdated="2026-12-02"
       categories={CATEGORIES}
       categoryNames={CATEGORY_NAMES}
       categoryStyles={CATEGORY_STYLES}

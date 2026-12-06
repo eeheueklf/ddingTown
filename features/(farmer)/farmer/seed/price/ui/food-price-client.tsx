@@ -184,7 +184,7 @@ export function FoodPriceClient() {
             <ExternalLink className="w-3 h-3" />
             공식 문서로 이동
           </a>
-          <span className="text-[10px] text-muted-foreground/70 font-mono">최근 반영 2026-11-01</span>
+          <span className="text-[10px] text-muted-foreground/70 font-mono">최근 반영 2026-11-02</span>
           <div className="ml-auto flex items-center gap-1.5 flex-wrap justify-end">
             <div className="inline-flex items-center bg-card/60 backdrop-blur-sm border border-border/60 rounded-lg overflow-hidden">
               <button
