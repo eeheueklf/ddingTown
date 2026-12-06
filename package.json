@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "test": "jest"
   },
   "dependencies": {
     "@amplitude/analytics-browser": "^2.44.3",
@@ -73,11 +74,13 @@
   "devDependencies": {
     "@aws-sdk/client-s3": "^3.1112.0",
     "@tailwindcss/postcss": "^4.2.0",
+    "@types/jest": "^30.0.0",
     "@types/node": "^22",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "dotenv": "^17.4.2",
     "glob": "^13.0.6",
+    "jest": "^30.5.2",
     "postcss": "^8.5",
     "tailwindcss": "^4.2.0",
     "tw-animate-css": "1.3.3",

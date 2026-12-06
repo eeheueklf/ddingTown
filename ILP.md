@@ -143,7 +143,7 @@ solver.Solve({
 | 스크립트 | 역할 |
 |---|---|
 | `_bf.ts` | 완전탐색 — ILP 최적해의 ground truth |
-| `_ilp_vs_bf.ts` | ILP가 완전탐색과 동일한지 500건 확인 |
+| `features/(fisher)/fisher/calculator/lib/solve-seafood-ilp.test.ts` | ILP가 회귀 케이스·완전탐색 500건과 동일한지 확인 (`npm test`) |
 | `accuracy-vs-ilp.ts` | 휴리스틱 vs ILP 1,000케이스 정확도 비교 |
 | `bench-scale.ts` | 크기별 성능 벤치 (tinybench) |
 
