@@ -17,6 +17,7 @@ export interface ExtraTool {
 }
 
 export const NEW_IDS = new Set<string>([
+  'hu-inscription-price',
 ])
 
 export const COMMON_IDS = new Set<string>([
@@ -45,6 +46,7 @@ export const IMAGE_OVERRIDES: Record<string, string> = {
   'fa-barista': cdn('/img/home/quick-access/cocoa_macchiato.png'),
   'm-lifestone': cdn('/img/home/quick-access/mid.png'),
   'f-boat-fishing': cdn('/img/fisher/expert/skill_ocean_13.png'),
+  'hu-inscription-price': cdn('/img/hunter/engraving_stone/high_red_engraving_stone.png'),
 }
 
 export const EXTRA_TOOLS: ExtraTool[] = [

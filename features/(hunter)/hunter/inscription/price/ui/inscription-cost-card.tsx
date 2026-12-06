@@ -25,7 +25,9 @@ function formatMan(man: number): string {
   return Number.isInteger(man) ? String(man) : man.toFixed(1);
 }
 
-export function InscriptionCostCard({ initialJob }: { initialJob: InscriptionJob | null }) {
+export type InscriptionCostSelection = { job: InscriptionJob; engraving: string }
+
+export function InscriptionCostCard({ initialJob, selection }: { initialJob: InscriptionJob | null; selection: InscriptionCostSelection | null }) {
   const [job, setJob] = useState<InscriptionJob>(initialJob ?? "miner");
   const jobInfo = INSCRIPTION_JOBS.find((j) => j.id === job)!;
   const jobMeta = jobInfo.meta;
@@ -37,6 +39,12 @@ export function InscriptionCostCard({ initialJob }: { initialJob: InscriptionJob
   useEffect(() => {
     if (initialJob) setJob(initialJob);
   }, [initialJob]);
+
+  useEffect(() => {
+    if (!selection) return;
+    setJob(selection.job);
+    setEngraving(selection.engraving);
+  }, [selection]);
 
   useEffect(() => {
     if (!jobMeta[engraving]) setEngraving(Object.keys(jobMeta)[0]);

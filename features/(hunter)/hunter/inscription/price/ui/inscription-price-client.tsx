@@ -21,7 +21,7 @@ import {
 import { useInscriptionPrices, type InscriptionPriceEntry } from "../hooks/use-inscription-price"
 import { InscriptionPriceDetailDialog, type InscriptionPriceTarget } from "./inscription-price-detail-dialog"
 import { ChangeRate, CompactPriceCard, InscriptionPriceCard, RarityTag, type PriceCardItem } from "./inscription-price-card"
-import { InscriptionCostCard } from "./inscription-cost-card"
+import { InscriptionCostCard, type InscriptionCostSelection } from "./inscription-cost-card"
 import { InscriptionUploadButton } from "./inscription-upload-dialog"
 
 type GradeFilter = "all" | StoneGrade
@@ -125,6 +125,7 @@ export function InscriptionPriceClient() {
   const [gradeFilter, setGradeFilter] = useState<GradeFilter>("all");
   const [sort, setSort] = useState<SortKey>("default");
   const [target, setTarget] = useState<InscriptionPriceTarget | null>(null);
+  const [costSelection, setCostSelection] = useState<InscriptionCostSelection | null>(null);
 
   const jobsInView = useMemo(() => (job === "all" ? INSCRIPTION_JOBS : INSCRIPTION_JOBS.filter((j) => j.id === job)), [job]);
   const imageJob = jobsInView[0].id;
@@ -370,10 +371,14 @@ export function InscriptionPriceClient() {
               <div className="flex flex-col divide-y divide-border/60">
                 {rows.map(({ rowKey, jobId, jobLabel, engraving, meta }) => (
                   <div key={rowKey} className={`grid grid-cols-1 ${gridCols} gap-2 items-center px-2 py-3`}>
-                    <div className="flex items-center gap-3 min-w-0">
+                    <button
+                      onClick={() => setCostSelection({ job: jobId, engraving })}
+                      title="각인 비용 & 성공률 정보에서 보기"
+                      className="flex items-center gap-3 min-w-0 self-stretch rounded-lg border border-transparent px-2 -mx-2 text-left hover:border-border hover:bg-muted/40 transition-colors cursor-pointer"
+                    >
                       <span className="text-sm font-bold truncate">{meta.name}</span>
                       {job === "all" && <span className="shrink-0 text-[11px] text-muted-foreground">{jobLabel}</span>}
-                    </div>
+                    </button>
                     <div className={`grid ${gradeFilter === "all" ? "grid-cols-3" : "grid-cols-1"} sm:contents gap-2`}>
                       {visibleGrades.map((grade) => {
                         const key = inscriptionStoneKey(jobId, engraving, grade);
@@ -430,7 +435,7 @@ export function InscriptionPriceClient() {
                 </div>
               </section>
             )}
-            <InscriptionCostCard initialJob={job === "all" ? null : job} />
+            <InscriptionCostCard initialJob={job === "all" ? null : job} selection={costSelection} />
           </aside>
         </div>
       </div>
