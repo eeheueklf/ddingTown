@@ -1,7 +1,7 @@
 "use client"
 
 import { useMemo, useState, type ReactNode } from "react"
-import { ExternalLink, Layers, LayoutGrid, List } from "lucide-react"
+import { CircleHelp, ExternalLink, Layers, LayoutGrid, List } from "lucide-react"
 import { cn } from "@/lib/utils/format"
 import { MinecraftProfile } from "@/shared/components/minecraft-preview"
 import { useLocalStorage } from "@/shared/hooks/use-local-storage"
@@ -19,6 +19,7 @@ import {
   type StoneGrade,
 } from "@/lib/data/inscription"
 import { useInscriptionPrices, type InscriptionPriceEntry } from "../hooks/use-inscription-price"
+import { useInscriptionPriceTour } from "../hooks/use-inscription-price-tour"
 import { InscriptionPriceDetailDialog, type InscriptionPriceTarget } from "./inscription-price-detail-dialog"
 import { ChangeRate, CompactPriceCard, InscriptionPriceCard, RarityTag, type PriceCardItem } from "./inscription-price-card"
 import { InscriptionCostCard, type InscriptionCostSelection } from "./inscription-cost-card"
@@ -126,6 +127,7 @@ export function InscriptionPriceClient() {
   const [sort, setSort] = useState<SortKey>("default");
   const [target, setTarget] = useState<InscriptionPriceTarget | null>(null);
   const [costSelection, setCostSelection] = useState<InscriptionCostSelection | null>(null);
+  const startTour = useInscriptionPriceTour(view, setView);
 
   const jobsInView = useMemo(() => (job === "all" ? INSCRIPTION_JOBS : INSCRIPTION_JOBS.filter((j) => j.id === job)), [job]);
   const imageJob = jobsInView[0].id;
@@ -269,6 +271,13 @@ export function InscriptionPriceClient() {
           <span className="text-[11px] text-muted-foreground/80">
             오늘 갱신 <span className="font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">{todayCount}</span>종
           </span>
+          <button
+            onClick={startTour}
+            className="ml-auto inline-flex items-center gap-1 text-[11px] font-bold text-muted-foreground hover:text-foreground px-2 py-1 rounded-full hover:bg-background transition-colors cursor-pointer"
+          >
+            <CircleHelp className="w-3 h-3" />
+            사용법
+          </button>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-[1fr_360px] gap-6 items-start">
@@ -318,7 +327,7 @@ export function InscriptionPriceClient() {
                   </SegmentButton>
                 ))}
               </SegmentBar>
-              <div className="ml-auto shrink-0">
+              <div data-tour="view" className="ml-auto shrink-0">
                 <SegmentBar>
                   {([["grid", LayoutGrid, "카드 보기"], ["group", Layers, "각인별 묶어 보기"], ["list", List, "목록 보기"]] as const).map(([mode, Icon, label]) => (
                     <SegmentButton key={mode} active={view === mode} onClick={() => setView(mode)} title={label}>
@@ -330,7 +339,7 @@ export function InscriptionPriceClient() {
             </div>
 
             {view === "grid" ? (
-              <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3">
+              <div data-tour="stones" className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3">
                 {stones.map((item) => (
                   <InscriptionPriceCard
                     key={item.key}
@@ -340,7 +349,7 @@ export function InscriptionPriceClient() {
                 ))}
               </div>
             ) : view === "group" ? (
-              <div className="space-y-6">
+              <div data-tour="stones" className="space-y-6">
                 {rows.map(({ rowKey, jobId, engraving, meta }) => (
                   <div key={rowKey} className="space-y-2.5">
                     <div className="flex items-center gap-2">
@@ -368,10 +377,11 @@ export function InscriptionPriceClient() {
                 ))}
               </div>
 
-              <div className="flex flex-col divide-y divide-border/60">
+              <div data-tour="stones" className="flex flex-col divide-y divide-border/60">
                 {rows.map(({ rowKey, jobId, jobLabel, engraving, meta }) => (
                   <div key={rowKey} className={`grid grid-cols-1 ${gridCols} gap-2 items-center px-2 py-3`}>
                     <button
+                      data-tour="engraving"
                       onClick={() => setCostSelection({ job: jobId, engraving })}
                       title="각인 비용 & 성공률 정보에서 보기"
                       className="flex items-center gap-3 min-w-0 self-stretch rounded-lg border border-transparent px-2 -mx-2 text-left hover:border-border hover:bg-muted/40 transition-colors cursor-pointer"
@@ -435,7 +445,9 @@ export function InscriptionPriceClient() {
                 </div>
               </section>
             )}
-            <InscriptionCostCard initialJob={job === "all" ? null : job} selection={costSelection} />
+            <div data-tour="cost">
+              <InscriptionCostCard initialJob={job === "all" ? null : job} selection={costSelection} />
+            </div>
           </aside>
         </div>
       </div>

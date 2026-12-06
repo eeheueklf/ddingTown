@@ -22,6 +22,7 @@ export const STORAGE_KEYS = {
   SEAFOOD_LEFTOVER_SAVED: "seafood_leftover_saved",
   SEAFOOD_LEFTOVER_SEAFOOD_SAVED: "seafood_leftover_seafood_saved",
   SEAFOOD_DAILY_INPUT: "seafood_daily_input",
+  SEAFOOD_CALCULATOR_TOUR_SEEN: "seafood_calculator_tour_seen",
   FISHER_USE_STACK: "fisher-use-stack",
   FISHER_USE_SLOT: "fisher-use-slot",
   SEAFOOD_SUB_PRICES_SAVED: "seafood_sub_prices_saved",
@@ -149,6 +150,7 @@ export const STORAGE_KEYS = {
   HUNTER_REVENUE_STAMINA_COST: "hunter-revenue-stamina-cost",
   HUNTER_REVENUE_HIDE_EXPERT: "hunter-revenue-hide-expert",
   HUNTER_INSCRIPTION_PRICE_VIEW: "hunter-inscription-price-view",
+  HUNTER_INSCRIPTION_PRICE_TOUR_SEEN: "hunter-inscription-price-tour-seen",
   INSCRIPTION_PRICE_OVERRIDES: "ddingTown_inscription_price_overrides",
 
   // 채광 - 수익 계산

@@ -437,3 +437,33 @@ html {
     box-shadow: 0 0 25px rgba(56,189,248,0.6), inset 0 0 15px rgba(255,255,255,0.4);
   }
 }
+.driver-popover {
+  background-color: var(--popover);
+  color: var(--popover-foreground);
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+}
+
+.driver-popover .driver-popover-title,
+.driver-popover .driver-popover-description,
+.driver-popover .driver-popover-progress-text {
+  color: inherit;
+  font-family: inherit;
+}
+
+.driver-popover .driver-popover-navigation-btns button {
+  background-color: var(--popover);
+  color: var(--popover-foreground);
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  text-shadow: none;
+}
+
+.driver-popover .driver-popover-close-btn {
+  color: var(--muted-foreground);
+}
+
+.driver-popover .driver-popover-arrow-side-left { border-left-color: var(--popover); }
+.driver-popover .driver-popover-arrow-side-right { border-right-color: var(--popover); }
+.driver-popover .driver-popover-arrow-side-top { border-top-color: var(--popover); }
+.driver-popover .driver-popover-arrow-side-bottom { border-bottom-color: var(--popover); }

@@ -2,7 +2,7 @@
 
 
 import { cdn } from '@/lib/utils/cdn'
-import { Shell, Calculator, Loader2, RotateCcw, Save, FolderDown, Wand2, Share2, Download, Copy, PackagePlus, ArrowUpRight, ChevronDown } from "lucide-react"
+import { Shell, Calculator, Loader2, RotateCcw, Save, FolderDown, Wand2, Share2, Download, Copy, PackagePlus, ArrowUpRight, ChevronDown, CircleHelp } from "lucide-react"
 import { useState, useEffect, useRef, useCallback } from "react"
 import { useRouter } from "next/navigation"
 import { toPng, toBlob } from "html-to-image"
@@ -12,6 +12,7 @@ import { SEAFOOD_TYPES, SEAFOOD_SLUG, SUB_MATERIALS, SUB_MATERIAL_SLUG, ITEM_MET
 import type { SubMaterial } from "@/lib/data/fisher"
 import { encodeBase64url, decodeBase64url } from "@/lib/utils/format"
 import { useSeafoodCalculator, type CalculatorEngine } from "../hooks/use-seafood-calculator"
+import { useSeafoodCalculatorTour } from "../hooks/use-seafood-calculator-tour"
 import { StackInput } from "@/shared/components/stack-input"
 import { Header } from "./header"
 import { Accordion } from "@/shared/components/accordion"
@@ -118,6 +119,7 @@ export function SeafoodCraftingClient({ engine }: { engine?: CalculatorEngine } 
     saveBackup, loadBackup, hasBackup, resetInventory,
     dailyInput, updateDailyInput, applyDailyInputToInventory,
   } = useSeafoodCalculator({ engine });
+  const startTour = useSeafoodCalculatorTour();
 
   const router = useRouter();
   const profitCardRef = useRef<HTMLDivElement>(null);
@@ -414,6 +416,15 @@ export function SeafoodCraftingClient({ engine }: { engine?: CalculatorEngine } 
                 <div className="flex items-center gap-1.5 flex-wrap">
                   <button
                     type="button"
+                    onClick={startTour}
+                    className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg text-muted-foreground border border-border hover:text-foreground hover:bg-muted/50 transition-all cursor-pointer shadow-sm"
+                  >
+                    <CircleHelp className="w-3 h-3" />
+                    사용법
+                  </button>
+                  <button
+                    type="button"
+                    data-tour="share"
                     onClick={handleShareValues}
                     className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 hover:bg-emerald-500/20 transition-all cursor-pointer shadow-sm"
                   >
@@ -422,6 +433,7 @@ export function SeafoodCraftingClient({ engine }: { engine?: CalculatorEngine } 
                   </button>
                   <button
                     type="button"
+                    data-tour="stamina"
                     onClick={handleGoToStamina}
                     className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-violet-500/10 text-violet-600 dark:text-violet-400 border border-violet-500/20 hover:bg-violet-500/20 transition-all cursor-pointer shadow-sm"
                     title="입력된 어패류와 T1/T2 수량을 스태 배분 계산기로 보냅니다"
@@ -543,7 +555,7 @@ export function SeafoodCraftingClient({ engine }: { engine?: CalculatorEngine } 
                     잉여 재료 인벤토리에 합산
                   </button>
                 )}
-                {(sectionVisibility.dailyInput ?? true) && <Accordion
+                {(sectionVisibility.dailyInput ?? true) && <div data-tour="daily"><Accordion
                   title="일일 어패류 추가"
                   isExpanded={isDailyExpanded}
                   onToggle={() => setIsDailyExpanded(v => !v)}
@@ -593,7 +605,7 @@ export function SeafoodCraftingClient({ engine }: { engine?: CalculatorEngine } 
                     <PackagePlus className="w-4 h-4" />
                     재고에 추가
                   </button>
-                </Accordion>}
+                </Accordion></div>}
 
                 {(sectionVisibility.seafood ?? true) && <Accordion
                   title="보유 어패류 입력"
@@ -696,6 +708,7 @@ export function SeafoodCraftingClient({ engine }: { engine?: CalculatorEngine } 
                   <div className="border border-border/60 rounded-lg overflow-hidden">
                     <button
                       type="button"
+                      data-tour="t1-bulk"
                       onClick={() => setIsT1BulkOpen(v => !v)}
                       className="w-full flex items-center justify-between px-3 py-2 text-[11px] text-muted-foreground hover:text-foreground hover:bg-muted/40 transition-colors cursor-pointer"
                     >
@@ -796,7 +809,7 @@ export function SeafoodCraftingClient({ engine }: { engine?: CalculatorEngine } 
                   ))}
                 </Accordion>}
 
-                {(sectionVisibility.subPrices ?? true) && <Accordion
+                {(sectionVisibility.subPrices ?? true) && <div data-tour="sub-prices"><Accordion
                   title={<><span className="flex h-2 w-2 rounded-full bg-amber-500" />주요 부재료 시세 (세트당)</>}
                   titleRight={getPricesSummary()}
                   isExpanded={isPricesExpanded}
@@ -865,7 +878,7 @@ export function SeafoodCraftingClient({ engine }: { engine?: CalculatorEngine } 
                       ))}
                     </div>
                   )}
-                </Accordion>}
+                </Accordion></div>}
 
                 {(sectionVisibility.buyPrice ?? true) && <Accordion
                   title={<><span className="flex h-2 w-2 rounded-full bg-rose-500" />어패류 매입가 (개당)</>}
