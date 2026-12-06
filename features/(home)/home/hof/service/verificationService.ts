@@ -114,6 +114,20 @@ export async function getRankBoardData(): Promise<RankBoardEntry[]> {
   return raw.map(e => ({ ...e, isFirstTimer: counts[e.minecraftUsername] === 1 }));
 }
 
+// 신청 Discord 알림은 서버(app/api/hof/notify)에서 보낸다. 알림 실패가 신청 자체를 실패로 만들지 않게 오류는 기록만 한다.
+async function notifyHof(id: string) {
+  try {
+    const res = await fetch('/api/hof/notify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id }),
+    });
+    if (!res.ok) console.error('알림 전송 실패:', res.status);
+  } catch (e) {
+    console.error('알림 전송 실패:', e);
+  }
+}
+
 export interface VerificationPayload {
   itemType: string;
   level: string;
@@ -146,20 +160,8 @@ export async function submitVerification(payload: VerificationPayload): Promise<
       .from('item-certifications')
       .getPublicUrl(filePath);
 
-    const [{ data: profile }, { data: prevVerifications }] = await Promise.all([
-      supabase.from('profiles').select('name, minecraft_id, nickname, discord_id').eq('id', user.id).single(),
-      supabase.from('item_verifications').select('status').eq('profile_id', user.id)
-    ]);
-
-    const prevApproved = (prevVerifications ?? []).filter(v => v.status === 'approved').length;
-    const prevPending = (prevVerifications ?? []).filter(v => v.status === 'pending').length;
-    const isReturning = (prevVerifications ?? []).length > 0;
-    const userTag = isReturning
-      ? `기존 유저 (승인 ${prevApproved}개, 대기 ${prevPending}개)`
-      : `🆕 신규 유저`;
-
     // 3. item_verifications 테이블에 데이터 Insert
-    const { error: insertError } = await supabase
+    const { data: inserted, error: insertError } = await supabase
       .from('item_verifications')
       .insert({
         profile_id: user.id,
@@ -168,17 +170,13 @@ export async function submitVerification(payload: VerificationPayload): Promise<
         image_url: publicUrl,
         comment: payload.comment,
         status: 'pending',
-      });
+      })
+      .select('id')
+      .single();
 
     if (insertError) throw insertError;
 
-    await fetch(process.env.NEXT_PUBLIC_DISCORD_WEBHOOK_URL!, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        content: `🔔 **새로운 공유 신청 도착!**\n**유저**: ${profile?.name || '알 수 없음'} (${profile?.minecraft_id || 'ID 없음'}) — ${userTag}\n**mc_id**: ${profile?.minecraft_id || '없음'}\n**한글닉**: ${profile?.nickname || '없음'}\n**discord_id**: ${profile?.discord_id || '없음'}\n**아이템**: ${payload.itemType}\n**강화 수치**: +${payload.level}\n**코멘트**: ${payload.comment || '없음'}\n[이미지 확인하기](${publicUrl})`
-      })
-    });
+    await notifyHof(inserted.id);
 
   } catch (error: any) {
     console.error('공유 신청 중 오류 발생:', error.message);
@@ -242,14 +240,6 @@ export async function addVerificationComment(verificationId: string, content: st
   if (!content.trim()) return;
 
   try {
-    const [{ data: writerProfile }, { data: postInfo }] = await Promise.all([
-      supabase.from('profiles').select('name, minecraft_id').eq('id', user.id).single(),
-      supabase.from('item_verifications')
-        .select('level, item_type, profiles(name, minecraft_id)')
-        .eq('id', verificationId)
-        .single()
-    ]);
-
     const { error } = await supabase
       .from('item_verification_comments')
       .insert({
@@ -260,17 +250,6 @@ export async function addVerificationComment(verificationId: string, content: st
 
     if (error) throw error;
     
-    const postOwner = (postInfo as any)?.profiles;
-    await fetch(process.env.NEXT_PUBLIC_DISCORD_WEBHOOK_COMMENT!, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        content: `💬 **명예의 전당 새 댓글 도착!**\n` +
-                 `**게시글**: ${postOwner?.name || '알 수 없음'} 님의 +${postInfo?.level} ${postInfo?.item_type}\n` +
-                 `**작성자**: ${writerProfile?.name || '알 수 없음'} (${writerProfile?.minecraft_id || 'ID 없음'})\n` +
-                 `**내용**: ${content.trim()}`
-      })
-    });
     toast.success("댓글이 등록되었습니다.");
   } catch (error: any) {
     console.error('댓글 작성 오류:', error.message);
