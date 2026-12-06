@@ -2,6 +2,13 @@ import { cdn } from '@/lib/utils/cdn'
 
 export const NEWFEATURES = [
   {
+    version: "v2.32.0",
+    date: "2026.12.06",
+    title: "각인석 시세 출시",
+    description: `직업별 각인석과 영혼 계약서의 유저상점 평균 시세를 확인하고 제보할 수 있습니다. 시세를 바탕으로 각인 성공 기대 비용도 계산해 줍니다.`,
+    img: cdn("/img/home/whats-new/v2.32.0.png"),
+  },
+  {
     version: "v2.31.0",
     date: "2026.12.02",
     title: "오늘의 이벤트 타이머",
