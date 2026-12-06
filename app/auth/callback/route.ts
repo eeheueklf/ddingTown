@@ -22,8 +22,10 @@ export async function GET(request: Request) {
     
     const { error } = await supabase.auth.exchangeCodeForSession(code)
     if (!error) {
-      // requestUrl.origin을 사용하여 절대 경로 생성
-      return NextResponse.redirect(new URL(next, requestUrl.origin))
+      // next가 외부 주소(https://evil.com, //evil.com, /\evil.com 등)면 홈으로 보낸다 (open redirect 방지)
+      const target = new URL(next, requestUrl.origin)
+      const safe = target.origin === requestUrl.origin ? target : new URL('/', requestUrl.origin)
+      return NextResponse.redirect(safe)
     }
     
     // 에러 로그 확인용 (터미널에 찍힘)
