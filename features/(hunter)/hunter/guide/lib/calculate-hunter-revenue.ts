@@ -29,8 +29,6 @@ const DINO_BASE_VALUE_PER_SAND = (0.70 * 150000 + 0.25 * 200000 + 0.05 * 300000)
 const DINO_CONTRACTS_PER_RESTORATION = 0.70 * 4 + 0.25 * 4 + 0.05 * 8; // 4.2
 // 주사위 눈 평균 3.5, 일반 주사위 ×5, 골드 주사위(10%) ×10
 const ROULETTE_EXPECTED_LOOT_PER_EVENT = 0.9 * 3.5 * 5 + 0.1 * 3.5 * 10; // 19.25
-// 가죽 1장당 기대 판매가 (LEATHER_TIERS 가중 평균)
-export const LEATHER_EXPECTED_PRICE = LEATHER_TIERS.reduce((sum, t) => sum + t.rate * t.price, 0);
 
 export interface HunterRevenueConfig {
   stamina: number;
@@ -68,6 +66,7 @@ export interface HunterRevenueConfig {
   leatherEnabled: boolean;
   bountyHunterLevel: number;
   craftsmanDignityLevel: number;
+  leatherExcludedTiers: number[];
 }
 
 export interface HunterRevenueResult {
@@ -115,6 +114,8 @@ export interface HunterRevenueResult {
   leatherRevenue: number;
   craftsmanBonus: number;
   leatherLootCost: number;
+  craftedLeatherPerDay: number;
+  leatherLootValue: number;
 }
 
 export function calculateHunterRevenue(cfg: HunterRevenueConfig): HunterRevenueResult {
@@ -138,16 +139,22 @@ export function calculateHunterRevenue(cfg: HunterRevenueConfig): HunterRevenueR
   const hideDropRate = BOUNTY_HIDE_RATES[Math.min(5, cfg.bountyHunterLevel ?? 0)] / 100;
   const hidesPerDay = kills * hideDropRate;
   const craftsmanBonus = CRAFTSMAN_DIGNITY_BONUSES[Math.min(9, cfg.craftsmanDignityLevel ?? 0)];
+  const excludedTiers = cfg.leatherExcludedTiers ?? [];
+  const craftedTiers = LEATHER_TIERS.filter((_, i) => !excludedTiers.includes(i));
+  const craftedRate = craftedTiers.reduce((sum, t) => sum + t.rate, 0);
+  const craftedValuePerHide = craftedTiers.reduce((sum, t) => sum + t.rate * t.price, 0);
+  const craftedLeatherPerDay = cfg.leatherEnabled ? hidesPerDay * craftedRate : 0;
   const leatherRevenue = cfg.leatherEnabled
-    ? hidesPerDay * LEATHER_EXPECTED_PRICE * (1 + craftsmanBonus / 100)
+    ? hidesPerDay * craftedValuePerHide * (1 + craftsmanBonus / 100)
     : 0;
-  const leatherLootCost = cfg.leatherEnabled ? hidesPerDay * LOOT_PER_LEATHER : 0;
+  const leatherLootCost = craftedLeatherPerDay * LOOT_PER_LEATHER;
 
   // Contract (전리품 30개 = 계약서 1장, 영혼 1개 = 전리품 15개, 영혼불꽃 2개 = 계약서 1장)
   const totalLootPerDay = kills * sword.lootDrops + soulsPerDay * 15 + lootLuckPerDay + rouletteLootPerDay;
   const effectiveLootForContracts = Math.max(0, totalLootPerDay - leatherLootCost);
-  const contractsPerDay = Math.floor(effectiveLootForContracts / 30);
+  const contractsPerDay = effectiveLootForContracts / 30;
   const soulflamePerContract = cfg.contractMaterialCost / 64 * 2;
+  const leatherLootValue = LOOT_PER_LEATHER / 30 * (cfg.contractPrice - soulflamePerContract);
   const contractMaterialCostPerDay = contractsPerDay * soulflamePerContract;
   const contractRevenue = cfg.contractEnabled
     ? contractsPerDay * (cfg.contractPrice - soulflamePerContract)
@@ -257,5 +264,7 @@ export function calculateHunterRevenue(cfg: HunterRevenueConfig): HunterRevenueR
     leatherRevenue,
     craftsmanBonus,
     leatherLootCost,
+    craftedLeatherPerDay,
+    leatherLootValue,
   };
 }

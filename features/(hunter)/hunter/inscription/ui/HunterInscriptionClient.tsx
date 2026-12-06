@@ -8,6 +8,7 @@ import { HUNTER_ENGRAVING, HUNTER_INSCRIPTION_META, SOUL_CONTRACT } from '@/lib/
 export function HunterInscriptionClient() {
   return (
     <InscriptionSettingLayout
+      job="hunter"
       storageKey="ddingTown_hunter_inscription"
       soulContract={SOUL_CONTRACT.hunter}
       engraving={HUNTER_ENGRAVING}

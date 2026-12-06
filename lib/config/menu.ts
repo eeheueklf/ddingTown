@@ -66,6 +66,7 @@ export const secondaryMenus: Record<JobCategory, MenuItem[]> = {
     { id: 'hu-inscription', label: '각인 세팅', href: '/hunter/inscription', icon: Sparkles, group: '세팅' },
     { id: 'hu-guide', label: '일일 수익 계산', href: '/hunter/guide', icon: Calculator, group: '시뮬레이션' },
     // { id: 'hu-revenue', label: '오늘의 수익', href: '/hunter/revenue', icon: ReceiptIcon, group: '계산기' },
+    { id: 'hu-inscription-price', label: '각인석 시세', href: '/hunter/inscription/price', icon: ChartArea, group: '시세' },
   ],
 }
 

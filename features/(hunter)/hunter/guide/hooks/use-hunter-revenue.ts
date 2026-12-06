@@ -7,13 +7,14 @@ import { calculateHunterRevenue, type HunterRevenueConfig } from '../lib/calcula
 import { useUser } from '@/features/_layouts/hooks/useUser';
 import { getJobConfig } from '@/shared/service/job-config-service';
 import type { HunterConfig } from '@/features/(hunter)/hunter/setting/service/hunter-simulator-service';
+import { useInscriptionMarketAverages } from '@/shared/hooks/use-inscription-prices';
 
 const DEFAULT_CONFIG: HunterRevenueConfig = {
   stamina: 3000,
   swordLevel: 10,
 
   contractEnabled: true,
-  contractPrice: 19500,
+  contractPrice: 26000,
   contractMaterialCost: 512000,
 
   inscriptionEnabled: true,
@@ -21,9 +22,9 @@ const DEFAULT_CONFIG: HunterRevenueConfig = {
   fragmentSearchLevel: 0,
   fragmentResonanceLevel: 0,
   engraveSuccessValue: 383410,
-  roughStonePrice: 150000,
-  neatStonePrice: 300000,
-  preciseStonePrice: 450000,
+  roughStonePrice: 118000,
+  neatStonePrice: 328000,
+  preciseStonePrice: 619000,
 
   predatorEnabled: true,
   predatorSpawnLevel: 0,
@@ -44,6 +45,7 @@ const DEFAULT_CONFIG: HunterRevenueConfig = {
   leatherEnabled: true,
   bountyHunterLevel: 0,
   craftsmanDignityLevel: 0,
+  leatherExcludedTiers: [],
 };
 
 export function useHunterRevenue() {
@@ -76,11 +78,24 @@ export function useHunterRevenue() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user, isUserLoading]);
 
+  const marketAverages = useInscriptionMarketAverages();
+
   const update = useCallback(<K extends keyof HunterRevenueConfig>(key: K, value: HunterRevenueConfig[K]) => {
     setConfig(prev => ({ ...prev, [key]: value }));
   }, [setConfig]);
 
+  const applyMarketPrices = useCallback(() => {
+    if (!marketAverages) return;
+    setConfig(prev => ({
+      ...prev,
+      contractPrice: marketAverages.contract || prev.contractPrice,
+      roughStonePrice: marketAverages.rough || prev.roughStonePrice,
+      neatStonePrice: marketAverages.neat || prev.neatStonePrice,
+      preciseStonePrice: marketAverages.precise || prev.preciseStonePrice,
+    }));
+  }, [marketAverages, setConfig]);
+
   const result = useMemo(() => calculateHunterRevenue(config), [config]);
 
-  return { config, update, result, isLoggedIn: !!user && !isUserLoading };
+  return { config, update, result, applyMarketPrices, hasMarketPrices: !!marketAverages, isLoggedIn: !!user && !isUserLoading };
 }

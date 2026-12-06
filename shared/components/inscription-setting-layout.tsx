@@ -1,20 +1,22 @@
 "use client";
 
 
-import { cdn } from '@/lib/utils/cdn'
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo } from 'react';
+import Link from 'next/link';
 import { useLocalStorage } from '@/shared/hooks/use-local-storage';
 import { useUser } from '@/features/_layouts/hooks/useUser';
 import { ExpertHeader } from './expert-header';
 import { CoinIcon } from '@/shared/components/coin-icon';
-import { Award, Sparkles, AlertCircle } from 'lucide-react';
+import { Award, Sparkles, AlertCircle, ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/utils/format';
-import { STONE_STATS, INSCRIPTION_GOLD, CONTRACT_REQUIRED } from '@/lib/data/inscription';
-import type { InscriptionGrade, InscriptionMeta } from '@/lib/data/inscription';
+import { CONTRACT_REQUIRED } from '@/lib/data/inscription';
+import type { InscriptionGrade, InscriptionJob, InscriptionMeta } from '@/lib/data/inscription';
+import { useInscriptionCostPrices } from '@/shared/hooks/use-inscription-prices';
 
 type LevelEntry = { readonly lv: number; readonly effect: number; readonly minEnhance: number };
 
 export interface InscriptionSettingProps {
+  job: InscriptionJob;
   storageKey: string;
   soulContract: string;
   engraving: Record<string, readonly LevelEntry[]>;
@@ -72,7 +74,7 @@ const THEME_CLASSES = {
   },
 };
 
-const GRADE_COLORS: Record<InscriptionGrade, { badge: string; border: string; activeBorder: string; dot: string; text: string; bg: string }> = {
+export const GRADE_COLORS: Record<InscriptionGrade, { badge: string; border: string; activeBorder: string; dot: string; text: string; bg: string }> = {
   Normal: { badge: 'text-slate-400 bg-slate-500/10 border-slate-500/25', border: 'border-slate-500/20', activeBorder: 'border-slate-500/40', dot: 'bg-slate-400', text: 'text-slate-400', bg: 'bg-slate-500' },
   Rare: { badge: 'text-blue-400 bg-blue-500/10 border-blue-500/25', border: 'border-blue-500/20', activeBorder: 'border-blue-500/40', dot: 'bg-blue-400', text: 'text-blue-400', bg: 'bg-blue-500' },
   Epic: { badge: 'text-violet-400 bg-violet-500/10 border-violet-500/25', border: 'border-violet-500/20', activeBorder: 'border-violet-500/40', dot: 'bg-violet-400', text: 'text-violet-400', bg: 'bg-violet-500' },
@@ -89,45 +91,15 @@ function formatEffect(key: string, effect: number): string {
   return `${effect}%`;
 }
 
-export function InscriptionSettingLayout({ storageKey, soulContract, engraving, meta, title, themeColor, headerImages }: InscriptionSettingProps) {
+export function InscriptionSettingLayout({ job, storageKey, soulContract, engraving, meta, title, themeColor, headerImages }: InscriptionSettingProps) {
   const { user } = useUser();
   const [config, setConfig, resetConfig] = useLocalStorage<Record<string, number>>(storageKey, {});
   const [gradeFilter, setGradeFilter] = useState<InscriptionGrade | 'all'>('all');
-  const [stonePrices, setStonePrices] = useLocalStorage<Record<string, Record<'rough' | 'neat' | 'precise', number>>>(
-    `${storageKey}_stone_prices_by_inscription_v2`,
-    {
-      RELIC_SEARCH: { rough: 33, neat: 62, precise: 198 },
-      MINING_BOOST: { rough: 30, neat: 42, precise: 93 }
-    }
-  );
-  const [contractPrice, setContractPrice] = useLocalStorage<number>(
-    `${storageKey}_contract_price`,
-    0
-  );
+  const { contractPrice } = useInscriptionCostPrices(job);
 
   const entries = useMemo(() => Object.entries(engraving) as [string, readonly LevelEntry[]][], [engraving]);
 
   const [selectedKey, setSelectedKey] = useState<string>(() => entries[0]?.[0] || '');
-  const [shareCopied, setShareCopied] = useState(false);
-
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const encoded = params.get('prices');
-    if (!encoded) return;
-    try {
-      const data = JSON.parse(atob(encoded));
-      if (data.stonePrices && typeof data.stonePrices === 'object') setStonePrices(data.stonePrices);
-      if (typeof data.contractPrice === 'number') setContractPrice(data.contractPrice);
-    } catch { }
-  }, []);
-
-  const handleShare = () => {
-    const encoded = btoa(JSON.stringify({ stonePrices, contractPrice }));
-    const url = `${window.location.origin}${window.location.pathname}?prices=${encoded}`;
-    navigator.clipboard.writeText(url);
-    setShareCopied(true);
-    setTimeout(() => setShareCopied(false), 2000);
-  };
 
   const availableGrades = useMemo(() => {
     const seen = new Set<InscriptionGrade>();
@@ -171,8 +143,6 @@ export function InscriptionSettingLayout({ storageKey, soulContract, engraving, 
   const selectedLevel = config[activeSelectedKey] ?? 0;
   const isSelectedMaxed = selectedMeta ? selectedLevel >= selectedLevels.length : false;
 
-  const activePrices = stonePrices[activeSelectedKey] || { rough: 0, neat: 0, precise: 0 };
-
   const getEffectLabel = (lv: number) => {
     if (lv === 0) return '없음';
     const effectVal = selectedLevels[lv - 1]?.effect;
@@ -190,31 +160,6 @@ export function InscriptionSettingLayout({ storageKey, soulContract, engraving, 
     if (entries[0]?.[0]) setSelectedKey(entries[0][0]);
   };
 
-  const getStoneImage = (grade: 'rough' | 'neat' | 'precise') => {
-    const colorSuffix = {
-      green: 'green',
-      blue: 'blue',
-      rose: 'red',
-      amber: 'yellow',
-      zinc: 'yellow',
-    }[themeColor] || 'green';
-    const gradePrefix = {
-      rough: 'low',
-      neat: 'medium',
-      precise: 'high',
-    }[grade] || 'low';
-    return cdn(`/img/hunter/engraving_stone/${gradePrefix}_${colorSuffix}_engraving_stone.png`);
-  };
-
-  const getExpectedCost = (stoneGrade: 'rough' | 'neat' | 'precise') => {
-    if (!selectedMeta) return null;
-    const stonePrice = (activePrices[stoneGrade] || 0) * 10000;
-    const inscriptionGold = INSCRIPTION_GOLD[selectedMeta.grade][stoneGrade];
-    const contractCost = (CONTRACT_REQUIRED[selectedLevel + 1] ?? 0) * contractPrice * 10000;
-    const successRate = STONE_STATS[stoneGrade].successRate;
-    return Math.round((stonePrice + inscriptionGold + contractCost) / successRate);
-  };
-
   return (
     <div className="min-h-screen text-foreground p-4 md:p-8 font-sans">
       <div className="max-w-6xl mx-auto space-y-8">
@@ -224,8 +169,6 @@ export function InscriptionSettingLayout({ storageKey, soulContract, engraving, 
           themeColor={themeColor}
           userId={user?.id}
           onReset={handleReset}
-          onShare={handleShare}
-          shareCopied={shareCopied}
           wikiUrl="https://wiki.ddingtycoon.kr/ko/articles/%EA%B0%81%EC%9D%B8-%EC%84%B8%EB%B6%80-%EC%A0%95%EB%B3%B4-56fb1459"
           lastUpdated="2026-11-16"
         />
@@ -599,183 +542,16 @@ export function InscriptionSettingLayout({ storageKey, soulContract, engraving, 
               </div>
             </div>
 
-            {/* Expander: In-game Reference Tables */}
-            <div className="bg-card border border-border rounded-2xl p-5 shadow-sm space-y-4">
-              <h4 className="text-xs font-black text-foreground flex items-center gap-1.5">
+            <Link
+              href="/hunter/inscription/price"
+              className="flex items-center justify-between gap-3 bg-card border border-border rounded-2xl p-5 shadow-sm hover:border-foreground/30 transition-colors"
+            >
+              <span className="text-xs font-black text-foreground flex items-center gap-1.5">
                 <AlertCircle className="w-3.5 h-3.5 text-muted-foreground" />
-                각인 비용 & 성공률 정보
-              </h4>
-
-              <div className="space-y-3.5 pt-1">
-                {/* Engraving Stone Prices Input */}
-                <div className="bg-secondary/30 border border-border/40 rounded-xl p-3.5 space-y-2.5">
-                  <span className="text-[9px] font-bold text-muted-foreground block uppercase tracking-wider">
-                    {selectedMeta?.name ?? '선택된 각인'} 시세 설정 (만 골드)
-                  </span>
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                    {([
-                      { key: 'rough', label: '투박한' },
-                      { key: 'neat', label: '단정한' },
-                      { key: 'precise', label: '정교한' },
-                    ] as const).map(({ key, label }) => (
-                      <div key={key} className="space-y-1">
-                        <label className="text-[9px] text-muted-foreground font-bold flex items-center gap-1.5">
-                          <img
-                            src={getStoneImage(key)}
-                            alt={label}
-                            className="w-3.5 h-3.5 object-contain"
-                          />
-                          <span>{label}</span>
-                        </label>
-                        <div className="flex items-center bg-card border border-border rounded-lg focus-within:ring-1 focus-within:ring-ring overflow-hidden">
-                          <input
-                            type="number"
-                            value={activePrices[key] || ''}
-                            onChange={(e) => {
-                              const val = Math.max(0, Number(e.target.value) || 0);
-                              setStonePrices(prev => ({
-                                ...prev,
-                                [activeSelectedKey]: {
-                                  ...(prev[activeSelectedKey] || { rough: 0, neat: 0, precise: 0 }),
-                                  [key]: val
-                                }
-                              }));
-                            }}
-                            className="w-full pl-2 pr-1 py-1 text-xs font-mono text-right bg-transparent text-foreground focus:outline-none"
-                            placeholder="0"
-                          />
-                          <span className="pr-2 pl-0.5 text-[10px] text-muted-foreground/60 select-none font-bold shrink-0">만</span>
-                        </div>
-                      </div>
-                    ))}
-                    {/* Contract Price Input */}
-                    <div className="space-y-1">
-                      <label className="text-[9px] text-muted-foreground font-bold flex items-center gap-1.5">
-                        <Sparkles className="w-3.5 h-3.5 text-purple-400" />
-                        <span>영혼 계약서</span>
-                      </label>
-                      <div className="flex items-center bg-card border border-border rounded-lg focus-within:ring-1 focus-within:ring-ring overflow-hidden">
-                        <input
-                          type="number"
-                          value={contractPrice || ''}
-                          onChange={(e) => {
-                            const val = Math.max(0, Number(e.target.value) || 0);
-                            setContractPrice(val);
-                          }}
-                          className="w-full pl-2 pr-1 py-1 text-xs font-mono text-right bg-transparent text-foreground focus:outline-none"
-                          placeholder="0"
-                        />
-                        <span className="pr-2 pl-0.5 text-[10px] text-muted-foreground/60 select-none font-bold shrink-0">만</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Stone stats table */}
-                <div>
-                  <span className="text-[9px] font-bold text-muted-foreground block mb-1.5 uppercase tracking-wider">각인석 등급별 성공률</span>
-                  <div className="overflow-hidden border border-border/40 rounded-xl">
-                    <table className="w-full text-[10px] text-left">
-                      <thead className="bg-muted/40 font-black border-b border-border/40">
-                        <tr>
-                          <th className="px-3 py-1.5">각인석 등급</th>
-                          <th className="px-3 py-1.5 text-center">성공 확률</th>
-                          <th className="px-3 py-1.5 text-right">소모 루비</th>
-                          <th className="px-3 py-1.5 text-right text-amber-500">성공 기대 비용 ({selectedMeta?.name ?? '선택된 각인'} 기준)</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-border/20 font-mono">
-                        {Object.entries(STONE_STATS).map(([key, stat]) => {
-                          const expected = getExpectedCost(key as 'rough' | 'neat' | 'precise');
-                          return (
-                            <tr key={key} className="hover:bg-muted/20">
-                              <td className="px-3 py-1.5 font-bold font-sans">
-                                <div className="flex items-center gap-1.5">
-                                  <img
-                                    src={getStoneImage(key as 'rough' | 'neat' | 'precise')}
-                                    alt={stat.label}
-                                    className="w-4 h-4 object-contain"
-                                  />
-                                  <span>{stat.label} 각인석</span>
-                                </div>
-                              </td>
-                              <td className="px-3 py-1.5 text-center text-emerald-600 dark:text-emerald-400 font-bold">{(stat.successRate * 100).toFixed(0)}%</td>
-                              <td className="px-3 py-1.5 text-right text-rose-500 font-bold">{stat.ruby}개</td>
-                              <td className="px-3 py-1.5 text-right text-amber-600 dark:text-amber-400 font-bold">
-                                {expected ? (expected >= 10000 ? `${(expected / 10000).toLocaleString(undefined, { maximumFractionDigits: 0 })}만 G` : `${expected.toLocaleString()} G`) : '-'}
-                              </td>
-                            </tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-
-                {/* Gold costs table */}
-                <div>
-                  <span className="text-[9px] font-bold text-muted-foreground block mb-1.5 uppercase tracking-wider">각인 시 소모 골드 비용 (도구 등급 × 각인석)</span>
-                  <div className="overflow-hidden border border-border/40 rounded-xl">
-                    <table className="w-full text-[10px] text-left">
-                      <thead className="bg-muted/40 font-black border-b border-border/40">
-                        <tr>
-                          <th className="px-2.5 py-1.5">도구 등급</th>
-                          <th className="px-2.5 py-1.5">
-                            <div className="flex items-center justify-end gap-1">
-                              <img
-                                src={getStoneImage('rough')}
-                                alt="투박한"
-                                className="w-3.5 h-3.5 object-contain"
-                              />
-                              <span>투박한</span>
-                            </div>
-                          </th>
-                          <th className="px-2.5 py-1.5">
-                            <div className="flex items-center justify-end gap-1">
-                              <img
-                                src={getStoneImage('neat')}
-                                alt="단정한"
-                                className="w-3.5 h-3.5 object-contain"
-                              />
-                              <span>단정한</span>
-                            </div>
-                          </th>
-                          <th className="px-2.5 py-1.5">
-                            <div className="flex items-center justify-end gap-1">
-                              <img
-                                src={getStoneImage('precise')}
-                                alt="정교한"
-                                className="w-3.5 h-3.5 object-contain"
-                              />
-                              <span>정교한</span>
-                            </div>
-                          </th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-border/20 font-mono font-bold">
-                        {Object.entries(INSCRIPTION_GOLD).map(([grade, costs]) => {
-                          const c = GRADE_COLORS[grade as InscriptionGrade];
-                          return (
-                            <tr key={grade} className="hover:bg-muted/20">
-                              <td className={cn("px-2.5 py-1.5 font-sans font-black", c.text)}>{grade}</td>
-                              <td className="px-2.5 py-1.5 text-right text-muted-foreground">
-                                {costs.rough >= 10000 ? `${costs.rough / 10000}만` : costs.rough.toLocaleString()}
-                              </td>
-                              <td className="px-2.5 py-1.5 text-right text-foreground">
-                                {costs.neat >= 10000 ? `${costs.neat / 10000}만` : costs.neat.toLocaleString()}
-                              </td>
-                              <td className="px-2.5 py-1.5 text-right text-amber-500">
-                                {costs.precise >= 10000 ? `${costs.precise / 10000}만` : costs.precise.toLocaleString()}
-                              </td>
-                            </tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              </div>
-            </div>
+                각인 비용 & 성공률 정보는 각인석 시세 페이지에서 확인하세요
+              </span>
+              <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0" />
+            </Link>
           </div>
         </div>
       </div>

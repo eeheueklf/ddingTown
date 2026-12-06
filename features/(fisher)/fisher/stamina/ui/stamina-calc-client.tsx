@@ -29,6 +29,7 @@ import Link from "next/link";
 import { useUser } from "@/features/_layouts/hooks/useUser";
 import { getJobConfig } from "@/shared/service/job-config-service";
 import type { FisherConfig as FullFisherConfig } from "@/features/(fisher)/fisher/setting/service/fisher-simulator-service";
+import { useInscriptionCostPrices } from "@/shared/hooks/use-inscription-prices";
 
 interface FisherConfig {
   deepSea: number;
@@ -204,10 +205,7 @@ export function StaminaCalcClient() {
   }, [user, isUserLoading]);
 
   const [fisherInscription, setFisherInscription] = useLocalStorage<Record<string, number>>(STORAGE_KEYS.FISHER_INSCRIPTION_CONFIG, {});
-  const [contractPrice] = useLocalStorage<number>("ddingTown_fisher_inscription_contract_price", 0);
-  const [inscriptionStonePrices] = useLocalStorage<Record<string, { rough: number; neat: number; precise: number }>>(
-    "ddingTown_fisher_inscription_stone_prices_by_inscription_v2", {}
-  );
+  const { contractPrice, stonePrices: inscriptionStonePrices } = useInscriptionCostPrices("fisher");
   const engraving: EngravingConfig = {
     clamSearch: fisherInscription.CLAM_SEARCH ?? 0,
     seafoodLuck: fisherInscription.SEAFOOD_LUCK ?? 0,

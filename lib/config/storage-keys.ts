@@ -148,6 +148,8 @@ export const STORAGE_KEYS = {
   HUNTER_REVENUE_STAMINA_USED: "hunter-revenue-stamina-used",
   HUNTER_REVENUE_STAMINA_COST: "hunter-revenue-stamina-cost",
   HUNTER_REVENUE_HIDE_EXPERT: "hunter-revenue-hide-expert",
+  HUNTER_INSCRIPTION_PRICE_VIEW: "hunter-inscription-price-view",
+  INSCRIPTION_PRICE_OVERRIDES: "ddingTown_inscription_price_overrides",
 
   // 채광 - 수익 계산
   MINING_SIMULATOR_CONFIG: "mining-simulator-config",

@@ -9,6 +9,7 @@ import { STORAGE_KEYS } from '@/lib/config/storage-keys';
 export function FisherInscriptionClient() {
   return (
     <InscriptionSettingLayout
+      job="fisher"
       storageKey={STORAGE_KEYS.FISHER_INSCRIPTION_CONFIG}
       soulContract={SOUL_CONTRACT.fisher}
       engraving={FISHER_INSCRIPTION_ENGRAVING}

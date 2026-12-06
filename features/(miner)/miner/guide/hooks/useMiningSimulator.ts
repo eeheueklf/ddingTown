@@ -10,6 +10,7 @@ import { calculateMiningSimulation } from '../service/mining-simulator-service';
 import { useUser } from '@/features/_layouts/hooks/useUser';
 import { getJobConfig } from '@/shared/service/job-config-service';
 import type { MinerExpertConfig } from '../../setting/hooks/useMinerSimulator';
+import { useInscriptionCostPrices } from '@/shared/hooks/use-inscription-prices';
 
 export interface MiningConfig {
   targetOre: OreType;
@@ -62,11 +63,7 @@ export function useMiningSimulator() {
   const [config, setConfig] = useLocalStorage<MiningConfig>(STORAGE_KEYS.MINING_SIMULATOR_CONFIG, DEFAULT_CONFIG);
   const [expertConfig, setExpertConfig] = useLocalStorage<ExpertFields>(STORAGE_KEYS.MINER_EXPERT_CONFIG, DEFAULT_EXPERT);
   const [inscriptionRaw, setInscriptionRaw] = useLocalStorage<Record<string, number>>("ddingTown_miner_inscription", {});
-  const [contractPrice] = useLocalStorage<number>("ddingTown_miner_inscription_contract_price", 0);
-  const [stonePrices] = useLocalStorage<Record<string, Record<'rough' | 'neat' | 'precise', number>>>(
-    "ddingTown_miner_inscription_stone_prices_by_inscription_v2",
-    {}
-  );
+  const { contractPrice, stonePrices } = useInscriptionCostPrices("miner");
   const engraving: MinerEngravingConfig = {
     mineralLuck: inscriptionRaw.MINERAL_LUCK ?? 0,
     relicSearch: inscriptionRaw.RELIC_SEARCH ?? 0,

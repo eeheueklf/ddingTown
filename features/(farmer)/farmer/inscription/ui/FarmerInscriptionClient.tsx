@@ -8,6 +8,7 @@ import { FARMER_ENGRAVING, FARMER_INSCRIPTION_META, SOUL_CONTRACT } from '@/lib/
 export function FarmerInscriptionClient() {
   return (
     <InscriptionSettingLayout
+      job="farmer"
       storageKey="ddingTown_farmer_inscription"
       soulContract={SOUL_CONTRACT.farmer}
       engraving={FARMER_ENGRAVING}

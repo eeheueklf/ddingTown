@@ -8,6 +8,7 @@ import { MINER_ENGRAVING, MINER_INSCRIPTION_META, SOUL_CONTRACT } from '@/lib/da
 export function MinerInscriptionClient() {
   return (
     <InscriptionSettingLayout
+      job="miner"
       storageKey="ddingTown_miner_inscription"
       soulContract={SOUL_CONTRACT.miner}
       engraving={MINER_ENGRAVING}

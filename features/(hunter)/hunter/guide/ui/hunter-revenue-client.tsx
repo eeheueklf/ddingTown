@@ -9,7 +9,7 @@ import { ConfigTabBar } from '@/shared/components/config-tab-bar';
 import { CoinIcon } from '@/shared/components/coin-icon';
 import { EngravingCard } from '@/shared/components/engraving-card';
 import { useHunterRevenue } from '../hooks/use-hunter-revenue';
-import { SWORD_DATA, VARIANT_SOUL_RATES, TRAP_SUCCESS_RATES, PREDATOR_SPAWN_RATES, CAPTURE_PRICE_BONUSES, ENGRAVE_SUCCESS_RATES, WRAITH_PRICE_BONUSES, HUNTER_ROULETTE_RATES, LOOT_LUCK_RATES, BOUNTY_HIDE_RATES, CRAFTSMAN_DIGNITY_BONUSES, LEATHER_TIERS } from '@/lib/data/hunter_info';
+import { SWORD_DATA, VARIANT_SOUL_RATES, TRAP_SUCCESS_RATES, PREDATOR_SPAWN_RATES, CAPTURE_PRICE_BONUSES, ENGRAVE_SUCCESS_RATES, WRAITH_PRICE_BONUSES, HUNTER_ROULETTE_RATES, LOOT_LUCK_RATES, BOUNTY_HIDE_RATES, CRAFTSMAN_DIGNITY_BONUSES, LEATHER_TIERS, LOOT_PER_LEATHER } from '@/lib/data/hunter_info';
 import { Label } from '@/shared/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select';
 import { HUNTER_ENGRAVING, HUNTER_INSCRIPTION_META } from '@/lib/data/inscription';
@@ -18,6 +18,7 @@ import { useLocalStorage } from '@/shared/hooks/use-local-storage';
 import { recommendHunterExperts, type HunterEngravingCostConfig } from '../lib/recommend-hunter-experts';
 import { cn } from '@/lib/utils/format';
 import { STAMINA_MIN, STAMINA_MAX, STAMINA_STEP } from '@/lib/config/stamina';
+import { useInscriptionCostPrices } from '@/shared/hooks/use-inscription-prices';
 
 const PER_SET = 64;
 function formatSets(n: number) {
@@ -178,7 +179,12 @@ function ExpertSection({
 
 
 export function HunterRevenueClient() {
-  const { config, update, result, isLoggedIn } = useHunterRevenue();
+  const { config, update, result, applyMarketPrices, hasMarketPrices, isLoggedIn } = useHunterRevenue();
+  const excludedLeatherTiers = config.leatherExcludedTiers ?? [];
+  const toggleLeatherTier = (idx: number) => update(
+    'leatherExcludedTiers',
+    excludedLeatherTiers.includes(idx) ? excludedLeatherTiers.filter(t => t !== idx) : [...excludedLeatherTiers, idx],
+  );
   const [activeTab, setActiveTab] = useState('basic');
   const [activeEngravingTab, setActiveEngravingTab] = useState<'herbivore' | 'inscription'>('herbivore');
   const [itemsCollapsed, setItemsCollapsed] = useState(false);
@@ -191,10 +197,7 @@ export function HunterRevenueClient() {
   const gamePrices = useGamePrices();
   const [excludeStoneValue, setExcludeStoneValue] = useLocalStorage<boolean>('ddingTown_hunter_recommend_exclude_stone', false);
   const [excludeSpValue, setExcludeSpValue] = useLocalStorage<boolean>('ddingTown_hunter_recommend_exclude_sp', false);
-  const [inscriptionContractPrice] = useLocalStorage<number>('ddingTown_hunter_inscription_contract_price', 0);
-  const [inscriptionStonePrices] = useLocalStorage<Record<string, { rough: number; neat: number; precise: number }>>(
-    'ddingTown_hunter_inscription_stone_prices_by_inscription_v2', {}
-  );
+  const { contractPrice: inscriptionContractPrice, stonePrices: inscriptionStonePrices } = useInscriptionCostPrices("hunter");
 
   const engravingCost: HunterEngravingCostConfig = { contractPrice: inscriptionContractPrice, stonePrices: inscriptionStonePrices };
 
@@ -297,12 +300,22 @@ export function HunterRevenueClient() {
                   </div>
 
                   <div className="pt-4 border-t border-border space-y-3">
-                    <Label className="text-xs text-muted-foreground font-semibold">시세</Label>
+                    <div className="flex items-center justify-between">
+                      <Label className="text-xs text-muted-foreground font-semibold">시세</Label>
+                      <button
+                        type="button"
+                        onClick={applyMarketPrices}
+                        disabled={!hasMarketPrices}
+                        className="text-[11px] font-bold text-muted-foreground border border-border px-2.5 py-1 rounded-full hover:border-foreground hover:text-foreground transition-colors disabled:opacity-50 cursor-pointer"
+                      >
+                        각인석 시세 평균으로 덮어쓰기
+                      </button>
+                    </div>
                     <div className="grid grid-cols-2 gap-3">
-                      <NumberInput label="계약서 1개 가격" value={config.contractPrice} onChange={v => update('contractPrice', v)} step={500} placeholder="19,500" />
-                      <NumberInput label="투박한 각인석" value={config.roughStonePrice} onChange={v => update('roughStonePrice', v)} step={1000} placeholder="150,000" />
-                      <NumberInput label="단정한 각인석" value={config.neatStonePrice} onChange={v => update('neatStonePrice', v)} step={1000} placeholder="300,000" />
-                      <NumberInput label="정교한 각인석" value={config.preciseStonePrice} onChange={v => update('preciseStonePrice', v)} step={1000} placeholder="450,000" />
+                      <NumberInput label="계약서 1개 가격" value={config.contractPrice} onChange={v => update('contractPrice', v)} step={500} placeholder="26,000" />
+                      <NumberInput label="투박한 각인석" value={config.roughStonePrice} onChange={v => update('roughStonePrice', v)} step={1000} placeholder="118,000" />
+                      <NumberInput label="단정한 각인석" value={config.neatStonePrice} onChange={v => update('neatStonePrice', v)} step={1000} placeholder="328,000" />
+                      <NumberInput label="정교한 각인석" value={config.preciseStonePrice} onChange={v => update('preciseStonePrice', v)} step={1000} placeholder="619,000" />
                     </div>
                   </div>
 
@@ -560,10 +573,15 @@ export function HunterRevenueClient() {
               </button>
               {leatherTableOpen && (
                 <div className="space-y-1">
+                  <div className="text-[10px] text-muted-foreground pb-1">
+                    명품 1개 재료 전리품 {LOOT_PER_LEATHER}개 → 계약서 환산 {(result.leatherLootValue / 10000).toFixed(1)}만G
+                  </div>
                   {LEATHER_TIERS.map((tier, i) => {
                     const adjustedPrice = tier.price * (1 + CRAFTSMAN_DIGNITY_BONUSES[config.craftsmanDignityLevel] / 100);
+                    const excludable = i < 2;
+                    const excluded = excludedLeatherTiers.includes(i);
                     return (
-                      <div key={i} className="flex items-center justify-between text-xs py-1 border-b border-border/50 last:border-0">
+                      <div key={i} className={cn("flex items-center justify-between text-xs py-1 border-b border-border/50 last:border-0", excluded && "opacity-50")}>
                         <div className="flex items-center gap-2">
                           <span className="w-10 text-right font-mono text-muted-foreground">{(tier.rate * 100).toFixed(0)}%</span>
                           <img
@@ -576,9 +594,22 @@ export function HunterRevenueClient() {
                           <span className="text-foreground">{tier.rarity}</span>
                           <span className="text-[10px] text-muted-foreground">{tier.grade}</span>
                         </div>
-                        <span className="font-mono text-muted-foreground">
-                          {(adjustedPrice / 10000).toFixed(1)}만G
-                        </span>
+                        <div className="flex items-center gap-2">
+                          {excludable && (
+                            <label className="flex items-center gap-1 text-[10px] text-muted-foreground cursor-pointer select-none">
+                              <input
+                                type="checkbox"
+                                checked={excluded}
+                                onChange={() => toggleLeatherTier(i)}
+                                className="w-3 h-3 rounded accent-pink-500"
+                              />
+                              계약서로
+                            </label>
+                          )}
+                          <span className={cn("font-mono", adjustedPrice < result.leatherLootValue ? "text-red-500" : "text-muted-foreground")}>
+                            {(adjustedPrice / 10000).toFixed(1)}만G
+                          </span>
+                        </div>
                       </div>
                     );
                   })}
@@ -614,7 +645,7 @@ export function HunterRevenueClient() {
                     { label: '각인석', img: cdn('/img/hunter/island/suspicious_engraving_stone.png'), revenue: result.inscriptionRevenue, enabled: config.inscriptionEnabled, sub: config.inscriptionEnabled && result.investigationCostPerDay > 0 ? `조사 비용 ${Math.round(result.investigationCostPerDay).toLocaleString()}` : undefined },
                     { label: '육식동물', img: cdn('/img/hunter/island/leopard_egg.png'), revenue: result.predatorRevenue, enabled: config.predatorEnabled, sub: config.predatorEnabled && result.trapCostPerDay > 0 ? `덫 비용 ${Math.round(result.trapCostPerDay).toLocaleString()}` : undefined },
                     { label: '공룡', img: cdn('/img/hunter/island/fossil_sand_1.png'), revenue: result.dinoRevenue, enabled: config.dinoEnabled, sub: config.dinoEnabled && result.dinoContractCost > 0 ? `계약서 ${Math.round(result.dinoContractCost).toLocaleString()}` : undefined },
-                    { label: '가죽 명품', img: cdn('/img/hunter/island/leather_handbag.png'), revenue: result.leatherRevenue, enabled: config.leatherEnabled, sub: config.leatherEnabled && result.hidesPerDay > 0 ? `가죽 ${result.hidesPerDay.toFixed(1)}장 · 품격 +${result.craftsmanBonus}%` : undefined },
+                    { label: '가죽 명품', img: cdn('/img/hunter/island/leather_handbag.png'), revenue: result.leatherRevenue, enabled: config.leatherEnabled, sub: config.leatherEnabled && result.hidesPerDay > 0 ? `명품 ${result.craftedLeatherPerDay.toFixed(1)}/${result.hidesPerDay.toFixed(1)}장 · 품격 +${result.craftsmanBonus}%` : undefined },
                   ].map(({ label, img, revenue, enabled, sub }) => (
                     <div key={label} className={`flex items-center justify-between text-[11px] ${enabled ? '' : 'opacity-40'}`}>
                       <span className="flex items-center gap-1.5 text-white/70">
@@ -754,7 +785,7 @@ export function HunterRevenueClient() {
                         <div className="flex flex-col gap-0.5">
                           <div className={`text-[10px] ${config.contractEnabled ? 'text-gray-700 dark:text-gray-300' : 'text-muted-foreground'}`}>계약서</div>
                           <div className={`font-bold font-mono text-sm leading-tight ${config.contractEnabled ? 'text-gray-700 dark:text-gray-300' : 'text-muted-foreground'}`}>
-                            {result.contractsPerDay}장
+                            {result.contractsPerDay.toFixed(1)}장
                           </div>
                         </div>
                       </div>
@@ -825,11 +856,12 @@ export function HunterRevenueClient() {
                         <div className="grid grid-cols-5 gap-2">
                           {LEATHER_TIERS.map((tier, idx) => {
                             const count = result.hidesPerDay * tier.rate;
+                            const excluded = excludedLeatherTiers.includes(idx);
                             return (
-                              <div key={tier.rarity} className="flex flex-col items-center gap-1 text-center">
+                              <div key={tier.rarity} className={cn("flex flex-col items-center gap-1 text-center", excluded && "opacity-40")}>
                                 <img src={cdn(`/img/hunter/island/soul_leather_${idx + 1}.png`)} alt={tier.rarity} width={24} height={24} className={`object-contain [image-rendering:pixelated] ${!config.leatherEnabled ? 'grayscale' : ''}`} />
                                 <div className={`font-bold font-mono text-sm leading-tight ${config.leatherEnabled ? 'text-pink-700 dark:text-pink-300' : 'text-muted-foreground'}`}>{count.toFixed(2)}<span className="text-[10px] font-normal ml-0.5">장</span></div>
-                                <div className={`text-[9px] leading-tight ${config.leatherEnabled ? 'text-pink-600/70 dark:text-pink-400/70' : 'text-muted-foreground'}`}>{tier.rarity} · {(tier.rate * 100).toFixed(0)}%</div>
+                                <div className={`text-[9px] leading-tight ${config.leatherEnabled ? 'text-pink-600/70 dark:text-pink-400/70' : 'text-muted-foreground'}`}>{tier.rarity} · {excluded ? '계약서' : `${(tier.rate * 100).toFixed(0)}%`}</div>
                               </div>
                             );
                           })}

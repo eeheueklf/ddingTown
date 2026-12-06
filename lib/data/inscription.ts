@@ -15,6 +15,8 @@ export const STONE_STATS = {
   precise: { label: '정교한', successRate: 0.30, ruby: 7 },
 } as const;
 
+export const STONE_GRADES: StoneGrade[] = ['rough', 'neat', 'precise'];
+
 // ── 각인 골드 비용 (도구 등급 × 각인석 등급) ──────────────────────────────
 
 export const INSCRIPTION_GOLD = {
@@ -445,3 +447,33 @@ export const HUNTER_INSCRIPTION_META: Record<keyof typeof HUNTER_ENGRAVING, Insc
   HUNTER_ROULETTE: { name: '사냥꾼 룰렛', icon: '🎲', image: cdn('/img/shared/enchant_icon/engraving/wind_burst.png'), grade: 'Rare', desc: '일정 확률로 주사위가 등장합니다. 주사위 눈의 값 × 5개의 전리품을 얻을 수 있습니다. 10% 확률로 골드 주사위가 등장하기도 하며, 등장 시 주사위 눈의 값 × 10개의 전리품을 획득합니다.' },
   SAND_SEARCH: { name: '모래 탐색', icon: '🏜️', image: cdn('/img/shared/enchant_icon/engraving/treasure_hunter.png'), grade: 'Mythic', desc: '세이지 대검의 모래 획득 확률이 증가합니다.' },
 };
+
+// ── 각인석 시세 키 ────────────────────────────────────────────────────────
+
+export type InscriptionJob = 'miner' | 'fisher' | 'farmer' | 'hunter';
+
+export const INSCRIPTION_JOBS: { id: InscriptionJob; label: string; meta: Record<string, Pick<InscriptionMeta, 'name' | 'grade'>>; engraving: Record<string, readonly unknown[]> }[] = [
+  { id: 'miner', label: '채광', meta: { ...MINER_INSCRIPTION_META, DEEP_LAYER_EYE: { name: '심층의 눈', grade: 'Mythic' } }, engraving: { ...MINER_ENGRAVING, DEEP_LAYER_EYE: [{ lv: 1 }] } },
+  { id: 'fisher', label: '해양', meta: { ...FISHER_INSCRIPTION_META, DEEP_SEA_EYE: { name: '심해의 눈', grade: 'Mythic' } }, engraving: { ...FISHER_INSCRIPTION_ENGRAVING, DEEP_SEA_EYE: [{ lv: 1 }] } },
+  { id: 'farmer', label: '재배', meta: { ...FARMER_INSCRIPTION_META, EARTH_EYE: { name: '대지의 눈', grade: 'Mythic' } }, engraving: { ...FARMER_ENGRAVING, EARTH_EYE: [{ lv: 1 }] } },
+  { id: 'hunter', label: '사냥', meta: { ...HUNTER_INSCRIPTION_META, BEAST_EYE: { name: '맹수의 눈', grade: 'Mythic' } }, engraving: { ...HUNTER_ENGRAVING, BEAST_EYE: [{ lv: 1 }] } },
+];
+
+const STONE_IMAGE_TIER: Record<StoneGrade, string> = { rough: 'low', neat: 'medium', precise: 'high' };
+const JOB_ITEM_COLOR: Record<InscriptionJob, string> = { miner: 'yellow', fisher: 'blue', farmer: 'green', hunter: 'red' };
+
+export function inscriptionStoneImage(job: InscriptionJob, grade: StoneGrade): string {
+  return cdn(`/img/hunter/engraving_stone/${STONE_IMAGE_TIER[grade]}_${JOB_ITEM_COLOR[job]}_engraving_stone.png`);
+}
+
+export function inscriptionStoneKey(job: InscriptionJob, engraving: string, grade: StoneGrade): string {
+  return `${job}:${engraving}:${grade}`;
+}
+
+export function soulContractKey(job: InscriptionJob): string {
+  return `${job}:SOUL_CONTRACT`;
+}
+
+export function soulContractImage(job: InscriptionJob): string {
+  return cdn(`/img/hunter/island/soul_contract_${JOB_ITEM_COLOR[job]}.png`);
+}
