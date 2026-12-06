@@ -411,8 +411,7 @@ export function SeafoodCraftingClient({ engine }: { engine?: CalculatorEngine } 
           {/* Left Column */}
           <div className="lg:col-span-5 space-y-4">
             <section className="bg-card p-6 rounded-2xl shadow-sm border border-border">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-                <h2 className="text-lg font-bold text-foreground">입력창</h2>
+              <div className="flex sm:justify-end mb-6">
                 <div className="flex items-center gap-1.5 flex-wrap">
                   <button
                     type="button"
