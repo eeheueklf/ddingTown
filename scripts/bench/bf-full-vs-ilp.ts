@@ -10,7 +10,7 @@ import { bruteForceFull, BruteForceTimeout } from "./_bf_full";
 // accuracy-vs-ilp.ts 1000 --free-subs --mode=all 과 같은 입력 1,000건
 //   ilp            : 앱 ILP(250ms 예산) 결과를 순차 실행으로 저장
 //   bf --shard=i/n : 완전탐색(건당 제한 --limit=초, 기본 300) 결과를 샤드별 JSONL로 저장 (병렬 실행용)
-//   check-old      : 중간재 없는 500건에서 _bf.ts와 대조
+//   check-old [--shard=i/n] : 중간재 없는 500건에서 _bf.ts와 대조
 //   report         : 집계
 const OUT = "scripts/bench/results/bf-full";
 const CASES = 1_000, MAX_TOTAL = 5_000, SEED = 7;
@@ -57,9 +57,10 @@ function runBf() {
 }
 
 function checkOld() {
+  const [k, n] = (arg("shard") ?? "0/1").split("/").map(Number);
   let same = 0, diff = 0;
   inputs().forEach((input, i) => {
-    if (hasInter(input)) return;
+    if (hasInter(input) || i % n !== k) return;
     const a = bruteForce(input), b = bruteForceFull(input);
     if (a === b) same++; else { diff++; console.log(`case ${i}: _bf ${a} ≠ _bf_full ${b}`); }
   });
