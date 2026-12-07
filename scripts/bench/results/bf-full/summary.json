@@ -1,0 +1,26 @@
+{
+  "seed": 7,
+  "cases": 1000,
+  "node": "v22.18.0",
+  "groups": {
+    "중간재없음": {
+      "match": 500,
+      "mismatch": 0,
+      "unfinished": 0,
+      "missing": 0
+    },
+    "중간재있음": {
+      "match": 500,
+      "mismatch": 0,
+      "unfinished": 0,
+      "missing": 0
+    }
+  },
+  "ilpTimedOut": 0,
+  "bfMs": {
+    "mean": 269.6,
+    "p50": 151.8,
+    "max": 1650.4
+  },
+  "mismatches": []
+}
