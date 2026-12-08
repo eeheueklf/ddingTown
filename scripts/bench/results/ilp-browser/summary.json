@@ -1,0 +1,706 @@
+{
+  "node": "v22.18.0",
+  "os": "Windows 10.0.26300",
+  "cpu": "AMD Ryzen 5 5600G with Radeon Graphics",
+  "logicalCpus": 12,
+  "memGB": 31.4,
+  "seed": 7,
+  "cases": 1000,
+  "warmup": 50,
+  "timeBudgetMs": 250,
+  "generatedAt": "2026-12-08T07:52:15.379Z",
+  "runs": [
+    {
+      "file": "chrome-run1.json",
+      "env": "chrome",
+      "date": "2026-12-08T07:49:49.245Z",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+      "uaData": {
+        "architecture": "x86",
+        "brands": [
+          {
+            "brand": "Chromium",
+            "version": "158"
+          },
+          {
+            "brand": "Not.A/Brand",
+            "version": "24"
+          },
+          {
+            "brand": "Google Chrome",
+            "version": "158"
+          }
+        ],
+        "fullVersionList": [
+          {
+            "brand": "Chromium",
+            "version": "158.0.8127.108"
+          },
+          {
+            "brand": "Not.A/Brand",
+            "version": "24.0.0.0"
+          },
+          {
+            "brand": "Google Chrome",
+            "version": "158.0.8127.108"
+          }
+        ],
+        "mobile": false,
+        "platform": "Windows",
+        "platformVersion": "19.0.0"
+      },
+      "crossOriginIsolated": true,
+      "visibilityState": "visible",
+      "inputsSha256": "d5284b73e10715c7d9028ec47abb562f7db6927d13dc25a3b2df8c89bb95d546",
+      "all": {
+        "n": 1000,
+        "mean": 1.0606050000190734,
+        "p50": 0.27000001072883606,
+        "p95": 1.4800000041723251,
+        "max": 249.86500000953674,
+        "timedOut": 1
+      },
+      "noInter": {
+        "n": 500,
+        "mean": 0.8769000000357627,
+        "p50": 0.24500000476837158,
+        "p95": 1.094999998807907,
+        "max": 138.71499998867512,
+        "timedOut": 0
+      },
+      "inter": {
+        "n": 500,
+        "mean": 1.2443100000023841,
+        "p50": 0.3050000071525574,
+        "p95": 2.1400000005960464,
+        "max": 249.86500000953674,
+        "timedOut": 1
+      },
+      "slowest": [
+        {
+          "i": 167,
+          "ms": 249.86500000953674,
+          "timedOut": true
+        },
+        {
+          "i": 80,
+          "ms": 138.71499998867512,
+          "timedOut": false
+        },
+        {
+          "i": 423,
+          "ms": 77.58500000834465,
+          "timedOut": false
+        }
+      ],
+      "matchIlpJson": 1000,
+      "matchBruteForce": 1000,
+      "mismatches": []
+    },
+    {
+      "file": "chrome-run2.json",
+      "env": "chrome",
+      "date": "2026-12-08T07:49:58.492Z",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+      "uaData": {
+        "architecture": "x86",
+        "brands": [
+          {
+            "brand": "Chromium",
+            "version": "158"
+          },
+          {
+            "brand": "Not.A/Brand",
+            "version": "24"
+          },
+          {
+            "brand": "Google Chrome",
+            "version": "158"
+          }
+        ],
+        "fullVersionList": [
+          {
+            "brand": "Chromium",
+            "version": "158.0.8127.108"
+          },
+          {
+            "brand": "Not.A/Brand",
+            "version": "24.0.0.0"
+          },
+          {
+            "brand": "Google Chrome",
+            "version": "158.0.8127.108"
+          }
+        ],
+        "mobile": false,
+        "platform": "Windows",
+        "platformVersion": "19.0.0"
+      },
+      "crossOriginIsolated": true,
+      "visibilityState": "visible",
+      "inputsSha256": "d5284b73e10715c7d9028ec47abb562f7db6927d13dc25a3b2df8c89bb95d546",
+      "all": {
+        "n": 1000,
+        "mean": 1.08143000023067,
+        "p50": 0.3049999922513962,
+        "p95": 1.790000006556511,
+        "max": 249.8200000077486,
+        "timedOut": 1
+      },
+      "noInter": {
+        "n": 500,
+        "mean": 0.8259700005054473,
+        "p50": 0.2849999964237213,
+        "p95": 1,
+        "max": 114.92000000178814,
+        "timedOut": 0
+      },
+      "inter": {
+        "n": 500,
+        "mean": 1.3368899999558925,
+        "p50": 0.32500000298023224,
+        "p95": 2.1400000005960464,
+        "max": 249.8200000077486,
+        "timedOut": 1
+      },
+      "slowest": [
+        {
+          "i": 167,
+          "ms": 249.8200000077486,
+          "timedOut": true
+        },
+        {
+          "i": 80,
+          "ms": 114.92000000178814,
+          "timedOut": false
+        },
+        {
+          "i": 423,
+          "ms": 84.01500000059605,
+          "timedOut": false
+        }
+      ],
+      "matchIlpJson": 1000,
+      "matchBruteForce": 1000,
+      "mismatches": []
+    },
+    {
+      "file": "chrome-run3.json",
+      "env": "chrome",
+      "date": "2026-12-08T07:50:08.716Z",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+      "uaData": {
+        "architecture": "x86",
+        "brands": [
+          {
+            "brand": "Chromium",
+            "version": "158"
+          },
+          {
+            "brand": "Not.A/Brand",
+            "version": "24"
+          },
+          {
+            "brand": "Google Chrome",
+            "version": "158"
+          }
+        ],
+        "fullVersionList": [
+          {
+            "brand": "Chromium",
+            "version": "158.0.8127.108"
+          },
+          {
+            "brand": "Not.A/Brand",
+            "version": "24.0.0.0"
+          },
+          {
+            "brand": "Google Chrome",
+            "version": "158.0.8127.108"
+          }
+        ],
+        "mobile": false,
+        "platform": "Windows",
+        "platformVersion": "19.0.0"
+      },
+      "crossOriginIsolated": true,
+      "visibilityState": "visible",
+      "inputsSha256": "d5284b73e10715c7d9028ec47abb562f7db6927d13dc25a3b2df8c89bb95d546",
+      "all": {
+        "n": 1000,
+        "mean": 1.3533349997848272,
+        "p50": 0.3800000101327896,
+        "p95": 2.1400000005960464,
+        "max": 250.4150000065565,
+        "timedOut": 1
+      },
+      "noInter": {
+        "n": 500,
+        "mean": 1.1359999997317791,
+        "p50": 0.3499999940395355,
+        "p95": 1.4800000041723251,
+        "max": 151.7199999988079,
+        "timedOut": 0
+      },
+      "inter": {
+        "n": 500,
+        "mean": 1.5706699998378755,
+        "p50": 0.4099999964237213,
+        "p95": 2.9950000047683716,
+        "max": 250.4150000065565,
+        "timedOut": 1
+      },
+      "slowest": [
+        {
+          "i": 167,
+          "ms": 250.4150000065565,
+          "timedOut": true
+        },
+        {
+          "i": 80,
+          "ms": 151.7199999988079,
+          "timedOut": false
+        },
+        {
+          "i": 616,
+          "ms": 103.65000000596046,
+          "timedOut": false
+        }
+      ],
+      "matchIlpJson": 1000,
+      "matchBruteForce": 1000,
+      "mismatches": []
+    },
+    {
+      "file": "edge-run1.json",
+      "env": "edge",
+      "date": "2026-12-08T07:49:13.872Z",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+      "uaData": {
+        "architecture": "x86",
+        "brands": [
+          {
+            "brand": "Chromium",
+            "version": "158"
+          },
+          {
+            "brand": "Not.A/Brand",
+            "version": "24"
+          },
+          {
+            "brand": "Microsoft Edge",
+            "version": "158"
+          }
+        ],
+        "fullVersionList": [
+          {
+            "brand": "Chromium",
+            "version": "158.0.8127.108"
+          },
+          {
+            "brand": "Not.A/Brand",
+            "version": "24.0.0.0"
+          },
+          {
+            "brand": "Microsoft Edge",
+            "version": "158.0.4370.61"
+          }
+        ],
+        "mobile": false,
+        "platform": "Windows",
+        "platformVersion": "19.0.0"
+      },
+      "crossOriginIsolated": true,
+      "visibilityState": "visible",
+      "inputsSha256": "d5284b73e10715c7d9028ec47abb562f7db6927d13dc25a3b2df8c89bb95d546",
+      "all": {
+        "n": 1000,
+        "mean": 1.1161800000369548,
+        "p50": 0.3199999928474426,
+        "p95": 1.625,
+        "max": 250.1550000011921,
+        "timedOut": 1
+      },
+      "noInter": {
+        "n": 500,
+        "mean": 0.9420300000309945,
+        "p50": 0.2849999964237213,
+        "p95": 1.1299999952316284,
+        "max": 157.4750000089407,
+        "timedOut": 0
+      },
+      "inter": {
+        "n": 500,
+        "mean": 1.2903300000429154,
+        "p50": 0.3449999988079071,
+        "p95": 2.239999994635582,
+        "max": 250.1550000011921,
+        "timedOut": 1
+      },
+      "slowest": [
+        {
+          "i": 167,
+          "ms": 250.1550000011921,
+          "timedOut": true
+        },
+        {
+          "i": 80,
+          "ms": 157.4750000089407,
+          "timedOut": false
+        },
+        {
+          "i": 423,
+          "ms": 58.98499999940395,
+          "timedOut": false
+        }
+      ],
+      "matchIlpJson": 1000,
+      "matchBruteForce": 1000,
+      "mismatches": []
+    },
+    {
+      "file": "edge-run2.json",
+      "env": "edge",
+      "date": "2026-12-08T07:49:29.314Z",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+      "uaData": {
+        "architecture": "x86",
+        "brands": [
+          {
+            "brand": "Chromium",
+            "version": "158"
+          },
+          {
+            "brand": "Not.A/Brand",
+            "version": "24"
+          },
+          {
+            "brand": "Microsoft Edge",
+            "version": "158"
+          }
+        ],
+        "fullVersionList": [
+          {
+            "brand": "Chromium",
+            "version": "158.0.8127.108"
+          },
+          {
+            "brand": "Not.A/Brand",
+            "version": "24.0.0.0"
+          },
+          {
+            "brand": "Microsoft Edge",
+            "version": "158.0.4370.61"
+          }
+        ],
+        "mobile": false,
+        "platform": "Windows",
+        "platformVersion": "19.0.0"
+      },
+      "crossOriginIsolated": true,
+      "visibilityState": "visible",
+      "inputsSha256": "d5284b73e10715c7d9028ec47abb562f7db6927d13dc25a3b2df8c89bb95d546",
+      "all": {
+        "n": 1000,
+        "mean": 1.0025900003910064,
+        "p50": 0.3050000071525574,
+        "p95": 1.6799999922513962,
+        "max": 176.84000000357628,
+        "timedOut": 0
+      },
+      "noInter": {
+        "n": 500,
+        "mean": 0.8327200002372265,
+        "p50": 0.2849999964237213,
+        "p95": 1.040000006556511,
+        "max": 104.65999999642372,
+        "timedOut": 0
+      },
+      "inter": {
+        "n": 500,
+        "mean": 1.1724600005447865,
+        "p50": 0.32500000298023224,
+        "p95": 2.3599999994039536,
+        "max": 176.84000000357628,
+        "timedOut": 0
+      },
+      "slowest": [
+        {
+          "i": 167,
+          "ms": 176.84000000357628,
+          "timedOut": false
+        },
+        {
+          "i": 80,
+          "ms": 104.65999999642372,
+          "timedOut": false
+        },
+        {
+          "i": 616,
+          "ms": 74.21500000357628,
+          "timedOut": false
+        }
+      ],
+      "matchIlpJson": 1000,
+      "matchBruteForce": 1000,
+      "mismatches": []
+    },
+    {
+      "file": "edge-run3.json",
+      "env": "edge",
+      "date": "2026-12-08T07:49:39.503Z",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+      "uaData": {
+        "architecture": "x86",
+        "brands": [
+          {
+            "brand": "Chromium",
+            "version": "158"
+          },
+          {
+            "brand": "Not.A/Brand",
+            "version": "24"
+          },
+          {
+            "brand": "Microsoft Edge",
+            "version": "158"
+          }
+        ],
+        "fullVersionList": [
+          {
+            "brand": "Chromium",
+            "version": "158.0.8127.108"
+          },
+          {
+            "brand": "Not.A/Brand",
+            "version": "24.0.0.0"
+          },
+          {
+            "brand": "Microsoft Edge",
+            "version": "158.0.4370.61"
+          }
+        ],
+        "mobile": false,
+        "platform": "Windows",
+        "platformVersion": "19.0.0"
+      },
+      "crossOriginIsolated": true,
+      "visibilityState": "visible",
+      "inputsSha256": "d5284b73e10715c7d9028ec47abb562f7db6927d13dc25a3b2df8c89bb95d546",
+      "all": {
+        "n": 1000,
+        "mean": 1.2846099998056888,
+        "p50": 0.375,
+        "p95": 2.054999992251396,
+        "max": 249.6499999910593,
+        "timedOut": 1
+      },
+      "noInter": {
+        "n": 500,
+        "mean": 1.0657599999606608,
+        "p50": 0.3500000089406967,
+        "p95": 1.4200000017881393,
+        "max": 151.4450000077486,
+        "timedOut": 0
+      },
+      "inter": {
+        "n": 500,
+        "mean": 1.5034599996507167,
+        "p50": 0.41499999165534973,
+        "p95": 2.7650000005960464,
+        "max": 249.6499999910593,
+        "timedOut": 1
+      },
+      "slowest": [
+        {
+          "i": 167,
+          "ms": 249.6499999910593,
+          "timedOut": true
+        },
+        {
+          "i": 80,
+          "ms": 151.4450000077486,
+          "timedOut": false
+        },
+        {
+          "i": 423,
+          "ms": 90.4299999922514,
+          "timedOut": false
+        }
+      ],
+      "matchIlpJson": 1000,
+      "matchBruteForce": 1000,
+      "mismatches": []
+    },
+    {
+      "file": "node-run1.json",
+      "env": "node",
+      "date": "2026-12-08T07:50:15.371Z",
+      "inputsSha256": "d5284b73e10715c7d9028ec47abb562f7db6927d13dc25a3b2df8c89bb95d546",
+      "all": {
+        "n": 1000,
+        "mean": 1.0812935000000066,
+        "p50": 0.36399999999991905,
+        "p95": 1.6286999999999807,
+        "max": 224.31759999999997,
+        "timedOut": 0
+      },
+      "noInter": {
+        "n": 500,
+        "mean": 0.8350966000000083,
+        "p50": 0.3342999999999847,
+        "p95": 1.1923999999999069,
+        "max": 84.10210000000001,
+        "timedOut": 0
+      },
+      "inter": {
+        "n": 500,
+        "mean": 1.3274904000000047,
+        "p50": 0.3990999999999758,
+        "p95": 2.1269999999999527,
+        "max": 224.31759999999997,
+        "timedOut": 0
+      },
+      "slowest": [
+        {
+          "i": 167,
+          "ms": 224.31759999999997,
+          "timedOut": false
+        },
+        {
+          "i": 80,
+          "ms": 84.10210000000001,
+          "timedOut": false
+        },
+        {
+          "i": 423,
+          "ms": 81.95990000000006,
+          "timedOut": false
+        }
+      ],
+      "matchIlpJson": 1000,
+      "matchBruteForce": 1000,
+      "mismatches": []
+    },
+    {
+      "file": "node-run2.json",
+      "env": "node",
+      "date": "2026-12-08T07:50:22.724Z",
+      "inputsSha256": "d5284b73e10715c7d9028ec47abb562f7db6927d13dc25a3b2df8c89bb95d546",
+      "all": {
+        "n": 1000,
+        "mean": 1.453302400000003,
+        "p50": 0.49509999999997945,
+        "p95": 2.130999999999858,
+        "max": 250.12650000000008,
+        "timedOut": 1
+      },
+      "noInter": {
+        "n": 500,
+        "mean": 1.1652458000000008,
+        "p50": 0.4755999999999858,
+        "p95": 1.6123999999999796,
+        "max": 131.90370000000007,
+        "timedOut": 0
+      },
+      "inter": {
+        "n": 500,
+        "mean": 1.7413590000000054,
+        "p50": 0.5123000000000957,
+        "p95": 2.400899999999865,
+        "max": 250.12650000000008,
+        "timedOut": 1
+      },
+      "slowest": [
+        {
+          "i": 167,
+          "ms": 250.12650000000008,
+          "timedOut": true
+        },
+        {
+          "i": 423,
+          "ms": 143.7744,
+          "timedOut": false
+        },
+        {
+          "i": 80,
+          "ms": 131.90370000000007,
+          "timedOut": false
+        }
+      ],
+      "matchIlpJson": 1000,
+      "matchBruteForce": 1000,
+      "mismatches": []
+    },
+    {
+      "file": "node-run3.json",
+      "env": "node",
+      "date": "2026-12-08T07:50:28.974Z",
+      "inputsSha256": "d5284b73e10715c7d9028ec47abb562f7db6927d13dc25a3b2df8c89bb95d546",
+      "all": {
+        "n": 1000,
+        "mean": 1.0349601000000006,
+        "p50": 0.33359999999993306,
+        "p95": 1.5317999999997483,
+        "max": 226.06779999999992,
+        "timedOut": 0
+      },
+      "noInter": {
+        "n": 500,
+        "mean": 0.8084281999999989,
+        "p50": 0.3109999999999786,
+        "p95": 0.9768999999998869,
+        "max": 88.96049999999997,
+        "timedOut": 0
+      },
+      "inter": {
+        "n": 500,
+        "mean": 1.261492000000003,
+        "p50": 0.35989999999992506,
+        "p95": 2.0219999999999345,
+        "max": 226.06779999999992,
+        "timedOut": 0
+      },
+      "slowest": [
+        {
+          "i": 167,
+          "ms": 226.06779999999992,
+          "timedOut": false
+        },
+        {
+          "i": 80,
+          "ms": 88.96049999999997,
+          "timedOut": false
+        },
+        {
+          "i": 423,
+          "ms": 69.04159999999979,
+          "timedOut": false
+        }
+      ],
+      "matchIlpJson": 1000,
+      "matchBruteForce": 1000,
+      "mismatches": []
+    }
+  ],
+  "byEnv": {
+    "chrome": {
+      "meanOfMeans": 1.1651233333448567,
+      "minMean": 1.0606050000190734,
+      "maxMean": 1.3533349997848272,
+      "meanP95": 1.8033333371082942
+    },
+    "edge": {
+      "meanOfMeans": 1.1344600000778833,
+      "minMean": 1.0025900003910064,
+      "maxMean": 1.2846099998056888,
+      "meanP95": 1.7866666615009308
+    },
+    "node": {
+      "meanOfMeans": 1.1898520000000035,
+      "minMean": 1.0349601000000006,
+      "maxMean": 1.453302400000003,
+      "meanP95": 1.7638333333331957
+    }
+  }
+}
