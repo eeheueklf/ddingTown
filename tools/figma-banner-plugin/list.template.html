@@ -70,7 +70,7 @@ td.id { font-family: var(--mono); font-size: 13px; }
   <div class="counts" id="counts"></div>
   <div class="table">
     <table>
-      <thead><tr><th>#</th><th>이름표</th><th>MC 아이디</th><th>도구</th><th>강화</th><th>말풍선 문구</th><th>선 색</th></tr></thead>
+      <thead><tr><th>#</th><th>이름표</th><th>MC 아이디</th><th>도구</th><th>강화</th><th>말풍선 1</th><th>말풍선 2</th><th>선 색</th></tr></thead>
       <tbody id="rows"></tbody>
     </table>
   </div>
@@ -82,22 +82,23 @@ const ROWS = /*ROWS*/[];
 const TOOL = { pickaxe: "곡괭이", hoe: "괭이", sword: "검", stick: "낚싯대" };
 const latest = ROWS.reduce((m, r) => (r.added > m ? r.added : m), "");
 const NEW = ROWS.filter((r) => r.added === latest);
-// 같은 MC 아이디가 앞 줄에 있으면 그 줄(번호, 강화)을 알려 준다.
-const before = (r) => ROWS.filter((p) => p.mcId === r.mcId && p.no < r.no);
+// 신청이 둘 이상이면 이전 신청(도구, 강화)을 알려 준다.
+const before = (r) => r.entries.slice(0, -1);
 const againBadge = (r) => {
   const p = before(r);
-  return p.length ? `<span class="again" title="이전에 같은 MC 아이디로 만든 줄">기존 ${p.map((x) => `#${x.no} +${x.level}`).join(", ")}</span>` : "";
+  return p.length ? `<span class="again" title="이 사람의 이전 신청">기존 ${p.map((x) => `${TOOL[x.item] || esc(x.item)} +${x.level}`).join(", ")}</span>` : "";
 };
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const hex = (c) => c ? "#" + c.map((v) => Math.round(v * 255).toString(16).padStart(2, "0")).join("") : "transparent";
 document.getElementById("rows").innerHTML = ROWS.map((r) => `<tr>
   <td class="n">${r.no}</td><td>${esc(r.label)}${r.added === latest ? '<span class="new">새로</span>' : ""}${againBadge(r)}</td><td class="id">${esc(r.mcId)}</td>
-  <td>${TOOL[r.item] || esc(r.item)}</td><td class="lv"><b>+${r.level}</b></td>
-  <td>${esc(r.comment).replace(/\n/g, "<br>")}</td>
+  <td>${TOOL[r.banner.item] || esc(r.banner.item)}</td><td class="lv"><b>+${r.banner.level}</b></td>
+  <td>${esc(r.banner.comment).replace(/\n/g, "<br>")}</td>
+  <td>${r.banner.comment2 === null ? "—" : esc(r.banner.comment2).replace(/\n/g, "<br>")}</td>
   <td><span class="sw" style="background:${hex(r.lineColor)}" title="${hex(r.lineColor)}"></span></td></tr>`).join("");
 const by = {};
-ROWS.forEach((r) => { const k = r.level >= 15 ? `15강 ${TOOL[r.item]}` : `${r.level}강`; by[k] = (by[k] || 0) + 1; });
-document.getElementById("counts").innerHTML = `<span class="chip">전체 ${ROWS.length}개</span><span class="chip">새로 ${NEW.length}개 (${latest} 추가)</span>` +
+ROWS.forEach((r) => { const b = r.banner; const k = b.level >= 15 ? `15강 ${TOOL[b.item]}` : `${b.level}강`; by[k] = (by[k] || 0) + 1; });
+document.getElementById("counts").innerHTML = `<span class="chip">전체 ${ROWS.length}명</span><span class="chip">새로 ${NEW.length}개 (${latest} 추가)</span>` +
   `<span class="chip">새로 중 기존 유저 ${NEW.filter((r) => before(r).length).length}명</span>` +
   Object.keys(by).sort().map((k) => `<span class="chip">${esc(k)} ${by[k]}</span>`).join("");
 const status = document.getElementById("status");

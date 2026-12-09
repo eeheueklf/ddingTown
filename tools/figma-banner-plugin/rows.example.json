@@ -3,12 +3,9 @@
   "no": 1,
   "label": "예시유저",
   "mcId": "Example_Player1",
-  "item": "pickaxe",
-  "level": 13,
-  "comment": "같은 사람은 최고 강화 신청으로 배너 하나",
   "entries": [
    { "item": "pickaxe", "level": 12, "comment": "가짜 예시 문구입니다", "date": "2026-01-01" },
-   { "item": "pickaxe", "level": 13, "comment": "같은 사람은 최고 강화 신청으로 배너 하나", "date": "2026-01-02" }
+   { "item": "pickaxe", "level": 13, "comment": "최고 강화 신청이 첫 번째 말풍선", "date": "2026-01-02" }
   ],
   "lineColor": [0.9, 0.548, 0.135],
   "added": "2026-01-02"
@@ -17,13 +14,21 @@
   "no": 2,
   "label": "Example_Player2",
   "mcId": "Example_Player2",
-  "item": "stick",
-  "level": 15,
-  "comment": "한글닉이 없으면 mcId를 이름표로 씁니다",
   "entries": [
-   { "item": "stick", "level": 15, "comment": "한글닉이 없으면 mcId를 이름표로 씁니다", "date": "2026-01-01" }
+   { "item": "stick", "level": 14, "comment": "신청이 하나면 두 번째 말풍선은 숨깁니다", "date": "2026-01-01" }
   ],
   "lineColor": [0.604, 0.324, 0.844],
   "added": "2026-01-01"
+ },
+ {
+  "no": 3,
+  "label": "동점예시",
+  "mcId": "Example_Player3",
+  "entries": [
+   { "item": "sword", "level": 15, "comment": "다른 도구 동점은 두 번째 말풍선으로", "date": "2026-01-01" },
+   { "item": "pickaxe", "level": 15, "comment": "가장 최근 최고 강화가 첫 번째 말풍선", "date": "2026-01-02" }
+  ],
+  "lineColor": null,
+  "added": "2026-01-02"
  }
 ]

@@ -5,7 +5,11 @@
 // 템플릿 찾는 규칙 (현재 페이지에서 이름으로 찾음)
 //   프레임 이름: "11강 배너" ~ "14강 배너", "15강 곡괭이|괭이|검|낚싯대 배너"
 //                (15강 도구별 템플릿이 없으면 "15강 배너"를 씀)
-//   프레임 안 레이어 이름: "이름표"(텍스트), "말풍선 문구"(텍스트), "이름표 박스"(선택)
+//   프레임 안 레이어 이름: "이름표"(텍스트), "말풍선 문구"(텍스트), "이름표 박스"(선택),
+//                         "말풍선 문구 2"(텍스트, 선택), "말풍선 2"(두 번째 말풍선 묶음, 선택)
+//
+// 목록 한 줄은 한 사람이고 배너는 한 장이다. build.py가 붙인 banner의
+// comment는 첫 번째 말풍선, comment2는 두 번째 말풍선에 넣고, comment2가 없으면 두 번째 말풍선을 숨긴다.
 
 const BUILT_ROWS = /*ROWS*/[];
 const STORE_KEY = "rows";
@@ -14,13 +18,13 @@ const TOOL_KR = { pickaxe: "곡괭이", hoe: "괭이", sword: "검", stick: "낚
 const COL_GAP = 1600;
 const ROW_GAP = 900;
 
-function templateNames(row) {
-  return row.level >= 15
-    ? [`15강 ${TOOL_KR[row.item]} 배너`, "15강 배너"]
-    : [`${row.level}강 배너`];
+function templateNames(b) {
+  return b.level >= 15
+    ? [`15강 ${TOOL_KR[b.item]} 배너`, "15강 배너"]
+    : [`${b.level}강 배너`];
 }
 function bannerName(row) {
-  return `WEBBANNER ${row.mcId} +${row.level}`;
+  return `WEBBANNER ${row.mcId} +${row.banner.level}`;
 }
 
 async function loadFonts(text) {
@@ -96,11 +100,14 @@ function parseRows(text) {
     throw new Error("붙여넣은 내용이 목록 형식이 아니에요. 목록 페이지의 '목록 복사' 버튼으로 다시 복사해 주세요.");
   }
   if (!Array.isArray(rows) || !rows.length) throw new Error("붙여넣은 목록이 비어 있어요.");
+  const okBanner = (b) =>
+    b && typeof b.comment === "string" && (b.comment2 === null || typeof b.comment2 === "string") &&
+    Number.isInteger(b.level) && TOOL_KR[b.item];
   rows.forEach((r, i) => {
     const ok =
       r && typeof r.label === "string" && typeof r.mcId === "string" &&
-      typeof r.comment === "string" && Number.isInteger(r.level) && TOOL_KR[r.item];
-    if (!ok) throw new Error(`${i + 1}번째 줄의 형식이 맞지 않아요.`);
+      okBanner(r.banner);
+    if (!ok) throw new Error(`${i + 1}번째 줄의 형식이 맞지 않아요. build.py로 만든 목록 페이지에서 다시 복사해 주세요.`);
   });
   return rows;
 }
@@ -187,12 +194,14 @@ async function main() {
 
   for (const row of ROWS) {
     if (made.length >= limit) break;
-    const label = `${row.no}. ${row.mcId} +${row.level}`;
-    if (existing.has(bannerName(row))) {
+    const b = row.banner;
+    const name = bannerName(row);
+    const label = `${row.no}. ${row.mcId} +${b.level}`;
+    if (existing.has(name)) {
       report.skipped.push(`${label}: 이미 같은 이름의 배너가 있어요`);
       continue;
     }
-    const names = templateNames(row);
+    const names = templateNames(b);
     const tpl = names.map((n) => templates[n]).find(Boolean);
     if (!tpl) {
       report.skipped.push(`${label}: "${names[0]}" 템플릿이 없어요`);
@@ -204,7 +213,7 @@ async function main() {
     }
     const banner = tpl.clone();
     try {
-      banner.name = bannerName(row);
+      banner.name = name;
       page.appendChild(banner);
       banner.x = x0 + (slot % 2) * COL_GAP;
       banner.y = y0 + Math.floor(slot / 2) * ROW_GAP;
@@ -212,7 +221,16 @@ async function main() {
       const nameBox = findIn(banner, "이름표 박스");
       const bubble = findIn(banner, "말풍선 문구", "TEXT");
       await setName(nameText, nameBox, row.label);
-      await setBubble(bubble, row.comment);
+      await setBubble(bubble, b.comment);
+      const bubble2 = findIn(banner, "말풍선 문구 2", "TEXT");
+      const bubble2Group = findIn(banner, "말풍선 2");
+      if (b.comment2 && bubble2) {
+        await setBubble(bubble2, b.comment2);
+      } else {
+        if (bubble2Group) bubble2Group.visible = false;
+        if (bubble2) bubble2.visible = false;
+        if (b.comment2) report.warnings.push(`${label}: "${tpl.name}"에 "말풍선 문구 2" 레이어가 없어 두 번째 말풍선 문구를 넣지 못했어요`);
+      }
       recolorLines(banner, row.lineColor, nameBox ? [nameBox] : []);
       made.push(banner);
       slot++;
