@@ -1,0 +1,116 @@
+<title>띵타이쿤 배너 목록</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=IBM+Plex+Sans+KR:wght@400;600&family=IBM+Plex+Mono:wght@400&display=swap">
+<style>
+/* Layout: one column — short header with the copy action, then the full list as a table. */
+:root {
+  --bg: #f4f6f2; --surface: #ffffff; --fg: #1f2a22; --muted: #5d6b61;
+  --line: #d9e0d8; --accent: #2f7a4f; --accent-fg: #ffffff; --warn: #a65a00;
+  --display: "Gowun Dodum", "IBM Plex Sans KR", sans-serif;
+  --body: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #141a16; --surface: #1c241f; --fg: #e4ece5; --muted: #9aab9f;
+  --line: #2f3b33; --accent: #62c08a; --accent-fg: #0f1a13; --warn: #f0a849; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #141a16; --surface: #1c241f; --fg: #e4ece5; --muted: #9aab9f;
+  --line: #2f3b33; --accent: #62c08a; --accent-fg: #0f1a13; --warn: #f0a849; color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font: 15px/1.55 var(--body); }
+.wrap { max-width: 1040px; margin: 0 auto; padding-block: 32px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 20px; }
+h1 { font: 400 2rem/1.2 var(--display); margin: 0; text-wrap: balance; }
+.meta { color: var(--muted); margin: 4px 0 0; }
+header { display: flex; flex-wrap: wrap; gap: 16px; align-items: end; justify-content: space-between; }
+header > div { min-width: 0; }
+.actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+button { font: 600 15px var(--body); background: var(--accent); color: var(--accent-fg); border: 0;
+  border-radius: 8px; padding: 10px 18px; cursor: pointer; }
+button.ghost { background: transparent; color: var(--accent); box-shadow: inset 0 0 0 1.5px var(--accent); }
+.new { display: inline-block; margin-left: 6px; font-size: 11px; font-weight: 600; letter-spacing: .04em;
+  color: var(--accent-fg); background: var(--accent); border-radius: 999px; padding: 0 7px; vertical-align: 1px; }
+.again { display: inline-block; margin-left: 6px; font-size: 11px; font-weight: 600; color: var(--warn);
+  border: 1px solid var(--warn); border-radius: 999px; padding: 0 7px; vertical-align: 1px; white-space: nowrap; }
+button:focus-visible { outline: 3px solid var(--fg); outline-offset: 2px; }
+#status { color: var(--muted); font-size: 14px; }
+.how { margin: 0; padding-left: 1.2em; color: var(--muted); }
+.counts { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; font-size: 13px; color: var(--muted);
+  font-variant-numeric: tabular-nums; }
+.table { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+table { border-collapse: collapse; width: 100%; min-width: 720px; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 12px; letter-spacing: .06em; color: var(--muted); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+td.n, td.lv { font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.id { font-family: var(--mono); font-size: 13px; }
+.lv b { font-weight: 600; }
+.sw { display: inline-block; width: 18px; height: 18px; border-radius: 4px; border: 1px solid var(--line); vertical-align: middle; }
+#json { width: 100%; height: 8em; font: 12px var(--mono); }
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <h1>띵타이쿤 배너 목록</h1>
+      <p class="meta">/*UPDATED*/ 기준 · 디스코드 '도구 등록 알리미' 채널에서 정리</p>
+    </div>
+    <div class="actions">
+      <button id="copyNew" type="button">새 유저만 복사</button>
+      <button id="copy" type="button" class="ghost">전체 복사</button>
+      <span id="status" role="status"></span>
+    </div>
+  </header>
+  <ol class="how">
+    <li>'새 유저만 복사'(<span class="new">새로</span> 표시된 줄)나 '전체 복사'를 누르세요.</li>
+    <li>Figma에서 플러그인 '띵타이쿤 배너 생성' → '목록 붙여넣고 만들기'를 열고 붙여넣으세요.</li>
+    <li>'1개만 먼저 만들기' 또는 '전체 만들기'를 누르세요. 이미 만든 배너는 건너뛰어요.</li>
+  </ol>
+  <div class="counts" id="counts"></div>
+  <div class="table">
+    <table>
+      <thead><tr><th>#</th><th>이름표</th><th>MC 아이디</th><th>도구</th><th>강화</th><th>말풍선 1</th><th>말풍선 2</th><th>선 색</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+  <textarea id="json" readonly hidden aria-label="목록 JSON"></textarea>
+</div>
+
+<script>
+const ROWS = /*ROWS*/[];
+const TOOL = { pickaxe: "곡괭이", hoe: "괭이", sword: "검", stick: "낚싯대" };
+const latest = ROWS.reduce((m, r) => (r.added > m ? r.added : m), "");
+const NEW = ROWS.filter((r) => r.added === latest);
+// 신청이 둘 이상이면 이전 신청(도구, 강화)을 알려 준다.
+const before = (r) => r.entries.slice(0, -1);
+const againBadge = (r) => {
+  const p = before(r);
+  return p.length ? `<span class="again" title="이 사람의 이전 신청">기존 ${p.map((x) => `${TOOL[x.item] || esc(x.item)} +${x.level}`).join(", ")}</span>` : "";
+};
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const hex = (c) => c ? "#" + c.map((v) => Math.round(v * 255).toString(16).padStart(2, "0")).join("") : "transparent";
+document.getElementById("rows").innerHTML = ROWS.map((r) => `<tr>
+  <td class="n">${r.no}</td><td>${esc(r.label)}${r.added === latest ? '<span class="new">새로</span>' : ""}${againBadge(r)}</td><td class="id">${esc(r.mcId)}</td>
+  <td>${TOOL[r.banner.item] || esc(r.banner.item)}</td><td class="lv"><b>+${r.banner.level}</b></td>
+  <td>${esc(r.banner.comment).replace(/\n/g, "<br>")}</td>
+  <td>${r.banner.comment2 === null ? "—" : esc(r.banner.comment2).replace(/\n/g, "<br>")}</td>
+  <td><span class="sw" style="background:${hex(r.lineColor)}" title="${hex(r.lineColor)}"></span></td></tr>`).join("");
+const by = {};
+ROWS.forEach((r) => { const b = r.banner; const k = b.level >= 15 ? `15강 ${TOOL[b.item]}` : `${b.level}강`; by[k] = (by[k] || 0) + 1; });
+document.getElementById("counts").innerHTML = `<span class="chip">전체 ${ROWS.length}명</span><span class="chip">새로 ${NEW.length}개 (${latest} 추가)</span>` +
+  `<span class="chip">새로 중 기존 유저 ${NEW.filter((r) => before(r).length).length}명</span>` +
+  Object.keys(by).sort().map((k) => `<span class="chip">${esc(k)} ${by[k]}</span>`).join("");
+const status = document.getElementById("status");
+const box = document.getElementById("json");
+function copy(rows) {
+  const json = JSON.stringify(rows);
+  box.value = json;
+  navigator.clipboard.writeText(json).then(
+    () => { box.hidden = true; status.textContent = `${rows.length}개 복사됨`; },
+    () => { box.hidden = false; box.focus(); box.select(); status.textContent = "자동 복사가 막혔어요. 아래 칸이 선택돼 있으니 Ctrl+C로 복사하세요."; }
+  );
+}
+document.getElementById("copyNew").addEventListener("click", () => copy(NEW));
+document.getElementById("copy").addEventListener("click", () => copy(ROWS));
+</script>
