@@ -15,6 +15,7 @@ const DEFAULT_EXPERT: FarmerConfig = {
   baseDrop: 0, harvestRange: 0, humanTractor: 0, processSlot: 0, seedPlant: 0,
   freshKeep: 0, milkSlot: 0, coffeePrice: 0, coffeeTray: 0,
   barista: 0, coffeeKeep: 0, fastWarm: 0, coffeeClick: 0,
+  floristIntro: 0, fragranceHandler: 0, beautyPeak: 0, sparkleKeep: 0,
 };
 
 const BOX_TO_INDIVIDUAL = 3456; // 1상자 = 54세트 = 3456개
