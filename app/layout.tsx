@@ -44,6 +44,9 @@ export const metadata: Metadata = {
     description: '띵타이쿤 비공식 팬사이트. 세이지 강화·수수료·채광 수익·해양 연금·공예 계산기',
     images: [cdn('/img/shared/icon.png')],
   },
+  verification: {
+    google: 'osKLdMQ1JZk1wWO321nC9GFGT-kj8-SKK8DgeZLkJEo',
+  },
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
