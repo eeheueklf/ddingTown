@@ -1,0 +1,68 @@
+# 띵타이쿤 배너 생성 (Figma 플러그인)
+
+명예의 전당 인증 목록으로 홈 배너를 만드는 Figma 개발용(로컬) 플러그인입니다.
+강화 수치(15강은 도구까지)에 맞는 템플릿 프레임을 복제해 유저마다 이름표, 말풍선 문구, 선 색을 바꿉니다.
+캐릭터 이미지는 바꾸지 않습니다. 템플릿을 복제만 하고 원본은 수정하지 않습니다.
+
+전체 운영 흐름은 [`docs/verification-automation.md`](../../docs/verification-automation.md)에 있습니다.
+
+## 파일
+
+| 파일 | 역할 |
+| --- | --- |
+| `manifest.json` | Figma 플러그인 정의. 메뉴 3개: 목록 붙여넣고 만들기 / 1개만 먼저 만들기 / 전체 만들기. 네트워크 접근 없음 |
+| `code.template.js` | 플러그인 본체. `/*ROWS*/[]` 자리에 목록이 들어갑니다 |
+| `list.template.html` | 사람이 검수하고 '새 유저만 복사' / '전체 복사'를 누르는 목록 페이지 |
+| `build.py` | `rows.json` → `code.js`(플러그인), `list.html`(목록 페이지) 생성 |
+| `linecolor.py` | 스킨 렌더 이미지에서 선 색 하나를 뽑는 함수 `line_color(path)` (Pillow 필요) |
+| `rows.example.json` | 가짜 예시 목록 |
+
+`rows.json`, `code.js`, `list.html`, 스킨 이미지(`*.png`)는 실제 유저 정보(MC 아이디, 코멘트)가 들어가므로 커밋하지 않습니다(`.gitignore`).
+
+## 입력 형식 (`rows.json`)
+
+배열이고, 한 줄이 배너 하나입니다.
+
+| 필드 | 타입 | 설명 |
+| --- | --- | --- |
+| `no` | number | 목록 번호. 앞 번호부터 만듭니다 |
+| `label` | string | 이름표 글자. 한글닉, 없으면 MC 아이디 |
+| `mcId` | string | 마인크래프트 아이디. 배너 레이어 이름과 '기존' 표시에 씁니다 |
+| `item` | `"pickaxe"` \| `"hoe"` \| `"sword"` \| `"stick"` | 도구. DB `item_verifications.item_type` 값 그대로 |
+| `level` | integer | 강화 수치. 11~15 |
+| `comment` | string | 말풍선 문구. 마크다운 기호(`**` 등)는 뺀 상태 |
+| `lineColor` | `[r, g, b]` (0~1) 또는 `null` | 선 색. `null`이면 템플릿 색 그대로 |
+| `added` | `"YYYY-MM-DD"` | 목록에 추가한 날짜. 가장 최근 날짜의 줄이 '새로' 묶음입니다 |
+
+플러그인은 붙여넣은 목록의 `label`, `mcId`, `comment`, `level`, `item`을 검사하고, 형식이 틀리면 몇 번째 줄인지 알려 줍니다.
+
+## 빌드
+
+Python 3만 있으면 됩니다(`linecolor.py`를 쓸 때만 Pillow 필요).
+
+```sh
+cd tools/figma-banner-plugin
+cp rows.example.json rows.json   # 실제 목록이면 이 단계 대신 rows.json을 채운다
+python build.py                  # code.js, list.html 생성
+```
+
+## Figma에 불러오기
+
+1. Figma 데스크톱 앱 → Plugins → Development → Import plugin from manifest… → 이 폴더의 `manifest.json`.
+2. 배너 템플릿이 있는 페이지를 엽니다. 현재 페이지에서 이름으로 템플릿을 찾습니다.
+   - 프레임: `11강 배너` ~ `14강 배너`, `15강 곡괭이|괭이|검|낚싯대 배너` (도구별 15강이 없으면 `15강 배너`)
+   - 프레임 안 레이어: `이름표`(텍스트), `말풍선 문구`(텍스트), `이름표 박스`(선택)
+3. `list.html`에서 '새 유저만 복사'(가장 최근 `added` 줄) 또는 '전체 복사'를 누릅니다.
+4. 플러그인 '목록 붙여넣고 만들기'에 붙여넣고 '1개만 먼저 만들기' 또는 '전체 만들기'를 누릅니다.
+
+만든 배너는 페이지 맨 아래에 두 줄로 놓이고 이름은 `WEBBANNER <mcId> +<level>`입니다.
+같은 이름의 배너가 이미 있으면 건너뛰므로, 같은 목록을 다시 붙여넣어도 중복으로 만들지 않습니다.
+마지막에 만든 배너 / 건너뜀 / 실패 / 참고 사항을 창으로 보여 줍니다.
+
+## 선 색
+
+`linecolor.py`에는 명령줄 진입점이 없습니다. 스킨 렌더 이미지(예: `https://mc-heads.net/body/<mcId>/300`)를 받아 `line_color(path)`를 호출하고 결과를 `lineColor`에 넣습니다. 지금은 이 단계를 Claude Code가 목록을 정리할 때 함께 합니다.
+
+```sh
+python -c "from linecolor import line_color; print(line_color('skin.png'))"
+```

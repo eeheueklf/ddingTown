@@ -18,6 +18,7 @@ node_modules
 .vercel
 *.tsbuildinfo
 
-.claude
+.claude/*
+!.claude/skills/
 CLAUDE.md
 /MARS-release

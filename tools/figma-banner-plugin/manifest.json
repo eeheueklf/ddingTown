@@ -1,0 +1,14 @@
+{
+  "name": "띵타이쿤 배너 생성",
+  "id": "ttingtycoon-banner-generator-local",
+  "api": "1.0.0",
+  "main": "code.js",
+  "editorType": ["figma"],
+  "documentAccess": "dynamic-page",
+  "menu": [
+    { "name": "목록 붙여넣고 만들기", "command": "paste" },
+    { "name": "1개만 먼저 만들기", "command": "one" },
+    { "name": "전체 만들기", "command": "all" }
+  ],
+  "networkAccess": { "allowedDomains": ["none"] }
+}
