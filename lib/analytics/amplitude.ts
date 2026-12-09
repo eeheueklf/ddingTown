@@ -4,7 +4,15 @@ export function init() {
   if (typeof window === 'undefined') return
   const apiKey = process.env.NEXT_PUBLIC_AMPLITUDE_API_KEY
   if (!apiKey) return
-  amplitude.init(apiKey, { autocapture: false })
+  amplitude.init(apiKey, {
+    autocapture: {
+      sessions: true,
+      pageViews: { trackHistoryChanges: 'pathOnly' },
+      attribution: false,
+      fileDownloads: false,
+      formInteractions: false,
+    },
+  })
 }
 
 export function trackEvent(name: string, properties?: Record<string, unknown>) {
