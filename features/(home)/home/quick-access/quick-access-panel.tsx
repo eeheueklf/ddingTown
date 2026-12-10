@@ -15,9 +15,6 @@ export function QuickAccessPanel() {
   if (!mounted) {
     return (
       <section className="relative overflow-hidden rounded-2xl border border-border/40 bg-card/40 backdrop-blur-xl p-4 sm:p-5 shadow-sm">
-        {/* 세련된 배경 글로우 */}
-        <div className="absolute top-0 left-1/4 w-1/2 h-1/2 bg-primary/10 rounded-full blur-[80px] pointer-events-none" />
-        <div className="absolute bottom-0 right-0 w-1/3 h-1/3 bg-blue-500/10 rounded-full blur-[60px] pointer-events-none" />
 
         <div className="relative flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 border-b border-border/30 pb-3.5">
           <div className="flex items-center gap-3">
@@ -45,9 +42,6 @@ export function QuickAccessPanel() {
 
   return (
     <section className="relative overflow-hidden rounded-2xl border border-border/40 bg-card/40 backdrop-blur-xl p-4 sm:p-5 shadow-sm">
-      {/* 세련된 배경 글로우 */}
-      <div className="absolute top-0 left-1/4 w-1/2 h-1/2 bg-primary/10 rounded-full blur-[80px] pointer-events-none" />
-      <div className="absolute bottom-0 right-0 w-1/3 h-1/3 bg-blue-500/10 rounded-full blur-[60px] pointer-events-none" />
       <div className="relative grid grid-cols-4 justify-items-center gap-2.5 sm:flex sm:flex-wrap sm:gap-3">
         {displayed.map(({ tool, pinned, isFallback }) => (
           <ToolCard

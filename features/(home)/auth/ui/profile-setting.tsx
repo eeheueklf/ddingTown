@@ -239,7 +239,6 @@ export function ProfileSetting() {
         className="lg:col-span-8 flex flex-col gap-6"
       >
         <div className="glass-card rounded-3xl border border-border/40 p-6 flex flex-col gap-5 relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-24 h-24 bg-primary/5 rounded-full blur-2xl pointer-events-none" />
 
           <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5">
             {/* 3 Grid Inputs */}
@@ -414,7 +413,6 @@ export function ProfileSetting() {
           variants={itemVariants}
           className="rounded-2xl bg-muted/20 border border-border/30 p-4 space-y-2 relative overflow-hidden select-none"
         >
-          <div className="absolute top-0 right-0 w-24 h-24 bg-primary/5 rounded-full blur-2xl pointer-events-none" />
           <p className="flex items-center gap-1.5 text-xs font-bold text-muted-foreground/90">
             <Info className="size-4 shrink-0 text-primary/80" />
             보안 및 가이드 안내

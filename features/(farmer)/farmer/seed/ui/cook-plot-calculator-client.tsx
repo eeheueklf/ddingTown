@@ -635,9 +635,6 @@ function Header() {
           ))}
         </div>
         <div>
-          <span className="text-[10px] font-semibold tracking-widest text-muted-foreground uppercase">
-            Farmer Cook
-          </span>
           <h1 className="text-xl md:text-2xl font-black tracking-tight leading-tight text-foreground">
             경작지 계산기
           </h1>
@@ -661,7 +658,6 @@ function Header() {
       </div>
       <div className="hidden md:flex items-center gap-1.5 text-[11px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2.5 py-1.5 rounded-full border border-emerald-200 dark:border-emerald-800">
         <span className="relative flex h-2 w-2">
-          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
           <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
         </span>
         자동 저장 중

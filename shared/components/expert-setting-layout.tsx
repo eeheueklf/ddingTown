@@ -143,18 +143,6 @@ export function ExpertSettingLayout<TCat extends string>({
     return `+${effectVal}${selectedSkill.unit}`;
   };
 
-  // Glow color matching category type
-  const auraColorClass = useMemo(() => {
-    const cat = selectedSkill.category;
-    if (cat === 'harvest' || cat === 'common') return 'bg-green-500';
-    if (cat === 'coffee' || cat === 'island') return 'bg-yellow-600';
-    if (cat === 'hunt') return 'bg-rose-500';
-    if (cat === 'combo' || cat === 'slot' || cat === 'kitchen') return 'bg-orange-500';
-    if (cat === 'soul' || cat === 'craft') return 'bg-purple-500';
-    if (cat === 'capture' || cat === 'ship' || cat === 'fish') return 'bg-sky-500';
-    return 'bg-primary';
-  }, [selectedSkill.category]);
-
   const imgBorderColor = useMemo(() => {
     if (themeColor === 'green') return 'border-green-500/30';
     if (themeColor === 'rose') return 'border-rose-500/30';
@@ -204,7 +192,6 @@ export function ExpertSettingLayout<TCat extends string>({
           <div className="lg:col-span-5 space-y-6">
             {/* Skill Inspector */}
             <div className="bg-card border border-border rounded-2xl p-5 shadow-sm space-y-6 relative overflow-hidden">
-              <div className={`absolute top-0 right-0 w-32 h-32 blur-3xl rounded-full opacity-[0.04] pointer-events-none ${auraColorClass}`} />
 
               {/* Inspector Header */}
               <div className="flex items-start gap-4">

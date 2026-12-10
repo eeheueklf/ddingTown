@@ -31,16 +31,13 @@ export function Header() {
           />
         </div>
         <div>
-          <span className="text-[10px] font-black font-mono bg-primary/10 text-primary px-1.5 py-0.5 rounded shadow-sm">
-            CALCULATOR
-          </span>
           <h1 className="text-xl md:text-2xl font-black tracking-tight leading-tight text-foreground flex items-center gap-2">
             연금 계산기
             <span className="text-[10px] font-black font-mono bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 px-1.5 py-0.5 rounded shadow-sm">
               v2
             </span>
           </h1>
-          <p className="text-muted-foreground text-xs mt-0.5">정밀한 계산으로 최적의 결과를 도출합니다</p>
+          <p className="text-muted-foreground text-xs mt-0.5">보유 어패류로 만들 수 있는 연금품 조합과 예상 수익을 계산합니다</p>
           <div className="flex flex-wrap items-center gap-2 mt-2">
             <a
               href="https://wiki.ddingtycoon.kr/ko/articles/%EC%A0%9C%EC%9E%91-%EC%8B%9C%EC%84%A4-804e71dc#%F0%9F%AA%B8-%EC%97%B0%EA%B8%88-%EC%A0%9C%EC%9E%91-%EC%8B%9C%EC%84%A4"
@@ -66,7 +63,6 @@ export function Header() {
         </Link>
         <div className="flex items-center gap-1.5 text-[11px] font-bold text-blue-700 dark:text-blue-300 border border-blue-300 dark:border-blue-600 px-2.5 py-1.5 rounded-full">
           <span className="relative flex h-2 w-2">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-500 dark:bg-blue-400 opacity-75"></span>
             <span className="relative inline-flex rounded-full h-2 w-2 bg-blue-500 dark:bg-blue-400"></span>
           </span>
           자동 저장 중

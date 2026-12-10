@@ -30,8 +30,6 @@ export function Header() {
                     />
                 </div>
                 <div>
-                    <span className="text-[10px] font-semibold tracking-widest text-muted-foreground uppercase">Jewel Crafting Calculator</span>
-
                     <h1 className="text-xl md:text-2xl font-black tracking-tight leading-tight text-foreground">
                         세공 순이익 계산
                     </h1>
@@ -68,7 +66,6 @@ export function Header() {
                 </Link>
                 <div className="flex items-center gap-1.5 text-[11px] font-bold text-violet-700 dark:text-violet-300 border border-violet-300 dark:border-violet-600 px-2.5 py-1.5 rounded-full">
                     <span className="relative flex h-2 w-2">
-                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-violet-500 dark:bg-violet-400 opacity-75"></span>
                         <span className="relative inline-flex rounded-full h-2 w-2 bg-violet-500 dark:bg-violet-400"></span>
                     </span>
                     자동 저장 중

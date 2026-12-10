@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useRef, useCallback } from "react"
-import { Pencil, Download, Copy, ExternalLink, RefreshCw } from "lucide-react"
+import { Pencil, Download, Copy, ExternalLink, RefreshCw, Sparkles } from "lucide-react"
 import { toPng, toBlob } from "html-to-image"
 import { toast } from "sonner"
 import { cn } from "@/lib/utils/format"
@@ -253,7 +253,7 @@ export function FoodPriceClient() {
                         aria-pressed={isGolden}
                         title="황금 요리"
                       >
-                        <span className="text-xs leading-none">✨</span>
+                        <Sparkles className="w-3 h-3" />
                         황금
                       </button>
                     </div>
@@ -360,7 +360,7 @@ export function FoodPriceClient() {
             <section className="bg-card p-4 sm:p-6 rounded-3xl border border-border/60">
               <div className="flex items-center justify-between mb-5">
                 <h2 className="text-sm font-extrabold text-foreground flex items-center gap-2">
-                  💚 시세 입력자
+                  시세 입력자
                 </h2>
                 <div className="flex text-xs font-semibold rounded-lg overflow-hidden border border-border">
                   <button

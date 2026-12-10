@@ -428,7 +428,7 @@ export function HunterRevenueClient() {
                       onChange={e => update('bargainingEnabled', e.target.checked)}
                       className="w-4 h-4 rounded accent-sky-500"
                     />
-                    <span className="text-xs text-foreground">🪙 흥정 반영 <span className="text-muted-foreground">(호감도 90+)</span></span>
+                    <span className="text-xs text-foreground">흥정 반영 <span className="text-muted-foreground">(호감도 90+)</span></span>
                   </label>
                 </div>
               )}

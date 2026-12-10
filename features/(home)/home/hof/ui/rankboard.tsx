@@ -681,7 +681,7 @@ export default function RankBoard() {
                                     if (nextItem) {
                                       const maxPrev = Math.max(...lane.entries.slice(0, idx + 1).map((h) => h.level));
                                       if (nextItem.level > maxPrev) {
-                                        statusLabel = "성공 🟢";
+                                        statusLabel = "성공";
                                         statusColor = "text-emerald-500 border-emerald-200 bg-emerald-50/50 dark:bg-emerald-950/20";
                                       } else {
                                         statusLabel = "시도";

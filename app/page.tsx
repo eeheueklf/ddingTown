@@ -181,7 +181,7 @@ export function Contributors() {
 
           {/* 대기 슬롯 툴팁 */}
           <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 px-2 py-1 bg-zinc-800 text-white text-[10px] rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none z-10">
-            다음 기여자를 기다립니다 ✨
+            다음 기여자를 기다립니다
           </div>
         </div>
       </div>
