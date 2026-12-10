@@ -19,8 +19,8 @@ const buildSteps = (showList: () => void): DriveStep[] => [
   {
     element: "[data-tour='stones'] > :first-child",
     popover: {
-      title: "시세 확인 & 제보",
-      description: "카드를 누르면 가격 추이를 보고, 직접 시세를 제보할 수 있어요.",
+      title: "시세 확인",
+      description: "카드를 누르면 가격 추이를 볼 수 있어요.",
       side: "right",
       onNextClick: (_element, _step, { driver }) => {
         showList();

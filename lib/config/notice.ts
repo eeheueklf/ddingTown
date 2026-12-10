@@ -9,6 +9,16 @@ export interface Notice {
 
 export const NOTICES: Notice[] = [
   {
+    id: 'u-2026-12-10-v2.32.1-inscription-price-report-removed',
+    type: 'update',
+    title: 'v2.32.1 각인석 시세 제보 종료',
+    date: '2026-12-10',
+    content: `- 각인석 시세 제보 기능이 종료되었습니다. 시세는 운영자가 직접 갱신합니다.
+- 상세 화면에서 제보 입력, 최근 제보 내역, 제보 건수 표시가 제거되고 시세 그래프만 표시됩니다.
+- 시세 제보자 목록이 제거되었습니다.
+`,
+  },
+  {
     id: 'u-2026-12-06-v2.32.0-inscription-price',
     type: 'update',
     title: 'v2.32.0 각인석 시세 추가',

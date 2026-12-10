@@ -4,7 +4,6 @@ export type InscriptionPriceEntry = {
   price: number;
   prevPrice: number | null;
   createdAt: string;
-  reporterName: string | null;
 };
 
 type LatestRow = {
@@ -12,8 +11,6 @@ type LatestRow = {
   price: number;
   prev_price: number | null;
   created_at: string;
-  nickname: string | null;
-  minecraft_id: string | null;
 };
 
 export async function getLatestInscriptionPrices(): Promise<Record<string, InscriptionPriceEntry>> {
@@ -26,7 +23,6 @@ export async function getLatestInscriptionPrices(): Promise<Record<string, Inscr
       price: Number(row.price),
       prevPrice: row.prev_price == null ? null : Number(row.prev_price),
       createdAt: row.created_at,
-      reporterName: row.nickname || row.minecraft_id,
     };
   }
   return result;

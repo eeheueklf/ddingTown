@@ -78,7 +78,7 @@ export function InscriptionPriceCard({ item, onSelect }: Props) {
       )}
       <p className="mt-1.5 text-sm sm:text-[15px] font-semibold truncate w-full">{title}</p>
 
-      <p className="mt-2.5 text-[11px] text-muted-foreground">최근 제보가</p>
+      <p className="mt-2.5 text-[11px] text-muted-foreground">현재 시세</p>
       <div className="flex items-end justify-between gap-2">
         <span className="flex items-center gap-1 text-base sm:text-lg font-extrabold tabular-nums">
           {entry ? entry.price.toLocaleString() : <span className="text-muted-foreground/40">—</span>}
