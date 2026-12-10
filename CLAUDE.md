@@ -2,6 +2,8 @@
 
 이 파일은 Claude Code (claude.ai/code)가 이 저장소에서 작업할 때 참고하는 가이드입니다.
 
+UI 작업 전에는 루트의 `DESIGN.md`를 먼저 읽습니다.
+
 ## 프로젝트 개요
 
 **띵타운 (DdingTown)** — 띵타이쿤 마인크래프트 서버의 비공식 팬사이트. 계산기를 제공합니다. 배포 주소: https://ddingtown.vercel.app
