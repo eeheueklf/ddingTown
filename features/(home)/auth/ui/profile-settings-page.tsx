@@ -7,7 +7,7 @@ import { useForm } from "react-hook-form"
 import Link from "next/link"
 import { motion, AnimatePresence } from "framer-motion"
 import {
-  Gamepad2, Home,
+  Gamepad2, Home, Tag,
   Sparkles, Save, Briefcase,
 } from "lucide-react"
 import { useUser } from "@/features/_layouts/hooks/useUser"
@@ -197,11 +197,10 @@ export function ProfileSettingsPage() {
 
         {/* RIGHT: 설정 폼 */}
         <div className="lg:col-span-8 glass-card rounded-3xl border border-border/40 p-6 flex flex-col gap-6 relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-24 h-24 bg-primary/5 rounded-full blur-2xl pointer-events-none" />
 
           <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <InputField label="🏷️ 한글 닉네임">
+              <InputField label={<><Tag className="size-3.5 text-sky-500/80" /> 한글 닉네임</>}>
                 <input
                   {...register("nickname")}
                   placeholder="닉네임 입력"

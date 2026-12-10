@@ -100,7 +100,6 @@ export function GemPolishClient() {
                 className="object-contain [image-rendering:pixelated]" />
             </div>
             <div>
-              <span className="text-[10px] font-semibold tracking-widest text-muted-foreground uppercase">Gem Polish Calculator</span>
               <h1 className="text-xl md:text-2xl font-black tracking-tight leading-tight">세공 수익 계산기</h1>
               <p className="text-muted-foreground text-xs mt-0.5">보석 선택 → 세공 경로 + 귀중품 수익 비교</p>
             </div>
@@ -503,11 +502,6 @@ export function GemPolishClient() {
                   {dailyIngotRequirements.map(req => {
                     return (
                       <div key={req.type} className="bg-muted/10 p-3.5 rounded-xl border border-border/60 flex flex-col justify-between relative overflow-hidden transition-all hover:bg-muted/20">
-                        {/* 미세한 주괴 장식 백그라운드 빛 */}
-                        <div className={cn(
-                          "absolute -right-8 -top-8 w-16 h-16 rounded-full blur-2xl opacity-10 pointer-events-none bg-current",
-                          req.text
-                        )} />
 
                         <div className="flex items-center gap-2.5 mb-2 relative z-10">
                           <div className={cn("w-8 h-8 rounded-lg flex items-center justify-center bg-gradient-to-br border shrink-0", req.bg, req.border)}>

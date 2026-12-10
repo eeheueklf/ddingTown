@@ -56,7 +56,6 @@ export function GamePricesClient() {
           <div className="flex items-center gap-3">
             <CoinIcon size={28} />
             <div>
-              <span className="text-[10px] font-semibold tracking-widest text-muted-foreground uppercase">Market Prices</span>
               <h1 className="text-xl md:text-2xl font-black tracking-tight leading-tight text-foreground">
                 게임 공통 시세
               </h1>

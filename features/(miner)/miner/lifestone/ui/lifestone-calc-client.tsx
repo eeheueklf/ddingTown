@@ -353,7 +353,7 @@ function BestRecommendCard({ results }: { results: RecipeResult[] }) {
       </div>
       <div className="flex-1 min-w-0">
         <span className={`text-[10px] font-bold tracking-wider uppercase px-2 py-0.5 rounded-full ${isProfit ? "bg-emerald-500/20 text-emerald-600 dark:text-emerald-400" : "bg-rose-500/20 text-rose-600 dark:text-rose-400"}`}>
-          🏆 최고 차익 1위
+          최고 차익 1위
         </span>
         <p className="font-bold text-base text-foreground mt-0.5">{best.recipe.label}</p>
       </div>
@@ -457,7 +457,6 @@ export function LifestoneCalcClient() {
               <img src={cdn("/img/miner/enhance/high.png")} alt="상급" width={32} height={32} className="object-contain [image-rendering:pixelated]" />
             </div>
             <div>
-              <span className="text-[10px] font-semibold tracking-widest text-muted-foreground uppercase">Lifestone Calculator</span>
               <h1 className="text-xl md:text-2xl font-black tracking-tight leading-tight text-foreground">
                 라이프스톤 계산기
               </h1>

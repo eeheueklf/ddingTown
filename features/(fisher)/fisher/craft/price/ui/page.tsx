@@ -314,7 +314,7 @@ export function CraftsPrice() {
             <section className="bg-card p-4 sm:p-6 rounded-3xl border border-border/60">
               <div className="flex items-center justify-between mb-5">
                 <h2 className="text-sm font-extrabold text-foreground flex items-center gap-2">
-                  💜 시세 입력
+                  시세 입력
                 </h2>
                 <div className="flex text-xs font-semibold rounded-lg overflow-hidden border border-border">
                   <button

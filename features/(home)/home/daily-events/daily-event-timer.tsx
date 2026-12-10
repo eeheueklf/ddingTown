@@ -70,8 +70,6 @@ function nextOccurrence(event: DailyEvent, now: number) {
 function TimerShell({ children }: { children: ReactNode }) {
   return (
     <section className="relative overflow-hidden rounded-2xl border border-border/40 bg-card/40 backdrop-blur-xl p-4 sm:p-5 shadow-sm">
-      <div className="absolute top-0 left-1/4 w-1/2 h-1/2 bg-orange-500/10 rounded-full blur-[80px] pointer-events-none" />
-      <div className="absolute bottom-0 right-0 w-1/3 h-1/3 bg-primary/10 rounded-full blur-[60px] pointer-events-none" />
       <div className="relative">{children}</div>
     </section>
   )

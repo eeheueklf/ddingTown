@@ -264,8 +264,6 @@ export function InscriptionSettingLayout({ job, storageKey, soulContract, engrav
             {/* Inscription Inspector */}
             {selectedMeta && (
               <div className="bg-card border border-border rounded-2xl p-5 shadow-sm space-y-6 relative overflow-hidden">
-                {/* Visual Glow */}
-                <div className={cn("absolute top-0 right-0 w-32 h-32 blur-3xl rounded-full opacity-[0.03] pointer-events-none", GRADE_COLORS[selectedMeta.grade].bg)} />
 
                 {/* Inspector Header */}
                 <div className="flex items-start gap-4">
@@ -353,7 +351,7 @@ export function InscriptionSettingLayout({ job, storageKey, soulContract, engrav
                 {activeSelectedKey === 'MINING_BOOST' && (
                   <div className="p-3.5 bg-amber-500/[0.03] dark:bg-amber-500/[0.015] border border-amber-500/25 rounded-xl space-y-2.5">
                     <div className="flex items-center gap-1.5">
-                      <span className="text-[10px] font-black text-amber-600 dark:text-amber-400 tracking-wider uppercase">💡 타수 단축 구간 가이드</span>
+                      <span className="text-[10px] font-black text-amber-600 dark:text-amber-400 tracking-wider uppercase">타수 단축 구간 가이드</span>
                     </div>
                     <div className="text-[10px] space-y-2 text-muted-foreground leading-relaxed">
                       <div className="space-y-1">
@@ -382,7 +380,7 @@ export function InscriptionSettingLayout({ job, storageKey, soulContract, engrav
                 {activeSelectedKey === 'CATCH_BOOST' && (
                   <div className="p-3.5 bg-amber-500/[0.03] dark:bg-amber-500/[0.015] border border-amber-500/25 rounded-xl space-y-2.5">
                     <div className="flex items-center gap-1.5">
-                      <span className="text-[10px] font-black text-amber-600 dark:text-amber-400 tracking-wider uppercase">💡 타수 단축 구간 가이드</span>
+                      <span className="text-[10px] font-black text-amber-600 dark:text-amber-400 tracking-wider uppercase">타수 단축 구간 가이드</span>
                     </div>
                     <div className="text-[10px] space-y-2 text-muted-foreground leading-relaxed">
                       <div className="space-y-1">
@@ -400,7 +398,7 @@ export function InscriptionSettingLayout({ job, storageKey, soulContract, engrav
                 {activeSelectedKey === 'HARVEST_BOOST' && (
                   <div className="p-3.5 bg-amber-500/[0.03] dark:bg-amber-500/[0.015] border border-amber-500/25 rounded-xl space-y-2.5">
                     <div className="flex items-center gap-1.5">
-                      <span className="text-[10px] font-black text-amber-600 dark:text-amber-400 tracking-wider uppercase">💡 타수 단축 구간 가이드</span>
+                      <span className="text-[10px] font-black text-amber-600 dark:text-amber-400 tracking-wider uppercase">타수 단축 구간 가이드</span>
                     </div>
                     <div className="text-[10px] space-y-2 text-muted-foreground leading-relaxed">
                       <div className="space-y-1">
@@ -420,7 +418,7 @@ export function InscriptionSettingLayout({ job, storageKey, soulContract, engrav
                 {activeSelectedKey === 'ATTACK_BOOST' && (
                   <div className="p-3.5 bg-amber-500/[0.03] dark:bg-amber-500/[0.015] border border-amber-500/25 rounded-xl space-y-2.5">
                     <div className="flex items-center gap-1.5">
-                      <span className="text-[10px] font-black text-amber-600 dark:text-amber-400 tracking-wider uppercase">💡 타수 단축 구간 가이드</span>
+                      <span className="text-[10px] font-black text-amber-600 dark:text-amber-400 tracking-wider uppercase">타수 단축 구간 가이드</span>
                     </div>
                     <div className="text-[10px] space-y-2 text-muted-foreground leading-relaxed">
                       <div className="space-y-1">
