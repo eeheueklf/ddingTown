@@ -14,7 +14,7 @@
 
 ## 2. 왜 필요했나 — 휴리스틱의 한계
 
-### 측정된 문제 (1,000케이스, mode=all, 재료 비용 0)
+### 측정된 문제 (1,000케이스, mode=all, 재료 비용 0, 홀수 번째 500건은 중간재 보유)
 
 | 지표 | 휴리스틱 (before/after) | ILP |
 |---|---|---|
@@ -25,9 +25,9 @@
 
 ### 구체적 결함
 
-1. **정수 조건 미반영** — Cramer's Rule 기반 연속 LP 꼭짓점을 정수로 반올림 → 대부분 비최적
-2. **재고 double-count** — T2를 어패류로 환산해 재고에 합산 → 다른 레시피가 같은 어패류를 두 번 쓰는 상황 발생
-3. **배치 올림 사후 보정** — 1·2성 짝수 묶음 규칙을 사후에 반올림 → 재고 부족 플랜 생성
+1. **정수 조건 미반영** — 성급별 Cramer's Rule 연속 해를 `Math.floor`로 내림한 뒤, 1·2성 짝수 묶음 때문에 넘친 만큼을 최대 30회 반복해 깎고 남은 재고를 그리디로 채움 → 꼭짓점 근처 정수해 하나만 보므로 대부분 비최적
+2. **재고 double-count** — T2를 어패류로 환산해 재고에 합산 → 다른 레시피가 같은 어패류를 두 번 쓰는 상황 발생 (실행 불가 89건은 모두 중간재 보유 케이스)
+3. **짝수 묶음 사후 보정** — 1·2성 짝수 묶음 규칙을 모델 밖에서 내림 후 감산으로 맞춤 → 정수해 탐색 공간이 더 좁아짐
 4. **잉여 재료 역환산 버그** — T1 잉여가 "그 T1을 만들 때 썼던 어패류"로 역환산돼 어패류 잉여로 표시됨
 
 ## 3. 모델 — 수식 한 장
@@ -112,29 +112,26 @@ interface IlpInput {
 }
 ```
 
-### 변수 생성 (`solve-seafood-ilp.ts:43-70`)
+### 변수 생성 (`buildModel`)
 
 모든 아이템을 순회하며 각 아이템의 LP 변수를 만든다:
 - 완성품(`baseValue` 있음): `profit`에 `+(판매가×(1+보너스))` 기여, 정수 조건 추가
 - 중간재: `bal_${name}` 제약식에 `+produces` 생산 기여, 보유분을 하한으로
 - 재료 연결: 다른 변수의 `bal_${ingredient}` 계수에 `-amount` 소비
+- `tonicCount`를 주면 희석액 t개분의 2단계 중간재를 `bal_` 하한에 미리 예약 (희석액 수량 고정 모델)
 
-### 솔버 호출 (`solve-seafood-ilp.ts:74-82`)
+### 풀이 순서 (`solveSeafoodIlp`)
 
-```ts
-solver.Solve({
-  optimize: "profit",
-  opType: "max",
-  constraints, variables, ints,
-  options: { timeout: timeBudgetMs, tolerance: 0 },
-})
-```
+1. **전체 모델 B&B (`solveJoint`, 20ms)** — 대부분의 입력은 1ms 안팎에 최적성까지 증명된다.
+2. **희석액 수량 분해 (`solveByTonicCount`)** — 1단계가 20ms 안에 끝나지 않으면 남은 예산으로 실행한다.
+   - 희석액 수량 t를 고정하면 1·2·3성 모델이 서로 독립이다. 전체 모델 B&B는 세 성급의 분기를 한 트리에서 동시에 닫아야 해서 노드 수가 곱으로 늘어난다(case 167: 24,789 노드, 약 220ms). 성급마다 따로 풀면 합으로 늘어난다.
+   - 성급별 LP 최적값의 합은 t에 대해 오목하다. 연속 완화의 최적 t에서 양쪽으로 넓혀 가며 t마다 성급별 ILP로 정확한 값을 구하고, LP 상한이 현재 최선 이하가 되면 멈춘다.
+   - 반대로 LP 상한이 t에 대해 평평한 입력(희석액 가치 ≈ 소모 재료 가치)에서는 평가할 t가 수백 개로 늘어나지만, 이런 입력은 1단계가 빨리 끝난다. 두 단계가 서로의 약점을 메운다.
+3. 예산(앱 250ms)을 넘기면 그때까지 찾은 가장 좋은 정수해를 `timedOut: true`로 반환한다. `calculateSeafoodProfitIlp`는 해를 `simulatePlan`으로 재검증하고 실행 불가면 빈 계획으로 대체한다.
 
-`javascript-lp-solver`의 **branch-and-bound** 구현 사용.
+### 주의사항
 
-### 주의사항 (`solve-seafood-ilp.ts:33-34`)
-
-> `javascript-lp-solver`는 `Solve()` 호출 시 `constraints`/`variables` 객체를 직접 변이(mutate)한다. 따라서 동일 객체로 두 번 solve를 호출하면 두 번째 결과가 오염된다 → 단일 solve만 사용.
+> `javascript-lp-solver`는 `Solve()` 호출 시 `constraints`/`variables` 객체를 직접 변이(mutate)한다. 따라서 동일 객체로 두 번 solve를 호출하면 두 번째 결과가 오염된다 → solve마다 `buildModel`로 모델을 새로 만든다.
 
 ## 6. 검증
 
@@ -143,7 +140,7 @@ solver.Solve({
 | 스크립트 | 역할 |
 |---|---|
 | `_bf.ts` | 완전탐색 — ILP 최적해의 ground truth |
-| `features/(fisher)/fisher/calculator/lib/solve-seafood-ilp.test.ts` | ILP가 회귀 케이스·완전탐색 500건과 동일한지 확인 (`npm test`) |
+| `features/(fisher)/fisher/calculator/lib/solve-seafood-ilp.test.ts` | ILP와 앱 경로(`calculateSeafoodProfitIlp`, 250ms)가 회귀 케이스(case 167 포함)·완전탐색 500건과 동일한지 확인 (`npm test`, CI에서 PR마다 실행) |
 | `accuracy-vs-ilp.ts` | 휴리스틱 vs ILP 1,000케이스 정확도 비교 |
 | `bench-scale.ts` | 크기별 성능 벤치 (tinybench) |
 
