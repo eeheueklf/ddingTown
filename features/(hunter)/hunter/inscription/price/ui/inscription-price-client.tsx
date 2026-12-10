@@ -3,9 +3,10 @@
 import { useMemo, useState, type ReactNode } from "react"
 import { CircleHelp, ExternalLink, Layers, LayoutGrid, List } from "lucide-react"
 import { cn } from "@/lib/utils/format"
-import { MinecraftProfile } from "@/shared/components/minecraft-preview"
 import { useLocalStorage } from "@/shared/hooks/use-local-storage"
 import { STORAGE_KEYS } from "@/lib/config/storage-keys"
+import { ADMIN_USER_ID } from "@/lib/config/admin"
+import { useUser } from "@/features/_layouts/hooks/useUser"
 import {
   INSCRIPTION_JOBS,
   STONE_GRADES,
@@ -120,7 +121,8 @@ function SegmentButton({ active, onClick, count, title, children }: { active: bo
 }
 
 export function InscriptionPriceClient() {
-  const { prices, sparklines, reporters, reportPrice, isReporting, reportPrices, isBulkReporting } = useInscriptionPrices();
+  const { prices, sparklines, reportPrices, isBulkReporting } = useInscriptionPrices();
+  const { user } = useUser();
   const [view, setView] = useLocalStorage<ViewMode>(STORAGE_KEYS.HUNTER_INSCRIPTION_PRICE_VIEW, "grid");
   const [job, setJob] = useState<JobFilter>("all");
   const [gradeFilter, setGradeFilter] = useState<GradeFilter>("all");
@@ -235,11 +237,6 @@ export function InscriptionPriceClient() {
     return times.length ? times.reduce((a, b) => (a > b ? a : b)) : null;
   }, [prices]);
 
-  const handleReport = (price: number, onSuccess: () => void) => {
-    if (!target) return;
-    reportPrice({ itemKey: target.key, price }, { onSuccess });
-  };
-
   const gridCols = gradeFilter === "all" ? "sm:grid-cols-[1fr_repeat(3,112px)]" : "sm:grid-cols-[1fr_140px]";
 
   return (
@@ -247,7 +244,7 @@ export function InscriptionPriceClient() {
       <div className="max-w-6xl mx-auto space-y-8">
 
         <div className="flex flex-wrap items-center gap-2 p-3 rounded-xl border border-border/60 bg-muted/40">
-          <span className="text-[11px] text-muted-foreground">유저들이 제보한 유저상점 평균가입니다.</span>
+          <span className="text-[11px] text-muted-foreground">유저상점 평균가 기준 시세입니다.</span>
           <a
             href="https://wiki.ddingtycoon.kr/ko/articles/%EA%B0%81%EC%9D%B8-%EC%84%B8%EB%B6%80-%EC%A0%95%EB%B3%B4-56fb1459"
             target="_blank"
@@ -257,14 +254,16 @@ export function InscriptionPriceClient() {
             <ExternalLink className="w-3 h-3" />
             공식 문서로 이동
           </a>
-          <InscriptionUploadButton
-            prices={prices}
-            onSubmit={(rows, onSuccess) => reportPrices(rows, { onSuccess })}
-            isSubmitting={isBulkReporting}
-          />
+          {user?.id === ADMIN_USER_ID && (
+            <InscriptionUploadButton
+              prices={prices}
+              onSubmit={(rows, onSuccess) => reportPrices(rows, { onSuccess })}
+              isSubmitting={isBulkReporting}
+            />
+          )}
           {lastReportedAt && (
             <>
-              <span className="text-[11px] text-muted-foreground/80 font-mono">최근 제보 {formatDateTime(lastReportedAt)}</span>
+              <span className="text-[11px] text-muted-foreground/80 font-mono">최근 갱신 {formatDateTime(lastReportedAt)}</span>
               <span className="text-[11px] text-muted-foreground/40" aria-hidden="true">·</span>
             </>
           )}
@@ -425,26 +424,6 @@ export function InscriptionPriceClient() {
           </section>
 
           <aside className="space-y-4 md:sticky md:top-20 md:max-h-[calc(100vh-6rem)] md:overflow-y-auto">
-            {reporters.length > 0 && (
-              <section className="bg-muted/50 p-4 sm:p-5 rounded-2xl">
-                <h2 className="text-sm font-extrabold mb-5">시세 제보</h2>
-                <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-3 gap-y-5 gap-x-2">
-                  {reporters.map((r) => (
-                    <div key={r.reporter_id} className="flex flex-col items-center gap-2">
-                      <div className="relative">
-                        <MinecraftProfile avatarId={r.minecraft_id ?? undefined} />
-                        <span className="absolute -top-2 -right-2 z-10 min-w-[20px] h-[20px] text-[11px] font-black bg-foreground text-background rounded-full flex items-center justify-center leading-none shadow-sm border-2 border-card">
-                          {r.count}
-                        </span>
-                      </div>
-                      <p className="text-[11px] font-semibold text-muted-foreground text-center truncate w-full px-1">
-                        {r.nickname || r.minecraft_id || "익명"}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              </section>
-            )}
             <div data-tour="cost">
               <InscriptionCostCard initialJob={job === "all" ? null : job} selection={costSelection} />
             </div>
@@ -456,8 +435,6 @@ export function InscriptionPriceClient() {
         target={target}
         current={target ? prices[target.key] : undefined}
         onClose={() => setTarget(null)}
-        onReport={handleReport}
-        isReporting={isReporting}
       />
     </div>
   );

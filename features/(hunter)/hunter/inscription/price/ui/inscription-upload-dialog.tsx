@@ -90,7 +90,7 @@ export function InscriptionUploadButton({ prices, onSubmit, isSubmitting }: Prop
             onClick={() => preview && onSubmit(preview.matched, () => setPreview(null))}
             disabled={isSubmitting}
           >
-            {preview?.matched.length ?? 0}건 제보
+            {preview?.matched.length ?? 0}건 등록
           </Button>
         </DialogContent>
       </Dialog>
