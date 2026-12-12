@@ -8,9 +8,14 @@ import Link from "next/link"
 import { motion, AnimatePresence } from "framer-motion"
 import {
   Gamepad2, Home, Tag,
-  Sparkles, Save, Briefcase,
+  Sparkles, Save, Briefcase, UserX,
 } from "lucide-react"
 import { useUser } from "@/features/_layouts/hooks/useUser"
+import { Button, buttonVariants } from "@/shared/ui/button"
+import {
+  AlertDialog, AlertDialogTrigger, AlertDialogContent, AlertDialogHeader, AlertDialogTitle,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogCancel, AlertDialogAction,
+} from "@/shared/ui/alert-dialog"
 import { jobCategories } from "@/lib/config/menu"
 import { cn } from "@/lib/utils/format"
 import type { PrimaryJob } from "@/lib/types/user"
@@ -43,7 +48,7 @@ export function ProfileSettingsPage() {
   const {
     user, isLoading, isLoggedIn,
     updateMinecraftId, updateNickname, updatePrimaryJob, updateVillageName, updateProfilePublic,
-    isUpdating,
+    isUpdating, deleteAccount, isDeletingAccount,
   } = useUser()
 
   const { register, handleSubmit, reset, watch, formState: { isDirty } } = useForm<FormValues>({
@@ -344,6 +349,47 @@ export function ProfileSettingsPage() {
                 />
               </div>
             </button>
+          </div>
+
+          {/* 회원 탈퇴 */}
+          <div className="flex items-center justify-between gap-4 border-t border-border/30 pt-5">
+            <div>
+              <p className="text-xs font-bold text-foreground">회원 탈퇴</p>
+              <p className="text-[11px] text-muted-foreground/60 mt-0.5">계정과 기록을 모두 지워요. 되돌릴 수 없어요.</p>
+            </div>
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Button variant="outline" size="sm" disabled={isDeletingAccount} className="shrink-0 text-destructive">
+                  <UserX />
+                  탈퇴하기
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>정말 탈퇴할까요?</AlertDialogTitle>
+                  <AlertDialogDescription asChild>
+                    <div className="space-y-2">
+                      <p>아래 정보가 바로 지워지고 되돌릴 수 없어요.</p>
+                      <ul className="list-disc ml-5 space-y-0.5">
+                        <li>프로필과 디스코드 로그인 연결</li>
+                        <li>명예의 전당 기록과 인증 이미지, 댓글</li>
+                        <li>목표, 직업 세팅, 탐사·각인 시세 제보</li>
+                      </ul>
+                      <p>디스코드의 &apos;승인된 앱&apos;에서 띵타운 연결은 직접 해제해 주세요.</p>
+                    </div>
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>취소</AlertDialogCancel>
+                  <AlertDialogAction
+                    className={buttonVariants({ variant: "destructive" })}
+                    onClick={() => deleteAccount()}
+                  >
+                    탈퇴하기
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
           </div>
         </div>
       </div>

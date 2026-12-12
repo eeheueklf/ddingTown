@@ -121,6 +121,18 @@ export function useUser() {
     }
   }
 
+  const deleteAccountMutation = useMutation({
+    mutationFn: authService.deleteAccount,
+    onSuccess: () => {
+      queryClient.setQueryData(['authUser'], null)
+      toast.success("탈퇴가 완료되었어요")
+      window.location.href = "/"
+    },
+    onError: () => {
+      toast.error("탈퇴하지 못했어요. 잠시 후 다시 시도해 주세요.")
+    }
+  })
+
   return {
     ...query,
     user,
@@ -131,7 +143,9 @@ export function useUser() {
     updateVillageName: updateVillageNameMutation.mutate,
     updateProfilePublic: updateProfilePublicMutation.mutate,
     isUpdating: updateMinecraftIdMutation.isPending || updatePrimaryJobMutation.isPending || updateVillageNameMutation.isPending || updateProfilePublicMutation.isPending,
-    logout
+    logout,
+    deleteAccount: deleteAccountMutation.mutate,
+    isDeletingAccount: deleteAccountMutation.isPending,
   }
 }
 

@@ -139,6 +139,15 @@ export const signOut = async () => {
   if (error) throw error
 }
 
+/**
+ * 회원 탈퇴. 서버에서 계정을 지운 뒤, 이미 무효가 된 세션을 이 브라우저에서만 비웁니다.
+ */
+export const deleteAccount = async () => {
+  const res = await fetch('/api/account/delete', { method: 'POST' })
+  if (!res.ok) throw new Error(`탈퇴 실패 (${res.status})`)
+  await supabase.auth.signOut({ scope: 'local' })
+}
+
 export const getProfileById = async (userId: string): Promise<User | null> => {
   const { data, error } = await supabase
     .from('profiles')
