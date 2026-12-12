@@ -43,6 +43,7 @@ export default function PrivacyPolicyPage() {
           </h2>
           <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
             <p>이용자의 개인정보는 원칙적으로 서비스 탈퇴 시 지체 없이 파기합니다.</p>
+            <p>탈퇴는 프로필 설정 화면에서 직접 할 수 있습니다.</p>
           </div>
         </section>
 
