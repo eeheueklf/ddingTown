@@ -49,9 +49,11 @@ export async function POST(req: Request) {
   }
 
   const [{ data: profile }, { data: prev }] = await Promise.all([
-    supabase.from("profiles").select("name, minecraft_id, nickname, discord_id").eq("id", user.id).single(),
+    supabase.from("profiles").select("name, minecraft_id, nickname").eq("id", user.id).single(),
     supabase.from("item_verifications").select("status").eq("profile_id", user.id).neq("id", id),
   ]);
+  // user_metadata는 본인이 updateUser로 바꿀 수 있어서, 디스코드가 준 identity_data에서 읽는다.
+  const discordName = user.identities?.find((i) => i.provider === "discord")?.identity_data?.full_name;
   const prevRows: { status: string }[] = prev ?? [];
   const approved = prevRows.filter((v) => v.status === "approved").length;
   const pending = prevRows.filter((v) => v.status === "pending").length;
@@ -62,7 +64,7 @@ export async function POST(req: Request) {
     `**유저**: ${profile?.name || "알 수 없음"} (${profile?.minecraft_id || "ID 없음"}) — ${userTag}\n` +
     `**mc_id**: ${profile?.minecraft_id || "없음"}\n` +
     `**한글닉**: ${profile?.nickname || "없음"}\n` +
-    `**discord_id**: ${profile?.discord_id || "없음"}\n` +
+    `**discord_id**: ${discordName || "없음"}\n` +
     `**아이템**: ${row.item_type}\n` +
     `**강화 수치**: +${row.level}\n` +
     `**코멘트**: ${row.comment || "없음"}\n` +
