@@ -3,12 +3,11 @@
   "id": "ttingtycoon-banner-generator-local",
   "api": "1.0.0",
   "main": "code.js",
+  "ui": "ui.html",
   "editorType": ["figma"],
   "documentAccess": "dynamic-page",
-  "menu": [
-    { "name": "목록 붙여넣고 만들기", "command": "paste" },
-    { "name": "1개만 먼저 만들기", "command": "one" },
-    { "name": "전체 만들기", "command": "all" }
-  ],
-  "networkAccess": { "allowedDomains": ["none"] }
+  "networkAccess": {
+    "allowedDomains": ["*.supabase.co", "https://mc-heads.net"],
+    "reasoning": "승인된 인증 신청을 Supabase에서 읽고, 선 색을 뽑을 스킨 이미지를 mc-heads에서 받습니다."
+  }
 }

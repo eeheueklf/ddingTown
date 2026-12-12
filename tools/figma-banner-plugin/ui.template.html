@@ -1,0 +1,235 @@
+<!-- 플러그인 창. build.mjs가 아래 스크립트에 lib.js와 config.local.json 값을 넣어 ui.html을 만든다. -->
+<style>
+  body { font: 12px/1.45 sans-serif; margin: 0; padding: 12px; color: #222; }
+  h2 { font-size: 14px; margin: 14px 0 6px; }
+  .bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .muted { color: #777; }
+  .err { color: #c0392b; }
+  table { border-collapse: collapse; width: 100%; }
+  td, th { border-bottom: 1px solid #eee; padding: 4px; text-align: left; vertical-align: top; }
+  th { font-weight: 600; background: #fafafa; position: sticky; top: 0; }
+  tr.off td:not(:first-child) { opacity: 0.35; }
+  .chip { display: inline-block; width: 16px; height: 16px; border-radius: 4px; border: 1px solid #0002; vertical-align: middle; }
+  .chip.none { background: repeating-linear-gradient(45deg, #ddd 0 3px, #fff 3px 6px); }
+  .tag { display: inline-block; background: #fff4d6; color: #8a5a00; border-radius: 4px; padding: 0 4px; margin-top: 2px; }
+  .bubble { max-width: 180px; white-space: pre-wrap; word-break: break-all; }
+  ul { margin: 4px 0; padding-left: 18px; }
+  button { font: inherit; padding: 4px 10px; }
+  button.primary { background: #0d99ff; color: #fff; border: 0; border-radius: 4px; }
+  button:disabled { opacity: 0.5; }
+  details { margin-top: 8px; }
+  #result { background: #f3faf3; border: 1px solid #cde5cd; border-radius: 6px; padding: 6px 10px; margin-top: 10px; }
+</style>
+<div class="bar">
+  <b>배너 만들기</b>
+  <span id="status" class="muted">불러오는 중…</span>
+  <span style="flex:1"></span>
+  <button id="reload">다시 읽기</button>
+</div>
+<div id="result" hidden></div>
+<div id="main"></div>
+<script>
+/*LIB*/
+const CONFIG = /*CONFIG*/null;
+const { TOOL_KR, groupPeople, importRecords, planBanners, lineColor } = BannerLib;
+
+const state = { figma: null, grouped: null, error: null, colors: new Map(), loading: new Set(), off: new Set(), busy: false, imported: null };
+const $ = (id) => document.getElementById(id);
+
+function el(tag, props, ...children) {
+  const n = document.createElement(tag);
+  Object.assign(n, props || {});
+  for (const c of children.flat()) if (c != null) n.append(c);
+  return n;
+}
+const key = (mcId) => mcId.toLowerCase();
+
+async function fetchApproved() {
+  const base = `${CONFIG.supabaseUrl}/rest/v1/item_verifications`;
+  const select = "level,item_type,comment,created_at,profiles(minecraft_id,nickname)";
+  const headers = { apikey: CONFIG.supabaseAnonKey, Authorization: `Bearer ${CONFIG.supabaseAnonKey}` };
+  const rows = [];
+  for (let offset = 0; ; offset += 1000) {
+    const url = `${base}?select=${encodeURIComponent(select)}&status=eq.approved&order=created_at.asc,id.asc&limit=1000&offset=${offset}`;
+    const res = await fetch(url, { headers });
+    if (!res.ok) throw new Error(`Supabase ${res.status}: ${(await res.text()).slice(0, 200)}`);
+    const page = await res.json();
+    rows.push(...page);
+    if (page.length < 1000) return rows;
+  }
+}
+
+async function skinColor(mcId) {
+  const res = await fetch(`https://mc-heads.net/body/${encodeURIComponent(mcId)}/300`);
+  if (!res.ok) throw new Error(`mc-heads ${res.status}`);
+  const bmp = await createImageBitmap(await res.blob());
+  const canvas = el("canvas", { width: bmp.width, height: bmp.height });
+  const ctx = canvas.getContext("2d");
+  ctx.drawImage(bmp, 0, 0);
+  return lineColor(ctx.getImageData(0, 0, bmp.width, bmp.height).data, bmp.width, bmp.height);
+}
+
+// 만들 배너의 선 색을 4개씩 구한다. 실패하거나 색이 없으면 null(템플릿 색 유지).
+async function loadColors(todo) {
+  const queue = todo.filter((p) => !state.colors.has(key(p.mcId)) && !state.loading.has(key(p.mcId)));
+  queue.forEach((p) => state.loading.add(key(p.mcId)));
+  const worker = async () => {
+    for (let p; (p = queue.shift()); ) {
+      let color = null;
+      try { color = await skinColor(p.mcId); } catch (e) { console.warn(p.mcId, e); }
+      state.colors.set(key(p.mcId), color);
+      render();
+    }
+  };
+  await Promise.all([worker(), worker(), worker(), worker()]);
+}
+
+async function load() {
+  state.grouped = null;
+  state.error = null;
+  render();
+  try {
+    if (!CONFIG || !CONFIG.supabaseUrl || !CONFIG.supabaseAnonKey) throw new Error("config.local.json이 없어요. README대로 만들고 node build.mjs를 다시 돌려 주세요.");
+    state.grouped = groupPeople(await fetchApproved());
+  } catch (e) {
+    state.error = e.message || String(e);
+  }
+  render();
+}
+
+const post = (msg) => parent.postMessage({ pluginMessage: msg }, "*");
+const kstToday = () => new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+
+function plan() {
+  if (!state.figma || !state.grouped) return null;
+  if (!state.figma.records) {
+    // 이 파일에서 처음 쓸 때 한 번: 이미 있는 배너 이름을 기록으로 옮긴다.
+    if (state.imported == null) {
+      const records = importRecords(state.grouped.people, state.figma.existing, kstToday());
+      state.imported = Object.keys(records).length;
+      post({ type: "import", records });
+    }
+    return null;
+  }
+  return planBanners(state.grouped.people, state.figma.existing, state.figma.templates, state.figma.records);
+}
+
+function chip(mcId) {
+  if (!state.colors.has(key(mcId))) return el("span", { className: "muted", textContent: "…" });
+  const c = state.colors.get(key(mcId));
+  if (!c) return el("span", { className: "chip none", title: "선 색 없음: 템플릿 색 유지" });
+  const s = el("span", { className: "chip", title: c.join(", ") });
+  s.style.background = `rgb(${c.map((v) => Math.round(v * 255)).join(",")})`;
+  return s;
+}
+
+function create(onlyOne) {
+  const p = plan();
+  let todo = p.todo.filter((x) => !state.off.has(key(x.mcId)));
+  if (onlyOne) todo = todo.slice(0, 1);
+  if (!todo.length) return;
+  state.busy = true;
+  render();
+  post({ type: "create", jobs: todo.map((x) => ({
+    mcId: x.mcId, name: x.name, record: x.record, template: x.template, label: x.label,
+    comment: x.banner.comment, comment2: x.banner.comment2, lineColor: state.colors.get(key(x.mcId)) || null,
+  })) });
+}
+
+function list(items) {
+  return el("ul", null, items.map((t) => el("li", { textContent: t })));
+}
+
+function render() {
+  const main = $("main");
+  main.replaceChildren();
+  if (state.error) {
+    $("status").textContent = "";
+    main.append(el("p", { className: "err", textContent: state.error }));
+    return;
+  }
+  const p = plan();
+  if (!p) {
+    $("status").textContent = "불러오는 중…";
+    return;
+  }
+  const colorsReady = p.todo.every((x) => state.colors.has(key(x.mcId)));
+  $("status").textContent = `페이지 "${state.figma.page}" · 승인된 사람 ${state.grouped.people.length}명 · 이미 만든 것 ${p.done.length}개`;
+  if (state.imported != null) {
+    main.append(el("p", { className: "muted", textContent: `이 파일에서 처음 써서 기존 배너 ${state.imported}개를 처리 기록에 넣었어요.` }));
+  }
+  if (!Object.keys(state.figma.templates).length) {
+    main.append(el("p", { className: "err", textContent: '"11강 배너"처럼 이름 붙은 템플릿 프레임이 이 페이지에 없어요. 템플릿이 있는 페이지로 옮겨 주세요.' }));
+  }
+
+  const on = p.todo.filter((x) => !state.off.has(key(x.mcId)));
+  main.append(el("h2", { textContent: `만들 배너 ${p.todo.length}개` }));
+  if (p.todo.length) {
+    const rows = p.todo.map((x) => {
+      const box = el("input", { type: "checkbox", checked: !state.off.has(key(x.mcId)), onchange: () => {
+        if (box.checked) state.off.delete(key(x.mcId)); else state.off.add(key(x.mcId));
+        render();
+      } });
+      const b = x.banner;
+      return el("tr", { className: state.off.has(key(x.mcId)) ? "off" : "" },
+        el("td", null, box),
+        el("td", null, chip(x.mcId)),
+        el("td", null, el("b", { textContent: x.label }), el("br"), el("span", { className: "muted", textContent: x.mcId }),
+          x.previous != null ? [el("br"), el("span", { className: "tag", textContent: `다시 만들기 · 지난 배너 +${x.previous}` })] : null),
+        el("td", { textContent: `${TOOL_KR[b.item]} +${b.level}` }),
+        el("td", { className: "bubble", textContent: b.comment || "(빈 코멘트)" }),
+        el("td", { className: "bubble muted", textContent: b.comment2 == null || b.comment2 === "" ? "(숨김)" : b.comment2 }));
+    });
+    main.append(el("table", null,
+      el("tr", null, ["", "선", "이름표 / 아이디", "도구", "말풍선 1", "말풍선 2"].map((t) => el("th", { textContent: t }))),
+      rows));
+    main.append(el("div", { className: "bar", style: "margin-top:8px" },
+      el("button", { className: "primary", textContent: "1개만 먼저 만들기", disabled: state.busy || !colorsReady || !on.length, onclick: () => create(true) }),
+      el("button", { textContent: `전체 만들기 (${on.length})`, disabled: state.busy || !colorsReady || !on.length, onclick: () => create(false) }),
+      colorsReady ? null : el("span", { className: "muted", textContent: "선 색 계산 중…" })));
+    const noColor = p.todo.filter((x) => state.colors.has(key(x.mcId)) && !state.colors.get(key(x.mcId)));
+    if (noColor.length) main.append(el("p", { className: "muted", textContent: `선 색 없음(템플릿 색 유지): ${noColor.map((x) => x.mcId).join(", ")}` }));
+  } else {
+    main.append(el("p", { className: "muted", textContent: "새로 만들 배너가 없어요." }));
+  }
+
+  if (p.skipped.length) {
+    main.append(el("h2", { textContent: `건너뛴 것 ${p.skipped.length}개` }),
+      list(p.skipped.map((x) => `${x.label} (${x.mcId}) ${TOOL_KR[x.banner.item]} +${x.banner.level}: ${x.reason}`)));
+  }
+  if (state.grouped.unreadable.length) {
+    main.append(el("h2", { textContent: `못 읽은 승인 건 ${state.grouped.unreadable.length}개` }), list(state.grouped.unreadable));
+  }
+  if (state.figma.warnings.length) main.append(el("h2", { textContent: "참고" }), list(state.figma.warnings));
+  main.append(el("details", null,
+    el("summary", { textContent: `이미 만든 것 ${p.done.length}개` }),
+    el("p", { className: "muted", textContent: "기록에서 빼면 다시 만들 배너로 돌아가요. 파일에 같은 이름 배너가 남아 있으면 그 배너도 지워야 해요." }),
+    el("ul", null, p.done.map((x) => el("li", null,
+      `${x.label} (${x.mcId}) → ${x.name}`,
+      x.record ? [" ", el("span", { className: "muted", textContent: `기록 ${state.figma.records[x.record].date}` }), " ",
+        el("button", { textContent: "기록에서 빼기", disabled: state.busy, onclick: () => post({ type: "forget", record: x.record }) })] : null,
+      x.fileHas ? el("span", { className: "muted", textContent: " · 파일에 배너 있음" }) : null)))));
+
+  if (p.todo.length && !colorsReady) loadColors(p.todo);
+}
+
+function showResult(r) {
+  const box = $("result");
+  const part = (title, items) => items.length ? [el("b", { textContent: `${title} ${items.length}` }), list(items)] : [];
+  box.replaceChildren(
+    ...part("만든 배너", r.created), ...part("건너뜀", r.skipped), ...part("실패", r.failed), ...part("참고", r.warnings),
+    el("div", { className: "muted", textContent: "확인한 뒤 캐릭터 이미지를 바꾸고 PNG로 저장해 주세요." }));
+  box.hidden = false;
+}
+
+onmessage = (e) => {
+  const msg = e.data.pluginMessage;
+  if (!msg) return;
+  if (msg.type === "figma") state.figma = msg;
+  if (msg.type === "result") { state.busy = false; showResult(msg.report); }
+  render();
+};
+$("reload").onclick = load;
+post({ type: "ready" });
+load();
+</script>
