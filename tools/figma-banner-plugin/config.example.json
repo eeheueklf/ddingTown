@@ -1,0 +1,4 @@
+{
+  "supabaseUrl": "https://your-project.supabase.co",
+  "supabaseAnonKey": "공개 anon 키 (NEXT_PUBLIC_SUPABASE_ANON_KEY와 같은 값)"
+}
