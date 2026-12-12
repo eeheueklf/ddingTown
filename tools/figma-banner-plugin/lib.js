@@ -172,7 +172,7 @@ const BannerLib = (() => {
   }
 
   // ── 날짜별 여러 명 WEBBANNER ──
-  // 틀: "틀 3명"(11~14강 3명), "틀 15강 2명"(15강 2명). 틀 안 "자리 1"…"자리 n"에 사람마다 칸을 넣는다.
+  // 틀: "틀 3명"(1~14강 3명), "틀 15강 2명"(15강 2명). 틀 안 "자리 1"…"자리 n"에 사람마다 칸을 넣는다.
   const FRAME_3 = "틀 3명";
   const FRAME_15 = "틀 15강 2명";
   const FRAME_SIZE = { [FRAME_3]: 3, [FRAME_15]: 2 };
@@ -196,8 +196,7 @@ const BannerLib = (() => {
 
   //   frames: { 틀 이름: 빠진 "자리 n" 목록 } (없는 틀은 키 없음), cells: { normName(칸 이름): 빠진 레이어 목록 }
   function webSkipReason(b, frames, cells) {
-    if (b.level <= 10) return "10강 이하는 템플릿이 없어요";
-    if (b.level > 15) return `${b.level}강 템플릿이 없어요`;
+    if (b.level < 1 || b.level > 15) return `${b.level}강 템플릿이 없어요`;
     const frame = b.level === 15 ? FRAME_15 : FRAME_3;
     if (!frames[frame]) return `"${frame}" 틀이 없어요`;
     if (frames[frame].length) return `"${frame}" 안에 ${frames[frame].join(", ")}이 없어요`;
@@ -210,7 +209,7 @@ const BannerLib = (() => {
     return null;
   }
 
-  // 남은 사람을 가장 최근 신청 시각 순으로 줄 세워 15강은 2명씩, 11~14강은 3명씩 묶고,
+  // 남은 사람을 가장 최근 신청 시각 순으로 줄 세워 15강은 2명씩, 1~14강은 3명씩 묶고,
   // 묶음의 첫 사람 순서대로 두 종류를 섞어 start부터 하루에 한 장씩 날짜를 붙인다.
   // 파일이나 처리 기록에 이미 있는 날짜 이름은 건너뛴다. 인원이 안 찬 나머지는 waiting.
   //   off: 미리보기에서 뺀 사람(mcId 소문자 Set)
