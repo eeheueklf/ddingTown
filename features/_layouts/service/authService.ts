@@ -20,8 +20,6 @@ export const getCurrentUser = async (): Promise<User | null> => {
       id: authUser.id,
       name: custom_claims.global_name,
       avatar_url: avatar_url,
-      provider_id: provider_id,
-      discord_id: full_name,
     })
     .select('*')
     .single()
@@ -30,7 +28,7 @@ export const getCurrentUser = async (): Promise<User | null> => {
     throw new Error("프로필 동기화 실패: " + error.message)
   }
 
-  return profile as User
+  return { ...profile, discord_id: full_name ?? profile.name, provider_id } as User
 }
 
 /**

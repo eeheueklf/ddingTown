@@ -160,10 +160,11 @@ Supabase Auth(Discord OAuth) 단일 세션. 클라이언트에서는 `createBrow
 ### 유저 프로필
 
 `profiles` 테이블 주요 컬럼:
-- `id`, `name`, `discord_id`, `provider_id`, `avatar_url`
+- `id`, `name`, `avatar_url`
 - `minecraft_id` — 마인크래프트 닉네임
 - `nickname` — 한글 닉네임
 - `primary_job` — 주력 직업 (`miner` | `farmer` | `fisher` | `hunter` | `null`)
+- 디스코드 사용자명·숫자 ID는 `profiles`에 두지 않는다(테이블이 공개 조회라서). 화면 표시용 본인 값은 `auth.getUser()`의 `user_metadata`(`full_name`, `provider_id`)에서 읽는다. `user_metadata`는 본인이 바꿀 수 있으므로, 서버에서 신원으로 쓸 때는 `user.identities`의 `identity_data`를 읽는다.
 
 ### 환경 변수
 
