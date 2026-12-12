@@ -6,9 +6,9 @@ import {
 } from "@/shared/ui/table";
 import { Button } from "@/shared/ui/button";
 import { Badge } from "@/shared/ui/badge";
-import { ExternalLink, Check, X } from "lucide-react";
+import { ExternalLink, Check, X, Download } from "lucide-react";
 import { toast } from "sonner";
-import { getPendingVerifications, updateVerificationStatus } from '@/features/(home)/admin/verify/verificationService';
+import { getApprovedVerifications, getPendingVerifications, updateVerificationStatus } from '@/features/(home)/admin/verify/verificationService';
 import { RejectDialog } from '@/features/(home)/admin/verify/reject-dialog';
 
 export default function AdminVerifyPage() {
@@ -37,13 +37,38 @@ export default function AdminVerifyPage() {
     }
   };
 
+  const exportMutation = useMutation({
+    mutationFn: getApprovedVerifications,
+    onSuccess: (rows) => {
+      const blob = new Blob([JSON.stringify(rows, null, 1)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `approved-${new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' })}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      toast.success(`승인 건 ${rows.length}개를 내보냈습니다.`);
+    },
+    onError: (error: any) => toast.error(`오류 발생: ${error.message}`),
+  });
+
   if (isLoading) return <div className="p-10 text-center">불러오는 중...</div>;
 
   return (
     <div className="container mx-auto py-10">
       <div className="flex justify-between items-center mb-8">
         <h1 className="text-2xl font-bold">공유 대기 목록 ({pendingItems?.length || 0})</h1>
-        <Badge variant="outline">관리자 전용</Badge>
+        <div className="flex items-center gap-2">
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={exportMutation.isPending}
+            onClick={() => exportMutation.mutate()}
+          >
+            <Download className="size-4 mr-1" /> 승인 건 내보내기
+          </Button>
+          <Badge variant="outline">관리자 전용</Badge>
+        </div>
       </div>
 
       <div className="rounded-md border bg-white">

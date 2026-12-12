@@ -1,4 +1,5 @@
 rows.json
+approved-*.json
 code.js
 list.html
 __pycache__/

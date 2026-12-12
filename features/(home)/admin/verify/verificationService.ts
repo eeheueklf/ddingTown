@@ -21,6 +21,26 @@ export async function getPendingVerifications() {
   return data;
 }
 
+export async function getApprovedVerifications() {
+  const { data, error } = await supabase
+    .from('item_verifications')
+    .select(`
+      item_type,
+      level,
+      comment,
+      created_at,
+      profiles (
+        minecraft_id,
+        nickname
+      )
+    `)
+    .eq('status', 'approved')
+    .order('created_at', { ascending: true });
+
+  if (error) throw error;
+  return data;
+}
+
 export async function updateVerificationStatus(
   id: string, 
   status: 'approved' | 'rejected', 
