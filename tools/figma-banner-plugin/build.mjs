@@ -1,4 +1,4 @@
-// config.local.json + lib.js + ui.template.html → ui.html (Figma 플러그인 창)
+// config.local.json + lib.js + ui.template.html → ui.html (Figma 플러그인 창), lib.js + code.js → main.js (Figma 쪽)
 // 사용법: node build.mjs
 import { readFileSync, writeFileSync } from "node:fs";
 
@@ -38,4 +38,5 @@ const html = read("ui.template.html")
   .replace("/*LIB*/", () => read("lib.js"))
   .replace("/*CONFIG*/null", () => json);
 writeFileSync(new URL("ui.html", import.meta.url), html);
-console.log("ui.html 생성");
+writeFileSync(new URL("main.js", import.meta.url), `${read("lib.js")}\n${read("code.js")}`);
+console.log("ui.html, main.js 생성");

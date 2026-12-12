@@ -127,6 +127,15 @@ const BannerLib = (() => {
 
   // 사람마다 Figma 상태를 붙인다. 기록에 있거나 파일에 같은 이름 배너가 있으면 이미 만든 것이다.
   //   existingNames: 파일 전체의 레이어 이름, templates: { 이름: 빠진 레이어 목록([]면 사용 가능) }, records: 처리 기록
+  function doneInfo(person, inFile, records) {
+    const b = person.banner;
+    const record = recordKey(person.mcId, b.item, b.level);
+    const fileHas = (inFile.get(person.mcId.toLowerCase()) || []).includes(b.level);
+    if (!records[record] && !fileHas) return null;
+    const name = (records[record] && records[record].name) || bannerName(person.mcId, b.level);
+    return { ...person, name, record: records[record] ? record : null, fileHas };
+  }
+
   function planBanners(people, existingNames, templates, records) {
     const inFile = bannerLevels(existingNames);
     const recorded = new Map();
@@ -141,9 +150,9 @@ const BannerLib = (() => {
       const levels = [...(inFile.get(k) || []), ...(recorded.get(k) || [])];
       const name = bannerName(person.mcId, b.level);
       const record = recordKey(person.mcId, b.item, b.level);
-      const fileHas = (inFile.get(k) || []).includes(b.level);
-      if (records[record] || fileHas) {
-        done.push({ ...person, name, record: records[record] ? record : null, fileHas });
+      const finished = doneInfo(person, inFile, records);
+      if (finished) {
+        done.push(finished);
         continue;
       }
       const names = templateNames(b);
@@ -160,6 +169,178 @@ const BannerLib = (() => {
       todo.push({ ...person, name, template, record, previous });
     }
     return { todo, done, skipped };
+  }
+
+  // ── 날짜별 여러 명 WEBBANNER ──
+  // 틀: "틀 3명"(11~14강 3명), "틀 15강 2명"(15강 2명). 틀 안 "자리 1"…"자리 n"에 사람마다 칸을 넣는다.
+  const FRAME_3 = "틀 3명";
+  const FRAME_15 = "틀 15강 2명";
+  const FRAME_SIZE = { [FRAME_3]: 3, [FRAME_15]: 2 };
+  const CELL_TOOL = { pickaxe: "곡괭이", hoe: "괭이", sword: "대검", stick: "낚싯대" };
+  const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+  const normName = (s) => s.replace(/\s+/g, "");
+
+  // 칸 이름. 15강은 자리 1(slot 0)이 "왼", 자리 2가 "오".
+  function cellName(item, level, slot) {
+    const tool = CELL_TOOL[item];
+    if (level === 15) return `칸 15강 ${tool} ${slot === 0 ? "왼" : "오"}`;
+    if (level === 14) return `칸 14강 ${tool}`;
+    return `칸 13강 이하 ${tool}`;
+  }
+
+  function addDays(date, n) {
+    const d = new Date(`${date}T00:00:00Z`);
+    d.setUTCDate(d.getUTCDate() + n);
+    return d.toISOString().slice(0, 10);
+  }
+
+  //   frames: { 틀 이름: 빠진 "자리 n" 목록 } (없는 틀은 키 없음), cells: { normName(칸 이름): 빠진 레이어 목록 }
+  function webSkipReason(b, frames, cells) {
+    if (b.level <= 10) return "10강 이하는 템플릿이 없어요";
+    if (b.level > 15) return `${b.level}강 템플릿이 없어요`;
+    const frame = b.level === 15 ? FRAME_15 : FRAME_3;
+    if (!frames[frame]) return `"${frame}" 틀이 없어요`;
+    if (frames[frame].length) return `"${frame}" 안에 ${frames[frame].join(", ")}이 없어요`;
+    const names = b.level === 15 ? [cellName(b.item, 15, 0), cellName(b.item, 15, 1)] : [cellName(b.item, b.level, 0)];
+    for (const n of names) {
+      const missing = cells[normName(n)];
+      if (!missing) return `"${n}" 칸이 없어요`;
+      if (missing.length) return `"${n}" 안에 ${missing.join(", ")} 레이어가 없어요`;
+    }
+    return null;
+  }
+
+  // 남은 사람을 가장 최근 신청 시각 순으로 줄 세워 15강은 2명씩, 11~14강은 3명씩 묶고,
+  // 묶음의 첫 사람 순서대로 두 종류를 섞어 start부터 하루에 한 장씩 날짜를 붙인다.
+  // 파일이나 처리 기록에 이미 있는 날짜 이름은 건너뛴다. 인원이 안 찬 나머지는 waiting.
+  //   off: 미리보기에서 뺀 사람(mcId 소문자 Set)
+  function planWebBanners(people, { records, existingNames, frames, cells, start, off = new Set() }) {
+    const inFile = bannerLevels(existingNames);
+    const done = [], skipped = [], excluded = [], ready = [];
+    for (const person of people) {
+      const finished = doneInfo(person, inFile, records);
+      if (finished) {
+        done.push(finished);
+        continue;
+      }
+      if (off.has(person.mcId.toLowerCase())) {
+        excluded.push(person);
+        continue;
+      }
+      const reason = webSkipReason(person.banner, frames, cells);
+      if (reason) {
+        skipped.push({ ...person, reason });
+        continue;
+      }
+      const b = person.banner;
+      ready.push({ ...person, record: recordKey(person.mcId, b.item, b.level), lastAt: person.entries[person.entries.length - 1].createdAt });
+    }
+    ready.sort((a, b) => Date.parse(a.lastAt) - Date.parse(b.lastAt));
+
+    const order = new Map(ready.map((p, i) => [p, i]));
+    const groups = [];
+    const waiting = {};
+    for (const frame of [FRAME_15, FRAME_3]) {
+      const list = ready.filter((p) => (p.banner.level === 15) === (frame === FRAME_15));
+      const size = FRAME_SIZE[frame];
+      const full = list.length - (list.length % size);
+      for (let i = 0; i < full; i += size) groups.push({ frame, people: list.slice(i, i + size) });
+      waiting[frame] = list.slice(full);
+    }
+    groups.sort((a, b) => order.get(a.people[0]) - order.get(b.people[0]));
+
+    const taken = new Set([...existingNames, ...Object.values(records).map((r) => r.name)].filter((n) => DATE_RE.test(n)));
+    const skippedDates = [];
+    let day = start;
+    const banners = groups.map((g) => {
+      while (taken.has(day)) {
+        skippedDates.push(day);
+        day = addDays(day, 1);
+      }
+      const date = day;
+      day = addDays(day, 1);
+      return {
+        date,
+        frame: g.frame,
+        slots: g.people.map((p, i) => ({ ...p, slot: i, cell: cellName(p.banner.item, p.banner.level, i) })),
+      };
+    });
+    return { banners, waiting, done, skipped, excluded, skippedDates };
+  }
+
+  // 말풍선 박스를 글 높이에 맞춘다. 위·아래 여백은 템플릿 그대로, 박스 위쪽은 고정이고 아래로만 늘어난다.
+  // 글이 템플릿 글 칸보다 짧으면 박스는 그대로 두고 글을 원래 글 칸 가운데에 놓는다.
+  //   boxHeight: 템플릿 박스 높이, textTop: 박스 위에서 글 칸 위까지, textHeight: 템플릿 글 칸 높이
+  //   → { boxHeight: 새 박스 높이, textDy: 글 칸의 원래 y에 더할 값 }
+  function fitBubble({ boxHeight, textTop, textHeight }, newTextHeight) {
+    const bottom = boxHeight - textTop - textHeight;
+    if (newTextHeight <= textHeight) return { boxHeight, textDy: (textHeight - newTextHeight) / 2 };
+    return { boxHeight: Math.max(boxHeight, textTop + newTextHeight + bottom), textDy: 0 };
+  }
+
+  // 압축 없는(stored) zip. files: [{ name, data: Uint8Array }] → Uint8Array
+  const CRC_TABLE = (() => {
+    const t = new Uint32Array(256);
+    for (let n = 0; n < 256; n++) {
+      let c = n;
+      for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+      t[n] = c >>> 0;
+    }
+    return t;
+  })();
+  function crc32(data) {
+    let c = 0xffffffff;
+    for (let i = 0; i < data.length; i++) c = CRC_TABLE[(c ^ data[i]) & 0xff] ^ (c >>> 8);
+    return (c ^ 0xffffffff) >>> 0;
+  }
+  function zipStore(files) {
+    const DOS_DATE = (0 << 9) | (1 << 5) | 1;
+    const UTF8 = 0x0800;
+    const chunks = [], central = [];
+    let offset = 0;
+    for (const f of files) {
+      const name = new TextEncoder().encode(f.name);
+      const crc = crc32(f.data);
+      const size = f.data.length;
+      const local = new DataView(new ArrayBuffer(30));
+      local.setUint32(0, 0x04034b50, true);
+      local.setUint16(4, 20, true);
+      local.setUint16(6, UTF8, true);
+      local.setUint16(12, DOS_DATE, true);
+      local.setUint32(14, crc, true);
+      local.setUint32(18, size, true);
+      local.setUint32(22, size, true);
+      local.setUint16(26, name.length, true);
+      chunks.push(new Uint8Array(local.buffer), name, f.data);
+      const cd = new DataView(new ArrayBuffer(46));
+      cd.setUint32(0, 0x02014b50, true);
+      cd.setUint16(4, 20, true);
+      cd.setUint16(6, 20, true);
+      cd.setUint16(8, UTF8, true);
+      cd.setUint16(14, DOS_DATE, true);
+      cd.setUint32(16, crc, true);
+      cd.setUint32(20, size, true);
+      cd.setUint32(24, size, true);
+      cd.setUint16(28, name.length, true);
+      cd.setUint32(42, offset, true);
+      central.push(new Uint8Array(cd.buffer), name);
+      offset += 30 + name.length + size;
+    }
+    const cdSize = central.reduce((s, c) => s + c.length, 0);
+    const end = new DataView(new ArrayBuffer(22));
+    end.setUint32(0, 0x06054b50, true);
+    end.setUint16(8, files.length, true);
+    end.setUint16(10, files.length, true);
+    end.setUint32(12, cdSize, true);
+    end.setUint32(16, offset, true);
+    const all = [...chunks, ...central, new Uint8Array(end.buffer)];
+    const out = new Uint8Array(all.reduce((s, c) => s + c.length, 0));
+    let p = 0;
+    for (const c of all) {
+      out.set(c, p);
+      p += c.length;
+    }
+    return out;
   }
 
   // colorsys(파이썬)와 같은 계산
@@ -207,7 +388,10 @@ const BannerLib = (() => {
     return hsvToRgb(hs / w, s, v).map((c) => Math.round(c * 1000) / 1000);
   }
 
-  return { TOOL_KR, templateNames, bannerName, recordKey, pickBanner, groupPeople, importRecords, parseRecordKeys, planBanners, lineColor };
+  return {
+    TOOL_KR, templateNames, bannerName, recordKey, pickBanner, groupPeople, importRecords, parseRecordKeys, planBanners, lineColor,
+    FRAME_3, FRAME_15, FRAME_SIZE, DATE_RE, normName, cellName, addDays, planWebBanners, fitBubble, crc32, zipStore,
+  };
 })();
 
 if (typeof module === "object" && module.exports) module.exports = BannerLib;
