@@ -13,11 +13,12 @@
 | `manifest.json` | Figma 플러그인 정의. 메뉴 3개: 목록 붙여넣고 만들기 / 1개만 먼저 만들기 / 전체 만들기. 네트워크 접근 없음 |
 | `code.template.js` | 플러그인 본체. `/*ROWS*/[]` 자리에 목록이 들어갑니다 |
 | `list.template.html` | 사람이 검수하고 '새 유저만 복사' / '전체 복사'를 누르는 목록 페이지 |
+| `merge.py` | `/verify` '승인 건 내보내기' JSON을 `rows.json`에 병합. 아직 없는 (mcId, 도구, 강화)만 더하고 결과를 출력합니다 |
 | `build.py` | `rows.json` → `code.js`(플러그인), `list.html`(목록 페이지) 생성. 사람마다 `entries`에서 배너 내용(`banner`)을 정해 붙입니다 |
 | `linecolor.py` | 스킨 렌더 이미지에서 선 색 하나를 뽑는 함수 `line_color(path)` (Pillow 필요) |
 | `rows.example.json` | 가짜 예시 목록 |
 
-`rows.json`, `code.js`, `list.html`, 스킨 이미지(`*.png`)는 실제 유저 정보(MC 아이디, 코멘트)가 들어가므로 커밋하지 않습니다(`.gitignore`).
+`rows.json`, `code.js`, `list.html`, 내보낸 `approved-*.json`, 스킨 이미지(`*.png`)는 실제 유저 정보(MC 아이디, 코멘트)가 들어가므로 커밋하지 않습니다(`.gitignore`).
 
 ## 입력 형식 (`rows.json`)
 
@@ -28,7 +29,7 @@
 | `no` | number | 목록 번호. 앞 번호부터 만듭니다 |
 | `label` | string | 이름표 글자. 한글닉, 없으면 MC 아이디 |
 | `mcId` | string | 마인크래프트 아이디. 배너 레이어 이름과 '기존' 표시에 씁니다 |
-| `entries` | `{item, level, comment, date}[]` | 그 사람의 모든 신청. `item`은 `"pickaxe"` \| `"hoe"` \| `"sword"` \| `"stick"`(DB `item_verifications.item_type` 값), `level`은 11~15, `comment`는 마크다운 기호를 뺀 글, `date`는 `YYYY-MM-DD` |
+| `entries` | `{item, level, comment, date}[]` | 그 사람의 모든 신청. `item`은 `"pickaxe"` \| `"hoe"` \| `"sword"` \| `"stick"`(DB `item_verifications.item_type` 값), `level`은 11~15, `comment`는 신청 코멘트(없으면 `""`), `date`는 `YYYY-MM-DD` |
 | `lineColor` | `[r, g, b]` (0~1) 또는 `null` | 선 색. `null`이면 템플릿 색 그대로 |
 | `added` | `"YYYY-MM-DD"` | 새로 들어오거나 최고 강화가 오른 날짜. 가장 최근 날짜의 줄이 '새로' 묶음입니다 |
 
@@ -50,7 +51,8 @@ Python 3만 있으면 됩니다(`linecolor.py`를 쓸 때만 Pillow 필요).
 
 ```sh
 cd tools/figma-banner-plugin
-cp rows.example.json rows.json   # 실제 목록이면 이 단계 대신 rows.json을 채운다
+cp rows.example.json rows.json   # 예시로 볼 때만. 실제 목록은 아래 merge.py로 채운다
+python merge.py ~/Downloads/approved-YYYY-MM-DD.json   # 승인 건 병합 (rows.json이 없으면 새로 만듦)
 python build.py                  # code.js, list.html 생성
 ```
 
@@ -71,7 +73,7 @@ python build.py                  # code.js, list.html 생성
 
 ## 선 색
 
-`linecolor.py`에는 명령줄 진입점이 없습니다. 스킨 렌더 이미지(예: `https://mc-heads.net/body/<mcId>/300`)를 받아 `line_color(path)`를 호출하고 결과를 `lineColor`에 넣습니다. 지금은 이 단계를 Claude Code가 목록을 정리할 때 함께 합니다.
+`merge.py`가 새 사람마다 스킨 렌더 이미지(`https://mc-heads.net/body/<mcId>/300`)를 받아 `line_color(path)` 결과를 `lineColor`에 넣습니다. 받지 못하면 `null`로 두고 '확인 필요'에 적습니다. 따로 확인할 때는:
 
 ```sh
 python -c "from linecolor import line_color; print(line_color('skin.png'))"
