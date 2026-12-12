@@ -23,6 +23,7 @@ const RECORDS = "made";
 
 // BannerLib은 build.mjs가 main.js 앞에 붙인 lib.js
 const { FRAME_SIZE: WEB_FRAMES, DATE_RE, normName, fitBubble } = BannerLib;
+const BUBBLE_PAD = 24;
 const WEB_GAP = 200;
 const USER_COLOR_RE = /^(Highlight( |$)|유저 색$)/;
 
@@ -64,7 +65,8 @@ function findWebTemplates(page) {
   for (const n of nodes) {
     if (n.parent && bannerOf(n.parent)) continue;
     if (WEB_FRAMES[n.name]) {
-      if (frames[n.name]) warnings.push(`"${n.name}" 틀이 여러 개라 첫 번째 것을 써요.`);
+      if (n.type !== "FRAME") warnings.push(`"${n.name}" 틀이 프레임이 아니라(${n.type}) 쓰지 않아요. 프레임으로 바꿔 주세요.`);
+      else if (frames[n.name]) warnings.push(`"${n.name}" 틀이 여러 개라 첫 번째 것을 써요.`);
       else frames[n.name] = n;
       continue;
     }
@@ -144,7 +146,7 @@ async function setName(text, box, label) {
 }
 
 // 말풍선 폭은 유지하고, 길면 글자 크기를 줄여 원래 높이 근처에 맞춘다.
-async function setBubble(text, comment) {
+async function setBubble(text, comment, shrink = true) {
   await loadFonts(text);
   const w = text.width, h = text.height;
   const cx = text.x + w / 2, cy = text.y + h / 2;
@@ -153,7 +155,7 @@ async function setBubble(text, comment) {
   text.textAutoResize = "HEIGHT";
   text.textAlignHorizontal = "CENTER";
   text.characters = comment;
-  while (text.height > h * 1.35 && size > 12) {
+  while (shrink && text.height > h * 1.35 && size > 12) {
     size -= 2;
     text.setRangeFontSize(0, text.characters.length, size);
   }
@@ -162,14 +164,20 @@ async function setBubble(text, comment) {
 }
 
 // 박스 채우기가 단색이면 글자 크기는 두고 박스를 아래로 늘린다(fitBubble).
-// 그림(IMAGE) 박스(14강 말풍선 그림)나 박스가 없으면 늘리지 않고 예전처럼 글자 크기를 줄인다.
+// 그림(IMAGE) 박스(14강 말풍선 그림)는 박스도 글자 크기도 그대로 두고, 박스가 없으면 예전처럼 글자 크기를 줄인다.
 async function setBubbleBox(text, box, comment) {
   const fills = box && Array.isArray(box.fills) ? box.fills : [];
-  if (!fills.some((p) => p.type === "SOLID") || fills.some((p) => p.type === "IMAGE")) return setBubble(text, comment);
+  if (fills.some((p) => p.type === "IMAGE")) return setBubble(text, comment, false);
+  if (!fills.some((p) => p.type === "SOLID")) return setBubble(text, comment);
   await loadFonts(text);
   const textTop = text.absoluteBoundingBox.y - box.absoluteBoundingBox.y;
   const before = { boxHeight: box.height, textTop, textHeight: text.height };
   const y = text.y;
+  const w = Math.max(text.width, box.width - 2 * BUBBLE_PAD);
+  const boxCx = box.absoluteBoundingBox.x + box.absoluteBoundingBox.width / 2;
+  text.resize(w, text.height);
+  text.x += boxCx - w / 2 - text.absoluteBoundingBox.x;
+  text.textAlignHorizontal = "CENTER";
   text.textAutoResize = "HEIGHT";
   text.characters = comment;
   const fit = fitBubble(before, text.height);
