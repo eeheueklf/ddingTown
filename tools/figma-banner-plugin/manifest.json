@@ -7,7 +7,7 @@
   "editorType": ["figma"],
   "documentAccess": "dynamic-page",
   "networkAccess": {
-    "allowedDomains": ["*.supabase.co", "https://mc-heads.net"],
+    "allowedDomains": ["https://*.supabase.co", "https://mc-heads.net"],
     "reasoning": "승인된 인증 신청을 Supabase에서 읽고, 선 색을 뽑을 스킨 이미지를 mc-heads에서 받습니다."
   }
 }
