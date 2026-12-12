@@ -2,7 +2,7 @@
   "name": "띵타이쿤 배너 생성",
   "id": "ttingtycoon-banner-generator-local",
   "api": "1.0.0",
-  "main": "code.js",
+  "main": "main.js",
   "ui": "ui.html",
   "editorType": ["figma"],
   "documentAccess": "dynamic-page",

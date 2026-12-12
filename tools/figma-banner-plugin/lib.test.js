@@ -1,4 +1,7 @@
-const { groupPeople, pickBanner, planBanners, importRecords, parseRecordKeys, recordKey, lineColor } = require("./lib");
+const {
+  groupPeople, pickBanner, planBanners, importRecords, parseRecordKeys, recordKey, lineColor,
+  normName, cellName, addDays, planWebBanners, fitBubble, crc32, zipStore,
+} = require("./lib");
 
 const row = (mcId, item, level, comment, created_at, nickname = "") => ({
   level,
@@ -176,5 +179,163 @@ describe("lineColor", () => {
     ["어두운 색은 명도 보정", [[0, 0, 300, 720, 60, 10, 10, 255]], [0.6, 0.1, 0.1]],
   ])("%s", (_, rects, expected) => {
     expect(lineColor(...image(rects))).toEqual(expected);
+  });
+});
+
+describe("cellName", () => {
+  test.each([
+    ["pickaxe", 11, 0, "칸 13강 이하 곡괭이"],
+    ["hoe", 13, 2, "칸 13강 이하 괭이"],
+    ["sword", 14, 1, "칸 14강 대검"],
+    ["stick", 15, 0, "칸 15강 낚싯대 왼"],
+    ["stick", 15, 1, "칸 15강 낚싯대 오"],
+  ])("%s %i강 자리 %i → %s", (item, level, slot, name) => {
+    expect(cellName(item, level, slot)).toBe(name);
+  });
+
+  test("공백 차이는 무시하고 찾음", () => {
+    expect(normName("칸 13강이하  곡괭이")).toBe(normName(cellName("pickaxe", 12, 0)));
+  });
+});
+
+describe("addDays", () => {
+  test("달·해 넘김", () => {
+    expect(addDays("2026-12-31", 1)).toBe("2027-01-01");
+    expect(addDays("2028-02-28", 1)).toBe("2028-02-29");
+  });
+});
+
+describe("planWebBanners", () => {
+  const TOOLS = ["pickaxe", "hoe", "sword", "stick"];
+  const allCells = () => {
+    const cells = {};
+    for (const t of TOOLS) for (const [level, slot] of [[13, 0], [14, 0], [15, 0], [15, 1]]) cells[normName(cellName(t, level, slot))] = [];
+    return cells;
+  };
+  const frames = { "틀 3명": [], "틀 15강 2명": [] };
+  const at = (day) => `2026-01-${String(day).padStart(2, "0")}T00:00:00Z`;
+  const opts = (more) => ({ records: {}, existingNames: [], frames, cells: allCells(), start: "2026-12-15", ...more });
+
+  test("15강은 2명, 11~14강은 3명씩 묶고 첫 사람 순서로 섞어 하루 한 장", () => {
+    const { people } = groupPeople([
+      row("A", "pickaxe", 13, "a", at(1)),
+      row("F1", "stick", 15, "f1", at(2)),
+      row("B", "hoe", 14, "b", at(3)),
+      row("F2", "sword", 15, "f2", at(4)),
+      row("C", "sword", 11, "c", at(5)),
+      row("D", "pickaxe", 12, "d", at(6)),
+      row("F3", "hoe", 15, "f3", at(7)),
+    ]);
+    const plan = planWebBanners(people, opts());
+    expect(plan.banners.map((b) => [b.date, b.frame, b.slots.map((s) => s.mcId)])).toEqual([
+      ["2026-12-15", "틀 3명", ["A", "B", "C"]],
+      ["2026-12-16", "틀 15강 2명", ["F1", "F2"]],
+    ]);
+    expect(plan.banners[1].slots.map((s) => [s.slot, s.cell, s.record])).toEqual([
+      [0, "칸 15강 낚싯대 왼", "f1|stick|15"],
+      [1, "칸 15강 대검 오", "f2|sword|15"],
+    ]);
+    expect(plan.waiting["틀 3명"].map((p) => p.mcId)).toEqual(["D"]);
+    expect(plan.waiting["틀 15강 2명"].map((p) => p.mcId)).toEqual(["F3"]);
+  });
+
+  test("순서는 그 사람의 가장 최근 신청 시각", () => {
+    const { people } = groupPeople([
+      row("Old", "pickaxe", 12, "x", at(1)),
+      row("B", "hoe", 13, "b", at(2)),
+      row("C", "hoe", 13, "c", at(3)),
+      row("Old", "pickaxe", 13, "y", at(4)),
+    ]);
+    const plan = planWebBanners(people, opts());
+    expect(plan.banners[0].slots.map((s) => s.mcId)).toEqual(["B", "C", "Old"]);
+    expect(plan.banners[0].slots[2].banner).toMatchObject({ level: 13, comment: "y", comment2: "x" });
+  });
+
+  test("기록된 사람·뺀 사람·10강 이하·칸 없는 사람은 묶지 않음", () => {
+    const cells = allCells();
+    delete cells[normName("칸 14강 괭이")];
+    const { people } = groupPeople([
+      row("Done", "pickaxe", 13, "", at(1)),
+      row("Off", "pickaxe", 13, "", at(2)),
+      row("Ten", "pickaxe", 10, "", at(3)),
+      row("NoCell", "hoe", 14, "", at(4)),
+      row("A", "hoe", 13, "", at(5)),
+    ]);
+    const plan = planWebBanners(people, opts({
+      records: { "done|pickaxe|13": { date: "2026-12-01", name: "2026-12-02" } },
+      cells,
+      off: new Set(["off"]),
+    }));
+    expect(plan.done).toEqual([expect.objectContaining({ mcId: "Done", name: "2026-12-02", record: "done|pickaxe|13" })]);
+    expect(plan.excluded.map((p) => p.mcId)).toEqual(["Off"]);
+    expect(plan.skipped.map((p) => [p.mcId, p.reason])).toEqual([
+      ["Ten", "10강 이하는 템플릿이 없어요"],
+      ["NoCell", "\"칸 14강 괭이\" 칸이 없어요"],
+    ]);
+    expect(plan.banners).toEqual([]);
+    expect(plan.waiting["틀 3명"].map((p) => p.mcId)).toEqual(["A"]);
+  });
+
+  test("15강은 왼·오 칸이 둘 다 있어야 하고, 틀이 없거나 자리가 빠지면 건너뜀", () => {
+    const cells = allCells();
+    delete cells[normName("칸 15강 괭이 오")];
+    const { people } = groupPeople([row("F", "hoe", 15, "", at(1)), row("A", "hoe", 13, "", at(2))]);
+    const plan = planWebBanners(people, opts({ cells, frames: { "틀 3명": ["\"자리 3\""], "틀 15강 2명": [] } }));
+    expect(plan.skipped.map((p) => p.reason)).toEqual(["\"칸 15강 괭이 오\" 칸이 없어요", "\"틀 3명\" 안에 \"자리 3\"이 없어요"]);
+    const noFrame = planWebBanners(people, opts({ frames: {} }));
+    expect(noFrame.skipped.map((p) => p.reason)).toEqual(["\"틀 15강 2명\" 틀이 없어요", "\"틀 3명\" 틀이 없어요"]);
+  });
+
+  test("파일이나 기록에 이미 있는 날짜는 건너뜀", () => {
+    const { people } = groupPeople([
+      row("A", "hoe", 13, "", at(1)), row("B", "hoe", 13, "", at(2)), row("C", "hoe", 13, "", at(3)),
+      row("F1", "hoe", 15, "", at(4)), row("F2", "hoe", 15, "", at(5)),
+    ]);
+    const plan = planWebBanners(people, opts({
+      existingNames: ["2026-12-15"],
+      records: { "x|hoe|13": { date: "2026-12-01", name: "2026-12-17" } },
+    }));
+    expect(plan.banners.map((b) => b.date)).toEqual(["2026-12-16", "2026-12-18"]);
+    expect(plan.skippedDates).toEqual(["2026-12-15", "2026-12-17"]);
+  });
+});
+
+describe("fitBubble", () => {
+  const tpl = { boxHeight: 100, textTop: 20, textHeight: 50 };
+
+  test("길면 위·아래 여백을 지키며 아래로 늘림", () => {
+    expect(fitBubble(tpl, 90)).toEqual({ boxHeight: 140, textDy: 0 });
+  });
+
+  test("짧으면 박스는 그대로, 글은 원래 글 칸 가운데", () => {
+    expect(fitBubble(tpl, 30)).toEqual({ boxHeight: 100, textDy: 10 });
+    expect(fitBubble(tpl, 50)).toEqual({ boxHeight: 100, textDy: 0 });
+  });
+});
+
+describe("zipStore", () => {
+  test("crc32 표준값", () => {
+    expect(crc32(new TextEncoder().encode("123456789"))).toBe(0xcbf43926);
+  });
+
+  test("파일마다 로컬 헤더, 끝에 목록과 끝 레코드", () => {
+    const a = new Uint8Array([1, 2, 3]);
+    const b = new Uint8Array([9]);
+    const zip = zipStore([{ name: "2026-12-15.png", data: a }, { name: "2026-12-16.png", data: b }]);
+    const view = new DataView(zip.buffer);
+    const name = (off, len) => new TextDecoder().decode(zip.subarray(off, off + len));
+    expect(view.getUint32(0, true)).toBe(0x04034b50);
+    expect(name(30, 14)).toBe("2026-12-15.png");
+    expect([...zip.subarray(44, 47)]).toEqual([1, 2, 3]);
+    const second = 30 + 14 + 3;
+    expect(view.getUint32(second, true)).toBe(0x04034b50);
+    const end = zip.length - 22;
+    expect(view.getUint32(end, true)).toBe(0x06054b50);
+    expect(view.getUint16(end + 10, true)).toBe(2);
+    const cdOffset = view.getUint32(end + 16, true);
+    expect(cdOffset).toBe(second + 30 + 14 + 1);
+    expect(view.getUint32(cdOffset, true)).toBe(0x02014b50);
+    expect(view.getUint32(cdOffset + 16, true)).toBe(crc32(a));
+    expect(view.getUint32(cdOffset + 46 + 14 + 42, true)).toBe(second);
   });
 });
