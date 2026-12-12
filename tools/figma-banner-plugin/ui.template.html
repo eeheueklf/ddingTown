@@ -26,12 +26,18 @@
   <span style="flex:1"></span>
   <button id="reload">다시 읽기</button>
 </div>
+<details id="paste">
+  <summary>기록 가져오기 (붙여넣기, 1회용)</summary>
+  <p class="muted">예전에 만든 배너의 키를 JSON 배열로 붙여넣으면 처리 기록에 넣어요. 형식: ["mcid소문자|도구|강화", ...] (예: "steve|pickaxe|13")</p>
+  <textarea id="pasteText" rows="5" style="width:100%;box-sizing:border-box;font:11px monospace"></textarea>
+  <div class="bar"><button id="pasteBtn">기록에 넣기</button><span id="pasteMsg"></span></div>
+</details>
 <div id="result" hidden></div>
 <div id="main"></div>
 <script>
 /*LIB*/
 const CONFIG = /*CONFIG*/null;
-const { TOOL_KR, groupPeople, importRecords, planBanners, lineColor } = BannerLib;
+const { TOOL_KR, groupPeople, importRecords, parseRecordKeys, planBanners, lineColor } = BannerLib;
 
 const state = { figma: null, grouped: null, error: null, colors: new Map(), loading: new Set(), off: new Set(), busy: false, imported: null };
 const $ = (id) => document.getElementById(id);
@@ -230,6 +236,22 @@ onmessage = (e) => {
   render();
 };
 $("reload").onclick = load;
+$("pasteBtn").onclick = () => {
+  const msg = $("pasteMsg");
+  try {
+    if (!state.figma || !state.figma.records) throw new Error("Figma 상태를 아직 못 읽었어요. 잠시 뒤 다시 눌러 주세요.");
+    const records = parseRecordKeys($("pasteText").value, kstToday());
+    const keys = Object.keys(records);
+    const had = keys.filter((k) => state.figma.records[k]).length;
+    post({ type: "addRecords", records });
+    msg.className = "muted";
+    msg.textContent = `${keys.length - had}개를 기록에 넣었어요 (이미 있던 것 ${had}개).`;
+    $("pasteText").value = "";
+  } catch (e) {
+    msg.className = "err";
+    msg.textContent = e.message;
+  }
+};
 post({ type: "ready" });
 load();
 </script>

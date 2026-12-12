@@ -1,4 +1,4 @@
-const { groupPeople, pickBanner, planBanners, importRecords, recordKey, lineColor } = require("./lib");
+const { groupPeople, pickBanner, planBanners, importRecords, parseRecordKeys, recordKey, lineColor } = require("./lib");
 
 const row = (mcId, item, level, comment, created_at, nickname = "") => ({
   level,
@@ -126,6 +126,35 @@ describe("처리 기록", () => {
       "swap|sword|15": { date: "2026-12-12", name: "WEBBANNER Swap +15" },
       "old|hoe|13": { date: "2026-12-12", name: "WEBBANNER Old +13" },
     });
+  });
+});
+
+describe("parseRecordKeys", () => {
+  test("키 목록을 기록으로, recordKey와 같은 형식", () => {
+    const records = parseRecordKeys('["steve|pickaxe|13", "a_b1|stick|15", "steve|pickaxe|13"]', "2026-12-12");
+    expect(records).toEqual({
+      "steve|pickaxe|13": { date: "2026-12-12", name: "WEBBANNER steve +13" },
+      "a_b1|stick|15": { date: "2026-12-12", name: "WEBBANNER a_b1 +15" },
+    });
+    expect(Object.keys(records)[0]).toBe(recordKey("Steve", "pickaxe", 13));
+  });
+
+  test("붙여넣은 기록이 있으면 이미 만든 것", () => {
+    const { people } = groupPeople([row("Steve", "pickaxe", 13, "a", "2026-01-01T00:00:00Z")]);
+    const plan = planBanners(people, [], { "13강 배너": [] }, parseRecordKeys('["steve|pickaxe|13"]', "d"));
+    expect(plan.done.map((p) => p.mcId)).toEqual(["Steve"]);
+  });
+
+  test.each([
+    ["JSON이 아님", "steve|pickaxe|13", /JSON 배열이 아니에요/],
+    ["빈 배열", "[]", /비어 있지 않은/],
+    ["배열이 아님", '{"a":1}', /비어 있지 않은/],
+    ["대문자", '["Steve|pickaxe|13"]', /1번째 "Steve\|pickaxe\|13"/],
+    ["모르는 도구", '["ok|pickaxe|13", "steve|bow|13"]', /틀린 키 1개: 2번째/],
+    ["강화가 숫자 아님", '["steve|hoe|+13"]', /틀린 키 1개/],
+    ["문자열 아님", "[13]", /1번째 13/],
+  ])("%s → 이유를 알려 줌", (_, text, message) => {
+    expect(() => parseRecordKeys(text, "d")).toThrow(message);
   });
 });
 

@@ -99,6 +99,32 @@ const BannerLib = (() => {
     return records;
   }
 
+  // 붙여넣은 기록 키 목록(JSON 배열 ["mcid소문자|도구|강화", ...]) → 기록. 형식이 틀리면 이유를 담아 throw.
+  const KEY_RE = /^[a-z0-9_]{1,16}\|(pickaxe|hoe|sword|stick)\|\d+$/;
+  function parseRecordKeys(text, date) {
+    let keys;
+    try {
+      keys = JSON.parse(text);
+    } catch (e) {
+      throw new Error("JSON 배열이 아니에요. [\"mcid|도구|강화\", ...] 형식으로 붙여넣어 주세요.");
+    }
+    if (!Array.isArray(keys) || !keys.length) throw new Error("비어 있지 않은 JSON 배열이어야 해요.");
+    const bad = keys
+      .map((k, i) => [k, i])
+      .filter(([k]) => typeof k !== "string" || !KEY_RE.test(k))
+      .map(([k, i]) => `${i + 1}번째 ${JSON.stringify(k)}`);
+    if (bad.length) {
+      throw new Error(`형식이 틀린 키 ${bad.length}개: ${bad.slice(0, 5).join(", ")}${bad.length > 5 ? " …" : ""}. ` +
+        "키는 \"mcid소문자|pickaxe·hoe·sword·stick|강화숫자\"예요.");
+    }
+    const records = {};
+    for (const k of keys) {
+      const [mc, , level] = k.split("|");
+      records[k] = { date, name: bannerName(mc, Number(level)) };
+    }
+    return records;
+  }
+
   // 사람마다 Figma 상태를 붙인다. 기록에 있거나 파일에 같은 이름 배너가 있으면 이미 만든 것이다.
   //   existingNames: 파일 전체의 레이어 이름, templates: { 이름: 빠진 레이어 목록([]면 사용 가능) }, records: 처리 기록
   function planBanners(people, existingNames, templates, records) {
@@ -181,7 +207,7 @@ const BannerLib = (() => {
     return hsvToRgb(hs / w, s, v).map((c) => Math.round(c * 1000) / 1000);
   }
 
-  return { TOOL_KR, templateNames, bannerName, recordKey, pickBanner, groupPeople, importRecords, planBanners, lineColor };
+  return { TOOL_KR, templateNames, bannerName, recordKey, pickBanner, groupPeople, importRecords, parseRecordKeys, planBanners, lineColor };
 })();
 
 if (typeof module === "object" && module.exports) module.exports = BannerLib;

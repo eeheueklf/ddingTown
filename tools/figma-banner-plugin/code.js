@@ -215,6 +215,11 @@ figma.ui.onmessage = (msg) => {
     if (!readRecords()) writeRecords(msg.records);
     sendState().catch(fail);
   }
+  // 붙여넣어 가져온 기록. 이미 있는 키는 날짜를 그대로 둔다.
+  if (msg.type === "addRecords") {
+    writeRecords({ ...msg.records, ...(readRecords() || {}) });
+    sendState().catch(fail);
+  }
   if (msg.type === "forget") {
     const records = readRecords() || {};
     delete records[msg.record];
