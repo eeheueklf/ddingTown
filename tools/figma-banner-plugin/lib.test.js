@@ -216,7 +216,7 @@ describe("planWebBanners", () => {
   const at = (day) => `2026-01-${String(day).padStart(2, "0")}T00:00:00Z`;
   const opts = (more) => ({ records: {}, existingNames: [], frames, cells: allCells(), start: "2026-12-15", ...more });
 
-  test("15강은 2명, 11~14강은 3명씩 묶고 첫 사람 순서로 섞어 하루 한 장", () => {
+  test("15강은 2명, 1~14강은 3명씩 묶고 첫 사람 순서로 섞어 하루 한 장", () => {
     const { people } = groupPeople([
       row("A", "pickaxe", 13, "a", at(1)),
       row("F1", "stick", 15, "f1", at(2)),
@@ -239,6 +239,22 @@ describe("planWebBanners", () => {
     expect(plan.waiting["틀 15강 2명"].map((p) => p.mcId)).toEqual(["F3"]);
   });
 
+  test("1~13강은 모두 13강 이하 칸으로 3명 배너에 들어감", () => {
+    const { people } = groupPeople([
+      row("Ten", "hoe", 10, "", at(1)),
+      row("Seven", "pickaxe", 7, "", at(2)),
+      row("One", "stick", 1, "", at(3)),
+    ]);
+    const plan = planWebBanners(people, opts());
+    expect(plan.skipped).toEqual([]);
+    expect(plan.banners.map((b) => [b.date, b.frame])).toEqual([["2026-12-15", "틀 3명"]]);
+    expect(plan.banners[0].slots.map((s) => [s.mcId, s.cell, s.record])).toEqual([
+      ["Ten", "칸 13강 이하 괭이", "ten|hoe|10"],
+      ["Seven", "칸 13강 이하 곡괭이", "seven|pickaxe|7"],
+      ["One", "칸 13강 이하 낚싯대", "one|stick|1"],
+    ]);
+  });
+
   test("순서는 그 사람의 가장 최근 신청 시각", () => {
     const { people } = groupPeople([
       row("Old", "pickaxe", 12, "x", at(1)),
@@ -251,13 +267,13 @@ describe("planWebBanners", () => {
     expect(plan.banners[0].slots[2].banner).toMatchObject({ level: 13, comment: "y", comment2: "x" });
   });
 
-  test("기록된 사람·뺀 사람·10강 이하·칸 없는 사람은 묶지 않음", () => {
+  test("기록된 사람·뺀 사람·칸 없는 사람은 묶지 않음", () => {
     const cells = allCells();
     delete cells[normName("칸 14강 괭이")];
     const { people } = groupPeople([
       row("Done", "pickaxe", 13, "", at(1)),
       row("Off", "pickaxe", 13, "", at(2)),
-      row("Ten", "pickaxe", 10, "", at(3)),
+      row("Big", "pickaxe", 16, "", at(3)),
       row("NoCell", "hoe", 14, "", at(4)),
       row("A", "hoe", 13, "", at(5)),
     ]);
@@ -269,7 +285,7 @@ describe("planWebBanners", () => {
     expect(plan.done).toEqual([expect.objectContaining({ mcId: "Done", name: "2026-12-02", record: "done|pickaxe|13" })]);
     expect(plan.excluded.map((p) => p.mcId)).toEqual(["Off"]);
     expect(plan.skipped.map((p) => [p.mcId, p.reason])).toEqual([
-      ["Ten", "10강 이하는 템플릿이 없어요"],
+      ["Big", "16강 템플릿이 없어요"],
       ["NoCell", "\"칸 14강 괭이\" 칸이 없어요"],
     ]);
     expect(plan.banners).toEqual([]);
