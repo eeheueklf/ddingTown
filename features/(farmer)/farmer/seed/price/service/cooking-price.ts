@@ -1,5 +1,6 @@
 import { createBrowserClient } from "@supabase/ssr";
 import { SOMETHING_FOOD_PROFILE_ID } from "@/lib/data/farmer_cooking";
+import { requestSomethingRefresh, type SomethingRefreshResult } from "@/shared/service/something-refresh";
 
 const supabase = createBrowserClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -13,22 +14,11 @@ export type ReporterRow = {
   minecraft_id: string | null;
 };
 
-export type SomethingRefreshResult = {
-  ok: boolean;
-  settled?: boolean;
-  changed?: boolean;
-  throttled?: boolean;
-  error?: string;
-};
+export type { SomethingRefreshResult };
 
 export const cookingPriceService = {
-  async triggerSomethingRefresh(): Promise<SomethingRefreshResult> {
-    try {
-      const res = await fetch("/api/market/cooks/refresh", { method: "POST" });
-      return (await res.json()) as SomethingRefreshResult;
-    } catch {
-      return { ok: false, error: "network" };
-    }
+  triggerSomethingRefresh(): Promise<SomethingRefreshResult> {
+    return requestSomethingRefresh("/api/market/cooks/refresh");
   },
 
   async savePrices(draft: Record<string, number>) {

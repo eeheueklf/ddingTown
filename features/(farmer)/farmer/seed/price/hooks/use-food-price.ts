@@ -5,6 +5,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { cookingPriceService, ReporterRow } from "../service/cooking-price";
 import { STORAGE_KEYS } from "@/lib/config/storage-keys";
+import { classifyRefreshFailure } from "@/shared/service/something-refresh";
+import { REFRESH_FAILURE_MESSAGES } from "@/lib/config/refresh-messages";
 
 export type { ReporterRow };
 export type MaxPriceEntry = { price: number; at: string };
@@ -60,11 +62,7 @@ export function useFoodPrices() {
     try {
       const result = await cookingPriceService.triggerSomethingRefresh();
       if (!result.ok) {
-        if (result.error === "unauthorized") {
-          toast.error("로그인이 필요한 기능입니다.");
-        } else {
-          toast.error("SomeThing에서 지금 불러올 수 없습니다. 20초 후에 시도해주세요");
-        }
+        toast.error(REFRESH_FAILURE_MESSAGES[classifyRefreshFailure(result)]);
         return;
       }
       if (result.changed) {

@@ -1,5 +1,5 @@
 import * as Sentry from "@sentry/nextjs";
-import { requestSomethingRefresh, toRefreshFailure } from "./something-refresh";
+import { classifyRefreshFailure, requestSomethingRefresh } from "./something-refresh";
 
 jest.mock("@sentry/nextjs", () => ({ captureMessage: jest.fn() }));
 
@@ -27,14 +27,14 @@ describe("requestSomethingRefresh", () => {
     mockFetch(JSON.stringify({ ok: false, error: "unauthorized" }), 401);
     const result = await requestSomethingRefresh(PATH);
     expect(result.ok).toBe(false);
-    expect(toRefreshFailure(result).kind).toBe("unauthorized");
+    expect(classifyRefreshFailure(result)).toBe("unauthorized");
     expect(captureMessage).not.toHaveBeenCalled();
   });
 
   it("fetch가 reject되면 network이고 Sentry로 보내지 않는다", async () => {
     jest.spyOn(global, "fetch").mockRejectedValue(new TypeError("Failed to fetch"));
     const result = await requestSomethingRefresh(PATH);
-    expect(toRefreshFailure(result).kind).toBe("network");
+    expect(classifyRefreshFailure(result)).toBe("network");
     expect(captureMessage).not.toHaveBeenCalled();
   });
 
@@ -42,38 +42,51 @@ describe("requestSomethingRefresh", () => {
     mockFetch("<html>oops</html>", 200);
     const result = await requestSomethingRefresh(PATH);
     expect(result.ok).toBe(false);
-    expect(toRefreshFailure(result).kind).toBe("internal");
+    expect(classifyRefreshFailure(result)).toBe("internal");
+    expect(captureMessage).toHaveBeenCalledTimes(1);
+  });
+
+  it("200인데 본문이 null이면 throw하지 않고 internal이다", async () => {
+    mockFetch("null", 200);
+    const result = await requestSomethingRefresh(PATH);
+    expect(result.ok).toBe(false);
+    expect(classifyRefreshFailure(result)).toBe("internal");
     expect(captureMessage).toHaveBeenCalledTimes(1);
   });
 
   it("500 insert_failed는 internal이고 Sentry로 보낸다", async () => {
     mockFetch(JSON.stringify({ ok: false, error: "insert_failed" }), 500);
     const result = await requestSomethingRefresh(PATH);
-    expect(toRefreshFailure(result).kind).toBe("internal");
+    expect(classifyRefreshFailure(result)).toBe("internal");
     expect(captureMessage).toHaveBeenCalledTimes(1);
   });
 
-  it("502 HTML은 internal이다", async () => {
-    mockFetch("<html>Bad Gateway</html>", 502);
+  it("500 HTML은 internal이고 Sentry로 보낸다", async () => {
+    mockFetch("<html>Internal Server Error</html>", 500);
+    const result = await requestSomethingRefresh(PATH);
+    expect(classifyRefreshFailure(result)).toBe("internal");
+    expect(captureMessage).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([502, 503, 504])("%d HTML은 upstream이고 Sentry로 보내지 않는다", async (status) => {
+    mockFetch("<html>Gateway</html>", status);
     const result = await requestSomethingRefresh(PATH);
     expect(result.ok).toBe(false);
-    expect(toRefreshFailure(result).kind).toBe("internal");
-    expect(captureMessage).toHaveBeenCalledTimes(1);
+    expect(classifyRefreshFailure(result)).toBe("upstream");
+    expect(captureMessage).not.toHaveBeenCalled();
   });
 
   it("upstream_503은 upstream이고 Sentry로 보내지 않는다", async () => {
     mockFetch(JSON.stringify({ ok: false, error: "upstream_503" }), 200);
     const result = await requestSomethingRefresh(PATH);
-    expect(toRefreshFailure(result).kind).toBe("upstream");
+    expect(classifyRefreshFailure(result)).toBe("upstream");
     expect(captureMessage).not.toHaveBeenCalled();
   });
 
-  it("모르는 코드는 기본 메시지를 쓰고 Sentry로 보내지 않는다", async () => {
+  it("모르는 코드는 기본(upstream) 분류이고 Sentry로 보내지 않는다", async () => {
     mockFetch(JSON.stringify({ ok: false, error: "something_new" }), 200);
     const result = await requestSomethingRefresh(PATH);
-    expect(toRefreshFailure(result).message).toBe(
-      toRefreshFailure({ ok: false, error: "upstream_503" }).message,
-    );
+    expect(classifyRefreshFailure(result)).toBe("upstream");
     expect(captureMessage).not.toHaveBeenCalled();
   });
 });
