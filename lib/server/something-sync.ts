@@ -131,7 +131,10 @@ export async function syncFromSomething(cfg: SomethingSyncConfig): Promise<Somet
       .from(cfg.pricesTable)
       .insert({ reporter_id: cfg.profileId, prices, prices_raw: mapped });
 
-    if (insertErr) return { ok: false, error: insertErr.message };
+    if (insertErr) {
+      console.error("[something] price insert failed:", insertErr);
+      return { ok: false, error: "insert_failed" };
+    }
 
     const settled = hasPrev;
     await supabaseServer
@@ -302,7 +305,10 @@ export async function syncFromSnapshot(args: SnapshotSyncArgs): Promise<Snapshot
       .from(cfg.pricesTable)
       .insert({ reporter_id: cfg.profileId, prices, prices_raw: mapped });
 
-    if (insertErr) return { ok: false, error: insertErr.message, sea: seaResult };
+    if (insertErr) {
+      console.error("[something] price insert failed:", insertErr);
+      return { ok: false, error: "insert_failed", sea: seaResult };
+    }
 
     const settled = hasPrev;
     await supabaseServer
@@ -333,7 +339,8 @@ async function fetchSnapshotAndUpsertSeaOnly(
     const seaCategory = (apiJson.market ?? []).find((m) => m.category === "해역");
     return await upsertSeaStatus(seaCategory, nameMap, table);
   } catch (e) {
-    return { ok: false, error: e instanceof Error ? e.message : "bootstrap_failed" };
+    console.error("[something] sea bootstrap failed:", e);
+    return { ok: false, error: "bootstrap_failed" };
   }
 }
 
@@ -368,10 +375,14 @@ async function upsertSeaStatus(
       .from(table)
       .upsert(rows, { onConflict: "area_id" });
 
-    if (error) return { ok: false, error: error.message };
+    if (error) {
+      console.error("[something] sea upsert failed:", error);
+      return { ok: false, error: "sea_upsert_failed" };
+    }
     return { ok: true, upserted: rows.length };
   } catch (e) {
-    return { ok: false, error: e instanceof Error ? e.message : "sea_upsert_failed" };
+    console.error("[something] sea upsert failed:", e);
+    return { ok: false, error: "sea_upsert_failed" };
   }
 }
 
