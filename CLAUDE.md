@@ -23,7 +23,6 @@ app/               # Next.js 페이지 (라우트 그룹이 features/와 대응)
     home/          # 홈, hof, notice, whats-new
     home/calculator/           # 세이지 계산기 (fee, seafood-sales 서브페이지)
     home/revenue/              # 수익 계산기
-    profile/[id]/  # 유저 프로필 페이지
     profile/settings/          # 프로필 설정
     settings/      # 앱 설정
   (miner)/         # 채광 관련 전체 페이지
