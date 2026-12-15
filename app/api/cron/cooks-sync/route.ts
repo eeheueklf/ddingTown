@@ -18,5 +18,5 @@ export async function GET(req: NextRequest) {
     profileId: SOMETHING_FOOD_PROFILE_ID,
   });
 
-  return NextResponse.json(result);
+  return NextResponse.json(result, { status: result.ok ? 200 : 500 });
 }
