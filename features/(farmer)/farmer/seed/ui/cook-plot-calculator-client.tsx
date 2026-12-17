@@ -1,23 +1,25 @@
 "use client";
 
-
-import { cdn } from '@/lib/utils/cdn'
+import { cdn } from "@/lib/utils/cdn";
 import { useMemo, useState, useEffect, useRef } from "react";
-import { RotateCcw, Search, Check, ChefHat, Info, ExternalLink } from "lucide-react";
+import { RotateCcw, ExternalLink, Sliders, Sprout } from "lucide-react";
 import { cn } from "@/lib/utils/format";
 import { useLocalStorage } from "@/shared/hooks/use-local-storage";
 import { STORAGE_KEYS } from "@/lib/config/storage-keys";
-import { FOOD_ITEMS, FOOD_RECIPES, type FoodGrade } from "@/lib/data/farmer_cooking";
+import { FOOD_GRADES, FOOD_ITEMS, FOOD_RECIPES } from "@/lib/data/farmer_cooking";
 import { FARMER_SKILL_DATA } from "@/lib/data/farmer_info";
 import {
   CROP_BASE_DROP,
+  CROPS_PER_BASE,
   calcEffectiveDrop,
   calcPlotAllocation,
   calcWeights,
 } from "../lib/calculate-cook-plot";
+import { GRADE_COLORS } from "../price/ui/food-price-client";
+import { CookPlotFormula } from "./cook-plot-formula";
 
 const PLOTS_DEBOUNCE_MS = 400;
-const PLOTS_MIN = 70;
+const PLOTS_MIN = 0;
 const PLOTS_MAX = 2_000;
 
 interface FarmerExpertConfig {
@@ -34,23 +36,16 @@ function getBasesFromRecipe(recipeName: string) {
   };
 }
 
-const GRADE_COLORS: Record<FoodGrade, string> = {
-  커먼: "bg-slate-500/10 text-slate-400 border-slate-500/20",
-  노멀: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20",
-  레어: "bg-sky-500/10 text-sky-400 border-sky-500/20",
-  에픽: "bg-purple-500/10 text-purple-400 border-purple-500/20",
-};
-
 const CROP_META = [
   {
     key: "tomato" as const,
     label: "토마토",
     emoji: "🍅",
     image: cdn("/img/farmer/ingredient/tomato_base.png"),
-    bar: "bg-gradient-to-r from-red-500 to-rose-500",
-    text: "text-red-400 dark:text-red-400",
-    bg: "bg-red-500/10 dark:bg-red-500/10",
-    border: "border-red-500/20 dark:border-red-500/30",
+    seedImage: cdn("/img/farmer/island/tomato_seed.png"),
+    bar: "bg-red-500 dark:bg-red-400",
+    text: "text-red-600 dark:text-red-400",
+    chip: "bg-red-50 text-red-600 dark:bg-red-950/40 dark:text-red-400",
     baseDrop: CROP_BASE_DROP.tomato,
   },
   {
@@ -58,10 +53,10 @@ const CROP_META = [
     label: "양파",
     emoji: "🧅",
     image: cdn("/img/farmer/ingredient/onion_base.png"),
-    bar: "bg-gradient-to-r from-amber-500 to-yellow-500",
-    text: "text-amber-400 dark:text-amber-400",
-    bg: "bg-amber-500/10 dark:bg-amber-500/10",
-    border: "border-amber-500/20 dark:border-amber-500/30",
+    seedImage: cdn("/img/farmer/island/onion_seed.png"),
+    bar: "bg-amber-500 dark:bg-amber-400",
+    text: "text-amber-600 dark:text-amber-400",
+    chip: "bg-amber-50 text-amber-600 dark:bg-amber-950/40 dark:text-amber-400",
     baseDrop: CROP_BASE_DROP.onion,
   },
   {
@@ -69,13 +64,18 @@ const CROP_META = [
     label: "마늘",
     emoji: "🧄",
     image: cdn("/img/farmer/ingredient/garlic_base.png"),
-    bar: "bg-gradient-to-r from-emerald-500 to-green-500",
-    text: "text-emerald-400 dark:text-emerald-400",
-    bg: "bg-emerald-500/10 dark:bg-emerald-500/10",
-    border: "border-emerald-500/20 dark:border-emerald-500/30",
+    seedImage: cdn("/img/farmer/island/garlic_seed.png"),
+    bar: "bg-lime-500 dark:bg-lime-400",
+    text: "text-lime-700 dark:text-lime-400",
+    chip: "bg-lime-50 text-lime-700 dark:bg-lime-950/40 dark:text-lime-400",
     baseDrop: CROP_BASE_DROP.garlic,
   },
 ] as const;
+
+const SECTION = "rounded-2xl border border-border bg-card p-5 shadow-sm";
+const SECTION_HEADER = "flex items-center justify-between gap-3 border-b border-border pb-3";
+const SECTION_TITLE = "flex items-center gap-2 text-sm font-bold text-foreground";
+const SUB_TITLE = "text-[11px] font-bold uppercase tracking-wider text-muted-foreground";
 
 export function CookPlotCalculatorClient() {
   const [totalPlots, setTotalPlots] = useLocalStorage<number>(STORAGE_KEYS.FARMER_COOK_PLOT_PLOTS, 2000);
@@ -86,7 +86,6 @@ export function CookPlotCalculatorClient() {
   const [farmerConfig] = useLocalStorage<FarmerExpertConfig>(STORAGE_KEYS.FARMER_EXPERT_CONFIG, {});
 
   const [plotsInput, setPlotsInput] = useState<string>(() => String(totalPlots));
-  const [searchQuery, setSearchQuery] = useState<string>("");
   const userTypingRef = useRef(false);
 
   // 외부 변경(하이드레이션·리셋) 시에만 input 동기화
@@ -144,9 +143,9 @@ export function CookPlotCalculatorClient() {
     };
 
     const basesProduced = {
-      tomato: Math.floor(cropsHarvested.tomato / 8),
-      onion: Math.floor(cropsHarvested.onion / 8),
-      garlic: Math.floor(cropsHarvested.garlic / 8),
+      tomato: Math.floor(cropsHarvested.tomato / CROPS_PER_BASE),
+      onion: Math.floor(cropsHarvested.onion / CROPS_PER_BASE),
+      garlic: Math.floor(cropsHarvested.garlic / CROPS_PER_BASE),
     };
 
     const possibleDishes: number[] = [];
@@ -168,318 +167,272 @@ export function CookPlotCalculatorClient() {
     setTotalPlots(2000);
     setPlotsInput("2000");
     setSelectedRecipe("토마토 라자냐");
-    setSearchQuery("");
   };
-
-  const filteredFoods = useMemo(() => {
-    if (!searchQuery.trim()) return FOOD_ITEMS;
-    return FOOD_ITEMS.filter((food) =>
-      food.name.toLowerCase().includes(searchQuery.trim().toLowerCase()),
-    );
-  }, [searchQuery]);
 
   const hasBonus = kingCropLv > 0 || harvestBonusLv > 0;
   const hasSelectedBase = bases.tomato > 0 || bases.onion > 0 || bases.garlic > 0;
+  const usedCrops = CROP_META.filter((c) => bases[c.key] > 0);
 
   return (
     <div className="space-y-6 pb-24 lg:pb-0">
-      <Header />
+      <SourceBar />
 
-      <div className="flex flex-col lg:flex-row gap-6 items-start">
-        {/* Left Side: Input & Settings & Recipe Selection */}
-        <div className="flex-1 min-w-0 w-full space-y-6">
-          {/* 경작지 설정 섹션 */}
-          <section className="bg-card p-6 rounded-2xl shadow-sm border border-border">
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-sm font-bold text-foreground">총 보유 경작지 수</h2>
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-start">
+        <div className="space-y-4 lg:col-span-7">
+          <section className={cn(SECTION, "space-y-4")}>
+            <div className={SECTION_HEADER}>
+              <h2 className={SECTION_TITLE}>보유 경작지</h2>
               <button
+                type="button"
                 onClick={reset}
-                className="flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground transition-colors"
+                className="flex items-center gap-1 text-[11px] text-muted-foreground transition-colors hover:text-foreground"
               >
-                <RotateCcw className="w-3 h-3" />
-                초기화
+                <RotateCcw className="h-3 w-3" /> 초기화
               </button>
             </div>
-            <div className="space-y-3">
-              <input
-                type="number"
-                min={PLOTS_MIN}
-                max={PLOTS_MAX}
-                value={plotsInput}
-                onChange={(e) => {
-                  userTypingRef.current = true;
-                  setPlotsInput(e.target.value);
-                }}
-                onBlur={() => {
-                  const parsed = parseInt(plotsInput, 10);
-                  if (!Number.isFinite(parsed) || parsed < PLOTS_MIN) {
-                    userTypingRef.current = false;
-                    setPlotsInput(String(totalPlots));
-                  } else {
-                    const clamped = Math.min(PLOTS_MAX, Math.max(PLOTS_MIN, parsed));
-                    setPlotsInput(String(clamped));
-                  }
-                }}
-                className="w-full h-10 px-3 rounded-md text-sm font-mono bg-card border border-border text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
-              />
-              <div className="flex gap-1.5 flex-wrap">
+
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+              <div className="flex flex-1 items-center gap-2 rounded-xl border border-border bg-muted/30 p-2.5">
+                <input
+                  type="number"
+                  min={PLOTS_MIN}
+                  max={PLOTS_MAX}
+                  value={plotsInput}
+                  onChange={(e) => {
+                    userTypingRef.current = true;
+                    setPlotsInput(e.target.value);
+                  }}
+                  onBlur={() => {
+                    const parsed = parseInt(plotsInput, 10);
+                    if (!Number.isFinite(parsed) || parsed < PLOTS_MIN) {
+                      userTypingRef.current = false;
+                      setPlotsInput(String(totalPlots));
+                    } else {
+                      const clamped = Math.min(PLOTS_MAX, Math.max(PLOTS_MIN, parsed));
+                      setPlotsInput(String(clamped));
+                    }
+                  }}
+                  className="h-8 w-full min-w-0 rounded-md border border-border bg-background px-3 font-mono text-sm font-bold text-foreground focus:border-green-500 dark:focus:border-green-400 focus:outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                />
+                <span className="shrink-0 text-xs font-medium text-muted-foreground">칸</span>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
                 {[70, 500, 1000, 2000].map((v) => (
                   <button
                     key={v}
+                    type="button"
                     onClick={() => {
                       userTypingRef.current = false;
                       setTotalPlots(v);
                       setPlotsInput(String(v));
                     }}
                     className={cn(
-                      "text-[11px] font-semibold px-2.5 py-1 rounded-full border transition-colors",
+                      "rounded-md border px-2.5 py-1 font-mono text-[11px] font-bold transition-colors",
                       totalPlots === v
-                        ? "bg-blue-600 text-white border-blue-600"
-                        : "bg-card text-muted-foreground border-border hover:border-muted-foreground",
+                        ? "border-green-300 bg-green-50 text-green-700 dark:border-green-700 dark:bg-green-950/40 dark:text-green-400"
+                        : "border-border bg-background text-muted-foreground hover:bg-muted hover:text-foreground",
                     )}
                   >
                     {v.toLocaleString()}
                   </button>
                 ))}
               </div>
-              <p className="text-[10px] text-muted-foreground">
-                총 {totalPlots.toLocaleString()}칸
-              </p>
             </div>
           </section>
 
-          {/* 요리 선택 섹션 */}
-          <section className="bg-card p-5 rounded-2xl shadow-sm border border-border space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div>
-                <h2 className="text-sm font-bold text-foreground">만들 요리 선택</h2>
-              </div>
-
-              {/* 검색창 */}
-              <div className="relative min-w-[180px]">
-                <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-                <input
-                  type="text"
-                  placeholder="요리 검색..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full h-8 pl-8 pr-3 rounded-lg text-xs bg-background border border-border text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:ring-2 focus:ring-emerald-500/50"
-                />
-              </div>
+          <section className={cn(SECTION, "space-y-4")}>
+            <div className={SECTION_HEADER}>
+              <h2 className={SECTION_TITLE}>만들 요리</h2>
             </div>
 
-            {/* 요리 카드 그리드 */}
-            {filteredFoods.length === 0 ? (
-              <div className="text-center py-10 border border-dashed border-border rounded-xl">
-                <p className="text-xs text-muted-foreground">검색 조건에 맞는 요리가 없습니다.</p>
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[460px] overflow-y-auto pr-1">
-                {filteredFoods.map((food) => {
-                  const selected = food.name === selectedRecipe;
-                  const foodBases = getBasesFromRecipe(food.name);
-                  return (
-                    <button
-                      key={food.name}
-                      onClick={() => setSelectedRecipe(food.name)}
-                      className={cn(
-                        "flex items-center gap-3 px-3 py-2.5 rounded-xl border text-left transition-all relative group",
-                        selected
-                          ? "border-emerald-500/60 bg-emerald-500/10 shadow-sm ring-1 ring-emerald-500/30"
-                          : "border-border bg-background hover:bg-muted/50 hover:border-muted-foreground/30",
-                      )}
-                    >
-                      <div className="w-9 h-9 rounded-lg bg-muted/50 p-1 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-                        <img
-                          src={food.image}
-                          alt={food.name}
-                          width={32}
-                          height={32}
-                          className="object-contain [image-rendering:pixelated]"
-                        />
-                      </div>
-
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-1.5 flex-wrap">
-                          <span
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+              {FOOD_GRADES.map((grade) => {
+                const foods = FOOD_ITEMS.filter((f) => f.grade === grade);
+                return (
+                  <div key={grade} className="flex flex-col">
+                    <div className={cn("mb-2 px-0.5 text-[10px] font-bold tracking-wider", GRADE_COLORS[grade].label)}>
+                      [{grade}]
+                    </div>
+                    <div className="flex flex-col gap-2">
+                      {foods.map((food) => {
+                        const selected = food.name === selectedRecipe;
+                        return (
+                          <button
+                            key={food.name}
+                            type="button"
+                            onClick={() => setSelectedRecipe(food.name)}
+                            aria-pressed={selected}
                             className={cn(
-                              "text-[9px] font-bold px-1.5 py-0.5 rounded border leading-none",
-                              GRADE_COLORS[food.grade],
+                              "group flex flex-col items-center gap-1.5 rounded-xl border p-2 text-center transition-colors duration-150",
+                              selected
+                                ? GRADE_COLORS[grade].active
+                                : "border-slate-200/50 bg-slate-500/[0.02] hover:bg-slate-500/[0.04] dark:border-slate-700/30 dark:bg-white/[0.01] dark:hover:bg-white/[0.03]",
                             )}
                           >
-                            {food.grade}
-                          </span>
-                          <span className="text-xs font-bold text-foreground truncate">
-                            {food.name}
-                          </span>
-                        </div>
-
-                        <div className="flex items-center gap-2 mt-1">
-                          {foodBases.tomato > 0 && (
-                            <span className="text-[10px] font-semibold text-red-400 bg-red-500/10 px-1.5 py-0.5 rounded border border-red-500/20">
-                              🍅 x{foodBases.tomato}
+                            <div
+                              className={cn(
+                                "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border bg-gradient-to-br transition-transform duration-200 group-hover:scale-105",
+                                GRADE_COLORS[grade].box,
+                              )}
+                            >
+                              <img
+                                src={food.image}
+                                alt={food.name}
+                                width={26}
+                                height={26}
+                                className="[image-rendering:pixelated]"
+                              />
+                            </div>
+                            <span
+                              className={cn(
+                                "break-keep text-[11px] font-bold leading-tight",
+                                selected ? GRADE_COLORS[grade].activeText : "text-foreground",
+                              )}
+                            >
+                              {food.name}
                             </span>
-                          )}
-                          {foodBases.onion > 0 && (
-                            <span className="text-[10px] font-semibold text-amber-400 bg-amber-500/10 px-1.5 py-0.5 rounded border border-amber-500/20">
-                              🧅 x{foodBases.onion}
-                            </span>
-                          )}
-                          {foodBases.garlic > 0 && (
-                            <span className="text-[10px] font-semibold text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20">
-                              🧄 x{foodBases.garlic}
-                            </span>
-                          )}
-                        </div>
-                      </div>
-
-                      {selected && (
-                        <div className="w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0">
-                          <Check className="w-3 h-3 stroke-[3]" />
-                        </div>
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
           </section>
         </div>
 
-        {/* Right Side: Result Panel & Prediction Info */}
-        <div className="w-full lg:w-[380px] shrink-0 lg:sticky lg:top-6 space-y-4">
-          {/* 씨앗 배분 결과 카드 */}
-          <section className="bg-card border border-border rounded-2xl p-5 space-y-5 shadow-sm">
-            <h2 className="text-sm font-bold text-foreground">경작지 배분 결과</h2>
+        <div className="space-y-4 lg:sticky lg:top-6 lg:col-span-5">
+          <section className={cn(SECTION, "space-y-4")}>
+            <div className={SECTION_HEADER}>
+              <h2 className={SECTION_TITLE}>
+                <Sprout className="h-4 w-4 text-green-600 dark:text-green-400" /> 씨앗 배분 결과
+              </h2>
+            </div>
 
             {!hasSelectedBase ? (
-              <p className="text-[12px] text-muted-foreground text-center py-6">
+              <p className="py-6 text-center text-xs text-muted-foreground">
                 베이스가 필요한 요리를 선택해주세요.
               </p>
             ) : (
               <>
-                {/* Visual Ratio Progress Bar */}
-                <div className="space-y-1.5">
-                  <div className="flex h-3.5 rounded-xl overflow-hidden p-0.5 bg-muted/60 border border-border">
-                    {CROP_META.map((c) => {
-                      const pct = totalPlots > 0 ? (allocation[c.key] / totalPlots) * 100 : 0;
-                      if (pct === 0) return null;
+                <div className="flex items-center justify-between rounded-xl bg-gradient-to-br from-slate-900 to-slate-800 p-4 text-white shadow-sm sm:p-5">
+                  <div className="min-w-0 space-y-1">
+                    <span className="text-xs font-medium uppercase tracking-wider text-slate-400">
+                      1회 수확(15분) 예상
+                    </span>
+                    <div className="font-extrabold tracking-tight">
+                      <span className="font-mono text-3xl text-green-400 sm:text-4xl">
+                        {estimatedOutput.maxDishes.toLocaleString()}
+                      </span>
+                      <span className="ml-1 text-base font-normal text-slate-300">회 요리 가능</span>
+                    </div>
+                    {selectedItem && <p className="truncate text-[11px] text-slate-400">{selectedItem.name}</p>}
+                  </div>
+                  {selectedItem && (
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-green-400/30 bg-green-500/20 sm:h-12 sm:w-12">
+                      <img
+                        src={selectedItem.image}
+                        alt={selectedItem.name}
+                        className="h-7 w-7 object-contain [image-rendering:pixelated] sm:h-8 sm:w-8"
+                      />
+                    </div>
+                  )}
+                </div>
+
+                <div className="space-y-2">
+                  <h3 className={SUB_TITLE}>작물별 경작지</h3>
+                  <div className="flex h-2 overflow-hidden rounded-full bg-muted">
+                    {usedCrops.map((c) => (
+                      <div
+                        key={c.key}
+                        className={cn("h-full transition-all", c.bar)}
+                        style={{ width: `${totalPlots > 0 ? (allocation[c.key] / totalPlots) * 100 : 0}%` }}
+                      />
+                    ))}
+                  </div>
+                  <div className="space-y-1.5">
+                    {usedCrops.map((c) => {
+                      const plots = allocation[c.key];
+                      const pct = totalPlots > 0 ? (plots / totalPlots) * 100 : 0;
                       return (
                         <div
                           key={c.key}
-                          className={cn("h-full rounded-lg transition-all", c.bar)}
-                          style={{ width: `${pct}%` }}
-                          title={`${c.label}: ${pct.toFixed(1)}%`}
-                        />
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* 작물별 경작지 카드 */}
-                <div className="space-y-2.5">
-                  {CROP_META.map((c) => {
-                    if (bases[c.key] === 0) return null;
-                    const plots = allocation[c.key];
-                    const pct = totalPlots > 0 ? (plots / totalPlots) * 100 : 0;
-                    return (
-                      <div key={c.key} className={cn("rounded-xl border p-3.5 transition-all", c.bg, c.border)}>
-                        <div className="flex items-center justify-between mb-1.5">
+                          className="flex items-center justify-between rounded-xl border border-border bg-muted/30 px-3 py-2.5"
+                        >
                           <div className="flex items-center gap-2">
                             <img
-                              src={c.image}
-                              alt={c.label}
-                              width={22}
-                              height={22}
-                              className="object-contain [image-rendering:pixelated]"
+                              src={c.seedImage}
+                              alt={`${c.label} 씨앗`}
+                              width={20}
+                              height={20}
+                              className="h-5 w-5 object-contain [image-rendering:pixelated]"
                             />
-                            <span className={cn("text-xs font-bold", c.text)}>
-                              {c.emoji} {c.label} 씨앗
-                            </span>
+                            <span className="text-xs font-bold text-foreground">{c.label} 씨앗</span>
+                            <span className="font-mono text-[11px] text-muted-foreground">{pct.toFixed(1)}%</span>
                           </div>
-                          <span className="text-[11px] font-bold text-muted-foreground">
-                            {pct.toFixed(1)}%
-                          </span>
-                        </div>
-
-                        <div className="flex items-baseline gap-1.5">
-                          <span className={cn("text-2xl font-black tabular-nums tracking-tight", c.text)}>
-                            {plots.toLocaleString()}
-                          </span>
-                          <span className="text-xs font-semibold text-muted-foreground">칸</span>
-                        </div>
-
-                      </div>
-                    );
-                  })}
-                </div>
-
-                {/* 🌟 1회 재배(15분) 기준 요리 생산 예측 카드 */}
-                <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3.5 space-y-2">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-400">
-                      <ChefHat className="w-4 h-4" />
-                      <span>1회 재배(15분) 예상 생산량</span>
-                    </div>
-                    <span className="text-[10px] font-semibold text-emerald-300 bg-emerald-500/20 px-2 py-0.5 rounded-full">
-                      수확 1회분
-                    </span>
-                  </div>
-
-                  <div className="flex items-baseline justify-between pt-1">
-                    <span className="text-xs text-muted-foreground">예상 요리 제작 가능:</span>
-                    <div className="flex items-baseline gap-1">
-                      <span className="text-xl font-black text-emerald-400 tabular-nums">
-                        약 {estimatedOutput.maxDishes.toLocaleString()}
-                      </span>
-                      <span className="text-xs font-bold text-emerald-400">회 분량</span>
-                    </div>
-                  </div>
-
-                  <div className="pt-2 border-t border-emerald-500/20 grid grid-cols-3 gap-1 text-[10px]">
-                    {CROP_META.map((c) => {
-                      if (bases[c.key] === 0) return null;
-                      const producedBases = estimatedOutput.basesProduced[c.key];
-                      return (
-                        <div key={c.key} className="text-center p-1 rounded bg-background/40">
-                          <span className="block text-muted-foreground">{c.emoji} {c.label} 베이스</span>
-                          <span className="font-bold text-foreground">약 {producedBases.toLocaleString()}개</span>
+                          <div className="flex items-baseline gap-1">
+                            <span className={cn("font-mono text-lg font-bold tabular-nums", c.text)}>
+                              {plots.toLocaleString()}
+                            </span>
+                            <span className="text-[11px] text-muted-foreground">칸</span>
+                          </div>
                         </div>
                       );
                     })}
                   </div>
+                  {unusedPlots > 0 && (
+                    <div className="flex justify-between px-1 text-[11px] text-muted-foreground">
+                      <span>미배분 잔여</span>
+                      <span className="font-mono font-bold tabular-nums">{unusedPlots.toLocaleString()}칸</span>
+                    </div>
+                  )}
                 </div>
 
-                {unusedPlots > 0 && (
-                  <div className="pt-3 border-t border-border">
-                    <div className="flex justify-between text-xs">
-                      <span className="text-muted-foreground">미배분 잔여</span>
-                      <span className="font-bold text-muted-foreground tabular-nums">
-                        {unusedPlots.toLocaleString()} 칸
-                      </span>
-                    </div>
+                <div className="space-y-2 border-t border-border pt-4">
+                  <h3 className={SUB_TITLE}>수확 1회 베이스</h3>
+                  <div className="grid grid-cols-3 gap-1.5">
+                    {usedCrops.map((c) => (
+                      <div
+                        key={c.key}
+                        className="flex flex-col items-center gap-1 rounded-xl border border-border bg-muted/30 p-2 text-center"
+                      >
+                        <img
+                          src={c.image}
+                          alt=""
+                          width={24}
+                          height={24}
+                          className="h-6 w-6 object-contain [image-rendering:pixelated]"
+                        />
+                        <div className="w-full truncate text-[10px] font-medium text-muted-foreground">
+                          {c.label} 베이스
+                        </div>
+                        <div className={cn("font-mono text-xs font-bold tabular-nums", c.text)}>
+                          {estimatedOutput.basesProduced[c.key].toLocaleString()}개
+                        </div>
+                      </div>
+                    ))}
                   </div>
-                )}
+                </div>
               </>
             )}
           </section>
 
-          {/* 계산 기준 */}
-          <section className="bg-card border border-border rounded-2xl p-4 space-y-3 shadow-sm">
-            <h3 className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">
-              작물 기본 계산 정보
-            </h3>
+          <section className={cn(SECTION, "space-y-3 p-4")}>
+            <div className="flex items-center gap-1.5 border-b border-border pb-2 text-[11px] font-bold text-muted-foreground">
+              <Sliders className="h-3.5 w-3.5 text-green-600 dark:text-green-400" /> 작물 기본 정보 · 적용 스킬
+            </div>
             <div className="space-y-1.5">
               {CROP_META.map((c) => (
                 <div key={c.key} className="flex items-center justify-between text-[11px]">
-                  <div className="flex items-center gap-1.5">
-                    <span className={cn("w-2 h-2 rounded-full shrink-0", c.bar)} />
-                    <span className="text-muted-foreground">{c.emoji} {c.label}</span>
-                  </div>
-                  <span className="text-foreground font-medium tabular-nums">
+                  <span className="flex items-center gap-1.5 text-muted-foreground">
+                    <span className={cn("h-2 w-2 shrink-0 rounded-full", c.bar)} />
+                    {c.label}
+                  </span>
+                  <span className="font-mono tabular-nums text-foreground">
                     15분 · 기본 {c.baseDrop}개
                     {hasBonus && (
-                      <span className="text-emerald-400 font-bold">
+                      <span className="font-bold text-green-700 dark:text-green-400">
                         {" "}→ {effectiveDrop[c.key].toFixed(2)}개
                       </span>
                     )}
@@ -487,36 +440,41 @@ export function CookPlotCalculatorClient() {
                 </div>
               ))}
             </div>
-            <div className="pt-1.5 border-t border-border space-y-1.5">
-              <div className="flex items-center justify-between text-[10px]">
-                <span className="text-muted-foreground/70">👑 왕 크니까 왕 좋아</span>
-                <span className={kingCropLv > 0 ? "text-purple-400 font-medium" : "text-muted-foreground/40"}>
-                  {kingCropLv > 0
-                    ? `Lv.${kingCropLv} (${FARMER_SKILL_DATA.KING_CROP[kingCropLv - 1].effect}%)`
-                    : "미적용"}
-                </span>
-              </div>
-              <div className="flex items-center justify-between text-[10px]">
-                <span className="text-muted-foreground/70">🌾 오늘도 풍년이다!</span>
-                <span className={harvestBonusLv > 0 ? "text-yellow-400 font-medium" : "text-muted-foreground/40"}>
-                  {harvestBonusLv > 0
-                    ? `Lv.${harvestBonusLv} (${FARMER_SKILL_DATA.HARVEST_BONUS[harvestBonusLv - 1].effect}% · ${(FARMER_SKILL_DATA.HARVEST_BONUS[harvestBonusLv - 1] as { amt?: number }).amt ?? 1}개)`
-                    : "미적용"}
-                </span>
-              </div>
+            <div className="flex flex-wrap gap-1.5 border-t border-border pt-3">
+              <SkillPill
+                label="👑 왕 크니까 왕 좋아"
+                value={kingCropLv > 0 ? `Lv.${kingCropLv} · ${FARMER_SKILL_DATA.KING_CROP[kingCropLv - 1].effect}%` : null}
+              />
+              <SkillPill
+                label="🌾 오늘도 풍년이다!"
+                value={
+                  harvestBonusLv > 0
+                    ? `Lv.${harvestBonusLv} · ${FARMER_SKILL_DATA.HARVEST_BONUS[harvestBonusLv - 1].effect}% · ${(FARMER_SKILL_DATA.HARVEST_BONUS[harvestBonusLv - 1] as { amt?: number }).amt ?? 1}개`
+                    : null
+                }
+              />
             </div>
           </section>
         </div>
       </div>
 
-      {/* 모바일 하단 요약 바 */}
+      <CookPlotFormula
+        crops={CROP_META}
+        bases={bases}
+        effectiveDrop={effectiveDrop}
+        weights={weights}
+        allocation={allocation}
+        basesProduced={estimatedOutput.basesProduced}
+        maxDishes={estimatedOutput.maxDishes}
+      />
+
       {hasSelectedBase && (
         <div
-          className="fixed bottom-0 inset-x-0 lg:hidden z-40 bg-card/95 backdrop-blur-md border-t border-border shadow-lg"
+          className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/95 shadow-lg backdrop-blur-md lg:hidden"
           style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
         >
-          <div className="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2 min-w-0">
+          <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3">
+            <div className="flex min-w-0 items-center gap-2">
               {selectedItem && (
                 <>
                   <img
@@ -524,31 +482,26 @@ export function CookPlotCalculatorClient() {
                     alt={selectedItem.name}
                     width={24}
                     height={24}
-                    className="object-contain [image-rendering:pixelated] shrink-0"
+                    className="shrink-0 object-contain [image-rendering:pixelated]"
                   />
                   <div className="truncate">
-                    <p className="text-[11px] font-bold text-foreground truncate">{selectedItem.name}</p>
-                    <p className="text-[9px] text-emerald-400 font-semibold">
-                      약 {estimatedOutput.maxDishes.toLocaleString()}회 요리 가능
+                    <p className="truncate text-[11px] font-bold text-foreground">{selectedItem.name}</p>
+                    <p className="text-[10px] font-semibold text-green-700 dark:text-green-400">
+                      {estimatedOutput.maxDishes.toLocaleString()}회 요리 가능
                     </p>
                   </div>
                 </>
               )}
             </div>
-            <div className="flex items-center gap-2 shrink-0">
-              {CROP_META.map((c) => {
-                const plots = allocation[c.key];
-                const active = bases[c.key] > 0;
-                if (!active) return null;
-                return (
-                  <span
-                    key={c.key}
-                    className={cn("text-xs font-bold tabular-nums px-1.5 py-0.5 rounded bg-muted/40", c.text)}
-                  >
-                    {c.emoji} {plots.toLocaleString()}
-                  </span>
-                );
-              })}
+            <div className="flex shrink-0 items-center gap-1.5">
+              {usedCrops.map((c) => (
+                <span
+                  key={c.key}
+                  className={cn("rounded-md px-1.5 py-0.5 font-mono text-xs font-bold tabular-nums", c.chip)}
+                >
+                  {c.emoji} {allocation[c.key].toLocaleString()}
+                </span>
+              ))}
             </div>
           </div>
         </div>
@@ -557,51 +510,42 @@ export function CookPlotCalculatorClient() {
   );
 }
 
-function Header() {
+function SkillPill({ label, value }: { label: string; value: string | null }) {
   return (
-    <header className="bg-card border border-border rounded-2xl shadow-sm px-6 py-5 flex items-center justify-between gap-4">
-      <div className="flex items-center gap-4">
-        <div className="flex -space-x-2">
-          {(["tomato_base", "onion_base", "garlic_base"] as const).map((slug) => (
-            <img
-              key={slug}
-              src={cdn(`/img/farmer/ingredient/${slug}.png`)}
-              alt={slug}
-              width={36}
-              height={36}
-              className="object-contain [image-rendering:pixelated]"
-            />
-          ))}
-        </div>
-        <div>
-          <h1 className="text-xl md:text-2xl font-black tracking-tight leading-tight text-foreground">
-            경작지 계산기
-          </h1>
-          <div className="flex items-center gap-1 mt-1">
-            <Info className="w-3 h-3 text-muted-foreground/60 shrink-0" />
-            <span className="text-[10px] text-muted-foreground/60">참고용 수치이므로 실제와 다를 수 있어요</span>
-          </div>
-          <div className="flex flex-wrap items-center gap-2 mt-2">
-            <a
-              href="https://wiki.ddingtycoon.kr/ko/articles/%EC%A0%9C%EC%9E%91-%EC%8B%9C%EC%84%A4-804e71dc#%F0%9F%8D%95-%EC%9A%94%EB%A6%AC-%EC%A0%9C%EC%9E%91-%EC%8B%9C%EC%84%A4"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-[11px] font-bold text-muted-foreground border border-border px-2 py-1 rounded-full hover:border-foreground hover:text-foreground transition-colors"
-            >
-              <ExternalLink className="w-3 h-3" />
-              공식 문서로 이동
-            </a>
-            <span className="text-[10px] text-muted-foreground/70 font-mono">최근 반영 2026-11-01</span>
-          </div>
-        </div>
-      </div>
-      <div className="hidden md:flex items-center gap-1.5 text-[11px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2.5 py-1.5 rounded-full border border-emerald-200 dark:border-emerald-800">
-        <span className="relative flex h-2 w-2">
-          <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
-        </span>
-        자동 저장 중
-      </div>
-    </header>
+    <span
+      className={cn(
+        "flex items-center gap-1.5 rounded-full border px-2 py-1 text-[11px] font-medium",
+        value ? "border-green-200 bg-green-50 text-foreground dark:border-green-800 dark:bg-green-950/30" : "border-border text-muted-foreground",
+      )}
+    >
+      {label}
+      <strong
+        className={cn(
+          "rounded px-1 font-mono text-[10px] font-bold",
+          value ? "bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-400" : "text-muted-foreground/60",
+        )}
+      >
+        {value ?? "미적용"}
+      </strong>
+    </span>
   );
 }
 
+function SourceBar() {
+  return (
+    <div className="flex flex-wrap items-center gap-2 rounded-xl border border-border/60 bg-muted/40 p-3">
+      <span className="text-[11px] text-muted-foreground">요리 제작 시설 출처:</span>
+      <a
+        href="https://wiki.ddingtycoon.kr/ko/articles/%EC%A0%9C%EC%9E%91-%EC%8B%9C%EC%84%A4-804e71dc#%F0%9F%8D%95-%EC%9A%94%EB%A6%AC-%EC%A0%9C%EC%9E%91-%EC%8B%9C%EC%84%A4"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="inline-flex items-center gap-1 rounded-full border border-border px-2 py-1 text-[11px] font-bold text-foreground transition-colors hover:bg-background"
+      >
+        <ExternalLink className="h-3 w-3" />
+        공식 문서로 이동
+      </a>
+      <span className="font-mono text-[11px] text-muted-foreground/80">최근 반영 2026-11-01</span>
+      <span className="text-[11px] text-muted-foreground/70 sm:ml-auto">참고용 수치이므로 실제와 다를 수 있어요</span>
+    </div>
+  );
+}

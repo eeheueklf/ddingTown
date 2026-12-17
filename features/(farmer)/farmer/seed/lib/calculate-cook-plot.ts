@@ -1,6 +1,8 @@
 import { FARMER_SKILL_DATA } from "@/lib/data/farmer_info";
 
 export const CROP_BASE_DROP = { tomato: 2, onion: 1.5, garlic: 2.5 } as const;
+export const KING_CROP_MULTIPLIER = 6;
+export const CROPS_PER_BASE = 8;
 const KING_CROP_BASE_RATE = 0.02 / 100;
 
 export type CropAmounts = { tomato: number; onion: number; garlic: number };
@@ -22,14 +24,14 @@ export function calcEffectiveDrop(
       ? ((FARMER_SKILL_DATA.HARVEST_BONUS[harvestBonusLv - 1] as { amt?: number }).amt ?? 1)
       : 0;
 
-  return baseDrop * (1 + 6 * kingCropRate) + harvestBonusEffect * harvestBonusAmt;
+  return baseDrop * (1 + KING_CROP_MULTIPLIER * kingCropRate) + harvestBonusEffect * harvestBonusAmt;
 }
 
 export function calcWeights(effectiveDrop: CropAmounts): CropAmounts {
   return {
-    tomato: 8 / effectiveDrop.tomato,
-    onion: 8 / effectiveDrop.onion,
-    garlic: 8 / effectiveDrop.garlic,
+    tomato: CROPS_PER_BASE / effectiveDrop.tomato,
+    onion: CROPS_PER_BASE / effectiveDrop.onion,
+    garlic: CROPS_PER_BASE / effectiveDrop.garlic,
   };
 }
 

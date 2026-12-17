@@ -14,30 +14,38 @@ import { MinecraftProfile } from "@/shared/components/minecraft-preview"
 import { PriceSyncThanksDialog } from "@/shared/components/price-sync-thanks-dialog"
 import { useFoodPrices } from "../hooks/use-food-price"
 
-const GRADE_COLORS: Record<FoodGrade, { label: string; box: string; hot: string; hotText: string }> = {
+export const GRADE_COLORS: Record<FoodGrade, { label: string; box: string; hot: string; hotText: string; active: string; activeText: string }> = {
   커먼: {
     label: 'text-slate-500 dark:text-slate-400',
     box: 'from-slate-500/10 to-slate-500/5 dark:from-slate-500/20 dark:to-slate-500/10 border-slate-300/50 dark:border-slate-600/35',
     hot: 'bg-slate-500/[0.08] dark:bg-slate-500/[0.14] border-slate-300/60 dark:border-slate-500/30',
     hotText: 'text-slate-600 dark:text-slate-300',
+    active: 'border-slate-400 bg-slate-500/[0.08] dark:border-slate-400/60 dark:bg-slate-500/[0.14]',
+    activeText: 'text-slate-700 dark:text-slate-200',
   },
   노멀: {
     label: 'text-green-600 dark:text-green-400',
     box: 'from-green-500/10 to-green-500/5 dark:from-green-500/20 dark:to-green-500/10 border-green-200/50 dark:border-green-500/35',
     hot: 'bg-green-500/[0.08] dark:bg-green-500/[0.14] border-green-200/60 dark:border-green-500/30',
     hotText: 'text-green-600 dark:text-green-400',
+    active: 'border-green-500 bg-green-500/[0.08] dark:border-green-400/60 dark:bg-green-500/[0.14]',
+    activeText: 'text-green-700 dark:text-green-400',
   },
   레어: {
     label: 'text-blue-600 dark:text-blue-400',
     box: 'from-blue-500/10 to-blue-500/5 dark:from-blue-500/20 dark:to-blue-500/10 border-blue-200/50 dark:border-blue-500/35',
     hot: 'bg-blue-500/[0.08] dark:bg-blue-500/[0.14] border-blue-200/60 dark:border-blue-500/30',
     hotText: 'text-blue-600 dark:text-blue-400',
+    active: 'border-blue-500 bg-blue-500/[0.08] dark:border-blue-400/60 dark:bg-blue-500/[0.14]',
+    activeText: 'text-blue-700 dark:text-blue-400',
   },
   에픽: {
     label: 'text-purple-600 dark:text-purple-400',
     box: 'from-purple-500/10 to-purple-500/5 dark:from-purple-500/20 dark:to-purple-500/10 border-purple-200/50 dark:border-purple-500/35',
     hot: 'bg-purple-500/[0.08] dark:bg-purple-500/[0.14] border-purple-200/60 dark:border-purple-500/30',
     hotText: 'text-purple-600 dark:text-purple-400',
+    active: 'border-purple-500 bg-purple-500/[0.08] dark:border-purple-400/60 dark:bg-purple-500/[0.14]',
+    activeText: 'text-purple-700 dark:text-purple-400',
   },
 }
 
