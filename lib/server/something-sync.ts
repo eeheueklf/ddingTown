@@ -65,92 +65,100 @@ export async function syncFromSomething(cfg: SomethingSyncConfig): Promise<Somet
     return { ok: true, settled: false, changed: false, throttled: true };
   }
 
-  let apiJson: { ok?: boolean; items?: Array<{ name: string; status: string }> };
-  try {
-    const res = await fetch(cfg.apiUrl, { cache: "no-store" });
-    if (!res.ok) {
-      await supabaseServer.from(cfg.stateTable).update({ last_fetched_at: null }).eq("id", 1);
-      return { ok: false, error: `upstream_${res.status}` };
-    }
-    apiJson = await res.json();
-  } catch {
-    await supabaseServer.from(cfg.stateTable).update({ last_fetched_at: null }).eq("id", 1);
-    return { ok: false, error: "fetch_failed" };
-  }
-
-  if (apiJson.ok === false) {
-    await supabaseServer.from(cfg.stateTable).update({ last_fetched_at: null }).eq("id", 1);
-    return { ok: false, error: "upstream_not_ok" };
-  }
-
-  const mapped: Record<string, string> = {};
-  for (const item of apiJson.items ?? []) {
-    const stripped = stripSomethingPrefix(item.name);
-    const key = cfg.nameMap[stripped];
-    if (!key) {
-      console.warn("[something] unmatched name:", item.name);
-      continue;
-    }
-    mapped[key] = item.status;
-  }
-
-  if (Object.keys(mapped).length === 0) {
-    await supabaseServer.from(cfg.stateTable).update({ last_fetched_at: null }).eq("id", 1);
-    return { ok: false, error: "empty_payload" };
-  }
-
-  const prev = (acquired.last_payload ?? {}) as Record<string, string>;
-  const hasPrev = Object.keys(prev).length > 0;
-  const diff = !hasPrev || Object.entries(mapped).some(([k, v]) => prev[k] !== v);
-
-  if (diff) {
-    const prices: Record<string, number> = {};
-    for (const [key, raw] of Object.entries(mapped)) {
-      const n = parsePriceFromStatus(raw);
-      if (n !== null) prices[key] = n;
+  return releaseOnFailure(cfg.stateTable, async (): Promise<SomethingSyncResult> => {
+    let apiJson: { ok?: boolean; items?: Array<{ name: string; status: string }> };
+    try {
+      const res = await fetch(cfg.apiUrl, { cache: "no-store" });
+      if (!res.ok) return { ok: false, error: `upstream_${res.status}` };
+      apiJson = await res.json();
+    } catch {
+      return { ok: false, error: "fetch_failed" };
     }
 
-    const kstMidnightUtc = new Date(`${today}T00:00:00+09:00`).toISOString();
-    const { data: latest } = await supabaseServer
-      .from(cfg.pricesTable)
-      .select("prices")
-      .gte("updated_at", kstMidnightUtc)
-      .order("updated_at", { ascending: false })
-      .limit(1)
-      .maybeSingle();
+    if (apiJson.ok === false) return { ok: false, error: "upstream_not_ok" };
 
-    if (latest && pricesEqual(latest.prices as Record<string, number>, prices)) {
+    const mapped: Record<string, string> = {};
+    for (const item of apiJson.items ?? []) {
+      const stripped = stripSomethingPrefix(item.name);
+      const key = cfg.nameMap[stripped];
+      if (!key) {
+        console.warn("[something] unmatched name:", item.name);
+        continue;
+      }
+      mapped[key] = item.status;
+    }
+
+    if (Object.keys(mapped).length === 0) return { ok: false, error: "empty_payload" };
+
+    const prev = (acquired.last_payload ?? {}) as Record<string, string>;
+    const hasPrev = Object.keys(prev).length > 0;
+    const diff = !hasPrev || Object.entries(mapped).some(([k, v]) => prev[k] !== v);
+
+    if (diff) {
+      const prices: Record<string, number> = {};
+      for (const [key, raw] of Object.entries(mapped)) {
+        const n = parsePriceFromStatus(raw);
+        if (n !== null) prices[key] = n;
+      }
+
+      const kstMidnightUtc = new Date(`${today}T00:00:00+09:00`).toISOString();
+      const { data: latest } = await supabaseServer
+        .from(cfg.pricesTable)
+        .select("prices")
+        .gte("updated_at", kstMidnightUtc)
+        .order("updated_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+      if (latest && pricesEqual(latest.prices as Record<string, number>, prices)) {
+        await supabaseServer
+          .from(cfg.stateTable)
+          .update({ settled: true, last_payload: mapped })
+          .eq("id", 1);
+        return { ok: true, settled: true, changed: false };
+      }
+
+      const { error: insertErr } = await supabaseServer
+        .from(cfg.pricesTable)
+        .insert({ reporter_id: cfg.profileId, prices, prices_raw: mapped });
+
+      if (insertErr) {
+        console.error("[something] price insert failed:", insertErr);
+        return { ok: false, error: "insert_failed" };
+      }
+
+      const settled = hasPrev;
       await supabaseServer
         .from(cfg.stateTable)
-        .update({ settled: true, last_payload: mapped })
+        .update({ settled, last_payload: mapped })
         .eq("id", 1);
-      return { ok: true, settled: true, changed: false };
+
+      return { ok: true, settled, changed: true };
     }
 
-    const { error: insertErr } = await supabaseServer
-      .from(cfg.pricesTable)
-      .insert({ reporter_id: cfg.profileId, prices, prices_raw: mapped });
-
-    if (insertErr) {
-      console.error("[something] price insert failed:", insertErr);
-      return { ok: false, error: "insert_failed" };
-    }
-
-    const settled = hasPrev;
     await supabaseServer
       .from(cfg.stateTable)
-      .update({ settled, last_payload: mapped })
+      .update({ last_payload: mapped })
       .eq("id", 1);
 
-    return { ok: true, settled, changed: true };
+    return { ok: true, settled: false, changed: false };
+  });
+}
+
+async function releaseOnFailure<T extends SomethingSyncResult>(
+  stateTable: string,
+  work: () => Promise<T>,
+): Promise<T> {
+  const release = () => supabaseServer.from(stateTable).update({ last_fetched_at: null }).eq("id", 1);
+  let result: T;
+  try {
+    result = await work();
+  } catch (e) {
+    await release();
+    throw e;
   }
-
-  await supabaseServer
-    .from(cfg.stateTable)
-    .update({ last_payload: mapped })
-    .eq("id", 1);
-
-  return { ok: true, settled: false, changed: false };
+  if (!result.ok) await release();
+  return result;
 }
 
 export const CRAFTS_SYNC_CONFIG = {
@@ -232,99 +240,91 @@ export async function syncFromSnapshot(args: SnapshotSyncArgs): Promise<Snapshot
     return { ok: true, settled: false, changed: false, throttled: true, sea: bootstrapSea };
   }
 
-  let apiJson: SnapshotResponse;
-  try {
-    const res = await fetch(SNAPSHOT_URL, { cache: "no-store" });
-    if (!res.ok) {
-      await supabaseServer.from(cfg.stateTable).update({ last_fetched_at: null }).eq("id", 1);
-      return { ok: false, error: `upstream_${res.status}` };
-    }
-    apiJson = await res.json();
-  } catch {
-    await supabaseServer.from(cfg.stateTable).update({ last_fetched_at: null }).eq("id", 1);
-    return { ok: false, error: "fetch_failed" };
-  }
-
-  if (apiJson.ok === false) {
-    await supabaseServer.from(cfg.stateTable).update({ last_fetched_at: null }).eq("id", 1);
-    return { ok: false, error: "upstream_not_ok" };
-  }
-
-  const market = apiJson.market ?? [];
-  const craftCategory = market.find((m) => m.category === "공예품");
-  const seaCategory = market.find((m) => m.category === "해역");
-
-  const seaResult = await upsertSeaStatus(seaCategory, seaNameMap, seaStatusTable);
-
-  const craftItems = craftCategory?.items ?? [];
-  const mapped: Record<string, string> = {};
-  for (const item of craftItems) {
-    const stripped = stripSomethingPrefix(item.name);
-    const key = cfg.nameMap[stripped];
-    if (!key) {
-      console.warn("[something] unmatched craft name:", item.name);
-      continue;
-    }
-    mapped[key] = item.status;
-  }
-
-  if (Object.keys(mapped).length === 0) {
-    await supabaseServer.from(cfg.stateTable).update({ last_fetched_at: null }).eq("id", 1);
-    return { ok: false, error: "empty_payload", sea: seaResult };
-  }
-
-  const prev = (acquired.last_payload ?? {}) as Record<string, string>;
-  const hasPrev = Object.keys(prev).length > 0;
-  const diff = !hasPrev || Object.entries(mapped).some(([k, v]) => prev[k] !== v);
-
-  if (diff) {
-    const prices: Record<string, number> = {};
-    for (const [key, raw] of Object.entries(mapped)) {
-      const n = parsePriceFromStatus(raw);
-      if (n !== null) prices[key] = n;
+  return releaseOnFailure(cfg.stateTable, async (): Promise<SnapshotSyncResult> => {
+    let apiJson: SnapshotResponse;
+    try {
+      const res = await fetch(SNAPSHOT_URL, { cache: "no-store" });
+      if (!res.ok) return { ok: false, error: `upstream_${res.status}` };
+      apiJson = await res.json();
+    } catch {
+      return { ok: false, error: "fetch_failed" };
     }
 
-    const kstMidnightUtc = new Date(`${today}T00:00:00+09:00`).toISOString();
-    const { data: latest } = await supabaseServer
-      .from(cfg.pricesTable)
-      .select("prices")
-      .gte("updated_at", kstMidnightUtc)
-      .order("updated_at", { ascending: false })
-      .limit(1)
-      .maybeSingle();
+    if (apiJson.ok === false) return { ok: false, error: "upstream_not_ok" };
 
-    if (latest && pricesEqual(latest.prices as Record<string, number>, prices)) {
+    const market = apiJson.market ?? [];
+    const craftCategory = market.find((m) => m.category === "공예품");
+    const seaCategory = market.find((m) => m.category === "해역");
+
+    const seaResult = await upsertSeaStatus(seaCategory, seaNameMap, seaStatusTable);
+
+    const craftItems = craftCategory?.items ?? [];
+    const mapped: Record<string, string> = {};
+    for (const item of craftItems) {
+      const stripped = stripSomethingPrefix(item.name);
+      const key = cfg.nameMap[stripped];
+      if (!key) {
+        console.warn("[something] unmatched craft name:", item.name);
+        continue;
+      }
+      mapped[key] = item.status;
+    }
+
+    if (Object.keys(mapped).length === 0) return { ok: false, error: "empty_payload", sea: seaResult };
+
+    const prev = (acquired.last_payload ?? {}) as Record<string, string>;
+    const hasPrev = Object.keys(prev).length > 0;
+    const diff = !hasPrev || Object.entries(mapped).some(([k, v]) => prev[k] !== v);
+
+    if (diff) {
+      const prices: Record<string, number> = {};
+      for (const [key, raw] of Object.entries(mapped)) {
+        const n = parsePriceFromStatus(raw);
+        if (n !== null) prices[key] = n;
+      }
+
+      const kstMidnightUtc = new Date(`${today}T00:00:00+09:00`).toISOString();
+      const { data: latest } = await supabaseServer
+        .from(cfg.pricesTable)
+        .select("prices")
+        .gte("updated_at", kstMidnightUtc)
+        .order("updated_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+      if (latest && pricesEqual(latest.prices as Record<string, number>, prices)) {
+        await supabaseServer
+          .from(cfg.stateTable)
+          .update({ settled: true, last_payload: mapped })
+          .eq("id", 1);
+        return { ok: true, settled: true, changed: false, sea: seaResult };
+      }
+
+      const { error: insertErr } = await supabaseServer
+        .from(cfg.pricesTable)
+        .insert({ reporter_id: cfg.profileId, prices, prices_raw: mapped });
+
+      if (insertErr) {
+        console.error("[something] price insert failed:", insertErr);
+        return { ok: false, error: "insert_failed", sea: seaResult };
+      }
+
+      const settled = hasPrev;
       await supabaseServer
         .from(cfg.stateTable)
-        .update({ settled: true, last_payload: mapped })
+        .update({ settled, last_payload: mapped })
         .eq("id", 1);
-      return { ok: true, settled: true, changed: false, sea: seaResult };
+
+      return { ok: true, settled, changed: true, sea: seaResult };
     }
 
-    const { error: insertErr } = await supabaseServer
-      .from(cfg.pricesTable)
-      .insert({ reporter_id: cfg.profileId, prices, prices_raw: mapped });
-
-    if (insertErr) {
-      console.error("[something] price insert failed:", insertErr);
-      return { ok: false, error: "insert_failed", sea: seaResult };
-    }
-
-    const settled = hasPrev;
     await supabaseServer
       .from(cfg.stateTable)
-      .update({ settled, last_payload: mapped })
+      .update({ last_payload: mapped })
       .eq("id", 1);
 
-    return { ok: true, settled, changed: true, sea: seaResult };
-  }
-
-  await supabaseServer
-    .from(cfg.stateTable)
-    .update({ last_payload: mapped })
-    .eq("id", 1);
-
-  return { ok: true, settled: false, changed: false, sea: seaResult };
+    return { ok: true, settled: false, changed: false, sea: seaResult };
+  });
 }
 
 async function fetchSnapshotAndUpsertSeaOnly(
