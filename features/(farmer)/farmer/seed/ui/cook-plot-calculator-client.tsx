@@ -19,7 +19,7 @@ import { GRADE_COLORS } from "../price/ui/food-price-client";
 import { CookPlotFormula } from "./cook-plot-formula";
 
 const PLOTS_DEBOUNCE_MS = 400;
-const PLOTS_MIN = 70;
+const PLOTS_MIN = 0;
 const PLOTS_MAX = 2_000;
 
 interface FarmerExpertConfig {
