@@ -9,81 +9,20 @@ import { useLocalStorage } from "@/shared/hooks/use-local-storage";
 import { STORAGE_KEYS } from "@/lib/config/storage-keys";
 import { FOOD_ITEMS, FOOD_RECIPES, type FoodGrade } from "@/lib/data/farmer_cooking";
 import { FARMER_SKILL_DATA } from "@/lib/data/farmer_info";
+import {
+  CROP_BASE_DROP,
+  calcEffectiveDrop,
+  calcPlotAllocation,
+  calcWeights,
+} from "../lib/calculate-cook-plot";
 
 const PLOTS_DEBOUNCE_MS = 400;
 const PLOTS_MIN = 70;
 const PLOTS_MAX = 2_000;
 
-const CROP_BASE_DROP = { tomato: 2, onion: 1.5, garlic: 2.5 } as const;
-const KING_CROP_BASE_RATE = 0.02 / 100;
-
 interface FarmerExpertConfig {
   kingCrop?: number;
   harvestBonus?: number;
-}
-
-function calcEffectiveDrop(
-  baseDrop: number,
-  kingCropLv: number,
-  harvestBonusLv: number,
-): number {
-  const kingCropRate =
-    kingCropLv > 0
-      ? KING_CROP_BASE_RATE + FARMER_SKILL_DATA.KING_CROP[kingCropLv - 1].effect / 100
-      : KING_CROP_BASE_RATE;
-
-  const harvestBonusEffect =
-    harvestBonusLv > 0 ? FARMER_SKILL_DATA.HARVEST_BONUS[harvestBonusLv - 1].effect / 100 : 0;
-  const harvestBonusAmt =
-    harvestBonusLv > 0
-      ? ((FARMER_SKILL_DATA.HARVEST_BONUS[harvestBonusLv - 1] as { amt?: number }).amt ?? 1)
-      : 0;
-
-  return baseDrop * (1 + 6 * kingCropRate) + harvestBonusEffect * harvestBonusAmt;
-}
-
-function calcWeights(effectiveDrop: { tomato: number; onion: number; garlic: number }) {
-  return {
-    tomato: 8 / effectiveDrop.tomato,
-    onion: 8 / effectiveDrop.onion,
-    garlic: 8 / effectiveDrop.garlic,
-  };
-}
-
-function calcPlotAllocation(
-  totalPlots: number,
-  bases: { tomato: number; onion: number; garlic: number },
-  weights: { tomato: number; onion: number; garlic: number },
-) {
-  const wt = weights.tomato * bases.tomato;
-  const wo = weights.onion * bases.onion;
-  const wg = weights.garlic * bases.garlic;
-  const total = wt + wo + wg;
-  if (total === 0) return { tomato: 0, onion: 0, garlic: 0 };
-
-  const raw = {
-    tomato: (totalPlots * wt) / total,
-    onion: (totalPlots * wo) / total,
-    garlic: (totalPlots * wg) / total,
-  };
-
-  const floored = {
-    tomato: Math.floor(raw.tomato),
-    onion: Math.floor(raw.onion),
-    garlic: Math.floor(raw.garlic),
-  };
-
-  let remainder = totalPlots - floored.tomato - floored.onion - floored.garlic;
-  const fracs = (["tomato", "onion", "garlic"] as const)
-    .map((k) => ({ key: k, frac: raw[k] - floored[k] }))
-    .sort((a, b) => b.frac - a.frac);
-
-  for (let i = 0; i < remainder && i < fracs.length; i++) {
-    floored[fracs[i].key]++;
-    remainder--;
-  }
-
-  return floored;
 }
 
 function getBasesFromRecipe(recipeName: string) {
@@ -553,7 +492,7 @@ export function CookPlotCalculatorClient() {
                 <span className="text-muted-foreground/70">👑 왕 크니까 왕 좋아</span>
                 <span className={kingCropLv > 0 ? "text-purple-400 font-medium" : "text-muted-foreground/40"}>
                   {kingCropLv > 0
-                    ? `Lv.${kingCropLv} (+${FARMER_SKILL_DATA.KING_CROP[kingCropLv - 1].effect}%)`
+                    ? `Lv.${kingCropLv} (${FARMER_SKILL_DATA.KING_CROP[kingCropLv - 1].effect}%)`
                     : "미적용"}
                 </span>
               </div>
