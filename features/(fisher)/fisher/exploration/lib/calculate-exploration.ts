@@ -1,5 +1,4 @@
 import {
-  type ExplorationItem,
   type ExplorationReward,
   type ExplorationShip,
   type ExplorationTier,
@@ -31,12 +30,6 @@ export type ShipCalculation = {
 
 const avg = (min: number, max: number) => (min + max) / 2;
 
-const effectiveUnitPrice = (item: ExplorationItem, overrides: PriceOverrides): number => {
-  const override = overrides[item.name];
-  if (override !== undefined) return override / (item.priceUnit || 1);
-  return item.defaultPrice / (item.priceUnit || 1);
-};
-
 const rewardUnitPrice = (reward: ExplorationReward, overrides: PriceOverrides): number => {
   const override = overrides[reward.name];
   if (override !== undefined) return override;
@@ -45,14 +38,13 @@ const rewardUnitPrice = (reward: ExplorationReward, overrides: PriceOverrides): 
 
 export function calculateShip(
   ship: ExplorationShip,
-  deliveryOverrides: PriceOverrides,
   rewardOverrides: PriceOverrides,
 ): ShipCalculation {
   const poolSize = ship.deliveryPool.length;
 
   const deliveryBreakdown: ItemBreakdown[] = ship.deliveryPool.map((it) => {
     const q = avg(it.min, it.max);
-    const unitPrice = effectiveUnitPrice(it, deliveryOverrides);
+    const unitPrice = it.defaultPrice;
     const perSlotValue = (q * unitPrice) / poolSize;
     return { name: it.name, avgQuantity: q, unitPrice, perSlotValue };
   });
@@ -102,10 +94,9 @@ export type FleetCalculation = {
 
 export function calculateFleet(
   ships: ExplorationShip[],
-  deliveryOverrides: PriceOverrides,
   rewardOverrides: PriceOverrides,
 ): FleetCalculation {
-  const perSlot = ships.map((s) => calculateShip(s, deliveryOverrides, rewardOverrides));
+  const perSlot = ships.map((s) => calculateShip(s, rewardOverrides));
   const totalNetProfit = perSlot.reduce((a, c) => a + c.netProfit, 0);
   const totalProfitPerHour = perSlot.reduce((a, c) => a + c.profitPerHour, 0);
   const totalDeliveryCost = perSlot.reduce((a, c) => a + c.totalDeliveryCost, 0);

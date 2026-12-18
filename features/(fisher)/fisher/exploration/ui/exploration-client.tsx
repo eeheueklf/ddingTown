@@ -1,14 +1,8 @@
 "use client";
 
 import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
-import { ExternalLink, RotateCcw, Upload } from "lucide-react";
-import { useUser } from "@/features/_layouts/hooks/useUser";
-import { MinecraftProfile } from "@/shared/components/minecraft-preview";
-import {
-  useRecentExplorationSubmissions,
-  useSubmitExplorationPrices,
-  type ExplorationPriceSubmission,
-} from "../hooks/use-exploration-price-submissions";
+import { ExternalLink } from "lucide-react";
+import { useLatestExplorationPrices } from "@/shared/hooks/use-exploration-prices";
 import {
   EXPLORATION_SHIPS,
   TIER_STYLES,
@@ -34,17 +28,6 @@ import { ItemRow } from "./item-row";
 import { Popover, PopoverContent, PopoverTrigger } from "@/shared/ui/popover";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/shared/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/ui/select";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/shared/ui/alert-dialog";
 import { won } from "../lib/format";
 
 const VESSEL_INDEX: Record<ExplorationTier, number> = {
@@ -220,16 +203,17 @@ function SlotQtyInput({
   );
 }
 
-function formatRelativeTime(isoString: string): string {
-  const diff = Date.now() - new Date(isoString).getTime();
-  const minutes = Math.floor(diff / 60000);
-  if (minutes < 1) return "방금";
-  if (minutes < 60) return `${minutes}분 전`;
-  const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours}시간 전`;
-  const days = Math.floor(hours / 24);
-  return `${days}일 전`;
+function formatDateTime(isoString: string): string {
+  const d = new Date(isoString);
+  const hhmm = d.toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit", hour12: false });
+  return `${String(d.getFullYear()).slice(2)}/${String(d.getMonth() + 1).padStart(2, "0")}/${String(d.getDate()).padStart(2, "0")} ${hhmm}`;
 }
+
+function isToday(isoString: string): boolean {
+  return new Date(isoString).toDateString() === new Date().toDateString();
+}
+
+const LEGACY_PRICE_KEYS = ["fisher-exploration-delivery-prices", "fisher-exploration-reward-prices"];
 
 function migrateLegacyToFleet(): FleetState | null {
   if (typeof window === "undefined") return null;
@@ -295,14 +279,19 @@ function migrateLegacyToFleet(): FleetState | null {
 }
 
 export function ExplorationCalculator() {
-  const [deliveryOverrides, setDeliveryOverrides] = useLocalStorage<PriceOverrides>(
-    STORAGE_KEYS.FISHER_EXPLORATION_DELIVERY_PRICES,
-    {},
+  const explorationPrices = useLatestExplorationPrices();
+  const adminRewardPrices: PriceOverrides = useMemo(
+    () => Object.fromEntries(Object.entries(explorationPrices).map(([name, entry]) => [name, entry.price])),
+    [explorationPrices],
   );
-  const [rewardOverrides, setRewardOverrides] = useLocalStorage<PriceOverrides>(
-    STORAGE_KEYS.FISHER_EXPLORATION_REWARD_PRICES,
-    {},
+  const todayCount = useMemo(
+    () => Object.values(explorationPrices).filter((entry) => isToday(entry.createdAt)).length,
+    [explorationPrices],
   );
+  const lastReportedAt = useMemo(() => {
+    const times = Object.values(explorationPrices).map((e) => e.createdAt);
+    return times.length ? times.reduce((a, b) => (a > b ? a : b)) : null;
+  }, [explorationPrices]);
   const [fleet, setFleet] = useLocalStorage<FleetState>(
     STORAGE_KEYS.FISHER_EXPLORATION_FLEET,
     DEFAULT_FLEET,
@@ -311,31 +300,12 @@ export function ExplorationCalculator() {
   const [deliveryTierFilter, setDeliveryTierFilter] = useState<ExplorationTier | "all">("all");
   const [rewardTierFilter, setRewardTierFilter] = useState<ExplorationTier | "all">("all");
 
-  const { user, isLoggedIn } = useUser();
-  const { data: submissions, isLoading: submissionsLoading } = useRecentExplorationSubmissions();
-  const submitMutation = useSubmitExplorationPrices();
-
-  function handleUpload() {
-    if (!user) return;
-    submitMutation.mutate({
-      userId: user.id,
-      deliveryPrices: deliveryOverrides,
-      rewardPrices: rewardOverrides,
-      submitterName: user.name,
-      submitterNickname: user.nickname ?? null,
-      submitterAvatar: user.avatarUrl ?? null,
-      submitterMinecraftId: user.minecraft_id ?? null,
-    });
-  }
-
-  function handleApply(submission: ExplorationPriceSubmission) {
-    setDeliveryOverrides(submission.delivery_prices);
-    setRewardOverrides(submission.reward_prices);
-  }
-
   useEffect(() => {
     const migrated = migrateLegacyToFleet();
     if (migrated) setFleet(migrated);
+    try {
+      for (const key of LEGACY_PRICE_KEYS) localStorage.removeItem(key);
+    } catch {}
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -366,17 +336,17 @@ export function ExplorationCalculator() {
     [],
   );
   const allFleetCalc = useMemo(
-    () => calculateFleet(allShips, deliveryOverrides, rewardOverrides),
-    [allShips, deliveryOverrides, rewardOverrides],
+    () => calculateFleet(allShips, adminRewardPrices),
+    [allShips, adminRewardPrices],
   );
 
   const perTier: Record<ExplorationTier, ShipCalculation> = useMemo(
     () => ({
-      C: calculateShip(EXPLORATION_SHIPS.C, deliveryOverrides, rewardOverrides),
-      B: calculateShip(EXPLORATION_SHIPS.B, deliveryOverrides, rewardOverrides),
-      A: calculateShip(EXPLORATION_SHIPS.A, deliveryOverrides, rewardOverrides),
+      C: calculateShip(EXPLORATION_SHIPS.C, adminRewardPrices),
+      B: calculateShip(EXPLORATION_SHIPS.B, adminRewardPrices),
+      A: calculateShip(EXPLORATION_SHIPS.A, adminRewardPrices),
     }),
-    [deliveryOverrides, rewardOverrides],
+    [adminRewardPrices],
   );
 
   const updateSlot = (index: number, mut: (s: SlotState) => SlotState) => {
@@ -421,21 +391,6 @@ export function ExplorationCalculator() {
     });
   };
 
-  const updateDeliveryPrice = useCallback(
-    (name: string, price: number) => {
-      setDeliveryOverrides((prev) => ({ ...prev, [name]: price }));
-    },
-    [setDeliveryOverrides],
-  );
-  const updateRewardPrice = useCallback(
-    (name: string, price: number) => {
-      setRewardOverrides((prev) => ({ ...prev, [name]: price }));
-    },
-    [setRewardOverrides],
-  );
-  const resetDeliveryPrices = () => setDeliveryOverrides({});
-  const resetRewardPrices = () => setRewardOverrides({});
-
   const updateSelectionAt = (
     slotIndex: number,
     pool: Pool,
@@ -477,18 +432,16 @@ export function ExplorationCalculator() {
       if (pool === "delivery") {
         const it = ship.deliveryPool.find((p) => p.name === name);
         if (!it) return 0;
-        const override = deliveryOverrides[it.name];
-        const unit = override !== undefined ? override : it.defaultPrice;
-        return (quantity * unit) / (it.priceUnit || 1);
+        return quantity * it.defaultPrice;
       }
       const it = ship.rewardPool.find((p) => p.name === name);
       if (!it) return 0;
       if (!it.tradable) return 0;
-      const override = rewardOverrides[it.name];
+      const override = adminRewardPrices[it.name];
       const unit = override !== undefined ? override : it.defaultPrice;
       return quantity * unit;
     },
-    [deliveryOverrides, rewardOverrides],
+    [adminRewardPrices],
   );
 
   const slotSelectionTotal = useCallback(
@@ -867,19 +820,10 @@ export function ExplorationCalculator() {
             })}
           </div>
         </div>
-        <button
-          onClick={resetDeliveryPrices}
-          className="text-[11px] text-muted-foreground hover:text-foreground flex items-center gap-1 rounded-md border border-border px-2 py-1"
-          title="입력한 시세를 모두 지우고 기본가로 되돌립니다"
-        >
-          <RotateCcw className="w-3 h-3" /> 기본가 초기화
-        </button>
       </div>
       <div className="max-h-[640px] overflow-y-auto pr-1">
         {filteredDelivery.map((u) => {
           const it = u.item;
-          const override = deliveryOverrides[it.name];
-          const currentPrice = override !== undefined ? override : it.defaultPrice;
           const quantityLabel = it.min === it.max ? `${it.min}개` : `${it.min}~${it.max}개`;
           const tierPerSlotValue = deliveryTierFilter === "all" ? u.perSlotValueSum : u.perTierValue[deliveryTierFilter] ?? 0;
           const contribution = deliveryPerSlotSum > 0 ? tierPerSlotValue / deliveryPerSlotSum : 0;
@@ -889,14 +833,11 @@ export function ExplorationCalculator() {
               name={it.name}
               quantityLabel={quantityLabel}
               iconSrc={resolveItemImage(it.name)}
-              currentPrice={currentPrice}
-              defaultPrice={it.defaultPrice}
-              priceUnit={it.priceUnit}
+              currentPrice={it.defaultPrice}
               perSlotValue={tierPerSlotValue}
               perSlotValueColor="blue"
               contributionRatio={contribution}
               tierBadges={u.tiers}
-              onChange={updateDeliveryPrice}
             />
           );
         })}
@@ -937,13 +878,6 @@ export function ExplorationCalculator() {
               <SelectItem value="name">이름순</SelectItem>
             </SelectContent>
           </Select>
-          <button
-            onClick={resetRewardPrices}
-            className="text-[11px] text-muted-foreground hover:text-foreground flex items-center gap-1 rounded-md border border-border px-2 py-1"
-            title="입력한 시세를 모두 지우고 기본가로 되돌립니다"
-          >
-            <RotateCcw className="w-3 h-3" /> 기본가 초기화
-          </button>
         </div>
       </div>
       <div className="max-h-[640px] overflow-y-auto pr-1">
@@ -954,7 +888,7 @@ export function ExplorationCalculator() {
         ) : (
           sortedUnifiedRewards.map((u) => {
             const r = u.reward;
-            const override = rewardOverrides[r.name];
+            const override = adminRewardPrices[r.name];
             const currentPrice = override !== undefined ? override : r.defaultPrice;
             const quantityLabel = r.min === r.max ? `${r.min}개` : `${r.min}~${r.max}개`;
             const tierPerSlotValue = rewardTierFilter === "all" ? u.perSlotValueSum : u.perTierValue[rewardTierFilter] ?? 0;
@@ -969,12 +903,10 @@ export function ExplorationCalculator() {
                 probability={tierProbability}
                 tradable={r.tradable}
                 currentPrice={currentPrice}
-                defaultPrice={r.defaultPrice}
                 perSlotValue={tierPerSlotValue}
                 perSlotValueColor="emerald"
                 contributionRatio={contribution}
                 tierBadges={u.tiers}
-                onChange={updateRewardPrice}
               />
             );
           })
@@ -998,83 +930,20 @@ export function ExplorationCalculator() {
             공식 문서로 이동
           </a>
           <span className="text-[11px] text-muted-foreground/80 font-mono">게시일 2026-10-19</span>
+          <span className="text-[11px] text-muted-foreground/40" aria-hidden="true">·</span>
+          {lastReportedAt && (
+            <>
+              <span className="text-[11px] text-muted-foreground/80 font-mono">최근 갱신 {formatDateTime(lastReportedAt)}</span>
+              <span className="text-[11px] text-muted-foreground/40" aria-hidden="true">·</span>
+            </>
+          )}
+          <span className="text-[11px] text-muted-foreground/80">
+            오늘 갱신 <span className="font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">{todayCount}</span>종
+          </span>
         </div>
         <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-4 lg:items-start">
           <div className="order-2 lg:order-1 min-w-0 flex flex-col gap-3">
             {board}
-            <div className="flex items-center gap-3 px-1 overflow-x-auto [&::-webkit-scrollbar]:hidden">
-              <AlertDialog>
-                <AlertDialogTrigger asChild>
-                  <button
-                    disabled={!isLoggedIn || submitMutation.isPending}
-                    title={!isLoggedIn ? "로그인이 필요해요" : undefined}
-                    className="shrink-0 flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-                  >
-                    <Upload className="w-3 h-3" />
-                    시세 업로드
-                  </button>
-                </AlertDialogTrigger>
-                <AlertDialogContent>
-                  <AlertDialogHeader>
-                    <AlertDialogTitle>시세를 업로드할까요?</AlertDialogTitle>
-                    <AlertDialogDescription>
-                      현재 입력된 납품/보상 시세가 다른 유저에게 공유됩니다.
-                    </AlertDialogDescription>
-                  </AlertDialogHeader>
-                  <AlertDialogFooter>
-                    <AlertDialogCancel>취소</AlertDialogCancel>
-                    <AlertDialogAction onClick={handleUpload}>업로드</AlertDialogAction>
-                  </AlertDialogFooter>
-                </AlertDialogContent>
-              </AlertDialog>
-              {submissionsLoading ? (
-                <span className="text-[11px] text-muted-foreground shrink-0">불러오는 중...</span>
-              ) : !submissions || submissions.length === 0 ? (
-                <span className="text-[11px] text-muted-foreground shrink-0">아직 공유된 시세가 없어요</span>
-              ) : (
-                submissions.map((s, idx) => {
-                  const label = s.submitter_nickname || s.submitter_minecraft_id || "익명";
-                  return (
-                    <AlertDialog key={s.id}>
-                      <AlertDialogTrigger asChild>
-                        <button
-                          title={`${label} 시세 적용`}
-                          className="flex flex-col items-center gap-1 shrink-0 group"
-                        >
-                          <div className="relative">
-                            <MinecraftProfile avatarId={s.submitter_minecraft_id ?? undefined} className="w-9 h-9 rounded-lg opacity-80 group-hover:opacity-100 transition-opacity" />
-                            <div className="absolute inset-0 rounded-lg bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                              <span className="text-[9px] font-bold text-white">적용</span>
-                            </div>
-                            {idx === 0 && (
-                              <span className="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 rounded-full bg-emerald-500 ring-2 ring-background" />
-                            )}
-                          </div>
-                          <p className="text-[9px] text-muted-foreground group-hover:text-foreground truncate max-w-[40px] transition-colors">
-                            {label}
-                          </p>
-                          <p className="text-[9px] text-muted-foreground/60">
-                            {formatRelativeTime(s.submitted_at)}
-                          </p>
-                        </button>
-                      </AlertDialogTrigger>
-                      <AlertDialogContent>
-                        <AlertDialogHeader>
-                          <AlertDialogTitle>{label}님의 시세를 덮어쓸까요?</AlertDialogTitle>
-                          <AlertDialogDescription>
-                            현재 입력된 납품/보상 시세가 모두 교체됩니다.
-                          </AlertDialogDescription>
-                        </AlertDialogHeader>
-                        <AlertDialogFooter>
-                          <AlertDialogCancel>취소</AlertDialogCancel>
-                          <AlertDialogAction onClick={() => handleApply(s)}>덮어쓰기</AlertDialogAction>
-                        </AlertDialogFooter>
-                      </AlertDialogContent>
-                    </AlertDialog>
-                  );
-                })
-              )}
-            </div>
           </div>
           <div className="order-1 lg:order-2 flex flex-col gap-2">
             <FleetCommandBar
