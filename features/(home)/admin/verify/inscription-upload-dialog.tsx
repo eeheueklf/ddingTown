@@ -6,8 +6,8 @@ import { toast } from "sonner"
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/shared/ui/dialog"
 import { Button } from "@/shared/ui/button"
 import { cn } from "@/lib/utils/format"
-import { parseMarkPrices, type MarkPricesParseResult, type ParsedMarkPrice } from "../lib/parse-mark-prices"
-import type { InscriptionPriceEntry } from "../hooks/use-inscription-price"
+import { parseMarkPrices, type MarkPricesParseResult, type ParsedMarkPrice } from "./parse-mark-prices"
+import type { InscriptionPriceEntry } from "@/shared/service/inscription-price-service"
 
 type Props = {
   prices: Record<string, InscriptionPriceEntry>
