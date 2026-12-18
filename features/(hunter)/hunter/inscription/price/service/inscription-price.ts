@@ -7,27 +7,9 @@ export type InscriptionPriceHistoryPoint = {
   createdAt: string;
 };
 
-export type PriceReport = { itemKey: string; price: number };
-
 const HISTORY_LIMIT = 100;
 
 export const inscriptionPriceService = {
-  async reportPrices(reports: PriceReport[]) {
-    const supabase = getSupabaseBrowserClient();
-    const { data: { session } } = await supabase.auth.getSession();
-    const userId = session?.user?.id;
-
-    if (!userId) {
-      throw new Error("UNAUTHORIZED");
-    }
-
-    const { error } = await supabase
-      .from("inscription_price_reports")
-      .insert(reports.map(({ itemKey, price }) => ({ item_key: itemKey, price, reporter_id: userId })));
-
-    if (error) throw error;
-  },
-
   async getHistory(itemKey: string): Promise<InscriptionPriceHistoryPoint[]> {
     const { data, error } = await getSupabaseBrowserClient()
       .from("inscription_price_reports")

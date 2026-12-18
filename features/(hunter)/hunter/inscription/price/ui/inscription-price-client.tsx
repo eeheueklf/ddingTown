@@ -5,8 +5,6 @@ import { CircleHelp, ExternalLink, Layers, LayoutGrid, List } from "lucide-react
 import { cn } from "@/lib/utils/format"
 import { useLocalStorage } from "@/shared/hooks/use-local-storage"
 import { STORAGE_KEYS } from "@/lib/config/storage-keys"
-import { ADMIN_USER_ID } from "@/lib/config/admin"
-import { useUser } from "@/features/_layouts/hooks/useUser"
 import {
   INSCRIPTION_JOBS,
   STONE_GRADES,
@@ -24,7 +22,6 @@ import { useInscriptionPriceTour } from "../hooks/use-inscription-price-tour"
 import { InscriptionPriceDetailDialog, type InscriptionPriceTarget } from "./inscription-price-detail-dialog"
 import { ChangeRate, CompactPriceCard, InscriptionPriceCard, RarityTag, type PriceCardItem } from "./inscription-price-card"
 import { InscriptionCostCard, type InscriptionCostSelection } from "./inscription-cost-card"
-import { InscriptionUploadButton } from "./inscription-upload-dialog"
 
 type GradeFilter = "all" | StoneGrade
 type JobFilter = "all" | InscriptionJob
@@ -121,8 +118,7 @@ function SegmentButton({ active, onClick, count, title, children }: { active: bo
 }
 
 export function InscriptionPriceClient() {
-  const { prices, sparklines, reportPrices, isBulkReporting } = useInscriptionPrices();
-  const { user } = useUser();
+  const { prices, sparklines } = useInscriptionPrices();
   const [view, setView] = useLocalStorage<ViewMode>(STORAGE_KEYS.HUNTER_INSCRIPTION_PRICE_VIEW, "grid");
   const [job, setJob] = useState<JobFilter>("all");
   const [gradeFilter, setGradeFilter] = useState<GradeFilter>("all");
@@ -254,13 +250,6 @@ export function InscriptionPriceClient() {
             <ExternalLink className="w-3 h-3" />
             공식 문서로 이동
           </a>
-          {user?.id === ADMIN_USER_ID && (
-            <InscriptionUploadButton
-              prices={prices}
-              onSubmit={(rows, onSuccess) => reportPrices(rows, { onSuccess })}
-              isSubmitting={isBulkReporting}
-            />
-          )}
           {lastReportedAt && (
             <>
               <span className="text-[11px] text-muted-foreground/80 font-mono">최근 갱신 {formatDateTime(lastReportedAt)}</span>

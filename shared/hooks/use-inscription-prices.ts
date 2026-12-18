@@ -12,6 +12,8 @@ import {
 import { getLatestInscriptionPrices, type InscriptionPriceEntry } from "@/shared/service/inscription-price-service";
 
 export const INSCRIPTION_PRICES_KEY = ["inscriptionPrices"] as const;
+export const INSCRIPTION_HISTORY_KEY = ["inscriptionPriceHistory"] as const;
+export const INSCRIPTION_SPARKLINES_KEY = ["inscriptionPriceSparklines"] as const;
 
 const EMPTY_PRICES: Record<string, InscriptionPriceEntry> = {};
 

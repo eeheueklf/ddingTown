@@ -10,6 +10,14 @@ import { ExternalLink, Check, X, Download } from "lucide-react";
 import { toast } from "sonner";
 import { getApprovedVerifications, getPendingVerifications, updateVerificationStatus } from '@/features/(home)/admin/verify/verificationService';
 import { RejectDialog } from '@/features/(home)/admin/verify/reject-dialog';
+import { InscriptionUploadButton } from '@/features/(home)/admin/verify/inscription-upload-dialog';
+import { reportInscriptionPrices } from '@/features/(home)/admin/verify/inscription-price-service';
+import {
+  INSCRIPTION_HISTORY_KEY,
+  INSCRIPTION_PRICES_KEY,
+  INSCRIPTION_SPARKLINES_KEY,
+  useLatestInscriptionPrices,
+} from '@/shared/hooks/use-inscription-prices';
 
 export default function AdminVerifyPage() {
   const queryClient = useQueryClient();
@@ -52,10 +60,42 @@ export default function AdminVerifyPage() {
     onError: (error: any) => toast.error(`오류 발생: ${error.message}`),
   });
 
+  const inscriptionPrices = useLatestInscriptionPrices();
+
+  const priceUploadMutation = useMutation({
+    mutationFn: reportInscriptionPrices,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: INSCRIPTION_PRICES_KEY });
+      queryClient.invalidateQueries({ queryKey: INSCRIPTION_HISTORY_KEY });
+      queryClient.invalidateQueries({ queryKey: INSCRIPTION_SPARKLINES_KEY });
+      toast.success("시세가 등록되었습니다.");
+    },
+    onError: (error: any) => {
+      if (error?.message === "UNAUTHORIZED") {
+        toast.error("로그인이 필요한 기능입니다.");
+      } else {
+        console.error("각인석 시세 등록 오류:", error);
+        toast.error("시세 등록에 실패했습니다.");
+      }
+    },
+  });
+
   if (isLoading) return <div className="p-10 text-center">불러오는 중...</div>;
 
   return (
     <div className="container mx-auto py-10">
+      <section className="mb-10 space-y-3">
+        <h2 className="text-lg font-bold">시세 업로드</h2>
+        <div className="flex items-center gap-2">
+          <span className="text-sm text-muted-foreground">각인석</span>
+          <InscriptionUploadButton
+            prices={inscriptionPrices}
+            onSubmit={(rows, onSuccess) => priceUploadMutation.mutate(rows, { onSuccess })}
+            isSubmitting={priceUploadMutation.isPending}
+          />
+        </div>
+      </section>
+
       <div className="flex justify-between items-center mb-8">
         <h1 className="text-2xl font-bold">공유 대기 목록 ({pendingItems?.length || 0})</h1>
         <div className="flex items-center gap-2">
