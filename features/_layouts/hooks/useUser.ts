@@ -149,21 +149,3 @@ export function useUser() {
   }
 }
 
-
-/**
- * 유저의 판매 중인 아이템 개수를 가져오는 훅입니다.
- */
-export function useTradeCounts(userId: string | undefined) {
-  return useQuery({
-    queryKey: ['trade-counts', userId],
-    queryFn: async () => {
-      if (!userId) return { selling: 0, buying: 0 };
-      const { selling, buying } = await authService.getTradeCounts(userId);
-
-      return { selling, buying };
-    },
-    enabled: !!userId,
-    staleTime: 1000 * 60 * 5,
-  });
-}
-
