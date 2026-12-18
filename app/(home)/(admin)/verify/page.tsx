@@ -73,8 +73,6 @@ export default function AdminVerifyPage() {
     onError: (error: any) => {
       if (error?.message === "UNAUTHORIZED") {
         toast.error("로그인이 필요한 기능입니다.");
-      } else if (error?.message?.includes("row-level security")) {
-        toast.error("같은 각인석은 1분 후에 다시 등록할 수 있어요");
       } else {
         console.error("각인석 시세 등록 오류:", error);
         toast.error("시세 등록에 실패했습니다.");
