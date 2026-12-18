@@ -1,0 +1,47 @@
+name: Seafood ILP full
+
+on:
+  pull_request:
+    paths:
+      - "features/(fisher)/fisher/calculator/lib/**"
+      - "lib/data/fisher.ts"
+      - "lib/data/fisher_info.ts"
+      - "scripts/bench/_bf.ts"
+      - "scripts/bench/_bf_full.ts"
+      - "scripts/bench/inputs.ts"
+      - "package-lock.json"
+      - ".github/workflows/seafood-ilp-full.yml"
+  push:
+    branches: [main]
+    paths:
+      - "features/(fisher)/fisher/calculator/lib/**"
+      - "lib/data/fisher.ts"
+      - "lib/data/fisher_info.ts"
+      - "scripts/bench/_bf.ts"
+      - "scripts/bench/_bf_full.ts"
+      - "scripts/bench/inputs.ts"
+      - "package-lock.json"
+      - ".github/workflows/seafood-ilp-full.yml"
+
+concurrency:
+  group: seafood-ilp-full-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      NEXT_TELEMETRY_DISABLED: 1
+      FULL_BENCH: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci --legacy-peer-deps
+
+      - run: npx jest solve-seafood-ilp

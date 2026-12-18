@@ -1,5 +1,6 @@
 import { bruteForce } from "@/scripts/bench/_bf";
-import { makeInventory, makePrices, mulberry32, randomAlchemyBonus } from "@/scripts/bench/inputs";
+import { bruteForceFull } from "@/scripts/bench/_bf_full";
+import { makeInventory, makePrices, makeRandomInput, mulberry32, randomAlchemyBonus } from "@/scripts/bench/inputs";
 import { simulatePlan, type CalcInput } from "./calculate-seafood-profit";
 import { calculateSeafoodProfitIlp } from "./calculate-seafood-profit-ilp";
 import { solveSeafoodIlp } from "./solve-seafood-ilp";
@@ -14,6 +15,18 @@ const case167: CalcInput = {
   intermediateInventory: { "부식의 정수": 2, "활력 붕괴의 핵": 1, "생명 에센스": 2, "격류 재생의 결정": 2, "혼란의 엘릭서": 6, "타락 침식의 영약": 3 },
   alchemyBonus: 0.09,
 };
+
+// bf-full-vs-ilp.ts와 같은 입력(seed 7, 1,000건, mode=all, 부재료 0원) 중 중간재를 보유한 홀수 번째 500건
+// 전체는 약 10분 걸려서 기본 실행은 앞 50건만, FULL_BENCH=1이면 500건 모두
+const intermediateCases = (() => {
+  const rng = mulberry32(7);
+  return Array.from({ length: 1_000 }, (_, i) => {
+    const input = makeRandomInput(rng, 5_000, i % 2 === 1);
+    input.prices = {};
+    input.extractMode = "all";
+    return [i, input] as const;
+  }).filter(([i]) => i % 2 === 1).slice(0, process.env.FULL_BENCH === "1" ? undefined : 50);
+})();
 
 describe("solveSeafoodIlp", () => {
   it.each<[string, CalcInput, number]>([
@@ -53,4 +66,12 @@ describe("solveSeafoodIlp", () => {
         .toEqual({ i, timedOut: false, objective: optimal, feasible: true, simulated: optimal, app: optimal });
     }
   });
+
+  it.each(intermediateCases)("중간재 보유 case %i: 완전탐색 최적값과 같고 실제 게임 규칙상 실행 가능하다", (_, input) => {
+    const optimal = bruteForceFull(input);
+    const ilp = solveSeafoodIlp(input, 10_000);
+    const plan = simulatePlan(input, ilp.craftResults);
+    expect({ timedOut: ilp.timedOut, objective: ilp.objective, feasible: plan.feasible, simulated: plan.result.netProfit })
+      .toEqual({ timedOut: false, objective: optimal, feasible: true, simulated: optimal });
+  }, 30_000);
 });
