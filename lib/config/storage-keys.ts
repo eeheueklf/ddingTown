@@ -41,8 +41,6 @@ export const STORAGE_KEYS = {
   FISHER_INTERMEDIATE_INVENTORY_SAVED: "fisher-intermediate-inventory-saved",
 
   // 해양 - 탐사 계산기
-  FISHER_EXPLORATION_DELIVERY_PRICES: "fisher-exploration-delivery-prices",
-  FISHER_EXPLORATION_REWARD_PRICES: "fisher-exploration-reward-prices",
   FISHER_EXPLORATION_FLEET: "fisher-exploration-fleet",
   // 레거시 (단일 등급 상태) — 1회 마이그레이션 소스로 보존
   FISHER_EXPLORATION_ACTIVE_TIER: "fisher-exploration-active-tier",

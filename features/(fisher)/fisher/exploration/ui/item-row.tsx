@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, useEffect, useState } from "react";
+import { memo } from "react";
 import { Badge } from "@/shared/ui/badge";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/shared/ui/tooltip";
 import { TIER_STYLES, type ExplorationTier } from "@/lib/data/fisher_exploration";
@@ -13,13 +13,10 @@ type Props = {
   probability?: number;
   tradable?: boolean;
   currentPrice: number;
-  defaultPrice: number;
-  priceUnit?: number;
   perSlotValue: number;
   perSlotValueColor: "blue" | "emerald";
   contributionRatio?: number;
   tierBadges?: ExplorationTier[];
-  onChange: (name: string, price: number) => void;
 };
 
 const probabilityWeight = (p: number): string => {
@@ -35,15 +32,11 @@ function ItemRowComponent({
   probability,
   tradable = true,
   currentPrice,
-  defaultPrice,
-  priceUnit,
   perSlotValue,
   perSlotValueColor,
   contributionRatio,
   tierBadges,
-  onChange,
 }: Props) {
-  const priceUnitLabel = priceUnit && priceUnit > 1 ? `/ ${priceUnit}개` : "";
   const valueClass =
     perSlotValueColor === "blue"
       ? "text-blue-600 dark:text-blue-400"
@@ -56,18 +49,6 @@ function ItemRowComponent({
     Number.isFinite(contributionRatio) &&
     contributionRatio > 0;
   const barWidth = showBar ? Math.min(100, Math.max(2, contributionRatio * 100)) : 0;
-
-  const disabledPrice = defaultPrice === 0 && !tradable;
-
-  const [draft, setDraft] = useState<string>(currentPrice ? String(currentPrice) : "");
-  useEffect(() => {
-    setDraft(currentPrice ? String(currentPrice) : "");
-  }, [currentPrice]);
-
-  const commit = () => {
-    const next = Number(draft) || 0;
-    if (next !== currentPrice) onChange(name, next);
-  };
 
   return (
     <div className="group relative">
@@ -132,40 +113,19 @@ function ItemRowComponent({
           </div>
         </div>
 
-        <div className="flex items-center gap-1 justify-end">
-          {disabledPrice ? (
+        <div className="text-right text-xs font-mono tabular-nums">
+          {tradable ? (
+            won(currentPrice)
+          ) : (
             <Tooltip>
               <TooltipTrigger asChild>
-                <input
-                  type="number"
-                  disabled
-                  placeholder="—"
-                  className="w-20 rounded-md border border-dashed border-border bg-muted/30 px-2 py-1 text-xs text-right text-muted-foreground [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
-                />
+                <span className="text-muted-foreground">—</span>
               </TooltipTrigger>
               <TooltipContent side="top">
                 거래 시세가 없는 아이템입니다
               </TooltipContent>
             </Tooltip>
-          ) : (
-            <input
-              type="number"
-              min={0}
-              value={draft}
-              placeholder={defaultPrice ? String(defaultPrice) : "0"}
-              aria-label={`${name} 시세`}
-              onFocus={(e) => e.currentTarget.select()}
-              onChange={(e) => setDraft(e.target.value)}
-              onBlur={commit}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") e.currentTarget.blur();
-              }}
-              className="w-20 rounded-md border border-border bg-background px-2 py-1 text-xs text-right focus:outline-none focus:ring-2 focus:ring-blue-500/40 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
-            />
           )}
-          <span className="text-[10px] text-muted-foreground shrink-0 whitespace-nowrap">
-            원{priceUnitLabel}
-          </span>
         </div>
 
         <div className={`text-right text-xs font-semibold font-mono ${valueClass}`}>

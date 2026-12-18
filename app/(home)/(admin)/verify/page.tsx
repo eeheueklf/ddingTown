@@ -10,8 +10,10 @@ import { ExternalLink, Check, X, Download } from "lucide-react";
 import { toast } from "sonner";
 import { getApprovedVerifications, getPendingVerifications, updateVerificationStatus } from '@/features/(home)/admin/verify/verificationService';
 import { RejectDialog } from '@/features/(home)/admin/verify/reject-dialog';
-import { InscriptionUploadButton } from '@/features/(home)/admin/verify/inscription-upload-dialog';
-import { reportInscriptionPrices } from '@/features/(home)/admin/verify/inscription-price-service';
+import { PriceUploadButton } from '@/features/(home)/admin/verify/price-upload-dialog';
+import { reportPrices, type PriceReport } from '@/features/(home)/admin/verify/price-report-service';
+import { EXPLORATION_KEY_BY_NAME, INSCRIPTION_KEY_BY_NAME } from '@/features/(home)/admin/verify/parse-mark-prices';
+import { EXPLORATION_PRICES_KEY, useLatestExplorationPrices } from '@/shared/hooks/use-exploration-prices';
 import {
   INSCRIPTION_HISTORY_KEY,
   INSCRIPTION_PRICES_KEY,
@@ -63,7 +65,7 @@ export default function AdminVerifyPage() {
   const inscriptionPrices = useLatestInscriptionPrices();
 
   const priceUploadMutation = useMutation({
-    mutationFn: reportInscriptionPrices,
+    mutationFn: (rows: PriceReport[]) => reportPrices("inscription_price_reports", rows),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: INSCRIPTION_PRICES_KEY });
       queryClient.invalidateQueries({ queryKey: INSCRIPTION_HISTORY_KEY });
@@ -80,6 +82,24 @@ export default function AdminVerifyPage() {
     },
   });
 
+  const explorationPrices = useLatestExplorationPrices();
+
+  const explorationUploadMutation = useMutation({
+    mutationFn: (rows: PriceReport[]) => reportPrices("exploration_price_reports", rows),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: EXPLORATION_PRICES_KEY });
+      toast.success("시세가 등록되었습니다.");
+    },
+    onError: (error: any) => {
+      if (error?.message === "UNAUTHORIZED") {
+        toast.error("로그인이 필요한 기능입니다.");
+      } else {
+        console.error("탐사선 시세 등록 오류:", error);
+        toast.error("시세 등록에 실패했습니다.");
+      }
+    },
+  });
+
   if (isLoading) return <div className="p-10 text-center">불러오는 중...</div>;
 
   return (
@@ -88,10 +108,25 @@ export default function AdminVerifyPage() {
         <h2 className="text-lg font-bold">시세 업로드</h2>
         <div className="flex items-center gap-2">
           <span className="text-sm text-muted-foreground">각인석</span>
-          <InscriptionUploadButton
+          <PriceUploadButton
+            label="각인석"
+            keyByName={INSCRIPTION_KEY_BY_NAME}
             prices={inscriptionPrices}
             onSubmit={(rows, onSuccess) => priceUploadMutation.mutate(rows, { onSuccess })}
             isSubmitting={priceUploadMutation.isPending}
+          />
+        </div>
+        <p className="text-xs text-muted-foreground">
+          탐사선 보상 검색어: 열쇠 스톤 결정 스태미나 인챈트 램프 스킬 리롤 봉인 획득 골든티켓 겉날개
+        </p>
+        <div className="flex items-center gap-2">
+          <span className="text-sm text-muted-foreground">탐사선 보상</span>
+          <PriceUploadButton
+            label="탐사선 보상"
+            keyByName={EXPLORATION_KEY_BY_NAME}
+            prices={explorationPrices}
+            onSubmit={(rows, onSuccess) => explorationUploadMutation.mutate(rows, { onSuccess })}
+            isSubmitting={explorationUploadMutation.isPending}
           />
         </div>
       </section>

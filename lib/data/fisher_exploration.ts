@@ -11,7 +11,6 @@ export type ExplorationItem = {
   min: number;
   max: number;
   defaultPrice: number;
-  priceUnit: number;
 };
 
 export type ExplorationReward = {
@@ -50,8 +49,7 @@ const item = (
   min: number,
   max: number,
   defaultPrice: number,
-  priceUnit: number = 1,
-): ExplorationItem => ({ name, min, max, defaultPrice, priceUnit });
+): ExplorationItem => ({ name, min, max, defaultPrice });
 
 const reward = (
   name: string,
@@ -142,12 +140,12 @@ export const EXPLORATION_SHIPS: Record<ExplorationTier, ExplorationShip> = {
     deliverySlots: 5,
     rewardSlots: 5,
     deliveryPool: [
-      item('익힌 새우', 16, 32, 39000, 64),
-      item('익힌 도미', 16, 32, 55000, 64),
-      item('익힌 청어', 16, 32, 40000, 64),
-      item('농어', 16, 32, 9000, 64),
-      item('금붕어', 16, 32, 30000, 64),
-      item('익힌 연어', 16, 32, 0, 64),
+      item('익힌 새우', 16, 32, 609),
+      item('익힌 도미', 16, 32, 859),
+      item('익힌 청어', 16, 32, 625),
+      item('농어', 16, 32, 141),
+      item('금붕어', 16, 32, 469),
+      item('익힌 연어', 16, 32, 0),
       item('굴 ★★', 32, 64, 1448),
       item('소라 ★★', 32, 64, 1535),
       item('문어 ★★', 32, 64, 1530),

@@ -7,10 +7,11 @@ import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/shared/
 import { Button } from "@/shared/ui/button"
 import { cn } from "@/lib/utils/format"
 import { parseMarkPrices, type MarkPricesParseResult, type ParsedMarkPrice } from "./parse-mark-prices"
-import type { InscriptionPriceEntry } from "@/shared/service/inscription-price-service"
 
 type Props = {
-  prices: Record<string, InscriptionPriceEntry>
+  label: string
+  keyByName: ReadonlyMap<string, string>
+  prices: Record<string, { price: number }>
   onSubmit: (rows: ParsedMarkPrice[], onSuccess: () => void) => void
   isSubmitting: boolean
 }
@@ -19,7 +20,7 @@ function formatSavedAt(isoString: string): string {
   return new Date(isoString).toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false });
 }
 
-export function InscriptionUploadButton({ prices, onSubmit, isSubmitting }: Props) {
+export function PriceUploadButton({ label, keyByName, prices, onSubmit, isSubmitting }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [preview, setPreview] = useState<MarkPricesParseResult | null>(null);
 
@@ -28,9 +29,9 @@ export function InscriptionUploadButton({ prices, onSubmit, isSubmitting }: Prop
     e.target.value = "";
     if (!file) return;
     try {
-      const result = parseMarkPrices(JSON.parse(await file.text()));
+      const result = parseMarkPrices(JSON.parse(await file.text()), keyByName);
       if (result.matched.length === 0) {
-        toast.error("파일에서 각인석 시세를 찾지 못했습니다.");
+        toast.error(`파일에서 ${label} 시세를 찾지 못했습니다.`);
         return;
       }
       setPreview(result);
@@ -56,7 +57,7 @@ export function InscriptionUploadButton({ prices, onSubmit, isSubmitting }: Prop
           <DialogTitle>시세 파일 업로드</DialogTitle>
           <DialogDescription className="text-xs">
             {preview?.savedAt ? `${formatSavedAt(preview.savedAt)} 저장 · ` : ""}
-            각인석 {preview?.matched.length ?? 0}건
+            {label} {preview?.matched.length ?? 0}건
             {preview && preview.unmatched.length > 0 ? ` · 제외 ${preview.unmatched.length}건` : ""}
           </DialogDescription>
 
