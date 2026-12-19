@@ -14,6 +14,8 @@ import { FISHER_SKILL_DATA } from "@/lib/data/fisher_info"
 import type { CalculationResult } from "../hooks/use-seafood-calculator"
 import { CoinIcon } from "@/shared/components/coin-icon"
 import { STORAGE_KEYS } from "@/lib/config/storage-keys"
+import { useLocalStorage } from "@/shared/hooks/use-local-storage"
+import { getItemTimeSec, formatCraftTime } from "../lib/calculate-craft-time"
 
 type SummaryProps = {
   result: CalculationResult;
@@ -58,33 +60,6 @@ const TIER_CONFIG = [
   { tier: 2, label: "2성", stars: "★★", color: "text-indigo-600", bg: "bg-blue-50/50 dark:bg-blue-900/10", border: "border-blue-200 dark:border-blue-800/50", headerBg: "bg-blue-50/30 dark:bg-blue-900/10" },
   { tier: 3, label: "3성", stars: "★★★", color: "text-amber-500", bg: "bg-amber-50/50 dark:bg-amber-900/10", border: "border-amber-200 dark:border-amber-800/50", headerBg: "bg-amber-50/30 dark:bg-amber-900/10" },
 ] as const;
-
-function formatTime(seconds: number) {
-  if (seconds === 0) return "0초";
-  const h = Math.floor(seconds / 3600);
-  const m = Math.floor((seconds % 3600) / 60);
-  const s = Math.floor(seconds % 60);
-  const parts = [];
-  if (h > 0) parts.push(`${h}시간`);
-  if (m > 0) parts.push(`${m}분`);
-  if (s > 0) parts.push(`${s}초`);
-  return parts.join(" ");
-}
-
-function getItemTimeSec(name: string, qty: number, isFinal: boolean, tier: number): number {
-  if (isFinal) {
-    if (tier === 1 || tier === 2) return qty * 30;
-    if (tier === 0 || tier === 3) return qty * 60;
-  } else {
-    if (name.endsWith("정수")) return Math.ceil(qty / 2) * 5;
-    if (name.endsWith("핵")) return qty * 10;
-    if (name.endsWith("에센스")) return Math.ceil(qty / 2) * 5;
-    if (name.endsWith("결정")) return qty * 10;
-    if (name.endsWith("엘릭서")) return qty * 10;
-    if (name.endsWith("영약")) return qty * 20;
-  }
-  return 0;
-}
 
 function getSlotSize(name: string): number {
   if (name.endsWith("핵")) return 50;
@@ -158,7 +133,7 @@ function ItemBadge({ item, qty, variant, useStack, useSlot = false, fullName, ti
           {timeSec > 0 && (
             <div className="flex items-center justify-center gap-1 text-[10px] text-zinc-400 dark:text-zinc-500 font-bold border-t border-zinc-700 dark:border-zinc-300 pt-1.5">
               <Clock className="w-3 h-3" />
-              <span>제작 {formatTime(timeSec)}</span>
+              <span>제작 {formatCraftTime(timeSec)}</span>
             </div>
           )}
           <div className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-zinc-800 dark:border-t-zinc-100" />
@@ -171,9 +146,9 @@ function ItemBadge({ item, qty, variant, useStack, useSlot = false, fullName, ti
 export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot, intermediateInventory = {}, onSaveLeftovers }: SummaryProps) {
   const { craftResults, totalRevenue, totalCost, netProfit, leftovers, leftoverIntermediates = {} } = result;
   const hasResults = Object.keys(craftResults).length > 0;
-  const [fullName, setFullName] = useState(false);
+  const [fullName, setFullName] = useLocalStorage(STORAGE_KEYS.FISHER_SUMMARY_FULLNAME, false);
   const [openTiers, setOpenTiers] = useState<Record<number, boolean>>({ 0: true, 1: true, 2: true, 3: true });
-  const [showTonicMaterials, setShowTonicMaterials] = useState(false);
+  const [showTonicMaterials, setShowTonicMaterials] = useLocalStorage(STORAGE_KEYS.FISHER_SUMMARY_SHOW_TONIC, false);
   const [activeTab, setActiveTab] = useState<"list" | "timeline">("list");
   const [selectedRecipeId, setSelectedRecipeId] = useState<string | null>(null);
 
@@ -216,16 +191,7 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
     }
   };
 
-  const [fisherConfig, setFisherConfig] = useState<Record<string, number>>({});
-  useEffect(() => {
-    try {
-      setFisherConfig(JSON.parse(localStorage.getItem(STORAGE_KEYS.FISHER_EXPERT_CONFIG) || "{}"));
-      const savedFullName = localStorage.getItem(STORAGE_KEYS.FISHER_SUMMARY_FULLNAME);
-      if (savedFullName !== null) setFullName(savedFullName === "true");
-      const savedTonic = localStorage.getItem(STORAGE_KEYS.FISHER_SUMMARY_SHOW_TONIC);
-      if (savedTonic !== null) setShowTonicMaterials(savedTonic === "true");
-    } catch { /* ignore */ }
-  }, []);
+  const [fisherConfig] = useLocalStorage<Record<string, number>>(STORAGE_KEYS.FISHER_EXPERT_CONFIG, {});
 
   const timeReductionLv: number = fisherConfig.timeReduction ?? 0;
   const timeReductionRate = timeReductionLv > 0
@@ -647,7 +613,7 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
         </div>
         <div className="flex items-center gap-2 self-start sm:self-auto flex-wrap">
           <button
-            onClick={() => setFullName(v => { const next = !v; localStorage.setItem(STORAGE_KEYS.FISHER_SUMMARY_FULLNAME, String(next)); return next; })}
+            onClick={() => setFullName(v => !v)}
             className={`text-[11px] font-bold px-2.5 py-1 rounded-md border transition-all cursor-pointer flex items-center gap-1 ${fullName
               ? "bg-background border-blue-400 dark:border-blue-500 text-blue-700 dark:text-blue-300"
               : "bg-background text-muted-foreground border-border hover:border-indigo-600 hover:text-blue-600"
@@ -678,7 +644,7 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
           </button>
           <button
             disabled={activeTab === "timeline"}
-            onClick={() => setShowTonicMaterials(v => { const next = !v; localStorage.setItem(STORAGE_KEYS.FISHER_SUMMARY_SHOW_TONIC, String(next)); return next; })}
+            onClick={() => setShowTonicMaterials(v => !v)}
             className={`text-[11px] font-bold px-2.5 py-1 rounded-md border transition-all flex items-center gap-1 ${activeTab !== "timeline" && showTonicMaterials
               ? "bg-background border-purple-400 dark:border-purple-500 text-purple-700 dark:text-purple-300 cursor-pointer"
               : "bg-background text-muted-foreground border-border disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer hover:border-purple-600 hover:text-purple-600"
@@ -702,10 +668,10 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
                 <div className="flex flex-wrap gap-1.5">
                   <span className="text-[11px] font-bold px-2 py-1 rounded-md bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 flex items-center gap-1.5 border border-indigo-200 dark:border-indigo-800/50">
                     <Clock className="w-3.5 h-3.5" />
-                    총 소요 시간: {formatTime(totalTimeSec)}
+                    총 소요 시간: {formatCraftTime(totalTimeSec)}
                     {timeSaved > 0 && (
                       <span className="text-emerald-600 dark:text-emerald-400 font-bold">
-                        (-{formatTime(timeSaved)})
+                        (-{formatCraftTime(timeSaved)})
                       </span>
                     )}
                   </span>
@@ -714,12 +680,12 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
               {totalFinalTimeSec > 0 && (
                 <span className="text-[11px] font-semibold px-2 py-1 rounded-md bg-background flex items-center gap-1 border border-border/50 text-muted-foreground">
                   <Clock className="w-3 h-3" />
-                  완성품 {formatTime(totalFinalTimeSec)}
+                  완성품 {formatCraftTime(totalFinalTimeSec)}
                 </span>
               )}
               {totalIntermediateTimeSec > 0 && (
                 <span className="text-[11px] font-semibold px-2 py-1 rounded-md bg-background flex items-center gap-1 border border-border/50 text-muted-foreground">
-                  나머지 {formatTime(totalIntermediateTimeSec)}
+                  나머지 {formatCraftTime(totalIntermediateTimeSec)}
                 </span>
               )}
 
@@ -829,11 +795,11 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
                     <div className="flex items-center gap-1.5 text-[11px] font-semibold text-muted-foreground">
                       <div className="flex items-center gap-1 bg-background/50 px-2 py-0.5 rounded border border-border/50">
                         <Clock className="w-3 h-3" />
-                        완성품 {formatTime(tierFinalTimes[tier])}
+                        완성품 {formatCraftTime(tierFinalTimes[tier])}
                       </div>
                       {tierIntermediateTimes[tier] > 0 && (
                         <div className="flex items-center gap-1 bg-background/50 px-2 py-0.5 rounded border border-border/50">
-                          나머지 {formatTime(tierIntermediateTimes[tier])}
+                          나머지 {formatCraftTime(tierIntermediateTimes[tier])}
                         </div>
                       )}
                       <button
@@ -895,7 +861,7 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
                                     <span className="w-px h-2.5 bg-border"></span>
                                     <span className="text-[10px] font-medium text-muted-foreground flex items-center gap-0.5 whitespace-nowrap">
                                       <Clock className="w-3 h-3" />
-                                      {formatTime(finalTimeSec)}
+                                      {formatCraftTime(finalTimeSec)}
                                     </span>
                                   </div>
                                 </div>
@@ -1077,7 +1043,7 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
                   <h4 className="text-sm font-bold text-foreground">2단계: 정수·에센스·엘릭서 가공</h4>
                   {timelineData.l1Time > 0 && (
                     <span className="text-[10px] font-semibold text-muted-foreground bg-muted px-1.5 py-0.5 rounded border border-border/50 flex items-center gap-1">
-                      <Clock className="w-3 h-3" /> {formatTime(timelineData.l1Time)}
+                      <Clock className="w-3 h-3" /> {formatCraftTime(timelineData.l1Time)}
                     </span>
                   )}
                 </div>
@@ -1118,7 +1084,7 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
                   <h4 className="text-sm font-bold text-foreground">핵·결정·영약 가공</h4>
                   {timelineData.l2Time > 0 && (
                     <span className="text-[10px] font-semibold text-muted-foreground bg-muted px-1.5 py-0.5 rounded border border-border/50 flex items-center gap-1">
-                      <Clock className="w-3 h-3" /> {formatTime(timelineData.l2Time)}
+                      <Clock className="w-3 h-3" /> {formatCraftTime(timelineData.l2Time)}
                     </span>
                   )}
                 </div>
@@ -1159,7 +1125,7 @@ export function Summary({ result, useStack, onToggleStack, useSlot, onToggleSlot
                   <h4 className="text-sm font-bold text-foreground">4단계: 최종 가공품</h4>
                   {timelineData.finalTime > 0 && (
                     <span className="text-[10px] font-semibold text-muted-foreground bg-muted px-1.5 py-0.5 rounded border border-border/50 flex items-center gap-1">
-                      <Clock className="w-3 h-3" /> {formatTime(timelineData.finalTime)}
+                      <Clock className="w-3 h-3" /> {formatCraftTime(timelineData.finalTime)}
                     </span>
                   )}
                 </div>

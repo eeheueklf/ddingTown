@@ -1,6 +1,6 @@
 import { RECIPES, RECIPE_STEPS } from "@/lib/data/fisher";
 
-function getItemTimeSec(name: string, qty: number, isFinal: boolean, tier: number): number {
+export function getItemTimeSec(name: string, qty: number, isFinal: boolean, tier: number): number {
   if (isFinal) {
     if (tier === 1 || tier === 2) return qty * 30;
     if (tier === 0 || tier === 3) return qty * 60;

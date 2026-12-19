@@ -182,7 +182,7 @@ export function useSeafoodCalculator() {
     setIsCalculating(true);
     setTimeout(() => {
       const fisherConfig = loadStorage<{ alchemyPrice: number }>(
-        'fisher-expert-config', { alchemyPrice: 0 }
+        STORAGE_KEYS.FISHER_EXPERT_CONFIG, { alchemyPrice: 0 }
       );
       const alchemyBonus = fisherConfig.alchemyPrice > 0
         ? FISHER_SKILL_DATA.ALCHEMY_PRICE[fisherConfig.alchemyPrice - 1].effect / 100 : 0;
