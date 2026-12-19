@@ -11,7 +11,7 @@ import { STORAGE_KEYS } from "@/lib/config/storage-keys"
 import { SEAFOOD_TYPES, SEAFOOD_SLUG, SUB_MATERIALS, SUB_MATERIAL_SLUG, ITEM_METADATA, DEFAULT_SUB_PRICES } from "@/lib/data/fisher"
 import type { SubMaterial } from "@/lib/data/fisher"
 import { encodeBase64url, decodeBase64url } from "@/lib/utils/format"
-import { useSeafoodCalculator, type CalculatorEngine } from "../hooks/use-seafood-calculator"
+import { useSeafoodCalculator } from "../hooks/use-seafood-calculator"
 import { useSeafoodCalculatorTour } from "../hooks/use-seafood-calculator-tour"
 import { StackInput } from "@/shared/components/stack-input"
 import { Header } from "./header"
@@ -103,7 +103,7 @@ const decodeShareData = (base64: string): ShareData | null => {
   }
 };
 
-export function SeafoodCraftingClient({ engine }: { engine?: CalculatorEngine } = {}) {
+export function SeafoodCraftingClient() {
   const {
     inventory, setInventory, updateInventory,
     prices, setPrices, updatePrice,
@@ -118,7 +118,7 @@ export function SeafoodCraftingClient({ engine }: { engine?: CalculatorEngine } 
     hasLeftovers, saveLeftovers, applyLeftoverToInventory,
     saveBackup, loadBackup, hasBackup, resetInventory,
     dailyInput, updateDailyInput, applyDailyInputToInventory,
-  } = useSeafoodCalculator({ engine });
+  } = useSeafoodCalculator();
   const startTour = useSeafoodCalculatorTour();
 
   const router = useRouter();
