@@ -5,13 +5,13 @@ import { cdn } from '@/lib/utils/cdn'
 import { Shell, Calculator, Loader2, RotateCcw, Save, FolderDown, Wand2, Share2, Download, Copy, PackagePlus, ArrowUpRight, ChevronDown, CircleHelp } from "lucide-react"
 import { useState, useEffect, useRef, useCallback } from "react"
 import { useRouter } from "next/navigation"
-import { toPng, toBlob } from "html-to-image"
+import { toPng } from "html-to-image"
 import { useLocalStorage } from "@/shared/hooks/use-local-storage"
 import { STORAGE_KEYS } from "@/lib/config/storage-keys"
-import { SEAFOOD_TYPES, SEAFOOD_SLUG, SUB_MATERIALS, SUB_MATERIAL_SLUG, ITEM_METADATA, DEFAULT_SUB_PRICES, T1_GROUPS, T2_GROUPS, T1_ITEMS, T2_ITEMS } from "@/lib/data/fisher"
+import { SEAFOOD_TYPES, SEAFOOD_SLUG, SUB_MATERIALS, SUB_MATERIAL_SLUG, DEFAULT_SUB_PRICES, T1_GROUPS, T2_GROUPS, T1_ITEMS, T2_ITEMS } from "@/lib/data/fisher"
 import type { SubMaterial } from "@/lib/data/fisher"
 import { encodeBase64url, decodeBase64url } from "@/lib/utils/format"
-import { useSeafoodCalculator } from "../hooks/use-seafood-calculator"
+import { useSeafoodCalculator, type SectionVisibility } from "../hooks/use-seafood-calculator"
 import { useSeafoodCalculatorTour } from "../hooks/use-seafood-calculator-tour"
 import { StackInput } from "@/shared/components/stack-input"
 import { Header } from "./header"
@@ -22,6 +22,8 @@ import { Outline } from "./outline"
 import { toast } from "sonner"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/shared/ui/dialog"
 import { T1BulkInput } from "./t1-bulk-input"
+import { IntermediateInventorySection } from "./intermediate-inventory-section"
+import { CAPTURE_OPTIONS, copyElementImage } from "./element-image"
 
 interface ShareData {
   pri?: Record<string, number>;
@@ -83,13 +85,37 @@ const decodeShareData = (base64: string): ShareData | null => {
   }
 };
 
+const copyShareUrl = (param: string, encode: () => string, successMessage: string) => {
+  try {
+    const url = new URL(window.location.href);
+    url.searchParams.set(param, encode());
+    navigator.clipboard.writeText(url.toString());
+    toast.success(successMessage);
+  } catch {
+    toast.error("공유 링크 생성 중 오류가 발생했습니다.");
+  }
+};
+
+const consumeShareParam = (param: string, apply: (raw: string) => boolean, successMessage: string) => {
+  const url = new URL(window.location.href);
+  const raw = url.searchParams.get(param);
+  if (!raw) return;
+  if (!apply(raw)) {
+    toast.error("올바르지 않은 공유 링크이거나 데이터를 불러오는 데 실패했습니다.");
+    return;
+  }
+  toast.success(successMessage);
+  url.searchParams.delete(param);
+  window.history.replaceState({}, "", url.toString());
+};
+
 export function SeafoodCraftingClient() {
   const {
     inventory, setInventory, updateInventory,
     prices, setPrices, updatePrice,
     selectedSubs: selectedSubsRaw, setSelectedSubs: setSelectedSubsRaw,
     extractMode, setExtractMode,
-    intermediateInventory, setIntermediateInventory, updateIntermediateInventory, resetIntermediateInventory, bulkApplyT1,
+    intermediateInventory, setIntermediateInventory, updateIntermediateInventory, bulkApplyT1,
     saveT1Backup, loadT1Backup, hasT1Backup,
     saveT2Backup, loadT2Backup, hasT2Backup,
     result, runCalculation,
@@ -112,11 +138,7 @@ export function SeafoodCraftingClient() {
     if (!profitCardRef.current || isSavingImage) return;
     setIsSavingImage(true);
     try {
-      const dataUrl = await toPng(profitCardRef.current, {
-        cacheBust: true,
-        pixelRatio: 2,
-        filter: (node) => !(node instanceof HTMLElement && node.dataset.saveExclude === "true"),
-      });
+      const dataUrl = await toPng(profitCardRef.current, CAPTURE_OPTIONS);
       const a = document.createElement("a");
       a.download = `연금계산기_${new Date().toLocaleDateString("ko-KR").replace(/\.\s/g, "-").replace(/\.$/, "")}.png`;
       a.href = dataUrl;
@@ -130,26 +152,12 @@ export function SeafoodCraftingClient() {
 
   const handleCopyImage = useCallback(async () => {
     if (!profitCardRef.current || isCopyingImage) return;
-    if (typeof ClipboardItem === "undefined") {
-      toast.error("이 브라우저에서는 클립보드 복사가 지원되지 않습니다.");
-      return;
-    }
     setIsCopyingImage(true);
-    try {
-      const blob = await toBlob(profitCardRef.current, {
-        cacheBust: true,
-        pixelRatio: 2,
-        filter: (node) => !(node instanceof HTMLElement && node.dataset.saveExclude === "true"),
-      });
-      if (!blob) throw new Error("Blob 생성 실패");
-      await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
-      toast.success("이미지가 클립보드에 복사되었습니다!");
-    } catch (e) {
-      console.error("이미지 복사 실패:", e);
-      toast.error("이미지 복사에 실패했습니다. 다시 시도해 주세요.");
-    } finally {
-      setIsCopyingImage(false);
-    }
+    await copyElementImage(profitCardRef.current, {
+      success: "이미지가 클립보드에 복사되었습니다!",
+      error: "이미지 복사에 실패했습니다. 다시 시도해 주세요.",
+    });
+    setIsCopyingImage(false);
   }, [isCopyingImage]);
 
   useEffect(() => {
@@ -189,7 +197,7 @@ export function SeafoodCraftingClient() {
   const [isT2Expanded, setIsT2Expanded] = useState(true);
   const [isPricesExpanded, setIsPricesExpanded] = useState(true);
   const [isBuyPriceExpanded, setIsBuyPriceExpanded] = useState(true);
-  const [sectionVisibility, setSectionVisibility] = useLocalStorage(
+  const [sectionVisibility, setSectionVisibility] = useLocalStorage<SectionVisibility>(
     STORAGE_KEYS.SEAFOOD_SECTION_VISIBILITY,
     { seafood: true, t1: true, t2: true, subPrices: true, buyPrice: true, dailyInput: true }
   );
@@ -264,73 +272,37 @@ export function SeafoodCraftingClient() {
     router.push("/fisher/harvest");
   };
 
-  const handleShareValues = () => {
-    try {
-      const data = { inv: inventory, mid: intermediateInventory };
-      const encoded = encodeBase64url(JSON.stringify(data));
-      const url = new URL(window.location.href);
-      url.searchParams.set("inv", encoded);
-      navigator.clipboard.writeText(url.toString());
-      toast.success("보유 재료 공유 링크가 클립보드에 복사되었습니다!");
-    } catch {
-      toast.error("공유 링크 생성 중 오류가 발생했습니다.");
-    }
-  };
+  const handleShareValues = () => copyShareUrl(
+    "inv",
+    () => encodeBase64url(JSON.stringify({ inv: inventory, mid: intermediateInventory })),
+    "보유 재료 공유 링크가 클립보드에 복사되었습니다!",
+  );
 
-  const handleShare = () => {
-    const shareData: ShareData = {
-      pri: prices,
-      sub: Array.from(selectedSubs),
-    };
-
-    try {
-      const encoded = encodeShareData(shareData);
-      const url = new URL(window.location.href);
-      url.searchParams.set("share", encoded);
-
-      navigator.clipboard.writeText(url.toString());
-      toast.success("부재료 시세 공유 링크가 클립보드에 복사되었습니다!");
-    } catch (e) {
-      toast.error("공유 링크 생성 중 오류가 발생했습니다.");
-    }
-  };
+  const handleShare = () => copyShareUrl(
+    "share",
+    () => encodeShareData({ pri: prices, sub: Array.from(selectedSubs) }),
+    "부재료 시세 공유 링크가 클립보드에 복사되었습니다!",
+  );
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
-    const url = new URL(window.location.href);
-    const invParam = url.searchParams.get("inv");
-    if (!invParam) return;
-    try {
-      const data = JSON.parse(decodeBase64url(invParam));
-      if (data.inv) setInventory(data.inv);
-      if (data.mid) setIntermediateInventory(data.mid);
-      toast.success("공유받은 재료 수량을 성공적으로 불러왔습니다!");
-      url.searchParams.delete("inv");
-      window.history.replaceState({}, "", url.toString());
-    } catch {
-      toast.error("올바르지 않은 공유 링크이거나 데이터를 불러오는 데 실패했습니다.");
-    }
-  }, []);
-
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const url = new URL(window.location.href);
-    const shareParam = url.searchParams.get("share");
-    if (!shareParam) return;
-
-    const data = decodeShareData(shareParam);
-    if (data) {
-      if (data.pri) setPrices(data.pri);
-      if (data.sub) {
-        setSelectedSubs(new Set(data.sub as SubMaterial[]));
+    consumeShareParam("inv", raw => {
+      try {
+        const data = JSON.parse(decodeBase64url(raw));
+        if (data.inv) setInventory(data.inv);
+        if (data.mid) setIntermediateInventory(data.mid);
+        return true;
+      } catch {
+        return false;
       }
-      toast.success("공유받은 부재료 시세를 성공적으로 불러왔습니다!");
+    }, "공유받은 재료 수량을 성공적으로 불러왔습니다!");
 
-      url.searchParams.delete("share");
-      window.history.replaceState({}, "", url.toString());
-    } else {
-      toast.error("올바르지 않은 공유 링크이거나 데이터를 불러오는 데 실패했습니다.");
-    }
+    consumeShareParam("share", raw => {
+      const data = decodeShareData(raw);
+      if (!data) return false;
+      if (data.pri) setPrices(data.pri);
+      if (data.sub) setSelectedSubs(new Set(data.sub as SubMaterial[]));
+      return true;
+    }, "공유받은 부재료 시세를 성공적으로 불러왔습니다!");
   }, []);
 
   // 닫혀 있을 때 표시할 요약 정보 생성 함수들
@@ -348,21 +320,8 @@ export function SeafoodCraftingClient() {
     );
   };
 
-  const getT1Summary = () => {
-    if (isT1Expanded) return null;
-    let t1Count = 0;
-    T1_ITEMS.forEach(name => { t1Count += intermediateInventory[name] || 0; });
-    if (t1Count === 0) return null;
-    return <div className="flex items-center gap-1.5 text-[11px] font-semibold bg-muted px-2 py-0.5 rounded border border-border/50"><span className="text-violet-600 dark:text-violet-400">{t1Count}개</span></div>;
-  };
-
-  const getT2Summary = () => {
-    if (isT2Expanded) return null;
-    let t2Count = 0;
-    T2_ITEMS.forEach(name => { t2Count += intermediateInventory[name] || 0; });
-    if (t2Count === 0) return null;
-    return <div className="flex items-center gap-1.5 text-[11px] font-semibold bg-muted px-2 py-0.5 rounded border border-border/50"><span className="text-fuchsia-600 dark:text-fuchsia-400">{t2Count}개</span></div>;
-  };
+  const clearIntermediateGroup = (items: string[]) =>
+    setIntermediateInventory(prev => { const next = { ...prev }; items.forEach(k => delete next[k]); return next; });
 
   const getPricesSummary = () => {
     if (isPricesExpanded) return null;
@@ -642,44 +601,19 @@ export function SeafoodCraftingClient() {
                   ))}
                 </Accordion>}
 
-                {(sectionVisibility.t1 ?? true) && <Accordion
-                  title="보유 T1 입력"
-                  titleRight={getT1Summary()}
+                {(sectionVisibility.t1 ?? true) && <IntermediateInventorySection
+                  label="T1"
+                  groups={T1_GROUPS}
+                  summaryClassName="text-violet-600 dark:text-violet-400"
+                  inventory={intermediateInventory}
+                  onChange={updateIntermediateInventory}
+                  onReset={() => clearIntermediateGroup(T1_ITEMS)}
+                  onSave={saveT1Backup}
+                  onLoad={loadT1Backup}
+                  hasBackup={hasT1Backup}
                   isExpanded={isT1Expanded}
                   onToggle={() => setIsT1Expanded(v => !v)}
-                  headerClassName="bg-muted/50"
-                  contentClassName="py-4 px-6 border-t border-border space-y-5"
                 >
-                  <div className="flex items-center justify-between">
-                    <p className="text-[10px] text-muted-foreground/80">Tab으로 칸 이동</p>
-                    <div className="flex items-center gap-3">
-                      <button
-                        onClick={() => {
-                          const keys = T1_ITEMS;
-                          setIntermediateInventory(prev => { const next = { ...prev }; keys.forEach(k => delete next[k]); return next; });
-                        }}
-                        className="cursor-pointer text-[11px] text-muted-foreground flex items-center gap-1 hover:text-foreground transition-colors"
-                        title="입력 수량 전체 초기화"
-                      >
-                        <RotateCcw className="w-3 h-3" /> 초기화
-                      </button>
-                      <button
-                        onClick={() => { saveT1Backup(); toast.success("T1 입력값을 브라우저에 저장했습니다."); }}
-                        className="cursor-pointer text-[11px] text-blue-600 dark:text-blue-400 flex items-center gap-1 hover:text-blue-500 transition-colors"
-                        title="현재 T1 입력값을 브라우저에 임시 저장"
-                      >
-                        <Save className="w-3 h-3" /> 저장
-                      </button>
-                      <button
-                        onClick={() => { loadT1Backup(); toast.success("T1 저장 값을 성공적으로 불러왔습니다!"); }}
-                        disabled={!hasT1Backup}
-                        className="cursor-pointer text-[11px] text-amber-600 dark:text-amber-400 disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1 hover:text-amber-500 transition-colors"
-                        title="이전에 임시 저장한 T1 입력값 불러오기"
-                      >
-                        <FolderDown className="w-3 h-3" /> 불러오기
-                      </button>
-                    </div>
-                  </div>
                   <div className="border border-border/60 rounded-lg overflow-hidden">
                     <button
                       type="button"
@@ -696,93 +630,21 @@ export function SeafoodCraftingClient() {
                       </div>
                     )}
                   </div>
-                  {T1_GROUPS.map(({ family, items: list }) => (
-                    <div key={family} className="space-y-2">
-                      <div className="grid grid-cols-4 sm:grid-cols-5 gap-1 sm:gap-2">
-                        {list.map(name => {
-                          const meta = ITEM_METADATA[name as keyof typeof ITEM_METADATA];
-                          const count = intermediateInventory[name] || 0;
-                          return (
-                            <div key={name} className="flex flex-col gap-1 items-center">
-                              {meta?.id && (
-                                <img
-                                  src={cdn(`/img/fisher/intermediate/${meta.id}.png`)}
-                                  alt={name}
-                                  className="[image-rendering:pixelated] w-8 h-8 object-contain"
-                                />
-                              )}
-                              <span className="text-[10px] text-muted-foreground font-medium text-center leading-tight h-6 flex items-center break-keep">{name.replace(" ", "\n")}</span>
-                              <StackInput value={count} onChange={(val) => updateIntermediateInventory(name, val)} />
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  ))}
-                </Accordion>}
+                </IntermediateInventorySection>}
 
-                {(sectionVisibility.t2 ?? true) && <Accordion
-                  title="보유 T2 입력"
-                  titleRight={getT2Summary()}
+                {(sectionVisibility.t2 ?? true) && <IntermediateInventorySection
+                  label="T2"
+                  groups={T2_GROUPS}
+                  summaryClassName="text-fuchsia-600 dark:text-fuchsia-400"
+                  inventory={intermediateInventory}
+                  onChange={updateIntermediateInventory}
+                  onReset={() => clearIntermediateGroup(T2_ITEMS)}
+                  onSave={saveT2Backup}
+                  onLoad={loadT2Backup}
+                  hasBackup={hasT2Backup}
                   isExpanded={isT2Expanded}
                   onToggle={() => setIsT2Expanded(v => !v)}
-                  headerClassName="bg-muted/50"
-                  contentClassName="py-4 px-6 border-t border-border space-y-5"
-                >
-                  <div className="flex items-center justify-between">
-                    <p className="text-[10px] text-muted-foreground/80">Tab으로 칸 이동</p>
-                    <div className="flex items-center gap-3">
-                      <button
-                        onClick={() => {
-                          const keys = T2_ITEMS;
-                          setIntermediateInventory(prev => { const next = { ...prev }; keys.forEach(k => delete next[k]); return next; });
-                        }}
-                        className="cursor-pointer text-[11px] text-muted-foreground flex items-center gap-1 hover:text-foreground transition-colors"
-                        title="입력 수량 전체 초기화"
-                      >
-                        <RotateCcw className="w-3 h-3" /> 초기화
-                      </button>
-                      <button
-                        onClick={() => { saveT2Backup(); toast.success("T2 입력값을 브라우저에 저장했습니다."); }}
-                        className="cursor-pointer text-[11px] text-blue-600 dark:text-blue-400 flex items-center gap-1 hover:text-blue-500 transition-colors"
-                        title="현재 T2 입력값을 브라우저에 임시 저장"
-                      >
-                        <Save className="w-3 h-3" /> 저장
-                      </button>
-                      <button
-                        onClick={() => { loadT2Backup(); toast.success("T2 저장 값을 성공적으로 불러왔습니다!"); }}
-                        disabled={!hasT2Backup}
-                        className="cursor-pointer text-[11px] text-amber-600 dark:text-amber-400 disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1 hover:text-amber-500 transition-colors"
-                        title="이전에 임시 저장한 T2 입력값 불러오기"
-                      >
-                        <FolderDown className="w-3 h-3" /> 불러오기
-                      </button>
-                    </div>
-                  </div>
-                  {T2_GROUPS.map(({ family, items: list }) => (
-                    <div key={family} className="space-y-2">
-                      <div className="grid grid-cols-4 sm:grid-cols-5 gap-1 sm:gap-2">
-                        {list.map(name => {
-                          const meta = ITEM_METADATA[name as keyof typeof ITEM_METADATA];
-                          const count = intermediateInventory[name] || 0;
-                          return (
-                            <div key={name} className="flex flex-col gap-1 items-center">
-                              {meta?.id && (
-                                <img
-                                  src={cdn(`/img/fisher/intermediate/${meta.id}.png`)}
-                                  alt={name}
-                                  className="[image-rendering:pixelated] w-8 h-8 object-contain"
-                                />
-                              )}
-                              <span className="text-[10px] text-muted-foreground font-medium text-center leading-tight h-6 flex items-center break-keep">{name.replace(" ", "\n")}</span>
-                              <StackInput value={count} onChange={(val) => updateIntermediateInventory(name, val)} />
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  ))}
-                </Accordion>}
+                />}
 
                 {(sectionVisibility.subPrices ?? true) && <div data-tour="sub-prices"><Accordion
                   title={<><span className="flex h-2 w-2 rounded-full bg-amber-500" />주요 부재료 시세 (세트당)</>}

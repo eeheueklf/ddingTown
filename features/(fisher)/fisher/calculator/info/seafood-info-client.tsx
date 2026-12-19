@@ -4,8 +4,7 @@
 import { cdn } from '@/lib/utils/cdn'
 import { useState } from "react"
 import {
-  Search, Box,
-  Database,
+  Box,
   Shell,
   Fish
 } from "lucide-react"

@@ -221,6 +221,8 @@ export const RECIPES: Recipe[] = (Object.entries(MASTER_DATA) as [CraftingItemNa
     return { id: def.id, name, tier: def.tier, baseValue: def.baseValue!, req, subs };
   });
 
+export const RECIPE_BY_ID = new Map(RECIPES.map(r => [r.id, r]));
+
 export type IntermediateItem = {
   name: CraftingItemName;
   id: string;

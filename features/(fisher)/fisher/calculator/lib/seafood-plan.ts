@@ -1,6 +1,6 @@
 import {
   SEAFOOD_TYPES,
-  RECIPES,
+  RECIPE_BY_ID,
   MASTER_DATA,
   type CraftingItemName,
 } from "@/lib/data/fisher";
@@ -17,7 +17,6 @@ export type CalculationResult = {
   tierRevenues: Record<number, number>;
   alchemyBonusRevenue: number;
   alchemyLevel?: number;
-  calculatedAt: Date;
 };
 
 export interface CalcInput {
@@ -29,12 +28,10 @@ export interface CalcInput {
   alchemyLevel?: number;
 }
 
-export type PlanEvaluation = {
-  result: Omit<CalculationResult, "alchemyLevel" | "calculatedAt">;
+type PlanEvaluation = {
+  result: Omit<CalculationResult, "alchemyLevel">;
   feasible: boolean;
 };
-
-const RECIPE_BY_ID = new Map(RECIPES.map(r => [r.id, r]));
 
 const _usesSeafood = (name: CraftingItemName) => MASTER_DATA[name].ingredients.some(ing => ing.type === "seafood");
 const INTERMEDIATE_ORDER = (Object.keys(MASTER_DATA) as CraftingItemName[])

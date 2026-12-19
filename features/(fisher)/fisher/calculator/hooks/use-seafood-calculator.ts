@@ -5,15 +5,15 @@ import { type SeafoodType, type SubMaterial, T1_ITEMS, T2_ITEMS } from "@/lib/da
 import { FISHER_SKILL_DATA } from "@/lib/data/fisher_info";
 import { type CalculationResult } from "../lib/seafood-plan";
 import { calculateSeafoodProfitIlp } from "../lib/calculate-seafood-profit-ilp";
-import { SEAFOOD_TYPES } from "@/lib/data/fisher";
 
-function loadStorage<T>(key: string, fallback: T): T {
-  if (typeof window === "undefined") return fallback;
-  try {
-    const v = localStorage.getItem(key);
-    return v !== null ? (JSON.parse(v) as T) : fallback;
-  } catch { return fallback; }
-}
+export type SectionVisibility = {
+  seafood: boolean;
+  t1: boolean;
+  t2: boolean;
+  subPrices: boolean;
+  buyPrice: boolean;
+  dailyInput: boolean;
+};
 
 export function useSeafoodCalculator() {
   const [inventory, setInventory] = useLocalStorage<Record<string, number>>(STORAGE_KEYS.SEAFOOD_INVENTORY, {});
@@ -24,6 +24,7 @@ export function useSeafoodCalculator() {
   const [result, setResult] = useState<CalculationResult | null>(null);
   const [isCalculating, setIsCalculating] = useState(false);
   const [isStale, setIsStale] = useState(false);
+  const [fisherConfig] = useLocalStorage<{ alchemyPrice: number }>(STORAGE_KEYS.FISHER_EXPERT_CONFIG, { alchemyPrice: 0 });
 
   const updateInventory = (type: SeafoodType, star: number, val: number) => {
     setInventory(prev => ({ ...prev, [`${type}${star}`]: Math.max(0, val) }));
@@ -73,29 +74,22 @@ export function useSeafoodCalculator() {
 
   const hasBackup = !!savedInventory && Object.keys(savedInventory).length > 0;
 
-  const saveT1Backup = () =>
-    setSavedT1(Object.fromEntries(T1_ITEMS.map(k => [k, intermediateInventory[k] || 0])));
-
-  const loadT1Backup = () => {
-    if (!savedT1) return;
-    setIntermediateInventory(prev => ({ ...prev, ...savedT1 }));
-    setResult(null);
-    setIsStale(false);
-  };
-
-  const hasT1Backup = !!savedT1 && Object.values(savedT1).some(v => v > 0);
-
-  const saveT2Backup = () =>
-    setSavedT2(Object.fromEntries(T2_ITEMS.map(k => [k, intermediateInventory[k] || 0])));
-
-  const loadT2Backup = () => {
-    if (!savedT2) return;
-    setIntermediateInventory(prev => ({ ...prev, ...savedT2 }));
-    setResult(null);
-    setIsStale(false);
-  };
-
-  const hasT2Backup = !!savedT2 && Object.values(savedT2).some(v => v > 0);
+  const groupBackup = (
+    items: string[],
+    saved: Record<string, number> | null,
+    setSaved: (value: Record<string, number>) => void,
+  ) => ({
+    save: () => setSaved(Object.fromEntries(items.map(k => [k, intermediateInventory[k] || 0]))),
+    load: () => {
+      if (!saved) return;
+      setIntermediateInventory(prev => ({ ...prev, ...saved }));
+      setResult(null);
+      setIsStale(false);
+    },
+    has: !!saved && Object.values(saved).some(v => v > 0),
+  });
+  const t1Backup = groupBackup(T1_ITEMS, savedT1, setSavedT1);
+  const t2Backup = groupBackup(T2_ITEMS, savedT2, setSavedT2);
 
   const resetInventory = () => {
     setInventory({});
@@ -116,12 +110,6 @@ export function useSeafoodCalculator() {
   const bulkApplyT1 = (parsed: Record<string, number>) => {
     setIntermediateInventory(prev => ({ ...prev, ...parsed }));
     setIsStale(true);
-  };
-
-  const resetIntermediateInventory = () => {
-    setIntermediateInventory({});
-    setResult(null);
-    setIsStale(false);
   };
 
   const hasLeftovers = (!!savedLeftovers && Object.keys(savedLeftovers).length > 0)
@@ -164,12 +152,9 @@ export function useSeafoodCalculator() {
   };
 
 
-  const runCalculation = (sectionVisibility?: { seafood: boolean; t1: boolean; t2: boolean; subPrices: boolean; buyPrice: boolean; dailyInput: boolean }) => {
+  const runCalculation = (sectionVisibility?: SectionVisibility) => {
     setIsCalculating(true);
     setTimeout(() => {
-      const fisherConfig = loadStorage<{ alchemyPrice: number }>(
-        STORAGE_KEYS.FISHER_EXPERT_CONFIG, { alchemyPrice: 0 }
-      );
       const alchemyBonus = fisherConfig.alchemyPrice > 0
         ? FISHER_SKILL_DATA.ALCHEMY_PRICE[fisherConfig.alchemyPrice - 1].effect / 100 : 0;
 
@@ -207,9 +192,9 @@ export function useSeafoodCalculator() {
     prices, setPrices, updatePrice,
     selectedSubs, setSelectedSubs,
     extractMode, setExtractMode: updateExtractMode,
-    intermediateInventory, setIntermediateInventory, updateIntermediateInventory, resetIntermediateInventory, bulkApplyT1,
-    saveT1Backup, loadT1Backup, hasT1Backup,
-    saveT2Backup, loadT2Backup, hasT2Backup,
+    intermediateInventory, setIntermediateInventory, updateIntermediateInventory, bulkApplyT1,
+    saveT1Backup: t1Backup.save, loadT1Backup: t1Backup.load, hasT1Backup: t1Backup.has,
+    saveT2Backup: t2Backup.save, loadT2Backup: t2Backup.load, hasT2Backup: t2Backup.has,
     result, runCalculation,
     isCalculating,
     isStale, markStale: () => setIsStale(true),

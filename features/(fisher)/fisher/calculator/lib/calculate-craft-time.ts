@@ -1,4 +1,4 @@
-import { RECIPES, RECIPE_STEPS } from "@/lib/data/fisher";
+import { RECIPE_BY_ID, RECIPE_STEPS } from "@/lib/data/fisher";
 
 export function getItemTimeSec(name: string, qty: number, isFinal: boolean, tier: number): number {
   if (isFinal) {
@@ -22,7 +22,7 @@ export function calculateCraftTime(
   let totalSec = 0;
   for (const [id, qty] of Object.entries(craftResults)) {
     if (!qty) continue;
-    const recipe = RECIPES.find(r => r.id === id);
+    const recipe = RECIPE_BY_ID.get(id);
     if (!recipe) continue;
     const steps = RECIPE_STEPS[id];
     if (!steps) continue;

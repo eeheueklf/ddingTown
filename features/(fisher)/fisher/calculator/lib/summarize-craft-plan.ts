@@ -1,10 +1,12 @@
 import {
-  RECIPES,
+  RECIPE_BY_ID,
   RECIPE_STEPS,
   ITEM_METADATA,
   ITEM_DIRECT_RECIPE,
   SEAFOOD_TYPES,
   TIERS,
+  T1_GROUPS,
+  T2_GROUPS,
   type Component,
 } from "@/lib/data/fisher";
 import { getItemTimeSec } from "./calculate-craft-time";
@@ -12,9 +14,9 @@ import { getItemTimeSec } from "./calculate-craft-time";
 type Counts = Record<string, number>;
 type Entry = [string, number];
 
-export type TierMaterials = { l1: Counts; l2: Counts; l1Inv: Counts; l2Inv: Counts };
+type TierMaterials = { l1: Counts; l2: Counts; l1Inv: Counts; l2Inv: Counts };
 
-export type MaterialSummary = {
+type MaterialSummary = {
   l1Entries: Entry[];
   l2Entries: Entry[];
   seafoodEntries: Entry[];
@@ -22,18 +24,14 @@ export type MaterialSummary = {
   l2SubEntries: Entry[];
 };
 
-export type TonicContrib = { l1Add: Counts; l2Add: Counts };
+type TonicContrib = { l1Add: Counts; l2Add: Counts };
 
 const ITEM_ORDER: Record<string, number> = {
   "t3_1star_powder": 0, "t3_1star_coin": 1, "t3_1star_feather": 2,
-  "물결 수호의 핵": 0, "파동 오염의 핵": 1, "질서 파괴의 핵": 2, "활력 붕괴의 핵": 3, "침식 방어의 핵": 4,
-  "수호의 정수": 0, "파동의 정수": 1, "혼란의 정수": 2, "생명의 정수": 3, "부식의 정수": 4,
   "t3_2star_core": 0, "t3_2star_fluid": 1, "t3_2star_wing": 2,
-  "활기 보존의 결정": 10, "파도 침식의 결정": 11, "방어 오염의 결정": 12, "격류 재생의 결정": 13, "맹독 혼란의 결정": 14,
-  "수호 에센스": 0, "파동 에센스": 1, "혼란 에센스": 2, "생명 에센스": 3, "부식 에센스": 4,
   "t3_3star_shard": 0, "t3_3star_hand": 1, "t3_3star_spine": 2,
-  "불멸 재생의 영약": 20, "파동 장벽의 영약": 21, "타락 침식의 영약": 22, "생명 광란의 영약": 23, "맹독 파동의 영약": 24,
-  "수호의 엘릭서": 0, "파동의 엘릭서": 1, "혼란의 엘릭서": 2, "생명의 엘릭서": 3, "부식의 엘릭서": 4,
+  ...Object.fromEntries(T1_GROUPS.flatMap(g => g.items.map((name, i) => [name, i]))),
+  ...Object.fromEntries(T2_GROUPS.flatMap(g => g.items.map((name, i) => [name, (g.star - 1) * 10 + i]))),
 };
 
 const SUB_MATERIAL_ORDER: Record<string, number> = {
@@ -65,7 +63,7 @@ const ingredientsOf = (item: string) => (ITEM_DIRECT_RECIPE[item] || []) as Comp
 const add = (counts: Counts, key: string, qty: number) => { counts[key] = (counts[key] || 0) + qty; };
 
 export const craftsOfTier = (craftResults: Counts, tier: number): Entry[] =>
-  Object.entries(craftResults).filter(([id]) => RECIPES.find(r => r.id === id)?.tier === tier);
+  Object.entries(craftResults).filter(([id]) => RECIPE_BY_ID.get(id)?.tier === tier);
 
 const isT2 = (name: string) => {
   const ings = ITEM_DIRECT_RECIPE[name];
@@ -203,7 +201,7 @@ export function calculateTierTimes(
     for (const tier of TIERS) {
       let finalTime = 0;
       for (const [id, qty] of craftsOfTier(craftResults, tier)) {
-        const recipe = RECIPES.find(r => r.id === id);
+        const recipe = RECIPE_BY_ID.get(id);
         if (recipe) finalTime += getItemTimeSec(recipe.name, qty, true, tier);
       }
       let intermediateTime = 0;
@@ -261,9 +259,8 @@ export function buildTimeline(
 
     for (const [item, qty] of positive(l1)) {
       const itemTier = ITEM_METADATA[item]?.tier ?? tier;
-      const pair = itemTier === 1 || itemTier === 2;
-      const actualQty = pair ? Math.ceil(qty / 2) * 2 : qty;
-      const craftRuns = pair ? actualQty / 2 : actualQty;
+      const actualQty = isPairCraft(item) ? Math.ceil(qty / 2) * 2 : qty;
+      const craftRuns = isPairCraft(item) ? actualQty / 2 : actualQty;
       const inTierRange = itemTier >= 1 && itemTier <= 3;
 
       if (inTierRange) add(l1ByTier[itemTier], item, actualQty);
@@ -286,7 +283,7 @@ export function buildTimeline(
 
     for (const [id, qty] of tierCrafts) {
       if (qty <= 0) continue;
-      const recipe = RECIPES.find(r => r.id === id);
+      const recipe = RECIPE_BY_ID.get(id);
       if (recipe) {
         add(finalsByTier[recipe.tier], id, qty);
         finalTime += getItemTimeSec(recipe.name, qty, true, tier);

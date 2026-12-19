@@ -1,6 +1,6 @@
 import { T1_ITEMS } from "@/lib/data/fisher";
 
-export type ParseT1Result =
+type ParseT1Result =
   | { ok: true; data: Record<string, number> }
   | { ok: false; count: number };
 
