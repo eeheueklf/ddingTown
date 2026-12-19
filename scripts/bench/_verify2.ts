@@ -1,6 +1,7 @@
 import { performance } from "node:perf_hooks";
 import { RECIPES } from "@/lib/data/fisher";
-import { calculateSeafoodProfit, simulatePlan, type CalcInput } from "@/features/(fisher)/fisher/calculator/lib/calculate-seafood-profit";
+import { calculateSeafoodProfit } from "@/features/(fisher)/fisher/calculator/lib/calculate-seafood-profit";
+import { simulatePlan, type CalcInput } from "@/features/(fisher)/fisher/calculator/lib/seafood-plan";
 import { PRODUCT_SEAFOOD, solveSeafoodIlp } from "@/features/(fisher)/fisher/calculator/lib/solve-seafood-ilp";
 import { calculateSeafoodProfit as baseline } from "./baseline/calculate-seafood-profit";
 import { makeInventory, makePrices, makeIntermediateInventory, mulberry32, randomAlchemyBonus } from "./inputs";

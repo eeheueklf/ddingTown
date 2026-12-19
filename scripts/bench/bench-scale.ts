@@ -1,6 +1,6 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { Bench } from "tinybench";
-import type { CalcInput } from "@/features/(fisher)/fisher/calculator/lib/calculate-seafood-profit";
+import type { CalcInput } from "@/features/(fisher)/fisher/calculator/lib/seafood-plan";
 import { makeLargeInput, makeScaleInput } from "./inputs";
 import { IMPLS } from "./impls";
 import { solveIlp } from "./ilp";

@@ -1,6 +1,6 @@
 import { SEAFOOD_TYPES, SUB_MATERIALS, DEFAULT_SUB_PRICES, INTERMEDIATE_ITEMS } from "@/lib/data/fisher";
 import { FISHER_SKILL_DATA } from "@/lib/data/fisher_info";
-import type { CalcInput } from "@/features/(fisher)/fisher/calculator/lib/calculate-seafood-profit";
+import type { CalcInput } from "@/features/(fisher)/fisher/calculator/lib/seafood-plan";
 
 export type Rng = () => number;
 

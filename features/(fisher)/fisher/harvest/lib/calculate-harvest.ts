@@ -1,5 +1,6 @@
 import { SEAFOOD_TYPES, type SeafoodType } from "@/lib/data/fisher";
-import { calculateSeafoodProfit, convertIntermediatesToSeafood, type CalculationResult } from "@/features/(fisher)/fisher/calculator/lib/calculate-seafood-profit";
+import { calculateSeafoodProfit } from "@/features/(fisher)/fisher/calculator/lib/calculate-seafood-profit";
+import { convertIntermediatesToSeafood, type CalculationResult } from "@/features/(fisher)/fisher/calculator/lib/seafood-plan";
 import { simulateStamina, STAMINA_PER_CATCH } from "@/features/(fisher)/fisher/stamina/lib/stamina-simulator";
 
 export type HarvestMode = "profit" | "leftover";

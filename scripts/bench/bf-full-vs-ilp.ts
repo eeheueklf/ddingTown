@@ -1,6 +1,6 @@
 import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { performance } from "node:perf_hooks";
-import type { CalcInput } from "@/features/(fisher)/fisher/calculator/lib/calculate-seafood-profit";
+import type { CalcInput } from "@/features/(fisher)/fisher/calculator/lib/seafood-plan";
 import { calculateSeafoodProfitIlp } from "@/features/(fisher)/fisher/calculator/lib/calculate-seafood-profit-ilp";
 import { solveSeafoodIlp } from "@/features/(fisher)/fisher/calculator/lib/solve-seafood-ilp";
 import { makeRandomInput, mulberry32 } from "./inputs";

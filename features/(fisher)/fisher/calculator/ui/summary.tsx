@@ -11,7 +11,7 @@ import {
   SEAFOOD_SLUG, ITEM_DIRECT_RECIPE, type SubMaterial, type Component, type SeafoodType
 } from "@/lib/data/fisher"
 import { FISHER_SKILL_DATA } from "@/lib/data/fisher_info"
-import type { CalculationResult } from "../hooks/use-seafood-calculator"
+import type { CalculationResult } from "../lib/seafood-plan"
 import { CoinIcon } from "@/shared/components/coin-icon"
 import { STORAGE_KEYS } from "@/lib/config/storage-keys"
 import { useLocalStorage } from "@/shared/hooks/use-local-storage"

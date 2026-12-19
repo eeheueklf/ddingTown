@@ -3,11 +3,9 @@ import { useLocalStorage } from "@/shared/hooks/use-local-storage";
 import { STORAGE_KEYS } from "@/lib/config/storage-keys";
 import { type SeafoodType, type SubMaterial, T1_ITEMS, T2_ITEMS } from "@/lib/data/fisher";
 import { FISHER_SKILL_DATA } from "@/lib/data/fisher_info";
-import { type CalculationResult } from "../lib/calculate-seafood-profit";
+import { type CalculationResult } from "../lib/seafood-plan";
 import { calculateSeafoodProfitIlp } from "../lib/calculate-seafood-profit-ilp";
 import { SEAFOOD_TYPES } from "@/lib/data/fisher";
-
-export type { CalculationResult };
 
 function loadStorage<T>(key: string, fallback: T): T {
   if (typeof window === "undefined") return fallback;

@@ -1,7 +1,4 @@
-import {
-  simulatePlan,
-  type CalcInput,
-} from "@/features/(fisher)/fisher/calculator/lib/calculate-seafood-profit";
+import { simulatePlan, type CalcInput } from "@/features/(fisher)/fisher/calculator/lib/seafood-plan";
 import { solveSeafoodIlp } from "@/features/(fisher)/fisher/calculator/lib/solve-seafood-ilp";
 
 export type IlpResult = { netProfit: number; craftResults: Record<string, number> };

@@ -1,4 +1,5 @@
-import { calculateSeafoodProfit, simulatePlan, type CalcInput } from "@/features/(fisher)/fisher/calculator/lib/calculate-seafood-profit";
+import { calculateSeafoodProfit } from "@/features/(fisher)/fisher/calculator/lib/calculate-seafood-profit";
+import { simulatePlan, type CalcInput } from "@/features/(fisher)/fisher/calculator/lib/seafood-plan";
 import { RECIPES } from "@/lib/data/fisher";
 import { makeRandomInput, mulberry32, SEAFOOD_KEYS } from "./inputs";
 

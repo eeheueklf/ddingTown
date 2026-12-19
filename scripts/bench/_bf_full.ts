@@ -1,5 +1,5 @@
 import { MASTER_DATA, type CraftingItemName } from "@/lib/data/fisher";
-import type { CalcInput } from "@/features/(fisher)/fisher/calculator/lib/calculate-seafood-profit";
+import type { CalcInput } from "@/features/(fisher)/fisher/calculator/lib/seafood-plan";
 
 // 중간재 재고까지 반영하는 독립 완전탐색 (MASTER_DATA 레시피만 사용, ILP 코드 미사용)
 //

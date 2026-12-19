@@ -5,10 +5,8 @@ import { useLocalStorage } from "@/shared/hooks/use-local-storage";
 import { STORAGE_KEYS } from "@/lib/config/storage-keys";
 import { type SubMaterial } from "@/lib/data/fisher";
 import { FISHER_SKILL_DATA } from "@/lib/data/fisher_info";
-import {
-  calculateSeafoodProfit,
-  type CalculationResult as AlchemyResult,
-} from "../../calculator/lib/calculate-seafood-profit";
+import { calculateSeafoodProfit } from "../../calculator/lib/calculate-seafood-profit";
+import { type CalculationResult as AlchemyResult } from "../../calculator/lib/seafood-plan";
 import { calculateRevenue, type RevenueResult } from "../lib/calculate-revenue";
 
 export type SeafoodPriceMode = "sale" | "alchemy";
