@@ -2,20 +2,14 @@
 
 
 import { cdn } from '@/lib/utils/cdn'
-import { RECIPES } from "@/lib/data/fisher"
+import { RECIPE_BY_ID, TIERS } from "@/lib/data/fisher"
+import { craftsOfTier } from "../lib/summarize-craft-plan"
 
 type OutlineProps = {
     result: { craftResults: Record<string, number> };
     useStack: boolean;
     useSlot: boolean;
 };
-
-const TIER_CONFIG = [
-    { tier: 0 },
-    { tier: 1 },
-    { tier: 2 },
-    { tier: 3 },
-] as const;
 
 function fmtQty(qty: number, useStack: boolean, useSlot: boolean, tier: number) {
     const slotSize = tier === 0 ? 33 : 50;
@@ -37,12 +31,10 @@ export function Outline({ result, useStack, useSlot }: OutlineProps) {
 
     if (!hasResults) return null;
 
-    const groups = TIER_CONFIG
-        .map(({ tier }) => ({
+    const groups = TIERS
+        .map(tier => ({
             tier,
-            crafts: Object.entries(craftResults)
-                .filter(([id]) => RECIPES.find(r => r.id === id)?.tier === tier)
-                .filter(([, qty]) => qty > 0),
+            crafts: craftsOfTier(craftResults, tier).filter(([, qty]) => qty > 0),
         }))
         .filter(g => g.crafts.length > 0);
 
@@ -51,7 +43,7 @@ export function Outline({ result, useStack, useSlot }: OutlineProps) {
             {groups.flatMap(({ tier, crafts }, i) => [
                 ...(i > 0 ? [<div key={`div-${tier}`} className="w-px h-10 bg-border mx-1 shrink-0" />] : []),
                 ...crafts.map(([id, qty]) => {
-                    const recipe = RECIPES.find(r => r.id === id);
+                    const recipe = RECIPE_BY_ID.get(id);
                     if (!recipe) return null;
                     return (
                         <div

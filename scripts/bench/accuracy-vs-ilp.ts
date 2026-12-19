@@ -1,6 +1,6 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { performance } from "node:perf_hooks";
-import type { CalcInput } from "@/features/(fisher)/fisher/calculator/lib/calculate-seafood-profit";
+import type { CalcInput } from "@/features/(fisher)/fisher/calculator/lib/seafood-plan";
 import { makeRandomInput, mulberry32 } from "./inputs";
 import { evaluatePlan, solveIlp } from "./ilp";
 import { IMPLS } from "./impls";
@@ -140,7 +140,7 @@ function main() {
     const worst = s.worst.sort((a, b) => b.gap - a.gap).slice(0, 5);
     writeFileSync(`scripts/bench/results/accuracy-worst-${name}.json`, JSON.stringify(worst, null, 2));
   }
-  console.log("→ scripts/bench/results/accuracy.json, accuracy-worst-{before,after}.json, ilp-slowest.json");
+  console.log("→ scripts/bench/results/accuracy.json, accuracy-worst-baseline.json, ilp-slowest.json");
 }
 
 main();

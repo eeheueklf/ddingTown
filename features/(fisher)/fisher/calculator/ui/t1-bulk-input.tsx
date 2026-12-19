@@ -13,35 +13,31 @@ export function T1BulkInput({ onApply }: Props) {
   const [text, setText] = useState("");
   const [error, setError] = useState<string | null>(null);
 
+  const tryApply = (raw: string) => {
+    const result = parseT1Text(raw);
+    if (!result.ok) {
+      setError(`숫자 ${result.count}개 감지됨. 정확히 15개가 필요합니다.`);
+      return false;
+    }
+    onApply(result.data);
+    setText("");
+    setError(null);
+    toast.success("T1 보유량 15개 항목을 채웠습니다.");
+    return true;
+  };
+
   const apply = (raw: string) => {
     if (!raw.trim()) {
       setError("숫자를 입력하거나 붙여넣기 해주세요.");
       return;
     }
-    const result = parseT1Text(raw);
-    if (result.ok) {
-      onApply(result.data);
-      setText("");
-      setError(null);
-      toast.success("T1 보유량 15개 항목을 채웠습니다.");
-    } else {
-      setError(`숫자 ${result.count}개 감지됨. 정확히 15개가 필요합니다.`);
-    }
+    tryApply(raw);
   };
 
   const handlePaste = (e: React.ClipboardEvent<HTMLTextAreaElement>) => {
     e.preventDefault();
     const pasted = e.clipboardData.getData("text");
-    const result = parseT1Text(pasted);
-    if (result.ok) {
-      onApply(result.data);
-      setText("");
-      setError(null);
-      toast.success("T1 보유량 15개 항목을 채웠습니다.");
-    } else {
-      setText(pasted);
-      setError(`숫자 ${result.count}개 감지됨. 정확히 15개가 필요합니다.`);
-    }
+    if (!tryApply(pasted)) setText(pasted);
   };
 
   return (

@@ -1,7 +1,7 @@
 import { bruteForce } from "@/scripts/bench/_bf";
 import { bruteForceFull } from "@/scripts/bench/_bf_full";
 import { makeInventory, makePrices, makeRandomInput, mulberry32, randomAlchemyBonus } from "@/scripts/bench/inputs";
-import { simulatePlan, type CalcInput } from "./calculate-seafood-profit";
+import { simulatePlan, type CalcInput } from "./seafood-plan";
 import { calculateSeafoodProfitIlp } from "./calculate-seafood-profit-ilp";
 import { solveSeafoodIlp } from "./solve-seafood-ilp";
 

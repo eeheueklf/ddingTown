@@ -1,5 +1,6 @@
 import { SEAFOOD_TYPES, type SeafoodType } from "@/lib/data/fisher";
-import { calculateSeafoodProfit, convertIntermediatesToSeafood, type CalculationResult } from "@/features/(fisher)/fisher/calculator/lib/calculate-seafood-profit";
+import { calculateSeafoodProfitIlp } from "@/features/(fisher)/fisher/calculator/lib/calculate-seafood-profit-ilp";
+import { convertIntermediatesToSeafood, type CalculationResult } from "@/features/(fisher)/fisher/calculator/lib/seafood-plan";
 import { simulateStamina, STAMINA_PER_CATCH } from "@/features/(fisher)/fisher/stamina/lib/stamina-simulator";
 
 export type HarvestMode = "profit" | "leftover";
@@ -64,7 +65,7 @@ function getScore(
 ): number {
   // T1/T2는 calculateHarvest에서 inv에 어패류로 환산해 합산하므로 여기서는 빈 객체를 넘긴다.
   // (calculator의 중간재료 절감 로직을 건너뛰기 위함)
-  const r = calculateSeafoodProfit({
+  const r = calculateSeafoodProfitIlp({
     inventory: inv,
     prices,
     extractMode: "all",
@@ -218,7 +219,7 @@ export function calculateHarvest(input: HarvestInput): HarvestResult {
     .sort((a, b) => b.catches - a.catches);
 
   const expectedInventory = allocToInv(inventory, catchAlloc);
-  const profitResult = calculateSeafoodProfit({
+  const profitResult = calculateSeafoodProfitIlp({
     inventory: expectedInventory,
     prices,
     extractMode: "all",

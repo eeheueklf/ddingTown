@@ -14,7 +14,7 @@ import { STAMINA_MIN, STAMINA_MAX, STAMINA_STEP } from "@/lib/config/stamina";
 import { ALL_DATA } from "@/lib/data/sageInfo";
 import { SEAFOOD_TYPES } from "@/lib/data/fisher";
 import { FISHER_SKILL_DATA } from "@/lib/data/fisher_info";
-import { calculateSeafoodProfit } from "@/features/(fisher)/fisher/calculator/lib/calculate-seafood-profit";
+import { calculateSeafoodProfitIlp } from "@/features/(fisher)/fisher/calculator/lib/calculate-seafood-profit-ilp";
 import { calculateCraftTime, formatCraftTime } from "@/features/(fisher)/fisher/calculator/lib/calculate-craft-time";
 import { CoinIcon } from "@/shared/components/coin-icon";
 import { cn } from "@/lib/utils/format";
@@ -289,7 +289,7 @@ export function StaminaCalcClient() {
     const alchemyBonus = config.alchemyPrice > 0
       ? FISHER_SKILL_DATA.ALCHEMY_PRICE[config.alchemyPrice - 1].effect / 100
       : 0;
-    return calculateSeafoodProfit({
+    return calculateSeafoodProfitIlp({
       inventory,
       prices: seafoodPrices,
       extractMode: "all",

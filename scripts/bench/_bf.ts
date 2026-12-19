@@ -1,6 +1,6 @@
 
 import { RECIPES } from "@/lib/data/fisher";
-import type { CalcInput } from "@/features/(fisher)/fisher/calculator/lib/calculate-seafood-profit";
+import type { CalcInput } from "@/features/(fisher)/fisher/calculator/lib/seafood-plan";
 import { SEAFOOD_KEYS } from "./inputs";
 
 

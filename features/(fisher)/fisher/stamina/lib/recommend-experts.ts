@@ -2,7 +2,7 @@ import { ENHANCE_DATA } from "@/lib/data/enhance";
 import type { GamePrices } from "@/shared/hooks/use-game-prices";
 import { FISHER_SKILL_DATA } from "@/lib/data/fisher_info";
 import { SEAFOOD_TYPES } from "@/lib/data/fisher";
-import { calculateSeafoodProfit } from "@/features/(fisher)/fisher/calculator/lib/calculate-seafood-profit";
+import { calculateSeafoodProfitIlp } from "@/features/(fisher)/fisher/calculator/lib/calculate-seafood-profit-ilp";
 import { CLAM_DROP_RATES, CRAFT_RECIPES, BASE_PRICES } from "@/lib/data/fisher_crafts";
 import { simulateStamina } from "./stamina-simulator";
 import { FISHER_INSCRIPTION_ENGRAVING, FISHER_INSCRIPTION_META, CONTRACT_REQUIRED, INSCRIPTION_GOLD, STONE_STATS } from "@/lib/data/inscription";
@@ -86,7 +86,7 @@ function computeNetProfit(
   });
   const alchemyBonus = config.alchemyPrice > 0
     ? FISHER_SKILL_DATA.ALCHEMY_PRICE[config.alchemyPrice - 1].effect / 100 : 0;
-  const seafoodProfit = calculateSeafoodProfit({
+  const seafoodProfit = calculateSeafoodProfitIlp({
     inventory, prices, extractMode: "all",
     intermediateInventory: {}, alchemyBonus,
   }).netProfit;

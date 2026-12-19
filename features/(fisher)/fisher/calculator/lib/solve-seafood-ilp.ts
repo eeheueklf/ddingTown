@@ -1,13 +1,6 @@
 import solver from "javascript-lp-solver";
-import { MASTER_DATA, RECIPES, type CraftingItemName } from "@/lib/data/fisher";
-
-export interface IlpInput {
-  inventory: Record<string, number>;
-  prices: Record<string, number>;
-  extractMode: "all" | "exclude" | "only";
-  intermediateInventory: Record<string, number>;
-  alchemyBonus: number;
-}
+import { MASTER_DATA, type CraftingItemName } from "@/lib/data/fisher";
+import type { CalcInput } from "./seafood-plan";
 
 export interface IlpResult {
   craftResults: Record<string, number>;
@@ -31,14 +24,9 @@ const TONIC_NEED: Record<string, number> = Object.fromEntries(
   MASTER_DATA[TONIC].ingredients.flatMap(ing => (ing.type === "item" ? [[ing.name, ing.amount]] : [])),
 );
 
-// 완성품 1개에 들어가는 어패류 총량 (중간재 경유분 포함)
-export const PRODUCT_SEAFOOD: Record<string, number> = Object.fromEntries(
-  RECIPES.map(r => [r.name, r.req.reduce((s, q) => s + q.amount, 0)])
-);
-
 const isProduct = (name: CraftingItemName) => MASTER_DATA[name].baseValue !== undefined;
 
-const isAllowed = (name: CraftingItemName, extractMode: IlpInput["extractMode"]) => {
+const isAllowed = (name: CraftingItemName, extractMode: CalcInput["extractMode"]) => {
   if (!isProduct(name)) return true;
   const tier = MASTER_DATA[name].tier;
   return extractMode === "exclude" ? tier !== 0 : extractMode === "only" ? tier === 0 : true;
@@ -50,11 +38,11 @@ const batchSubCost = (name: CraftingItemName, prices: Record<string, number>) =>
     0,
   );
 
-const productValue = (name: CraftingItemName, input: IlpInput) =>
+const productValue = (name: CraftingItemName, input: CalcInput) =>
   Math.floor(MASTER_DATA[name].baseValue! * (1 + input.alchemyBonus)) - batchSubCost(name, input.prices);
 
 // tonicCount: 희석액 수량을 고정할 때 그만큼의 2단계 중간재를 제약식 하한에 미리 예약한다.
-function buildModel(input: IlpInput, names: CraftingItemName[], tonicCount = 0): Model {
+function buildModel(input: CalcInput, names: CraftingItemName[], tonicCount = 0): Model {
   const { inventory, prices, intermediateInventory } = input;
   const variables: Model["variables"] = {};
   const constraints: Model["constraints"] = {};
@@ -114,7 +102,7 @@ function addProductCounts(craftResults: Record<string, number>, sol: Solution, n
 }
 
 // 희석액 수량 t를 고정하면 성급별 모델이 서로 독립 → 성급마다 따로 풀면 분기 트리가 곱이 아니라 합으로 커진다.
-function solveStars(input: IlpInput, starNames: CraftingItemName[][], t: number, integer: boolean, deadline: number) {
+function solveStars(input: CalcInput, starNames: CraftingItemName[][], t: number, integer: boolean, deadline: number) {
   const craftResults: Record<string, number> = {};
   let objective = 0;
   let exact = true;
@@ -135,7 +123,7 @@ function solveStars(input: IlpInput, starNames: CraftingItemName[][], t: number,
 }
 
 // 전체 모델 한 번에 B&B: 대부분 1ms 안팎이지만, 성급 3개의 분기가 곱으로 늘어나는 입력에서는 수백 ms가 걸린다.
-function solveJoint(input: IlpInput, names: CraftingItemName[], timeoutMs: number): IlpResult | null {
+function solveJoint(input: CalcInput, names: CraftingItemName[], timeoutMs: number): IlpResult | null {
   const model = buildModel(input, names);
   const startedAt = Date.now();
   const sol = solve(model, true, timeoutMs);
@@ -146,7 +134,7 @@ function solveJoint(input: IlpInput, names: CraftingItemName[], timeoutMs: numbe
   return { craftResults, objective: Math.round((sol.result as number) || 0), timedOut: false };
 }
 
-export function solveSeafoodIlp(input: IlpInput, timeBudgetMs: number): IlpResult {
+export function solveSeafoodIlp(input: CalcInput, timeBudgetMs: number): IlpResult {
   const deadline = Date.now() + timeBudgetMs;
   const names = ITEM_NAMES.filter(name => isAllowed(name, input.extractMode));
   if (!names.some(isProduct)) return { craftResults: {}, objective: 0, timedOut: false };
@@ -156,7 +144,7 @@ export function solveSeafoodIlp(input: IlpInput, timeBudgetMs: number): IlpResul
   return solveByTonicCount(input, names, deadline);
 }
 
-function solveByTonicCount(input: IlpInput, names: CraftingItemName[], deadline: number): IlpResult {
+function solveByTonicCount(input: CalcInput, names: CraftingItemName[], deadline: number): IlpResult {
   const tonicEnabled = names.includes(TONIC);
   const tonicValue = tonicEnabled ? productValue(TONIC, input) : 0;
   const starNames = STARS.map(star => names.filter(name => MASTER_DATA[name].tier === star));
