@@ -5,7 +5,7 @@ import { useLocalStorage } from "@/shared/hooks/use-local-storage";
 import { STORAGE_KEYS } from "@/lib/config/storage-keys";
 import { type SubMaterial } from "@/lib/data/fisher";
 import { FISHER_SKILL_DATA } from "@/lib/data/fisher_info";
-import { calculateSeafoodProfit } from "../../calculator/lib/calculate-seafood-profit";
+import { calculateSeafoodProfitIlp } from "../../calculator/lib/calculate-seafood-profit-ilp";
 import { type CalculationResult as AlchemyResult } from "../../calculator/lib/seafood-plan";
 import { calculateRevenue, type RevenueResult } from "../lib/calculate-revenue";
 
@@ -75,7 +75,7 @@ export function useRevenueCalculator() {
         selectedSet.has(sub as SubMaterial) ? price : 0,
       ]),
     );
-    return calculateSeafoodProfit({
+    return calculateSeafoodProfitIlp({
       inventory: shellfish,
       prices: filteredPrices,
       extractMode,

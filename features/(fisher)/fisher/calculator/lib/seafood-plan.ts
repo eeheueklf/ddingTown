@@ -14,7 +14,6 @@ export type CalculationResult = {
   netProfit: number;
   leftovers: Record<string, number>;
   leftoverIntermediates: Record<string, number>;
-  shadowValue: number;
   tierRevenues: Record<number, number>;
   alchemyBonusRevenue: number;
   alchemyLevel?: number;
@@ -31,7 +30,7 @@ export interface CalcInput {
 }
 
 export type PlanEvaluation = {
-  result: Omit<CalculationResult, "shadowValue" | "alchemyLevel" | "calculatedAt">;
+  result: Omit<CalculationResult, "alchemyLevel" | "calculatedAt">;
   feasible: boolean;
 };
 

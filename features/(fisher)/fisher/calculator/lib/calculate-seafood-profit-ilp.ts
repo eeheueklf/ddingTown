@@ -10,7 +10,6 @@ export function calculateSeafoodProfitIlp(input: CalcInput): CalculationResult {
 
   return {
     ...best.result,
-    shadowValue: 0,
     alchemyLevel: input.alchemyLevel,
     calculatedAt: new Date(),
   };
