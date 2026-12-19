@@ -239,6 +239,24 @@ export const INTERMEDIATE_ITEMS: IntermediateItem[] = (Object.entries(MASTER_DAT
     ingredients: def.ingredients,
   }));
 
+export type IntermediateGroup = { star: StarLevel; family: string; items: CraftingItemName[] };
+
+// 입력 칸 표시와 T1 붙여넣기 파싱이 이 순서를 따른다.
+export const T1_GROUPS: IntermediateGroup[] = [
+  { star: 1, family: "정수", items: ["수호의 정수", "파동의 정수", "혼란의 정수", "생명의 정수", "부식의 정수"] },
+  { star: 2, family: "에센스", items: ["수호 에센스", "파동 에센스", "혼란 에센스", "생명 에센스", "부식 에센스"] },
+  { star: 3, family: "엘릭서", items: ["수호의 엘릭서", "파동의 엘릭서", "혼란의 엘릭서", "생명의 엘릭서", "부식의 엘릭서"] },
+];
+
+export const T2_GROUPS: IntermediateGroup[] = [
+  { star: 1, family: "핵", items: ["물결 수호의 핵", "파동 오염의 핵", "질서 파괴의 핵", "활력 붕괴의 핵", "침식 방어의 핵"] },
+  { star: 2, family: "결정", items: ["활기 보존의 결정", "파도 침식의 결정", "방어 오염의 결정", "격류 재생의 결정", "맹독 혼란의 결정"] },
+  { star: 3, family: "영약", items: ["불멸 재생의 영약", "파동 장벽의 영약", "타락 침식의 영약", "생명 광란의 영약", "맹독 파동의 영약"] },
+];
+
+export const T1_ITEMS = T1_GROUPS.flatMap(g => g.items);
+export const T2_ITEMS = T2_GROUPS.flatMap(g => g.items);
+
 // 부재료 기본 시세
 export const DEFAULT_SUB_PRICES: Partial<Record<SubMaterial, number>> = {
   "점토": 5312,

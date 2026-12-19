@@ -8,7 +8,7 @@ import { useRouter } from "next/navigation"
 import { toPng, toBlob } from "html-to-image"
 import { useLocalStorage } from "@/shared/hooks/use-local-storage"
 import { STORAGE_KEYS } from "@/lib/config/storage-keys"
-import { SEAFOOD_TYPES, SEAFOOD_SLUG, SUB_MATERIALS, SUB_MATERIAL_SLUG, ITEM_METADATA, DEFAULT_SUB_PRICES } from "@/lib/data/fisher"
+import { SEAFOOD_TYPES, SEAFOOD_SLUG, SUB_MATERIALS, SUB_MATERIAL_SLUG, ITEM_METADATA, DEFAULT_SUB_PRICES, T1_GROUPS, T2_GROUPS, T1_ITEMS, T2_ITEMS } from "@/lib/data/fisher"
 import type { SubMaterial } from "@/lib/data/fisher"
 import { encodeBase64url, decodeBase64url } from "@/lib/utils/format"
 import { useSeafoodCalculator } from "../hooks/use-seafood-calculator"
@@ -22,26 +22,6 @@ import { Outline } from "./outline"
 import { toast } from "sonner"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/shared/ui/dialog"
 import { T1BulkInput } from "./t1-bulk-input"
-
-const INTERMEDIATE_GROUPS = [
-  {
-    title: "1단계 중간 재료 (T1)",
-    items: [
-      { label: "1성 (정수)", list: ["수호의 정수", "파동의 정수", "혼란의 정수", "생명의 정수", "부식의 정수"] },
-      { label: "2성 (에센스)", list: ["수호 에센스", "파동 에센스", "혼란 에센스", "생명 에센스", "부식 에센스"] },
-      { label: "3성 (엘릭서)", list: ["수호의 엘릭서", "파동의 엘릭서", "혼란의 엘릭서", "생명의 엘릭서", "부식의 엘릭서"] }
-    ]
-  },
-  {
-    title: "2단계 중간 재료 (T2)",
-    items: [
-      { label: "1성 (핵)", list: ["물결 수호의 핵", "파동 오염의 핵", "질서 파괴의 핵", "활력 붕괴의 핵", "침식 방어의 핵"] },
-      { label: "2성 (결정)", list: ["활기 보존의 결정", "파도 침식의 결정", "방어 오염의 결정", "격류 재생의 결정", "맹독 혼란의 결정"] },
-      { label: "3성 (영약)", list: ["불멸 재생의 영약", "파동 장벽의 영약", "타락 침식의 영약", "생명 광란의 영약", "맹독 파동의 영약"] }
-    ]
-  }
-];
-
 
 interface ShareData {
   pri?: Record<string, number>;
@@ -371,9 +351,7 @@ export function SeafoodCraftingClient() {
   const getT1Summary = () => {
     if (isT1Expanded) return null;
     let t1Count = 0;
-    INTERMEDIATE_GROUPS[0].items.forEach(group => {
-      group.list.forEach(name => { t1Count += intermediateInventory[name] || 0; });
-    });
+    T1_ITEMS.forEach(name => { t1Count += intermediateInventory[name] || 0; });
     if (t1Count === 0) return null;
     return <div className="flex items-center gap-1.5 text-[11px] font-semibold bg-muted px-2 py-0.5 rounded border border-border/50"><span className="text-violet-600 dark:text-violet-400">{t1Count}개</span></div>;
   };
@@ -381,9 +359,7 @@ export function SeafoodCraftingClient() {
   const getT2Summary = () => {
     if (isT2Expanded) return null;
     let t2Count = 0;
-    INTERMEDIATE_GROUPS[1].items.forEach(group => {
-      group.list.forEach(name => { t2Count += intermediateInventory[name] || 0; });
-    });
+    T2_ITEMS.forEach(name => { t2Count += intermediateInventory[name] || 0; });
     if (t2Count === 0) return null;
     return <div className="flex items-center gap-1.5 text-[11px] font-semibold bg-muted px-2 py-0.5 rounded border border-border/50"><span className="text-fuchsia-600 dark:text-fuchsia-400">{t2Count}개</span></div>;
   };
@@ -679,7 +655,7 @@ export function SeafoodCraftingClient() {
                     <div className="flex items-center gap-3">
                       <button
                         onClick={() => {
-                          const keys = INTERMEDIATE_GROUPS[0].items.flatMap(g => g.list);
+                          const keys = T1_ITEMS;
                           setIntermediateInventory(prev => { const next = { ...prev }; keys.forEach(k => delete next[k]); return next; });
                         }}
                         className="cursor-pointer text-[11px] text-muted-foreground flex items-center gap-1 hover:text-foreground transition-colors"
@@ -720,8 +696,8 @@ export function SeafoodCraftingClient() {
                       </div>
                     )}
                   </div>
-                  {INTERMEDIATE_GROUPS[0].items.map(({ label, list }) => (
-                    <div key={label} className="space-y-2">
+                  {T1_GROUPS.map(({ family, items: list }) => (
+                    <div key={family} className="space-y-2">
                       <div className="grid grid-cols-4 sm:grid-cols-5 gap-1 sm:gap-2">
                         {list.map(name => {
                           const meta = ITEM_METADATA[name as keyof typeof ITEM_METADATA];
@@ -758,7 +734,7 @@ export function SeafoodCraftingClient() {
                     <div className="flex items-center gap-3">
                       <button
                         onClick={() => {
-                          const keys = INTERMEDIATE_GROUPS[1].items.flatMap(g => g.list);
+                          const keys = T2_ITEMS;
                           setIntermediateInventory(prev => { const next = { ...prev }; keys.forEach(k => delete next[k]); return next; });
                         }}
                         className="cursor-pointer text-[11px] text-muted-foreground flex items-center gap-1 hover:text-foreground transition-colors"
@@ -783,8 +759,8 @@ export function SeafoodCraftingClient() {
                       </button>
                     </div>
                   </div>
-                  {INTERMEDIATE_GROUPS[1].items.map(({ label, list }) => (
-                    <div key={label} className="space-y-2">
+                  {T2_GROUPS.map(({ family, items: list }) => (
+                    <div key={family} className="space-y-2">
                       <div className="grid grid-cols-4 sm:grid-cols-5 gap-1 sm:gap-2">
                         {list.map(name => {
                           const meta = ITEM_METADATA[name as keyof typeof ITEM_METADATA];
