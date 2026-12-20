@@ -3,7 +3,7 @@ import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { SOMETHING_CRAFT_NAME_MAP, SOMETHING_PROFILE_ID } from "@/lib/data/fisher_crafts";
 import { SOMETHING_SEA_NAME_MAP } from "@/lib/data/fisher_boat_fishing";
-import { syncFromSnapshot, CRAFTS_SYNC_CONFIG, SEA_STATUS_TABLE } from "@/lib/server/something-sync";
+import { syncFromSnapshot, CRAFTS_SYNC_CONFIG, SEA_STATUS_TABLE } from "@/shared/service/something-sync-service";
 
 export async function POST() {
   const cookieStore = await cookies();
