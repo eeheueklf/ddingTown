@@ -10,7 +10,6 @@ export function useLocalStorage<T>(key: string, initial: T) {
       const stored = localStorage.getItem(key);
       if (stored !== null) setValue(JSON.parse(stored) as T);
     } catch {}
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
 
   const set = useCallback((next: T | ((prev: T) => T)) => {

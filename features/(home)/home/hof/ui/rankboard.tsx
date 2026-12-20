@@ -638,7 +638,7 @@ export default function RankBoard() {
                       <MessageSquare className="w-3.5 h-3.5" />
                       <span className="text-[10px] font-bold uppercase tracking-widest">소감</span>
                     </div>
-                    <p className="text-sm text-foreground leading-relaxed italic">"{selectedUser.comment}"</p>
+                    <p className="text-sm text-foreground leading-relaxed italic">&quot;{selectedUser.comment}&quot;</p>
                   </div>
                 )}
 
