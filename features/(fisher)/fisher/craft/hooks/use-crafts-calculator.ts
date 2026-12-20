@@ -7,14 +7,6 @@ import { CRAFT_RECIPES, TRASH_TO_RECYCLE } from "@/lib/data/fisher_crafts";
 import { FISHER_SKILL_DATA } from "@/lib/data/fisher_info";
 import { useCraftPrices } from "../price/hooks/use-craft-price";
 
-function loadStorage<T>(key: string, fallback: T): T {
-  if (typeof window === "undefined") return fallback;
-  try {
-    const v = localStorage.getItem(key);
-    return v !== null ? (JSON.parse(v) as T) : fallback;
-  } catch { return fallback; }
-}
-
 export type MaterialRow = {
   name: string;
   perCraft: number;
@@ -30,6 +22,7 @@ export function useCraftsCalculator() {
   const [inventory, setInventory] = useLocalStorage<Record<string, number>>(STORAGE_KEYS.FISHER_CRAFT_INVENTORY, {});
   const [prices, setPrices] = useLocalStorage<Record<string, number>>(STORAGE_KEYS.FISHER_CRAFT_PRICES, {});
   const [priceMode, setPriceMode] = useLocalStorage<"max30d" | "today">(STORAGE_KEYS.FISHER_CRAFT_PRICE_MODE, "max30d");
+  const [expertConfig] = useLocalStorage<{ craftPrice?: number }>(STORAGE_KEYS.FISHER_EXPERT_CONFIG, {});
 
   const { prices: latestPrices, maxPrices30d, updatedAt: latestUpdatedAt, isLoading: isLoadingMarket } = useCraftPrices();
 
@@ -75,10 +68,9 @@ export function useCraftsCalculator() {
   }, [recipe, craftCount, effectiveInv, prices]);
 
   const craftPriceBonus = useMemo(() => {
-    const config = loadStorage<{ craftPrice?: number }>('fisher-expert-config', {});
-    const lv = config.craftPrice ?? 0;
+    const lv = expertConfig.craftPrice ?? 0;
     return lv > 0 ? (FISHER_SKILL_DATA.CRAFT_PRICE[lv - 1]?.effect ?? 0) / 100 : 0;
-  }, []);
+  }, [expertConfig.craftPrice]);
 
   const totalCost = materials.reduce((s, m) => s + m.cost, 0);
   const revenue = craftCount * marketSalePrice;
