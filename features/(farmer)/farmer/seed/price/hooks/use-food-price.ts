@@ -5,6 +5,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { cookingPriceService, ReporterRow } from "../service/cooking-price";
 import { STORAGE_KEYS } from "@/lib/config/storage-keys";
+import { useLocalStorage } from "@/shared/hooks/use-local-storage";
 
 export type { ReporterRow };
 export type MaxPriceEntry = { price: number; at: string };
@@ -22,6 +23,7 @@ export function useFoodPrices() {
   const [allTimeLoading, setAllTimeLoading] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [isSettledToday, setIsSettledToday] = useState(false);
+  const [, setCachedFoodPrices] = useLocalStorage<Record<string, number>>(STORAGE_KEYS.FARMER_FOOD_PRICES, {});
   const queryClient = useQueryClient();
 
   const loadData = useCallback(async () => {
@@ -35,11 +37,9 @@ export function useFoodPrices() {
     setBotStat(pricesData.botStat);
     setReporters(reportersData);
     if (Object.keys(pricesData.prices).length > 0) {
-      try {
-        localStorage.setItem(STORAGE_KEYS.FARMER_FOOD_PRICES, JSON.stringify(pricesData.prices));
-      } catch {}
+      setCachedFoodPrices(pricesData.prices);
     }
-  }, []);
+  }, [setCachedFoodPrices]);
 
   useEffect(() => {
     loadData()
