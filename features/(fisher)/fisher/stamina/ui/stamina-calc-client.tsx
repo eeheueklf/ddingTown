@@ -18,7 +18,7 @@ import { calculateSeafoodProfitIlp } from "@/features/(fisher)/fisher/calculator
 import { calculateCraftTime, formatCraftTime } from "@/features/(fisher)/fisher/calculator/lib/calculate-craft-time";
 import { CoinIcon } from "@/shared/components/coin-icon";
 import { cn } from "@/lib/utils/format";
-import { STAMINA_PER_CATCH, simulateStamina } from "../lib/stamina-simulator";
+import { simulateStamina } from "../lib/stamina-simulator";
 import { recommendExperts, type EngravingConfig, type EngravingCostConfig } from "../lib/recommend-experts";
 import { useGamePrices } from "@/shared/hooks/use-game-prices";
 import { CLAM_DROP_RATES, CRAFT_RECIPES, BASE_PRICES } from "@/lib/data/fisher_crafts";
@@ -316,7 +316,7 @@ export function StaminaCalcClient() {
       revenue += clams * dropRate * salePrice * (1 + craftPriceBonus);
     }
     return Math.floor(revenue * 0.95);
-  }, [forward.clams, craftPriceBonus]);
+  }, [forward, craftPriceBonus]);
 
   const seafoodSaleRevenue = useMemo(() =>
     Math.floor((

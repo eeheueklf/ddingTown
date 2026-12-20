@@ -212,7 +212,6 @@ export const STORAGE_KEYS = {
 
   // 채광 - 인챈트
   ENCHANT_BOOK_LIST: "enchant-book-list",
-  ENCHANT_IS_REMITTANCE: "enchant-is-remittance",
   ENCHANT_CURRENT_VALUES: "enchant-current-values",
   ENCHANT_PRESET_TAB: "enchant-preset-tab",
 } as const

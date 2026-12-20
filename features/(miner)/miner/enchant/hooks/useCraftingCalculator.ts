@@ -26,6 +26,10 @@ const DEFAULT_ENCHANTS: EnchantValues = {
   Hasten: 0,
 }
 
+const ENCHANT_MAX = Object.fromEntries(
+  ENCHANT_CONFIG.map(({ key, max }) => [key, max])
+) as unknown as EnchantValues
+
 export function getEnchantBookImage(tier: string): string {
   switch (tier) {
     case "rare": return cdn("/img/shared/enchant_book/rare_general_enchant_book.png");
@@ -39,7 +43,6 @@ export function getEnchantBookImage(tier: string): string {
 
 export function useCraftingCalculator() {
   const [bookList, setBookList] = useLocalStorage<EnchantBook[]>(STORAGE_KEYS.ENCHANT_BOOK_LIST, [])
-  const [isRemittance] = useLocalStorage<boolean>(STORAGE_KEYS.ENCHANT_IS_REMITTANCE, false)
   const [enchants, setEnchants] = useLocalStorage<EnchantValues>(STORAGE_KEYS.ENCHANT_CURRENT_VALUES, DEFAULT_ENCHANTS)
   const [activePresetTab, setActivePresetTab] = useLocalStorage<'stone' | 'deep'>(STORAGE_KEYS.ENCHANT_PRESET_TAB, 'stone')
 
@@ -83,12 +86,8 @@ export function useCraftingCalculator() {
 
   const calculation = useMemo(
     () => calculateCrafting(bookList),
-    [bookList, isRemittance]
+    [bookList]
   )
-
-  const ENCHANT_MAX = Object.fromEntries(
-    ENCHANT_CONFIG.map(({ key, max }) => [key, max])
-  ) as unknown as EnchantValues
 
   const resultEnchants = useMemo<EnchantValues>(() => {
     const fromBooks = (key: keyof EnchantValues) =>
