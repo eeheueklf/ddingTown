@@ -206,14 +206,14 @@ export function StaminaCalcClient() {
 
   const [fisherInscription, setFisherInscription] = useLocalStorage<Record<string, number>>(STORAGE_KEYS.FISHER_INSCRIPTION_CONFIG, {});
   const { contractPrice, stonePrices: inscriptionStonePrices } = useInscriptionCostPrices("fisher");
-  const engraving: EngravingConfig = {
+  const engraving = useMemo<EngravingConfig>(() => ({
     clamSearch: fisherInscription.CLAM_SEARCH ?? 0,
     seafoodLuck: fisherInscription.SEAFOOD_LUCK ?? 0,
     spiritWhale: fisherInscription.SPIRIT_WHALE ?? 0,
     fishermanRoulette: fisherInscription.FISHERMAN_ROULETTE ?? 0,
     coinSearch: fisherInscription.COIN_SEARCH ?? 0,
     companionFishSearch: fisherInscription.COMPANION_FISH_SEARCH ?? 0,
-  };
+  }), [fisherInscription]);
   const [stamina, setStamina] = useLocalStorage<number>(STORAGE_KEYS.FISHER_STAMINA_INPUT, 3000);
   const [seafoodPrices] = useLocalStorage<Record<string, number>>(STORAGE_KEYS.SEAFOOD_PRICES, {});
 
