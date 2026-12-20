@@ -17,7 +17,9 @@ node_modules
 .DS_Store
 .vercel
 *.tsbuildinfo
-/.claude/code.md
+.claude/code.md
+.claude/settings.local.json
+.claude/scheduled_tasks.lock
 
 # 루트 문서·로컬 메모 (저장소에 올리지 않음)
 /업데이트내역.md
