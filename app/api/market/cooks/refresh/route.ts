@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { SOMETHING_FOOD_NAME_MAP, SOMETHING_FOOD_PROFILE_ID } from "@/lib/data/farmer_cooking";
-import { syncFromSomething, COOKS_SYNC_CONFIG } from "@/lib/server/something-sync";
+import { syncFromSomething, COOKS_SYNC_CONFIG } from "@/shared/service/something-sync-service";
 
 export async function POST() {
   const cookieStore = await cookies();

@@ -1,4 +1,4 @@
-import { supabaseServer } from "@/shared/service/supabase-server-client";
+import { supabaseServer } from "./supabase-server-client";
 import { stripSomethingPrefix, parsePriceFromStatus, kstToday } from "@/lib/utils/something";
 
 const THROTTLE_MS = 10 * 60 * 1000;
@@ -376,13 +376,3 @@ async function upsertSeaStatus(
 }
 
 export const SEA_STATUS_TABLE = "fisher_sea_status";
-
-export const COOK_RESET_DAYS_KST = [1, 3, 6, 9, 12, 15, 18, 21, 24, 27, 30];
-
-export function kstDayOfMonth(): number {
-  return new Date(Date.now() + 9 * 60 * 60 * 1000).getUTCDate();
-}
-
-export function isCookResetDay(): boolean {
-  return COOK_RESET_DAYS_KST.includes(kstDayOfMonth());
-}
