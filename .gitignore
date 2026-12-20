@@ -17,17 +17,10 @@ node_modules
 .DS_Store
 .vercel
 *.tsbuildinfo
-
-.claude/*
-!.claude/skills/
-CLAUDE.md
-/MARS-release
+/.claude/code.md
 
 # 루트 문서·로컬 메모 (저장소에 올리지 않음)
-/DESIGN.md
 /업데이트내역.md
-/ILP.md
-/ILPnote.md
 
 # Next.js 자동 생성 파일
 next-env.d.ts

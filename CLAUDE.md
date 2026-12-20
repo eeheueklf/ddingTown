@@ -1,0 +1,71 @@
+# CLAUDE.md
+
+<!--
+유지보수 메모 (주입 시 제거됨)
+- 200줄 이하 유지. 파일 트리·코드로 알 수 있는 내용은 넣지 않는다.
+- UI 규칙은 .claude/rules/ui.md (DESIGN.md를 UI 파일 열 때만 로드)
+- 절차형 지시는 .claude/skills/ 로 분리
+- Claude가 같은 실수를 두 번 하면 여기에 한 줄 추가
+-->
+
+**띵타운 (DdingTown)** — 띵타이쿤 마인크래프트 서버의 비공식 팬사이트(계산기 모음). 배포: https://ddingtown.vercel.app
+
+## 스택
+
+Next.js 16 (App Router), React 19, TypeScript 5.7, Tailwind CSS v4, shadcn/ui, Supabase, React Query v5. 경로 별칭 `@/` = 프로젝트 루트.
+
+## 명령어
+
+- `npm run dev` — 개발 서버
+- `npm run build` — 프로덕션 빌드
+- `npm run lint` — ESLint
+- `npm test` — Jest
+- `npm run typecheck` — `tsc --noEmit`
+
+코드 변경 후 `npm run typecheck`와 `npm run lint`가 통과해야 완료로 본다. 계산 로직(`lib/`)을 바꿨으면 `npm test`도 돌린다.
+
+## 구조 규칙
+
+- 라우트는 `app/(job)/`, 기능 로직은 `features/(job)/`에 같은 경로로 1:1 대응한다. 직업: `home`, `miner`, `fisher`, `farmer`, `hunter`.
+- 기능 폴더는 `service/*.ts`(순수 async Supabase 쿼리) → `hooks/use*.ts`(React Query 래퍼) → `ui/*.tsx`(프레젠테이션) 계층을 따른다. 순수 계산 로직은 `lib/`에 둔다.
+- 여러 기능이 쓰는 코드: UI 래퍼는 `shared/ui`, 도메인 컴포넌트는 `shared/components`, 훅은 `shared/hooks`, 서비스는 `shared/service`.
+- 정적 게임 데이터는 `lib/data/`, 앱 설정은 `lib/config/`.
+- 네비게이션 메뉴와 직업 활성화 여부는 `lib/config/menu.ts`가 기준이다.
+
+## 인증
+
+Supabase Auth(Discord OAuth) 단일 세션. 클라이언트 `createBrowserClient`, 서버 `createServerClient`. OAuth 콜백 `app/auth/callback/route.ts`에서 `exchangeCodeForSession`으로 쿠키 발급, 서버에서는 같은 쿠키로 `auth.getUser()`.
+
+## 지켜야 할 사항
+
+- `profiles` 테이블은 공개 조회다. 디스코드 사용자명·숫자 ID를 넣지 않는다.
+- 본인 화면 표시용 디스코드 값은 `user_metadata`(`full_name`, `provider_id`)에서 읽는다.
+- `user_metadata`는 본인이 수정할 수 있다. 서버에서 신원 판단에는 `user.identities[].identity_data`를 쓴다.
+- 홈 quick-access 슬롯 우선순위: favorites → recent → `primary_job`별 fallback(미설정 시 공통 기본값). 헤더 네비 클릭 시 `useRecordVisit`으로 방문 기록.
+
+## 환경 변수 (`.env.local`)
+
+```
+NEXT_PUBLIC_SUPABASE_URL=
+NEXT_PUBLIC_SUPABASE_ANON_KEY=
+SUPABASE_SERVICE_ROLE_KEY=
+```
+
+## 작업 규칙
+
+코드를 변경하는 작업에 적용한다.
+
+1. 새 함수·데이터·로직을 만들기 전에 `lib/`, `shared/`, 작업 중인 기능의 `features/**/lib/`에서 비슷한 코드를 찾아 우선 사용한다.
+2. 변경 후 더 이상 쓰이지 않게 된 코드와, 이전 방식을 아직 쓰는 곳을 조사한다. 요청 범위 밖이면 고치지 않고 보고만 한다.
+3. 성능·동작을 비교할 때는 실행한 명령과 출력을 붙인다. 측정하지 않았으면 "측정안함"이라고 쓴다.
+
+작업이 끝나면 아래 세 항목을 보고한다. 해당이 없으면 "없음"이라고 쓴다.
+- **찾아본 기존 코드:** 위치, 사용 여부 (안 썼으면 이유)
+- **영향 조사:** 안 쓰게 된 코드, 이전 방식 사용처 (`파일:줄`)
+- **비교 근거:** 실행한 명령과 출력, 또는 "측정안함"
+
+## 금지
+
+- 요청 범위 밖의 파일 수정
+- 기존 패턴과 다른 새 추상화 도입 (기존 `service` → `hooks` → `ui` 구조를 따른다)
+- 코드로 설명되는 내용에 주석 추가
