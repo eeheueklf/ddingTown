@@ -31,6 +31,8 @@ export const INSCRIPTION_GOLD = {
 
 export const CONTRACT_REQUIRED = [0, 5, 10, 15, 20, 25] as const;
 
+export const SOUL_CONTRACT_PRICE = 26_000;
+
 // ── 직업별 영혼 계약서 이름 ─────────────────────────────────────────────
 
 export const SOUL_CONTRACT = {

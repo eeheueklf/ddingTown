@@ -8,13 +8,14 @@ import { useUser } from '@/features/_layouts/hooks/useUser';
 import { getJobConfig } from '@/shared/service/job-config-service';
 import type { HunterConfig } from '@/features/(hunter)/hunter/setting/service/hunter-simulator-service';
 import { useInscriptionMarketAverages } from '@/shared/hooks/use-inscription-prices';
+import { SOUL_CONTRACT_PRICE } from '@/lib/data/inscription';
 
 const DEFAULT_CONFIG: HunterRevenueConfig = {
   stamina: 3000,
   swordLevel: 10,
 
   contractEnabled: true,
-  contractPrice: 26000,
+  contractPrice: SOUL_CONTRACT_PRICE,
   contractMaterialCost: 512000,
 
   inscriptionEnabled: true,
@@ -88,7 +89,7 @@ export function useHunterRevenue() {
     if (!marketAverages) return;
     setConfig(prev => ({
       ...prev,
-      contractPrice: marketAverages.contract || prev.contractPrice,
+      contractPrice: SOUL_CONTRACT_PRICE,
       roughStonePrice: marketAverages.rough || prev.roughStonePrice,
       neatStonePrice: marketAverages.neat || prev.neatStonePrice,
       preciseStonePrice: marketAverages.precise || prev.preciseStonePrice,

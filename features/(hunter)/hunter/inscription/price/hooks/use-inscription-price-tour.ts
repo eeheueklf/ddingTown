@@ -5,22 +5,22 @@ import type { DriveStep } from "driver.js";
 import { STORAGE_KEYS } from "@/lib/config/storage-keys";
 import { usePageTour } from "@/shared/hooks/use-page-tour";
 
-type View = "grid" | "group" | "list";
+type View = "group" | "list";
 
 const buildSteps = (showList: () => void): DriveStep[] => [
   {
     element: "[data-tour='view']",
     popover: {
       title: "보기 방식",
-      description: "카드 보기, 각인별 묶어 보기, 목록 보기 중에서 고를 수 있어요.",
+      description: "각인별 묶어 보기와 목록 보기 중에서 고를 수 있어요.",
       side: "bottom",
     },
   },
   {
     element: "[data-tour='stones'] > :first-child",
     popover: {
-      title: "시세 확인",
-      description: "카드를 누르면 가격 추이를 볼 수 있어요.",
+      title: "각인 선택",
+      description: "카드를 누르면 오른쪽 각인 비용 & 성공률 정보에 바로 반영돼요.",
       side: "right",
       onNextClick: (_element, _step, { driver }) => {
         showList();

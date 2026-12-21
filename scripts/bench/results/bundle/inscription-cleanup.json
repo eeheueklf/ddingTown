@@ -1,0 +1,514 @@
+{
+  "label": "inscription-cleanup",
+  "meta": {
+    "date": "2026-12-21T14:53:04.130Z",
+    "gitSha": "5c516ba697455bb556d423251a6d0d76ea511f9e",
+    "dirtyFiles": [],
+    "next": "16.4.6",
+    "lighthouse": "13.9.1",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+    "node": "v22.24.0",
+    "os": "Windows 10.0.26300",
+    "cpu": "AMD Ryzen 5 5600G with Radeon Graphics",
+    "target": "next start :3100",
+    "preset": "lighthouse mobile default (simulated throttling)",
+    "runsPerPage": 5
+  },
+  "bundle": {
+    "common": {
+      "chunks": 18,
+      "rawBytes": 1357679,
+      "gzipBytes": 406763
+    },
+    "routes": [
+      {
+        "route": "/fisher/calculator",
+        "rawBytes": 1578359,
+        "gzipBytes": 472658
+      },
+      {
+        "route": "/",
+        "rawBytes": 1561289,
+        "gzipBytes": 472191
+      },
+      {
+        "route": "/home/hof",
+        "rawBytes": 1556676,
+        "gzipBytes": 471539
+      },
+      {
+        "route": "/fisher/stamina",
+        "rawBytes": 1555687,
+        "gzipBytes": 461808
+      },
+      {
+        "route": "/miner/gem",
+        "rawBytes": 1540997,
+        "gzipBytes": 462889
+      },
+      {
+        "route": "/profile/settings",
+        "rawBytes": 1527729,
+        "gzipBytes": 463873
+      },
+      {
+        "route": "/fisher/revenue",
+        "rawBytes": 1500899,
+        "gzipBytes": 446017
+      },
+      {
+        "route": "/hunter/inscription/price",
+        "rawBytes": 1496144,
+        "gzipBytes": 448281
+      },
+      {
+        "route": "/fisher/harvest",
+        "rawBytes": 1490720,
+        "gzipBytes": 441652
+      },
+      {
+        "route": "/farmer/revenue",
+        "rawBytes": 1482381,
+        "gzipBytes": 435097
+      },
+      {
+        "route": "/farmer/guide",
+        "rawBytes": 1479544,
+        "gzipBytes": 439910
+      },
+      {
+        "route": "/hunter/guide",
+        "rawBytes": 1474368,
+        "gzipBytes": 437900
+      },
+      {
+        "route": "/miner/guide",
+        "rawBytes": 1471759,
+        "gzipBytes": 435542
+      },
+      {
+        "route": "/fisher/exploration",
+        "rawBytes": 1460853,
+        "gzipBytes": 438607
+      },
+      {
+        "route": "/verify",
+        "rawBytes": 1446936,
+        "gzipBytes": 433392
+      },
+      {
+        "route": "/miner/revenue",
+        "rawBytes": 1438808,
+        "gzipBytes": 430478
+      },
+      {
+        "route": "/farmer/seed",
+        "rawBytes": 1438501,
+        "gzipBytes": 431630
+      },
+      {
+        "route": "/farmer/setting",
+        "rawBytes": 1432051,
+        "gzipBytes": 429360
+      },
+      {
+        "route": "/miner/setting",
+        "rawBytes": 1431405,
+        "gzipBytes": 429189
+      },
+      {
+        "route": "/hunter/setting",
+        "rawBytes": 1431238,
+        "gzipBytes": 429053
+      },
+      {
+        "route": "/fisher/setting",
+        "rawBytes": 1430712,
+        "gzipBytes": 428976
+      },
+      {
+        "route": "/home/calculator",
+        "rawBytes": 1422383,
+        "gzipBytes": 428343
+      },
+      {
+        "route": "/fisher/boat-fishing",
+        "rawBytes": 1410259,
+        "gzipBytes": 420437
+      },
+      {
+        "route": "/farmer/seed/price",
+        "rawBytes": 1409606,
+        "gzipBytes": 424341
+      },
+      {
+        "route": "/miner/gem/product",
+        "rawBytes": 1408055,
+        "gzipBytes": 420020
+      },
+      {
+        "route": "/farmer/inscription",
+        "rawBytes": 1404532,
+        "gzipBytes": 418427
+      },
+      {
+        "route": "/fisher/inscription",
+        "rawBytes": 1404527,
+        "gzipBytes": 418447
+      },
+      {
+        "route": "/hunter/inscription",
+        "rawBytes": 1404520,
+        "gzipBytes": 418421
+      },
+      {
+        "route": "/miner/inscription",
+        "rawBytes": 1404509,
+        "gzipBytes": 418422
+      },
+      {
+        "route": "/home/notice",
+        "rawBytes": 1404449,
+        "gzipBytes": 421404
+      },
+      {
+        "route": "/fisher/craft/price",
+        "rawBytes": 1403524,
+        "gzipBytes": 422815
+      },
+      {
+        "route": "/miner/lifestone",
+        "rawBytes": 1397819,
+        "gzipBytes": 418577
+      },
+      {
+        "route": "/fisher/craft",
+        "rawBytes": 1392750,
+        "gzipBytes": 417270
+      },
+      {
+        "route": "/home/calculator/seafood-sales",
+        "rawBytes": 1391780,
+        "gzipBytes": 417813
+      },
+      {
+        "route": "/miner/enchant",
+        "rawBytes": 1386565,
+        "gzipBytes": 415041
+      },
+      {
+        "route": "/home/calculator/fee",
+        "rawBytes": 1382426,
+        "gzipBytes": 415541
+      },
+      {
+        "route": "/fisher/calculator/info",
+        "rawBytes": 1381780,
+        "gzipBytes": 412714
+      },
+      {
+        "route": "/home/whats-new",
+        "rawBytes": 1378090,
+        "gzipBytes": 412651
+      },
+      {
+        "route": "/settings",
+        "rawBytes": 1363455,
+        "gzipBytes": 409108
+      },
+      {
+        "route": "/_not-found",
+        "rawBytes": 1357679,
+        "gzipBytes": 406763
+      },
+      {
+        "route": "/farmer/barista",
+        "rawBytes": 1357679,
+        "gzipBytes": 406763
+      },
+      {
+        "route": "/fisher/calculatorv2",
+        "rawBytes": 1357679,
+        "gzipBytes": 406763
+      },
+      {
+        "route": "/home/revenue",
+        "rawBytes": 1357679,
+        "gzipBytes": 406763
+      },
+      {
+        "route": "/miner/calculator",
+        "rawBytes": 1357679,
+        "gzipBytes": 406763
+      },
+      {
+        "route": "/privacy",
+        "rawBytes": 1357679,
+        "gzipBytes": 406763
+      },
+      {
+        "route": "/profile/[id]",
+        "rawBytes": 1357679,
+        "gzipBytes": 406763
+      }
+    ]
+  },
+  "lighthouse": {
+    "/privacy": {
+      "median": {
+        "score": 93,
+        "fcp": 1223.2999,
+        "lcp": 1223.2999,
+        "tbt": 301.5,
+        "cls": 0.007761917606022928,
+        "si": 1223.5124,
+        "bytes": 2094505,
+        "bootup": 745.8720000000044
+      },
+      "runs": [
+        {
+          "score": 95,
+          "fcp": 1223.2999,
+          "lcp": 1223.2999,
+          "tbt": 273.5,
+          "cls": 0.007761917606022928,
+          "si": 1223.2999,
+          "bytes": 2095049,
+          "bootup": 743.2280000000021
+        },
+        {
+          "score": 93,
+          "fcp": 1223.3842,
+          "lcp": 1223.3842,
+          "tbt": 318.5,
+          "cls": 0.007761917606022928,
+          "si": 1223.3842,
+          "bytes": 2094502,
+          "bootup": 773.9080000000026
+        },
+        {
+          "score": 93,
+          "fcp": 1221.6634,
+          "lcp": 1221.6634,
+          "tbt": 325,
+          "cls": 0.007260837389444923,
+          "si": 1282.4106199683404,
+          "bytes": 2094505,
+          "bootup": 727.2520000000004
+        },
+        {
+          "score": 93,
+          "fcp": 1223.5124,
+          "lcp": 1223.5124,
+          "tbt": 301.5,
+          "cls": 0.007761917606022928,
+          "si": 1223.5124,
+          "bytes": 2094503,
+          "bootup": 745.8720000000044
+        },
+        {
+          "score": 94,
+          "fcp": 1218.0241,
+          "lcp": 1218.0241,
+          "tbt": 296,
+          "cls": 0.007260837389444923,
+          "si": 1825.6350797478658,
+          "bytes": 2094507,
+          "bootup": 770.2600000000027
+        }
+      ]
+    },
+    "/": {
+      "median": {
+        "score": 79,
+        "fcp": 1363.8348,
+        "lcp": 4216.871699999999,
+        "tbt": 315,
+        "cls": 0.0001136841813059914,
+        "si": 2632.600132361942,
+        "bytes": 2382543,
+        "bootup": 1291.1439999999934
+      },
+      "runs": [
+        {
+          "score": 74,
+          "fcp": 1368.9968,
+          "lcp": 4218.9968,
+          "tbt": 427.75239999999985,
+          "cls": 0.017721705830147764,
+          "si": 3158.42521763203,
+          "bytes": 2382352,
+          "bootup": 1566.5839999999998
+        },
+        {
+          "score": 82,
+          "fcp": 1362.8952,
+          "lcp": 4287.8952,
+          "tbt": 208.99999999999955,
+          "cls": 0.0001136841813059914,
+          "si": 2632.600132361942,
+          "bytes": 2382889,
+          "bootup": 1091.9040000000023
+        },
+        {
+          "score": 81,
+          "fcp": 1363.7528,
+          "lcp": 4213.7528,
+          "tbt": 237.5,
+          "cls": 0.0001136841813059914,
+          "si": 2236.3990318820506,
+          "bytes": 2382507,
+          "bootup": 1059.5920000000042
+        },
+        {
+          "score": 75,
+          "fcp": 1366.8716999999997,
+          "lcp": 4216.871699999999,
+          "tbt": 420.64432499999975,
+          "cls": 0.0001136841813059914,
+          "si": 2678.3674735767486,
+          "bytes": 2382567,
+          "bootup": 1481.3119999999967
+        },
+        {
+          "score": 79,
+          "fcp": 1363.8348,
+          "lcp": 4213.8348,
+          "tbt": 315,
+          "cls": 0.0001136841813059914,
+          "si": 2449.3880522028176,
+          "bytes": 2382543,
+          "bootup": 1291.1439999999934
+        }
+      ]
+    },
+    "/hunter/inscription/price": {
+      "median": {
+        "score": 91,
+        "fcp": 1363.5093,
+        "lcp": 1363.5093,
+        "tbt": 338.7720000000015,
+        "cls": 0.006233969528073627,
+        "si": 3580.594496931387,
+        "bytes": 2168536,
+        "bootup": 1267.9679999999894
+      },
+      "runs": [
+        {
+          "score": 82,
+          "fcp": 1370.1769,
+          "lcp": 1370.1769,
+          "tbt": 615.5538750000003,
+          "cls": 0.006233969528073627,
+          "si": 3934.937606582792,
+          "bytes": 2168427,
+          "bootup": 1318.8840000000077
+        },
+        {
+          "score": 91,
+          "fcp": 1363.2561,
+          "lcp": 1363.2561,
+          "tbt": 339.49999999999955,
+          "cls": 0.005732889311495623,
+          "si": 3580.594496931387,
+          "bytes": 2169359,
+          "bootup": 1267.9679999999894
+        },
+        {
+          "score": 91,
+          "fcp": 1363.5093,
+          "lcp": 1363.5093,
+          "tbt": 333.74177499999905,
+          "cls": 0.041517433471762094,
+          "si": 3158.706711134276,
+          "bytes": 2168536,
+          "bootup": 1288.9679999999926
+        },
+        {
+          "score": 91,
+          "fcp": 1365.2304,
+          "lcp": 1365.2304,
+          "tbt": 338.7720000000015,
+          "cls": 0.006233969528073627,
+          "si": 3195.3583638126274,
+          "bytes": 2168838,
+          "bootup": 1194.2999999999906
+        },
+        {
+          "score": 92,
+          "fcp": 1360.8099000000002,
+          "lcp": 1360.8099000000002,
+          "tbt": 280.50000000000045,
+          "cls": 0.04101635325518409,
+          "si": 3678.8540363539214,
+          "bytes": 2168408,
+          "bootup": 1222.4959999999921
+        }
+      ]
+    },
+    "/fisher/calculator": {
+      "median": {
+        "score": 87,
+        "fcp": 1367.0766,
+        "lcp": 1367.0766,
+        "tbt": 270,
+        "cls": 0.0005010802165780043,
+        "si": 3596.588592666222,
+        "bytes": 2239739,
+        "bootup": 1249.1719999999943
+      },
+      "runs": [
+        {
+          "score": 87,
+          "fcp": 1363.6365999999998,
+          "lcp": 1363.6365999999998,
+          "tbt": 246.50000000000045,
+          "cls": 0.1603632528056342,
+          "si": 3370.551271743211,
+          "bytes": 2240288,
+          "bootup": 1188.3520000000008
+        },
+        {
+          "score": 87,
+          "fcp": 1368.3788999999997,
+          "lcp": 1368.3788999999997,
+          "tbt": 256.99999999999955,
+          "cls": 0.1603632528056342,
+          "si": 3596.588592666222,
+          "bytes": 2239739,
+          "bootup": 1156.5559999999925
+        },
+        {
+          "score": 93,
+          "fcp": 1367.0766,
+          "lcp": 1367.0766,
+          "tbt": 270,
+          "cls": 0,
+          "si": 3374.6681048563782,
+          "bytes": 2238379,
+          "bootup": 1249.1719999999943
+        },
+        {
+          "score": 84,
+          "fcp": 1377.2233,
+          "lcp": 1377.2233,
+          "tbt": 558.9999999999998,
+          "cls": 0.0005010802165780043,
+          "si": 3804.3807143561453,
+          "bytes": 2238872,
+          "bootup": 1658.9119999999953
+        },
+        {
+          "score": 90,
+          "fcp": 1365.6822000000002,
+          "lcp": 1365.6822000000002,
+          "tbt": 362,
+          "cls": 0.0005010802165780043,
+          "si": 3835.1731917825564,
+          "bytes": 2239770,
+          "bootup": 1605.6999999999957
+        }
+      ]
+    }
+  }
+}

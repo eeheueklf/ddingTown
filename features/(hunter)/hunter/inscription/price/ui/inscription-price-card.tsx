@@ -9,7 +9,6 @@ import { Sparkline } from "./sparkline"
 export type PriceCardItem = {
   key: string
   title: string
-  rarity?: InscriptionGrade
   image: string
   entry: InscriptionPriceEntry | undefined
   sparkline: number[]
@@ -39,29 +38,20 @@ export function RarityTag({ rarity }: { rarity: InscriptionGrade }) {
   );
 }
 
-export function CompactPriceCard({ item, onSelect }: Props) {
-  const { title, image, entry } = item;
+export function CompactPriceCard({ title, image, price }: { title: string; image: string; price: number }) {
   return (
-    <button
-      onClick={onSelect}
-      className="flex items-center gap-2.5 text-left rounded-xl bg-card border border-border/60 px-3 py-2.5 hover:border-foreground/30 transition-colors cursor-pointer min-w-0"
-    >
+    <div className="flex items-center gap-2.5 rounded-xl bg-card border border-border/60 px-3 py-2.5 min-w-0">
       <img src={image} alt="" className="w-7 h-7 shrink-0 [image-rendering:pixelated]" />
       <div className="min-w-0 flex-1">
         <p className="text-[11px] text-muted-foreground truncate">{title}</p>
-        <div className="flex items-baseline justify-between gap-1.5">
-          <span className="text-sm font-extrabold tabular-nums">
-            {entry ? entry.price.toLocaleString() : <span className="text-muted-foreground/40">—</span>}
-          </span>
-          <ChangeRate entry={entry} className="text-[11px]" />
-        </div>
+        <span className="text-sm font-extrabold tabular-nums">{price.toLocaleString()}</span>
       </div>
-    </button>
+    </div>
   );
 }
 
 export function InscriptionPriceCard({ item, onSelect }: Props) {
-  const { title, rarity, image, entry, sparkline } = item;
+  const { title, image, entry, sparkline } = item;
   return (
     <button
       onClick={onSelect}
@@ -71,27 +61,16 @@ export function InscriptionPriceCard({ item, onSelect }: Props) {
         <img src={image} alt={title} className="w-12 h-12 sm:w-14 sm:h-14 [image-rendering:pixelated]" />
       </div>
 
-      {rarity && (
-        <div className="mt-3 flex">
-          <RarityTag rarity={rarity} />
-        </div>
-      )}
-      <p className="mt-1.5 text-sm sm:text-[15px] font-semibold truncate w-full">{title}</p>
+      <p className="mt-3 text-sm sm:text-[15px] font-semibold truncate w-full">{title}</p>
 
-      <p className="mt-2.5 text-[11px] text-muted-foreground">현재 시세</p>
-      <div className="flex items-end justify-between gap-2">
+      <div className="mt-1.5 flex items-end justify-between gap-2">
         <span className="flex items-center gap-1 text-base sm:text-lg font-extrabold tabular-nums">
           {entry ? entry.price.toLocaleString() : <span className="text-muted-foreground/40">—</span>}
         </span>
         <ChangeRate entry={entry} className="text-sm sm:text-base" />
       </div>
 
-      {sparkline.length >= 2 && (
-        <>
-          <p className="mt-2.5 text-[11px] text-muted-foreground">최근 시세</p>
-          <Sparkline values={sparkline} className="mt-1 w-full h-12" />
-        </>
-      )}
+      {sparkline.length >= 2 && <Sparkline values={sparkline} className="mt-2.5 w-full h-12" />}
     </button>
   );
 }

@@ -12,7 +12,7 @@ import { useHunterRevenue } from '../hooks/use-hunter-revenue';
 import { SWORD_DATA, VARIANT_SOUL_RATES, TRAP_SUCCESS_RATES, PREDATOR_SPAWN_RATES, CAPTURE_PRICE_BONUSES, ENGRAVE_SUCCESS_RATES, WRAITH_PRICE_BONUSES, HUNTER_ROULETTE_RATES, LOOT_LUCK_RATES, BOUNTY_HIDE_RATES, CRAFTSMAN_DIGNITY_BONUSES, LEATHER_TIERS, LOOT_PER_LEATHER } from '@/lib/data/hunter_info';
 import { Label } from '@/shared/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select';
-import { HUNTER_ENGRAVING, HUNTER_INSCRIPTION_META } from '@/lib/data/inscription';
+import { HUNTER_ENGRAVING, HUNTER_INSCRIPTION_META, SOUL_CONTRACT_PRICE } from '@/lib/data/inscription';
 import { useGamePrices } from '@/shared/hooks/use-game-prices';
 import { useLocalStorage } from '@/shared/hooks/use-local-storage';
 import { recommendHunterExperts, type HunterEngravingCostConfig } from '../lib/recommend-hunter-experts';
@@ -312,7 +312,7 @@ export function HunterRevenueClient() {
                       </button>
                     </div>
                     <div className="grid grid-cols-2 gap-3">
-                      <NumberInput label="계약서 1개 가격" value={config.contractPrice} onChange={v => update('contractPrice', v)} step={500} placeholder="26,000" />
+                      <NumberInput label="계약서 1개 가격" value={config.contractPrice} onChange={v => update('contractPrice', v)} step={500} placeholder={SOUL_CONTRACT_PRICE.toLocaleString()} />
                       <NumberInput label="투박한 각인석" value={config.roughStonePrice} onChange={v => update('roughStonePrice', v)} step={1000} placeholder="118,000" />
                       <NumberInput label="단정한 각인석" value={config.neatStonePrice} onChange={v => update('neatStonePrice', v)} step={1000} placeholder="328,000" />
                       <NumberInput label="정교한 각인석" value={config.preciseStonePrice} onChange={v => update('preciseStonePrice', v)} step={1000} placeholder="619,000" />

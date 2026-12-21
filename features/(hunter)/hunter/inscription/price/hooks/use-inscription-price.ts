@@ -4,30 +4,14 @@ import { toast } from "sonner";
 import {
   inscriptionPriceService,
   type InscriptionPriceEntry,
-  type InscriptionPriceHistoryPoint,
 } from "../service/inscription-price";
 import {
-  INSCRIPTION_HISTORY_KEY,
   INSCRIPTION_PRICES_KEY,
   INSCRIPTION_SPARKLINES_KEY,
 } from "@/shared/hooks/use-inscription-prices";
 import { getLatestInscriptionPrices } from "@/shared/service/inscription-price-service";
 
-export type { InscriptionPriceEntry, InscriptionPriceHistoryPoint };
-
-export function useInscriptionPriceHistory(itemKey: string | null) {
-  const historyQuery = useQuery({
-    queryKey: [...INSCRIPTION_HISTORY_KEY, itemKey],
-    queryFn: () => inscriptionPriceService.getHistory(itemKey!),
-    enabled: itemKey !== null,
-    staleTime: 1000 * 60 * 5,
-  });
-
-  return {
-    history: historyQuery.data ?? [],
-    isLoading: historyQuery.isLoading,
-  };
-}
+export type { InscriptionPriceEntry };
 
 const EMPTY_PRICES: Record<string, InscriptionPriceEntry> = {};
 const EMPTY_SPARKLINES: Record<string, number[]> = {};

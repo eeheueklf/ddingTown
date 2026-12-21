@@ -10,6 +10,7 @@ import {
   CONTRACT_REQUIRED,
   INSCRIPTION_GOLD,
   INSCRIPTION_JOBS,
+  SOUL_CONTRACT_PRICE,
   STONE_GRADES,
   STONE_STATS,
   inscriptionStoneImage,
@@ -71,14 +72,14 @@ export function InscriptionCostCard({ initialJob, selection }: { initialJob: Ins
     return Math.round((stonePrice + inscriptionGold + contractCost) / successRate);
   };
 
-  const priceInput = (itemKey: string) => (
+  const priceInput = (itemKey: string, fallback = dbPrice(itemKey)) => (
     <div className="flex items-center bg-card border border-border rounded-lg focus-within:ring-1 focus-within:ring-ring overflow-hidden">
       <input
         type="number"
         value={overridePrice(itemKey) || ''}
         onChange={(e) => setOverride(itemKey, Math.max(0, Number(e.target.value) || 0))}
         className="w-full pl-2 pr-1 py-1 text-xs font-mono text-right bg-transparent text-foreground focus:outline-none placeholder:text-muted-foreground/70"
-        placeholder={dbPrice(itemKey) > 0 ? formatMan(dbPrice(itemKey)) : '0'}
+        placeholder={fallback > 0 ? formatMan(fallback) : '0'}
       />
       <span className="pr-2 pl-0.5 text-[10px] text-muted-foreground/60 select-none font-bold shrink-0">만</span>
     </div>
@@ -147,7 +148,7 @@ export function InscriptionCostCard({ initialJob, selection }: { initialJob: Ins
                 <Sparkles className="w-3.5 h-3.5 text-purple-400" />
                 <span>영혼 계약서</span>
               </label>
-              {priceInput(contractKey)}
+              {priceInput(contractKey, SOUL_CONTRACT_PRICE / 10000)}
             </div>
           </div>
         </div>
