@@ -1,0 +1,466 @@
+{
+  "label": "before",
+  "meta": {
+    "date": "2026-12-21T05:27:04.417Z",
+    "gitSha": "b2678f208703a3f2b8f418509cbaf372ddf64f0b",
+    "gitDirty": true,
+    "next": "16.4.6",
+    "lighthouse": "13.9.1",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+    "node": "v22.24.0",
+    "os": "Windows 10.0.26300",
+    "cpu": "AMD Ryzen 5 5600G with Radeon Graphics",
+    "target": "next start :3100",
+    "preset": "lighthouse mobile default (simulated throttling)",
+    "runsPerPage": 5
+  },
+  "bundle": {
+    "common": {
+      "chunks": 18,
+      "rawBytes": 1483517,
+      "gzipBytes": 446710
+    },
+    "routes": [
+      {
+        "route": "/hunter/inscription/price",
+        "rawBytes": 2025456,
+        "gzipBytes": 594136
+      },
+      {
+        "route": "/fisher/calculator",
+        "rawBytes": 1704734,
+        "gzipBytes": 513132
+      },
+      {
+        "route": "/",
+        "rawBytes": 1687127,
+        "gzipBytes": 512138
+      },
+      {
+        "route": "/home/hof",
+        "rawBytes": 1682514,
+        "gzipBytes": 511486
+      },
+      {
+        "route": "/fisher/stamina",
+        "rawBytes": 1681607,
+        "gzipBytes": 501773
+      },
+      {
+        "route": "/miner/gem",
+        "rawBytes": 1666835,
+        "gzipBytes": 502836
+      },
+      {
+        "route": "/profile/settings",
+        "rawBytes": 1653567,
+        "gzipBytes": 503820
+      },
+      {
+        "route": "/fisher/revenue",
+        "rawBytes": 1626737,
+        "gzipBytes": 485964
+      },
+      {
+        "route": "/fisher/harvest",
+        "rawBytes": 1616547,
+        "gzipBytes": 481593
+      },
+      {
+        "route": "/farmer/revenue",
+        "rawBytes": 1608219,
+        "gzipBytes": 475044
+      },
+      {
+        "route": "/farmer/guide",
+        "rawBytes": 1605371,
+        "gzipBytes": 479849
+      },
+      {
+        "route": "/hunter/guide",
+        "rawBytes": 1600301,
+        "gzipBytes": 477868
+      },
+      {
+        "route": "/miner/guide",
+        "rawBytes": 1597679,
+        "gzipBytes": 475508
+      },
+      {
+        "route": "/fisher/exploration",
+        "rawBytes": 1586691,
+        "gzipBytes": 478554
+      },
+      {
+        "route": "/verify",
+        "rawBytes": 1572892,
+        "gzipBytes": 473358
+      },
+      {
+        "route": "/miner/revenue",
+        "rawBytes": 1564646,
+        "gzipBytes": 470425
+      },
+      {
+        "route": "/farmer/seed",
+        "rawBytes": 1564339,
+        "gzipBytes": 471577
+      },
+      {
+        "route": "/farmer/setting",
+        "rawBytes": 1557889,
+        "gzipBytes": 469307
+      },
+      {
+        "route": "/miner/setting",
+        "rawBytes": 1557243,
+        "gzipBytes": 469136
+      },
+      {
+        "route": "/hunter/setting",
+        "rawBytes": 1557076,
+        "gzipBytes": 469000
+      },
+      {
+        "route": "/fisher/setting",
+        "rawBytes": 1556550,
+        "gzipBytes": 468923
+      },
+      {
+        "route": "/home/calculator",
+        "rawBytes": 1548221,
+        "gzipBytes": 468290
+      },
+      {
+        "route": "/fisher/boat-fishing",
+        "rawBytes": 1536086,
+        "gzipBytes": 460376
+      },
+      {
+        "route": "/farmer/seed/price",
+        "rawBytes": 1535444,
+        "gzipBytes": 464288
+      },
+      {
+        "route": "/miner/gem/product",
+        "rawBytes": 1533893,
+        "gzipBytes": 459967
+      },
+      {
+        "route": "/farmer/inscription",
+        "rawBytes": 1530452,
+        "gzipBytes": 458390
+      },
+      {
+        "route": "/fisher/inscription",
+        "rawBytes": 1530447,
+        "gzipBytes": 458410
+      },
+      {
+        "route": "/hunter/inscription",
+        "rawBytes": 1530440,
+        "gzipBytes": 458384
+      },
+      {
+        "route": "/miner/inscription",
+        "rawBytes": 1530429,
+        "gzipBytes": 458385
+      },
+      {
+        "route": "/home/notice",
+        "rawBytes": 1530287,
+        "gzipBytes": 461351
+      },
+      {
+        "route": "/fisher/craft/price",
+        "rawBytes": 1529362,
+        "gzipBytes": 462762
+      },
+      {
+        "route": "/miner/lifestone",
+        "rawBytes": 1523657,
+        "gzipBytes": 458524
+      },
+      {
+        "route": "/fisher/craft",
+        "rawBytes": 1518588,
+        "gzipBytes": 457217
+      },
+      {
+        "route": "/home/calculator/seafood-sales",
+        "rawBytes": 1517618,
+        "gzipBytes": 457760
+      },
+      {
+        "route": "/miner/enchant",
+        "rawBytes": 1512403,
+        "gzipBytes": 454988
+      },
+      {
+        "route": "/home/calculator/fee",
+        "rawBytes": 1508264,
+        "gzipBytes": 455488
+      },
+      {
+        "route": "/fisher/calculator/info",
+        "rawBytes": 1507618,
+        "gzipBytes": 452661
+      },
+      {
+        "route": "/home/whats-new",
+        "rawBytes": 1503928,
+        "gzipBytes": 452598
+      },
+      {
+        "route": "/settings",
+        "rawBytes": 1489293,
+        "gzipBytes": 449055
+      },
+      {
+        "route": "/_not-found",
+        "rawBytes": 1483517,
+        "gzipBytes": 446710
+      },
+      {
+        "route": "/farmer/barista",
+        "rawBytes": 1483517,
+        "gzipBytes": 446710
+      },
+      {
+        "route": "/fisher/calculatorv2",
+        "rawBytes": 1483517,
+        "gzipBytes": 446710
+      },
+      {
+        "route": "/home/revenue",
+        "rawBytes": 1483517,
+        "gzipBytes": 446710
+      },
+      {
+        "route": "/miner/calculator",
+        "rawBytes": 1483517,
+        "gzipBytes": 446710
+      },
+      {
+        "route": "/privacy",
+        "rawBytes": 1483517,
+        "gzipBytes": 446710
+      },
+      {
+        "route": "/profile/[id]",
+        "rawBytes": 1483517,
+        "gzipBytes": 446710
+      }
+    ]
+  },
+  "lighthouse": {
+    "/privacy": {
+      "median": {
+        "score": 88,
+        "fcp": 1999.7826,
+        "lcp": 1999.7826,
+        "tbt": 406.5,
+        "cls": 0.0005010802165780043,
+        "si": 2857.9197611879235
+      },
+      "runs": [
+        {
+          "score": 89,
+          "fcp": 1231.9197,
+          "lcp": 1231.9197,
+          "tbt": 440,
+          "cls": 0.007761917606022928,
+          "si": 1759.111112690842
+        },
+        {
+          "score": 88,
+          "fcp": 2006.9257,
+          "lcp": 2006.9257,
+          "tbt": 389.5,
+          "cls": 0,
+          "si": 2971.6169649185986
+        },
+        {
+          "score": 87,
+          "fcp": 1999.7826,
+          "lcp": 1999.7826,
+          "tbt": 406.5,
+          "cls": 0.0005010802165780043,
+          "si": 2857.9197611879235
+        },
+        {
+          "score": 89,
+          "fcp": 2001.2324,
+          "lcp": 2001.2324,
+          "tbt": 358,
+          "cls": 0,
+          "si": 2898.972597831034
+        },
+        {
+          "score": 87,
+          "fcp": 1216.768,
+          "lcp": 1216.768,
+          "tbt": 524,
+          "cls": 0.007260837389444923,
+          "si": 1639.4515624482551
+        }
+      ]
+    },
+    "/": {
+      "median": {
+        "score": 80,
+        "fcp": 1363.6019000000001,
+        "lcp": 4213.6019,
+        "tbt": 266.0000000000009,
+        "cls": 0.0006147643978839958,
+        "si": 2995.867649803571
+      },
+      "runs": [
+        {
+          "score": 83,
+          "fcp": 1360.7277,
+          "lcp": 4135.7277,
+          "tbt": 184,
+          "cls": 0.0006147643978839958,
+          "si": 2593.9836446559607
+        },
+        {
+          "score": 82,
+          "fcp": 1363.6019000000001,
+          "lcp": 4213.6019,
+          "tbt": 206.5000000000009,
+          "cls": 0.0006147643978839958,
+          "si": 2557.108179758262
+        },
+        {
+          "score": 71,
+          "fcp": 2234.4505,
+          "lcp": 4573.4505,
+          "tbt": 372.99999999999955,
+          "cls": 0.0005010802165780043,
+          "si": 4045.9399565721546
+        },
+        {
+          "score": 73,
+          "fcp": 2194.5356,
+          "lcp": 4627.5356,
+          "tbt": 295.00000000000045,
+          "cls": 0,
+          "si": 3929.9308440230343
+        },
+        {
+          "score": 80,
+          "fcp": 1361.7298,
+          "lcp": 4211.7298,
+          "tbt": 266.0000000000009,
+          "cls": 0.0006147643978839958,
+          "si": 2995.867649803571
+        }
+      ]
+    },
+    "/hunter/inscription/price": {
+      "median": {
+        "score": 72,
+        "fcp": 1362.1641,
+        "lcp": 1362.1641,
+        "tbt": 1173.1389999999994,
+        "cls": 0.00643552731530261,
+        "si": 4020.017148460902
+      },
+      "runs": [
+        {
+          "score": 76,
+          "fcp": 1361.8355999999999,
+          "lcp": 1361.8355999999999,
+          "tbt": 799.4437500000001,
+          "cls": 0.1024094428897663,
+          "si": 3879.6564724435366
+        },
+        {
+          "score": 82,
+          "fcp": 1362.8136999999997,
+          "lcp": 1362.8136999999997,
+          "tbt": 636.2776249999979,
+          "cls": 0.00643552731530261,
+          "si": 4020.017148460902
+        },
+        {
+          "score": 72,
+          "fcp": 1366.3914,
+          "lcp": 1366.3914,
+          "tbt": 1471.3042999999984,
+          "cls": 0.00643552731530261,
+          "si": 3879.83464120974
+        },
+        {
+          "score": 70,
+          "fcp": 1362.1641,
+          "lcp": 1362.1641,
+          "tbt": 1548.5716249999996,
+          "cls": 0.00643552731530261,
+          "si": 4881.262912419124
+        },
+        {
+          "score": 71,
+          "fcp": 1361.7219999999998,
+          "lcp": 1361.7219999999998,
+          "tbt": 1173.1389999999994,
+          "cls": 0.1024094428897663,
+          "si": 4262.9655412079865
+        }
+      ]
+    },
+    "/fisher/calculator": {
+      "median": {
+        "score": 90,
+        "fcp": 1363.6934,
+        "lcp": 1363.6934,
+        "tbt": 337.5,
+        "cls": 0.0005010802165780043,
+        "si": 3867.743324319903
+      },
+      "runs": [
+        {
+          "score": 90,
+          "fcp": 1363.6934,
+          "lcp": 1363.6934,
+          "tbt": 369.5,
+          "cls": 0.0005010802165780043,
+          "si": 3227.7455144559153
+        },
+        {
+          "score": 84,
+          "fcp": 1368.906,
+          "lcp": 1368.906,
+          "tbt": 310,
+          "cls": 0.1608643330222122,
+          "si": 3892.5424928976963
+        },
+        {
+          "score": 93,
+          "fcp": 1364.0369,
+          "lcp": 1364.0369,
+          "tbt": 251.5,
+          "cls": 0.0005010802165780043,
+          "si": 3867.743324319903
+        },
+        {
+          "score": 90,
+          "fcp": 1360.8209,
+          "lcp": 1360.8209,
+          "tbt": 337.5,
+          "cls": 0.0005010802165780043,
+          "si": 4036.2391626563003
+        },
+        {
+          "score": 82,
+          "fcp": 1363.132,
+          "lcp": 1363.132,
+          "tbt": 380.5,
+          "cls": 0.1608643330222122,
+          "si": 3856.49485969534
+        }
+      ]
+    }
+  }
+}

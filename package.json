@@ -59,6 +59,7 @@
     "eslint-config-next": "^16.4.6",
     "glob": "^13.0.6",
     "jest": "^30.5.2",
+    "lighthouse": "13.9.1",
     "postcss": "^8.5",
     "tailwindcss": "^4.2.0",
     "tinybench": "^6.2.5",
