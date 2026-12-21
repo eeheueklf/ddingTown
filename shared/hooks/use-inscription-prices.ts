@@ -5,6 +5,7 @@ import { STORAGE_KEYS } from "@/lib/config/storage-keys";
 import {
   INSCRIPTION_JOBS,
   inscriptionStoneKey,
+  SOUL_CONTRACT_PRICE,
   soulContractKey,
   type InscriptionJob,
   type StoneGrade,
@@ -12,7 +13,6 @@ import {
 import { getLatestInscriptionPrices, type InscriptionPriceEntry } from "@/shared/service/inscription-price-service";
 
 export const INSCRIPTION_PRICES_KEY = ["inscriptionPrices"] as const;
-export const INSCRIPTION_HISTORY_KEY = ["inscriptionPriceHistory"] as const;
 export const INSCRIPTION_SPARKLINES_KEY = ["inscriptionPriceSparklines"] as const;
 
 const EMPTY_PRICES: Record<string, InscriptionPriceEntry> = {};
@@ -27,7 +27,6 @@ export function useLatestInscriptionPrices() {
 }
 
 export type InscriptionMarketAverages = {
-  contract: number;
   rough: number;
   neat: number;
   precise: number;
@@ -36,17 +35,17 @@ export type InscriptionMarketAverages = {
 export function useInscriptionMarketAverages(): InscriptionMarketAverages | null {
   const latest = useLatestInscriptionPrices();
   return useMemo(() => {
-    const sums = { contract: [0, 0], rough: [0, 0], neat: [0, 0], precise: [0, 0] };
+    const sums = { rough: [0, 0], neat: [0, 0], precise: [0, 0] };
     for (const [key, entry] of Object.entries(latest)) {
       const suffix = key.slice(key.lastIndexOf(":") + 1);
-      const bucket = suffix === "SOUL_CONTRACT" ? sums.contract : sums[suffix as keyof typeof sums];
+      const bucket = sums[suffix as keyof typeof sums];
       if (!bucket) continue;
       bucket[0] += entry.price;
       bucket[1] += 1;
     }
     if (Object.values(sums).every(([, n]) => n === 0)) return null;
     const avg = ([total, n]: number[]) => (n > 0 ? Math.round(total / n) : 0);
-    return { contract: avg(sums.contract), rough: avg(sums.rough), neat: avg(sums.neat), precise: avg(sums.precise) };
+    return { rough: avg(sums.rough), neat: avg(sums.neat), precise: avg(sums.precise) };
   }, [latest]);
 }
 
@@ -93,7 +92,8 @@ export function useInscriptionCostPrices(job: InscriptionJob) {
     return result;
   }, [job, priceOf]);
 
-  const contractPrice = priceOf(soulContractKey(job)) / MAN;
+  const contractOverride = overrides[soulContractKey(job)];
+  const contractPrice = (contractOverride > 0 ? contractOverride : SOUL_CONTRACT_PRICE) / MAN;
 
   const dbPrice = useCallback((itemKey: string) => (latest[itemKey]?.price ?? 0) / MAN, [latest]);
   const overridePrice = useCallback((itemKey: string) => (overrides[itemKey] ?? 0) / MAN, [overrides]);

@@ -1,7 +1,7 @@
 "use client"
 
 import { useMemo, useState, type ReactNode } from "react"
-import { CircleHelp, ExternalLink, Layers, LayoutGrid, List } from "lucide-react"
+import { CircleHelp, ExternalLink, Layers, List } from "lucide-react"
 import { cn } from "@/lib/utils/format"
 import { useLocalStorage } from "@/shared/hooks/use-local-storage"
 import { STORAGE_KEYS } from "@/lib/config/storage-keys"
@@ -12,20 +12,19 @@ import {
   inscriptionStoneKey,
   inscriptionStoneImage,
   soulContractImage,
-  soulContractKey,
   SOUL_CONTRACT,
+  SOUL_CONTRACT_PRICE,
   type InscriptionJob,
   type StoneGrade,
 } from "@/lib/data/inscription"
 import { useInscriptionPrices, type InscriptionPriceEntry } from "../hooks/use-inscription-price"
 import { useInscriptionPriceTour } from "../hooks/use-inscription-price-tour"
-import { InscriptionPriceDetailDialog, type InscriptionPriceTarget } from "./inscription-price-detail-dialog"
-import { ChangeRate, CompactPriceCard, InscriptionPriceCard, RarityTag, type PriceCardItem } from "./inscription-price-card"
+import { ChangeRate, CompactPriceCard, InscriptionPriceCard, RarityTag } from "./inscription-price-card"
 import { InscriptionCostCard, type InscriptionCostSelection } from "./inscription-cost-card"
 
 type GradeFilter = "all" | StoneGrade
 type JobFilter = "all" | InscriptionJob
-type ViewMode = "grid" | "group" | "list"
+type ViewMode = "group" | "list"
 type SortKey = "default" | "priceDesc" | "priceAsc" | "rise" | "fall"
 
 const SORT_OPTIONS: { id: SortKey; label: string }[] = [
@@ -119,11 +118,11 @@ function SegmentButton({ active, onClick, count, title, children }: { active: bo
 
 export function InscriptionPriceClient() {
   const { prices, sparklines } = useInscriptionPrices();
-  const [view, setView] = useLocalStorage<ViewMode>(STORAGE_KEYS.HUNTER_INSCRIPTION_PRICE_VIEW, "grid");
+  const [storedView, setView] = useLocalStorage<ViewMode>(STORAGE_KEYS.HUNTER_INSCRIPTION_PRICE_VIEW, "group");
+  const view: ViewMode = storedView === "list" ? "list" : "group";
   const [job, setJob] = useState<JobFilter>("all");
   const [gradeFilter, setGradeFilter] = useState<GradeFilter>("all");
   const [sort, setSort] = useState<SortKey>("default");
-  const [target, setTarget] = useState<InscriptionPriceTarget | null>(null);
   const [costSelection, setCostSelection] = useState<InscriptionCostSelection | null>(null);
   const startTour = useInscriptionPriceTour(view, setView);
 
@@ -178,50 +177,26 @@ export function InscriptionPriceClient() {
     return sortItems(base, sort);
   }, [jobsInView, visibleGrades, prices, sort]);
 
-  const stones = useMemo(() => {
-    const base = jobsInView.flatMap((j) => Object.entries(j.meta).flatMap(([engraving, meta]) =>
+  const stones = useMemo(() =>
+    jobsInView.flatMap((j) => Object.entries(j.meta).flatMap(([engraving, meta]) =>
       visibleGrades.map((grade) => {
         const key = inscriptionStoneKey(j.id, engraving, grade);
-        const entry = prices[key];
-        const rate = changeRate(entry);
         return {
           key,
-          meta,
-          grade,
+          job: j.id,
+          engraving,
           title: `${STONE_STATS[grade].label} ${meta.name} 각인석`,
-          rarity: meta.grade,
           image: inscriptionStoneImage(j.id, grade),
-          entry,
-          sparkline: sparklines[key] ?? [],
-          maxPrice: entry?.price ?? null,
-          minPrice: entry?.price ?? null,
-          maxRate: rate,
-          minRate: rate,
-        };
-      }),
-    )).map((item, index) => ({ ...item, index }));
-
-    return sortItems(base, sort);
-  }, [jobsInView, visibleGrades, prices, sparklines, sort]);
-
-  const stoneByKey = useMemo(() => new Map(stones.map((item) => [item.key, item])), [stones]);
-
-  const contracts = useMemo<PriceCardItem[]>(
-    () =>
-      INSCRIPTION_JOBS.map((j) => {
-        const key = soulContractKey(j.id);
-        return {
-          key,
-          title: SOUL_CONTRACT[j.id],
-          image: soulContractImage(j.id),
           entry: prices[key],
           sparkline: sparklines[key] ?? [],
         };
       }),
-    [prices, sparklines],
-  );
+    )),
+  [jobsInView, visibleGrades, prices, sparklines]);
 
-  const openItem = (item: PriceCardItem) => setTarget({ key: item.key, title: item.title, image: item.image });
+  const stoneByKey = useMemo(() => new Map(stones.map((item) => [item.key, item])), [stones]);
+
+  const selectStone = (item: (typeof stones)[number]) => setCostSelection({ job: item.job, engraving: item.engraving });
 
   const todayCount = useMemo(
     () => Object.values(prices).filter((entry) => isToday(entry.createdAt)).length,
@@ -273,8 +248,8 @@ export function InscriptionPriceClient() {
             <div className="space-y-2.5">
               <h2 className="text-sm font-bold">영혼 계약서</h2>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
-                {contracts.map((item) => (
-                  <CompactPriceCard key={item.key} item={item} onSelect={() => openItem(item)} />
+                {INSCRIPTION_JOBS.map((j) => (
+                  <CompactPriceCard key={j.id} title={SOUL_CONTRACT[j.id]} image={soulContractImage(j.id)} price={SOUL_CONTRACT_PRICE} />
                 ))}
               </div>
             </div>
@@ -317,7 +292,7 @@ export function InscriptionPriceClient() {
               </SegmentBar>
               <div data-tour="view" className="ml-auto shrink-0">
                 <SegmentBar>
-                  {([["grid", LayoutGrid, "카드 보기"], ["group", Layers, "각인별 묶어 보기"], ["list", List, "목록 보기"]] as const).map(([mode, Icon, label]) => (
+                  {([["group", Layers, "각인별 묶어 보기"], ["list", List, "목록 보기"]] as const).map(([mode, Icon, label]) => (
                     <SegmentButton key={mode} active={view === mode} onClick={() => setView(mode)} title={label}>
                       <Icon className="w-3.5 h-3.5" />
                     </SegmentButton>
@@ -326,17 +301,7 @@ export function InscriptionPriceClient() {
               </div>
             </div>
 
-            {view === "grid" ? (
-              <div data-tour="stones" className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3">
-                {stones.map((item) => (
-                  <InscriptionPriceCard
-                    key={item.key}
-                    item={item}
-                    onSelect={() => openItem(item)}
-                  />
-                ))}
-              </div>
-            ) : view === "group" ? (
+            {view === "group" ? (
               <div data-tour="stones" className="space-y-6">
                 {rows.map(({ rowKey, jobId, engraving, meta }) => (
                   <div key={rowKey} className="space-y-2.5">
@@ -347,7 +312,7 @@ export function InscriptionPriceClient() {
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3">
                       {visibleGrades.map((grade) => {
                         const item = stoneByKey.get(inscriptionStoneKey(jobId, engraving, grade))!;
-                        return <InscriptionPriceCard key={item.key} item={item} onSelect={() => openItem(item)} />;
+                        return <InscriptionPriceCard key={item.key} item={item} onSelect={() => selectStone(item)} />;
                       })}
                     </div>
                   </div>
@@ -383,10 +348,9 @@ export function InscriptionPriceClient() {
                         const entry = prices[key];
                         const image = inscriptionStoneImage(jobId, grade);
                         return (
-                          <button
+                          <div
                             key={grade}
-                            onClick={() => setTarget({ key, title: `${STONE_STATS[grade].label} ${meta.name} 각인석`, image })}
-                            className="flex flex-col items-end gap-0.5 rounded-lg border border-transparent px-2 py-1.5 hover:border-border hover:bg-muted/40 transition-colors cursor-pointer"
+                            className="flex flex-col items-end gap-0.5 px-2 py-1.5"
                           >
                             <span className="sm:hidden flex items-center gap-1 text-[10px] font-bold text-muted-foreground">
                               <img src={image} alt="" className="w-3.5 h-3.5 [image-rendering:pixelated]" />
@@ -401,7 +365,7 @@ export function InscriptionPriceClient() {
                                 {formatRelativeTime(entry.createdAt)}
                               </span>
                             )}
-                          </button>
+                          </div>
                         );
                       })}
                     </div>
@@ -419,12 +383,6 @@ export function InscriptionPriceClient() {
           </aside>
         </div>
       </div>
-
-      <InscriptionPriceDetailDialog
-        target={target}
-        current={target ? prices[target.key] : undefined}
-        onClose={() => setTarget(null)}
-      />
     </div>
   );
 }

@@ -15,7 +15,6 @@ import { reportPrices, type PriceReport } from '@/features/(home)/admin/verify/p
 import { EXPLORATION_KEY_BY_NAME, INSCRIPTION_KEY_BY_NAME } from '@/features/(home)/admin/verify/parse-mark-prices';
 import { EXPLORATION_PRICES_KEY, useLatestExplorationPrices } from '@/shared/hooks/use-exploration-prices';
 import {
-  INSCRIPTION_HISTORY_KEY,
   INSCRIPTION_PRICES_KEY,
   INSCRIPTION_SPARKLINES_KEY,
   useLatestInscriptionPrices,
@@ -68,7 +67,6 @@ export default function AdminVerifyPage() {
     mutationFn: (rows: PriceReport[]) => reportPrices("inscription_price_reports", rows),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: INSCRIPTION_PRICES_KEY });
-      queryClient.invalidateQueries({ queryKey: INSCRIPTION_HISTORY_KEY });
       queryClient.invalidateQueries({ queryKey: INSCRIPTION_SPARKLINES_KEY });
       toast.success("시세가 등록되었습니다.");
     },
