@@ -38,39 +38,27 @@ export function RarityTag({ rarity }: { rarity: InscriptionGrade }) {
   );
 }
 
-export function CompactPriceCard({ title, image, price }: { title: string; image: string; price: number }) {
-  return (
-    <div className="flex items-center gap-2.5 rounded-xl bg-card border border-border/60 px-3 py-2.5 min-w-0">
-      <img src={image} alt="" className="w-7 h-7 shrink-0 [image-rendering:pixelated]" />
-      <div className="min-w-0 flex-1">
-        <p className="text-[11px] text-muted-foreground truncate">{title}</p>
-        <span className="text-sm font-extrabold tabular-nums">{price.toLocaleString()}</span>
-      </div>
-    </div>
-  );
-}
-
 export function InscriptionPriceCard({ item, onSelect }: Props) {
   const { title, image, entry, sparkline } = item;
   return (
     <button
       onClick={onSelect}
-      className="flex flex-col text-left rounded-2xl bg-card border border-border/60 p-3 sm:p-4 hover:border-foreground/30 hover:shadow-sm transition-all cursor-pointer"
+      className="flex flex-col text-left rounded-lg bg-card border border-border/60 p-2 hover:border-foreground/30 hover:shadow-sm transition-all cursor-pointer min-w-0"
     >
-      <div className="relative flex items-center justify-center h-20 rounded-xl bg-muted/40">
-        <img src={image} alt={title} className="w-12 h-12 sm:w-14 sm:h-14 [image-rendering:pixelated]" />
+      <div className="relative flex items-center justify-center h-10 rounded-md bg-muted/40">
+        <img src={image} alt={title} className="w-7 h-7 [image-rendering:pixelated]" />
       </div>
 
-      <p className="mt-3 text-sm sm:text-[15px] font-semibold truncate w-full">{title}</p>
+      <p className="mt-1.5 text-[11px] font-semibold truncate w-full">{title}</p>
 
-      <div className="mt-1.5 flex items-end justify-between gap-2">
-        <span className="flex items-center gap-1 text-base sm:text-lg font-extrabold tabular-nums">
+      <div className="mt-0.5 flex items-end justify-between gap-1">
+        <span className="flex items-center gap-1 text-xs font-extrabold tabular-nums">
           {entry ? entry.price.toLocaleString() : <span className="text-muted-foreground/40">—</span>}
         </span>
-        <ChangeRate entry={entry} className="text-sm sm:text-base" />
+        <ChangeRate entry={entry} className="text-[10px]" />
       </div>
 
-      {sparkline.length >= 2 && <Sparkline values={sparkline} className="mt-2.5 w-full h-12" />}
+      {sparkline.length >= 2 && <Sparkline values={sparkline} className="mt-1.5 w-full h-6" />}
     </button>
   );
 }

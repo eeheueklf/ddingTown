@@ -1,18 +1,15 @@
 "use client"
 
-import { flushSync } from "react-dom";
 import type { DriveStep } from "driver.js";
 import { STORAGE_KEYS } from "@/lib/config/storage-keys";
 import { usePageTour } from "@/shared/hooks/use-page-tour";
 
-type View = "group" | "list";
-
-const buildSteps = (showList: () => void): DriveStep[] => [
+const STEPS: DriveStep[] = [
   {
     element: "[data-tour='view']",
     popover: {
       title: "보기 방식",
-      description: "각인별 묶어 보기와 목록 보기 중에서 고를 수 있어요.",
+      description: "각인별 묶어 보기와 텍스트로 보기 중에서 고를 수 있어요.",
       side: "bottom",
     },
   },
@@ -21,18 +18,6 @@ const buildSteps = (showList: () => void): DriveStep[] => [
     popover: {
       title: "각인 선택",
       description: "카드를 누르면 오른쪽 각인 비용 & 성공률 정보에 바로 반영돼요.",
-      side: "right",
-      onNextClick: (_element, _step, { driver }) => {
-        showList();
-        driver.moveNext();
-      },
-    },
-  },
-  {
-    element: "[data-tour='engraving']",
-    popover: {
-      title: "목록 보기에서 각인 선택",
-      description: "목록 보기에서 각인 이름을 누르면 오른쪽 각인 비용 & 성공률 정보에 바로 반영돼요.",
       side: "right",
     },
   },
@@ -46,9 +31,6 @@ const buildSteps = (showList: () => void): DriveStep[] => [
   },
 ];
 
-export function useInscriptionPriceTour(view: View, setView: (view: View) => void) {
-  return usePageTour(STORAGE_KEYS.HUNTER_INSCRIPTION_PRICE_TOUR_SEEN, () => ({
-    steps: buildSteps(() => flushSync(() => setView("list"))),
-    onEnd: () => setView(view),
-  }));
+export function useInscriptionPriceTour() {
+  return usePageTour(STORAGE_KEYS.HUNTER_INSCRIPTION_PRICE_TOUR_SEEN, () => ({ steps: STEPS }));
 }
