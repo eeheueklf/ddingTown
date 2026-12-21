@@ -1,10 +1,19 @@
-import * as amplitude from '@amplitude/analytics-browser'
+type AmplitudeSdk = typeof import('@amplitude/analytics-browser')
+
+const apiKey = process.env.NEXT_PUBLIC_AMPLITUDE_API_KEY
+let sdk: Promise<AmplitudeSdk> | null = null
+
+function withSdk(fn: (amplitude: AmplitudeSdk) => void) {
+  if (typeof window === 'undefined' || !apiKey) return
+  sdk ??= new Promise<void>((resolve) => {
+    if ('requestIdleCallback' in window) requestIdleCallback(() => resolve(), { timeout: 3000 })
+    else setTimeout(resolve, 1000)
+  }).then(() => import('@amplitude/analytics-browser'))
+  sdk.then(fn).catch(() => {})
+}
 
 export function init() {
-  if (typeof window === 'undefined') return
-  const apiKey = process.env.NEXT_PUBLIC_AMPLITUDE_API_KEY
-  if (!apiKey) return
-  amplitude.init(apiKey, {
+  withSdk((amplitude) => amplitude.init(apiKey!, {
     autocapture: {
       sessions: true,
       pageViews: { trackHistoryChanges: 'pathOnly' },
@@ -12,29 +21,28 @@ export function init() {
       fileDownloads: false,
       formInteractions: false,
     },
-  })
+  }))
 }
 
 export function trackEvent(name: string, properties?: Record<string, unknown>) {
-  if (typeof window === 'undefined') return
-  amplitude.track(name, properties)
+  withSdk((amplitude) => amplitude.track(name, properties))
 }
 
 export function identifyUser(userId: string, properties?: Record<string, unknown>) {
-  if (typeof window === 'undefined') return
-  amplitude.setUserId(userId)
-  if (properties) {
-    const identify = new amplitude.Identify()
-    for (const [key, value] of Object.entries(properties)) {
-      if (value !== null && value !== undefined) {
-        identify.set(key, value as string | number | boolean)
+  withSdk((amplitude) => {
+    amplitude.setUserId(userId)
+    if (properties) {
+      const identify = new amplitude.Identify()
+      for (const [key, value] of Object.entries(properties)) {
+        if (value !== null && value !== undefined) {
+          identify.set(key, value as string | number | boolean)
+        }
       }
+      amplitude.identify(identify)
     }
-    amplitude.identify(identify)
-  }
+  })
 }
 
 export function resetUser() {
-  if (typeof window === 'undefined') return
-  amplitude.reset()
+  withSdk((amplitude) => amplitude.reset())
 }
