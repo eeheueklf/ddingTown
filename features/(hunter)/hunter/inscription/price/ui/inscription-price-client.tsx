@@ -128,8 +128,8 @@ function SegmentButton({ active, onClick, title, activeClass, dot, children }: {
 
 export function InscriptionPriceClient() {
   const { prices, sparklines } = useInscriptionPrices();
-  const [storedView, setView] = useLocalStorage<ViewMode>(STORAGE_KEYS.HUNTER_INSCRIPTION_PRICE_VIEW, "group");
-  const view: ViewMode = storedView === "text" ? "text" : "group";
+  const [storedView, setView] = useLocalStorage<ViewMode>(STORAGE_KEYS.HUNTER_INSCRIPTION_PRICE_VIEW, "text");
+  const view: ViewMode = storedView === "group" ? "group" : "text";
   const [storedJob, setJob] = useLocalStorage<JobFilter>(STORAGE_KEYS.HUNTER_INSCRIPTION_PRICE_JOB, "all");
   const job: JobFilter = INSCRIPTION_JOBS.some((j) => j.id === storedJob) ? storedJob : "all";
   const [gradeFilter, setGradeFilter] = useState<GradeFilter>("all");
@@ -300,15 +300,9 @@ export function InscriptionPriceClient() {
               </div>
             ) : (
               <div className="space-y-4">
-                <div className="space-y-1">
-                  <p className="text-[10px] text-muted-foreground">
-                    각인석을 누르면 오른쪽 카드에서 선택됩니다
-                  </p>
-                </div>
 
                 {textSections.map((section, si) => (
                   <div key={section.key}>
-                    <span className="text-[10px] font-bold text-muted-foreground block mb-1.5">{section.label}</span>
                     <div className="overflow-hidden border border-border/40 rounded-xl">
                       <div className={cn(TEXT_ROW_GRID, "px-3 py-1.5 bg-muted/40 border-b border-border/40 text-[11px] font-black")}>
                         <span>각인석</span>
