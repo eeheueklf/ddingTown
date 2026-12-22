@@ -5,6 +5,7 @@ import { ExternalLink, ChevronDown } from 'lucide-react';
 import Link from 'next/link';
 import { cn } from '@/lib/utils/format';
 import { ConfigTabBar } from '@/shared/components/config-tab-bar';
+import { Tabs, TabsContent } from '@/shared/ui/tabs';
 import { Label } from '@/shared/ui/label';
 import { SliderInput } from '@/shared/components/slider-input';
 import { useMiningSimulator } from '../hooks/useMiningSimulator';
@@ -60,10 +61,15 @@ function ExpertSection({
 }
 
 const CONFIG_TABS = [
-  { key: 'basic' as const, label: '기본' },
-  { key: 'price' as const, label: '시세' },
-  { key: 'stat' as const, label: '스탯' },
-  { key: 'engraving' as const, label: '각인' },
+  { key: 'basic', label: '기본' },
+  { key: 'price', label: '시세' },
+  { key: 'stat', label: '스탯' },
+  { key: 'engraving', label: '각인' },
+];
+
+const ENGRAVING_TABS = [
+  { key: 'revenue', label: '광석 & 유물', keys: ['MINERAL_LUCK', 'RELIC_SEARCH', 'MINE_CART', 'MINER_ROULETTE'] },
+  { key: 'utility', label: '코비 & 특수', keys: ['KOBI_SEARCH', 'GEM_KOBI', 'RADIANCE_SEARCH'] },
 ];
 
 export function MiningGuideClient() {
@@ -87,14 +93,14 @@ export function MiningGuideClient() {
   } = useMiningSimulator();
 
   const [fluorescentTableOpen, setFluorescentTableOpen] = useState(false);
-  const [activeConfigTab, setActiveConfigTab] = useState<'basic' | 'price' | 'stat' | 'engraving'>('basic');
+  const [activeConfigTab, setActiveConfigTab] = useState('basic');
   const [itemsCollapsed, setItemsCollapsed] = useState(false);
   const [openExpertSections, setOpenExpertSections] = useState<Record<string, boolean>>({
     island: true, gem: true, fluorescent: true,
   });
   const toggleExpertSection = (key: string) =>
     setOpenExpertSections(prev => ({ ...prev, [key]: !prev[key] }));
-  const [activeEngravingTab, setActiveEngravingTab] = useState<'revenue' | 'utility'>('revenue');
+  const [activeEngravingTab, setActiveEngravingTab] = useState('revenue');
 
   const inactiveEngravings = (() => {
     const items: { label: string; minEnhance: number }[] = [];
@@ -127,11 +133,11 @@ export function MiningGuideClient() {
           <div className="lg:col-span-5 space-y-4 lg:sticky lg:top-20 lg:self-start">
             <section className="bg-card rounded-2xl shadow-sm border border-border overflow-hidden">
 
-              <ConfigTabBar tabs={CONFIG_TABS} activeTab={activeConfigTab} onTabChange={(key) => setActiveConfigTab(key as typeof activeConfigTab)} />
+              <Tabs value={activeConfigTab} onValueChange={setActiveConfigTab} className="gap-0">
+                <ConfigTabBar tabs={CONFIG_TABS} />
 
-              {/* Tab: 기본 세팅 */}
-              {activeConfigTab === 'basic' && (
-                <div className="p-6 space-y-5">
+                {/* Tab: 기본 세팅 */}
+                <TabsContent value="basic" className="p-6 space-y-5">
                   <TargetOreSelector targetOre={targetOre} updateConfig={updateConfig} />
 
                   <TorchConfig
@@ -217,12 +223,10 @@ export function MiningGuideClient() {
                       </button>
                     </div>
                   </div>
-                </div>
-              )}
+                </TabsContent>
 
-              {/* Tab: 시세 */}
-              {activeConfigTab === 'price' && (
-                <div className="p-6 space-y-5">
+                {/* Tab: 시세 */}
+                <TabsContent value="price" className="p-6 space-y-5">
                   <div className="space-y-3">
                     <Label className="text-xs text-muted-foreground font-semibold">기본 시세</Label>
                     <div className="grid grid-cols-2 gap-3">
@@ -288,12 +292,10 @@ export function MiningGuideClient() {
                       </div>
                     </div>
                   </div>
-                </div>
-              )}
+                </TabsContent>
 
-              {/* Tab: 스탯 & 장비 */}
-              {activeConfigTab === 'stat' && (
-                <div className="p-6 space-y-5">
+                {/* Tab: 스탯 & 장비 */}
+                <TabsContent value="stat" className="p-6 space-y-5">
                   <div className="space-y-4">
                     <div className="space-y-1.5">
                       <Label className="text-xs text-muted-foreground">곡괭이 강화 단계</Label>
@@ -401,12 +403,10 @@ export function MiningGuideClient() {
                       스펙은 전문가 세팅 페이지에 저장된 값을 사용합니다.
                     </p>
                   </div>
-                </div>
-              )}
+                </TabsContent>
 
-              {/* Tab: 각인 */}
-              {activeConfigTab === 'engraving' && (
-                <div className="p-4 space-y-4">
+                {/* Tab: 각인 */}
+                <TabsContent value="engraving" className="p-4 space-y-4">
                   <div className="flex items-center justify-between px-1">
                     <label className="text-xs text-muted-foreground">현재 각인 레벨</label>
                     <Link href="/miner/inscription" prefetch={false} className="flex items-center gap-1 text-[10px] text-primary hover:underline font-medium">
@@ -415,53 +415,25 @@ export function MiningGuideClient() {
                     </Link>
                   </div>
 
-                  <div className="flex p-0.5 bg-muted/40 rounded-lg">
-                    <button
-                      type="button"
-                      onClick={() => setActiveEngravingTab('revenue')}
-                      className={cn(
-                        "flex-1 py-1.5 text-xs font-semibold rounded-md transition-all",
-                        activeEngravingTab === 'revenue'
-                          ? "bg-card text-foreground shadow-sm"
-                          : "text-muted-foreground hover:text-foreground"
-                      )}
-                    >
-                      광석 & 유물
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setActiveEngravingTab('utility')}
-                      className={cn(
-                        "flex-1 py-1.5 text-xs font-semibold rounded-md transition-all",
-                        activeEngravingTab === 'utility'
-                          ? "bg-card text-foreground shadow-sm"
-                          : "text-muted-foreground hover:text-foreground"
-                      )}
-                    >
-                      코비 & 특수
-                    </button>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-3">
-                    {ENGRAVING_KEYS.filter((item) => {
-                      if (activeEngravingTab === 'revenue') {
-                        return item.key === 'MINERAL_LUCK' || item.key === 'RELIC_SEARCH' || item.key === 'MINE_CART' || item.key === 'MINER_ROULETTE';
-                      } else {
-                        return item.key === 'KOBI_SEARCH' || item.key === 'GEM_KOBI' || item.key === 'RADIANCE_SEARCH';
-                      }
-                    }).map((item) => (
-                      <EngravingCard
-                        key={item.key}
-                        engravingKey={item.key}
-                        value={engraving[item.simKey]}
-                        max={item.max}
-                        pickaxeStage={pickaxeStage}
-                        isActive={!!simulationResult.engravingActive[item.simKey]}
-                        onValueChange={(v) => updateEngraving(item.key, v)}
-                        customIcon={item.customIcon}
-                      />
+                  <Tabs value={activeEngravingTab} onValueChange={setActiveEngravingTab} className="gap-4">
+                    <ConfigTabBar variant="segment" tabs={ENGRAVING_TABS} />
+                    {ENGRAVING_TABS.map((tab) => (
+                      <TabsContent key={tab.key} value={tab.key} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-3">
+                        {ENGRAVING_KEYS.filter((item) => tab.keys.includes(item.key)).map((item) => (
+                          <EngravingCard
+                            key={item.key}
+                            engravingKey={item.key}
+                            value={engraving[item.simKey]}
+                            max={item.max}
+                            pickaxeStage={pickaxeStage}
+                            isActive={!!simulationResult.engravingActive[item.simKey]}
+                            onValueChange={(v) => updateEngraving(item.key, v)}
+                            customIcon={item.customIcon}
+                          />
+                        ))}
+                      </TabsContent>
                     ))}
-                  </div>
+                  </Tabs>
 
                   <p className="text-[10px] text-muted-foreground/70 px-1">
                     모든 각인 효과가 수익에 반영됩니다. (곡괭이 강화 단계를 달성해야 활성화됩니다.)
@@ -474,8 +446,8 @@ export function MiningGuideClient() {
                       ))}
                     </div>
                   )}
-                </div>
-              )}
+                </TabsContent>
+              </Tabs>
 
             </section>
 

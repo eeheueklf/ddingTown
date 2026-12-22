@@ -5,6 +5,7 @@ import { cdn } from '@/lib/utils/cdn'
 import { useMemo, useState, useEffect, useRef, type ReactNode } from "react";
 import { Fish, FlaskConical, SlidersHorizontal, ExternalLink, ChevronDown } from "lucide-react";
 import { ConfigTabBar } from "@/shared/components/config-tab-bar";
+import { Tabs, TabsContent } from "@/shared/ui/tabs";
 import { Label } from "@/shared/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/ui/select";
 import { SliderInput } from "@/shared/components/slider-input";
@@ -112,6 +113,11 @@ const CONFIG_TABS = [
   { key: 'basic', label: '기본 설정' },
   { key: 'stat', label: '전문가' },
   { key: 'engraving', label: '각인' },
+];
+
+const ENGRAVING_TABS = [
+  { key: 'seafood', label: '어패류 & 조개' },
+  { key: 'other', label: '기타' },
 ];
 
 function ExpertSection({
@@ -234,7 +240,7 @@ export function StaminaCalcClient() {
   });
   const toggleExpertSection = (key: string) =>
     setOpenExpertSections(prev => ({ ...prev, [key]: !prev[key] }));
-  const [activeEngravingTab, setActiveEngravingTab] = useState<'seafood' | 'other'>('seafood');
+  const [activeEngravingTab, setActiveEngravingTab] = useState('seafood');
   const [revenueMode, setRevenueMode] = useState<"all" | "alchemy" | "seafood">("all");
   const [whaleTableOpen, setWhaleTableOpen] = useState(false);
   const [babyFishTableOpen, setBabyFishTableOpen] = useState(false);
@@ -364,11 +370,11 @@ export function StaminaCalcClient() {
 
               <section className="bg-card rounded-2xl shadow-sm border border-border overflow-hidden">
 
-                <ConfigTabBar tabs={CONFIG_TABS} activeTab={activeConfigTab} onTabChange={setActiveConfigTab} />
+                <Tabs value={activeConfigTab} onValueChange={setActiveConfigTab} className="gap-0">
+                  <ConfigTabBar tabs={CONFIG_TABS} />
 
-                {/* Tab: 스태미나 */}
-                {activeConfigTab === 'basic' && (
-                  <div className="p-6 space-y-5">
+                  {/* Tab: 스태미나 */}
+                  <TabsContent value="basic" className="p-6 space-y-5">
                     <div className="space-y-1.5">
                       <Label className="text-xs text-muted-foreground">세이지 낚싯대 강화 단계</Label>
                       <Select
@@ -425,12 +431,10 @@ export function StaminaCalcClient() {
                         </button>
                       ))}
                     </div>
-                  </div>
-                )}
+                  </TabsContent>
 
-                {/* Tab: 스탯 & 장비 */}
-                {activeConfigTab === 'stat' && (
-                  <div className="p-6 space-y-5">
+                  {/* Tab: 스탯 & 장비 */}
+                  <TabsContent value="stat" className="p-6 space-y-5">
                     <div>
                       <div className="flex items-center justify-between">
                         <label className="text-xs text-muted-foreground">현재 전문가 레벨</label>
@@ -553,12 +557,10 @@ export function StaminaCalcClient() {
                         낚싯대를 장착해야 어패류가 드롭됩니다. 강수를 선택해주세요.
                       </div>
                     )}
-                  </div>
-                )}
+                  </TabsContent>
 
-                {/* Tab: 각인 */}
-                {activeConfigTab === 'engraving' && (
-                  <div className="p-4 space-y-3">
+                  {/* Tab: 각인 */}
+                  <TabsContent value="engraving" className="p-4 space-y-3">
                     <div className="flex items-center justify-between">
                       <label className="text-xs text-muted-foreground">현재 각인 레벨</label>
                       <Link href="/fisher/inscription" prefetch={false} className="flex items-center gap-1 text-[10px] text-primary hover:underline font-medium">
@@ -567,52 +569,32 @@ export function StaminaCalcClient() {
                       </Link>
                     </div>
 
-                    <div className="flex p-0.5 bg-muted/40 rounded-lg">
-                      <button
-                        type="button"
-                        onClick={() => setActiveEngravingTab('seafood')}
-                        className={cn(
-                          "flex-1 py-1.5 text-xs font-semibold rounded-md transition-all",
-                          activeEngravingTab === 'seafood'
-                            ? "bg-card text-foreground shadow-sm"
-                            : "text-muted-foreground hover:text-foreground"
-                        )}
-                      >
-                        어패류 & 조개
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setActiveEngravingTab('other')}
-                        className={cn(
-                          "flex-1 py-1.5 text-xs font-semibold rounded-md transition-all",
-                          activeEngravingTab === 'other'
-                            ? "bg-card text-foreground shadow-sm"
-                            : "text-muted-foreground hover:text-foreground"
-                        )}
-                      >
-                        기타
-                      </button>
-                    </div>
-
-                    {FISHER_ENGRAVING_KEYS.filter((item) => item.tab === activeEngravingTab).map((item) => (
-                      <EngravingCard
-                        key={item.key}
-                        meta={FISHER_INSCRIPTION_META[item.key]}
-                        engravingData={FISHER_INSCRIPTION_ENGRAVING[item.key]}
-                        value={engraving[item.simKey]}
-                        max={item.max}
-                        isActive={forward.engravingActive[item.simKey]}
-                        onValueChange={(v) => updateEngraving(item.key, v)}
-                        getEffectText={(v) => getFisherEffectText(item.key, v)}
-                        toolLabel="낚싯대"
-                        customIcon={ENGRAVING_IMG[item.key]}
-                      />
-                    ))}
+                    <Tabs value={activeEngravingTab} onValueChange={setActiveEngravingTab} className="gap-3">
+                      <ConfigTabBar variant="segment" tabs={ENGRAVING_TABS} />
+                      {ENGRAVING_TABS.map((tab) => (
+                        <TabsContent key={tab.key} value={tab.key} className="space-y-3">
+                          {FISHER_ENGRAVING_KEYS.filter((item) => item.tab === tab.key).map((item) => (
+                            <EngravingCard
+                              key={item.key}
+                              meta={FISHER_INSCRIPTION_META[item.key]}
+                              engravingData={FISHER_INSCRIPTION_ENGRAVING[item.key]}
+                              value={engraving[item.simKey]}
+                              max={item.max}
+                              isActive={forward.engravingActive[item.simKey]}
+                              onValueChange={(v) => updateEngraving(item.key, v)}
+                              getEffectText={(v) => getFisherEffectText(item.key, v)}
+                              toolLabel="낚싯대"
+                              customIcon={ENGRAVING_IMG[item.key]}
+                            />
+                          ))}
+                        </TabsContent>
+                      ))}
+                    </Tabs>
                     <p className="text-[10px] text-muted-foreground/70">
                       정령 고래 / 어부 룰렛 / 어패 행운 효과는 평균 기댓값으로 반영됩니다.
                     </p>
-                  </div>
-                )}
+                  </TabsContent>
+                </Tabs>
 
               </section>
 
