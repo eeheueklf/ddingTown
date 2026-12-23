@@ -1,14 +1,15 @@
 "use client"
 
-import { useState, useCallback, useEffect } from "react"
+import { useState, useCallback, useEffect, useRef } from "react"
 
 export function useLocalStorage<T>(key: string, initial: T) {
   const [value, setValue] = useState<T>(initial);
+  const initialRef = useRef(initial);
 
   useEffect(() => {
     try {
       const stored = localStorage.getItem(key);
-      if (stored !== null) setValue(JSON.parse(stored) as T);
+      setValue(stored !== null ? (JSON.parse(stored) as T) : initialRef.current);
     } catch {}
   }, [key]);
 

@@ -467,3 +467,14 @@ html {
 .driver-popover .driver-popover-arrow-side-right { border-right-color: var(--popover); }
 .driver-popover .driver-popover-arrow-side-top { border-top-color: var(--popover); }
 .driver-popover .driver-popover-arrow-side-bottom { border-bottom-color: var(--popover); }
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

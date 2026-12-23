@@ -6,7 +6,6 @@ import { useUser } from "@/features/_layouts/hooks/useUser"
 import Link from "next/link"
 import { Globe, Lock, Calendar, MapPin, Sparkles, Trophy, Settings, Briefcase, Home } from "lucide-react"
 import { cn } from "@/lib/utils/format"
-import { motion } from "framer-motion"
 import { DEFAULT_DISCORD_AVATAR, MINECRAFT_BODY_API } from "@/features/(home)/auth/constants/profile-constants"
 import { createBrowserClient } from '@supabase/ssr'
 import { jobCategories } from "@/lib/config/menu"
@@ -61,19 +60,15 @@ export function ProfileCard() {
 
             {/* 풀바디 캐릭터 */}
             <div className="relative w-full h-[160px] flex items-center justify-center select-none z-10">
-              <div className="absolute bottom-2 w-28 h-5 bg-black/20 rounded-full filter blur-md animate-pulse" />
+              <div className="absolute bottom-2 w-28 h-5 bg-black/20 rounded-full filter blur-md" />
               <div className="absolute bottom-3 w-24 h-2 bg-border/40 border border-border/60 rounded-full shadow-inner" />
-              <motion.div
-                animate={{ y: [0, -6, 0] }}
-                transition={{ repeat: Infinity, duration: 4, ease: "easeInOut" }}
-                className="relative w-[90px] h-[155px]"
-              >
+              <div className="relative w-[90px] h-[155px]">
                 <img
                   src={MINECRAFT_BODY_API(user.minecraft_id || "")}
                   alt="Minecraft full body preview"
                   className="absolute inset-0 w-full h-full object-contain filter drop-shadow-[0_10px_15px_rgba(0,0,0,0.3)] hover:scale-105 transition-transform duration-300 dark:saturate-[0.85]"
                 />
-              </motion.div>
+              </div>
             </div>
           </div>
 
