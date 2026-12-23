@@ -17,7 +17,7 @@ import { useImageExport } from "@/shared/hooks/use-image-export";
 import { RECEIPT_CLIP_PATH } from "@/lib/utils/receipt";
 import { useLocalStorage } from "@/shared/hooks/use-local-storage";
 import { STORAGE_KEYS } from "@/lib/config/storage-keys";
-import { cn, fmtQty } from "@/lib/utils/format";
+import { cn, fmtQty, formatNum } from "@/lib/utils/format";
 import { useMiningRevenueCalculator } from "../hooks/use-mining-revenue-calculator";
 
 type TabValue = "drops" | "gem-craft" | "ingot" | "fluorescent" | "misc";
@@ -43,10 +43,6 @@ import {
 } from "../lib/calculate-mining-revenue";
 
 const ORE_OPTIONS: OreType[] = ["corum", "leaftone", "serent"];
-
-function formatNum(n: number) {
-  return Math.round(n).toLocaleString();
-}
 
 
 function skillEffect(data: { effect: number }[], level: number) {

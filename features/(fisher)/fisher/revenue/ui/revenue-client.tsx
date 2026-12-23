@@ -21,7 +21,7 @@ const ALCHEMY_TIER_IMAGE: Record<number, string> = {
 import { CRAFT_RECIPES, ITEM_IMAGES } from "@/lib/data/fisher_crafts";
 import { BABY_FISH_DROPS } from "@/lib/data/fisher_engraving";
 import { StackInput } from "@/shared/components/stack-input";
-import { cn } from "@/lib/utils/format";
+import { cn, formatNum } from "@/lib/utils/format";
 import { STORAGE_KEYS } from "@/lib/config/storage-keys";
 import { ImageExportButtons } from "@/shared/components/image-export-buttons";
 import { useImageExport } from "@/shared/hooks/use-image-export";
@@ -42,10 +42,6 @@ const TABS = [
   { value: "baby-fish", label: "물고기", active: "bg-emerald-500/10 shadow-sm text-emerald-500 border border-emerald-500/25", dot: "bg-emerald-500" },
   { value: "misc", label: "기타", active: "bg-slate-500/10 shadow-sm text-slate-500 border border-slate-500/25", dot: "bg-slate-500" },
 ] as const;
-
-function formatNum(n: number) {
-  return Math.round(n).toLocaleString();
-}
 
 function ReceiptDivider({ char }: { char: "-" | "=" }) {
   return (

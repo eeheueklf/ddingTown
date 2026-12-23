@@ -2,7 +2,7 @@
 
 import { useMemo, useState, type ReactNode } from "react"
 import { CircleHelp, ExternalLink, Layers, List } from "lucide-react"
-import { cn } from "@/lib/utils/format"
+import { cn, formatRelativeTime, formatDateTime, isToday } from "@/lib/utils/format"
 import { useLocalStorage } from "@/shared/hooks/use-local-storage"
 import { STORAGE_KEYS } from "@/lib/config/storage-keys"
 import {
@@ -34,27 +34,6 @@ const SORT_OPTIONS: { id: SortKey; label: string }[] = [
   { id: "rise", label: "급상승순" },
   { id: "fall", label: "급하락순" },
 ]
-
-function formatRelativeTime(isoString: string): string {
-  const diff = Date.now() - new Date(isoString).getTime();
-  const minutes = Math.floor(diff / 60000);
-  if (minutes < 1) return "방금";
-  if (minutes < 60) return `${minutes}분 전`;
-  const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours}시간 전`;
-  const days = Math.floor(hours / 24);
-  return `${days}일 전`;
-}
-
-function formatDateTime(isoString: string): string {
-  const d = new Date(isoString);
-  const hhmm = d.toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit", hour12: false });
-  return `${String(d.getFullYear()).slice(2)}/${String(d.getMonth() + 1).padStart(2, "0")}/${String(d.getDate()).padStart(2, "0")} ${hhmm}`;
-}
-
-function isToday(isoString: string): boolean {
-  return new Date(isoString).toDateString() === new Date().toDateString();
-}
 
 function changeRate(entry: InscriptionPriceEntry | undefined): number | null {
   if (!entry || entry.prevPrice === null || entry.prevPrice <= 0) return null;

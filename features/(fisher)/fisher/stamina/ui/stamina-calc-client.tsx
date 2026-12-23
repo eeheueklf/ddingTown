@@ -17,7 +17,7 @@ import { FISHER_SKILL_DATA } from "@/lib/data/fisher_info";
 import { calculateSeafoodProfitIlp } from "@/features/(fisher)/fisher/calculator/lib/calculate-seafood-profit-ilp";
 import { calculateCraftTime, formatCraftTime } from "@/features/(fisher)/fisher/calculator/lib/calculate-craft-time";
 import { CoinIcon } from "@/shared/components/coin-icon";
-import { cn } from "@/lib/utils/format";
+import { cn, formatNum, formatGold, formatSetRest } from "@/lib/utils/format";
 import { simulateStamina } from "../lib/stamina-simulator";
 import { recommendExperts, type EngravingConfig, type EngravingCostConfig } from "../lib/recommend-experts";
 import { useGamePrices } from "@/shared/hooks/use-game-prices";
@@ -158,24 +158,6 @@ function ExpertIcon({ src, alt }: { src: string; alt: string }) {
       className="object-contain [image-rendering:pixelated]"
     />
   );
-}
-
-function formatNum(n: number) {
-  return Math.round(n).toLocaleString();
-}
-
-function formatGold(g: number) {
-  if (g >= 10000) return `${Math.floor(g / 10000).toLocaleString()}만`;
-  if (g >= 1000) return `${Math.floor(g / 1000).toLocaleString()}천`;
-  return g.toLocaleString();
-}
-
-const PER_SET = 64;
-function formatSets(n: number) {
-  const total = Math.round(n);
-  const sets = Math.floor(total / PER_SET);
-  const rest = total - sets * PER_SET;
-  return `${sets}셋/${rest}개`;
 }
 
 export function StaminaCalcClient() {
@@ -879,7 +861,7 @@ export function StaminaCalcClient() {
                     <div className="text-left flex flex-col gap-0.5">
                       <div className="text-[10px] text-muted-foreground">1성 어패류</div>
                       <div className="font-bold text-foreground font-mono text-sm leading-tight">
-                        {formatSets(forward.star1)}
+                        {formatSetRest(forward.star1)}
                       </div>
                       <div className="text-[9px] text-muted-foreground">
                         ({formatNum(forward.star1)}개)
@@ -894,7 +876,7 @@ export function StaminaCalcClient() {
                     <div className="text-left flex flex-col gap-0.5">
                       <div className="text-[10px] text-muted-foreground">2성 어패류</div>
                       <div className="font-bold text-foreground font-mono text-sm leading-tight">
-                        {formatSets(forward.star2)}
+                        {formatSetRest(forward.star2)}
                       </div>
                       <div className="text-[9px] text-muted-foreground">
                         ({formatNum(forward.star2)}개)
@@ -909,7 +891,7 @@ export function StaminaCalcClient() {
                     <div className="text-left flex flex-col gap-0.5">
                       <div className="text-[10px] text-amber-700 dark:text-amber-300">3성 어패류</div>
                       <div className="font-bold font-mono text-sm leading-tight text-amber-700 dark:text-amber-300">
-                        {formatSets(forward.star3)}
+                        {formatSetRest(forward.star3)}
                       </div>
                       <div className="text-[9px] text-amber-600/80 dark:text-amber-400/80 whitespace-nowrap">
                         ({formatNum(forward.star3)}개{forward.effects.starStar > 0 ? ` · 별별별 +${forward.effects.starStar}%` : ""})

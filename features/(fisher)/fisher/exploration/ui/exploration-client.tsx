@@ -29,6 +29,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/shared/ui/popover";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/shared/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/ui/select";
 import { won } from "../lib/format";
+import { formatDateTime, isToday } from "@/lib/utils/format";
 
 const VESSEL_INDEX: Record<ExplorationTier, number> = {
   C: 1,
@@ -201,16 +202,6 @@ function SlotQtyInput({
       className={`absolute bottom-0 right-0 z-10 w-9 text-white text-[13px] font-bold leading-none font-mono px-0.5 rounded-tl border-0 text-right focus:outline-none focus:ring-1 focus:ring-inset ${focusRing} [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none`}
     />
   );
-}
-
-function formatDateTime(isoString: string): string {
-  const d = new Date(isoString);
-  const hhmm = d.toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit", hour12: false });
-  return `${String(d.getFullYear()).slice(2)}/${String(d.getMonth() + 1).padStart(2, "0")}/${String(d.getDate()).padStart(2, "0")} ${hhmm}`;
-}
-
-function isToday(isoString: string): boolean {
-  return new Date(isoString).toDateString() === new Date().toDateString();
 }
 
 const LEGACY_PRICE_KEYS = ["fisher-exploration-delivery-prices", "fisher-exploration-reward-prices"];

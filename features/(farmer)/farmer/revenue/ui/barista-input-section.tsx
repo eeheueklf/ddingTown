@@ -3,16 +3,12 @@
 import Link from "next/link";
 import { RotateCcw, ExternalLink } from "lucide-react";
 import { cdn } from "@/lib/utils/cdn";
-import { cn } from "@/lib/utils/format";
+import { cn, formatNum } from "@/lib/utils/format";
 import { NPCS, NPC_GRADE_COLORS } from "@/lib/data/farmer_barista";
 import { INSTANT_COFFEE } from "../lib/calculate-barista-revenue";
 import type { useBaristaRevenueCalculator } from "../hooks/use-barista-revenue-calculator";
 
 type CalculatorApi = ReturnType<typeof useBaristaRevenueCalculator>;
-
-function formatNum(n: number) {
-  return Math.round(n).toLocaleString();
-}
 
 const NPC_GRADE_ACTIVE: Record<string, string> = {
   C: 'bg-pink-500/10 shadow-sm text-pink-500 border border-pink-500/25',
