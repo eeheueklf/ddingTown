@@ -1,10 +1,7 @@
-import { createBrowserClient } from "@supabase/ssr";
+import { getSupabaseBrowserClient } from "@/shared/service/supabase-browser-client";
 import { SOMETHING_FOOD_PROFILE_ID } from "@/lib/data/farmer_cooking";
 
-const supabase = createBrowserClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-);
+const supabase = getSupabaseBrowserClient();
 
 export type ReporterRow = {
   reporter_id: string;

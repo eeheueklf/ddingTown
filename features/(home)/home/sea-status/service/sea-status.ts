@@ -1,10 +1,7 @@
-import { createBrowserClient } from "@supabase/ssr";
+import { getSupabaseBrowserClient } from "@/shared/service/supabase-browser-client";
 import type { AreaId } from "@/lib/data/fisher_boat_fishing";
 
-const supabase = createBrowserClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-);
+const supabase = getSupabaseBrowserClient();
 
 export type SeaAreaStatusRow = {
   areaId: AreaId;

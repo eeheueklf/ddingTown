@@ -3,17 +3,14 @@
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { addVerificationComment, deleteVerificationComment, getRankBoardData, RankBoardEntry } from '../service/verificationService';
-import { createBrowserClient } from '@supabase/ssr';
+import { getSupabaseBrowserClient } from '@/shared/service/supabase-browser-client';
 import { toast } from 'sonner';
 
 export interface LevelRank {
   level: number;
   owners: RankBoardEntry[];
 }
-const supabase = createBrowserClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-);
+const supabase = getSupabaseBrowserClient();
 const LEVELS = [15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0];
 
 export function useRankBoard() {

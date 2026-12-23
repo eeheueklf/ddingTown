@@ -1,11 +1,8 @@
 // @/features/auth/service/authService.ts
-import { createBrowserClient } from "@supabase/ssr"
+import { getSupabaseBrowserClient } from "@/shared/service/supabase-browser-client"
 import { User, PrimaryJob } from "@/lib/types/user"
 
-const supabase = createBrowserClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-)
+const supabase = getSupabaseBrowserClient()
 
 /**
  * 현재 인증된 사용자 정보를 가져오고 프로필을 동기화합니다.
