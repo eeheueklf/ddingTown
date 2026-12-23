@@ -147,6 +147,7 @@ export const STORAGE_KEYS = {
   HUNTER_REVENUE_STAMINA_USED: "hunter-revenue-stamina-used",
   HUNTER_REVENUE_STAMINA_COST: "hunter-revenue-stamina-cost",
   HUNTER_REVENUE_HIDE_EXPERT: "hunter-revenue-hide-expert",
+  HUNTER_REVENUE_STONE_COUNTS: "hunter-revenue-stone-counts",
   HUNTER_INSCRIPTION_PRICE_VIEW: "hunter-inscription-price-view",
   HUNTER_INSCRIPTION_PRICE_JOB: "hunter-inscription-price-job",
   HUNTER_INSCRIPTION_PRICE_TOUR_SEEN: "hunter-inscription-price-tour-seen",
