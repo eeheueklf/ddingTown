@@ -1,6 +1,7 @@
 import { ENHANCE_DATA } from '@/lib/data/enhance';
 import { MINING_TOOL_DATA, NAV_CARGO_EV, ORE_TYPES, OreType, SKILL_DATA, DEFAULT_CANDY_RATE } from '@/lib/data/miner';
-import { MINER_ENGRAVING, MINER_INSCRIPTION_META, INSCRIPTION_GOLD, STONE_STATS, CONTRACT_REQUIRED } from '@/lib/data/inscription';
+import { MINER_ENGRAVING, MINER_INSCRIPTION_META } from '@/lib/data/inscription';
+import { calcEngravingCostBetween } from '@/lib/utils/expert-cost';
 import { GEM_TYPES, GEM_BASE_PRICES, GEM_GOD_RATES, EXPECTED_VALUE, MYTHIC_VALUE_EXPECTED, UPGRADE_CONDITIONS, BRILLIANCE_GENERATORS, SAGE_PICKAXE_BONUSES, calcLuxuryPrice, oresPerGem } from '@/lib/data/miner_gem';
 import type { GeneratorTier } from '@/lib/data/miner_gem';
 import { FLUORESCENT_RECIPES, FLUORESCENT_DROP_RATES, BASE_TAMING_RATE } from '@/lib/data/miner_fluorescent';
@@ -65,47 +66,6 @@ function getCostsBetween(skillArray: { gold: number; stone: number; point?: numb
     point += skillArray[i].point ?? 0;
   }
   return { gold, stone, point };
-}
-
-// 각인석 기대 비용 계산 — (각인석 가격 + 골드 + 계약서 비용) / 성공률 을 레벨별로 누산
-function calcEngravingCostBetween(
-  engravingKey: keyof typeof MINER_INSCRIPTION_META,
-  fromLv: number,
-  toLv: number,
-  engravingCost: {
-    contractPrice: number;
-    stonePrices: Record<string, Record<'rough' | 'neat' | 'precise', number>>;
-  },
-) {
-  const grade = MINER_INSCRIPTION_META[engravingKey].grade;
-  const stonesByKey = engravingCost.stonePrices[engravingKey];
-  const pricedGrades = (['rough', 'neat', 'precise'] as const).filter(sg => (stonesByKey?.[sg] ?? 0) > 0);
-
-  let totalCost = 0;
-  let totalContracts = 0;
-  for (let lv = fromLv + 1; lv <= toLv; lv++) {
-    const contracts = CONTRACT_REQUIRED[lv] ?? 0;
-    totalContracts += contracts;
-    const contractCostPerAttempt = contracts * engravingCost.contractPrice * 10000;
-
-    // 각인석 등급 중 가장 저렴한 기대 비용 선택 (계약서 포함)
-    let minExpected = 0;
-    if (pricedGrades.length > 0) {
-      for (const sg of pricedGrades) {
-        const stonePrice = stonesByKey?.[sg] ?? 0;
-        const expected = (stonePrice * 10000 + INSCRIPTION_GOLD[grade][sg] + contractCostPerAttempt) / STONE_STATS[sg].successRate;
-        if (minExpected === 0 || expected < minExpected) minExpected = expected;
-      }
-    } else {
-      for (const sg of ['rough', 'neat', 'precise'] as const) {
-        const expected = (INSCRIPTION_GOLD[grade][sg] + contractCostPerAttempt) / STONE_STATS[sg].successRate;
-        if (minExpected === 0 || expected < minExpected) minExpected = expected;
-      }
-    }
-
-    totalCost += minExpected;
-  }
-  return { total: totalCost, contracts: totalContracts };
 }
 
 function calcExpectedGemRevenue(oreType: OreType, profMult: number, gemGod: number): number {
@@ -509,7 +469,7 @@ export function calculateMiningSimulation(params: MiningSimulationParams) {
       const curLv = engraving[eng.simKey];
       const maxLv = MINER_ENGRAVING[eng.key].length;
       for (let lv = curLv + 1; lv <= maxLv; lv++) {
-        const { total, contracts } = calcEngravingCostBetween(eng.key, curLv, lv, engravingCost);
+        const { total, contracts } = calcEngravingCostBetween(MINER_INSCRIPTION_META[eng.key].grade, engravingCost.stonePrices[eng.key], curLv, lv, engravingCost.contractPrice);
 
         const hMineralLuck = eng.simKey === 'mineralLuck' ? lv : mineralLuck;
         const hRelicSearch = eng.simKey === 'relicSearch' ? lv : relicSearch;

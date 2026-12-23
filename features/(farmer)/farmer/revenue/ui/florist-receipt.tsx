@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { cn } from "@/lib/utils/format";
+import { cn, formatNum } from "@/lib/utils/format";
 import {
   FOOD_GRADES, CROP_IMAGE, COOKING_INGREDIENTS,
   type FoodGrade,
@@ -17,10 +17,6 @@ const GRADE_COLORS: Record<FoodGrade, string> = {
   레어: 'text-blue-800 dark:text-blue-300',
   에픽: 'text-purple-800 dark:text-purple-300',
 };
-
-function formatNum(n: number) {
-  return Math.round(n).toLocaleString();
-}
 
 type Props = {
   cookingResult: FarmerRevenueResult;

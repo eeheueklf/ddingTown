@@ -17,26 +17,10 @@ import { HUNTER_ENGRAVING, HUNTER_INSCRIPTION_META, SOUL_CONTRACT_PRICE } from '
 import { useGamePrices } from '@/shared/hooks/use-game-prices';
 import { useLocalStorage } from '@/shared/hooks/use-local-storage';
 import { recommendHunterExperts, type HunterEngravingCostConfig } from '../lib/recommend-hunter-experts';
-import { cn } from '@/lib/utils/format';
+import { ExpertSection } from '@/shared/components/expert-section';
+import { cn, formatNum, formatGold, formatSetRest } from '@/lib/utils/format';
 import { STAMINA_MIN, STAMINA_MAX, STAMINA_STEP } from '@/lib/config/stamina';
 import { useInscriptionCostPrices } from '@/shared/hooks/use-inscription-prices';
-
-const PER_SET = 64;
-function formatSets(n: number) {
-  const total = Math.round(n);
-  const sets = Math.floor(total / PER_SET);
-  const rest = total - sets * PER_SET;
-  return `${sets}셋/${rest}개`;
-}
-function formatNum(n: number) {
-  return Math.round(n).toLocaleString();
-}
-
-function formatGold(g: number) {
-  if (g >= 10000) return `${Math.floor(g / 10000).toLocaleString()}만`;
-  if (g >= 1000) return `${Math.floor(g / 1000).toLocaleString()}천`;
-  return g.toLocaleString();
-}
 
 const EXPERT_IMG: Record<string, string> = {
   predatorSpawnLevel: cdn('/img/hunter/expert/skill_hunting_12.png'),
@@ -148,41 +132,6 @@ function SectionToggle({
     </button>
   );
 }
-
-function ExpertSection({
-  title, count, activeCount, open, onToggle, children,
-}: {
-  title: string;
-  count: number;
-  activeCount: number;
-  open: boolean;
-  onToggle: () => void;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="rounded-lg bg-muted border border-border overflow-hidden">
-      <button
-        type="button"
-        onClick={onToggle}
-        className="w-full flex items-center justify-between px-3 py-2 hover:bg-muted-foreground/5 transition-colors"
-      >
-        <div className="flex items-center gap-2">
-          <span className="text-xs font-semibold text-foreground">{title}</span>
-          <span className="text-[10px] font-mono text-muted-foreground bg-background/60 border border-border rounded-full px-1.5 py-0.5">
-            {activeCount}/{count}
-          </span>
-        </div>
-        <ChevronDown className={cn("w-3.5 h-3.5 text-muted-foreground transition-transform", open && "rotate-180")} />
-      </button>
-      {open && (
-        <div className="px-3 pb-3 pt-1 space-y-4">
-          {children}
-        </div>
-      )}
-    </div>
-  );
-}
-
 
 export function HunterRevenueClient() {
   const { config, update, result, applyMarketPrices, hasMarketPrices, isLoggedIn } = useHunterRevenue();
@@ -673,7 +622,7 @@ export function HunterRevenueClient() {
                         <div className="flex flex-col gap-0.5">
                           <div className="text-[10px] text-muted-foreground">전리품</div>
                           <div className="font-bold text-foreground font-mono text-sm leading-tight">
-                            {formatSets(result.kills * SWORD_DATA[config.swordLevel - 1].lootDrops + result.lootLuckPerDay + result.rouletteLootPerDay)}
+                            {formatSetRest(result.kills * SWORD_DATA[config.swordLevel - 1].lootDrops + result.lootLuckPerDay + result.rouletteLootPerDay)}
                           </div>
                           <div className="text-[9px] text-muted-foreground">
                             ({formatNum(result.kills * SWORD_DATA[config.swordLevel - 1].lootDrops + result.lootLuckPerDay + result.rouletteLootPerDay)}개)
@@ -699,7 +648,7 @@ export function HunterRevenueClient() {
                         <div className="flex flex-col gap-0.5">
                           <div className="text-[10px] text-muted-foreground">각인석 조각</div>
                           <div className="font-bold text-foreground font-mono text-sm leading-tight">
-                            {formatSets(result.fragmentsPerDay)}
+                            {formatSetRest(result.fragmentsPerDay)}
                           </div>
                           <div className="text-[9px] text-muted-foreground">
                             ({formatNum(result.fragmentsPerDay)}개)

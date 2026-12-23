@@ -1,8 +1,8 @@
-import { ENHANCE_DATA } from "@/lib/data/enhance";
 import type { GamePrices } from "@/shared/hooks/use-game-prices";
 import { HUNTER_SKILL_DATA } from "@/lib/data/hunter_info";
 import { calculateHunterRevenue, type HunterRevenueConfig } from "./calculate-hunter-revenue";
-import { HUNTER_ENGRAVING, HUNTER_INSCRIPTION_META, CONTRACT_REQUIRED, INSCRIPTION_GOLD, STONE_STATS } from "@/lib/data/inscription";
+import { HUNTER_ENGRAVING, HUNTER_INSCRIPTION_META } from "@/lib/data/inscription";
+import { calcEngravingCostBetween, DEFAULT_GAME_PRICES, enhanceCostBetween, skillCostBetween } from "@/lib/utils/expert-cost";
 
 export interface HunterEngravingCostConfig {
   contractPrice: number;
@@ -43,84 +43,6 @@ const REVENUE_ENGRAVINGS = [
   { key: 'LOOT_LUCK' as const, simKey: 'lootLuckLevel' as const },
 ] as const;
 
-const DEFAULT_GAME_PRICES: GamePrices = {
-  skillPointPrice: 0,
-  abilityStonePrice: 18000,
-  lifestoneLow: 12000,
-  lifestoneMid: 36000,
-  lifestoneHigh: 70000,
-};
-
-function skillCostBetween(
-  table: readonly { gold: number; stone: number; point: number }[],
-  current: number,
-  target: number,
-  gamePrices: GamePrices,
-  excludeStoneValue: boolean,
-  excludeSpValue: boolean,
-): { gold: number; stone: number; point: number; cost: number } {
-  let gold = 0, stone = 0, point = 0;
-  for (let i = current; i < target; i++) {
-    gold += table[i].gold;
-    stone += table[i].stone;
-    point += table[i].point ?? 0;
-  }
-  const stoneCost = excludeStoneValue ? 0 : stone * gamePrices.abilityStonePrice;
-  const spCost = excludeSpValue ? 0 : point * gamePrices.skillPointPrice;
-  return { gold, stone, point, cost: gold + stoneCost + spCost };
-}
-
-function swordCostBetween(current: number, target: number, gamePrices: GamePrices): number {
-  let cost = 0;
-  for (let i = current; i < target; i++) {
-    const t = ENHANCE_DATA[i];
-    if (!t) continue;
-    const perAttempt =
-      t.gold +
-      t.low * gamePrices.lifestoneLow +
-      t.mid * gamePrices.lifestoneMid +
-      t.high * gamePrices.lifestoneHigh;
-    cost += perAttempt * (100 / t.chance);
-  }
-  return cost;
-}
-
-function calcEngravingCostBetween(
-  engravingKey: keyof typeof HUNTER_ENGRAVING,
-  fromLv: number,
-  toLv: number,
-  engravingCost: HunterEngravingCostConfig,
-): { total: number; contracts: number } {
-  const grade = HUNTER_INSCRIPTION_META[engravingKey].grade;
-  const stonesByKey = engravingCost.stonePrices[engravingKey];
-  const pricedGrades = (['rough', 'neat', 'precise'] as const).filter(sg => (stonesByKey?.[sg] ?? 0) > 0);
-
-  let totalCost = 0;
-  let totalContracts = 0;
-  for (let lv = fromLv + 1; lv <= toLv; lv++) {
-    const contracts = CONTRACT_REQUIRED[lv] ?? 0;
-    totalContracts += contracts;
-    const contractCostPerAttempt = contracts * engravingCost.contractPrice * 10000;
-
-    let minExpected = 0;
-    if (pricedGrades.length > 0) {
-      for (const sg of pricedGrades) {
-        const stonePrice = (stonesByKey?.[sg] ?? 0) * 10000;
-        const expected = (stonePrice + INSCRIPTION_GOLD[grade][sg] + contractCostPerAttempt) / STONE_STATS[sg].successRate;
-        if (minExpected === 0 || expected < minExpected) minExpected = expected;
-      }
-    } else {
-      for (const sg of ['rough', 'neat', 'precise'] as const) {
-        const expected = (INSCRIPTION_GOLD[grade][sg] + contractCostPerAttempt) / STONE_STATS[sg].successRate;
-        if (minExpected === 0 || expected < minExpected) minExpected = expected;
-      }
-    }
-
-    totalCost += minExpected;
-  }
-  return { total: totalCost, contracts: totalContracts };
-}
-
 export function recommendHunterExperts(
   config: HunterRevenueConfig,
   gamePrices: GamePrices = DEFAULT_GAME_PRICES,
@@ -157,7 +79,7 @@ export function recommendHunterExperts(
   }
 
   for (let p = config.swordLevel + 1; p <= 15; p++) {
-    const cost = swordCostBetween(config.swordLevel, p, gamePrices);
+    const cost = enhanceCostBetween(config.swordLevel, p, gamePrices);
     const hypothetical: HunterRevenueConfig = { ...config, swordLevel: p };
     const profitIncr = calculateHunterRevenue(hypothetical).totalRevenue - currentProfit;
     if (cost > 0 && profitIncr > 0) {
@@ -180,7 +102,7 @@ export function recommendHunterExperts(
       const curLv = config[eng.simKey];
       const maxLv = HUNTER_ENGRAVING[eng.key].length;
       for (let lv = curLv + 1; lv <= maxLv; lv++) {
-        const { total, contracts } = calcEngravingCostBetween(eng.key, curLv, lv, engravingCost);
+        const { total, contracts } = calcEngravingCostBetween(HUNTER_INSCRIPTION_META[eng.key].grade, engravingCost.stonePrices[eng.key], curLv, lv, engravingCost.contractPrice);
         const hypothetical: HunterRevenueConfig = { ...config, [eng.simKey]: lv };
         const profitIncr = calculateHunterRevenue(hypothetical).totalRevenue - currentProfit;
         if (total > 0 && profitIncr > 0) {

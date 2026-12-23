@@ -1,16 +1,17 @@
 "use client"
 
-import { useState, useMemo, useRef, useCallback } from "react"
+import { useState, useMemo } from "react"
 import { TrendingUp, Activity, Pencil, Download, Copy, ExternalLink, RefreshCw } from "lucide-react"
-import { toPng, toBlob } from "html-to-image"
 import { toast } from "sonner"
 import { CoinIcon } from "@/shared/components/coin-icon"
+import { useImageExport } from "@/shared/hooks/use-image-export"
 import { CRAFTED_ITEMS, ITEM_IMAGES, BASE_PRICES, MIN_PRICES } from "@/lib/data/fisher_crafts"
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/shared/ui/dialog"
 import { Button } from "@/shared/ui/button"
 import { useCraftPrices } from "../hooks/use-craft-price" // 경로 주의
 import { MinecraftProfile } from "@/shared/components/minecraft-preview"
 import { PriceSyncThanksDialog } from "@/shared/components/price-sync-thanks-dialog"
+import { formatRelativeTime } from "@/lib/utils/format"
 
 
 function formatUpdateTime(isoString: string): string {
@@ -35,73 +36,12 @@ function formatUpdateTime(isoString: string): string {
   return `${month}/${day} ${hhmm}`;
 }
 
-function formatRelativeTime(isoString: string): string {
-  const diff = Date.now() - new Date(isoString).getTime();
-  const minutes = Math.floor(diff / 60000);
-  if (minutes < 1) return "방금";
-  if (minutes < 60) return `${minutes}분 전`;
-  const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours}시간 전`;
-  const days = Math.floor(hours / 24);
-  return `${days}일 전`;
-}
-
 export function CraftsPrice() {
   const { prices, updatedAt, reporters, maxPrices30d, botStat, savePrices, isSaving, allTimeReporters, allTimeLoading, loadAllTimeReporters, refreshFromSomething, isRefreshing } = useCraftPrices();
   const [draft, setDraft] = useState<Record<string, number>>({});
   const [open, setOpen] = useState(false);
   const [reporterTab, setReporterTab] = useState<"30d" | "all">("30d");
-  const cardRef = useRef<HTMLElement>(null);
-  const [isSavingImage, setIsSavingImage] = useState(false);
-  const [isCopyingImage, setIsCopyingImage] = useState(false);
-
-  const handleSaveImage = useCallback(async () => {
-    if (!cardRef.current || isSavingImage) return;
-    setIsSavingImage(true);
-    try {
-      const now = new Date();
-      const dateStr = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, "0")}${String(now.getDate()).padStart(2, "0")}`;
-      const dataUrl = await toPng(cardRef.current, {
-        cacheBust: true,
-        pixelRatio: 2.5,
-        style: { transform: "scale(1)", transformOrigin: "top left" },
-      });
-      const a = document.createElement("a");
-      a.download = `공예품시세_${dateStr}.png`;
-      a.href = dataUrl;
-      a.click();
-      toast.success("이미지가 성공적으로 저장되었습니다!");
-    } catch (e) {
-      console.error("이미지 저장 실패:", e);
-      toast.error("이미지 저장에 실패했습니다. 다시 시도해 주세요.");
-    } finally {
-      setIsSavingImage(false);
-    }
-  }, [isSavingImage]);
-
-  const handleCopyImage = useCallback(async () => {
-    if (!cardRef.current || isCopyingImage) return;
-    if (typeof ClipboardItem === "undefined") {
-      toast.error("이 브라우저에서는 클립보드 복사가 지원되지 않습니다.");
-      return;
-    }
-    setIsCopyingImage(true);
-    try {
-      const blob = await toBlob(cardRef.current, {
-        cacheBust: true,
-        pixelRatio: 2.5,
-        style: { transform: "scale(1)", transformOrigin: "top left" },
-      });
-      if (!blob) throw new Error("Blob 생성 실패");
-      await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
-      toast.success("이미지가 클립보드에 복사되었습니다!");
-    } catch (e) {
-      console.error("이미지 복사 실패:", e);
-      toast.error("이미지 복사에 실패했습니다. 다시 시도해 주세요.");
-    } finally {
-      setIsCopyingImage(false);
-    }
-  }, [isCopyingImage]);
+  const { ref: cardRef, exporting, saveImage, copyImage } = useImageExport<HTMLElement>("공예품시세");
 
   const openDialog = () => {
     setDraft({});
@@ -162,13 +102,13 @@ export function CraftsPrice() {
           <div className="ml-auto flex items-center gap-1.5 flex-wrap justify-end">
             <div className="inline-flex items-center bg-card/60 backdrop-blur-sm border border-border/60 rounded-lg overflow-hidden">
               <button
-                onClick={handleSaveImage}
-                disabled={isSavingImage || isCopyingImage}
+                onClick={saveImage}
+                disabled={exporting !== null}
                 title="이미지 저장"
                 aria-label="이미지 저장"
                 className="flex items-center justify-center w-8 h-8 text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors disabled:opacity-50 cursor-pointer"
               >
-                {isSavingImage ? (
+                {exporting === "save" ? (
                   <span className="w-3.5 h-3.5 border-2 border-foreground border-t-transparent rounded-full animate-spin" />
                 ) : (
                   <Download className="w-3.5 h-3.5" />
@@ -176,13 +116,13 @@ export function CraftsPrice() {
               </button>
               <div className="w-px h-4 bg-border/60" aria-hidden="true" />
               <button
-                onClick={handleCopyImage}
-                disabled={isSavingImage || isCopyingImage}
+                onClick={copyImage}
+                disabled={exporting !== null}
                 title="이미지 복사"
                 aria-label="이미지 복사"
                 className="flex items-center justify-center w-8 h-8 text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors disabled:opacity-50 cursor-pointer"
               >
-                {isCopyingImage ? (
+                {exporting === "copy" ? (
                   <span className="w-3.5 h-3.5 border-2 border-foreground border-t-transparent rounded-full animate-spin" />
                 ) : (
                   <Copy className="w-3.5 h-3.5" />

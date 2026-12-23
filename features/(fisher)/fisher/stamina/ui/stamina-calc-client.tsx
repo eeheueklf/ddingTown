@@ -2,7 +2,7 @@
 
 
 import { cdn } from '@/lib/utils/cdn'
-import { useMemo, useState, useEffect, useRef, type ReactNode } from "react";
+import { useMemo, useState, useEffect, useRef } from "react";
 import { Fish, FlaskConical, SlidersHorizontal, ExternalLink, ChevronDown } from "lucide-react";
 import { ConfigTabBar } from "@/shared/components/config-tab-bar";
 import { Tabs, TabsContent } from "@/shared/ui/tabs";
@@ -18,7 +18,8 @@ import { FISHER_SKILL_DATA } from "@/lib/data/fisher_info";
 import { calculateSeafoodProfitIlp } from "@/features/(fisher)/fisher/calculator/lib/calculate-seafood-profit-ilp";
 import { calculateCraftTime, formatCraftTime } from "@/features/(fisher)/fisher/calculator/lib/calculate-craft-time";
 import { CoinIcon } from "@/shared/components/coin-icon";
-import { cn } from "@/lib/utils/format";
+import { ExpertSection } from "@/shared/components/expert-section";
+import { cn, formatNum, formatGold, formatSetRest } from "@/lib/utils/format";
 import { simulateStamina } from "../lib/stamina-simulator";
 import { recommendExperts, type EngravingConfig, type EngravingCostConfig } from "../lib/recommend-experts";
 import { useGamePrices } from "@/shared/hooks/use-game-prices";
@@ -120,40 +121,6 @@ const ENGRAVING_TABS = [
   { key: 'other', label: '기타' },
 ];
 
-function ExpertSection({
-  title, count, activeCount, open, onToggle, children,
-}: {
-  title: string;
-  count: number;
-  activeCount: number;
-  open: boolean;
-  onToggle: () => void;
-  children: ReactNode;
-}) {
-  return (
-    <div className="rounded-lg bg-muted border border-border overflow-hidden">
-      <button
-        type="button"
-        onClick={onToggle}
-        className="w-full flex items-center justify-between px-3 py-2 hover:bg-muted-foreground/5 transition-colors"
-      >
-        <div className="flex items-center gap-2">
-          <span className="text-xs font-semibold text-foreground">{title}</span>
-          <span className="text-[10px] font-mono text-muted-foreground bg-background/60 border border-border rounded-full px-1.5 py-0.5">
-            {activeCount}/{count}
-          </span>
-        </div>
-        <ChevronDown className={cn("w-3.5 h-3.5 text-muted-foreground transition-transform", open && "rotate-180")} />
-      </button>
-      {open && (
-        <div className="px-3 pb-3 pt-1 space-y-4">
-          {children}
-        </div>
-      )}
-    </div>
-  );
-}
-
 function ExpertIcon({ src, alt }: { src: string; alt: string }) {
   return (
     <img
@@ -164,24 +131,6 @@ function ExpertIcon({ src, alt }: { src: string; alt: string }) {
       className="object-contain [image-rendering:pixelated]"
     />
   );
-}
-
-function formatNum(n: number) {
-  return Math.round(n).toLocaleString();
-}
-
-function formatGold(g: number) {
-  if (g >= 10000) return `${Math.floor(g / 10000).toLocaleString()}만`;
-  if (g >= 1000) return `${Math.floor(g / 1000).toLocaleString()}천`;
-  return g.toLocaleString();
-}
-
-const PER_SET = 64;
-function formatSets(n: number) {
-  const total = Math.round(n);
-  const sets = Math.floor(total / PER_SET);
-  const rest = total - sets * PER_SET;
-  return `${sets}셋/${rest}개`;
 }
 
 export function StaminaCalcClient() {
@@ -861,7 +810,7 @@ export function StaminaCalcClient() {
                     <div className="text-left flex flex-col gap-0.5">
                       <div className="text-[10px] text-muted-foreground">1성 어패류</div>
                       <div className="font-bold text-foreground font-mono text-sm leading-tight">
-                        {formatSets(forward.star1)}
+                        {formatSetRest(forward.star1)}
                       </div>
                       <div className="text-[9px] text-muted-foreground">
                         ({formatNum(forward.star1)}개)
@@ -876,7 +825,7 @@ export function StaminaCalcClient() {
                     <div className="text-left flex flex-col gap-0.5">
                       <div className="text-[10px] text-muted-foreground">2성 어패류</div>
                       <div className="font-bold text-foreground font-mono text-sm leading-tight">
-                        {formatSets(forward.star2)}
+                        {formatSetRest(forward.star2)}
                       </div>
                       <div className="text-[9px] text-muted-foreground">
                         ({formatNum(forward.star2)}개)
@@ -891,7 +840,7 @@ export function StaminaCalcClient() {
                     <div className="text-left flex flex-col gap-0.5">
                       <div className="text-[10px] text-amber-700 dark:text-amber-300">3성 어패류</div>
                       <div className="font-bold font-mono text-sm leading-tight text-amber-700 dark:text-amber-300">
-                        {formatSets(forward.star3)}
+                        {formatSetRest(forward.star3)}
                       </div>
                       <div className="text-[9px] text-amber-600/80 dark:text-amber-400/80 whitespace-nowrap">
                         ({formatNum(forward.star3)}개{forward.effects.starStar > 0 ? ` · 별별별 +${forward.effects.starStar}%` : ""})

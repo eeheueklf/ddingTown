@@ -3,11 +3,9 @@
 
 import { cdn } from '@/lib/utils/cdn'
 import Link from "next/link";
-import { RotateCcw, Download, Copy, FlaskRound, TestTube, ExternalLink, Receipt, Fish, Eye, EyeOff } from "lucide-react";
-import { useState, useEffect, useRef, useCallback, useMemo } from "react";
+import { RotateCcw, FlaskRound, TestTube, ExternalLink, Receipt, Fish, Eye, EyeOff } from "lucide-react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import { useRouter } from "next/navigation";
-import { toPng, toBlob } from "html-to-image";
-import { toast } from "sonner";
 import { SEAFOOD_TYPES, SEAFOOD_SLUG, SEAFOOD_TYPES_SORT, RECIPES } from "@/lib/data/fisher";
 
 const RECIPE_TIER_BY_ID: Record<string, number> = Object.fromEntries(
@@ -23,8 +21,11 @@ const ALCHEMY_TIER_IMAGE: Record<number, string> = {
 import { CRAFT_RECIPES, ITEM_IMAGES } from "@/lib/data/fisher_crafts";
 import { BABY_FISH_DROPS } from "@/lib/data/fisher_engraving";
 import { StackInput } from "@/shared/components/stack-input";
-import { cn } from "@/lib/utils/format";
+import { cn, formatNum } from "@/lib/utils/format";
 import { STORAGE_KEYS } from "@/lib/config/storage-keys";
+import { ImageExportButtons } from "@/shared/components/image-export-buttons";
+import { useImageExport } from "@/shared/hooks/use-image-export";
+import { RECEIPT_CLIP_PATH } from "@/lib/utils/receipt";
 import { useLocalStorage } from "@/shared/hooks/use-local-storage";
 import { useRevenueCalculator } from "../hooks/use-revenue-calculator";
 
@@ -41,10 +42,6 @@ const TABS = [
   { value: "baby-fish", label: "물고기", active: "bg-emerald-500/10 shadow-sm text-emerald-500 border border-emerald-500/25", dot: "bg-emerald-500" },
   { value: "misc", label: "기타", active: "bg-slate-500/10 shadow-sm text-slate-500 border border-slate-500/25", dot: "bg-slate-500" },
 ] as const;
-
-function formatNum(n: number) {
-  return Math.round(n).toLocaleString();
-}
 
 function ReceiptDivider({ char }: { char: "-" | "=" }) {
   return (
@@ -145,11 +142,8 @@ export function RevenueClient() {
     router.push("/fisher/calculator");
   }, [shellfish, router]);
 
-  const receiptRef = useRef<HTMLDivElement>(null);
-  const [isSavingImage, setIsSavingImage] = useState(false);
-  const [isCopyingImage, setIsCopyingImage] = useState(false);
+  const { ref: receiptRef, exporting, saveImage, copyImage } = useImageExport<HTMLDivElement>("수익영수증");
   const [receiptDate, setReceiptDate] = useState("");
-  const [receiptNo, setReceiptNo] = useState("");
   const [staminaUsed, setStaminaUsed] = useLocalStorage<string>(STORAGE_KEYS.FISHER_REVENUE_STAMINA_USED, "");
   const [staminaCost, setStaminaCost] = useLocalStorage<string>(STORAGE_KEYS.FISHER_REVENUE_STAMINA_COST, "");
   const [boatRevenue, setBoatRevenue] = useState("");
@@ -171,68 +165,7 @@ export function RevenueClient() {
     const h = now.getHours();
     const min = now.getMinutes();
     setReceiptDate(`${String(y).slice(2)}년 ${m}월 ${d}일 ${h}시 ${min}분`);
-    const random = Math.floor(1000 + Math.random() * 9000);
-    setReceiptNo(`DT-${y}${String(m).padStart(2, "0")}${String(d).padStart(2, "0")}-${random}`);
   }, []);
-
-  const clipPath = useMemo(() => {
-    const steps = 40;
-    const topPoints: string[] = [];
-    const bottomPoints: string[] = [];
-    for (let i = 0; i <= steps; i++) {
-      const pct = (i / steps) * 100;
-      const isEven = i % 2 === 0;
-      topPoints.push(`${pct}% ${isEven ? "0px" : "6px"}`);
-      bottomPoints.push(`${100 - pct}% calc(100% - ${isEven ? "0px" : "6px"})`);
-    }
-    return `polygon(${[...topPoints, ...bottomPoints].join(", ")})`;
-  }, []);
-
-  const handleSaveImage = useCallback(async () => {
-    if (!receiptRef.current || isSavingImage) return;
-    setIsSavingImage(true);
-    try {
-      const dataUrl = await toPng(receiptRef.current, {
-        cacheBust: true,
-        pixelRatio: 2.5,
-        style: { transform: "scale(1)", transformOrigin: "top left" },
-      });
-      const a = document.createElement("a");
-      a.download = `수익영수증_${receiptNo || "ddingtown"}.png`;
-      a.href = dataUrl;
-      a.click();
-      toast.success("영수증 이미지가 성공적으로 저장되었습니다!");
-    } catch (e) {
-      console.error("이미지 저장 실패:", e);
-      toast.error("이미지 저장에 실패했습니다. 다시 시도해 주세요.");
-    } finally {
-      setIsSavingImage(false);
-    }
-  }, [receiptNo, isSavingImage]);
-
-  const handleCopyImage = useCallback(async () => {
-    if (!receiptRef.current || isCopyingImage) return;
-    if (typeof ClipboardItem === "undefined") {
-      toast.error("이 브라우저에서는 클립보드 복사가 지원되지 않습니다.");
-      return;
-    }
-    setIsCopyingImage(true);
-    try {
-      const blob = await toBlob(receiptRef.current, {
-        cacheBust: true,
-        pixelRatio: 2.5,
-        style: { transform: "scale(1)", transformOrigin: "top left" },
-      });
-      if (!blob) throw new Error("Blob 생성 실패");
-      await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
-      toast.success("이미지가 클립보드에 복사되었습니다!");
-    } catch (e) {
-      console.error("이미지 복사 실패:", e);
-      toast.error("이미지 복사에 실패했습니다. 다시 시도해 주세요.");
-    } finally {
-      setIsCopyingImage(false);
-    }
-  }, [isCopyingImage]);
 
   const alchemyTierTotals = useMemo(() => {
     if (!alchemyCalcResult) return [];
@@ -633,36 +566,7 @@ export function RevenueClient() {
                 <Fish className="w-3.5 h-3.5" />
               </button>
             </div>
-            <div className="flex gap-1.5 ml-auto">
-              <button
-                onClick={handleSaveImage}
-                disabled={isSavingImage || isCopyingImage}
-                title="이미지 저장"
-                aria-label="이미지 저장"
-                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-card hover:bg-muted border border-border shadow-sm transition-all disabled:opacity-50 text-[11px] font-semibold"
-              >
-                {isSavingImage ? (
-                  <span className="w-3.5 h-3.5 border-2 border-foreground border-t-transparent rounded-full animate-spin" />
-                ) : (
-                  <Download className="w-3.5 h-3.5" />
-                )}
-                저장
-              </button>
-              <button
-                onClick={handleCopyImage}
-                disabled={isSavingImage || isCopyingImage}
-                title="이미지 복사"
-                aria-label="이미지 복사"
-                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-card hover:bg-muted border border-border shadow-sm transition-all disabled:opacity-50 text-[11px] font-semibold"
-              >
-                {isCopyingImage ? (
-                  <span className="w-3.5 h-3.5 border-2 border-foreground border-t-transparent rounded-full animate-spin" />
-                ) : (
-                  <Copy className="w-3.5 h-3.5" />
-                )}
-                복사
-              </button>
-            </div>
+            <ImageExportButtons exporting={exporting} onSave={saveImage} onCopy={copyImage} />
           </div>
 
           <div>
@@ -674,7 +578,7 @@ export function RevenueClient() {
                 <div
                   ref={receiptRef}
                   className="w-full bg-[#FAF9F5] dark:bg-[#242432] text-slate-800 dark:text-slate-100 shadow-xl relative p-6 md:p-8 flex flex-col transition-colors duration-200 border-x border-slate-200/50 dark:border-slate-700/50"
-                  style={{ clipPath }}
+                  style={{ clipPath: RECEIPT_CLIP_PATH }}
                 >
 
                   <div className="text-center space-y-1 mb-6">
@@ -916,7 +820,7 @@ export function RevenueClient() {
                 <div
                   ref={receiptRef}
                   className="w-full bg-[#F0F9FF] dark:bg-[#0F2436] shadow-[4px_4px_0_rgba(8,47,73,0.12),inset_0_1px_0_rgba(255,255,255,0.8)] dark:shadow-[4px_4px_0_rgba(0,0,0,0.4)] relative flex flex-col"
-                  style={{ clipPath }}
+                  style={{ clipPath: RECEIPT_CLIP_PATH }}
                 >
                   <div className="relative z-10 p-6 md:p-8 flex flex-col">
                     <div className="mb-3">

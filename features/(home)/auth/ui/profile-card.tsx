@@ -7,7 +7,7 @@ import Link from "next/link"
 import { Globe, Lock, Calendar, MapPin, Sparkles, Trophy, Settings, Briefcase, Home } from "lucide-react"
 import { cn } from "@/lib/utils/format"
 import { DEFAULT_DISCORD_AVATAR, MINECRAFT_BODY_API } from "@/features/(home)/auth/constants/profile-constants"
-import { createBrowserClient } from '@supabase/ssr'
+import { getSupabaseBrowserClient } from '@/shared/service/supabase-browser-client'
 import { jobCategories } from "@/lib/config/menu"
 import { useMyHofStatus } from "@/features/(home)/home/hof/hooks/useMyHofStatus"
 
@@ -31,10 +31,7 @@ export function ProfileCard() {
 
   const jobMeta = user?.primary_job ? jobCategories.find(j => j.id === user.primary_job) ?? null : null
 
-  const supabase = createBrowserClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-  )
+  const supabase = getSupabaseBrowserClient()
 
   const handleLogin = async () => {
     await supabase.auth.signInWithOAuth({

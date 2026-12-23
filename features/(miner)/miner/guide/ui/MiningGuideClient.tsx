@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { ExternalLink, ChevronDown } from 'lucide-react';
 import Link from 'next/link';
+import { ExpertSection } from '@/shared/components/expert-section';
 import { cn } from '@/lib/utils/format';
 import { ConfigTabBar } from '@/shared/components/config-tab-bar';
 import { Tabs, TabsContent } from '@/shared/ui/tabs';
@@ -25,40 +26,6 @@ import { FLUORESCENT_RECIPES, FLUORESCENT_DROP_RATES, GRADE_STYLES } from '@/lib
 import { STAMINA_MIN, STAMINA_MAX, STAMINA_STEP } from '@/lib/config/stamina';
 
 const GENERATOR_TIERS = ['하급', '중급', '상급'] as const;
-
-function ExpertSection({
-  title, count, activeCount, open, onToggle, children,
-}: {
-  title: string;
-  count: number;
-  activeCount: number;
-  open: boolean;
-  onToggle: () => void;
-  children: ReactNode;
-}) {
-  return (
-    <div className="rounded-lg bg-muted border border-border overflow-hidden">
-      <button
-        type="button"
-        onClick={onToggle}
-        className="w-full flex items-center justify-between px-3 py-2 hover:bg-muted-foreground/5 transition-colors"
-      >
-        <div className="flex items-center gap-2">
-          <span className="text-xs font-semibold text-foreground">{title}</span>
-          <span className="text-[10px] font-mono text-muted-foreground bg-background/60 border border-border rounded-full px-1.5 py-0.5">
-            {activeCount}/{count}
-          </span>
-        </div>
-        <ChevronDown className={cn("w-3.5 h-3.5 text-muted-foreground transition-transform", open && "rotate-180")} />
-      </button>
-      {open && (
-        <div className="px-3 pb-3 pt-1 space-y-4">
-          {children}
-        </div>
-      )}
-    </div>
-  );
-}
 
 const CONFIG_TABS = [
   { key: 'basic', label: '기본' },

@@ -11,7 +11,7 @@ import {
   type GemId,
 } from "@/lib/data/miner_gem";
 import { GRADE_STYLES } from "@/lib/data/miner_processing";
-import { cn } from "@/lib/utils/format";
+import { cn, fmtQty } from "@/lib/utils/format";
 import { StackInput } from "@/shared/components/stack-input";
 import { useGemProduct, getPolishedGrade, type PolishCount } from "../hooks/use-gem-product";
 import { Header } from "./header";
@@ -25,13 +25,6 @@ const ORE_LABELS: Record<GemOreType, string> = {
 const ORE_TYPES_LIST: GemOreType[] = ['corum', 'leaftone', 'serent'];
 
 const POLISH_LABELS: Record<PolishCount, string> = { 0: '0회', 1: '1회', 2: '2회', 3: '탁월한' };
-
-function formatSets(n: number) {
-  const sets = Math.floor(n / 64);
-  const rem = n % 64;
-  if (sets === 0) return `${rem}개`;
-  return rem > 0 ? `${sets}셋 ${rem}개` : `${sets}셋`;
-}
 
 export function GemProductClient() {
   const {
@@ -287,7 +280,7 @@ export function GemProductClient() {
                                 )}
                                 <span>{row.name}</span>
                                 <span className="font-black text-[10px] px-1.5 py-0.5 bg-foreground/10 rounded text-foreground ml-1">
-                                  {formatSets(row.need)}
+                                  {fmtQty(row.need)}
                                 </span>
                               </div>
                             ))}
@@ -343,7 +336,7 @@ export function GemProductClient() {
                             </td>
                             <td className="text-xs px-3 py-2.5 text-right font-mono">
                               {row.shortage > 0 ? (
-                                <span className="text-rose-500">{formatSets(row.shortage)}</span>
+                                <span className="text-rose-500">{fmtQty(row.shortage)}</span>
                               ) : (
                                 <span className="text-emerald-500">충족</span>
                               )}

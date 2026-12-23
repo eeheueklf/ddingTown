@@ -2,7 +2,7 @@
 
 import { useMemo, useState, type ReactNode } from "react"
 import { CircleHelp, ExternalLink, Layers, ReceiptText } from "lucide-react"
-import { cn } from "@/lib/utils/format"
+import { cn, formatDateTime, isToday } from "@/lib/utils/format"
 import { useLocalStorage } from "@/shared/hooks/use-local-storage"
 import { STORAGE_KEYS } from "@/lib/config/storage-keys"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/ui/select"
@@ -46,16 +46,6 @@ const JOB_TABS: { key: JobFilter; label: string; active: string; dot: string }[]
   { key: "all", label: "전체", ...NEUTRAL_TAB },
   ...INSCRIPTION_JOBS.map((j) => ({ key: j.id, label: j.label, ...JOB_TAB_COLOR[j.id] })),
 ]
-
-function formatDateTime(isoString: string): string {
-  const d = new Date(isoString);
-  const hhmm = d.toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit", hour12: false });
-  return `${String(d.getFullYear()).slice(2)}/${String(d.getMonth() + 1).padStart(2, "0")}/${String(d.getDate()).padStart(2, "0")} ${hhmm}`;
-}
-
-function isToday(isoString: string): boolean {
-  return new Date(isoString).toDateString() === new Date().toDateString();
-}
 
 function changeRate(entry: InscriptionPriceEntry | undefined): number | null {
   if (!entry || entry.prevPrice === null || entry.prevPrice <= 0) return null;

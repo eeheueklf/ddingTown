@@ -1,4 +1,4 @@
-import { cn } from '@/lib/utils/format';
+import { cn, formatGold } from '@/lib/utils/format';
 import { PickaxeIcon } from 'lucide-react';
 import { CoinIcon } from '@/shared/components/coin-icon';
 import { MINER_INSCRIPTION_META, MINER_ENGRAVING } from '@/lib/data/inscription';
@@ -30,12 +30,6 @@ interface RecommendedSpecialistsProps {
   gemGod: number;
   preciousPrice: number;
   radianceSearch: number;
-}
-
-function formatGold(g: number) {
-  if (g >= 10000) return `${Math.floor(g / 10000).toLocaleString()}만`;
-  if (g >= 1000) return `${Math.floor(g / 1000).toLocaleString()}천`;
-  return g.toLocaleString();
 }
 
 export function RecommendedSpecialists({
