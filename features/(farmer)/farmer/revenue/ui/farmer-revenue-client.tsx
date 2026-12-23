@@ -1,11 +1,12 @@
 "use client";
 
 import { cdn } from '@/lib/utils/cdn';
-import { useState, useEffect, useRef, useCallback, useMemo } from "react";
-import { Download, Copy, AlertCircle, Coffee, Wheat, Flower2, Eye, EyeOff } from "lucide-react";
-import { toPng, toBlob } from "html-to-image";
-import { toast } from "sonner";
+import { useState, useEffect } from "react";
+import { AlertCircle, Coffee, Wheat, Flower2, Eye, EyeOff } from "lucide-react";
 import { cn, fmtQty } from "@/lib/utils/format";
+import { ImageExportButtons } from "@/shared/components/image-export-buttons";
+import { useImageExport } from "@/shared/hooks/use-image-export";
+import { RECEIPT_CLIP_PATH } from "@/lib/utils/receipt";
 import { useLocalStorage } from "@/shared/hooks/use-local-storage";
 import { STORAGE_KEYS } from "@/lib/config/storage-keys";
 import { useFarmerRevenueCalculator } from "../hooks/use-farmer-revenue-calculator";
@@ -51,12 +52,9 @@ export function FarmerRevenueClient() {
     STORAGE_KEYS.FARMER_REVENUE_SOLO_THEME, false,
   );
 
-  const receiptRef = useRef<HTMLDivElement>(null);
-  const [isSavingImage, setIsSavingImage] = useState(false);
-  const [isCopyingImage, setIsCopyingImage] = useState(false);
+  const { ref: receiptRef, exporting, saveImage, copyImage } = useImageExport<HTMLDivElement>("재배수익영수증");
   const [receiptDateCooking, setReceiptDateCooking] = useState("");
   const [receiptDateBarista, setReceiptDateBarista] = useState("");
-  const [receiptNo, setReceiptNo] = useState("");
 
   useEffect(() => {
     const now = new Date();
@@ -67,68 +65,7 @@ export function FarmerRevenueClient() {
     const min = now.getMinutes();
     setReceiptDateCooking(`${y}년 ${m}월 ${d}일 ${h}시 ${min}분`);
     setReceiptDateBarista(`${String(y).slice(2)}년 ${m}월 ${d}일 ${h}시 ${min}분`);
-    const random = Math.floor(1000 + Math.random() * 9000);
-    setReceiptNo(`DT-${y}${String(m).padStart(2, "0")}${String(d).padStart(2, "0")}-${random}`);
   }, []);
-
-  const clipPath = useMemo(() => {
-    const steps = 40;
-    const topPoints: string[] = [];
-    const bottomPoints: string[] = [];
-    for (let i = 0; i <= steps; i++) {
-      const pct = (i / steps) * 100;
-      const isEven = i % 2 === 0;
-      topPoints.push(`${pct}% ${isEven ? "0px" : "6px"}`);
-      bottomPoints.push(`${100 - pct}% calc(100% - ${isEven ? "0px" : "6px"})`);
-    }
-    return `polygon(${[...topPoints, ...bottomPoints].join(", ")})`;
-  }, []);
-
-  const handleSaveImage = useCallback(async () => {
-    if (!receiptRef.current || isSavingImage) return;
-    setIsSavingImage(true);
-    try {
-      const dataUrl = await toPng(receiptRef.current, {
-        cacheBust: true,
-        pixelRatio: 2.5,
-        style: { transform: "scale(1)", transformOrigin: "top left" },
-      });
-      const a = document.createElement("a");
-      a.download = `재배수익영수증_${receiptNo || "ddingtown"}.png`;
-      a.href = dataUrl;
-      a.click();
-      toast.success("영수증 이미지가 성공적으로 저장되었습니다!");
-    } catch (e) {
-      console.error("이미지 저장 실패:", e);
-      toast.error("이미지 저장에 실패했습니다. 다시 시도해 주세요.");
-    } finally {
-      setIsSavingImage(false);
-    }
-  }, [receiptNo, isSavingImage]);
-
-  const handleCopyImage = useCallback(async () => {
-    if (!receiptRef.current || isCopyingImage) return;
-    if (typeof ClipboardItem === "undefined") {
-      toast.error("이 브라우저에서는 클립보드 복사가 지원되지 않습니다.");
-      return;
-    }
-    setIsCopyingImage(true);
-    try {
-      const blob = await toBlob(receiptRef.current, {
-        cacheBust: true,
-        pixelRatio: 2.5,
-        style: { transform: "scale(1)", transformOrigin: "top left" },
-      });
-      if (!blob) throw new Error("Blob 생성 실패");
-      await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
-      toast.success("이미지가 클립보드에 복사되었습니다!");
-    } catch (e) {
-      console.error("이미지 복사 실패:", e);
-      toast.error("이미지 복사에 실패했습니다. 다시 시도해 주세요.");
-    } finally {
-      setIsCopyingImage(false);
-    }
-  }, [isCopyingImage]);
 
   const showBaristaExtras = activeTab === "barista";
   const showFloristExtras = activeTab === "florist";
@@ -303,34 +240,7 @@ export function FarmerRevenueClient() {
               {soloTheme ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
               {soloTheme ? "테마만" : "숨기기"}
             </button>
-            <div className="flex gap-1.5 ml-auto">
-              <button
-                onClick={handleSaveImage}
-                disabled={isSavingImage || isCopyingImage}
-                title="이미지 저장"
-                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-card hover:bg-muted border border-border shadow-sm transition-all disabled:opacity-50 text-[11px] font-semibold"
-              >
-                {isSavingImage ? (
-                  <span className="w-3.5 h-3.5 border-2 border-foreground border-t-transparent rounded-full animate-spin" />
-                ) : (
-                  <Download className="w-3.5 h-3.5" />
-                )}
-                저장
-              </button>
-              <button
-                onClick={handleCopyImage}
-                disabled={isSavingImage || isCopyingImage}
-                title="이미지 복사"
-                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-card hover:bg-muted border border-border shadow-sm transition-all disabled:opacity-50 text-[11px] font-semibold"
-              >
-                {isCopyingImage ? (
-                  <span className="w-3.5 h-3.5 border-2 border-foreground border-t-transparent rounded-full animate-spin" />
-                ) : (
-                  <Copy className="w-3.5 h-3.5" />
-                )}
-                복사
-              </button>
-            </div>
+            <ImageExportButtons exporting={exporting} onSave={saveImage} onCopy={copyImage} />
           </div>
 
           <div>
@@ -342,7 +252,7 @@ export function FarmerRevenueClient() {
                 floristResult={floristReceiptResult}
                 coffeePriceBonus={baristaCalc.coffeePriceBonus}
                 receiptDate={receiptDateCooking}
-                clipPath={clipPath}
+                clipPath={RECEIPT_CLIP_PATH}
               />
             ) : receiptStyle === "barista" ? (
               <BaristaReceipt
@@ -352,7 +262,7 @@ export function FarmerRevenueClient() {
                 floristResult={floristReceiptResult}
                 coffeePriceBonus={baristaCalc.coffeePriceBonus}
                 receiptDate={receiptDateBarista}
-                clipPath={clipPath}
+                clipPath={RECEIPT_CLIP_PATH}
                 hideTips={baristaCalc.hideTips}
               />
             ) : (
@@ -363,7 +273,7 @@ export function FarmerRevenueClient() {
                 floristResult={floristReceiptResult}
                 coffeePriceBonus={baristaCalc.coffeePriceBonus}
                 receiptDate={receiptDateBarista}
-                clipPath={clipPath}
+                clipPath={RECEIPT_CLIP_PATH}
               />
             )}
           </div>

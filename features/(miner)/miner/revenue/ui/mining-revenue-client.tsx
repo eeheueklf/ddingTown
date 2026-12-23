@@ -2,11 +2,9 @@
 
 
 import { cdn } from '@/lib/utils/cdn'
-import { RotateCcw, Download, Copy, ExternalLink, EyeOff, Eye } from "lucide-react";
+import { RotateCcw, ExternalLink, EyeOff, Eye } from "lucide-react";
 import Link from "next/link";
-import { useState, useEffect, useRef, useCallback, useMemo } from "react";
-import { toPng, toBlob } from "html-to-image";
-import { toast } from "sonner";
+import { useState, useEffect, useMemo } from "react";
 import { ORE_TYPES, INGOT_PRICE, SKILL_DATA, type OreType } from "@/lib/data/miner";
 import { DEFAULT_MINER_EXPERT_CONFIG, type MinerExpertConfig } from "@/features/(miner)/miner/setting/hooks/useMinerSimulator";
 import { GEM_TYPES, ORE_COLORS, type GemOreType } from "@/lib/data/miner_gem";
@@ -14,6 +12,9 @@ import { FLUORESCENT_RECIPES, FLUORESCENT_SPECIAL_BLOCK_KEYS, ITEM_IMAGES, GRADE
 import { LIFESTONE_RECIPES, LIFESTONE_MATERIAL_MAP, type LifestoneMaterialId } from "@/lib/data/miner_lifestone";
 import { StackInput } from "@/shared/components/stack-input";
 import { useGamePrices } from "@/shared/hooks/use-game-prices";
+import { ImageExportButtons } from "@/shared/components/image-export-buttons";
+import { useImageExport } from "@/shared/hooks/use-image-export";
+import { RECEIPT_CLIP_PATH } from "@/lib/utils/receipt";
 import { useLocalStorage } from "@/shared/hooks/use-local-storage";
 import { STORAGE_KEYS } from "@/lib/config/storage-keys";
 import { cn, fmtQty } from "@/lib/utils/format";
@@ -157,11 +158,8 @@ export function MiningRevenueClient() {
     abilityStone: gamePrices.abilityStonePrice,
   };
 
-  const receiptRef = useRef<HTMLDivElement>(null);
-  const [isSavingImage, setIsSavingImage] = useState(false);
-  const [isCopyingImage, setIsCopyingImage] = useState(false);
+  const { ref: receiptRef, exporting, saveImage, copyImage } = useImageExport<HTMLDivElement>("채광수익영수증");
   const [receiptDate, setReceiptDate] = useState("");
-  const [receiptNo, setReceiptNo] = useState("");
 
   useEffect(() => {
     const now = new Date();
@@ -171,68 +169,7 @@ export function MiningRevenueClient() {
     const h = now.getHours();
     const min = now.getMinutes();
     setReceiptDate(`${String(y).slice(2)}년 ${m}월 ${d}일 ${h}시 ${min}분`);
-    const random = Math.floor(1000 + Math.random() * 9000);
-    setReceiptNo(`DT-${y}${String(m).padStart(2, "0")}${String(d).padStart(2, "0")}-${random}`);
   }, []);
-
-  const clipPath = useMemo(() => {
-    const steps = 40;
-    const topPoints: string[] = [];
-    const bottomPoints: string[] = [];
-    for (let i = 0; i <= steps; i++) {
-      const pct = (i / steps) * 100;
-      const isEven = i % 2 === 0;
-      topPoints.push(`${pct}% ${isEven ? "0px" : "6px"}`);
-      bottomPoints.push(`${100 - pct}% calc(100% - ${isEven ? "0px" : "6px"})`);
-    }
-    return `polygon(${[...topPoints, ...bottomPoints].join(", ")})`;
-  }, []);
-
-  const handleSaveImage = useCallback(async () => {
-    if (!receiptRef.current || isSavingImage) return;
-    setIsSavingImage(true);
-    try {
-      const dataUrl = await toPng(receiptRef.current, {
-        cacheBust: true,
-        pixelRatio: 2.5,
-        style: { transform: "scale(1)", transformOrigin: "top left" },
-      });
-      const a = document.createElement("a");
-      a.download = `채광수익영수증_${receiptNo || "ddingtown"}.png`;
-      a.href = dataUrl;
-      a.click();
-      toast.success("영수증 이미지가 성공적으로 저장되었습니다!");
-    } catch (e) {
-      console.error("이미지 저장 실패:", e);
-      toast.error("이미지 저장에 실패했습니다. 다시 시도해 주세요.");
-    } finally {
-      setIsSavingImage(false);
-    }
-  }, [receiptNo, isSavingImage]);
-
-  const handleCopyImage = useCallback(async () => {
-    if (!receiptRef.current || isCopyingImage) return;
-    if (typeof ClipboardItem === "undefined") {
-      toast.error("이 브라우저에서는 클립보드 복사가 지원되지 않습니다.");
-      return;
-    }
-    setIsCopyingImage(true);
-    try {
-      const blob = await toBlob(receiptRef.current, {
-        cacheBust: true,
-        pixelRatio: 2.5,
-        style: { transform: "scale(1)", transformOrigin: "top left" },
-      });
-      if (!blob) throw new Error("Blob 생성 실패");
-      await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
-      toast.success("이미지가 클립보드에 복사되었습니다!");
-    } catch (e) {
-      console.error("이미지 복사 실패:", e);
-      toast.error("이미지 복사에 실패했습니다. 다시 시도해 주세요.");
-    } finally {
-      setIsCopyingImage(false);
-    }
-  }, [isCopyingImage]);
 
   const oreInfo = ORE_TYPES[targetOre];
   const gemsForOre = useMemo(() => getGemsByOre(targetOre), [targetOre]);
@@ -779,36 +716,7 @@ export function MiningRevenueClient() {
         {/* Right: receipt sticky */}
         <div className="w-full lg:w-[430px] shrink-0 lg:sticky lg:top-6 space-y-3">
           <div className="flex items-center gap-1.5 flex-wrap">
-            <div className="flex gap-1.5 ml-auto">
-              <button
-                onClick={handleSaveImage}
-                disabled={isSavingImage || isCopyingImage}
-                title="이미지 저장"
-                aria-label="이미지 저장"
-                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-card hover:bg-muted border border-border shadow-sm transition-all disabled:opacity-50 text-[11px] font-semibold"
-              >
-                {isSavingImage ? (
-                  <span className="w-3.5 h-3.5 border-2 border-foreground border-t-transparent rounded-full animate-spin" />
-                ) : (
-                  <Download className="w-3.5 h-3.5" />
-                )}
-                저장
-              </button>
-              <button
-                onClick={handleCopyImage}
-                disabled={isSavingImage || isCopyingImage}
-                title="이미지 복사"
-                aria-label="이미지 복사"
-                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-card hover:bg-muted border border-border shadow-sm transition-all disabled:opacity-50 text-[11px] font-semibold"
-              >
-                {isCopyingImage ? (
-                  <span className="w-3.5 h-3.5 border-2 border-foreground border-t-transparent rounded-full animate-spin" />
-                ) : (
-                  <Copy className="w-3.5 h-3.5" />
-                )}
-                복사
-              </button>
-            </div>
+            <ImageExportButtons exporting={exporting} onSave={saveImage} onCopy={copyImage} />
           </div>
 
           <div>
@@ -817,7 +725,7 @@ export function MiningRevenueClient() {
             >              <div
               ref={receiptRef}
               className="w-full bg-[#FAF9F5] dark:bg-[#242432] text-slate-800 dark:text-slate-100 shadow-xl relative p-6 md:p-8 flex flex-col transition-colors duration-200 border-x border-slate-200/50 dark:border-slate-700/50"
-              style={{ clipPath }}
+              style={{ clipPath: RECEIPT_CLIP_PATH }}
             >
                 <div className="text-center space-y-1 mb-6">
                   <h2 className="text-lg font-black tracking-tight mt-1 text-slate-900 dark:text-white">
