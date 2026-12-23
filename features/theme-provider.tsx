@@ -7,5 +7,12 @@ import {
 } from 'next-themes'
 
 export function ThemeProvider({ children, ...props }: ThemeProviderProps) {
-  return <NextThemesProvider {...props}>{children}</NextThemesProvider>
+  return (
+    <NextThemesProvider
+      scriptProps={{ type: typeof window === 'undefined' ? 'text/javascript' : 'text/plain' }}
+      {...props}
+    >
+      {children}
+    </NextThemesProvider>
+  )
 }

@@ -81,7 +81,7 @@ export function MiningEnchantClient() {
                   title={<><span className="flex h-2 w-2 rounded-full bg-blue-500" />현재 인챈트</>}
                   isExpanded={isSettingsExpanded}
                   onToggle={() => setIsSettingsExpanded(v => !v)}
-                  contentClassName="py-4 px-6 space-y-5 border-t border-border animate-fade-in"
+                  contentClassName="py-4 px-6 space-y-5 border-t border-border"
                 >
                   <EnchantSettings
                     enchants={enchants}

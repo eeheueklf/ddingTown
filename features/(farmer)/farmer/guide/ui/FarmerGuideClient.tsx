@@ -10,6 +10,7 @@ import { cn } from '@/lib/utils/format';
 import { useLocalStorage } from '@/shared/hooks/use-local-storage';
 import { STORAGE_KEYS } from '@/lib/config/storage-keys';
 import { ConfigTabBar } from '@/shared/components/config-tab-bar';
+import { Tabs, TabsContent } from '@/shared/ui/tabs';
 import { Label } from '@/shared/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select';
 import { SliderInput } from '@/shared/components/slider-input';
@@ -57,6 +58,11 @@ const CONFIG_TABS = [
   { key: 'engraving', label: '각인' },
 ];
 
+const ENGRAVING_TABS = [
+  { key: 'seed', label: '씨앗' },
+  { key: 'other', label: '기타' },
+];
+
 export function FarmerGuideClient() {
   const {
     hoeStage, stamina, seedPrice,
@@ -76,7 +82,7 @@ export function FarmerGuideClient() {
   });
   const toggleExpertSection = (key: string) =>
     setOpenExpertSections(prev => ({ ...prev, [key]: !prev[key] }));
-  const [activeEngravingTab, setActiveEngravingTab] = useState<'seed' | 'other'>('seed');
+  const [activeEngravingTab, setActiveEngravingTab] = useState('seed');
   const [revenueMode, setRevenueMode] = useLocalStorage<'cooking' | 'seed'>(STORAGE_KEYS.FARMER_GUIDE_REVENUE_MODE, 'cooking');
 
   const engravingValues: Record<string, number> = {
@@ -95,11 +101,11 @@ export function FarmerGuideClient() {
           <div className="lg:col-span-5 space-y-4 lg:sticky lg:top-20 lg:self-start">
             <section className="bg-card rounded-2xl shadow-sm border border-border overflow-hidden">
 
-              <ConfigTabBar tabs={CONFIG_TABS} activeTab={activeConfigTab} onTabChange={setActiveConfigTab} />
+              <Tabs value={activeConfigTab} onValueChange={setActiveConfigTab} className="gap-0">
+                <ConfigTabBar tabs={CONFIG_TABS} />
 
-              {/* Tab: 기본 세팅 */}
-              {activeConfigTab === 'basic' && (
-                <div className="p-6 space-y-5">
+                {/* Tab: 기본 세팅 */}
+                <TabsContent value="basic" className="p-6 space-y-5">
                   <div className="space-y-1.5">
                     <Label className="text-xs text-muted-foreground">세이지 괭이 강화 단계</Label>
                     <Select
@@ -174,12 +180,10 @@ export function FarmerGuideClient() {
                       요리 최고가의 95% 기준으로 계산합니다.
                     </p>
                   </div>
-                </div>
-              )}
+                </TabsContent>
 
-              {/* Tab: 스탯 세팅 */}
-              {activeConfigTab === 'stat' && (
-                <div className="p-6 space-y-5">
+                {/* Tab: 스탯 세팅 */}
+                <TabsContent value="stat" className="p-6 space-y-5">
                   <div className="flex items-center justify-between">
                     <label className="text-xs text-muted-foreground">현재 전문가 레벨</label>
                     <Link href="/farmer/setting" prefetch={false} className="flex items-center gap-1 text-[10px] text-primary hover:underline font-medium">
@@ -303,12 +307,10 @@ export function FarmerGuideClient() {
                   <p className="text-[10px] text-muted-foreground/70">
                     스펙은 전문가 세팅 페이지에 저장된 값을 사용합니다.
                   </p>
-                </div>
-              )}
+                </TabsContent>
 
-              {/* Tab: 각인 */}
-              {activeConfigTab === 'engraving' && (
-                <div className="p-4 space-y-3">
+                {/* Tab: 각인 */}
+                <TabsContent value="engraving" className="p-4 space-y-3">
                   <div className="flex items-center justify-between">
                     <label className="text-xs text-muted-foreground">현재 각인 레벨</label>
                     <Link href="/farmer/inscription" prefetch={false} className="flex items-center gap-1 text-[10px] text-primary hover:underline font-medium">
@@ -317,52 +319,32 @@ export function FarmerGuideClient() {
                     </Link>
                   </div>
 
-                  <div className="flex p-0.5 bg-muted/40 rounded-lg">
-                    <button
-                      type="button"
-                      onClick={() => setActiveEngravingTab('seed')}
-                      className={cn(
-                        "flex-1 py-1.5 text-xs font-semibold rounded-md transition-all",
-                        activeEngravingTab === 'seed'
-                          ? "bg-card text-foreground shadow-sm"
-                          : "text-muted-foreground hover:text-foreground"
-                      )}
-                    >
-                      씨앗
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setActiveEngravingTab('other')}
-                      className={cn(
-                        "flex-1 py-1.5 text-xs font-semibold rounded-md transition-all",
-                        activeEngravingTab === 'other'
-                          ? "bg-card text-foreground shadow-sm"
-                          : "text-muted-foreground hover:text-foreground"
-                      )}
-                    >
-                      기타
-                    </button>
-                  </div>
-
-                  {FARMER_ENGRAVING_KEYS.filter(item => item.tab === activeEngravingTab).map(item => (
-                    <EngravingCard
-                      key={item.key}
-                      meta={FARMER_INSCRIPTION_META[item.key]}
-                      engravingData={FARMER_ENGRAVING[item.key]}
-                      value={engravingValues[item.simKey]}
-                      max={item.max}
-                      isActive={simulationResult.inscriptionActive[item.simKey as keyof typeof simulationResult.inscriptionActive]}
-                      onValueChange={v => updateEngraving(item.key, v)}
-                      getEffectText={v => getFarmerEffectText(item.key, v)}
-                      toolLabel="괭이"
-                    />
-                  ))}
+                  <Tabs value={activeEngravingTab} onValueChange={setActiveEngravingTab} className="gap-3">
+                    <ConfigTabBar variant="segment" tabs={ENGRAVING_TABS} />
+                    {ENGRAVING_TABS.map(tab => (
+                      <TabsContent key={tab.key} value={tab.key} className="space-y-3">
+                        {FARMER_ENGRAVING_KEYS.filter(item => item.tab === tab.key).map(item => (
+                          <EngravingCard
+                            key={item.key}
+                            meta={FARMER_INSCRIPTION_META[item.key]}
+                            engravingData={FARMER_ENGRAVING[item.key]}
+                            value={engravingValues[item.simKey]}
+                            max={item.max}
+                            isActive={simulationResult.inscriptionActive[item.simKey as keyof typeof simulationResult.inscriptionActive]}
+                            onValueChange={v => updateEngraving(item.key, v)}
+                            getEffectText={v => getFarmerEffectText(item.key, v)}
+                            toolLabel="괭이"
+                          />
+                        ))}
+                      </TabsContent>
+                    ))}
+                  </Tabs>
 
                   <p className="text-[10px] text-muted-foreground/70">
                     씨앗 행운 · 원두 행운 · 작물 상자 · 농부 룰렛 효과는 수익에 반영됩니다. 금 가루 탐색 · 이슬 탐색은 각 획득량에 반영됩니다.
                   </p>
-                </div>
-              )}
+                </TabsContent>
+              </Tabs>
 
             </section>
           </div>

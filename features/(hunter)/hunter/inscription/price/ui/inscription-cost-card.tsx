@@ -124,10 +124,11 @@ export function InscriptionCostCard({ initialJob, selection }: { initialJob: Ins
           </SelectContent>
         </Select>
       </div>
-      <p className="text-[10px] text-muted-foreground">
-        Lv.{targetLevel} 각인 시 계약서 {contractCount}개
-      </p>
-
+      <div className="space-y-1">
+        <p className="text-[10px] text-muted-foreground">
+          왼쪽에서 각인석 선택 가능. Lv.{targetLevel} 각인 시 계약서 {contractCount}개
+        </p>
+      </div>
       <div className="space-y-3.5 pt-1">
         <div className="bg-secondary/30 border border-border/40 rounded-xl p-3.5 space-y-2.5">
           <span className="text-[9px] font-bold text-muted-foreground block uppercase tracking-wider">

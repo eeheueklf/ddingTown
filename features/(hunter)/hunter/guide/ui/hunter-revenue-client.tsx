@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useState, useMemo } from 'react';
 import { SlidersHorizontal, ExternalLink, Swords, ChevronDown } from 'lucide-react';
 import { ConfigTabBar } from '@/shared/components/config-tab-bar';
+import { Tabs, TabsContent } from '@/shared/ui/tabs';
 import { CoinIcon } from '@/shared/components/coin-icon';
 import { EngravingCard } from '@/shared/components/engraving-card';
 import { useHunterRevenue } from '../hooks/use-hunter-revenue';
@@ -45,6 +46,11 @@ const CONFIG_TABS = [
   { key: 'basic', label: '기본 설정' },
   { key: 'stat', label: '스탯' },
   { key: 'engraving', label: '각인' },
+];
+
+const ENGRAVING_TABS = [
+  { key: 'herbivore', label: '초식&육식' },
+  { key: 'inscription', label: '각인석&공룡' },
 ];
 
 const LEATHER_EXPECTED_VALUE = LEATHER_TIERS.reduce((sum, t) => sum + t.rate * t.price, 0);
@@ -135,7 +141,7 @@ export function HunterRevenueClient() {
     excludedLeatherTiers.includes(idx) ? excludedLeatherTiers.filter(t => t !== idx) : [...excludedLeatherTiers, idx],
   );
   const [activeTab, setActiveTab] = useState('basic');
-  const [activeEngravingTab, setActiveEngravingTab] = useState<'herbivore' | 'inscription'>('herbivore');
+  const [activeEngravingTab, setActiveEngravingTab] = useState('herbivore');
   const [itemsCollapsed, setItemsCollapsed] = useState(false);
   const [leatherTableOpen, setLeatherTableOpen] = useState(true);
   const [openExpertSections, setOpenExpertSections] = useState<Record<string, boolean>>({
@@ -204,11 +210,11 @@ export function HunterRevenueClient() {
           {/* ── Left: Config ── */}
           <div className="lg:col-span-5 space-y-4 lg:sticky lg:top-20 lg:self-start">
             <section className="bg-card rounded-2xl shadow-sm border border-border overflow-hidden">
-              <ConfigTabBar tabs={CONFIG_TABS} activeTab={activeTab} onTabChange={setActiveTab} />
+              <Tabs value={activeTab} onValueChange={setActiveTab} className="gap-0">
+                <ConfigTabBar tabs={CONFIG_TABS} />
 
-              {/* 기본 설정 */}
-              {activeTab === 'basic' && (
-                <div className="p-5 space-y-5">
+                {/* 기본 설정 */}
+                <TabsContent value="basic" className="p-5 space-y-5">
                   <div className="space-y-1.5">
                     <Label className="text-xs text-muted-foreground">세이지 대검 강화 단계</Label>
                     <Select
@@ -288,12 +294,10 @@ export function HunterRevenueClient() {
                       <SectionToggle label="가죽 명품" enabled={config.leatherEnabled} onChange={v => update('leatherEnabled', v)} color="bg-pink-500/10 text-pink-500 border-pink-500/30" />
                     </div>
                   </div>
-                </div>
-              )}
+                </TabsContent>
 
-              {/* 스탯 */}
-              {activeTab === 'stat' && (
-                <div className="p-6 space-y-5">
+                {/* 스탯 */}
+                <TabsContent value="stat" className="p-6 space-y-5">
                   <div>
                     <div className="flex items-center justify-between">
                       <label className="text-xs text-muted-foreground">현재 전문가 레벨</label>
@@ -379,12 +383,10 @@ export function HunterRevenueClient() {
                     />
                     <span className="text-xs text-foreground">흥정 반영 <span className="text-muted-foreground">(호감도 90+)</span></span>
                   </label>
-                </div>
-              )}
+                </TabsContent>
 
-              {/* 각인 */}
-              {activeTab === 'engraving' && (
-                <div className="p-4 space-y-3">
+                {/* 각인 */}
+                <TabsContent value="engraving" className="p-4 space-y-3">
                   <div className="flex items-center justify-between">
                     <label className="text-xs text-muted-foreground">현재 각인 레벨</label>
                     <Link href="/hunter/inscription" prefetch={false} className="flex items-center gap-1 text-[10px] text-primary hover:underline font-medium">
@@ -393,29 +395,9 @@ export function HunterRevenueClient() {
                     </Link>
                   </div>
 
-                  <div className="flex p-0.5 bg-muted/40 rounded-lg">
-                    {([
-                      { key: 'herbivore', label: '초식&육식' },
-                      { key: 'inscription', label: '각인석&공룡' },
-                    ] as const).map(({ key, label }) => (
-                      <button
-                        key={key}
-                        type="button"
-                        onClick={() => setActiveEngravingTab(key)}
-                        className={cn(
-                          "flex-1 py-1.5 text-xs font-semibold rounded-md transition-all",
-                          activeEngravingTab === key
-                            ? "bg-card text-foreground shadow-sm"
-                            : "text-muted-foreground hover:text-foreground"
-                        )}
-                      >
-                        {label}
-                      </button>
-                    ))}
-                  </div>
-
-                  {activeEngravingTab === 'herbivore' && (
-                    <>
+                  <Tabs value={activeEngravingTab} onValueChange={setActiveEngravingTab} className="gap-3">
+                    <ConfigTabBar variant="segment" tabs={ENGRAVING_TABS} />
+                    <TabsContent value="herbivore" className="space-y-3">
                       <EngravingCard
                         meta={HUNTER_INSCRIPTION_META.LOOT_LUCK}
                         engravingData={HUNTER_ENGRAVING.LOOT_LUCK}
@@ -446,11 +428,8 @@ export function HunterRevenueClient() {
                         getEffectText={v => v === 0 ? '효과 없음' : `주사위 등장 ${HUNTER_ROULETTE_RATES[v]}% · 기대 전리품 +${(HUNTER_ROULETTE_RATES[v] / 100 * 19.25).toFixed(2)}개`}
                         toolLabel="대검"
                       />
-                    </>
-                  )}
-
-                  {activeEngravingTab === 'inscription' && (
-                    <>
+                    </TabsContent>
+                    <TabsContent value="inscription" className="space-y-3">
                       <EngravingCard
                         meta={HUNTER_INSCRIPTION_META.FRAGMENT_SEARCH}
                         engravingData={HUNTER_ENGRAVING.FRAGMENT_SEARCH}
@@ -481,14 +460,14 @@ export function HunterRevenueClient() {
                         getEffectText={v => v === 0 ? '효과 없음' : `모래 획득 확률 +${HUNTER_ENGRAVING.SAND_SEARCH[v - 1].effect}%`}
                         toolLabel="대검"
                       />
-                    </>
-                  )}
+                    </TabsContent>
+                  </Tabs>
 
                   <p className="text-[10px] text-muted-foreground/70">
                     각인 효과는 평균 기댓값으로 반영됩니다.
                   </p>
-                </div>
-              )}
+                </TabsContent>
+              </Tabs>
             </section>
 
             {/* 혼이 깃든 가죽 드롭 테이블 */}

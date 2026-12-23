@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronUp } from "lucide-react"
+import { ChevronDown } from "lucide-react"
 import type { ReactNode } from "react"
 
 type AccordionProps = {
@@ -28,10 +28,10 @@ export function Accordion({ title, titleRight, isExpanded, onToggle, children, c
           )}
         </div>
         <span className="text-muted-foreground shrink-0">
-          {isExpanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+          <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${isExpanded ? "rotate-180" : ""}`} />
         </span>
       </button>
-      {isExpanded && <div className={`animate-fade-in ${contentClassName ?? ""}`}>{children}</div>}
+      {isExpanded && <div className={`animate-in fade-in-0 duration-200 ${contentClassName ?? ""}`}>{children}</div>}
     </div>
   );
 }
