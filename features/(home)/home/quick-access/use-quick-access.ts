@@ -13,6 +13,7 @@ import {
   IMAGE_OVERRIDES,
   EXTRA_TOOLS,
   FALLBACK_IDS,
+  PRIMARY_JOB_ONLY_FALLBACK_IDS,
   BLOCKED_IDS,
   NEW_IDS,
   COMMON_IDS,
@@ -164,6 +165,7 @@ export function useQuickAccess(isExpanded: boolean = false) {
 
     for (const fid of activeFallbacks) {
       if (BLOCKED_IDS.has(fid) || (!isExpanded && hidden.includes(fid))) continue
+      if (!isExpanded && !user?.primary_job && PRIMARY_JOB_ONLY_FALLBACK_IDS.has(fid)) continue
       const tool = effectiveRegistry[fid]
       if (!tool || seen.has(fid)) continue
       seen.add(fid)

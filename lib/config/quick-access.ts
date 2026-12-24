@@ -72,6 +72,12 @@ export const FALLBACK_IDS: string[] = [
   "fa-food-price",
 ]
 
+export const PRIMARY_JOB_ONLY_FALLBACK_IDS = new Set<string>([
+  "m-revenue",
+  "fa-revenue",
+  "hu-revenue",
+])
+
 export const BLOCKED_IDS = new Set<string>([
   "dashboard",
   "hof",
