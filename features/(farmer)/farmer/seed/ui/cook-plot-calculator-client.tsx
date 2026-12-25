@@ -470,8 +470,7 @@ export function CookPlotCalculatorClient() {
 
       {hasSelectedBase && (
         <div
-          className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/95 shadow-lg backdrop-blur-md lg:hidden"
-          style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
+          className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-40 border-t border-border bg-card/95 shadow-lg backdrop-blur-md md:bottom-0 md:pb-[env(safe-area-inset-bottom)] lg:hidden"
         >
           <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3">
             <div className="flex min-w-0 items-center gap-2">
