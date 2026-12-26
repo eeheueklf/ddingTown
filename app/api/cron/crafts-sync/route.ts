@@ -19,5 +19,5 @@ export async function GET(req: NextRequest) {
     seaStatusTable: SEA_STATUS_TABLE,
   });
 
-  return NextResponse.json(result);
+  return NextResponse.json(result, { status: result.ok ? 200 : 500 });
 }
