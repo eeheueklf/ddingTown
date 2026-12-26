@@ -6,6 +6,7 @@ import { ChevronRight } from "lucide-react";
 import { useLatestCraftPrice } from "../hooks/use-latest-craft-price";
 import { useUser } from "@/features/_layouts/hooks/useUser";
 import { ITEM_IMAGES } from "@/lib/data/fisher_crafts";
+import { formatDailyUpdateLabel } from "@/lib/utils/something";
 
 export function LatestCraftPrice() {
   const { user } = useUser();
@@ -20,7 +21,7 @@ export function LatestCraftPrice() {
     <Link href="/fisher/craft/price">
       <section className="flex items-center gap-3 rounded-2xl border border-border/40 bg-card/40 backdrop-blur-xl px-4 py-3 shadow-sm hover:bg-card/60 transition-colors group">
         <div className="flex-1 min-w-0">
-          <p className="text-[11px] text-muted-foreground leading-none mb-2">공예품 시세</p>
+          <p className="text-[11px] text-muted-foreground leading-none mb-2">공예품 시세 · {formatDailyUpdateLabel(items[0].updatedAt)}</p>
           <div className="flex items-center gap-x-3 gap-y-1.5 flex-wrap">
             {items.map((item) => {
               const imgSrc = ITEM_IMAGES[item.name];

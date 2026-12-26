@@ -15,14 +15,16 @@ export type TopFoodItem = {
 export type TopFoodBuckets = {
   normal: TopFoodItem[];
   epic: TopFoodItem[];
+  updatedAt: string;
 };
 
 const NORMAL_HIGHLIGHT_RATIO = 0.9;
 const EPIC_HIGHLIGHT_RATIO = 0.85;
 
-async function fetchTopFoodItems(): Promise<TopFoodBuckets> {
+async function fetchTopFoodItems(): Promise<TopFoodBuckets | null> {
   const data = await cookingPriceService.getLatestCookPrices();
-  if (!data) return { normal: [], epic: [] };
+  if (!data) return null;
+  const { updatedAt } = data;
 
   const items: TopFoodItem[] = [];
   for (const item of FOOD_ITEMS) {
@@ -43,12 +45,12 @@ async function fetchTopFoodItems(): Promise<TopFoodBuckets> {
 
   if (normal.length === 0 && epic.length === 0) {
     const top = items[0];
-    if (!top) return { normal: [], epic: [] };
-    if (top.grade === "에픽") return { normal: [], epic: [top] };
-    return { normal: [top], epic: [] };
+    if (!top) return { normal: [], epic: [], updatedAt };
+    if (top.grade === "에픽") return { normal: [], epic: [top], updatedAt };
+    return { normal: [top], epic: [], updatedAt };
   }
 
-  return { normal, epic };
+  return { normal, epic, updatedAt };
 }
 
 export function useLatestFoodPrice(enabled: boolean = true) {
