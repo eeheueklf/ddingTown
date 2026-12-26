@@ -144,25 +144,3 @@ export const deleteAccount = async () => {
   if (!res.ok) throw new Error(`탈퇴 실패 (${res.status})`)
   await supabase.auth.signOut({ scope: 'local' })
 }
-
-export const getProfileById = async (userId: string): Promise<User | null> => {
-  const { data, error } = await supabase
-    .from('profiles')
-    .select('*')
-    .eq('id', userId)
-    .single()
-  if (error) return null
-  return data as User
-}
-
-/**
- * 특정 유저의 현재 판매/구입 중인 Post 개수를 조회합니다.
- */
-export const getTradeCounts = async (userId: string) => {
-  const { data, error } = await supabase.rpc('get_total_trade_counts', { 
-      p_user_id: userId 
-    });
-  if (error) throw error;
-  return data ?? { selling: 0, buying: 0 };
-};
-
