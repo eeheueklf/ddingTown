@@ -9,10 +9,11 @@ import { ThemeToggle } from "./theme-toggle"
 import { AlertCircle, Sparkles } from "lucide-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { useEffect } from "react"
+import { useEffect, useRef, useState } from "react"
 import { type JobCategory, jobCategories, secondaryMenus, groupMenuItems } from "@/lib/config/menu"
 import { useRecordVisit } from "@/features/(home)/home/quick-access/use-quick-access"
 import { trackEvent } from "@/lib/analytics/amplitude"
+import { Popover, PopoverContent, PopoverTrigger } from "@/shared/ui/popover"
 
 interface HeaderNavigationProps {
   activeJob: JobCategory | 'home'
@@ -22,6 +23,7 @@ interface HeaderNavigationProps {
 
 export function HeaderNavigation({ activeJob, onJobChange, className }: HeaderNavigationProps) {
   const pathname = usePathname()
+  const [openJob, setOpenJob] = useState<JobCategory | null>(null)
 
   useEffect(() => {
     const currentJob = jobCategories.find(job =>
@@ -74,7 +76,8 @@ export function HeaderNavigation({ activeJob, onJobChange, className }: HeaderNa
                 item={item}
                 isActive={activeJob === item.id}
                 pathname={pathname}
-                onClick={() => onJobChange(item.id as JobCategory)}
+                isOpen={openJob === item.id}
+                onOpenChange={(open) => setOpenJob((current) => open ? item.id : current === item.id ? null : current)}
               />
             ))}
           </nav>
@@ -91,18 +94,19 @@ export function HeaderNavigation({ activeJob, onJobChange, className }: HeaderNa
   )
 }
 
-function PrimaryNavItem({ item, isActive, pathname, onClick }: {
+function PrimaryNavItem({ item, isActive, pathname, isOpen, onOpenChange }: {
   item: typeof jobCategories[number]
   isActive: boolean
   pathname: string
-  onClick: () => void
+  isOpen: boolean
+  onOpenChange: (open: boolean) => void
 }) {
   const recordVisit = useRecordVisit()
+  const openedByHover = useRef(false)
 
   const { id, label, icon: Icon, available, color } = item
   const isDisabled = !available
   const secondary = secondaryMenus[id as JobCategory] ?? []
-  const href = secondary[0]?.href ?? `/${id}`
 
   if (isDisabled) {
     return (
@@ -113,67 +117,88 @@ function PrimaryNavItem({ item, isActive, pathname, onClick }: {
     )
   }
 
-  return (
-    <div className="relative group shrink-0">
-      <Link href={href} prefetch={false} onClick={() => { trackEvent('job_tab_click', { job_id: id }); onClick() }} className="shrink-0">
-        <div className={cn(
-          "flex items-center gap-2 px-4 h-9 rounded-full text-sm font-medium transition-all shrink-0 whitespace-nowrap",
-          isActive
-            ? "bg-secondary text-foreground shadow-sm"
-            : "text-muted-foreground hover:text-foreground hover:bg-secondary/50"
+  const menuGroups = groupMenuItems(secondary).map((group, gi) => (
+    <div key={gi}>
+      {group.label && (
+        <p className={cn(
+          "px-3 pt-2 pb-1 text-[10px] font-semibold uppercase tracking-wider",
+          gi > 0 ? "border-t border-border/50 mt-0.5" : "",
+          "text-muted-foreground/60",
         )}>
-          <Icon className={cn("h-4 w-4", color.text)} />
-          <span>{label}</span>
-        </div>
-      </Link>
+          {group.label}
+        </p>
+      )}
+      {group.items.map((sub) => {
+        const SubIcon = sub.icon
+        const isSubActive = pathname === sub.href
+        return (
+          <Link
+            key={sub.id}
+            href={sub.href}
+            prefetch={false}
+            onClick={() => { recordVisit(sub.id); onOpenChange(false) }}
+            className={cn(
+              "flex items-center gap-2.5 px-3 py-2.5 text-sm rounded-lg transition-all whitespace-nowrap",
+              isSubActive
+                ? cn("font-bold bg-secondary/80", color.text)
+                : "text-muted-foreground font-medium hover:text-foreground hover:bg-secondary/50"
+            )}
+          >
+            <SubIcon className={cn("h-4 w-4 shrink-0", isSubActive ? color.text : "")} />
+            {sub.label}
+          </Link>
+        )
+      })}
+    </div>
+  ))
 
-      {secondary.length > 0 && (
-        <div
+  return (
+    <div
+      className="shrink-0"
+      onPointerEnter={(e) => {
+        if (e.pointerType !== 'mouse') return
+        if (!isOpen) openedByHover.current = true
+        onOpenChange(true)
+      }}
+      onPointerLeave={(e) => {
+        if (e.pointerType === 'mouse') onOpenChange(false)
+      }}
+    >
+      <Popover open={isOpen} onOpenChange={onOpenChange}>
+        <PopoverTrigger
+          onClick={(e) => {
+            trackEvent('job_tab_click', { job_id: id })
+            if (isOpen && openedByHover.current) {
+              e.preventDefault()
+              return
+            }
+            openedByHover.current = false
+          }}
           className={cn(
-            "absolute top-full left-1/2 -translate-x-1/2 pt-2 z-50 min-w-[160px]",
-            "transition-all duration-200 origin-top",
-            "opacity-0 scale-95 -translate-y-2 invisible",
-            "group-hover:opacity-100 group-hover:scale-100 group-hover:translate-y-0 group-hover:visible"
+            "flex items-center gap-2 px-4 h-9 rounded-full text-sm font-medium transition-all shrink-0 whitespace-nowrap cursor-pointer",
+            isActive
+              ? "bg-secondary text-foreground shadow-sm"
+              : "text-muted-foreground hover:text-foreground hover:bg-secondary/50"
           )}
         >
-          <div className="bg-popover/95 backdrop-blur-md border border-border/50 rounded-xl shadow-xl p-1.5 flex flex-col gap-0.5">
-            {groupMenuItems(secondary).map((group, gi) => (
-              <div key={gi}>
-                {group.label && (
-                  <p className={cn(
-                    "px-3 pt-2 pb-1 text-[10px] font-semibold uppercase tracking-wider",
-                    gi > 0 ? "border-t border-border/50 mt-0.5" : "",
-                    "text-muted-foreground/60",
-                  )}>
-                    {group.label}
-                  </p>
-                )}
-                {group.items.map((sub) => {
-                  const SubIcon = sub.icon
-                  const isSubActive = pathname === sub.href
-                  return (
-                    <Link
-                      key={sub.id}
-                      href={sub.href}
-                      prefetch={false}
-                      onClick={() => recordVisit(sub.id)}
-                      className={cn(
-                        "flex items-center gap-2.5 px-3 py-2.5 text-sm rounded-lg transition-all whitespace-nowrap",
-                        isSubActive
-                          ? cn("font-bold bg-secondary/80", color.text)
-                          : "text-muted-foreground font-medium hover:text-foreground hover:bg-secondary/50"
-                      )}
-                    >
-                      <SubIcon className={cn("h-4 w-4 shrink-0", isSubActive ? color.text : "")} />
-                      {sub.label}
-                    </Link>
-                  )
-                })}
-              </div>
-            ))}
+          <Icon className={cn("h-4 w-4", color.text)} />
+          <span>{label}</span>
+        </PopoverTrigger>
+
+        <PopoverContent
+          aria-label={`${label} 메뉴`}
+          sideOffset={0}
+          collisionPadding={{ bottom: 8 }}
+          onOpenAutoFocus={(e) => { if (openedByHover.current) e.preventDefault() }}
+          onCloseAutoFocus={(e) => { if (openedByHover.current) e.preventDefault() }}
+          className="flex flex-col max-h-(--radix-popover-content-available-height) w-auto min-w-[160px] border-0 bg-transparent p-0 pt-2 shadow-none"
+        >
+          <div className="bg-popover/95 backdrop-blur-md border border-border/50 rounded-xl shadow-xl p-1.5 flex flex-col gap-0.5 min-h-0 overflow-y-auto overscroll-contain">
+            {menuGroups}
           </div>
-        </div>
-      )}
+        </PopoverContent>
+      </Popover>
+      {!isOpen && <div hidden>{menuGroups}</div>}
     </div>
   )
 }
