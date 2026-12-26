@@ -40,3 +40,9 @@
   - 요리 시세: 3일마다 갱신되는 예외
   - 해역 상태: 각 해역 상태의 갱신의 테스트에 대한 내용까지 심도 있게 살펴봐야 함
 - 바뀐 코드가 어떻게 동작하나:
+  - `gameDay`는 한국 시간으로 맞추기 위해 +9시간, 게임 시간인 3:00를 시작으로 맞추기 위해 -3시간을 한다.
+  - 요리는 `updatedDay`와 다음 갱신날을 계산한 `nextDay`가 있다. `nextDay`와 현재 날짜를 비교해 갱신을 표시한다.
+  - 갱신 시각을 가져오는 곳
+    - 공예품: `fisher_craft_prices`의 `updated_at` (저장된 시각)
+    - 요리: `farmer_cook_prices`의 `updated_at` (저장된 시각)
+    - 해역: `fisher_sea_status`의 `detected_at` (SomeThing이 감지한 시각)
