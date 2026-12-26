@@ -1,5 +1,17 @@
 ﻿import React from 'react';
 import { RefreshCw, Link2, Check, CheckCheck, ExternalLink } from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/shared/ui/alert-dialog";
+import { buttonVariants } from "@/shared/ui/button";
 
 interface Props {
   title: string;
@@ -93,13 +105,33 @@ export function ExpertHeader({ title, images, themeColor, onReset, showUploadHin
             {shareCopied ? '복사됨!' : '시세 공유'}
           </button>
         )}
-        <button
-          onClick={onReset}
-          className="flex items-center gap-1.5 text-[11px] font-bold text-muted-foreground border border-border px-2.5 py-1.5 rounded-full hover:border-rose-400 hover:text-rose-500 transition-colors"
-        >
-          <RefreshCw className="w-3 h-3" />
-          전체 초기화
-        </button>
+        <AlertDialog>
+          <AlertDialogTrigger asChild>
+            <button
+              className="flex items-center gap-1.5 text-[11px] font-bold text-muted-foreground border border-border px-2.5 py-1.5 rounded-full hover:border-rose-400 hover:text-rose-500 transition-colors"
+            >
+              <RefreshCw className="w-3 h-3" />
+              전체 초기화
+            </button>
+          </AlertDialogTrigger>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>전체 초기화할까요?</AlertDialogTitle>
+              <AlertDialogDescription>
+                이 화면에서 설정한 레벨이 모두 0이 되고 되돌릴 수 없어요.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>취소</AlertDialogCancel>
+              <AlertDialogAction
+                className={buttonVariants({ variant: "destructive" })}
+                onClick={onReset}
+              >
+                초기화
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
         {isSyncing === undefined ? (
           <div className={`flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1.5 rounded-full ${colors.pill}`}>
             <span className="relative flex h-2 w-2">
