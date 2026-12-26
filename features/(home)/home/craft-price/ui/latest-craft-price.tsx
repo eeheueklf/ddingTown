@@ -9,16 +9,16 @@ import { ITEM_IMAGES } from "@/lib/data/fisher_crafts";
 import { formatDailyUpdateLabel } from "@/lib/utils/something";
 
 export function LatestCraftPrice() {
-  const { user } = useUser();
-  const isFisher = user?.primary_job === "fisher";
-  const { data: items, isLoading } = useLatestCraftPrice(isFisher);
+  const { user, isLoading: isUserLoading } = useUser();
+  const isVisible = !isUserLoading && (!user?.primary_job || user.primary_job === "fisher");
+  const { data: items, isLoading } = useLatestCraftPrice(isVisible);
 
-  if (!isFisher) return null;
+  if (!isVisible) return null;
   if (isLoading) return null;
   if (!items || items.length === 0) return null;
 
   return (
-    <Link href="/fisher/craft/price">
+    <Link href="/fisher/craft/price" className="block">
       <section className="flex items-center gap-3 rounded-2xl border border-border/40 bg-card/40 backdrop-blur-xl px-4 py-3 shadow-sm hover:bg-card/60 transition-colors group">
         <div className="flex-1 min-w-0">
           <p className="text-[11px] text-muted-foreground leading-none mb-2">공예품 시세 · {formatDailyUpdateLabel(items[0].updatedAt)}</p>

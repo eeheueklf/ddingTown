@@ -20,26 +20,26 @@ function FoodChip({ item, epic }: { item: TopFoodItem; epic: boolean }) {
 }
 
 export function LatestFoodPrice() {
-  const { user } = useUser();
-  const isFarmer = user?.primary_job === "farmer";
-  const { data, isLoading } = useLatestFoodPrice(isFarmer);
+  const { user, isLoading: isUserLoading } = useUser();
+  const isVisible = !isUserLoading && (!user?.primary_job || user.primary_job === "farmer");
+  const { data, isLoading } = useLatestFoodPrice(isVisible);
 
-  if (!isFarmer) return null;
+  if (!isVisible) return null;
   if (isLoading) return null;
   if (!data) return null;
-  const hasNormal = data.normal.length > 0;
+  const hasNonEpic = data.nonEpic.length > 0;
   const hasEpic = data.epic.length > 0;
-  if (!hasNormal && !hasEpic) return null;
+  if (!hasNonEpic && !hasEpic) return null;
 
   return (
-    <Link href="/farmer/seed/price">
+    <Link href="/farmer/seed/price" className="block">
       <section className="flex items-center gap-3 rounded-2xl border border-border/40 bg-card/40 backdrop-blur-xl px-4 py-3 shadow-sm hover:bg-card/60 transition-colors group">
         <div className="flex-1 min-w-0 space-y-1.5">
           <p className="text-[11px] text-muted-foreground leading-none">요리 시세 · {formatCookUpdateLabel(data.updatedAt)}</p>
-          {hasNormal && (
+          {hasNonEpic && (
             <div className="flex items-center gap-x-3 gap-y-1.5 flex-wrap">
               <span className="text-[10px] font-bold tracking-wider text-green-500/80 shrink-0">일반</span>
-              {data.normal.map((item) => (
+              {data.nonEpic.map((item) => (
                 <FoodChip key={item.name} item={item} epic={false} />
               ))}
             </div>

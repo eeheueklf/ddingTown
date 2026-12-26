@@ -13,12 +13,12 @@ export type TopFoodItem = {
 };
 
 export type TopFoodBuckets = {
-  normal: TopFoodItem[];
+  nonEpic: TopFoodItem[];
   epic: TopFoodItem[];
   updatedAt: string;
 };
 
-const NORMAL_HIGHLIGHT_RATIO = 0.9;
+const NON_EPIC_HIGHLIGHT_RATIO = 0.9;
 const EPIC_HIGHLIGHT_RATIO = 0.85;
 
 async function fetchTopFoodItems(): Promise<TopFoodBuckets | null> {
@@ -40,17 +40,17 @@ async function fetchTopFoodItems(): Promise<TopFoodBuckets | null> {
   }
   items.sort((a, b) => b.ratio - a.ratio);
 
-  const normal = items.filter((it) => it.grade !== "에픽" && it.ratio >= NORMAL_HIGHLIGHT_RATIO);
+  const nonEpic = items.filter((it) => it.grade !== "에픽" && it.ratio >= NON_EPIC_HIGHLIGHT_RATIO);
   const epic = items.filter((it) => it.grade === "에픽" && it.ratio >= EPIC_HIGHLIGHT_RATIO);
 
-  if (normal.length === 0 && epic.length === 0) {
+  if (nonEpic.length === 0 && epic.length === 0) {
     const top = items[0];
-    if (!top) return { normal: [], epic: [], updatedAt };
-    if (top.grade === "에픽") return { normal: [], epic: [top], updatedAt };
-    return { normal: [top], epic: [], updatedAt };
+    if (!top) return { nonEpic: [], epic: [], updatedAt };
+    if (top.grade === "에픽") return { nonEpic: [], epic: [top], updatedAt };
+    return { nonEpic: [top], epic: [], updatedAt };
   }
 
-  return { normal, epic, updatedAt };
+  return { nonEpic, epic, updatedAt };
 }
 
 export function useLatestFoodPrice(enabled: boolean = true) {
