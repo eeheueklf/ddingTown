@@ -140,7 +140,7 @@ export function EnhancementCalculator() {
                 type="number"
                 value={value === 0 ? "" : value}
                 onChange={(e) => setter(Number(e.target.value) || 0)}
-                className="h-8 bg-background/50 border-none ring-1 ring-border/50 text-xs"
+                className="h-8 pointer-coarse:px-1 bg-background/50 border-none ring-1 ring-border/50 text-xs"
                 placeholder={label}
               />
             ))}

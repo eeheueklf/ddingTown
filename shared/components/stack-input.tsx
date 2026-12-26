@@ -50,7 +50,7 @@ export function StackInput({ value, onChange }: { value: number; onChange: (val:
     <input
       type="text"
       placeholder="0/0"
-      className="w-full text-center text-sm p-1.5 bg-muted/50 border border-border rounded-md focus:ring-2 focus:ring-blue-500 outline-none transition-all"
+      className="w-full text-center text-sm p-1.5 pointer-coarse:px-0.5 bg-muted/50 border border-border rounded-md focus:ring-2 focus:ring-blue-500 outline-none transition-all"
       value={localVal}
       onChange={handleChange}
       onBlur={handleBlur}

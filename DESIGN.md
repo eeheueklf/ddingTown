@@ -258,6 +258,7 @@ Tailwind 4px 스케일을 쓴다. 빈도 순으로:
 ### 입력
 
 - 텍스트·숫자 입력: `shared/ui/input.tsx` (`h-9 rounded-md border-input`, 모바일 `text-base` / `md:text-sm`, 포커스 `ring-[3px] ring-ring/50`).
+- 터치 기기(`pointer: coarse`)에서는 `globals.css`의 공통 규칙이 모든 입력칸 글자를 16px로 고정한다(iOS 자동 확대 방지). 좁은 칸은 `pointer-coarse:px-*`로 좌우 여백을 줄인다.
 - 수량 입력: `shared/components/stack-input.tsx`(64개 = 1셋 단위), 슬라이더 입력: `shared/components/slider-input.tsx`.
 - 선택: `shared/ui/select.tsx`, 세그먼트 전환: `shared/ui/tabs.tsx`(`bg-muted rounded-lg p-[3px]`, 활성 탭 `bg-background shadow-sm`) 또는 `shared/components/config-tab-bar.tsx`.
 - 숫자 입력은 단위(개, 셋, 원, %)를 입력 옆에 `text-xs text-muted-foreground`로 붙인다.
