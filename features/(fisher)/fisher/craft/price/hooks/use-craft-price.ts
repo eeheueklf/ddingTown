@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { craftPriceService, ReporterRow, SomethingRefreshResult } from "../service/craft-price";
+import { classifyRefreshFailure } from "@/shared/service/something-refresh";
+import { REFRESH_FAILURE_MESSAGES } from "@/lib/config/refresh-messages";
 
 export type { ReporterRow };
 export type MaxPriceEntry = { price: number; at: string };
@@ -84,10 +86,10 @@ export function useCraftPrices() {
 
   const refreshMutation = useMutation({
     mutationFn: craftPriceService.triggerSomethingRefresh,
+    networkMode: "always",
     onSuccess: (result: SomethingRefreshResult) => {
       if (!result.ok) {
-        if (result.error === "unauthorized") toast.error("로그인이 필요한 기능입니다.");
-        else toast.error("SomeThing에서 지금 불러올 수 없습니다. 20초 후에 시도해주세요");
+        toast.error(REFRESH_FAILURE_MESSAGES[classifyRefreshFailure(result)]);
         return;
       }
       if (result.changed) {
@@ -106,7 +108,7 @@ export function useCraftPrices() {
     },
     onError: (error) => {
       console.error("SomeThing 불러오기 오류:", error);
-      toast.error("SomeThing에서 지금 불러올 수 없습니다. 20초 후에 시도해주세요");
+      toast.error(REFRESH_FAILURE_MESSAGES.internal);
     },
   });
 
