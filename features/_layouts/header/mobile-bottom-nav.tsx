@@ -27,7 +27,7 @@ export function MobileBottomNav() {
   return (
     <>
       <nav
-        className="xs:hidden fixed bottom-0 inset-x-0 z-40 bg-background/90 backdrop-blur-md border-t border-border/50"
+        className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-background/90 backdrop-blur-md border-t border-border/50"
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
       >
         <div className="flex items-stretch h-16">
@@ -79,7 +79,7 @@ export function MobileBottomNav() {
                   <DrawerTitle>{label}</DrawerTitle>
                 </div>
               </DrawerHeader>
-              <div className="px-4 pb-6 flex flex-col gap-1">
+              <div className="px-4 pb-6 flex flex-col gap-1 min-h-0 overflow-y-auto">
                 {groupMenuItems(secondary).map((group, gi) => (
                   <div key={gi}>
                     {group.label && (

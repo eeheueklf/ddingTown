@@ -164,7 +164,7 @@ shadcn/ui 변수 체계를 그대로 쓴다. `:root`가 라이트, `.dark`가 �
 
 1. 최상단 고지 띠: `bg-foreground text-background`, "본 문서는 띵타이쿤 온라인의 공식 문서가 아닙니다…".
 2. 고정 헤더: `sticky top-0 z-40 bg-background/80 backdrop-blur-md border-b border-border/50`, 높이 `h-16`.
-3. 본문: `p-4 pb-24 xs:p-6 xs:pb-6 lg:p-10`, 내용 폭 `max-w-[1200px] mx-auto`. (`pb-24`는 모바일 하단 내비 높이만큼 비운 것)
+3. 본문: `p-4 pb-24 xs:p-6 xs:pb-24 md:pb-6 lg:p-10`, 내용 폭 `max-w-[1200px] mx-auto`. (`pb-24`는 모바일 하단 내비 높이만큼 비운 것)
 4. 푸터: `border-t border-border/50 bg-muted/20`, 글자 `text-[12px]~[13px] text-muted-foreground`.
 
 새 페이지는 이 골격 안에 들어가므로 자체 최대 폭·바깥 여백을 다시 정하지 않는다.
@@ -182,9 +182,9 @@ Tailwind 4px 스케일을 쓴다. 빈도 순으로:
 | 이름 | 폭 | 이 앱에서 일어나는 일 |
 |---|---|---|
 | (기본) | < 480px | 하단 고정 내비(`MobileBottomNav`) 표시, 본문 `p-4 pb-24` |
-| `xs` | 480px (`--breakpoint-xs: 30rem`, 프로젝트 정의) | 하단 내비 숨김, 본문 `p-6` |
+| `xs` | 480px (`--breakpoint-xs: 30rem`, 프로젝트 정의) | 본문 `p-6 pb-24` (하단 내비는 계속 표시) |
 | `sm` | 640px | 헤더 버전 배지·"비공식 팬사이트" 표시, 헤더 카드가 가로 배치 |
-| `md` | 768px | 헤더 중앙의 직업 내비 표시, 제목 `md:text-2xl` |
+| `md` | 768px | 하단 내비 숨김, 헤더 중앙의 직업 내비 표시, 본문 `pb-6`, 제목 `md:text-2xl` |
 | `lg` | 1024px | 본문 `p-10`, "신기능" 링크 표시 |
 | `xl` | 1280px | "신기능" 글자 표시 |
 

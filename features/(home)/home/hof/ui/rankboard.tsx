@@ -826,7 +826,7 @@ export default function RankBoard() {
         )}
       </AnimatePresence>
 
-      <div className="fixed bottom-8 right-8 z-50">
+      <div className="fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] md:bottom-8 right-8 z-50">
         <VerificationDialog />
       </div>
     </div>
