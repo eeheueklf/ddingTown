@@ -1,4 +1,4 @@
-import { formatCookUpdateLabel, formatDailyUpdateLabel } from "./something";
+import { findOldestTime, formatCookUpdateLabel, formatDailyUpdateLabel } from "./something";
 
 const kst = (dateTime: string) => new Date(`${dateTime}+09:00`);
 
@@ -19,12 +19,26 @@ describe("formatDailyUpdateLabel", () => {
 
 describe("formatCookUpdateLabel", () => {
   it.each([
-    ["2026-12-24T03:04:00", "12/24 갱신 · 다음 갱신 12/27"],
-    ["2026-12-27T02:59:59", "12/26 갱신 · 다음 갱신 12/27"],
-    ["2026-12-30T03:04:00", "12/30 갱신 · 다음 갱신 1/1"],
-    ["2027-02-27T03:04:00", "2/27 갱신 · 다음 갱신 3/1"],
-    ["2026-12-01T03:04:00", "12/1 갱신 · 다음 갱신 12/3"],
-  ])("%s 갱신이면 %s", (updatedAt, expected) => {
-    expect(formatCookUpdateLabel(kst(updatedAt).toISOString())).toBe(expected);
+    ["2026-12-24T03:04:00", "2026-12-26T14:00:00", "12/24 갱신 · 다음 갱신 12/27"],
+    ["2026-12-24T03:04:00", "2026-12-27T02:59:59", "12/24 갱신 · 다음 갱신 12/27"],
+    ["2026-12-24T03:04:00", "2026-12-27T03:00:00", "12/24 갱신 · 새 시세 대기 중"],
+    ["2026-12-24T03:04:00", "2026-12-28T14:00:00", "12/24 갱신 · 새 시세 대기 중"],
+    ["2026-12-27T02:59:59", "2026-12-27T02:59:59", "12/26 갱신 · 다음 갱신 12/27"],
+    ["2026-12-30T03:04:00", "2026-12-31T14:00:00", "12/30 갱신 · 다음 갱신 1/1"],
+    ["2026-12-30T03:04:00", "2027-01-01T03:00:00", "12/30 갱신 · 새 시세 대기 중"],
+    ["2027-02-27T03:04:00", "2027-02-28T14:00:00", "2/27 갱신 · 다음 갱신 3/1"],
+    ["2026-12-01T03:04:00", "2026-12-02T14:00:00", "12/1 갱신 · 다음 갱신 12/3"],
+  ])("%s 갱신, 현재 %s이면 %s", (updatedAt, now, expected) => {
+    expect(formatCookUpdateLabel(kst(updatedAt).toISOString(), kst(now).getTime())).toBe(expected);
+  });
+});
+
+describe("findOldestTime", () => {
+  it("순서와 상관없이 가장 오래된 시각을 고른다", () => {
+    expect(findOldestTime(["2026-12-26T05:14:43Z", "2026-12-25T18:05:32Z", "2026-12-26T00:28:51Z"])).toBe("2026-12-25T18:05:32Z");
+  });
+
+  it("표기한 시간대가 달라도 실제 시각으로 비교한다", () => {
+    expect(findOldestTime(["2026-12-26T03:00:00+00:00", "2026-12-26T04:00:00+09:00"])).toBe("2026-12-26T04:00:00+09:00");
   });
 });

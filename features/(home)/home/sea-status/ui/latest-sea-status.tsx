@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useLatestSeaStatus } from "../hooks/use-latest-sea-status";
 import { BOAT_FISHING_AREAS, SEA_STATUS_NORMAL } from "@/lib/data/fisher_boat_fishing";
-import { formatDailyUpdateLabel } from "@/lib/utils/something";
+import { findOldestTime, formatDailyUpdateLabel } from "@/lib/utils/something";
 
 export function LatestSeaStatus() {
   const { data, isLoading } = useLatestSeaStatus(true);
@@ -18,10 +18,7 @@ export function LatestSeaStatus() {
 
   if (available.length === 0) return null;
 
-  const oldestDetectedAt = data.reduce(
-    (oldest, r) => (new Date(r.detectedAt) < new Date(oldest) ? r.detectedAt : oldest),
-    data[0].detectedAt,
-  );
+  const oldestDetectedAt = findOldestTime(data.map((r) => r.detectedAt));
 
   return (
     <section className="w-full rounded-2xl border border-border/40 bg-card/40 backdrop-blur-xl px-4 py-3 shadow-sm mt-4">

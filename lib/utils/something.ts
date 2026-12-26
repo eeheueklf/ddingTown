@@ -44,11 +44,16 @@ export function formatDailyUpdateLabel(updatedAt: string, nowMs: number = Date.n
   return `${daysAgo}일 전 갱신`;
 }
 
-export function formatCookUpdateLabel(updatedAt: string): string {
+export function formatCookUpdateLabel(updatedAt: string, nowMs: number = Date.now()): string {
   const updatedDay = gameDay(new Date(updatedAt).getTime());
   let nextDay = new Date(updatedDay.getTime() + DAY_MS);
   while (!COOK_RESET_DAYS_KST.includes(nextDay.getUTCDate())) {
     nextDay = new Date(nextDay.getTime() + DAY_MS);
   }
+  if (gameDay(nowMs) >= nextDay) return `${formatMonthDay(updatedDay)} 갱신 · 새 시세 대기 중`;
   return `${formatMonthDay(updatedDay)} 갱신 · 다음 갱신 ${formatMonthDay(nextDay)}`;
+}
+
+export function findOldestTime(isoTimes: string[]): string {
+  return isoTimes.reduce((oldest, time) => (new Date(time) < new Date(oldest) ? time : oldest));
 }
