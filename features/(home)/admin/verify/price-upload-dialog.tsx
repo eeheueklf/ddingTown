@@ -16,6 +16,8 @@ type Props = {
   isSubmitting: boolean
 }
 
+const PRICE_DIFF_THRESHOLD = 0.1;
+
 function formatSavedAt(isoString: string): string {
   return new Date(isoString).toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false });
 }
@@ -23,6 +25,16 @@ function formatSavedAt(isoString: string): string {
 export function PriceUploadButton({ label, keyByName, prices, onSubmit, isSubmitting }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [preview, setPreview] = useState<MarkPricesParseResult | null>(null);
+
+  const rows = (preview?.matched ?? [])
+    .map((row) => {
+      const current = prices[row.itemKey]?.price;
+      const diff = current === undefined ? 0 : (row.price - current) / current;
+      const ratio = current === undefined ? 1 : Math.max(row.price / current, current / row.price);
+      return { ...row, current, diff, ratio, isLargeDiff: Math.abs(diff) >= PRICE_DIFF_THRESHOLD };
+    })
+    .sort((a, b) => Number(b.isLargeDiff) - Number(a.isLargeDiff) || b.ratio - a.ratio);
+  const largeDiffCount = rows.filter((row) => row.isLargeDiff).length;
 
   const handleFile = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -59,12 +71,12 @@ export function PriceUploadButton({ label, keyByName, prices, onSubmit, isSubmit
             {preview?.savedAt ? `${formatSavedAt(preview.savedAt)} 저장 · ` : ""}
             {label} {preview?.matched.length ?? 0}건
             {preview && preview.unmatched.length > 0 ? ` · 제외 ${preview.unmatched.length}건` : ""}
+            {largeDiffCount > 0 ? ` · 10% 이상 차이 ${largeDiffCount}건` : ""}
           </DialogDescription>
 
           {preview && (
             <div className="max-h-[50vh] overflow-y-auto divide-y divide-border/60 rounded-xl bg-muted/40">
-              {preview.matched.map(({ itemKey, name, price }) => {
-                const current = prices[itemKey]?.price;
+              {rows.map(({ itemKey, name, price, current, diff, isLargeDiff }) => {
                 const changed = current !== undefined && current !== price;
                 return (
                   <div key={itemKey} className="flex items-center justify-between gap-2 px-3 py-1.5 text-xs">
@@ -74,6 +86,11 @@ export function PriceUploadButton({ label, keyByName, prices, onSubmit, isSubmit
                       <span className={cn("font-bold", current === undefined && "text-emerald-600 dark:text-emerald-400")}>
                         {price.toLocaleString()}
                       </span>
+                      {isLargeDiff && (
+                        <span className="font-bold text-amber-600 dark:text-amber-400">
+                          {diff > 0 ? "+" : ""}{Math.round(diff * 100).toLocaleString()}%
+                        </span>
+                      )}
                     </span>
                   </div>
                 );

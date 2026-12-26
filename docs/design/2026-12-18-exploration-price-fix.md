@@ -51,6 +51,7 @@
 - 인덱스: `(item_key, created_at desc)`
 - RLS: 조회는 모두, 입력은 관리자 uid만 (`reporter_id = auth.uid()`, `created_at = now()`). 1분 중복 제한은 두지 않는다
 - 조회 함수: `get_latest_exploration_prices()` — `distinct on (item_key)`로 품목별 최신 가격과 시각
+- 보관: 시세를 등록할 때마다 트리거가 30일 지난 기록을 지운다. 품목별 최신 행은 30일이 지나도 남긴다
 - 관리자 시세가 없는 품목은 `fisher_exploration.ts`의 `defaultPrice`를 쓴다
 
 ## 6. 파서 규칙
