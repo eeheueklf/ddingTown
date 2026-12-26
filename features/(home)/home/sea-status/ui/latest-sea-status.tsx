@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useLatestSeaStatus } from "../hooks/use-latest-sea-status";
 import { BOAT_FISHING_AREAS, SEA_STATUS_NORMAL } from "@/lib/data/fisher_boat_fishing";
+import { findOldestTime, formatDailyUpdateLabel } from "@/lib/utils/something";
 
 export function LatestSeaStatus() {
   const { data, isLoading } = useLatestSeaStatus(true);
@@ -17,10 +18,12 @@ export function LatestSeaStatus() {
 
   if (available.length === 0) return null;
 
+  const oldestDetectedAt = findOldestTime(data.map((r) => r.detectedAt));
+
   return (
     <section className="w-full rounded-2xl border border-border/40 bg-card/40 backdrop-blur-xl px-4 py-3 shadow-sm mt-4">
       <div className="flex items-center justify-between mb-2">
-        <p className="text-[11px] text-muted-foreground leading-none">열린 해역</p>
+        <p className="text-[11px] text-muted-foreground leading-none">열린 해역 · {formatDailyUpdateLabel(oldestDetectedAt)}</p>
         <Link
           href="/fisher/boat-fishing"
           className="text-[11px] text-muted-foreground hover:text-foreground transition-colors"

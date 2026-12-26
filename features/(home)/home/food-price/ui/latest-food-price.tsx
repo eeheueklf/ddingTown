@@ -6,6 +6,7 @@ import { ChevronRight } from "lucide-react";
 import { useLatestFoodPrice, type TopFoodItem } from "../hooks/use-latest-food-price";
 import { useUser } from "@/features/_layouts/hooks/useUser";
 import { cn } from "@/lib/utils/format";
+import { formatCookUpdateLabel } from "@/lib/utils/something";
 
 function FoodChip({ item, epic }: { item: TopFoodItem; epic: boolean }) {
   const percent = Math.floor(item.ratio * 100);
@@ -34,7 +35,7 @@ export function LatestFoodPrice() {
     <Link href="/farmer/seed/price">
       <section className="flex items-center gap-3 rounded-2xl border border-border/40 bg-card/40 backdrop-blur-xl px-4 py-3 shadow-sm hover:bg-card/60 transition-colors group">
         <div className="flex-1 min-w-0 space-y-1.5">
-          <p className="text-[11px] text-muted-foreground leading-none">요리 시세</p>
+          <p className="text-[11px] text-muted-foreground leading-none">요리 시세 · {formatCookUpdateLabel(data.updatedAt)}</p>
           {hasNormal && (
             <div className="flex items-center gap-x-3 gap-y-1.5 flex-wrap">
               <span className="text-[10px] font-bold tracking-wider text-green-500/80 shrink-0">일반</span>
