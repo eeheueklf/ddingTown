@@ -442,7 +442,7 @@ export function ExpertSettingLayout<TCat extends string>({
                     type="number"
                     value={abilityStonePrice === 0 ? "" : abilityStonePrice}
                     onChange={(e) => setAbilityStonePrice(Number(e.target.value) || 0)}
-                    className="h-7 bg-background/50 border-none ring-1 ring-border/50 text-xs font-mono"
+                    className="h-7 pointer-coarse:px-1 bg-background/50 border-none ring-1 ring-border/50 text-xs font-mono"
                     placeholder="어빌"
                   />
                 </div>
@@ -452,7 +452,7 @@ export function ExpertSettingLayout<TCat extends string>({
                     type="number"
                     value={skillPointPrice === 0 ? "" : skillPointPrice}
                     onChange={(e) => setSkillPointPrice(Number(e.target.value) || 0)}
-                    className="h-7 bg-background/50 border-none ring-1 ring-border/50 text-xs font-mono"
+                    className="h-7 pointer-coarse:px-1 bg-background/50 border-none ring-1 ring-border/50 text-xs font-mono"
                     placeholder="스포"
                   />
                 </div>
