@@ -4,7 +4,7 @@
 import { cdn } from '@/lib/utils/cdn'
 import { useUser } from "@/features/_layouts/hooks/useUser"
 import Link from "next/link"
-import { Globe, Lock, Calendar, MapPin, Sparkles, Trophy, Settings, Briefcase, Home } from "lucide-react"
+import { Calendar, MapPin, Sparkles, Trophy, Settings } from "lucide-react"
 import { cn } from "@/lib/utils/format"
 import { DEFAULT_DISCORD_AVATAR, MINECRAFT_BODY_API } from "@/features/(home)/auth/constants/profile-constants"
 import { getSupabaseBrowserClient } from '@/shared/service/supabase-browser-client'

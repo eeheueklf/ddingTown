@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useMemo } from "react"
-import { TrendingUp, Activity, Pencil, Download, Copy, ExternalLink, RefreshCw } from "lucide-react"
+import { TrendingUp, Pencil, Download, Copy, ExternalLink, RefreshCw } from "lucide-react"
 import { toast } from "sonner"
 import { CoinIcon } from "@/shared/components/coin-icon"
 import { useImageExport } from "@/shared/hooks/use-image-export"

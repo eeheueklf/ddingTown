@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Book, Gem, GemIcon, Settings, Shell, Zap, ExternalLink } from "lucide-react";
+import { GemIcon, Settings, ExternalLink } from "lucide-react";
 
 import { cdn } from '@/lib/utils/cdn'
 export function Header() {

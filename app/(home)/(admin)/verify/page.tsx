@@ -6,7 +6,7 @@ import {
 } from "@/shared/ui/table";
 import { Button } from "@/shared/ui/button";
 import { Badge } from "@/shared/ui/badge";
-import { ExternalLink, Check, X, Download } from "lucide-react";
+import { ExternalLink, Check, Download } from "lucide-react";
 import { toast } from "sonner";
 import { getApprovedVerifications, getPendingVerifications, updateVerificationStatus } from '@/features/(home)/admin/verify/verificationService';
 import { RejectDialog } from '@/features/(home)/admin/verify/reject-dialog';

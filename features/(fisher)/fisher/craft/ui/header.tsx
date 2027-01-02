@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Book, Settings, Shell, Zap, ExternalLink } from "lucide-react";
+import { Settings, Shell, ExternalLink } from "lucide-react";
 
 import { cdn } from '@/lib/utils/cdn'
 export function Header() {

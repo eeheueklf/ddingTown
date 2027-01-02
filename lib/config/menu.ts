@@ -1,12 +1,11 @@
 import {
   Pickaxe, Wheat, Fish, Sword, Home, Calculator, Bell, LayoutDashboard,
-  Trophy, Compass, BookPlus, Shell, Sparkles, Gem, Stone, Ship, Anchor,
+  Trophy, Compass, BookPlus, Sparkles, Gem, Stone, Ship, Anchor,
   type LucideIcon,
   Settings,
   FlowerIcon,
   FlaskRound,
   Coins,
-  CoinsIcon,
   ChartArea,
   Target,
   ReceiptIcon,

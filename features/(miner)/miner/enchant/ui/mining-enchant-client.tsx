@@ -2,7 +2,7 @@
 
 
 import { cdn } from '@/lib/utils/cdn'
-import { AlertCircle, ChevronDown, ChevronUp, Sparkles } from "lucide-react"
+import { AlertCircle } from "lucide-react"
 import { useState, type ReactNode } from "react"
 import { useCraftingCalculator } from "../hooks/useCraftingCalculator"
 import { BookInputRow } from "./book-input-row"
