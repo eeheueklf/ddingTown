@@ -1,4 +1,3 @@
-import { FlaskConical, Coins, Calculator, LayoutGrid, type LucideIcon } from "lucide-react"
 import type { JobCategory } from "./menu"
 
 import { cdn } from '@/lib/utils/cdn'

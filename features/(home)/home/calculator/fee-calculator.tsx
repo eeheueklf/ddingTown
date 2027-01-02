@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { Calculator, ArrowRight, RefreshCw } from "lucide-react"
+import { Calculator, RefreshCw } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card"
 import { Input } from "@/shared/ui/input"
 import { Label } from "@/shared/ui/label"

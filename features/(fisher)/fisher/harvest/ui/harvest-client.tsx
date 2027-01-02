@@ -3,7 +3,7 @@
 
 import { cdn } from '@/lib/utils/cdn'
 import { useState, useEffect, useMemo, useRef } from "react";
-import { Fish, RotateCcw, ExternalLink, Check } from "lucide-react";
+import { Fish, RotateCcw, Check } from "lucide-react";
 import { useLocalStorage } from "@/shared/hooks/use-local-storage";
 import { STORAGE_KEYS } from "@/lib/config/storage-keys";
 import { SEAFOOD_TYPES, SEAFOOD_SLUG, ITEM_METADATA } from "@/lib/data/fisher";
